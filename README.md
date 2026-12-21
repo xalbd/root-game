@@ -9,4 +9,5 @@ bun install
 bun run dev     # http://localhost:5173
 bun run check   # lint, format and types
 bun run test
+bun run test:e2e  # whole games in real browsers. Once: cd e2e && bunx playwright install chromium
 ```

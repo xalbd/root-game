@@ -144,8 +144,10 @@ export class GameRoom extends DurableObject<Env> {
     if (logSent !== viewer.logSent) ws.serializeAttachment({ ...viewer, logSent } satisfies Viewer);
   }
 
+  /** A socket that is closing is still listed, but nobody is there any more. */
   #connected(): Set<number> {
-    const ids = this.ctx.getWebSockets().map((ws) => viewerOf(ws)?.playerId ?? null);
+    const open = this.ctx.getWebSockets().filter((ws) => ws.readyState === WebSocket.OPEN);
+    const ids = open.map((ws) => viewerOf(ws)?.playerId ?? null);
     return new Set(ids.filter((id) => id !== null));
   }
 

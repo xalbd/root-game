@@ -8,7 +8,8 @@
   },
   "workspaces": [
     "packages/*",
-    "apps/*"
+    "apps/*",
+    "e2e"
   ],
   "scripts": {
     "dev": "bun run --filter '*' dev",
@@ -16,6 +17,7 @@
     "check": "biome check . && bun run --filter '*' typecheck",
     "fix": "biome check --write .",
     "test": "bun run --filter '*' test",
+    "test:e2e": "bun run --cwd e2e e2e",
     "deploy": "bun run build && bun run --filter @root/server deploy"
   },
   "devDependencies": {

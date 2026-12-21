@@ -1,6 +1,7 @@
 import { evictDurableObject, runDurableObjectAlarm, runInDurableObject } from 'cloudflare:test';
 import type { LogEntry, Seat } from '@root/engine';
-import { expect, test } from 'vitest';
+import type { RoomState } from '@root/protocol';
+import { expect, test, vi } from 'vitest';
 import {
   attackIntoAmbush,
   createRoom,
@@ -120,6 +121,21 @@ test('a token brings back the same seat and the whole log', async () => {
   expect(back.log).toEqual(old.log);
   await until(() => isHere(game.spectator) === true);
   expect(isHere(seat(game, 1))).toBe(true);
+});
+
+test('a player counts as away while their socket is still closing', async () => {
+  const { code } = await startGame();
+  await runInDurableObject(stubOf(code), (room, ctx) => {
+    const playerIdOf = (w: WebSocket) => w.deserializeAttachment().playerId;
+    const [ws, other] = ctx.getWebSockets().filter(playerIdOf) as [WebSocket, WebSocket];
+    ws.close();
+    // Over a real network it is still listed when the room hears about it.
+    expect(ctx.getWebSockets()).toContain(ws);
+    const sent = vi.spyOn(other, 'send');
+    room.webSocketClose(ws);
+    const { players }: RoomState = JSON.parse(String(sent.mock.lastCall?.[0]));
+    expect(players.find((p) => p.id === playerIdOf(ws))?.connected).toBe(false);
+  });
 });
 
 test('two tabs of one player both stay up to date, and get only new log entries', async () => {

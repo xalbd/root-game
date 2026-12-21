@@ -1,0 +1,33 @@
+import { existsSync } from 'node:fs';
+import { defineConfig, devices } from '@playwright/test';
+import { stateDir, urlOf, wranglerDev } from './server.ts';
+
+const PORT = 8797;
+/** Some containers come with a browser of their own. Elsewhere, `playwright install chromium` provides one. */
+const PREINSTALLED = '/opt/pw-browsers/chromium';
+
+export default defineConfig({
+  testDir: 'tests',
+  fullyParallel: true,
+  forbidOnly: !!process.env.CI,
+  // A test that only passes the second time has found something.
+  retries: 0,
+  timeout: 60_000,
+  expect: { timeout: 10_000 },
+  reporter: process.env.CI ? [['list'], ['html', { open: 'never' }]] : 'list',
+  use: {
+    ...devices['Desktop Chrome'],
+    baseURL: urlOf(PORT),
+    viewport: { width: 1440, height: 900 },
+    trace: 'off',
+    screenshot: 'only-on-failure',
+    launchOptions: existsSync(PREINSTALLED) ? { executablePath: PREINSTALLED } : {},
+  },
+  // The real thing: the built client, served by the Worker itself.
+  webServer: {
+    ...wranglerDev(PORT, stateDir('shared')),
+    url: urlOf(PORT),
+    reuseExistingServer: false,
+    timeout: 120_000,
+  },
+});
