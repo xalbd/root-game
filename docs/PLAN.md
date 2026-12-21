@@ -255,8 +255,8 @@ tester that writes tests from the Law without reading the implementation.
 
 ## 10. Open questions
 
-1. **Is Cloudflare fine?** Deploying needs a free account. Everything else in milestone 0 runs locally.
-2. **Does someone own the physical game?** We need its boards and map to check the values above.
+1. ~~Is Cloudflare fine?~~ Yes.
+2. ~~Does someone own the physical game?~~ Yes. The values to compare are in [docs/check](check/README.md).
 3. **Show the Alliance's supporter count to everyone?** The Law hides the cards but never mentions the count. Proposed: yes.
 
 Existing alternatives: [Root Digital](https://ledergames.com/products/root-digital) and the free, open-source
