@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import type { GameEvent, GameState } from '../src/index.ts';
+import { type GameEvent, type GameState, undoStatus } from '../src/index.ts';
 import { mayMove, rulerOf } from '../src/rules/queries.ts';
 import { act, custom, decisionOf, lastEvents, tryAct } from './helpers.ts';
 
@@ -134,6 +134,20 @@ describe('cards and winning', () => {
     expect(s.state.hands[0]).toContain('plain-fox-1');
     expect(s.state.deck.toSorted()).toEqual(['plain-fox-2', 'plain-mouse-1']);
     expect(s.state.discard).toEqual([]);
+  });
+  test('law 2.1: a card discarded while both piles are empty becomes the deck, and that is a barrier', () => {
+    let s = custom((x) => {
+      x.warriors = { mid: { 0: 2, 1: 3 }, nw: {}, ne: {}, sw: {}, se: {} };
+      x.hands = [[], ['ambush-mouse-1']];
+      x.deck = [];
+    });
+    s = act(act(s, 0, 'battle:mid:1'), 1, 'play:ambush-mouse-1');
+    expect(s.state).toMatchObject({ deck: ['ambush-mouse-1'], discard: [] });
+    const events = lastEvents(s);
+    const played = events.findIndex((e) => e.type === 'cardMoved');
+    expect(events[played + 1]).toEqual({ type: 'deckShuffled', order: ['ambush-mouse-1'] });
+    expect(events.some((e) => e.type === 'diceRolled')).toBe(false);
+    expect(undoStatus(s, 1).mode).toBe('ask');
   });
   test('law 3.1: winning is immediate and ends every decision', () => {
     let s = duel(2, 3, [[], ['ambush-mouse-1']]);

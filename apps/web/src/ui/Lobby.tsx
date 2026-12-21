@@ -19,13 +19,11 @@ export function Lobby({ room }: { room: RoomState }) {
         <ConnectionStatus />
       </header>
       <Notice />
-      {!joined && <Welcome room={room} watching={watching} />}
+      {!joined && (room.view || !room.readOnly) && <Welcome room={room} watching={watching} />}
       <Players room={room} />
-      {joined && room.status === 'lobby' && <Start room={room} />}
-      {joined && room.status !== 'lobby' && (
-        <p className="panel p-4 font-medium">
-          This game was saved by an older version of the rules and can no longer be shown.
-        </p>
+      {joined && room.status === 'lobby' && !room.readOnly && <Start room={room} />}
+      {room.status !== 'lobby' && !room.view && (
+        <p className="panel p-4 font-medium">The board can't be shown either.</p>
       )}
       <section className="panel grid gap-4 p-4">
         <RoomLink code={room.code} />
@@ -111,7 +109,7 @@ function JoinForm({ code }: { code: string }) {
 function Players({ room }: { room: RoomState }) {
   const { status, busy } = useRoom();
   const canRemove = (p: RoomState['players'][number]) =>
-    room.you !== null && room.status === 'lobby' && (p.id === room.you || !p.connected);
+    room.you !== null && room.status === 'lobby' && !room.readOnly && (p.id === room.you || !p.connected);
   return (
     <section className="panel grid gap-2 p-4">
       <h2 className="text-lg font-semibold">

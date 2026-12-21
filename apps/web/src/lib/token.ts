@@ -31,14 +31,17 @@ export function saveToken(code: string, token: string) {
 }
 
 /** The server doesn't know this token. Go back to the one before it, if there was one. */
-export function rejectToken(code: string) {
+export function rejectToken(code: string, token: string | null) {
+  if (loadToken(code) !== token) return;
   const before = replaced.get(code);
   replaced.delete(code);
   if (before) return saveToken(code, before);
-  forgetToken(code);
+  forgetToken(code, token);
 }
 
-export function forgetToken(code: string) {
+/** Does nothing if another tab has stored a newer token in the meantime. */
+export function forgetToken(code: string, token: string | null) {
+  if (loadToken(code) !== token) return;
   memory.delete(code);
   try {
     localStorage.removeItem(key(code));

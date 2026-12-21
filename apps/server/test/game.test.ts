@@ -1,6 +1,6 @@
 import { evictDurableObject, runDurableObjectAlarm, runInDurableObject } from 'cloudflare:test';
 import type { LogEntry, Seat } from '@root/engine';
-import type { RoomState } from '@root/protocol';
+import { CLOSE_REPLACED, type RoomState } from '@root/protocol';
 import { expect, test, vi } from 'vitest';
 import {
   attackIntoAmbush,
@@ -126,7 +126,7 @@ test('a token brings back the same seat and the whole log', async () => {
 test('a player counts as away while their socket is still closing', async () => {
   const { code } = await startGame();
   await runInDurableObject(stubOf(code), (room, ctx) => {
-    const playerIdOf = (w: WebSocket) => w.deserializeAttachment().playerId;
+    const playerIdOf = (w: WebSocket) => w.deserializeAttachment().viewer?.playerId;
     const [ws, other] = ctx.getWebSockets().filter(playerIdOf) as [WebSocket, WebSocket];
     ws.close();
     // Over a real network it is still listed when the room hears about it.
@@ -186,7 +186,7 @@ test('a bad token is an error, not a seat among the spectators', async () => {
     tab.send({ type: 'hello', token: bad });
     expect(await tab.next()).toEqual({ type: 'error', error: 'bad-token' });
   }
-  tab.send({ type: 'undo' });
+  tab.send({ type: 'undo', expectedVersion: 0, mode: 'free' });
   expect(await tab.next()).toMatchObject({ type: 'error', error: 'bad-message' });
   await play(game, 0, 'recruit');
   await settle();
@@ -212,7 +212,7 @@ test('nothing is accepted before hello, but it can follow right behind', async (
 
 test('stale, foreign and illegal intents change nothing', async () => {
   const game = await startGame();
-  const intent = { decisionId: seat(game, 0).decision.id, expectedVersion: 0, optionId: 'recruit' };
+  const intent = { decisionId: seat(game, 0).decision.id, optionId: 'recruit' };
   const detail = async (tab: Tab, change: object) => {
     tab.send(JSON.stringify({ type: 'intent', intent: { ...intent, ...change } }));
     const error = await tab.error();
@@ -242,7 +242,7 @@ test('bad messages get an error and do no harm', async () => {
     '[]',
     '{"type":"cheat"}',
     '{"type":"answerUndo","requestId":"1","approve":true}',
-    `{"type":"intent","intent":{"decisionId":"0.0","expectedVersion":0,"optionId":"end","param":${'['.repeat(1900)}${']'.repeat(1900)}}}`,
+    `{"type":"intent","intent":{"decisionId":"0.0","optionId":"end","param":${'['.repeat(1900)}${']'.repeat(1900)}}}`,
     JSON.stringify({ type: 'hello', padding: 'x'.repeat(5000) }),
     new ArrayBuffer(8),
   ];
@@ -262,10 +262,42 @@ test('a flood closes the socket that sends it, and only that one', async () => {
   await play(game, 0, 'recruit');
 });
 
-test('a room holds a limited number of sockets', async () => {
+test('a full room makes way for newcomers, but never at the cost of a player', async () => {
   const code = await createRoom();
-  for (let i = 0; i < 40; i++) await Tab.open(code);
-  expect((await get(`/api/rooms/${code}/ws`, { Upgrade: 'websocket' })).status).toBe(503);
+  const { token } = await joinRoom(code, 'Ann');
+  const ann = await Tab.enter(code, token);
+  const watchers = await Promise.all(Array.from({ length: 37 }, () => Tab.enter(code)));
+  const silent = [await Tab.open(code), await Tab.open(code)];
+  const isClosed = (tab: Tab | undefined) => until(() => tab?.closed === CLOSE_REPLACED);
+
+  const newcomers = [await Tab.enter(code)];
+  await isClosed(silent[0]);
+  expect(silent[1]?.closed).toBeNull();
+  newcomers.push(await Tab.enter(code));
+  await isClosed(silent[1]);
+  await evictDurableObject(stubOf(code)); // the order of arrival is kept
+  newcomers.push(await Tab.enter(code), await Tab.enter(code));
+  await until(() => watchers.filter((w) => w.closed === CLOSE_REPLACED).length === 2);
+  expect([ann, ...newcomers].map((t) => t.closed)).toEqual([null, null, null, null, null]);
+  ann.send({ type: 'start' });
+  expect((await ann.error()).error).toBe('not-enough-players');
+});
+
+test('a player has at most five sockets, and the newest stay', async () => {
+  const game = await startGame();
+  const tabs = [seat(game, 0)];
+  for (let i = 0; i < 6; i++) tabs.push(await Tab.enter(game.code, token(game, 0)));
+  await until(() => tabs.filter((t) => t.closed !== null).length === 2);
+  expect(tabs.map((t) => t.closed)).toEqual([
+    CLOSE_REPLACED,
+    CLOSE_REPLACED,
+    ...Array.from({ length: 5 }, () => null),
+  ]);
+  const last = tabs.at(-1) as Tab;
+  last.choose('recruit');
+  await sync([last, game.spectator, seat(game, 1)], 1);
+  expect(game.spectator.latest.players.every((p) => p.connected)).toBe(true);
+  expect(seat(game, 1).closed).toBeNull();
 });
 
 test('undo is free for your own latest action', async () => {
@@ -276,7 +308,7 @@ test('undo is free for your own latest action', async () => {
   expect(seat(game, 1).latest.undo.mode).toBe('none');
   expect(await count(game.code, 'snapshots')).toBe(1);
 
-  seat(game, 0).send({ type: 'undo' });
+  seat(game, 0).undo();
   await sync(game.all, 2);
   expect(game.spectator.latest.view?.seats[0]?.supply).toBe(8);
   expect(game.spectator.log.at(-1)).toEqual({
@@ -294,7 +326,7 @@ test('undoing a draw needs everyone, and the request survives eviction', async (
   const game = await startGame(['Ann', 'Bob', 'Cat']);
   await play(game, 0, 'draw');
   expect(seat(game, 0).latest.undo.mode).toBe('ask');
-  seat(game, 0).send({ type: 'undo' });
+  seat(game, 0).undo();
   await until(() => game.all.every((t) => t.latest.undo.request !== null));
   expect(game.spectator.latest.undo.request).toEqual({ id: 1, by: 0, approvals: [] });
   await evictDurableObject(stubOf(game.code));
@@ -310,10 +342,45 @@ test('undoing a draw needs everyone, and the request survives eviction', async (
   expect(game.spectator.log.at(-1)).toMatchObject({ type: 'undo', agreed: true });
 });
 
+test('an undo that no longer means what the button said is refused', async () => {
+  const game = await startGame();
+  const tab = seat(game, 0);
+  const refused = async (expectedVersion: number, mode: 'free' | 'ask') => {
+    tab.send({ type: 'undo', expectedVersion, mode });
+    expect(await tab.error()).toMatchObject({ error: 'refused', detail: 'stale' });
+  };
+  await play(game, 0, 'recruit');
+  await refused(0, 'free');
+  await refused(1, 'ask');
+  await play(game, 0, 'draw');
+  await refused(2, 'free');
+  expect(tab.latest).toMatchObject({ version: 2, undo: { request: null } });
+  tab.undo();
+  await until(() => tab.latest.undo.request !== null);
+});
+
+test('a refused action brings the screen up to date, and then says why', async () => {
+  const game = await startGame();
+  await play(game, 0, 'draw');
+  seat(game, 0).undo();
+  const ben = seat(game, 1);
+  await until(() => ben.latest.undo.request !== null);
+  await query(game.code, `UPDATE meta SET json = json_set(json, '$.game.undo.expiresAt', 1)`);
+  await evictDurableObject(stubOf(game.code));
+
+  const before = ben.messages.length;
+  ben.send({ type: 'answerUndo', requestId: 1, approve: true });
+  await until(() => ben.messages.length === before + 2);
+  expect(ben.messages.slice(before)).toMatchObject([
+    { type: 'state', version: 1, undo: { request: null }, log: { from: 2, entries: [] } },
+    { type: 'error', error: 'refused', detail: 'no-request' },
+  ]);
+});
+
 test('one refusal ends an undo request', async () => {
   const game = await startGame();
   await play(game, 0, 'draw');
-  seat(game, 0).send({ type: 'undo' });
+  seat(game, 0).undo();
   await until(() => seat(game, 1).latest.undo.request !== null);
   seat(game, 1).send({ type: 'answerUndo', requestId: 1, approve: false });
   await until(() => game.all.every((t) => t.latest.undo.request === null));
@@ -353,7 +420,7 @@ test('a game from other rules can be watched but not played', async () => {
   await evictDurableObject(stubOf(game.code));
   const tab = await Tab.enter(game.code, token(game, 0));
   expect(tab.latest.view?.seats[0]?.supply).toBe(7);
-  expect(tab.latest.undo.mode).toBe('none');
+  expect(tab.latest).toMatchObject({ readOnly: true, undo: { mode: 'none' } });
   tab.choose('recruit');
   expect(await tab.error()).toMatchObject({ error: 'refused', detail: expect.stringContaining('version') });
 
@@ -377,6 +444,16 @@ test('a room is deleted 90 days after its last change', async () => {
   expect(await alarm()).toBe(changed + 90 * DAY);
 
   await query(game.code, `UPDATE meta SET changed = ${Date.now() - 91 * DAY}`);
+  // A clean-up that fails leaves everything as it was, so that the next attempt can do it.
+  await runInDurableObject(stub, async (room, { storage }) => {
+    Object.defineProperty(storage, 'deleteAll', {
+      configurable: true,
+      value: () => Promise.reject(new Error('disk trouble')),
+    });
+    await expect(room.alarm()).rejects.toThrow('disk trouble');
+    Reflect.deleteProperty(storage, 'deleteAll');
+  });
+  expect((await Tab.enter(game.code)).latest.version).toBe(1);
   await runDurableObjectAlarm(stub);
   await until(() => game.all.every((t) => t.closed !== null));
   expect(await query(game.code, 'SELECT name FROM sqlite_master')).toEqual([]);

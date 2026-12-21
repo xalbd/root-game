@@ -36,3 +36,19 @@ test('a player who drops out gets their seat, hand and open question back', asyn
   await change(everyone, () => first.button('End turn').click());
   await expect(second.banner).toContainText('Your turn');
 });
+
+test('with too many tabs open, the oldest stops and does not fight for its place', async ({ meet }) => {
+  const { link, first, players } = await startGame(meet);
+  const oldest = first.page;
+  for (let i = 0; i < 5; i++) {
+    await first.open(link);
+    await expect(first.banner).toContainText('Your turn');
+  }
+  await expect(oldest.getByRole('alert')).toContainText('open in too many tabs');
+  await expect(oldest.getByRole('button', { name: 'End turn' })).toBeDisabled();
+  await change(players, () => first.button(/^Recruit/).click());
+
+  await oldest.getByRole('button', { name: 'Reconnect' }).click();
+  await expect(oldest.getByRole('heading', { name: 'Choose an action (2 left)' })).toBeVisible();
+  await expect(oldest.getByRole('button', { name: 'Reconnect' })).toHaveCount(0);
+});

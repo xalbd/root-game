@@ -1,5 +1,5 @@
 import type { Decision, Unavailable } from '@root/engine';
-import { type ReactNode, useEffect, useRef } from 'react';
+import type { ReactNode } from 'react';
 import { actionName, choiceLabel, describeOption, lookLabel, question } from '../lib/choiceText.ts';
 import { type Choice, type Draft, type Gesture, isPlain, type Stage, stageOf } from '../lib/choose.ts';
 import type { Names } from '../lib/names.ts';
@@ -17,18 +17,9 @@ interface Props {
 /** The current choice as a list of buttons. Everything the board offers can also be done from here. */
 export function Actions({ decision, draft, names, disabled, onGesture }: Props) {
   const stage = stageOf(decision, draft);
-  const heading = useRef<HTMLHeadingElement>(null);
-  const stageKey = `${decision.id} ${stage.at} ${draft.steps.length}`;
-
-  // The pressed button is gone after each step. Keyboard users would otherwise start again at the top of the page.
-  // biome-ignore lint/correctness/useExhaustiveDependencies: runs when the step changes
-  useEffect(() => {
-    if (draft.decisionId && document.activeElement === document.body) heading.current?.focus();
-  }, [stageKey]);
-
   return (
     <div className="grid content-start gap-2.5">
-      <h3 ref={heading} tabIndex={-1} className="text-base font-semibold outline-none">
+      <h3 tabIndex={-1} className="text-base font-semibold outline-none">
         {title(stage, decision, names)}
       </h3>
       <fieldset disabled={disabled} className="grid gap-2.5">

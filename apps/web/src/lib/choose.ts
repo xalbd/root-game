@@ -171,8 +171,8 @@ export function perform(d: Decision, before: Draft, g: Gesture): { draft: Draft;
   }
 }
 
-export function toIntent(d: Decision, version: number, chosen: Chosen): Intent {
-  return { decisionId: d.id, expectedVersion: version, ...chosen };
+export function toIntent(d: Decision, chosen: Chosen): Intent {
+  return { decisionId: d.id, ...chosen };
 }
 
 /** What the board should point out for the choice in progress. */

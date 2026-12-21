@@ -1,17 +1,30 @@
 import { evolve } from './evolve.ts';
 import { nextInt, shuffled } from './rng.ts';
-import type { Decision, Frame, GameEvent, GameState, Intent, Json, Option, Param, Seat } from './types.ts';
+import type {
+  Decision,
+  Frame,
+  GameEvent,
+  GameState,
+  Intent,
+  Json,
+  Option,
+  Param,
+  PendingDecision,
+  Seat,
+} from './types.ts';
 
-/** The only way rules may change the game. */
+/** The only way rules may change the game. Belongs to one frame, the one that is running or being answered. */
 export interface Ctx {
   readonly s: GameState;
   /** Apply an event and record it. Ignored once somebody has won, since winning is immediate (Law 3.1). */
   emit(e: GameEvent): void;
   /** Score simultaneously, then check for a win. */
   score(entries: { seat: Seat; points: number; reason: string }[]): void;
-  /** Start a nested rule. The current frame resumes when it pops. */
+  /** Start a nested rule on top of everything else. This frame resumes when it pops. */
   push(kind: string, step: string, data?: Json): void;
+  /** End this frame. */
   pop(): void;
+  /** Change this frame's step, even if others are now above it. */
   goto(step: string, data?: Json): void;
   ask(d: Omit<Decision, 'id'>): void;
   rollDie(): number;
@@ -42,11 +55,26 @@ function top(s: GameState): Frame {
   return f;
 }
 
-function context(s: GameState, events: GameEvent[], version: number, rules: Rules): Ctx {
+/** A game being changed, and where its events go. New decisions belong to `version`. */
+interface Run {
+  s: GameState;
+  events: GameEvent[];
+  version: number;
+  rules: Rules;
+}
+
+function frameOf(s: GameState, d: PendingDecision): Frame {
+  const f = s.stack.find((x) => x.id === d.frame);
+  if (!f) throw new Error(`the frame that asked ${d.kind} is gone`);
+  return f;
+}
+
+function context({ s, events, version, rules }: Run, frame: Frame): Ctx {
   const emit = (e: GameEvent) => {
     if (s.winners.length > 0) return;
     evolve(s, e);
     events.push(e);
+    if (e.type === 'cardMoved') refillDeck(s, emit);
   };
   return {
     s,
@@ -64,19 +92,18 @@ function context(s: GameState, events: GameEvent[], version: number, rules: Rule
       }
     },
     push(kind, step, data = null) {
-      s.stack.push({ kind, step, data });
+      s.stack.push({ id: s.nextFrameId++, kind, step, data });
     },
     pop() {
-      s.stack.pop();
+      s.stack = s.stack.filter((f) => f.id !== frame.id);
     },
     goto(step, data) {
-      const f = top(s);
-      f.step = step;
-      if (data !== undefined) f.data = data;
+      frame.step = step;
+      if (data !== undefined) frame.data = data;
     },
     ask(d) {
       // Versions never repeat, so neither do ids.
-      s.pending.push({ ...d, id: `${version}.${s.pending.length}` });
+      s.pending.push({ ...d, id: `${version}.${s.pending.length}`, frame: frame.id });
     },
     rollDie() {
       const [n, rng] = nextInt(s.rng, 4);
@@ -84,34 +111,37 @@ function context(s: GameState, events: GameEvent[], version: number, rules: Rule
       return n;
     },
     draw(seat) {
-      reshuffleIfEmpty(s, emit);
       const card = s.deck.at(-1);
       if (card === undefined) return;
       emit({ type: 'cardMoved', card, from: { zone: 'deck' }, to: { zone: 'hand', seat } });
-      reshuffleIfEmpty(s, emit);
     },
   };
 }
 
-/** Law 2.1: an empty deck is reshuffled from the discard pile immediately. */
-function reshuffleIfEmpty(s: GameState, emit: (e: GameEvent) => void) {
+/** Law 2.1: as soon as the deck is empty and there is a discard pile, that becomes the new deck. */
+function refillDeck(s: GameState, emit: (e: GameEvent) => void) {
   if (s.deck.length > 0 || s.discard.length === 0) return;
   const [order, rng] = shuffled(s.rng, s.discard);
   s.rng = rng;
   emit({ type: 'deckShuffled', order });
 }
 
-function run(s: GameState, c: Ctx, rules: Rules) {
+function run(r: Run) {
+  const { s, rules } = r;
   for (let i = 0; ; i++) {
     if (s.winners.length > 0) {
       s.stack = [];
       s.pending = [];
       return;
     }
-    if (s.pending.length > 0) return;
+    if (s.pending.length > 0) {
+      // Caught here, because once saved the question could never be answered.
+      for (const p of s.pending) frameOf(s, p);
+      return;
+    }
     if (i > MAX_FRAMES_PER_STEP) throw new Error(`rules loop in ${top(s).kind}/${top(s).step}`);
     const f = top(s);
-    handler(rules, f).enter(c, f);
+    handler(rules, f).enter(context(r, f), f);
   }
 }
 
@@ -125,15 +155,15 @@ function handler(rules: Rules, f: Frame): FrameHandler {
 export function begin(initial: GameState, version: number, rules: Rules) {
   const state = structuredClone(initial);
   const events: GameEvent[] = [];
-  run(state, context(state, events, version, rules), rules);
+  run({ s: state, events, version, rules });
   return { state, events };
 }
 
 /** Answer one decision. Never changes its input. */
 export function step(prev: GameState, version: number, seat: Seat, intent: Intent, rules: Rules): StepResult {
-  if (intent.expectedVersion !== version) return { ok: false, error: 'stale' };
-  const found = prev.pending.find((p) => p.id === intent.decisionId && p.seat === seat);
-  if (!found) return { ok: false, error: 'not-your-decision' };
+  const found = prev.pending.find((p) => p.id === intent.decisionId);
+  if (!found) return { ok: false, error: 'stale' };
+  if (found.seat !== seat) return { ok: false, error: 'not-your-decision' };
   const option = found.options.find((o) => o.id === intent.optionId);
   if (!option) return { ok: false, error: 'illegal-option' };
   if (!validParam(option.param, intent.param)) return { ok: false, error: 'illegal-param' };
@@ -141,12 +171,12 @@ export function step(prev: GameState, version: number, seat: Seat, intent: Inten
   const state = structuredClone(prev);
   const events: GameEvent[] = [];
   state.pending = state.pending.filter((p) => p.id !== found.id);
-  const c = context(state, events, version + 1, rules);
-  const f = top(state);
+  const r: Run = { s: state, events, version: version + 1, rules };
+  const f = frameOf(state, found);
   const answer = handler(rules, f).answer;
   if (!answer) throw new Error(`${f.kind} asked a question it can't take an answer to`);
-  answer(c, f, found, option, intent.param);
-  run(state, c, rules);
+  answer(context(r, f), f, found, option, intent.param);
+  run(r);
   return { ok: true, state, events };
 }
 

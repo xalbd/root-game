@@ -41,7 +41,6 @@ export const toyTurn: FrameHandler = {
   answer(c, f, d, o, param) {
     if (o.action === 'end') return c.goto('end');
     const { actionsLeft } = f.data as Turn;
-    // Before pushing a battle, so it is this frame that changes.
     c.goto('act', { actionsLeft: actionsLeft - 1 });
     const from = o.from?.at === 'clearing' ? o.from.clearing : null;
     const to = o.to?.at === 'clearing' ? o.to.clearing : null;

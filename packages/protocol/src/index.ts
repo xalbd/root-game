@@ -30,7 +30,6 @@ export type JoinReply = { playerId: number; token: string };
 const json: z.ZodType<Json> = z.json();
 export const intent = z.object({
   decisionId: z.string().max(40),
-  expectedVersion: z.number().int(),
   optionId: z.string().max(200),
   param: json.optional(),
 });
@@ -42,10 +41,14 @@ export const clientMessage = z.discriminatedUnion('type', [
   /** Before the start only: yourself, or a player who isn't connected. */
   z.object({ type: z.literal('removePlayer'), playerId: z.number().int() }),
   z.object({ type: z.literal('intent'), intent }),
-  z.object({ type: z.literal('undo') }),
+  /** Says what the player saw, so that an undo never takes back something else or asks unexpectedly. */
+  z.object({ type: z.literal('undo'), expectedVersion: z.number().int(), mode: z.enum(['free', 'ask']) }),
   z.object({ type: z.literal('answerUndo'), requestId: z.number().int(), approve: z.boolean() }),
 ]);
 export type ClientMessage = z.infer<typeof clientMessage>;
+
+/** WebSocket close code: this socket had to make room for a newer one. Don't reconnect without being asked. */
+export const CLOSE_REPLACED = 4001;
 
 export interface PlayerInfo {
   id: number;
@@ -65,6 +68,8 @@ export interface RoomState {
   type: 'state';
   code: string;
   status: 'lobby' | 'playing' | 'finished';
+  /** Saved under other rules than the server runs now: it can be looked at, but nothing can be done. */
+  readOnly: boolean;
   players: PlayerInfo[];
   /** Your player id, or null for a spectator. */
   you: number | null;
@@ -89,7 +94,9 @@ export type ErrorCode =
   | 'not-a-player'
   | 'not-started'
   | 'too-many-rooms'
-  /** Any refusal from the engine, such as a stale version. */
+  | 'too-many-requests'
+  /** Any refusal from the engine, such as an answer to an old question. */
   | 'refused';
 export type ErrorReply = { error: ErrorCode; detail?: string };
+/** An action that is refused gets the current state first, then the error. */
 export type ServerMessage = RoomState | ({ type: 'error' } & ErrorReply);

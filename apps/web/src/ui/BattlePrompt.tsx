@@ -19,7 +19,9 @@ export function BattlePrompt({ decision, battle, view, names, disabled, onGestur
   const here = view.clearings.find((c) => c.id === battle.at)?.warriors ?? {};
   return (
     <div className="grid content-start gap-2.5">
-      <h3 className="text-base font-semibold">Battle in {names.clearing(battle.at)}</h3>
+      <h3 tabIndex={-1} className="text-base font-semibold outline-none">
+        Battle in {names.clearing(battle.at)}
+      </h3>
       <dl className="flex flex-wrap gap-x-6 gap-y-1">
         <Side side="Attacker" seat={battle.attacker} {...{ here, view, names }} />
         <Side side="Defender" seat={battle.defender} {...{ here, view, names }} />

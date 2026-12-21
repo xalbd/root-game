@@ -29,7 +29,6 @@ export function decisionOf(s: Session, seat: Seat) {
 export function tryAct(s: Session, seat: Seat, optionId: string, param?: Json) {
   return applyIntent(s, seat, {
     decisionId: decisionOf(s, seat).id,
-    expectedVersion: s.version,
     optionId,
     ...(param === undefined ? {} : { param }),
   });

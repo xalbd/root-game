@@ -14,8 +14,10 @@ const SITE = 'https://root.test';
 /** Each request comes from a new address, so that tests do not use up a shared allowance. */
 let address = 0;
 
-export const get = (path: string, headers: HeadersInit = {}) =>
-  exports.default.fetch(new Request(SITE + path, { headers }));
+export const get = (path: string, headers: Record<string, string> = {}) =>
+  exports.default.fetch(
+    new Request(SITE + path, { headers: { 'CF-Connecting-IP': `test-${address++}`, ...headers } }),
+  );
 
 export const post = (path: string, body?: unknown, headers: Record<string, string> = {}) =>
   exports.default.fetch(
@@ -110,12 +112,17 @@ export class Tab {
     return d;
   }
 
+  /** Presses the button as it is on screen now. */
+  undo() {
+    const { version, undo } = this.latest;
+    this.send({ type: 'undo', expectedVersion: version, mode: undo.mode === 'ask' ? 'ask' : 'free' });
+  }
+
   choose(optionId: string, param?: Json) {
     this.send({
       type: 'intent',
       intent: {
         decisionId: this.decision.id,
-        expectedVersion: this.latest.version,
         optionId,
         ...(param === undefined ? {} : { param }),
       },

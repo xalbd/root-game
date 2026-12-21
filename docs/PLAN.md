@@ -76,7 +76,8 @@ client <--view + events--
 
 The engine always holds a list of **pending decisions**, each owned by a seat. That seat is often not the active
 player: ambush, Field Hospitals, Outrage, choosing casualties. Rules in progress sit on a **stack of plain-JSON
-frames**, so a game can be saved mid-battle and resumed days later.
+frames**, so a game can be saved mid-battle and resumed days later. Several seats can decide at once: each answer goes
+to the frame that asked, even if another answer has put new frames on top of it.
 
 ```ts
 interface GameState {
@@ -87,7 +88,7 @@ interface GameState {
   board: BoardState; zones: CardZones;
   rng: RngState;                       // never leaves the server
   turn: { seat: Seat; phase: Phase };
-  stack: Frame[];                      // rules in progress
+  stack: Frame[];                      // rules in progress, each with an id of its own
   pending: Decision[];                 // who must act, and on what
 }
 interface Decision {
@@ -100,10 +101,10 @@ type Param =                           // closed set, one shared validator
   | { type: 'subset'; k: number; of: Id[] }                  // damage 3 of these items
   | { type: 'allocate'; total: number; max: Record<Id, number> }; // wood from several clearings
 interface Intent {                     // anything more complex becomes a follow-up decision
-  decisionId: string; expectedVersion: number;   // stops double clicks and stale tabs
+  decisionId: string;                  // never reused, which stops double clicks and stale tabs
   optionId: string; param?: Json;
 }
-step(state, seat, intent): { state, events } | { error }
+step(state, version, seat, intent): { state, events } | { error }
 viewFor(state, seat | null): PlayerView
 redactEvent(event, seat | null): PublicEvent
 ```

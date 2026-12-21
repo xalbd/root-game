@@ -32,6 +32,7 @@ async function route(request: Request, env: Env): Promise<Response> {
   const [, rawCode, endpoint] = /^\/api\/rooms\/([^/]+)\/(players|ws)$/.exec(url.pathname) ?? [];
   if (!endpoint) return fail(404, { error: 'bad-message', detail: 'No such address.' });
   if (request.method !== (endpoint === 'ws' ? 'GET' : 'POST')) return wrongMethod();
+  if (!(await allowed(env.ROOM_LIMIT, request))) return fail(429, { error: 'too-many-requests' });
 
   const code = roomCode.safeParse(rawCode);
   if (!code.success) return fail(404, { error: 'no-such-room' });
@@ -46,10 +47,14 @@ async function route(request: Request, env: Env): Promise<Response> {
   return ok(reply);
 }
 
-async function createRoom(request: Request, env: Env): Promise<Response> {
+async function allowed(limit: RateLimit, request: Request): Promise<boolean> {
   const key = request.headers.get('CF-Connecting-IP') ?? 'unknown';
-  const { success } = await env.CREATE_LIMIT.limit({ key });
-  for (let i = 0; success && i < CODE_ATTEMPTS; i++) {
+  return (await limit.limit({ key })).success;
+}
+
+async function createRoom(request: Request, env: Env): Promise<Response> {
+  const tries = (await allowed(env.CREATE_LIMIT, request)) ? CODE_ATTEMPTS : 0;
+  for (let i = 0; i < tries; i++) {
     const code = newRoomCode();
     if (await env.ROOMS.getByName(code).create(code)) return ok({ code });
   }

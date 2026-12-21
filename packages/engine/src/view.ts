@@ -32,7 +32,17 @@ export function viewFor(s: GameState, viewer: Seat | null): PlayerView {
     deckCount: s.deck.length,
     discard: [...s.discard],
     waitingOn: s.pending.map(({ seat, kind, lawRef }) => ({ seat, kind, lawRef })),
-    decisions: s.pending.filter((p) => p.seat === viewer),
+    decisions: s.pending
+      .filter((p) => p.seat === viewer)
+      .map(({ id, seat, kind, lawRef, prompt, options, unavailable }) => ({
+        id,
+        seat,
+        kind,
+        lawRef,
+        prompt,
+        options,
+        unavailable,
+      })),
     winners: [...s.winners],
   };
 }

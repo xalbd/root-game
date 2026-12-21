@@ -24,13 +24,9 @@ const withoutIds = (s: Session) => ({
 
 test('a double click or a stale tab does nothing', () => {
   const s = newSession();
-  const intent = { decisionId: decisionOf(s, 0).id, expectedVersion: 0, optionId: 'recruit' };
+  const intent = { decisionId: decisionOf(s, 0).id, optionId: 'recruit' };
   const once = ok(applyIntent(s, 0, intent));
   expect(applyIntent(once, 0, intent)).toEqual({ ok: false, error: 'stale' });
-  expect(applyIntent(once, 0, { ...intent, expectedVersion: 1 })).toEqual({
-    ok: false,
-    error: 'not-your-decision',
-  });
   expect(applyIntent(s, 1, intent)).toEqual({ ok: false, error: 'not-your-decision' });
   expect(applyIntent(s, 0, { ...intent, optionId: 'win' })).toEqual({ ok: false, error: 'illegal-option' });
 });
@@ -44,6 +40,11 @@ test('undoing your own move is free and exact, but the version still rises', () 
   expect(back.version).toBe(2);
   expect(back.state.pending[0]?.id).not.toBe(s.state.pending[0]?.id);
   expect(back.log.at(-1)).toMatchObject({ type: 'undo', toVersion: 0, agreed: false });
+  // An answer to the question as it was first asked, or to the one that was undone.
+  for (const old of [s, moved]) {
+    const intent = { decisionId: decisionOf(old, 0).id, optionId: 'recruit' };
+    expect(applyIntent(back, 0, intent)).toEqual({ ok: false, error: 'stale' });
+  }
 });
 
 test('drawing a card is a barrier: everyone else must agree, and the deck is reshuffled', () => {

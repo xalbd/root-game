@@ -2,17 +2,21 @@ import type { RoomState } from '@root/protocol';
 import { join, type Names } from '../lib/names.ts';
 import { send } from '../lib/store.ts';
 
-export function UndoButton({ undo, disabled }: { undo: RoomState['undo']; disabled: boolean }) {
-  if (undo.request) return null;
-  const ask = undo.mode === 'ask';
+export function UndoButton({
+  undo: { mode, request },
+  version,
+  disabled,
+}: Pick<RoomState, 'undo' | 'version'> & { disabled: boolean }) {
+  if (request) return null;
+  const ask = mode === 'ask';
   return (
     <button
       type="button"
       className="btn shrink-0"
-      disabled={disabled || undo.mode === 'none'}
+      disabled={disabled || mode === 'none'}
       title={ask ? undefined : 'Take back your last action'}
       aria-describedby={ask ? 'undo-help' : undefined}
-      onClick={() => send({ type: 'undo' })}
+      onClick={() => mode !== 'none' && send({ type: 'undo', expectedVersion: version, mode })}
     >
       {ask ? 'Ask to undo' : 'Undo'}
     </button>

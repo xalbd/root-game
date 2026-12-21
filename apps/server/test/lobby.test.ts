@@ -11,7 +11,15 @@ test('a new room has a readable code and nobody in it', async () => {
   const code = await createRoom();
   expect(code).toMatch(new RegExp(`^[${ROOM_CODE_ALPHABET}]{6}$`));
   const tab = await Tab.enter(code.toLowerCase());
-  expect(tab.latest).toMatchObject({ code, status: 'lobby', players: [], you: null, view: null, version: 0 });
+  expect(tab.latest).toMatchObject({
+    code,
+    status: 'lobby',
+    readOnly: false,
+    players: [],
+    you: null,
+    view: null,
+    version: 0,
+  });
 });
 
 test('a code that is taken is not handed out again', async () => {
@@ -87,7 +95,7 @@ test('starting takes two players, and one of them has to press the button', asyn
   const ann = await Tab.enter(code, (await joinRoom(code, 'Ann')).token);
   ann.send({ type: 'start' });
   expect(await ann.error()).toMatchObject({ error: 'not-enough-players' });
-  ann.send({ type: 'undo' });
+  ann.send({ type: 'undo', expectedVersion: 0, mode: 'free' });
   expect(await ann.error()).toMatchObject({ error: 'not-started' });
   await joinRoom(code, 'Bob');
   const spectator = await Tab.enter(code);
@@ -148,6 +156,20 @@ test('one address cannot create rooms without end', async () => {
   for (let i = 0; i < 60 && last === 201; i++) last = (await post('/api/rooms', {}, from)).status;
   limit.mockRestore();
   expect(last).toBe(429);
+});
+
+test('one address cannot connect without end, but a household can', async () => {
+  const from = { 'CF-Connecting-IP': 'busy' };
+  const path = `/api/rooms/${missing}`;
+  const statuses: number[] = [];
+  for (let i = 0; i < 300 && statuses.at(-1) !== 429; i++) {
+    statuses.push((await get(`${path}/ws`, { ...upgrade, ...from })).status);
+  }
+  expect(statuses.length).toBeGreaterThan(100);
+  const reply = await post(`${path}/players`, { name: 'Ann' }, from);
+  expect(reply.status).toBe(429);
+  expect(await reply.json()).toEqual({ error: 'too-many-requests' });
+  expect((await get(`${path}/ws`, upgrade)).status).toBe(404); // other addresses are not affected
 });
 
 test('before the start you can leave, and remove only players who are away', async () => {

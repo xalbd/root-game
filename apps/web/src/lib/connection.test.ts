@@ -1,8 +1,10 @@
+import { CLOSE_REPLACED } from '@root/protocol';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import { FakeSocket } from '../test/fakeSocket.ts';
 import { type Connection, connect, retryDelay, type Status } from './connection.ts';
 
 const state = { type: 'state' };
+const undo = { type: 'undo', expectedVersion: 1, mode: 'free' } as const;
 let connection: Connection;
 let statuses: Status[];
 let received: unknown[];
@@ -98,6 +100,21 @@ describe('reconnecting', () => {
     vi.advanceTimersByTime(500); // the scheduled attempt was replaced, not added to
     expect(FakeSocket.all).toHaveLength(2);
   });
+  test('is up to the player when a newer socket took the place', () => {
+    goLive();
+    FakeSocket.last.drop(CLOSE_REPLACED);
+    expect(statuses.at(-1)).toBe('stopped');
+    dispatchEvent(new Event('offline'));
+    dispatchEvent(new Event('online'));
+    document.dispatchEvent(new Event('visibilitychange'));
+    vi.advanceTimersByTime(60_000);
+    expect(FakeSocket.all).toHaveLength(1);
+    expect(onRefused).not.toHaveBeenCalled();
+
+    connection.restart();
+    goLive();
+    expect(statuses.at(-1)).toBe('live');
+  });
   test('ignores what an old socket still says', () => {
     const old = FakeSocket.last;
     connection.restart();
@@ -129,7 +146,7 @@ describe('a silent connection', () => {
   });
   test('is replaced when a message gets no answer', () => {
     goLive();
-    connection.send({ type: 'undo' });
+    connection.send(undo);
     vi.advanceTimersByTime(8_000);
     expect(statuses.at(-1)).toBe('waiting');
   });
@@ -137,12 +154,12 @@ describe('a silent connection', () => {
 
 describe('sending', () => {
   test('only works when live, and never queues', () => {
-    expect(connection.send({ type: 'undo' })).toBe(false);
+    expect(connection.send(undo)).toBe(false);
     goLive();
     expect(FakeSocket.last.sent).toHaveLength(1);
-    expect(connection.send({ type: 'undo' })).toBe(true);
+    expect(connection.send(undo)).toBe(true);
     FakeSocket.last.drop();
-    expect(connection.send({ type: 'undo' })).toBe(false);
+    expect(connection.send(undo)).toBe(false);
   });
   test('stop is final', () => {
     goLive();

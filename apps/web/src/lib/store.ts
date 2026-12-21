@@ -38,6 +38,8 @@ const initial: RoomStore = {
 export const useRoom = create<RoomStore>(() => initial);
 const set = useRoom.setState;
 let connection: Connection | null = null;
+/** What the current socket said hello with. Another tab may have stored a newer token since. */
+let usedToken: string | null = null;
 
 export function enterRoom(code: string) {
   leaveRoom();
@@ -45,7 +47,10 @@ export function enterRoom(code: string) {
   const { protocol, host } = location;
   connection = connect({
     url: `${protocol === 'https:' ? 'wss:' : 'ws:'}//${host}/api/rooms/${code}/ws`,
-    token: () => loadToken(code),
+    token: () => {
+      usedToken = loadToken(code);
+      return usedToken;
+    },
     onMessage: (m) => receive(code, m),
     onStatus: (status) => set(status === 'live' ? { status } : { status, busy: false }),
     onRefused: async () => {
@@ -67,17 +72,18 @@ export function receive(code: string, m: ServerMessage) {
     const { log, room } = useRoom.getState();
     const next = spliceLog(log, m.log);
     if (!next) return reconnect();
-    const moved = room?.version !== m.version;
+    const newDecision = room?.view?.decisions[0]?.id !== m.view?.decisions[0]?.id;
     if (room?.you != null && m.you === null) {
-      forgetToken(code);
+      if (loadToken(code) !== usedToken) return reconnect(); // we have joined again in another tab
+      forgetToken(code, usedToken);
       set({ notice: 'You are no longer in this game. You can join again.' });
     }
-    set({ room: m, log: next, busy: false, ...(moved ? { draft: emptyDraft } : {}) });
+    set({ room: m, log: next, busy: false, ...(newDecision ? { draft: emptyDraft } : {}) });
     return;
   }
   set({ busy: false, notice: errorText(m) });
   if (m.error === 'bad-token') {
-    rejectToken(code);
+    rejectToken(code, usedToken);
     reconnect();
   }
   if (m.error === 'no-such-room') giveUp();
@@ -97,10 +103,10 @@ export function send(message: ClientMessage) {
 export function gesture(g: Gesture) {
   const { room, draft, busy, status } = useRoom.getState();
   const decision = room?.view?.decisions[0];
-  if (!room || !decision || busy || status !== 'live') return;
+  if (!room || !decision || room.readOnly || busy || status !== 'live') return;
   const result = perform(decision, draft, g);
   set({ draft: result.draft });
-  if (result.chosen) send({ type: 'intent', intent: toIntent(decision, room.version, result.chosen) });
+  if (result.chosen) send({ type: 'intent', intent: toIntent(decision, result.chosen) });
 }
 
 export const dismissNotice = () => set({ notice: null });

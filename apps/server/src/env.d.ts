@@ -5,6 +5,7 @@ declare namespace Cloudflare {
   interface Env {
     ROOMS: DurableObjectNamespace<import('./gameRoom.ts').GameRoom>;
     CREATE_LIMIT: RateLimit;
+    ROOM_LIMIT: RateLimit;
   }
 }
 interface Env extends Cloudflare.Env {}

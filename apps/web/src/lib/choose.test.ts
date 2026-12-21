@@ -142,10 +142,9 @@ describe('at once', () => {
   });
 });
 
-test('an intent names the decision and the version it was made for', () => {
-  expect(toIntent(turn, 7, { optionId: 'draw' })).toEqual({
+test('an intent names the decision it was made for', () => {
+  expect(toIntent(turn, { optionId: 'draw' })).toEqual({
     decisionId: turn.id,
-    expectedVersion: 7,
     optionId: 'draw',
   });
 });

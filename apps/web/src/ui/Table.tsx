@@ -1,6 +1,6 @@
 import { type ClearingId, getMap, type PlayerView } from '@root/engine';
 import type { RoomState } from '@root/protocol';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { type Marks, marksFor, noMarks } from '../lib/choose.ts';
 import { activeBattle, groupLog } from '../lib/log.ts';
 import { makeNames, type Names } from '../lib/names.ts';
@@ -18,10 +18,11 @@ import { MapTable } from './MapTable.tsx';
 import { SeatCard } from './SeatCard.tsx';
 import { ConnectionStatus, Notice } from './Status.tsx';
 import { UndoButton, UndoHelp, UndoRequest } from './Undo.tsx';
+import { useKeepFocus } from './useKeepFocus.ts';
 
 export function Table({ room, view }: { room: RoomState; view: PlayerView }) {
   const { log, draft, status, busy } = useRoom();
-  const disabled = busy || status !== 'live';
+  const disabled = busy || status !== 'live' || room.readOnly;
   const names = useMemo(
     () =>
       makeNames(
@@ -45,6 +46,8 @@ export function Table({ room, view }: { room: RoomState; view: PlayerView }) {
   const head = headline(view, room.status, names);
   const inBattle = battle && decision?.kind.startsWith('battle.');
   const marks = decision && !inBattle ? marksFor(decision, draft) : noMarks;
+  const dock = useRef<HTMLDivElement>(null);
+  useKeepFocus(dock, `${decision?.id} ${draft.look} ${draft.steps.length}`);
 
   return (
     <div className="table-grid mx-auto grid min-h-dvh max-w-[120rem] content-start gap-3 p-2 lg:p-3">
@@ -89,9 +92,9 @@ export function Table({ room, view }: { room: RoomState; view: PlayerView }) {
         names={names}
         marks={marks}
         battleAt={battle?.at ?? null}
-        active={!!decision && !inBattle}
+        active={!!decision && !inBattle && !room.readOnly}
       />
-      <div className="grid gap-3 [grid-area:dock] lg:grid-cols-[3fr_2fr]">
+      <div ref={dock} className="grid gap-3 [grid-area:dock] lg:grid-cols-[3fr_2fr]">
         <section
           aria-label="Your actions"
           className="panel flex min-w-0 flex-col justify-between gap-3 p-3 lg:flex-row"
@@ -104,14 +107,14 @@ export function Table({ room, view }: { room: RoomState; view: PlayerView }) {
             ) : decision ? (
               <Actions {...{ decision, draft, names, disabled }} onGesture={gesture} />
             ) : (
-              <p className="text-muted">
+              <p tabIndex={-1} className="text-muted outline-none">
                 {view.you === null ? 'You are watching this game.' : 'Nothing for you to do right now.'}
               </p>
             )}
           </div>
           {view.you !== null && view.winners.length === 0 && (
             <div className="flex items-center gap-2 lg:max-w-40 lg:flex-col lg:items-end lg:text-right">
-              <UndoButton undo={room.undo} disabled={disabled} />
+              <UndoButton undo={room.undo} version={room.version} disabled={disabled} />
               <UndoHelp undo={room.undo} />
             </div>
           )}

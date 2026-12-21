@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import type { Status } from '../lib/connection.ts';
 import { dismissNotice, reconnect, useRoom } from '../lib/store.ts';
 
@@ -32,18 +33,37 @@ export function ConnectionStatus() {
   );
 }
 
+/** Messages about the room as a whole, and what just went wrong. */
 export function Notice() {
-  const notice = useRoom((s) => s.notice);
+  const { notice, status, room } = useRoom();
   return (
-    <div role="alert">
+    <div role="alert" className="grid gap-2">
+      {status === 'stopped' && (
+        <Message text="This room is open in too many tabs, so this one was disconnected and may be out of date.">
+          <button type="button" className="btn" onClick={reconnect}>
+            Reconnect
+          </button>
+        </Message>
+      )}
+      {room?.readOnly && (
+        <Message text="This room was saved by a different version of the rules. Nobody can play in it any more." />
+      )}
       {notice && (
-        <div className="flex items-center justify-between gap-3 rounded-lg border-2 border-ink bg-panel py-1.5 pr-1.5 pl-3">
-          <p className="text-sm font-medium">{notice}</p>
+        <Message text={notice}>
           <button type="button" className="btn" onClick={dismissNotice}>
             Close
           </button>
-        </div>
+        </Message>
       )}
+    </div>
+  );
+}
+
+function Message({ text, children }: { text: string; children?: ReactNode }) {
+  return (
+    <div className="flex min-h-11 items-center justify-between gap-3 rounded-lg border-2 border-ink bg-panel py-1.5 pr-1.5 pl-3">
+      <p className="text-sm font-medium">{text}</p>
+      {children}
     </div>
   );
 }

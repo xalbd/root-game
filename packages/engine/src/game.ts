@@ -5,7 +5,7 @@ import type { FactionId, GameState, RngState } from './core/types.ts';
 import { battle } from './rules/battle.ts';
 import { homeOf, toyTurn } from './rules/toyTurn.ts';
 
-export const SCHEMA = 1;
+export const SCHEMA = 2;
 export const RULES_VERSION = 'm0';
 export const MIN_PLAYERS = 2;
 export const MAX_PLAYERS = 4;
@@ -31,7 +31,8 @@ export function setUp(factions: FactionId[], seed: RngState): GameState {
     hands: factions.map(() => deck.splice(-3)), // Law 5.1.3: three cards each
     rng,
     turn: { seat: 0, number: 1 },
-    stack: [{ kind: 'turn', step: 'start', data: null }],
+    stack: [{ id: 0, kind: 'turn', step: 'start', data: null }],
+    nextFrameId: 1,
     pending: [],
     winners: [],
   };

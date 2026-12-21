@@ -1,10 +1,18 @@
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import { parsePath, readCode } from './router.ts';
-import { captureToken, loadToken, personalLink, rejectToken, saveToken, tokenInFragment } from './token.ts';
+import {
+  captureToken,
+  forgetToken,
+  loadToken,
+  personalLink,
+  rejectToken,
+  saveToken,
+  tokenInFragment,
+} from './token.ts';
 
 const CODE = 'BCDFGH';
 beforeEach(() => {
-  rejectToken(CODE);
+  rejectToken(CODE, loadToken(CODE));
   history.replaceState(null, '', '/');
 });
 afterEach(() => vi.restoreAllMocks());
@@ -45,10 +53,17 @@ describe('stored tokens', () => {
     history.replaceState(null, '', `/r/${CODE}#t=broken`);
     captureToken(CODE);
     expect(loadToken(CODE)).toBe('broken');
-    rejectToken(CODE);
+    rejectToken(CODE, loadToken(CODE));
     expect(loadToken(CODE)).toBe('good');
-    rejectToken(CODE);
+    rejectToken(CODE, loadToken(CODE));
     expect(loadToken(CODE)).toBeNull();
+  });
+  test('a newer token from another tab is left alone', () => {
+    saveToken(CODE, 'old');
+    localStorage.setItem(`root:token:${CODE}`, 'new');
+    rejectToken(CODE, 'old');
+    forgetToken(CODE, 'old');
+    expect(loadToken(CODE)).toBe('new');
   });
   test('work for this tab when storage is blocked', () => {
     vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {

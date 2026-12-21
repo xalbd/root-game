@@ -27,9 +27,12 @@ test('nobody is ever sent a card they may not see, or any random state', async (
               ? []
               : [...(before.state.hands[viewer] ?? []), ...(after.state.hands[viewer] ?? [])],
           );
-          const hidden = [...after.state.deck, ...after.state.hands.flat()].filter(
-            (c) => !known.has(c) && !before.state.discard.includes(c),
-          );
+          for (const card of before.state.discard) known.add(card);
+          // Played openly, even if the empty deck takes it at once.
+          for (const e of lastEvents(after)) {
+            if (e.type === 'cardMoved' && e.to.zone === 'discard') known.add(e.card);
+          }
+          const hidden = [...after.state.deck, ...after.state.hands.flat()].filter((c) => !known.has(c));
           for (const card of hidden) expect(wire).not.toContain(card);
           expect(wire).not.toContain('"rng"');
           expect(wire).not.toContain('"stack"');
@@ -73,7 +76,9 @@ test('an event nobody has classified is refused, not sent', () => {
 
 test('only the deciding seat gets options, reasons and prompts', () => {
   const s = newSession(3);
-  expect(viewFor(s.state, 0).decisions).toEqual([decisionOf(s, 0)]);
+  const { frame, ...decision } = decisionOf(s, 0);
+  expect(frame).toEqual(expect.any(Number)); // internal
+  expect(viewFor(s.state, 0).decisions).toEqual([decision]);
   expect(viewFor(s.state, 1).decisions).toEqual([]);
   expect(viewFor(s.state, 1).waitingOn).toEqual([{ seat: 0, kind: 'turn.action', lawRef: 'practice' }]);
 });

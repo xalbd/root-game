@@ -29,7 +29,6 @@ export function act(s: Session, optionId: string, param?: Json): Session {
   if (!d) throw new Error('nobody has anything to decide');
   const r = applyIntent(s, d.seat, {
     decisionId: d.id,
-    expectedVersion: s.version,
     optionId,
     ...(param === undefined ? {} : { param }),
   });
@@ -46,6 +45,7 @@ export function roomFor(s: Session, viewer: Seat | null): RoomState {
     type: 'state',
     code: 'BCDFGH',
     status: view.winners.length ? 'finished' : 'playing',
+    readOnly: false,
     players: view.seats.map(({ seat }) => ({
       id: seat + 1,
       name: NAMES[seat] ?? '',

@@ -8,7 +8,11 @@
   },
   "migrations": [{ "tag": "v1", "new_sqlite_classes": ["GameRoom"] }],
   // Per IP address and per Cloudflare location.
-  "ratelimits": [{ "name": "CREATE_LIMIT", "namespace_id": "1", "simple": { "limit": 20, "period": 60 } }],
+  "ratelimits": [
+    { "name": "CREATE_LIMIT", "namespace_id": "1", "simple": { "limit": 20, "period": 60 } },
+    // Joining and connecting. Four friends behind one router must be able to reconnect at the same time.
+    { "name": "ROOM_LIMIT", "namespace_id": "2", "simple": { "limit": 120, "period": 60 } }
+  ],
   // Wrangler insists that this exists. The dev and test scripts create it; before a deploy, the web build does.
   "assets": {
     "directory": "../web/dist",

@@ -1,10 +1,10 @@
-import type { ClientMessage, ServerMessage } from '@root/protocol';
+import { CLOSE_REPLACED, type ClientMessage, type ServerMessage } from '@root/protocol';
 
 /**
  * connecting  a socket is opening, or open but the server hasn't sent the game yet
  * live        the latest state is on screen and choices can be sent
  * waiting     the connection dropped; another attempt is scheduled
- * stopped     closed on purpose
+ * stopped     closed on purpose, by us or to make room for a newer socket. Only `restart` opens it again.
  */
 export type Status = 'connecting' | 'live' | 'waiting' | 'stopped';
 
@@ -80,8 +80,13 @@ export function connect(options: ConnectionOptions) {
       }
       onMessage(message);
     };
-    current.onclose = () => {
+    current.onclose = ({ code }) => {
       if (socket !== current) return;
+      if (code === CLOSE_REPLACED) {
+        // Reconnecting would push out another tab, which would push out this one.
+        drop();
+        return setStatus('stopped');
+      }
       scheduleRetry();
       if (!opened) onRefused?.();
     };
@@ -99,8 +104,12 @@ export function connect(options: ConnectionOptions) {
   }
 
   /** A dropped network rarely closes the socket, so start again as soon as the browser is back online. */
-  const onOnline = () => open();
-  const onOffline = () => scheduleRetry();
+  const onOnline = () => {
+    if (status !== 'stopped') open();
+  };
+  const onOffline = () => {
+    if (status !== 'stopped') scheduleRetry();
+  };
   const onVisibility = () => {
     if (document.hidden) return;
     if (status === 'waiting') open();

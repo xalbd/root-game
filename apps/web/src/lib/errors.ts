@@ -10,6 +10,7 @@ const TEXT: Record<ErrorCode, string> = {
   'not-a-player': "You are watching this game, so you can't do that.",
   'not-started': "The game hasn't started yet.",
   'too-many-rooms': 'Too many rooms were created just now. Wait a minute and try again.',
+  'too-many-requests': 'Too many attempts from your network just now. Wait a minute and try again.',
   refused: "That isn't possible right now. Look at the board and choose again.",
 };
 

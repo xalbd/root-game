@@ -34,13 +34,16 @@ export interface GameState {
   turn: { seat: Seat; number: number };
   /** Rules in progress, innermost last. Plain JSON, so a game can be saved at any point. */
   stack: Frame[];
+  nextFrameId: number;
   /** Who must act right now. Often not the player whose turn it is. */
-  pending: Decision[];
+  pending: PendingDecision[];
   /** Empty until the game ends. A list, because coalitions win together. */
   winners: Seat[];
 }
 
 export interface Frame {
+  /** Never reused within a game. */
+  id: number;
   kind: string;
   step: string;
   data: Json;
@@ -87,9 +90,14 @@ export interface Decision {
   unavailable: Unavailable[];
 }
 
+/** With the frame that asked, which gets the answer even if other frames are above it by then. Internal. */
+export interface PendingDecision extends Decision {
+  frame: number;
+}
+
 export interface Intent {
+  /** Never reused, not even after an undo, so a double click or an old tab can't answer a later question. */
   decisionId: string;
-  expectedVersion: number;
   optionId: string;
   param?: Json;
 }

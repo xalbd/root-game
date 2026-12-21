@@ -10,7 +10,9 @@ export function GameOver({ view, names }: { view: PlayerView; names: Names }) {
   );
   return (
     <div className="grid content-start gap-3">
-      <h3 className="text-lg font-bold">{join(view.winners.map(names.seat))} won the game</h3>
+      <h3 tabIndex={-1} className="text-lg font-bold outline-none">
+        {join(view.winners.map(names.seat))} won the game
+      </h3>
       <ol className="flex flex-wrap gap-x-6 gap-y-2">
         {standings.map(({ seat, faction, score }) => (
           <li key={seat} className="flex items-center gap-2">

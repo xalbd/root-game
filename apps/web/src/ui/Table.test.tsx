@@ -1,4 +1,4 @@
-import type { RoomState } from '@root/protocol';
+import { CLOSE_REPLACED, type RoomState } from '@root/protocol';
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import { FakeSocket } from '../test/fakeSocket.ts';
@@ -76,13 +76,14 @@ describe('choosing', () => {
     click(/^South-west \(rabbit\)\. .*you can choose this/);
     click('More');
     click('Move 2 warriors from North-west (fox) to South-west (rabbit)');
-    const intent = { decisionId: '0.0', expectedVersion: 0, optionId: 'move:nw:sw', param: 2 };
+    const intent = { decisionId: '0.0', optionId: 'move:nw:sw', param: 2 };
     expect(sent()).toEqual([{ type: 'intent', intent }]);
 
     expect(button('End turn').matches(':disabled')).toBe(true);
     click('Draw a card');
     expect(sent()).toHaveLength(1);
 
+    serve(roomFor(game, 0));
     serve({ type: 'error', error: 'refused', detail: 'stale' });
     expect(screen.getByRole('alert').textContent).toContain('The game changed just before you chose');
     expect(button('End turn').matches(':disabled')).toBe(false);
@@ -128,6 +129,40 @@ describe('choosing', () => {
     expect(sent()[0].intent).toMatchObject({ optionId: 'decline' });
   });
 
+  test('a change that leaves your question open keeps what you were doing', () => {
+    const game = newGame(2);
+    show(roomFor(game, 0));
+    click('Move');
+    click('North-west (fox)');
+    serve({ ...roomFor(game, 0), version: 1 });
+    expect(screen.getByRole('heading', { name: 'Move to which clearing?' })).toBeTruthy();
+    serve(roomFor(play(game, 'recruit'), 0));
+    expect(screen.queryByRole('heading', { name: 'Move to which clearing?' })).toBeNull();
+  });
+
+  test('a game from other rules can be looked at, but nothing works', () => {
+    const game = play(newGame(2), 'recruit');
+    show({ ...roomFor(game, 0), readOnly: true });
+    expect(screen.getByRole('alert').textContent).toContain('saved by a different version of the rules');
+    for (const name of ['End turn', 'Move', 'Undo']) expect(button(name).matches(':disabled')).toBe(true);
+    click(/^North-west \(fox\)\./);
+    expect(screen.queryByRole('heading', { name: /North-west/ })).toBeNull();
+  });
+
+  test('a tab that had to make room says so, and comes back only when asked', () => {
+    show(roomFor(newGame(2), 0));
+    act(() => FakeSocket.last.drop(CLOSE_REPLACED));
+    expect(screen.getByRole('alert').textContent).toContain('open in too many tabs');
+    expect(button('End turn').matches(':disabled')).toBe(true);
+    expect(FakeSocket.all).toHaveLength(1);
+    click('Reconnect');
+    act(() => FakeSocket.last.accept());
+    serve(roomFor(newGame(2), 0));
+    expect(FakeSocket.all).toHaveLength(2);
+    expect(screen.queryByRole('button', { name: 'Reconnect' })).toBeNull();
+    expect(button('End turn').matches(':disabled')).toBe(false);
+  });
+
   test('nothing can be chosen while disconnected', () => {
     show(roomFor(newGame(2), 0));
     act(() => FakeSocket.last.drop());
@@ -136,7 +171,83 @@ describe('choosing', () => {
   });
 });
 
+describe('keyboard focus', () => {
+  /** jsdom keeps the focus on a button that gets disabled. Browsers drop it, without any event. */
+  function press(name: string | RegExp) {
+    const pressed = button(name);
+    pressed.focus();
+    fireEvent.click(pressed);
+    if (pressed.isConnected && pressed.matches(':disabled')) pressed.blur();
+  }
+  const focused = () => document.activeElement?.textContent;
+
+  test('moves to the next question after a completed choice', () => {
+    let game = newGame(2);
+    show(roomFor(game, 0));
+    press(/^Recruit/);
+    game = play(game, 'recruit');
+    serve(roomFor(game, 0));
+    expect(focused()).toBe('Choose an action (2 left)');
+
+    press('Move');
+    expect(focused()).toBe('Move from which clearing?');
+    press('North-west (fox)');
+    press('South-west (rabbit)');
+    press(/^Move 1 warrior/);
+    game = play(game, 'move:nw:sw', 1);
+    serve(roomFor(game, 0));
+    expect(focused()).toBe('Choose an action (1 left)');
+  });
+  test('waits in the panel until you are asked again, also in a battle', () => {
+    show(roomFor(attacked, 1));
+    press('No ambush');
+    let game = play(attacked, 'decline');
+    serve(roomFor(game, 1));
+    expect(focused()).toBe('Nothing for you to do right now.');
+    while (game.state.turn.seat === 0) {
+      game = play(game, game.state.pending[0]?.kind === 'turn.action' ? 'end' : 'decline');
+    }
+    serve(roomFor(game, 1));
+    expect(focused()).toBe('Choose an action (3 left)');
+  });
+  test('comes back after a refusal', () => {
+    show(roomFor(newGame(2), 0));
+    press(/^Recruit/);
+    serve({ type: 'error', error: 'refused', detail: 'stale' });
+    expect(focused()).toBe('Choose an action (3 left)');
+  });
+  test('is never taken from elsewhere', () => {
+    const game = newGame(2);
+    show(roomFor(game, 1));
+    const next = play(game, 'battle:mid:1');
+    serve(roomFor(next, 1));
+    expect(document.activeElement).toBe(document.body);
+
+    press('No ambush');
+    button('Links').focus();
+    serve(roomFor(play(next, 'decline'), 1));
+    expect(document.activeElement).toBe(button('Links'));
+
+    serve(roomFor(next, 1));
+    button('No ambush').focus();
+    fireEvent.pointerDown(document.body);
+    button('No ambush').blur();
+    serve(roomFor(play(next, 'decline'), 1));
+    expect(document.activeElement).toBe(document.body);
+  });
+});
+
 describe('undo', () => {
+  test('says which button was pressed, and at which version', () => {
+    show(roomFor(play(newGame(2), 'recruit'), 0));
+    click('Undo');
+    serve(roomFor(play(newGame(2), 'draw'), 0));
+    click('Ask to undo');
+    expect(sent()).toEqual([
+      { type: 'undo', expectedVersion: 1, mode: 'free' },
+      { type: 'undo', expectedVersion: 1, mode: 'ask' },
+    ]);
+  });
   const request = { id: 3, by: 0, approvals: [2] };
   const asked = (viewer: number): RoomState => {
     const room = roomFor(newGame(3), viewer);
@@ -161,6 +272,7 @@ describe('arriving', () => {
     type: 'state',
     code: 'BCDFGH',
     status: 'lobby',
+    readOnly: false,
     players: [{ id: 1, name: 'Ana', seat: null, connected: true }],
     you: null,
     version: 0,

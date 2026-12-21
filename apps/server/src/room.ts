@@ -95,6 +95,9 @@ export function act(
       case 'intent':
         return applyIntent(session, seat, action.intent);
       case 'undo':
+        if (action.expectedVersion !== session.version || action.mode !== undoStatus(session, seat).mode) {
+          return { ok: false, error: 'stale' };
+        }
         return requestUndo(session, seat, now, randomSeed());
       case 'answerUndo':
         return answerUndo(session, seat, action.requestId, action.approve, now, randomSeed());
@@ -151,6 +154,7 @@ export function roomState(
     type: 'state',
     code: room.code,
     status: !session ? 'lobby' : view?.winners.length ? 'finished' : 'playing',
+    readOnly: room.readOnly,
     players: room.players.map((p) => ({
       id: p.id,
       name: p.name,
