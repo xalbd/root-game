@@ -1,0 +1,369 @@
+import { evictDurableObject, runDurableObjectAlarm, runInDurableObject } from 'cloudflare:test';
+import type { LogEntry, Seat } from '@root/engine';
+import { expect, test } from 'vitest';
+import {
+  attackIntoAmbush,
+  createRoom,
+  type Game,
+  get,
+  joinRoom,
+  play,
+  slowHashing,
+  startGame,
+  stubOf,
+  sync,
+  Tab,
+  until,
+} from './helpers.ts';
+
+const DAY = 24 * 60 * 60 * 1000;
+const seat = (game: Game, n: number) => game.seats[n] as Tab;
+const token = (game: Game, n: number) => game.tokens[n] as string;
+const settle = () => new Promise((done) => setTimeout(done, 50));
+
+const query = <T>(code: string, sql: string) =>
+  runInDurableObject(stubOf(code), (_, { storage }) => storage.sql.exec(sql).toArray() as T[]);
+const count = async (code: string, table: string) =>
+  (await query<{ n: number }>(code, `SELECT count(*) AS n FROM ${table}`))[0]?.n;
+
+test('a battle with an off-turn ambush, seen by everyone', async () => {
+  const game = await startGame();
+  const { attacker, defender, card } = await attackIntoAmbush(game);
+
+  // It is the attacker's turn, but the defender's decision.
+  const waiting = game.spectator.latest.view;
+  expect(waiting?.turn.seat).toBe(attacker);
+  expect(waiting?.waitingOn).toEqual([{ seat: defender, kind: 'battle.ambush', lawRef: '4.3.1' }]);
+  expect(seat(game, attacker).latest.view?.decisions).toEqual([]);
+
+  await play(game, defender, `play:${card}`);
+  await play(game, attacker, 'decline');
+  for (const tab of game.all) {
+    expect(tab.latest.view?.clearings.find((c) => c.id === 'mid')?.warriors).toEqual({ [defender]: 2 });
+    expect(tab.latest.view?.seats[defender]?.score).toBe(2);
+    expect(tab.latest.view?.discard).toEqual([card]);
+    expect(tab.log).toHaveLength(tab.latest.version + 1);
+  }
+});
+
+test('hidden cards never reach the wire', async () => {
+  const game = await startGame();
+  const [start] = await query<{ hands: string }>(
+    game.code,
+    `SELECT json -> '$.game.state.hands' AS hands FROM meta`,
+  );
+  const dealt = JSON.parse(start?.hands ?? '') as string[][];
+  for (const n of [0, 1]) {
+    await play(game, n, 'draw');
+    await play(game, n, 'end');
+  }
+  const { attacker, defender, card } = await attackIntoAmbush(game);
+  await play(game, defender, `play:${card}`);
+  await play(game, attacker, 'decline');
+  // Go through the deck, because a reshuffle records the new order.
+  const events = () => game.spectator.log.flatMap((e) => (e.type === 'undo' ? [] : e.events));
+  while (!events().some((e) => e.type === 'deckShuffled')) {
+    const now = game.seats.findIndex((t) => t.latest.view?.decisions.length);
+    await play(game, now, seat(game, now).decision.options.some((o) => o.id === 'draw') ? 'draw' : 'end');
+  }
+
+  const log = await query<{ json: string }>(game.code, 'SELECT json FROM log ORDER BY idx');
+  const moves = log
+    .map((r) => JSON.parse(r.json) as LogEntry)
+    .flatMap((e) => (e.type === 'undo' ? [] : e.events))
+    .filter((e) => e.type === 'cardMoved');
+  const viewers: [Seat | null, Tab][] = [
+    [0, seat(game, 0)],
+    [1, seat(game, 1)],
+    [null, game.spectator],
+    // Fresh connections, because they are sent the whole log at once.
+    [0, await Tab.enter(game.code, token(game, 0))],
+    [1, await Tab.enter(game.code, token(game, 1))],
+    [null, await Tab.enter(game.code)],
+  ];
+  for (const [viewer, tab] of viewers) {
+    const mayKnow = new Set(viewer === null ? [] : dealt[viewer]);
+    for (const m of moves) {
+      const seen = [m.from, m.to].some(
+        (z) => z.zone === 'discard' || (z.zone === 'hand' && z.seat === viewer),
+      );
+      if (seen) mayKnow.add(m.card);
+    }
+    const wire = tab.raw.join('\n');
+    const sent = new Set(wire.match(/(ambush|plain)-(fox|rabbit|mouse|bird)-\d/g));
+    expect([...sent].filter((c) => !mayKnow.has(c))).toEqual([]);
+    expect(sent.size).toBeGreaterThan(0);
+    expect(wire.match(/"(deck|rng|hands|stack|order|before|tokenHash)":/)).toBeNull();
+    expect(game.tokens.some((t) => wire.includes(t))).toBe(false);
+    if (viewer === null) expect(wire.includes('"options"')).toBe(false);
+  }
+});
+
+test('a token brings back the same seat and the whole log', async () => {
+  const game = await startGame();
+  await play(game, 0, 'recruit');
+  const old = seat(game, 0);
+  const me = old.latest.you;
+  const isHere = (t: Tab) => t.latest.players.find((p) => p.id === me)?.connected;
+
+  const second = await Tab.enter(game.code, token(game, 0));
+  old.close();
+  await settle();
+  expect(isHere(game.spectator)).toBe(true); // still here in the other tab
+  second.close();
+  await until(() => !isHere(game.spectator));
+
+  const back = await Tab.enter(game.code, token(game, 0));
+  expect(back.latest.you).toBe(me);
+  expect(back.latest.view).toEqual(old.latest.view);
+  expect(back.latest.log.from).toBe(0);
+  expect(back.log).toEqual(old.log);
+  await until(() => isHere(game.spectator) === true);
+  expect(isHere(seat(game, 1))).toBe(true);
+});
+
+test('two tabs of one player both stay up to date, and get only new log entries', async () => {
+  const game = await startGame();
+  const second = await Tab.enter(game.code, token(game, 0));
+  await play(game, 0, 'recruit');
+  await sync([second], 1);
+  expect(second.latest.view).toEqual(seat(game, 0).latest.view);
+  expect(second.latest.log).toMatchObject({ from: 1, entries: [{ type: 'step', version: 1, seat: 0 }] });
+  expect(second.log).toEqual(seat(game, 0).log);
+});
+
+test('a game survives eviction, in the middle of a battle and with sockets open', async () => {
+  const game = await startGame();
+  const { attacker, defender, card } = await attackIntoAmbush(game);
+  const before = seat(game, defender).latest;
+  await runInDurableObject(stubOf(game.code), (room) => Object.assign(room, { marked: true }));
+  await evictDurableObject(stubOf(game.code));
+  expect(await runInDurableObject(stubOf(game.code), (room) => 'marked' in room)).toBe(false);
+
+  const back = await Tab.enter(game.code, token(game, defender));
+  expect(back.latest.view).toEqual(before.view);
+  expect(back.log).toEqual(seat(game, defender).log);
+  // The tabs that were open before still know who they are and which entries they have.
+  await play(game, defender, `play:${card}`);
+  expect(seat(game, attacker).latest.log).toMatchObject({ from: before.version + 1 });
+  expect(seat(game, attacker).latest.log.entries).toHaveLength(1);
+  await sync([back], before.version + 1);
+});
+
+test('a move that cannot be saved is not shown to anyone', async () => {
+  const game = await startGame();
+  await query(game.code, 'ALTER TABLE log RENAME TO log_away');
+  seat(game, 0).choose('recruit');
+  expect(await seat(game, 0).error()).toMatchObject({ error: 'refused' });
+  await settle();
+  for (const tab of game.all)
+    expect(tab.messages.every((m) => m.type !== 'state' || m.version === 0)).toBe(true);
+  await query(game.code, 'ALTER TABLE log_away RENAME TO log');
+  expect(await count(game.code, 'snapshots')).toBe(0); // the first half was rolled back
+  await play(game, 0, 'recruit');
+});
+
+test('a bad token is an error, not a seat among the spectators', async () => {
+  const game = await startGame();
+  const tab = await Tab.open(game.code);
+  for (const bad of ['', 'nonsense', token(game, 0).slice(1)]) {
+    tab.send({ type: 'hello', token: bad });
+    expect(await tab.next()).toEqual({ type: 'error', error: 'bad-token' });
+  }
+  tab.send({ type: 'undo' });
+  expect(await tab.next()).toMatchObject({ type: 'error', error: 'bad-message' });
+  await play(game, 0, 'recruit');
+  await settle();
+  expect(tab.messages).toHaveLength(4); // errors only, no game
+
+  tab.send({ type: 'hello', token: token(game, 0) });
+  expect((await tab.state()).you).toBe(seat(game, 0).latest.you);
+});
+
+test('nothing is accepted before hello, but it can follow right behind', async () => {
+  using _slow = slowHashing();
+  const code = await createRoom();
+  const { token } = await joinRoom(code, 'Ann');
+  await joinRoom(code, 'Bob');
+  const tab = await Tab.open(code);
+  tab.send({ type: 'start' });
+  expect(await tab.next()).toMatchObject({ type: 'error', error: 'bad-message' });
+  tab.send({ type: 'hello', token });
+  tab.send({ type: 'start' });
+  expect(await tab.state((s) => s.status === 'playing')).toMatchObject({ you: 1 });
+  expect(tab.messages.filter((m) => m.type === 'error')).toHaveLength(1);
+});
+
+test('stale, foreign and illegal intents change nothing', async () => {
+  const game = await startGame();
+  const intent = { decisionId: seat(game, 0).decision.id, expectedVersion: 0, optionId: 'recruit' };
+  const detail = async (tab: Tab, change: object) => {
+    tab.send(JSON.stringify({ type: 'intent', intent: { ...intent, ...change } }));
+    const error = await tab.error();
+    expect(error.error).toBe('refused');
+    return error.detail;
+  };
+  expect(await detail(seat(game, 1), {})).toBe('not-your-decision');
+  expect(await detail(seat(game, 0), { optionId: 'win' })).toBe('illegal-option');
+  expect(await detail(seat(game, 0), { param: 3 })).toBe('illegal-param');
+  game.spectator.send({ type: 'intent', intent });
+  expect(await game.spectator.error()).toMatchObject({ error: 'not-a-player' });
+
+  // A double click: the second one arrives too late.
+  seat(game, 0).choose('recruit');
+  seat(game, 0).choose('recruit');
+  expect(await seat(game, 0).error()).toMatchObject({ error: 'refused', detail: 'stale' });
+  await sync(game.all, 1);
+  expect(game.spectator.latest.view?.seats[0]?.supply).toBe(7);
+});
+
+test('bad messages get an error and do no harm', async () => {
+  const game = await startGame();
+  const tab = seat(game, 0);
+  const bad = [
+    '{"type":',
+    'null',
+    '[]',
+    '{"type":"cheat"}',
+    '{"type":"answerUndo","requestId":"1","approve":true}',
+    `{"type":"intent","intent":{"decisionId":"0.0","expectedVersion":0,"optionId":"end","param":${'['.repeat(1900)}${']'.repeat(1900)}}}`,
+    JSON.stringify({ type: 'hello', padding: 'x'.repeat(5000) }),
+    new ArrayBuffer(8),
+  ];
+  for (const message of bad) {
+    tab.send(message);
+    expect((await tab.error()).error).toMatch(/^(bad-message|refused)$/);
+  }
+  await play(game, 0, 'recruit');
+});
+
+test('a flood closes the socket that sends it, and only that one', async () => {
+  const game = await startGame();
+  const tab = await Tab.enter(game.code);
+  for (let i = 0; i < 80; i++) tab.send('x');
+  await until(() => tab.closed !== null);
+  expect(tab.closed).toBe(1008);
+  await play(game, 0, 'recruit');
+});
+
+test('a room holds a limited number of sockets', async () => {
+  const code = await createRoom();
+  for (let i = 0; i < 40; i++) await Tab.open(code);
+  expect((await get(`/api/rooms/${code}/ws`, { Upgrade: 'websocket' })).status).toBe(503);
+});
+
+test('undo is free for your own latest action', async () => {
+  const game = await startGame();
+  expect(seat(game, 0).latest.undo).toEqual({ mode: 'none', request: null });
+  await play(game, 0, 'recruit');
+  expect(seat(game, 0).latest.undo.mode).toBe('free');
+  expect(seat(game, 1).latest.undo.mode).toBe('none');
+  expect(await count(game.code, 'snapshots')).toBe(1);
+
+  seat(game, 0).send({ type: 'undo' });
+  await sync(game.all, 2);
+  expect(game.spectator.latest.view?.seats[0]?.supply).toBe(8);
+  expect(game.spectator.log.at(-1)).toEqual({
+    type: 'undo',
+    version: 2,
+    seat: 0,
+    toVersion: 0,
+    agreed: false,
+  });
+  expect(await count(game.code, 'snapshots')).toBe(0);
+  await play(game, 0, 'recruit');
+});
+
+test('undoing a draw needs everyone, and the request survives eviction', async () => {
+  const game = await startGame(['Ann', 'Bob', 'Cat']);
+  await play(game, 0, 'draw');
+  expect(seat(game, 0).latest.undo.mode).toBe('ask');
+  seat(game, 0).send({ type: 'undo' });
+  await until(() => game.all.every((t) => t.latest.undo.request !== null));
+  expect(game.spectator.latest.undo.request).toEqual({ id: 1, by: 0, approvals: [] });
+  await evictDurableObject(stubOf(game.code));
+
+  seat(game, 1).send({ type: 'answerUndo', requestId: 1, approve: true });
+  await until(() => game.spectator.latest.undo.request?.approvals.length === 1);
+  expect(game.spectator.latest.version).toBe(1);
+  seat(game, 1).send({ type: 'answerUndo', requestId: 1, approve: true }); // one vote each
+  expect(await seat(game, 1).error()).toMatchObject({ error: 'refused', detail: 'no-request' });
+  seat(game, 2).send({ type: 'answerUndo', requestId: 1, approve: true });
+  await sync(game.all, 2);
+  expect(game.spectator.latest.view?.seats[0]?.handCount).toBe(3);
+  expect(game.spectator.log.at(-1)).toMatchObject({ type: 'undo', agreed: true });
+});
+
+test('one refusal ends an undo request', async () => {
+  const game = await startGame();
+  await play(game, 0, 'draw');
+  seat(game, 0).send({ type: 'undo' });
+  await until(() => seat(game, 1).latest.undo.request !== null);
+  seat(game, 1).send({ type: 'answerUndo', requestId: 1, approve: false });
+  await until(() => game.all.every((t) => t.latest.undo.request === null));
+  expect(game.spectator.latest.version).toBe(1);
+});
+
+test('old history is deleted, and a move writes few rows', async () => {
+  const game = await startGame();
+  const written = await runInDurableObject(stubOf(game.code), (_, { storage }) => {
+    const rows = { total: 0 };
+    const { sql } = storage;
+    const exec = sql.exec.bind(sql);
+    Object.defineProperty(sql, 'exec', {
+      value: (query: string, ...bindings: unknown[]) => {
+        const cursor = exec(query, ...bindings);
+        rows.total += cursor.rowsWritten;
+        return cursor;
+      },
+    });
+    return rows;
+  });
+  for (let i = 0; i < 50; i++) {
+    const now = game.spectator.latest.view?.waitingOn[0]?.seat ?? 0;
+    const { options } = seat(game, now).decision;
+    const move = options.find((o) => o.action === 'move');
+    await play(game, now, move?.id ?? 'end', move && 1);
+  }
+  expect(await count(game.code, 'snapshots')).toBe(40);
+  expect(await count(game.code, 'log')).toBe(51);
+  expect(written.total).toBe(50 * 3 + 10); // meta, snapshot and log each time, then one deletion
+});
+
+test('a game from other rules can be watched but not played', async () => {
+  const game = await startGame();
+  await play(game, 0, 'recruit');
+  await query(game.code, `UPDATE meta SET json = json_set(json, '$.game.state.rulesVersion', 'older')`);
+  await evictDurableObject(stubOf(game.code));
+  const tab = await Tab.enter(game.code, token(game, 0));
+  expect(tab.latest.view?.seats[0]?.supply).toBe(7);
+  expect(tab.latest.undo.mode).toBe('none');
+  tab.choose('recruit');
+  expect(await tab.error()).toMatchObject({ error: 'refused', detail: expect.stringContaining('version') });
+
+  await query(game.code, `UPDATE meta SET json = json_remove(json, '$.game.state.seats')`);
+  await evictDurableObject(stubOf(game.code));
+  expect((await Tab.enter(game.code)).latest).toMatchObject({ status: 'playing', view: null });
+});
+
+test('a room is deleted 90 days after its last change', async () => {
+  const game = await startGame();
+  const stub = stubOf(game.code);
+  const alarm = () => runInDurableObject(stub, (_, { storage }) => storage.getAlarm());
+  const setAt = await alarm();
+  expect(setAt).toBeGreaterThan(Date.now() + 89 * DAY);
+  await play(game, 0, 'recruit');
+  expect(await alarm()).toBe(setAt); // moves don't touch it
+
+  const changed = Date.now() - 30 * DAY;
+  await query(game.code, `UPDATE meta SET changed = ${changed}`);
+  await runDurableObjectAlarm(stub);
+  expect(await alarm()).toBe(changed + 90 * DAY);
+
+  await query(game.code, `UPDATE meta SET changed = ${Date.now() - 91 * DAY}`);
+  await runDurableObjectAlarm(stub);
+  await until(() => game.all.every((t) => t.closed !== null));
+  expect(await query(game.code, 'SELECT name FROM sqlite_master')).toEqual([]);
+  expect(await alarm()).toBeNull();
+  expect((await get(`/api/rooms/${game.code}/ws`)).status).toBe(404);
+});

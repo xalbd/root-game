@@ -67,6 +67,10 @@ test('others cannot tell whether the attacker could foil an ambush', () => {
   }
 });
 
+test('an event nobody has classified is refused, not sent', () => {
+  expect(() => redactEvent({ type: 'plotRevealed', card: 'secret' } as never, 1)).toThrow();
+});
+
 test('only the deciding seat gets options, reasons and prompts', () => {
   const s = newSession(3);
   expect(viewFor(s.state, 0).decisions).toEqual([decisionOf(s, 0)]);

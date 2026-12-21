@@ -37,9 +37,32 @@ export function viewFor(s: GameState, viewer: Seat | null): PlayerView {
   };
 }
 
+/**
+ * Every event type is listed, so a new one won't compile until someone decides who may see it. The default
+ * throws rather than passing an unknown event through.
+ */
 export function redactEvent(e: GameEvent, viewer: Seat | null): PublicEvent {
-  if (e.type === 'deckShuffled') return { type: 'deckShuffled' };
-  if (e.type !== 'cardMoved') return e;
-  const visible = (z: Zone) => z.zone === 'discard' || (z.zone === 'hand' && z.seat === viewer);
-  return { ...e, card: visible(e.from) || visible(e.to) ? e.card : null };
+  switch (e.type) {
+    case 'cardMoved': {
+      const visible = (z: Zone) => z.zone === 'discard' || (z.zone === 'hand' && z.seat === viewer);
+      return { ...e, card: visible(e.from) || visible(e.to) ? e.card : null };
+    }
+    case 'deckShuffled':
+      return { type: 'deckShuffled' };
+    case 'turnStarted':
+    case 'warriorsPlaced':
+    case 'warriorsMoved':
+    case 'warriorsRemoved':
+    case 'battleStarted':
+    case 'ambushPlayed':
+    case 'ambushDeclined':
+    case 'diceRolled':
+    case 'battleEnded':
+    case 'scored':
+    case 'gameWon':
+      return e;
+    default:
+      e satisfies never;
+      throw new Error('this event has no visibility rule');
+  }
 }

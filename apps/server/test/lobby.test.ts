@@ -1,0 +1,151 @@
+import { runInDurableObject } from 'cloudflare:test';
+import { env } from 'cloudflare:workers';
+import { ROOM_CODE_ALPHABET } from '@root/protocol';
+import { expect, test, vi } from 'vitest';
+import { createRoom, get, joinRoom, post, slowHashing, startGame, stubOf, Tab } from './helpers.ts';
+
+const missing = 'BBBBBB';
+const upgrade = { Upgrade: 'websocket' };
+
+test('a new room has a readable code and nobody in it', async () => {
+  const code = await createRoom();
+  expect(code).toMatch(new RegExp(`^[${ROOM_CODE_ALPHABET}]{6}$`));
+  const tab = await Tab.enter(code.toLowerCase());
+  expect(tab.latest).toMatchObject({ code, status: 'lobby', players: [], you: null, view: null, version: 0 });
+});
+
+test('a code that is taken is not handed out again', async () => {
+  const code = await createRoom();
+  await joinRoom(code, 'Ann');
+  expect(await stubOf(code).create(code)).toBe(false);
+  expect((await Tab.enter(code)).latest.players).toHaveLength(1);
+});
+
+test('only an explicit join takes a place, and others see it at once', async () => {
+  const code = await createRoom();
+  const watcher = await Tab.enter(code);
+  expect((await get(`/api/rooms/${code}/players`)).status).toBe(405);
+  expect((await get(`/api/rooms/${code}/ws`)).status).toBe(426);
+  const { playerId, token } = await joinRoom(code, '  Ann  ');
+  expect(token).toMatch(/^[0-9a-f]{48}$/);
+  const { players } = await watcher.state((s) => s.players.length > 0);
+  expect(players).toEqual([{ id: playerId, name: 'Ann', seat: null, connected: false }]);
+});
+
+test('only a hash of the token is stored', async () => {
+  const code = await createRoom();
+  const { token } = await joinRoom(code, 'Ann');
+  const saved = await runInDurableObject(stubOf(code), (_, { storage }) =>
+    JSON.stringify(storage.sql.exec('SELECT * FROM meta').toArray()),
+  );
+  expect(saved).toContain('tokenHash');
+  expect(saved).not.toContain(token);
+});
+
+test('an unknown room is refused everywhere and leaves nothing behind', async () => {
+  for (const reply of [
+    await post(`/api/rooms/${missing}/players`, { name: 'Ann' }),
+    await get(`/api/rooms/${missing}/ws`, upgrade),
+    await get(`/api/rooms/${missing}/ws`),
+    await get('/api/rooms/not-a-code/ws', upgrade),
+  ]) {
+    expect(reply.status).toBe(404);
+    expect(await reply.json()).toEqual({ error: 'no-such-room' });
+  }
+  await runInDurableObject(stubOf(missing), async (_, { storage }) => {
+    expect(storage.sql.exec('SELECT name FROM sqlite_master').toArray()).toEqual([]);
+    expect(await storage.getAlarm()).toBeNull();
+  });
+});
+
+test('a fifth player is turned away', async () => {
+  const code = await createRoom();
+  for (const name of ['A', 'B', 'C', 'D']) await joinRoom(code, name);
+  const reply = await post(`/api/rooms/${code}/players`, { name: 'E' });
+  expect(reply.status).toBe(409);
+  expect(await reply.json()).toEqual({ error: 'room-full' });
+});
+
+test('five people joining at the same moment still get four places', async () => {
+  using _slow = slowHashing();
+  const code = await createRoom();
+  const replies = await Promise.all(['A', 'B', 'C', 'D', 'E'].map((name) => joinRoom(code, name)));
+  expect(replies.filter((r) => 'token' in r).map((r) => r.playerId)).toEqual([1, 2, 3, 4]);
+});
+
+test('nobody can join, or start again, after the start', async () => {
+  const { code, seats } = await startGame();
+  const reply = await post(`/api/rooms/${code}/players`, { name: 'Late' });
+  expect(reply.status).toBe(409);
+  expect(await reply.json()).toEqual({ error: 'already-started' });
+  seats[1]?.send({ type: 'start' });
+  expect(await seats[1]?.error()).toMatchObject({ error: 'already-started' });
+});
+
+test('starting takes two players, and one of them has to press the button', async () => {
+  const code = await createRoom();
+  const ann = await Tab.enter(code, (await joinRoom(code, 'Ann')).token);
+  ann.send({ type: 'start' });
+  expect(await ann.error()).toMatchObject({ error: 'not-enough-players' });
+  ann.send({ type: 'undo' });
+  expect(await ann.error()).toMatchObject({ error: 'not-started' });
+  await joinRoom(code, 'Bob');
+  const spectator = await Tab.enter(code);
+  spectator.send({ type: 'start' });
+  expect(await spectator.error()).toMatchObject({ error: 'not-a-player' });
+  ann.send({ type: 'start' });
+  const { players } = await ann.state((s) => s.status === 'playing');
+  expect(players.map((p) => p.seat).sort()).toEqual([0, 1]);
+});
+
+test('law 5.1.1: seats are shuffled', async () => {
+  const firstSeats = new Set<number>();
+  for (let i = 0; i < 40 && firstSeats.size < 2; i++) {
+    const { spectator } = await startGame();
+    firstSeats.add(spectator.latest.players.find((p) => p.seat === 0)?.id ?? 0);
+  }
+  expect(firstSeats).toEqual(new Set([1, 2])); // fails by bad luck once in 5 * 10^11 runs
+});
+
+test.each([
+  ['no name', {}],
+  ['a blank name', { name: '   ' }],
+  ['a long name', { name: 'x'.repeat(21) }],
+  ['not JSON', '{"name":'],
+  ['nothing', ''],
+  ['too much', { name: 'Ann', padding: 'x'.repeat(2000) }],
+])('joining with %s is refused', async (_, body) => {
+  const code = await createRoom();
+  const reply = await post(`/api/rooms/${code}/players`, body);
+  expect(reply.status).toBe(400);
+  expect(await reply.json()).toMatchObject({ error: 'bad-message' });
+  expect((await Tab.enter(code)).latest.players).toEqual([]);
+});
+
+test('other sites cannot use a player browser', async () => {
+  const code = await createRoom();
+  for (const Origin of [
+    'https://evil.test',
+    'null',
+    'https://root.test.evil.test',
+    'http://localhost:5173',
+  ]) {
+    expect((await post('/api/rooms', {}, { Origin })).status).toBe(403);
+    expect((await post(`/api/rooms/${code}/players`, { name: 'Eve' }, { Origin })).status).toBe(403);
+    expect((await get(`/api/rooms/${code}/ws`, { ...upgrade, Origin })).status).toBe(403);
+  }
+  const Origin = 'https://root.test';
+  expect((await post(`/api/rooms/${code}/players`, { name: 'Ann' }, { Origin })).status).toBe(201);
+  const own = await Tab.open(code, { Origin });
+  own.send({ type: 'hello' });
+  expect((await own.state()).players).toHaveLength(1);
+});
+
+test('one address cannot create rooms without end', async () => {
+  const limit = vi.spyOn(env.CREATE_LIMIT, 'limit');
+  const from = { 'CF-Connecting-IP': 'greedy' };
+  let last = 201;
+  for (let i = 0; i < 60 && last === 201; i++) last = (await post('/api/rooms', {}, from)).status;
+  limit.mockRestore();
+  expect(last).toBe(429);
+});
