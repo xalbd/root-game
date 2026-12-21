@@ -215,15 +215,12 @@ recommended reach (5.2.1). With two players, that means Marquise and Eyrie are t
 
 ### Deployment
 
-Cloudflare builds and publishes the app from GitHub on every push, so no access key is stored anywhere. It goes live on
-a `workers.dev` address first, then moves to a **subdomain of the owner's personal domain, registered at Porkbun**:
+Cloudflare builds and publishes the app from GitHub on every push, so no access key is stored anywhere. The game lives on
+its `workers.dev` address, and **`albertd.com/root` redirects there**. DNS stays at Porkbun. The redirect is set up
+wherever `albertd.com` is hosted, and should be temporary (302), so that browsers don't remember an old address.
 
-1. Add the domain to Cloudflare (free plan) and check that every existing DNS record was copied, email included.
-2. At Porkbun, turn off DNSSEC if it's on, then replace the nameservers with Cloudflare's. The registration stays at
-   Porkbun. This can take up to 24 hours.
-3. Attach the chosen subdomain to the Worker as a Custom Domain. Cloudflare creates its DNS record and certificate.
-
-Do this before sharing links widely: personal links and saved seats belong to one address and don't carry over.
+Room links show the `workers.dev` address. If that ever matters, the game can move to `root.albertd.com`, which means
+moving the domain's DNS to Cloudflare. Personal links and saved seats belong to one address and don't carry over.
 
 ## 7. Milestones
 
