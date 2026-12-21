@@ -35,6 +35,10 @@ export function rejectToken(code: string) {
   const before = replaced.get(code);
   replaced.delete(code);
   if (before) return saveToken(code, before);
+  forgetToken(code);
+}
+
+export function forgetToken(code: string) {
   memory.delete(code);
   try {
     localStorage.removeItem(key(code));

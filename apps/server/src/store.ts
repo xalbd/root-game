@@ -9,6 +9,7 @@ interface Meta {
   format: number;
   code: string;
   players: Room['players'];
+  nextPlayerId: number;
   game: Omit<Session, 'history' | 'log'> | null;
 }
 
@@ -20,10 +21,11 @@ export function loadRoom(sql: SqlStorage): Room | null {
     Array.from(sql.exec<{ json: string }>(query), (r) => JSON.parse(r.json) as T);
   const [meta] = read<Meta>('SELECT json FROM meta');
   if (!meta) return null;
-  const { format, code, players, game } = meta;
+  const { format, code, players, nextPlayerId, game } = meta;
   return {
     code,
     players,
+    nextPlayerId,
     session: game && {
       ...game,
       history: read<Snapshot>('SELECT json FROM snapshots ORDER BY version'),
@@ -53,6 +55,7 @@ export function saveRoom(storage: DurableObjectStorage, prev: Room | null, next:
       format: FORMAT,
       code: next.code,
       players: next.players,
+      nextPlayerId: next.nextPlayerId,
       game: next.session && (game as Meta['game']),
     };
     sql.exec('INSERT OR REPLACE INTO meta VALUES (1, ?, ?)', now, JSON.stringify(meta));

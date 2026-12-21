@@ -48,7 +48,7 @@ export class GameRoom extends DurableObject<Env> {
     const outcome = join(this.#room, name, tokenHash);
     if (!outcome.ok) return outcome.error;
     this.#commit(outcome.room);
-    return { playerId: outcome.room.players.length, token };
+    return { playerId: outcome.playerId, token };
   }
 
   override fetch(request: Request): Response {
@@ -117,7 +117,7 @@ export class GameRoom extends DurableObject<Env> {
 
     const viewer = viewerOf(ws);
     if (!viewer) return fail({ error: 'bad-message', detail: 'Say hello first.' });
-    const outcome = act(this.#room, viewer.playerId, message, Date.now());
+    const outcome = act(this.#room, viewer.playerId, message, this.#connected(), Date.now());
     if (!outcome.ok) return fail(outcome.error);
     this.#commit(outcome.room);
   }

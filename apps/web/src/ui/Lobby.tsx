@@ -109,6 +109,9 @@ function JoinForm({ code }: { code: string }) {
 }
 
 function Players({ room }: { room: RoomState }) {
+  const { status, busy } = useRoom();
+  const canRemove = (p: RoomState['players'][number]) =>
+    room.you !== null && room.status === 'lobby' && (p.id === room.you || !p.connected);
   return (
     <section className="panel grid gap-2 p-4">
       <h2 className="text-lg font-semibold">
@@ -122,7 +125,20 @@ function Players({ room }: { room: RoomState }) {
               {p.name}
               {p.id === room.you && ' (you)'}
             </span>
-            <span className="text-sm text-muted">{p.connected ? 'Here' : 'Away'}</span>
+            <span className="flex items-center gap-3 text-sm text-muted">
+              {p.connected ? 'Here' : 'Away'}
+              {canRemove(p) && (
+                <button
+                  type="button"
+                  className="btn"
+                  disabled={busy || status !== 'live'}
+                  aria-label={p.id === room.you ? 'Leave this game' : `Remove ${p.name}`}
+                  onClick={() => send({ type: 'removePlayer', playerId: p.id })}
+                >
+                  {p.id === room.you ? 'Leave' : 'Remove'}
+                </button>
+              )}
+            </span>
           </li>
         ))}
       </ul>

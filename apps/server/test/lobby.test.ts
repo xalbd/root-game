@@ -149,3 +149,53 @@ test('one address cannot create rooms without end', async () => {
   limit.mockRestore();
   expect(last).toBe(429);
 });
+
+test('before the start you can leave, and remove only players who are away', async () => {
+  const code = await createRoom();
+  const [ann, bob, cat] = [
+    await joinRoom(code, 'Ann'),
+    await joinRoom(code, 'Bob'),
+    await joinRoom(code, 'Cat'),
+  ];
+  const annTab = await Tab.enter(code, ann.token);
+  const bobTab = await Tab.enter(code, bob.token);
+  const watcher = await Tab.enter(code);
+
+  bobTab.send({ type: 'removePlayer', playerId: ann.playerId });
+  expect((await bobTab.error()).error).toBe('refused'); // Ann is here
+  watcher.send({ type: 'removePlayer', playerId: cat.playerId });
+  expect((await watcher.error()).error).toBe('not-a-player');
+  bobTab.send({ type: 'removePlayer', playerId: cat.playerId });
+  await annTab.state((s) => s.players.length === 2);
+
+  bobTab.send({ type: 'removePlayer', playerId: bob.playerId });
+  await bobTab.state((s) => s.you === null);
+  const back = await Tab.open(code);
+  back.send({ type: 'hello', token: cat.token });
+  expect((await back.error()).error).toBe('bad-token');
+});
+
+test('a player who left has no say over whoever joins next', async () => {
+  const code = await createRoom();
+  const ann = await joinRoom(code, 'Ann');
+  const bob = await joinRoom(code, 'Bob');
+  const oldTab = await Tab.enter(code, bob.token);
+  oldTab.send({ type: 'removePlayer', playerId: bob.playerId });
+  await oldTab.state((s) => s.you === null);
+  const cat = await joinRoom(code, 'Cat');
+  expect([ann.playerId, bob.playerId]).not.toContain(cat.playerId);
+  expect((await oldTab.state((s) => s.players.length === 2)).you).toBeNull();
+  oldTab.send({ type: 'start' });
+  expect((await oldTab.error()).error).toBe('not-a-player');
+});
+
+test('nobody can be removed once the game has started', async () => {
+  const code = await createRoom();
+  const ann = await joinRoom(code, 'Ann');
+  const bob = await joinRoom(code, 'Bob');
+  const tab = await Tab.enter(code, ann.token);
+  tab.send({ type: 'start' });
+  await tab.state((s) => s.status === 'playing');
+  tab.send({ type: 'removePlayer', playerId: bob.playerId });
+  expect((await tab.error()).error).toBe('already-started');
+});

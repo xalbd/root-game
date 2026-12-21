@@ -34,6 +34,8 @@ export interface Player {
 export interface Room {
   code: string;
   players: Player[];
+  /** Never reused, or the open tab of a player who left would speak for whoever joined next. */
+  nextPlayerId: number;
   session: Session | null;
   /** Saved under other rules than the ones running now: it can be looked at, but not played. */
   readOnly: boolean;
@@ -42,27 +44,48 @@ export interface Room {
 export type Outcome = { ok: true; room: Room } | { ok: false; error: ErrorReply };
 export type Action = Exclude<ClientMessage, { type: 'hello' }>;
 
-const refuse = (error: ErrorCode, detail?: string): Outcome => ({
+const refuse = (error: ErrorCode, detail?: string): Outcome & { ok: false } => ({
   ok: false,
   error: detail === undefined ? { error } : { error, detail },
 });
 const OLD_RULES = 'This game was saved by a different version of the rules, so it can only be viewed.';
 
-export const newRoom = (code: string): Room => ({ code, players: [], session: null, readOnly: false });
+export const newRoom = (code: string): Room => ({
+  code,
+  players: [],
+  nextPlayerId: 1,
+  session: null,
+  readOnly: false,
+});
 
-export function join(room: Room, name: string, tokenHash: string): Outcome {
+export function join(
+  room: Room,
+  name: string,
+  tokenHash: string,
+): (Outcome & { ok: false }) | { ok: true; room: Room; playerId: number } {
   if (room.session) return refuse('already-started');
   if (room.readOnly) return refuse('refused', OLD_RULES);
   if (room.players.length >= MAX_PLAYERS) return refuse('room-full');
-  const player: Player = { id: room.players.length + 1, name, tokenHash, seat: null };
-  return { ok: true, room: { ...room, players: [...room.players, player] } };
+  const player: Player = { id: room.nextPlayerId, name, tokenHash, seat: null };
+  return {
+    ok: true,
+    room: { ...room, players: [...room.players, player], nextPlayerId: player.id + 1 },
+    playerId: player.id,
+  };
 }
 
-export function act(room: Room, playerId: number | null, action: Action, now: number): Outcome {
+export function act(
+  room: Room,
+  playerId: number | null,
+  action: Action,
+  connected: ReadonlySet<number>,
+  now: number,
+): Outcome {
   const player = room.players.find((p) => p.id === playerId);
   if (!player) return refuse('not-a-player');
   if (room.readOnly) return refuse('refused', OLD_RULES);
   if (action.type === 'start') return start(room);
+  if (action.type === 'removePlayer') return remove(room, player.id, action.playerId, connected);
   const { session } = room;
   const { seat } = player;
   if (!session || seat === null) return refuse('not-started');
@@ -81,6 +104,13 @@ export function act(room: Room, playerId: number | null, action: Action, now: nu
   return result.ok
     ? { ok: true, room: { ...room, session: result.session } }
     : refuse('refused', result.error);
+}
+
+function remove(room: Room, by: number, id: number, connected: ReadonlySet<number>): Outcome {
+  if (room.session) return refuse('already-started');
+  if (!room.players.some((p) => p.id === id)) return refuse('refused', 'That player has already left.');
+  if (id !== by && connected.has(id)) return refuse('refused', 'You can only remove a player who is away.');
+  return { ok: true, room: { ...room, players: room.players.filter((p) => p.id !== id) } };
 }
 
 function start(room: Room): Outcome {
@@ -103,7 +133,9 @@ export function roomState(
   now: number,
 ): RoomState {
   const { session } = room;
-  const seat = room.players.find((p) => p.id === viewer)?.seat ?? null;
+  // A player who was removed becomes a spectator.
+  const you = room.players.find((p) => p.id === viewer);
+  const seat = you?.seat ?? null;
   // The current rules may not be able to read an old game. Show what they can.
   const attempt = <T>(f: () => T, otherwise: T): T => {
     if (!room.readOnly) return f();
@@ -125,7 +157,7 @@ export function roomState(
       seat: p.seat,
       connected: connected.has(p.id),
     })),
-    you: viewer,
+    you: you?.id ?? null,
     version: session?.version ?? 0,
     view,
     log: {

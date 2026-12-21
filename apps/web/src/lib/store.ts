@@ -5,7 +5,7 @@ import { type Draft, emptyDraft, type Gesture, perform, toIntent } from './choos
 import { type Connection, connect, type Status } from './connection.ts';
 import { errorText } from './errors.ts';
 import { spliceLog } from './log.ts';
-import { loadToken, rejectToken } from './token.ts';
+import { forgetToken, loadToken, rejectToken } from './token.ts';
 
 interface RoomStore {
   code: string | null;
@@ -68,6 +68,10 @@ export function receive(code: string, m: ServerMessage) {
     const next = spliceLog(log, m.log);
     if (!next) return reconnect();
     const moved = room?.version !== m.version;
+    if (room?.you != null && m.you === null) {
+      forgetToken(code);
+      set({ notice: 'You are no longer in this game. You can join again.' });
+    }
     set({ room: m, log: next, busy: false, ...(moved ? { draft: emptyDraft } : {}) });
     return;
   }

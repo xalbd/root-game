@@ -8,6 +8,8 @@ import { z } from 'zod';
  *   POST /api/rooms/:code/players   JoinRequest -> JoinReply
  *   GET  /api/rooms/:code/ws        WebSocket: ClientMessage up, ServerMessage down
  *
+ * The text `ping` gets `pong` back without waking the room.
+ *
  * A player's token is their only credential. It is sent in the first WebSocket message, never in a URL, and
  * lives after the # in a personal link, which browsers don't send to servers.
  */
@@ -37,6 +39,8 @@ export const clientMessage = z.discriminatedUnion('type', [
   /** Always first. Without a token you watch as a spectator. */
   z.object({ type: z.literal('hello'), token: z.string().max(100).optional() }),
   z.object({ type: z.literal('start') }),
+  /** Before the start only: yourself, or a player who isn't connected. */
+  z.object({ type: z.literal('removePlayer'), playerId: z.number().int() }),
   z.object({ type: z.literal('intent'), intent }),
   z.object({ type: z.literal('undo') }),
   z.object({ type: z.literal('answerUndo'), requestId: z.number().int(), approve: z.boolean() }),
