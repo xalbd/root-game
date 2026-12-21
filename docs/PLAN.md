@@ -216,8 +216,13 @@ recommended reach (5.2.1). With two players, that means Marquise and Eyrie are t
 ### Deployment
 
 Cloudflare builds and publishes the app from GitHub on every push, so no access key is stored anywhere. The game lives on
-its `workers.dev` address, and **`albertd.com/root` redirects there**. DNS stays at Porkbun. The redirect is set up
-wherever `albertd.com` is hosted, and should be temporary (302), so that browsers don't remember an old address.
+its `workers.dev` address, and **`albertd.com/root` redirects there**. DNS stays at Porkbun. `albertd.com` is
+hosted on Vercel, so the redirect goes in that site's `vercel.json`. It's temporary, so that browsers don't remember an
+old address:
+
+```json
+{ "redirects": [{ "source": "/root", "destination": "https://<game address>", "permanent": false }] }
+```
 
 Room links show the `workers.dev` address. If that ever matters, the game can move to `root.albertd.com`, which means
 moving the domain's DNS to Cloudflare. Personal links and saved seats belong to one address and don't carry over.
