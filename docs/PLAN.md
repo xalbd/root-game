@@ -1,0 +1,254 @@
+# Root web app: implementation plan
+
+Status: approved to start milestone 0. Researched and reviewed against the Law 2026-12-21.
+
+## 1. Goal and scope
+
+A private web app for playing Root online with friends. The server enforces the rules, and **every player's
+state is readable at a glance at any moment**.
+
+| In v1 | Later (design for it, don't build it) |
+|---|---|
+| Marquise, Eyrie, Alliance, Vagabond | Expansion factions |
+| Base 54-card deck, 15 quests, Autumn map, standard setup | Other decks and maps, advanced setup, hirelings, landmarks |
+| 2-4 players, live or spread over days | 5-6 players, bots as opponents |
+| Join by link, reconnect, undo, log, turn recap | Accounts, matchmaking, public release |
+
+## 2. Decisions
+
+| Area | Choice | Why |
+|---|---|---|
+| Rules engine | Our own, pure TypeScript, no I/O | Root's difficulty is off-turn interrupts and hidden information, which need custom code in any framework |
+| Back end | Cloudflare Worker + one Durable Object per room (built-in SQLite, WebSockets) | A room is one single-threaded object with its own storage: no races, no separate database. It sleeps when idle, so long games cost almost nothing |
+| Front end | React + Vite, SVG board, Tailwind | 12 clearings don't need canvas; SVG gives clickable, zoomable, accessible elements |
+| Client state | Server's `PlayerView`, plus a small Zustand store for selection | One source of truth |
+| Messages | JSON over WebSocket, validated with zod | Shared types end to end |
+| Tests | Vitest, fast-check, Playwright | Section 8 |
+| Repo | pnpm workspace, Biome | Biome because typescript-eslint doesn't yet support TypeScript 7 |
+
+**Rejected**
+- **boardgame.io:** last npm release was in 2022. An open issue ([#1345](https://github.com/boardgameio/boardgame.io/issues/1345))
+  reports that initial state reaches clients unredacted.
+- **Colyseus:** healthy, but built for realtime sync. It gives no help with rules.
+- **Supabase / Render free tiers:** pause or sleep when idle, which is bad for games spread over days.
+
+**Main cost of this choice:** we write our own lobby, sync, log and undo, and we use a proprietary host.
+Only `apps/server` knows about Cloudflare. The fallback is Node + `ws` + SQLite on a small VM.
+
+## 3. Where the rules come from
+
+| Need | Source | Use |
+|---|---|---|
+| Rules | [Law of Root PDF, Oct 13 2025](https://ledergames.com/cdn/shop/files/Root_Base_Law_Oct_2025.pdf) and [Leder's structured version](https://github.com/LederCards/rules) (`content/rules/root/en-US/p16`) | **Authority.** Pin this edition; cite rule numbers in code, tests and UI |
+| Rulings | `faq.yml` beside it | Edge-case tests. Some of its rule references are out of date; the Law's numbering wins |
+| Card costs, quests, Autumn map, faction tracks | [haunt-roll-fail](https://github.com/haunt-roll-fail/haunt-roll-fail) (MIT), `root/*.scala` | The Law omits these. Transcribe to our own data files and credit it |
+| Card names, disputes | [LederCards/cards](https://github.com/LederCards/cards) | Reference only; it has no costs or copy counts |
+
+Spot checks of the deck (5 cards) and quests (9 of 15) matched Leder's card images. Map paths agree across three
+independent projects. **Forest layout and faction tracks rest on one source**, so check them against a physical copy.
+
+**Copyright.** Leder's rules and card repos carry no licence, and their
+[fan policy](https://ledergames.com/pages/leder-games-policy-on-fan-art-and-merchandise) bars official art, logos and
+iconography. It doesn't mention fan-made digital versions. So we:
+- draw our own icons and board, and write card and rule text in our own words, linking to the Law;
+- never commit Leder's text, scans or images;
+- keep the app invite-only and labelled unofficial, and ask Leder before any public release.
+
+## 4. Architecture
+
+```
+apps/web          React client: board, player panels, prompts, log
+apps/server       Worker (create/join) + GameRoom Durable Object (sockets, storage)
+packages/protocol zod message schemas
+packages/engine   pure rules
+  core/           state, frames, events, visibility, RNG
+  rules/          move, battle, craft, rule, scoring, dominance
+  factions/       marquise/ eyrie/ alliance/ vagabond/
+  content/        cards, quests, autumn map (data)
+```
+
+```
+client --intent--> GameRoom --step()--> engine --> new state + events
+                      | save, then for each viewer: viewFor() + redactEvent()
+client <--view + events--
+```
+
+### 4.1 Decisions, not "whose turn"
+
+The engine always holds a list of **pending decisions**, each owned by a seat. That seat is often not the active
+player: ambush, Field Hospitals, Outrage, choosing casualties. Rules in progress sit on a **stack of plain-JSON
+frames**, so a game can be saved mid-battle and resumed days later.
+
+```ts
+interface GameState {
+  schema: number; rulesVersion: string;
+  setup: { map: MapId; deck: DeckId; factions: FactionId[] };
+  seats: SeatState[];                  // score, crafted cards, items
+  factions: Record<Seat, unknown>;     // owned by each faction module
+  board: BoardState; zones: CardZones;
+  rng: RngState;                       // never leaves the server
+  turn: { seat: Seat; phase: Phase };
+  stack: Frame[];                      // rules in progress
+  pending: Decision[];                 // who must act, and on what
+}
+interface Decision {
+  id: string; seat: Seat; kind: string; lawRef: string;
+  options: Option[];                   // legal choices, some with one parameter
+  unavailable: { action: string; code: string; lawRef: string }[];
+}
+type Param =                           // closed set, one shared validator
+  | { type: 'count'; min: number; max: number }              // move 1-4 warriors
+  | { type: 'subset'; k: number; of: Id[] }                  // damage 3 of these items
+  | { type: 'allocate'; total: number; max: Record<Id, number> }; // wood from several clearings
+interface Intent {                     // anything more complex becomes a follow-up decision
+  decisionId: string; expectedVersion: number;   // stops double clicks and stale tabs
+  optionId: string; param?: Json;
+}
+step(state, seat, intent): { state, events } | { error }
+viewFor(state, seat | null): PlayerView
+redactEvent(event, seat | null): PublicEvent
+```
+
+The same options drive highlighting, validation and test bots. The client never re-implements a rule.
+
+Rules the engine core must get right from the start:
+
+- **Trigger order.** Removals happen as one batch, then triggers queue up. In battle the side taking hits orders its own
+  (Law 4.3.6); otherwise the turn player does (1.1.3). Field Hospitals resolves before an ambush checks whether any
+  attackers remain (FAQ).
+- **Winning is immediate.** Check for 30 VP on every score (3.1). The result is a list of winners, because of coalitions.
+- **Forced turmoil.** The Eyrie may resolve a column's cards in any order (7.5.2), so a card that can't be completed is
+  still a legal choice, flagged `causesTurmoil` and confirmed. It is done as far as possible first.
+- **Actor and owner differ.** A Vagabond can force allied warriors to move, so moves and removals record both. "Enemy" is
+  a query, since coalition partners aren't enemies (21.8).
+- **Shared windows.** Every faction's turn offers start- and end-of-phase effects and shared Daylight actions: crafted
+  cards, and taking an available dominance card (3.3.4).
+
+### 4.2 Hidden information
+
+- `viewFor` is an **allow-list**: a field nobody declared public is not sent. Events are redacted too.
+- Hidden: hands, supporter contents, deck order, ruin contents, RNG state. A card passed face down shows only to
+  giver and receiver. Outrage can reveal a hand to the Alliance only.
+- `options`, `unavailable` and rejection reasons go **only to the seat deciding**. Others see who is deciding, and what
+  kind of decision it is.
+- Panels and alerts are computed from the spectator view, never from the full state, so they can't leak.
+- **No tells.** A defender with any cards in hand is always asked about an ambush, whether or not they hold one. The
+  same goes for the attacker's chance to foil it, and for Field Hospitals while the keep stands. Others always see the
+  same "waiting" text. A pre-set decline is never disclosed and answers after a random delay.
+
+### 4.3 Undo and saves
+
+- Undo is free back to the last barrier. A barrier is **new information, or another seat's answer**: dice, draws,
+  looking at a hand, random takes, ruins, new quests. Spending or crafting your own card isn't one.
+- Past a barrier, the other players must agree, and the request expires if they don't answer. An agreed undo **reseeds**
+  the dice and reshuffles any deck cards that were seen, so nobody can use what they learned. It is logged.
+- The version number keeps rising through an undo, and decision ids are never reused.
+- Snapshots are authoritative; events feed the log, recap and replay. Saves carry `schema` and `rulesVersion`. A game
+  that can't be migrated after a rules change becomes view-only.
+
+### 4.4 Extending it
+
+A faction is one folder implementing `FactionModule`: setup, turn frames, rule hooks, visibility and a summary panel.
+Shared code never says `if faction === ...`.
+
+| Build now | Wait for an expansion |
+|---|---|
+| Computed queries: `ruler`, `isEnemy`, `suits` (a set), `adjacent`, `canMove`, `canPlace`, `canRemove`, `maxHits`, `extraHits`, `canCraft` | Hooks no base faction or card uses |
+| `piecesRemoved` as a batch: remove everything, then trigger (Law 1.5.4) | A card-effect language or plugin loader |
+| Per-field visibility; map, deck and factions as separate data | Second map or deck, draft, 5-6 player layout |
+
+These hold up against the expansions: Lizard Cult changes who rules, Riverfolk play an open hand, Diaspora changes a
+clearing's suit, Corvids hide pieces on the map.
+
+## 5. Showing everyone's state
+
+A common complaint about the official app is that you can't see everyone's faction board at a glance. This is where we
+do better.
+
+```
++--------------------------------------------------------------------+
+| EYRIE - Daylight - Decree: Battle 1 of 2           [Law 7.5.2.3]   |
+| WAITING ON: Marquise - play an ambush? (Law 4.3.1)                 |
++----------------+---------------------------------+-----------------+
+| MARQUISE 14 VP |                                 | LOG | RECAP     |
+| EYRIE    11 VP |              MAP                | by turn; hover  |
+| ALLIANCE  9 VP |                                 | highlights map  |
+| VAGABOND 12 VP |                                 | items, discard  |
++----------------+---------------------------------+-----------------+
+| MY HAND | MY BOARD | Move  Battle  Craft ...          Undo | End   |
++--------------------------------------------------------------------+
+```
+
+**Always visible for everyone:** score or dominance goal, hand count, crafting power by suit, clearings ruled,
+crafted effects, plus a strip designed for each faction:
+
+| Faction | Strip | One click for more |
+|---|---|---|
+| Marquise | Building tracks, wood on map, warriors left, keep | Next cost and VP, wood by clearing |
+| Eyrie | Decree as a 4-column by suit grid, leader, roosts | Actual cards, turmoil cost, leaders left |
+| Alliance | Supporter count, officers, bases, sympathy | Track costs, sympathetic clearings with an unbuilt base |
+| Vagabond | Items ready / exhausted / damaged, relationships, location | Each item, quests, aid progress |
+
+- Panels never collapse on desktop. With 2 players, the opponent's whole board stays open. Details open beside the
+  map, never over it. Phones get a strip of all players above the map.
+- Alerts state facts, not advice: "Eyrie: no legal target for Move (Fox)", "rules 2 of 3 Fox clearings".
+- Pick an action to see legal pieces, or a piece to see legal actions. Disabled actions say why, with the rule number.
+- "Since your last turn" recap when you return.
+- Factions and suits always have a shape or icon as well as a colour.
+
+## 6. Joining
+
+Create a room, get a link. Pressing **Join** claims a seat (just opening the link doesn't, or chat link previews would
+take seats) and gives a secret personal link that restores that seat on any device. No accounts. An optional Discord
+webhook can announce turns, worded the same for every kind of decision.
+
+Seating and first player are randomised at the start (5.1.1). The lobby warns when the chosen factions fall below the
+recommended reach (5.2.1). With two players, that means Marquise and Eyrie are the only recommended base pairing.
+
+## 7. Milestones
+
+Each ends with something playable or measurable.
+
+| # | Deliver | Done when |
+|---|---|---|
+| **0. Skeleton** | Workspace, CI, deployed room with toy battle, ambush, reconnect, undo | Two browsers finish it on the real host; CPU per move measured against the 10 ms free limit |
+| **1. Core** | State, frames, map and card data, move, rule, battle, craft, dominance, redaction, phase windows, trigger queue | Section 1-5 rules tested; leak test passes; a stub faction and bots exercise the hard cases in 4.1 |
+| **2. Marquise + Eyrie** | Both factions, all base card effects, board, panels, prompts, log | **First real 2-player game** |
+| **3. Alliance** | Supporters, revolt, Outrage, off-turn prompts | 3-player game (first with dominance, 5.1.3); every removal trigger tested |
+| **4. Vagabond** | Items, quests, relationships, coalition | **Full base game, 4 players** |
+| **5. Polish** | Recap, replay, phone layout, accessibility, notifications | Section 8 UX checks pass |
+
+The Vagabond comes last because he breaks most assumptions: he isn't a warrior, ignores rule and can't be removed.
+Milestone 1 therefore tests his awkward cases (allied warriors, splitting hits, item damage) with throwaway fixtures
+before the interfaces settle.
+
+**Splitting work across subagents.** Milestones 0 and 1 set the interfaces, so one agent owns the engine core. After
+that these run in parallel, each in its own worktree: a faction module, its panel, card effects, content data, and a
+tester that writes tests from the Law without reading the implementation.
+
+## 8. Testing
+
+- One test per rule, named by Law number: `law 4.3.1.1: a foiled ambush deals no hits`.
+- Properties: no hidden card in any other player's payload, pieces are conserved, a game never stalls with nobody to act.
+- Random bots play full games in CI. Any failure is replayable from its seed.
+- Favor cards get special attention: one card can trigger Field Hospitals, Outrage, base loss and item damage at once.
+- UX checks: at 1440x900 every player's key numbers show without clicking or scrolling; the banner always names who must
+  act; someone new to Root can say who is winning and whose decision it is within 10 seconds.
+
+## 9. Risks
+
+| Risk | Response |
+|---|---|
+| Rule interactions take far longer than the UI | Factions one at a time; tests by Law number; bots from milestone 1 |
+| 10 ms CPU limit on Cloudflare's free plan | Measure in milestone 0; the paid plan is $5/month |
+| Wrong board or card values | Check against a physical copy before milestone 2 |
+| Always asking about ambushes slows long games | Players can pre-set "decline ambushes until my next turn" |
+
+## 10. Open questions
+
+1. **Is Cloudflare fine?** Deploying needs a free account. Everything else in milestone 0 runs locally.
+2. **Does someone own the physical game?** We need its boards and map to check the values above.
+3. **Show the Alliance's supporter count to everyone?** The Law hides the cards but never mentions the count. Proposed: yes.
+
+Existing alternatives: [Root Digital](https://ledergames.com/products/root-digital) and the free, open-source
+haunt-roll-fail. Try both before milestone 1, if only to note what to do better.
