@@ -245,6 +245,10 @@ The Vagabond comes last because he breaks most assumptions: he isn't a warrior, 
 Milestone 1 therefore tests his awkward cases (allied warriors, splitting hits, item damage) with throwaway fixtures
 before the interfaces settle.
 
+**Pull requests.** Milestone 0 is one PR. After that, every substantial feature gets its own branch and PR into `main`:
+for example the Autumn map, the deck and crafting, and each faction. A milestone is usually several PRs. Each one passes
+CI by itself and leaves the game playable.
+
 **Splitting work across subagents.** Milestones 0 and 1 set the interfaces, so one agent owns the engine core. After
 that these run in parallel, each in its own worktree: a faction module, its panel, card effects, content data, and a
 tester that writes tests from the Law without reading the implementation.
