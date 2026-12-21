@@ -1,0 +1,155 @@
+import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
+import { FakeSocket } from '../test/fakeSocket.ts';
+import { type Connection, connect, retryDelay, type Status } from './connection.ts';
+
+const state = { type: 'state' };
+let connection: Connection;
+let statuses: Status[];
+let received: unknown[];
+let token: string | null;
+const onRefused = vi.fn();
+
+beforeEach(() => {
+  vi.useFakeTimers();
+  vi.stubGlobal('WebSocket', FakeSocket);
+  FakeSocket.all = [];
+  [statuses, received, token] = [[], [], null];
+  onRefused.mockClear();
+  connection = connect({
+    url: 'ws://test/ws',
+    token: () => token,
+    onMessage: (m) => received.push(m),
+    onStatus: (s) => statuses.push(s),
+    onRefused,
+    random: () => 1,
+  });
+});
+afterEach(() => {
+  connection.stop();
+  vi.useRealTimers();
+  vi.unstubAllGlobals();
+});
+
+function goLive() {
+  FakeSocket.last.accept();
+  FakeSocket.last.receive(state);
+}
+
+describe('saying hello', () => {
+  test('comes first, and without a token when there is none', () => {
+    FakeSocket.last.accept();
+    expect(FakeSocket.last.sent).toEqual(['{"type":"hello"}']);
+  });
+  test('carries the token in the message, never in the address', () => {
+    token = 'secret';
+    connection.restart();
+    FakeSocket.last.accept();
+    expect(FakeSocket.last.sent).toEqual(['{"type":"hello","token":"secret"}']);
+    expect(FakeSocket.all.some((s) => s.url.includes('secret'))).toBe(false);
+  });
+  test('live only once the state arrives', () => {
+    FakeSocket.last.accept();
+    expect(statuses.at(-1)).toBe('connecting');
+    FakeSocket.last.receive(state);
+    expect(statuses.at(-1)).toBe('live');
+    expect(received).toEqual([state]);
+  });
+  test('an error instead of the state means trying again', () => {
+    FakeSocket.last.accept();
+    FakeSocket.last.receive({ type: 'error', error: 'refused' });
+    expect(statuses.at(-1)).toBe('waiting');
+    vi.advanceTimersByTime(500);
+    expect(FakeSocket.all).toHaveLength(2);
+  });
+});
+
+describe('reconnecting', () => {
+  test('waits longer each time, and starts over once live', () => {
+    for (const delay of [500, 1000, 2000]) {
+      const before = FakeSocket.all.length;
+      FakeSocket.last.drop();
+      expect(statuses.at(-1)).toBe('waiting');
+      vi.advanceTimersByTime(delay - 1);
+      expect(FakeSocket.all).toHaveLength(before);
+      vi.advanceTimersByTime(1);
+      expect(FakeSocket.all).toHaveLength(before + 1);
+    }
+    goLive();
+    FakeSocket.last.drop();
+    vi.advanceTimersByTime(500);
+    expect(FakeSocket.all).toHaveLength(5);
+  });
+  test('delays are capped and at least half random', () => {
+    expect(retryDelay(50, () => 1)).toBe(30_000);
+    expect(retryDelay(50, () => 0)).toBe(15_000);
+    expect(retryDelay(0, () => 0)).toBe(250);
+  });
+  test('happens at once when the browser is back online', () => {
+    goLive();
+    dispatchEvent(new Event('offline'));
+    expect(statuses.at(-1)).toBe('waiting');
+    dispatchEvent(new Event('online'));
+    expect(FakeSocket.all).toHaveLength(2);
+  });
+  test('happens at once when the page is looked at again', () => {
+    FakeSocket.last.drop();
+    document.dispatchEvent(new Event('visibilitychange'));
+    expect(FakeSocket.all).toHaveLength(2);
+    vi.advanceTimersByTime(500); // the scheduled attempt was replaced, not added to
+    expect(FakeSocket.all).toHaveLength(2);
+  });
+  test('ignores what an old socket still says', () => {
+    const old = FakeSocket.last;
+    connection.restart();
+    goLive();
+    old.receive(state);
+    old.drop();
+    expect(received).toHaveLength(1);
+    expect(statuses.at(-1)).toBe('live');
+  });
+  test('reports a socket that was turned down, but not one that dropped', () => {
+    goLive();
+    FakeSocket.last.drop();
+    expect(onRefused).not.toHaveBeenCalled();
+    vi.advanceTimersByTime(500);
+    FakeSocket.last.drop();
+    expect(onRefused).toHaveBeenCalledOnce();
+  });
+});
+
+describe('a silent connection', () => {
+  test('is checked, and kept when it answers', () => {
+    goLive();
+    vi.advanceTimersByTime(25_000);
+    expect(FakeSocket.last.sent.at(-1)).toBe('ping');
+    FakeSocket.last.receive('pong');
+    vi.advanceTimersByTime(20_000);
+    expect(FakeSocket.all).toHaveLength(1);
+    expect(received).toEqual([state]);
+  });
+  test('is replaced when a message gets no answer', () => {
+    goLive();
+    connection.send({ type: 'undo' });
+    vi.advanceTimersByTime(8_000);
+    expect(statuses.at(-1)).toBe('waiting');
+  });
+});
+
+describe('sending', () => {
+  test('only works when live, and never queues', () => {
+    expect(connection.send({ type: 'undo' })).toBe(false);
+    goLive();
+    expect(FakeSocket.last.sent).toHaveLength(1);
+    expect(connection.send({ type: 'undo' })).toBe(true);
+    FakeSocket.last.drop();
+    expect(connection.send({ type: 'undo' })).toBe(false);
+  });
+  test('stop is final', () => {
+    goLive();
+    connection.stop();
+    dispatchEvent(new Event('online'));
+    vi.advanceTimersByTime(60_000);
+    expect(FakeSocket.all).toHaveLength(1);
+    expect(statuses.at(-1)).toBe('stopped');
+  });
+});

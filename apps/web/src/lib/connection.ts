@@ -1,0 +1,150 @@
+import type { ClientMessage, ServerMessage } from '@root/protocol';
+
+/**
+ * connecting  a socket is opening, or open but the server hasn't sent the game yet
+ * live        the latest state is on screen and choices can be sent
+ * waiting     the connection dropped; another attempt is scheduled
+ * stopped     closed on purpose
+ */
+export type Status = 'connecting' | 'live' | 'waiting' | 'stopped';
+
+export interface ConnectionOptions {
+  url: string;
+  /** Asked again for every socket, since the token can change. */
+  token: () => string | null;
+  onMessage: (m: ServerMessage) => void;
+  onStatus: (s: Status) => void;
+  /** The server turned a socket down. Browsers don't say why. */
+  onRefused?: () => void;
+  random?: () => number;
+}
+export type Connection = ReturnType<typeof connect>;
+
+const FIRST_DELAY_MS = 500;
+const MAX_DELAY_MS = 30_000;
+/** A socket can look open after sleep or a network change while nothing gets through, so check now and then. */
+const PING_EVERY_MS = 25_000;
+const ANSWER_TIMEOUT_MS = 8_000;
+
+/** Doubles each time. The random half stops everyone reconnecting at once after a server restart. */
+export function retryDelay(attempt: number, random: () => number): number {
+  const full = Math.min(MAX_DELAY_MS, FIRST_DELAY_MS * 2 ** attempt);
+  return full / 2 + (random() * full) / 2;
+}
+
+export function connect(options: ConnectionOptions) {
+  const { url, token, onMessage, onStatus, onRefused, random = Math.random } = options;
+  let socket: WebSocket | null = null;
+  let status: Status = 'connecting';
+  let attempt = 0;
+  let retry: ReturnType<typeof setTimeout> | undefined;
+  let answer: ReturnType<typeof setTimeout> | undefined;
+
+  const setStatus = (next: Status) => {
+    status = next;
+    onStatus(next);
+  };
+
+  function drop() {
+    clearTimeout(retry);
+    clearTimeout(answer);
+    const old = socket;
+    socket = null; // first, so that the handlers below ignore anything the old socket still does
+    old?.close();
+  }
+
+  function open() {
+    drop();
+    setStatus('connecting');
+    const current = new WebSocket(url);
+    socket = current;
+    expectAnswer();
+    let opened = false;
+    current.onopen = () => {
+      if (socket !== current) return;
+      opened = true;
+      const t = token();
+      current.send(JSON.stringify({ type: 'hello', ...(t ? { token: t } : {}) } satisfies ClientMessage));
+    };
+    current.onmessage = (e) => {
+      if (socket !== current) return;
+      clearTimeout(answer);
+      const message = parse(e.data);
+      if (!message) return;
+      if (message.type === 'state') {
+        attempt = 0;
+        if (status !== 'live') setStatus('live');
+      } else if (status !== 'live') {
+        // Our hello was refused, so no state is coming on this socket.
+        scheduleRetry();
+      }
+      onMessage(message);
+    };
+    current.onclose = () => {
+      if (socket !== current) return;
+      scheduleRetry();
+      if (!opened) onRefused?.();
+    };
+  }
+
+  function scheduleRetry() {
+    drop();
+    setStatus('waiting');
+    retry = setTimeout(open, retryDelay(attempt++, random));
+  }
+
+  function expectAnswer() {
+    clearTimeout(answer);
+    answer = setTimeout(scheduleRetry, ANSWER_TIMEOUT_MS);
+  }
+
+  /** A dropped network rarely closes the socket, so start again as soon as the browser is back online. */
+  const onOnline = () => open();
+  const onOffline = () => scheduleRetry();
+  const onVisibility = () => {
+    if (document.hidden) return;
+    if (status === 'waiting') open();
+    else check();
+  };
+  /** The server answers "pong" without waking the room. */
+  function check() {
+    if (status !== 'live') return;
+    socket?.send('ping');
+    expectAnswer();
+  }
+  const heartbeat = setInterval(check, PING_EVERY_MS);
+  addEventListener('online', onOnline);
+  addEventListener('offline', onOffline);
+  document.addEventListener('visibilitychange', onVisibility);
+
+  open();
+  return {
+    /** Returns false when not connected. Never queues: by the time it was sent, the game may have changed. */
+    send(message: ClientMessage): boolean {
+      if (status !== 'live' || socket?.readyState !== WebSocket.OPEN) return false;
+      socket.send(JSON.stringify(message));
+      expectAnswer();
+      return true;
+    },
+    /** Reconnect now, for example with a new token. */
+    restart: open,
+    stop() {
+      clearInterval(heartbeat);
+      removeEventListener('online', onOnline);
+      removeEventListener('offline', onOffline);
+      document.removeEventListener('visibilitychange', onVisibility);
+      drop();
+      setStatus('stopped');
+    },
+  };
+}
+
+/** Null for anything that isn't a message, such as the answer to a ping. */
+function parse(data: unknown): ServerMessage | null {
+  try {
+    const m = JSON.parse(String(data));
+    return m?.type === 'state' || m?.type === 'error' ? m : null;
+  } catch {
+    return null;
+  }
+}

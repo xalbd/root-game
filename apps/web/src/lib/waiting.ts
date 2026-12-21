@@ -1,0 +1,44 @@
+import type { PlayerView } from '@root/engine';
+import type { RoomState } from '@root/protocol';
+import { join, type Names } from './names.ts';
+
+/** The kind of decision is public, and the words depend on nothing else, so they can't give anything away. */
+const DECIDING: Record<string, string> = {
+  'turn.action': 'choosing an action',
+  'battle.ambush': 'deciding whether to ambush',
+  'battle.foil': 'deciding whether to foil the ambush',
+};
+
+export interface Headline {
+  tone: 'you' | 'other' | 'over';
+  title: string;
+  detail: string;
+  lawRef: string | null;
+  /** For the browser tab. */
+  tab: string;
+}
+
+export function headline(view: PlayerView, status: RoomState['status'], names: Names): Headline {
+  if (view.winners.length > 0 || status === 'finished') {
+    const who = join(view.winners.map(names.seat));
+    const title =
+      view.you !== null && view.winners.includes(view.you) ? 'You win!' : `${who || 'Nobody'} won`;
+    return { tone: 'over', title, detail: 'The game is over.', lawRef: null, tab: title };
+  }
+  const myTurn = view.turn.seat === view.you;
+  const mine = view.decisions[0];
+  if (mine) {
+    const title = myTurn && mine.kind === 'turn.action' ? 'Your turn' : 'Your decision';
+    return { tone: 'you', title, detail: mine.prompt, lawRef: mine.lawRef, tab: `▶ ${title}` };
+  }
+  const waiting = view.waitingOn.map(
+    (w) => `${names.seat(w.seat)}: ${DECIDING[w.kind] ?? 'making a decision'}`,
+  );
+  return {
+    tone: 'other',
+    title: myTurn ? 'Your turn, on hold' : `${names.seat(view.turn.seat)}'s turn`,
+    detail: `Waiting on ${waiting.join('; ')}`,
+    lawRef: view.waitingOn[0]?.lawRef ?? null,
+    tab: `Waiting on ${join(view.waitingOn.map((w) => names.seat(w.seat)))}`,
+  };
+}

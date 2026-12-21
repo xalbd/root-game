@@ -1,0 +1,127 @@
+import { answerUndo, type PublicEvent, requestUndo, type Session } from '@root/engine';
+import type { PublicLogEntry } from '@root/protocol';
+import { describe, expect, test } from 'vitest';
+import { act, namesFor, newGame, publicLog } from '../test/fixtures.ts';
+import { activeBattle, groupLog, sentence, spliceLog, undoneVersions } from './log.ts';
+
+const names = namesFor(newGame(3));
+const say = (e: PublicEvent) => sentence(e, names);
+const texts = (s: Session, viewer: number | null = null) =>
+  groupLog(publicLog(s, viewer), namesFor(s)).map((g) => g.lines.map((l) => l.text));
+
+function undo(s: Session, seat: number, others: number[]): Session {
+  let r = requestUndo(s, seat, 0, [9, 9, 9, 9]);
+  for (const other of others) {
+    if (r.ok) r = answerUndo(r.session, other, r.session.undo?.id ?? -1, true, 0, [9, 9, 9, 9]);
+  }
+  if (!r.ok) throw new Error(r.error);
+  return r.session;
+}
+
+describe('sentences', () => {
+  test('a hidden card is just a card', () => {
+    expect(
+      say({ type: 'cardMoved', card: null, from: { zone: 'deck' }, to: { zone: 'hand', seat: 1 } }),
+    ).toBe('Ben drew a card.');
+    expect(
+      say({ type: 'cardMoved', card: null, from: { zone: 'hand', seat: 1 }, to: { zone: 'hand', seat: 2 } }),
+    ).toBe('Ben gave Cat a card.');
+  });
+  test('your own card is named', () => {
+    const e = {
+      type: 'cardMoved',
+      card: 'plain-fox-1',
+      from: { zone: 'deck' },
+      to: { zone: 'hand', seat: 0 },
+    };
+    expect(say(e as PublicEvent)).toBe('Ana drew Fox card. Only you see which.');
+  });
+  test('dice explain limits and extra hits', () => {
+    expect(
+      say({
+        type: 'diceRolled',
+        attacker: 0,
+        defender: 1,
+        dice: [1, 3],
+        hits: { attacker: { rolled: 3, capped: 2, extra: 1 }, defender: { rolled: 1, capped: 1, extra: 0 } },
+      }),
+    ).toBe(
+      'Dice: 3 and 1. Ana attacks for 3 hits (only 2 of the 3 rolled, limited by warriors there; includes 1 extra). Ben defends for 1 hit.',
+    );
+  });
+  test('moving someone else’s warriors says whose they are', () => {
+    expect(say({ type: 'warriorsMoved', seat: 1, actor: 0, from: 'nw', to: 'mid', count: 1 })).toBe(
+      "Ana moved 1 of Ben's warriors from North-west (fox) to Middle (mouse).",
+    );
+  });
+  test('winners are joined', () => {
+    expect(say({ type: 'gameWon', winners: [0, 2] })).toBe('Ana and Cat won the game!');
+  });
+});
+
+describe('grouping', () => {
+  const ambush = newGame(2, (s) => {
+    s.hands = [['plain-fox-1'], ['ambush-mouse-1']];
+    s.warriors.mid = { 0: 4, 1: 4 };
+  });
+
+  test('a battle and its answers make one group', () => {
+    const s = act(act(act(ambush, 'battle:mid:1'), 'play:ambush-mouse-1'), 'decline');
+    const battle = texts(s).at(-1);
+    expect(battle?.slice(0, 4)).toEqual([
+      'Ana attacked Ben in Middle (mouse).',
+      'Ben ambushed with Ambush! (Mouse).',
+      'Ana did not foil the ambush.',
+      'Ana lost 2 warriors in Middle (mouse).',
+    ]);
+  });
+  test('what follows a battle starts a new group', () => {
+    const s = act(act(act(ambush, 'battle:mid:1'), 'decline'), 'recruit');
+    expect(texts(s).at(-1)).toEqual(['Ana placed 1 warrior in North-west (fox).']);
+  });
+  test('turns get a heading', () => {
+    expect(texts(act(newGame(2), 'end'))).toEqual([['The game starts. Ana goes first'], ['Turn 2: Ben']]);
+  });
+  test('undone actions stay, marked', () => {
+    const s = undo(act(act(newGame(2), 'recruit'), 'draw'), 0, [1]);
+    const groups = groupLog(publicLog(s, 1), namesFor(s));
+    expect(groups.map((g) => [g.kind, g.lines[0]?.undone])).toEqual([
+      ['turn', false],
+      ['action', false],
+      ['action', true],
+      ['undo', false],
+    ]);
+  });
+  test('an action after an undo is not marked as undone', () => {
+    const s = act(undo(act(newGame(2), 'recruit'), 0, []), 'draw');
+    expect(undoneVersions(publicLog(s, null))).toEqual(new Set([1]));
+  });
+});
+
+describe('the battle in progress', () => {
+  const started = act(newGame(2), 'battle:mid:1');
+  test('is found while someone is answering', () => {
+    expect(activeBattle(publicLog(started, 1))).toEqual({ attacker: 0, defender: 1, at: 'mid' });
+  });
+  test('is over after the dice', () => {
+    expect(activeBattle(publicLog(act(started, 'decline'), 1))).toBeNull();
+  });
+  test('is gone when it is undone', () => {
+    expect(activeBattle(publicLog(undo(started, 0, []), 1))).toBeNull();
+  });
+});
+
+describe('receiving part of the log', () => {
+  const entry = (version: number): PublicLogEntry => ({ type: 'step', version, seat: 0, events: [] });
+  test('adds to the end', () => {
+    expect(spliceLog([entry(1)], { from: 1, entries: [entry(2)] })).toEqual([entry(1), entry(2)]);
+  });
+  test('replaces from the index on', () => {
+    const log = [entry(1), entry(2), entry(3)];
+    expect(spliceLog(log, { from: 1, entries: [entry(9)] })).toEqual([entry(1), entry(9)]);
+    expect(spliceLog(log, { from: 0, entries: [entry(9)] })).toEqual([entry(9)]);
+  });
+  test('refuses to leave a gap', () => {
+    expect(spliceLog([entry(1)], { from: 2, entries: [entry(3)] })).toBeNull();
+  });
+});
