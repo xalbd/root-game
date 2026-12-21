@@ -1,0 +1,116 @@
+import { expect, test } from 'vitest';
+import {
+  answerUndo,
+  applyIntent,
+  type RngState,
+  requestUndo,
+  type Session,
+  type SessionResult,
+  UNDO_EXPIRY_MS,
+  undoStatus,
+  validParam,
+} from '../src/index.ts';
+import { act, custom, decisionOf, newSession } from './helpers.ts';
+
+const fresh: RngState = [91, 92, 93, 94];
+const ok = (r: SessionResult): Session => {
+  if (!r.ok) throw new Error(r.error);
+  return r.session;
+};
+const withoutIds = (s: Session) => ({
+  ...s.state,
+  pending: s.state.pending.map(({ id: _, ...rest }) => rest),
+});
+
+test('a double click or a stale tab does nothing', () => {
+  const s = newSession();
+  const intent = { decisionId: decisionOf(s, 0).id, expectedVersion: 0, optionId: 'recruit' };
+  const once = ok(applyIntent(s, 0, intent));
+  expect(applyIntent(once, 0, intent)).toEqual({ ok: false, error: 'stale' });
+  expect(applyIntent(once, 0, { ...intent, expectedVersion: 1 })).toEqual({
+    ok: false,
+    error: 'not-your-decision',
+  });
+  expect(applyIntent(s, 1, intent)).toEqual({ ok: false, error: 'not-your-decision' });
+  expect(applyIntent(s, 0, { ...intent, optionId: 'win' })).toEqual({ ok: false, error: 'illegal-option' });
+});
+
+test('undoing your own move is free and exact, but the version still rises', () => {
+  const s = newSession();
+  const moved = act(s, 0, 'recruit');
+  expect(undoStatus(moved, 0)).toEqual({ mode: 'free', toVersion: 0 });
+  const back = ok(requestUndo(moved, 0, 0, fresh));
+  expect(withoutIds(back)).toEqual(withoutIds(s));
+  expect(back.version).toBe(2);
+  expect(back.state.pending[0]?.id).not.toBe(s.state.pending[0]?.id);
+  expect(back.log.at(-1)).toMatchObject({ type: 'undo', toVersion: 0, agreed: false });
+});
+
+test('drawing a card is a barrier: everyone else must agree, and the deck is reshuffled', () => {
+  const s = newSession(3);
+  const drew = act(s, 0, 'draw');
+  expect(undoStatus(drew, 0).mode).toBe('ask');
+  let r = ok(requestUndo(drew, 0, 0, fresh));
+  expect(r.version).toBe(1); // nothing has happened yet
+  const id = r.undo?.id ?? -1;
+  expect(answerUndo(r, 0, id, true, 1, fresh).ok).toBe(false); // no vote for the player who asked
+  r = ok(answerUndo(r, 1, id, true, 1, fresh));
+  expect(answerUndo(r, 1, id, true, 1, fresh).ok).toBe(false); // and only one each
+  r = ok(answerUndo(r, 2, id, true, 1, fresh));
+  expect(r.state.hands).toEqual(s.state.hands);
+  expect(r.state.deck.toSorted()).toEqual(s.state.deck.toSorted());
+  expect(r.state.deck).not.toEqual(s.state.deck);
+  expect(r.state.rng).not.toEqual(s.state.rng);
+});
+
+test('dice are a barrier even when the defender had no cards and was never asked', () => {
+  let s = custom((x) => {
+    x.warriors = { mid: { 0: 2, 1: 3 }, nw: { 0: 1 }, ne: {}, sw: {}, se: {} };
+    x.hands = [[], []];
+  });
+  s = act(s, 0, 'battle:mid:1');
+  expect(s.history.every((h) => h.seat === 0)).toBe(true);
+  expect(undoStatus(s, 0).mode).toBe('ask');
+});
+
+test("another player's answer is a barrier even when nothing was revealed", () => {
+  let s = custom((x) => {
+    x.warriors = { mid: { 0: 2, 1: 3 }, nw: { 0: 1 }, ne: {}, sw: {}, se: {} };
+    x.hands = [[], ['ambush-mouse-1']];
+  });
+  s = act(s, 0, 'battle:mid:1');
+  expect(undoStatus(s, 0).mode).toBe('free'); // the defender hasn't answered
+  s = act(s, 1, 'play:ambush-mouse-1');
+  expect(undoStatus(s, 0)).toMatchObject({ mode: 'ask', toVersion: 0 });
+});
+
+test('a refused, withdrawn, expired or overtaken request does nothing', () => {
+  const drew = act(newSession(), 0, 'draw');
+  const asked = ok(requestUndo(drew, 0, 0, fresh));
+  const id = asked.undo?.id ?? -1;
+  expect(ok(answerUndo(asked, 1, id, false, 1, fresh)).undo).toBeNull();
+  expect(ok(answerUndo(asked, 0, id, false, 1, fresh)).undo).toBeNull();
+  expect(answerUndo(asked, 1, id, true, UNDO_EXPIRY_MS, fresh)).toEqual({ ok: false, error: 'no-request' });
+  expect(act(asked, 0, 'recruit').undo).toBeNull();
+  // A late yes to the first request can't approve a second one.
+  const again = ok(requestUndo(ok(answerUndo(asked, 1, id, false, 1, fresh)), 0, 2, fresh));
+  expect(answerUndo(again, 1, id, true, 3, fresh)).toEqual({ ok: false, error: 'no-request' });
+});
+
+test('there is nothing to undo at the start', () => {
+  expect(undoStatus(newSession(), 0)).toEqual({ mode: 'none' });
+});
+
+test('option parameters are checked', () => {
+  const count = { type: 'count', min: 1, max: 3 } as const;
+  const subset = { type: 'subset', size: 2, of: ['a', 'b', 'c'] } as const;
+  const wood = { type: 'allocate', total: 3, max: { c1: 2, c2: 2 } } as const;
+  const check = (p: Parameters<typeof validParam>[0], good: unknown[], bad: unknown[]) => {
+    for (const v of good) expect(validParam(p, v as never), JSON.stringify(v)).toBe(true);
+    for (const v of bad) expect(validParam(p, v as never), JSON.stringify(v)).toBe(false);
+  };
+  check(undefined, [undefined], [1, null]);
+  check(count, [1, 3], [undefined, 0, 4, 1.5, '1', null]);
+  check({ ...subset, of: [...subset.of] }, [['a', 'c']], [['a'], ['a', 'a'], ['a', 'z'], 'ab', undefined]);
+  check(wood, [{ c1: 1, c2: 2 }], [{ c1: 3 }, { c1: 1 }, { c1: -1, c2: 4 }, { toString: 3 }, [], null]);
+});

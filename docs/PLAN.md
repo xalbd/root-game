@@ -7,6 +7,9 @@ Status: approved to start milestone 0. Researched and reviewed against the Law 2
 A private web app for playing Root online with friends. The server enforces the rules, and **every player's
 state is readable at a glance at any moment**.
 
+The end state should feel like playing on a real table: drag warriors between clearings, drag cards from hand to play
+them. **Correct rules come first, visuals second**, so early milestones are plain but fully playable.
+
 | In v1 | Later (design for it, don't build it) |
 |---|---|
 | Marquise, Eyrie, Alliance, Vagabond | Expansion factions |
@@ -24,9 +27,10 @@ state is readable at a glance at any moment**.
 | Client state | Server's `PlayerView`, plus a small Zustand store for selection | One source of truth |
 | Messages | JSON over WebSocket, validated with zod | Shared types end to end |
 | Tests | Vitest, fast-check, Playwright | Section 8 |
-| Repo | pnpm workspace, Biome | Biome because typescript-eslint doesn't yet support TypeScript 7 |
+| Tooling | Bun workspaces, Biome | Bun installs packages and runs scripts in one fast tool. Biome because typescript-eslint doesn't yet support TypeScript 7 |
 
 **Rejected**
+
 - **boardgame.io:** last npm release was in 2022. An open issue ([#1345](https://github.com/boardgameio/boardgame.io/issues/1345))
   reports that initial state reaches clients unredacted.
 - **Colyseus:** healthy, but built for realtime sync. It gives no help with rules.
@@ -42,17 +46,12 @@ Only `apps/server` knows about Cloudflare. The fallback is Node + `ws` + SQLite 
 | Rules | [Law of Root PDF, Oct 13 2025](https://ledergames.com/cdn/shop/files/Root_Base_Law_Oct_2025.pdf) and [Leder's structured version](https://github.com/LederCards/rules) (`content/rules/root/en-US/p16`) | **Authority.** Pin this edition; cite rule numbers in code, tests and UI |
 | Rulings | `faq.yml` beside it | Edge-case tests. Some of its rule references are out of date; the Law's numbering wins |
 | Card costs, quests, Autumn map, faction tracks | [haunt-roll-fail](https://github.com/haunt-roll-fail/haunt-roll-fail) (MIT), `root/*.scala` | The Law omits these. Transcribe to our own data files and credit it |
-| Card names, disputes | [LederCards/cards](https://github.com/LederCards/cards) | Reference only; it has no costs or copy counts |
+| Card names and text | [LederCards/cards](https://github.com/LederCards/cards) | Official wording. It has no costs or copy counts, and a few typos to fix |
 
 Spot checks of the deck (5 cards) and quests (9 of 15) matched Leder's card images. Map paths agree across three
 independent projects. **Forest layout and faction tracks rest on one source**, so check them against a physical copy.
 
-**Copyright.** Leder's rules and card repos carry no licence, and their
-[fan policy](https://ledergames.com/pages/leder-games-policy-on-fan-art-and-merchandise) bars official art, logos and
-iconography. It doesn't mention fan-made digital versions. So we:
-- draw our own icons and board, and write card and rule text in our own words, linking to the Law;
-- never commit Leder's text, scans or images;
-- keep the app invite-only and labelled unofficial, and ask Leder before any public release.
+**Cards use the official text. All graphics are our own**: board, pieces, icons and card art.
 
 ## 4. Architecture
 
@@ -196,6 +195,15 @@ crafted effects, plus a strip designed for each faction:
 - "Since your last turn" recap when you return.
 - Factions and suits always have a shape or icon as well as a colour.
 
+### Towards a real table
+
+Every option names the piece or card it uses, where it starts and where it can go. So click-to-choose and
+drag-and-drop are two ways to pick the **same option**, and dragging can be added without touching the rules:
+
+- Lift a warrior or card and its legal destinations light up. Drop it to send the intent. An illegal drop slides back.
+- Dragging a stack asks how many. Clicking always works too, for phones, keyboards and accessibility.
+- Pieces keep stable positions and ids on screen, so moves, battles and draws can animate from the event list.
+
 ## 6. Joining
 
 Create a room, get a link. Pressing **Join** claims a seat (just opening the link doesn't, or chat link previews would
@@ -207,7 +215,7 @@ recommended reach (5.2.1). With two players, that means Marquise and Eyrie are t
 
 ## 7. Milestones
 
-Each ends with something playable or measurable.
+Each ends with something playable or measurable. Milestones 0-4 are about correct rules with a plain, clear interface.
 
 | # | Deliver | Done when |
 |---|---|---|
@@ -216,7 +224,8 @@ Each ends with something playable or measurable.
 | **2. Marquise + Eyrie** | Both factions, all base card effects, board, panels, prompts, log | **First real 2-player game** |
 | **3. Alliance** | Supporters, revolt, Outrage, off-turn prompts | 3-player game (first with dominance, 5.1.3); every removal trigger tested |
 | **4. Vagabond** | Items, quests, relationships, coalition | **Full base game, 4 players** |
-| **5. Polish** | Recap, replay, phone layout, accessibility, notifications | Section 8 UX checks pass |
+| **5. Table feel** | Drag and drop, animated pieces and cards, own board and card art | A whole turn can be played by dragging, and still by clicking |
+| **6. Polish** | Recap, replay, phone layout, accessibility, notifications | Section 8 UX checks pass |
 
 The Vagabond comes last because he breaks most assumptions: he isn't a warrior, ignores rule and can't be removed.
 Milestone 1 therefore tests his awkward cases (allied warriors, splitting hits, item damage) with throwaway fixtures

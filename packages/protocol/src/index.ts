@@ -1,0 +1,91 @@
+import type { Json, PlayerView, PublicEvent, Seat } from '@root/engine';
+import { z } from 'zod';
+
+/*
+ * How the browser and a game room talk.
+ *
+ *   POST /api/rooms                 -> CreateRoomReply
+ *   POST /api/rooms/:code/players   JoinRequest -> JoinReply
+ *   GET  /api/rooms/:code/ws        WebSocket: ClientMessage up, ServerMessage down
+ *
+ * A player's token is their only credential. It is sent in the first WebSocket message, never in a URL, and
+ * lives after the # in a personal link, which browsers don't send to servers.
+ */
+
+/** No vowels or lookalikes, so codes are easy to read out and don't spell anything. */
+export const ROOM_CODE_ALPHABET = 'BCDFGHJKLMNPQRSTVWXZ';
+export const ROOM_CODE_LENGTH = 6;
+export const roomCode = z
+  .string()
+  .toUpperCase()
+  .regex(new RegExp(`^[${ROOM_CODE_ALPHABET}]{${ROOM_CODE_LENGTH}}$`));
+
+export const joinRequest = z.object({ name: z.string().trim().min(1).max(20) });
+export type JoinRequest = z.infer<typeof joinRequest>;
+export type CreateRoomReply = { code: string };
+export type JoinReply = { playerId: number; token: string };
+
+const json: z.ZodType<Json> = z.json();
+export const intent = z.object({
+  decisionId: z.string().max(40),
+  expectedVersion: z.number().int(),
+  optionId: z.string().max(200),
+  param: json.optional(),
+});
+
+export const clientMessage = z.discriminatedUnion('type', [
+  /** Always first. Without a token you watch as a spectator. */
+  z.object({ type: z.literal('hello'), token: z.string().max(100).optional() }),
+  z.object({ type: z.literal('start') }),
+  z.object({ type: z.literal('intent'), intent }),
+  z.object({ type: z.literal('undo') }),
+  z.object({ type: z.literal('answerUndo'), requestId: z.number().int(), approve: z.boolean() }),
+]);
+export type ClientMessage = z.infer<typeof clientMessage>;
+
+export interface PlayerInfo {
+  id: number;
+  name: string;
+  /** Assigned at random when the game starts (Law 5.1.1). */
+  seat: Seat | null;
+  connected: boolean;
+}
+
+export type PublicLogEntry =
+  | { type: 'start'; version: number; events: PublicEvent[] }
+  | { type: 'step'; version: number; seat: Seat; events: PublicEvent[] }
+  | { type: 'undo'; version: number; seat: Seat; toVersion: number; agreed: boolean };
+
+/** Everything the client shows. Sent whole on every change; only the log is sent in parts. */
+export interface RoomState {
+  type: 'state';
+  code: string;
+  status: 'lobby' | 'playing' | 'finished';
+  players: PlayerInfo[];
+  /** Your player id, or null for a spectator. */
+  you: number | null;
+  version: number;
+  view: PlayerView | null;
+  /** `entries` replace the client's log from index `from` onwards. */
+  log: { from: number; entries: PublicLogEntry[] };
+  undo: {
+    /** What the Undo button would do for you. */
+    mode: 'none' | 'free' | 'ask';
+    request: { id: number; by: Seat; approvals: Seat[] } | null;
+  };
+}
+
+export type ErrorCode =
+  | 'bad-message'
+  | 'bad-token'
+  | 'no-such-room'
+  | 'room-full'
+  | 'already-started'
+  | 'not-enough-players'
+  | 'not-a-player'
+  | 'not-started'
+  | 'too-many-rooms'
+  /** Any refusal from the engine, such as a stale version. */
+  | 'refused';
+export type ErrorReply = { error: ErrorCode; detail?: string };
+export type ServerMessage = RoomState | ({ type: 'error' } & ErrorReply);
