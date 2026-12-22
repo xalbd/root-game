@@ -114,7 +114,9 @@ export class Person {
   }
 
   button(name: string | RegExp): Locator {
-    return this.page.getByRole('button', { name, exact: true });
+    // The player's own board and the question at the pointer have some of the same.
+    const elsewhere = this.page.locator(':not([data-board] *, [data-on-the-spot] *)');
+    return this.page.getByRole('button', { name, exact: true }).and(elsewhere);
   }
   get banner() {
     return this.page.getByRole('region', { name: 'Whose turn it is' });

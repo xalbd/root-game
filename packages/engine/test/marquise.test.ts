@@ -752,6 +752,25 @@ describe('build', () => {
     expect([wood(s, 'a1'), wood(s, 'b1'), supply(s, 'wood')]).toEqual([1, 0, 7]);
     expect([buildingsAt(s.g, 'b2', 0, 'workshop'), s.state.seats[0]?.score]).toEqual([1, 2]);
   });
+  test('the option says which wood it takes, if there is no choice, and what it scores', () => {
+    const s = daylight((x) => {
+      for (const at of ['a1', 'b1', 'b2']) put(x, 0, 'warrior', at);
+      put(x, 0, 'workshop', 'c1', 2);
+      put(x, 0, 'wood', 'a1');
+      put(x, 0, 'wood', 'b1');
+    });
+    const option = (id: string) => s.decision().options.find((o) => o.id === id);
+    const subject = { type: 'piece', seat: 0, kind: 'token', name: 'wood' };
+    expect(option('build:workshop:b2')).toMatchObject({
+      points: 2,
+      costs: [
+        { subject, from: { at: 'clearing', clearing: 'a1' }, count: 1 },
+        { subject, from: { at: 'clearing', clearing: 'b1' }, count: 1 },
+      ],
+    });
+    // The first sawmill is free.
+    expect(option('build:sawmill:b2')?.costs).toBeUndefined();
+  });
   test('law 3.2.1: spending wood scores nothing by itself', () => {
     const s = daylight((x) => {
       put(x, 0, 'sawmill', 'a1');

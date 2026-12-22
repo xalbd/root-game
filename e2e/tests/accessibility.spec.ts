@@ -38,6 +38,9 @@ test('no known accessibility problem on any screen', async ({ meet }) => {
   await untilActing(cats, players);
   await cats.page.emulateMedia({ reducedMotion: 'reduce' });
   await expectAccessible(cats, 'table, your turn');
+  await cats.seat('Ann').getByRole('button', { name: 'March' }).click();
+  await expectAccessible(cats, 'board, marching');
+  await cats.seat('Ann').getByRole('button', { name: 'March' }).click();
   await expectAccessible(birds, 'table, waiting');
   await expectAccessible(loner, 'table, Vagabond');
   await expectAccessible(rebels, 'table, Alliance');

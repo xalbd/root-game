@@ -1,11 +1,11 @@
-import type { PlayerView } from '@root/engine';
+import type { Option, PlayerView } from '@root/engine';
 import { useEffect } from 'react';
 import { cardArt } from '../lib/art.ts';
 import { describeOption } from '../lib/choiceText.ts';
-import { cardOfThing, type Thing } from '../lib/choose.ts';
+import { cardOfThing, type Thing, thingOf } from '../lib/choose.ts';
 import { changeAmount, type Held, listenForDrags, RETURN_MS, useHeld } from '../lib/drag.ts';
 import { droppedOn } from '../lib/drop.ts';
-import type { Names } from '../lib/names.ts';
+import { count, join, type Names } from '../lib/names.ts';
 import { besidePoint } from './besidePoint.ts';
 import { PieceIcon } from './PieceIcon.tsx';
 import { PlayerMark } from './PlayerMark.tsx';
@@ -49,13 +49,13 @@ function Tag({ held, view, names }: { held: Held; view: PlayerView; names: Names
   const decision = view.decisions.find((d) => d.id === held.decisionId);
   if (!decision || held.over === null) return null;
   const ids = droppedOn(decision, held.grab, held.over);
-  const meanings = decision.options
-    .filter((o) => ids.includes(o.id))
-    .map((o) => {
-      if (o.param?.type !== 'count') return describeOption(o, names);
-      const { min, max } = o.param;
-      return describeOption(o, names, Math.min(max, Math.max(min, held.amount?.value ?? min)));
-    });
+  const options = decision.options.filter((o) => ids.includes(o.id));
+  const only = options.length === 1 ? options[0] : undefined;
+  const meanings = options.map((o) => {
+    if (o.param?.type !== 'count') return describeOption(o, names);
+    const { min, max } = o.param;
+    return describeOption(o, names, Math.min(max, Math.max(min, held.amount?.value ?? min)));
+  });
   return (
     <div
       aria-hidden="true"
@@ -69,7 +69,32 @@ function Tag({ held, view, names }: { held: Held; view: PlayerView; names: Names
           {text}
         </p>
       ))}
+      {only && <CostsAndPoints option={only} names={names} />}
     </div>
+  );
+}
+
+/** "2 wood from Fox 1 and Rabbit 9", and what it scores. */
+function CostsAndPoints({ option: { costs = [], points }, names }: { option: Option; names: Names }) {
+  const kinds = [...Map.groupBy(costs, (c) => thingOf(c.subject)).values()];
+  if (costs.length === 0 && !points) return null;
+  return (
+    <p className="flex flex-wrap items-center gap-x-2 font-normal">
+      {kinds.map((group) => {
+        const [{ subject } = {}] = group;
+        if (subject?.type !== 'piece') return null;
+        const count = group.reduce((n, c) => n + c.count, 0);
+        const places = group.flatMap((c) =>
+          c.from.at === 'clearing' ? [names.shortClearing(c.from.clearing)] : [],
+        );
+        return (
+          <span key={subject.name}>
+            Costs {names.pieces({ ...subject, count })} from {join(places)}
+          </span>
+        );
+      })}
+      {points ? <strong className="font-semibold">+{count(points, 'point')}</strong> : null}
+    </p>
   );
 }
 

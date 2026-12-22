@@ -1,0 +1,79 @@
+import type { Unavailable } from '@root/engine';
+import { type ReactNode, useId } from 'react';
+import { isWayOut } from '../../lib/choose.ts';
+import { actionSpot } from '../../lib/drop.ts';
+import { gesture } from '../../lib/store.ts';
+import { useDrop } from '../useDrag.ts';
+import { useAction, useAsked } from './useAsked.ts';
+
+const pick = (picks: { action: string } | { id: string }) => {
+  gesture({ type: 'cancel' });
+  gesture({ type: 'pick', picks });
+};
+
+/**
+ * An action printed on a faction board. Black on white can be used now, solid black is being done, and faded can't be
+ * done: pointing at it says why. A card for it can be put on it.
+ */
+export function BoardAction({
+  action,
+  children,
+  className = '',
+}: {
+  action: string;
+  children: ReactNode;
+  className?: string;
+}) {
+  const { options, why, isChosen } = useAction(action);
+  const drop = useDrop(actionSpot(action));
+  const tip = useId();
+  const can = options.length > 0;
+  return (
+    <span className={`group/tip relative flex ${className}`}>
+      <button
+        type="button"
+        {...drop}
+        aria-disabled={!can}
+        aria-pressed={isChosen}
+        aria-describedby={why && !can ? tip : undefined}
+        className={`board-action flex-1 ${isChosen ? 'board-action-on' : can ? 'board-action-can' : ''}`}
+        onClick={() => {
+          if (isChosen) gesture({ type: 'cancel' });
+          else if (can) pick({ action });
+        }}
+      >
+        {children}
+      </button>
+      {why && !can && <Tip id={tip} why={why} />}
+    </span>
+  );
+}
+
+const Tip = ({ id, why }: { id: string; why: Unavailable }) => (
+  <span
+    id={id}
+    role="tooltip"
+    className="pointer-events-none invisible absolute bottom-full left-0 z-40 mb-1 w-max max-w-60 rounded-md border-2 border-ink bg-panel px-2 py-1 text-left text-xs font-medium text-ink shadow-lg group-focus-within/tip:visible group-hover/tip:visible"
+  >
+    {why.reason}
+    {/^\d/.test(why.lawRef) && <span className="whitespace-nowrap opacity-80"> (Law {why.lawRef})</span>}
+  </span>
+);
+
+/** Whatever moves on without doing anything else, such as ending the turn. Always in the same place. */
+export function MoveOn({ idle, isTurn }: { idle: string; isTurn: boolean }) {
+  const { decision } = useAsked();
+  const ways = (isTurn && decision?.options.filter((o) => isWayOut(o.action))) || [];
+  if (ways.length === 0) {
+    return (
+      <button type="button" aria-disabled="true" className="board-action px-3">
+        {idle}
+      </button>
+    );
+  }
+  return ways.map(({ id, label }) => (
+    <button key={id} type="button" className="board-action board-action-on px-3" onClick={() => pick({ id })}>
+      {label}
+    </button>
+  ));
+}

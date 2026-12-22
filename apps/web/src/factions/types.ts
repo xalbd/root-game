@@ -1,4 +1,4 @@
-import type { CardId, FactionEvent, FactionId, Option, Seat, SeatView, Suit } from '@root/engine';
+import type { CardId, FactionEvent, FactionId, Option, PlayerView, Seat, SeatView, Suit } from '@root/engine';
 import type { ComponentType } from 'react';
 
 /** Drawn around 0,0 with a radius of about 1. */
@@ -38,6 +38,8 @@ export interface PanelProps {
   seat: SeatView;
   /** The current turn is this seat's. */
   isTurn: boolean;
+  /** Which part of it, or null outside the seat's own turn. */
+  phase: PlayerView['turn']['phase'] | null;
   onCard: (card: CardId) => void;
   clearing: (id: string) => string;
   /** Where each of the seat's buildings and tokens is. */
@@ -84,6 +86,10 @@ export interface FactionUi {
   sentence: (e: FactionEvent, words: Words) => string | null;
   /** An event of its own that everybody should know about, for the summary at the start of their turn. */
   notable?: (e: FactionEvent) => string | null;
+  /** The player's own board, which is what they play with. The others see the `Strip`. */
+  Board?: ComponentType<PanelProps>;
+  /** What it can do that no other faction can, in a few words for its own board. */
+  ability?: { name: string; text: string };
   /** Always visible in the player's panel. */
   Strip?: ComponentType<PanelProps>;
   /** One click away. */

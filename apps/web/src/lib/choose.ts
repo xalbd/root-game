@@ -158,8 +158,7 @@ export function choicesAt(d: Decision, thing: Thing): Choice[] {
     for (const o of d.options) if (facetOf(o, facet) === thing) add(o, { action: o.action, [facet]: thing });
   }
   for (const o of d.options) {
-    if ((isSpread(o.param) || o.spends) && facetOf(o, 'to') !== thing && mentions(o, thing))
-      add(o, { action: o.action });
+    if (!FACETS.some((f) => facetOf(o, f) === thing) && mentions(o, thing)) add(o, { action: o.action });
   }
   return [...found.values()];
 }
@@ -281,8 +280,10 @@ export function perform(
     const all = known([...draft.steps, ...steps]);
     const alike = d.options.filter((x) => x.action === o.action);
     const isMove = o.from?.at === 'clearing' && o.to?.at === 'clearing' && all.from && all.to;
+    // Picking up a piece and putting it on the map says what is wanted too.
+    const isPlaced = o.subject?.type === 'piece' && o.from?.at === 'supply' && all.subject && all.to;
     const isAsked = all.action !== undefined || alike.length === d.options.length;
-    if (!isAsked && !isMove && !mainQuestion(d)?.main.includes(o)) return false;
+    if (!isAsked && !isMove && !isPlaced && !mainQuestion(d)?.main.includes(o)) return false;
     return FACETS.every((f) => f === 'action' || f === 'id' || all[f] !== undefined || !varies(alike, f));
   };
 

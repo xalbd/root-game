@@ -30,7 +30,11 @@ function show(room: RoomState) {
 }
 const serve = (room: RoomState) => change(() => FakeSocket.last.receive(room));
 const sent = () => FakeSocket.last.sent.map((s) => JSON.parse(s)).find((m) => m.type === 'intent')?.intent;
-const button = (name: string | RegExp) => screen.getByRole<HTMLButtonElement>('button', { name });
+/** In the list of buttons, not on the player's board, which has some of the same. */
+const button = (name: string | RegExp) =>
+  screen
+    .getAllByRole<HTMLButtonElement>('button', { name })
+    .find((b) => !b.closest('[data-board]')) as HTMLButtonElement;
 const click = (name: string | RegExp) => fireEvent.click(button(name));
 const region = (name: string) => screen.getByRole('region', { name });
 const actions = () => within(region('Your actions'));

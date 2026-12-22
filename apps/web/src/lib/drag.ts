@@ -30,7 +30,7 @@ export interface Held {
 }
 interface Holding {
   held: Held | null;
-  /** Where something was put down that still leaves a question. */
+  /** Where the player just clicked or put something down, to ask there what is still open. Null for the list of buttons. */
   putAt: Point | null;
 }
 export const useHeld = create<Holding>(() => ({ held: null, putAt: null }));
@@ -103,7 +103,6 @@ export function listenForDrags(): () => void {
     const amount = amounts && { ...amounts, value: amounts.max };
     const over = byClick ? null : spotAt(at, spots);
     hold({ grab, decisionId: decision.id, spots, over, start, at, byClick, amount, returning: false });
-    useHeld.setState({ putAt: null });
     return true;
   };
   const putDown = (held: Held, spot: Spot, at: Point) => {
@@ -114,14 +113,19 @@ export function listenForDrags(): () => void {
     const amount = held.amount?.value;
     const ids = droppedOn(decision, held.grab, spot);
     gesture({ type: 'drop', ids, ...(amount === undefined ? {} : { amount }) });
-    // Not if there is something left to choose.
-    const { busy, log, draft } = useRoom.getState();
+    // Not if there is something left to choose, which is asked right here.
+    const { busy, log } = useRoom.getState();
     droppedAt = busy && !held.byClick ? log.length : -1;
-    useHeld.setState({ putAt: !busy && draft.steps.length > 0 ? at : null });
+    useHeld.setState({ putAt: at });
+  };
+  const pressedAt = (target: Element, at: Point) => {
+    if (target.closest('[data-on-the-spot]')) return;
+    useHeld.setState({ putAt: target.closest('[data-part="actions"]') ? null : at });
   };
   /** A click while something is held, or on something that can be. */
   const onPress = (e: PointerEvent, grab: Grab | null, start: Point) => {
     const at = { x: e.clientX, y: e.clientY };
+    pressedAt(e.target as Element, at);
     const { held } = useHeld.getState();
     if (canHold(held)) {
       const spot = spotAt(at, held.spots);
@@ -185,6 +189,10 @@ export function listenForDrags(): () => void {
     if (e.pointerId === pressed?.pointer) letGo();
   };
   const onKey = (e: KeyboardEvent) => {
+    if ((e.key === 'Enter' || e.key === ' ') && e.target instanceof Element) {
+      const { left, bottom } = e.target.getBoundingClientRect();
+      pressedAt(e.target, { x: left, y: bottom });
+    }
     if (!canHold(useHeld.getState().held)) return;
     if (e.key === '+' || e.key === '-') return changeAmount(e.key === '+' ? 1 : -1);
     if (e.key !== 'Escape') return;
@@ -211,8 +219,6 @@ export function listenForDrags(): () => void {
   const stopWatching = useRoom.subscribe(() => {
     const { held } = useHeld.getState();
     if (canHold(held) && openDecision()?.id !== held.decisionId) letGo();
-    if (useHeld.getState().putAt && useRoom.getState().draft.steps.length === 0)
-      useHeld.setState({ putAt: null });
   });
   return () => {
     document.removeEventListener('pointerdown', onDown);

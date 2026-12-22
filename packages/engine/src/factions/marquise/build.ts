@@ -1,4 +1,4 @@
-import type { Option, Unavailable } from '../../core/decisions.ts';
+import type { Cost, Option, Unavailable } from '../../core/decisions.ts';
 import type { Ctx, FrameHandler, Game } from '../../core/module.ts';
 import type { ClearingId, Json, Seat } from '../../core/types.ts';
 import { inClearing, payPieces, placePieces } from '../../rules/pieces.ts';
@@ -37,9 +37,24 @@ export function buildOptions(g: Game, seat: Seat): Option[] {
         subject: { type: 'piece', seat, kind: 'building', name },
         from: { at: 'supply', seat },
         to: inClearing(at),
-        ...spreadParam(next.cost, wood),
+        ...payment(seat, next.cost, wood),
+        points: next.points,
       }));
   });
+}
+
+/** Which wood, or a choice of it. */
+function payment(seat: Seat, cost: number, wood: Spread): Pick<Option, 'param' | 'costs'> {
+  const choice = spreadParam(cost, wood);
+  if (choice.param || cost === 0) return choice;
+  const costs = Object.entries(chosenSpread(cost, wood, undefined)).map(
+    ([at, count]): Cost => ({
+      subject: { type: 'piece', seat, kind: 'token', name: 'wood' },
+      from: inClearing(at),
+      count,
+    }),
+  );
+  return { costs };
 }
 
 /** Why there are no `buildOptions`. */

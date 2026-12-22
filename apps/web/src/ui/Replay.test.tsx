@@ -31,7 +31,11 @@ const answer = () => {
   const { version } = asked().at(-1);
   serve({ type: 'past', version, view: { ...roomFor(games[version] as Session, 1).view, decisions: [] } });
 };
-const button = (name: string | RegExp) => screen.getByRole<HTMLButtonElement>('button', { name });
+/** In the list of buttons, not on the player's board, which has some of the same. */
+const button = (name: string | RegExp) =>
+  screen
+    .getAllByRole<HTMLButtonElement>('button', { name })
+    .find((b) => !b.closest('[data-board]')) as HTMLButtonElement;
 const click = (name: string | RegExp) => fireEvent.click(button(name));
 const shows = () => document.querySelector('[data-version]')?.getAttribute('data-version');
 const bar = () => screen.queryByRole('region', { name: 'Looking back' });

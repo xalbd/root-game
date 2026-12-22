@@ -1,7 +1,7 @@
 import type { CardId, PlayerView, Seat, SeatView } from '@root/engine';
 import type { RoomState } from '@root/protocol';
 import { type ReactNode, useEffect, useMemo, useRef, useState } from 'react';
-import { marksFor, mentions, noMarks, type Thing } from '../lib/choose.ts';
+import { marksFor, mentions, noMarks, stageOf, type Thing } from '../lib/choose.ts';
 import { closeDetail, closeDetails, toggleDetail, useDetails } from '../lib/details.ts';
 import { groupLog, isSettingUp, type LogGroup, sinceLastTurn } from '../lib/log.ts';
 import { makeNames } from '../lib/names.ts';
@@ -9,7 +9,7 @@ import { backToNow, lookBack, playedLog, positionsIn } from '../lib/replay.ts';
 import { gesture, stopWatching, useRoom } from '../lib/store.ts';
 import { headline } from '../lib/waiting.ts';
 import { warningFor } from '../lib/warning.ts';
-import { Actions } from './Actions.tsx';
+import { Actions, title } from './Actions.tsx';
 import { Banner, useTabTitle } from './Banner.tsx';
 import { BattleSummary } from './BattleSummary.tsx';
 import { CardMotions } from './CardMotions.tsx';
@@ -21,10 +21,10 @@ import { Log } from './Log.tsx';
 import { MapPanel } from './MapPanel.tsx';
 import { NoAmbush } from './NoAmbush.tsx';
 import { NotifySetting } from './NotifySetting.tsx';
+import { OnTheSpot } from './OnTheSpot.tsx';
 import { OwnBoard } from './OwnBoard.tsx';
 import { OwnCards } from './OwnCards.tsx';
 import { PhoneTabs, type Tab } from './PhoneTabs.tsx';
-import { PutDownQuestion } from './PutDownQuestion.tsx';
 import { Recap } from './Recap.tsx';
 import { canRejoin, RejoinPrompt, RejoinWaiting } from './Rejoin.tsx';
 import { ReplayBar } from './ReplayBar.tsx';
@@ -89,7 +89,7 @@ export function Table({ room, view: current }: { room: RoomState; view: PlayerVi
     setTab('actions');
     setFolded(false);
   }, [step, isMine]);
-  const dock = useRef<HTMLDivElement>(null);
+  const dock = useRef<HTMLElement>(null);
   useKeepFocus(dock, `${decision?.id} ${draft.look} ${draft.steps.length} ${draft.amount}`);
   const isConnected = (seat: Seat) => room.players.find((p) => p.seat === seat)?.connected ?? false;
   const warning = warningFor(view.seats.find((s) => s.seat === decision?.seat));
@@ -98,6 +98,9 @@ export function Table({ room, view: current }: { room: RoomState; view: PlayerVi
   // They needn't come back for a question that they answered in advance.
   const isAnswered = room.declinesAmbushes && decision?.kind === 'battle.ambush';
   useTabTitle(now, isAnswered);
+  // What they have begun is asked at the top too, for when they click on the table instead of the buttons.
+  const isBegun = decision?.id === draft.decisionId && draft.steps.length > 0;
+  const asking = isBegun && title(stageOf(decision, draft), names, names.faction(decision.seat));
   const previous = positionsIn(played).at(-2);
   const since = groups.find((g) => g.key === sinceLastTurn(groups, view.you));
 
@@ -115,6 +118,43 @@ export function Table({ room, view: current }: { room: RoomState; view: PlayerVi
 
   const undo = view.you !== null && (
     <UndoButton undo={room.undo} version={room.version} disabled={disabled} />
+  );
+
+  const actions = (
+    <section
+      ref={dock}
+      aria-label="Your actions"
+      className="panel relative grid min-h-0 min-w-0 content-start gap-2 overflow-y-auto p-2.5 max-lg:border-ink lg:max-h-[40%] lg:shrink-0"
+      data-part="actions"
+      // What happened on a long turn needs scrolling, and has nothing else in it to focus.
+      tabIndex={past ? 0 : undefined}
+    >
+      {view.battle && <BattleSummary battle={view.battle} view={view} names={names} />}
+      {past ? (
+        <WhatHappened group={groups.at(-1)} />
+      ) : view.winners.length > 0 ? (
+        <GameOver view={view} names={names} />
+      ) : decision ? (
+        <>
+          <Actions
+            {...{ decision, draft, names, warning, disabled }}
+            undo={isPhone && undo}
+            onGesture={gesture}
+          />
+          {decision.kind === 'battle.ambush' && <NoAmbush on={room.declinesAmbushes} disabled={disabled} />}
+        </>
+      ) : (
+        <div className="flex flex-wrap items-start justify-between gap-2">
+          <p tabIndex={-1} className="text-muted outline-none">
+            {view.you === null ? 'You are watching this game.' : 'Nothing for you to do right now.'}
+          </p>
+          {isPhone && undo}
+          {view.you !== null && view.turn.seat !== view.you && !settingUp && (
+            <NoAmbush on={room.declinesAmbushes} disabled={disabled} />
+          )}
+        </div>
+      )}
+    </section>
   );
 
   return (
@@ -138,7 +178,7 @@ export function Table({ room, view: current }: { room: RoomState; view: PlayerVi
         {past ? (
           <ReplayBar {...{ past, played, names, settingUp, now }} />
         ) : (
-          <Banner headline={now} turn={settingUp ? null : view.turn} />
+          <Banner headline={asking ? { ...now, detail: asking } : now} turn={settingUp ? null : view.turn} />
         )}
         {room.rejoin.mine && <RejoinWaiting room={room} request={room.rejoin.mine} />}
         <RejoinPrompt room={room} disabled={disabled} />
@@ -173,64 +213,23 @@ export function Table({ room, view: current }: { room: RoomState; view: PlayerVi
         battleAt={view.battle?.at ?? null}
         active={!!decision && !room.readOnly}
       />
-      <div
-        ref={dock}
-        className={`max-lg:contents lg:grid lg:min-h-0 lg:gap-2.5 lg:[grid-area:dock] ${
-          own
-            ? 'lg:grid-cols-[25rem_minmax(0,4fr)_minmax(0,5fr)]'
-            : 'lg:grid-cols-[minmax(0,7fr)_minmax(0,6fr)]'
-        }`}
-      >
-        {own && <OwnBoard {...seatProps(own)} />}
-        <section
-          aria-label="Your actions"
-          className="panel relative grid min-h-0 min-w-0 content-start gap-2 overflow-y-auto p-2.5 max-lg:border-ink"
-          data-part="actions"
-          // What happened on a long turn needs scrolling, and has nothing else in it to focus.
-          tabIndex={past ? 0 : undefined}
-        >
-          {view.battle && <BattleSummary battle={view.battle} view={view} names={names} />}
-          {past ? (
-            <WhatHappened group={groups.at(-1)} />
-          ) : view.winners.length > 0 ? (
-            <GameOver view={view} names={names} />
-          ) : decision ? (
-            <>
-              <Actions
-                {...{ decision, draft, names, warning, disabled }}
-                undo={isPhone && undo}
-                onGesture={gesture}
-              />
-              {decision.kind === 'battle.ambush' && (
-                <NoAmbush on={room.declinesAmbushes} disabled={disabled} />
-              )}
-            </>
-          ) : (
-            <div className="flex flex-wrap items-start justify-between gap-2">
-              <p tabIndex={-1} className="text-muted outline-none">
-                {view.you === null ? 'You are watching this game.' : 'Nothing for you to do right now.'}
-              </p>
-              {isPhone && undo}
-              {view.you !== null && view.turn.seat !== view.you && !settingUp && (
-                <NoAmbush on={room.declinesAmbushes} disabled={disabled} />
-              )}
-            </div>
-          )}
-        </section>
-        <div data-part="cards" className="min-h-0 lg:contents">
-          {view.you === null ? (
-            <Watching room={room} />
-          ) : (
+      {isPhone && actions}
+      {view.you !== null && (
+        <div data-asks="" className="max-lg:contents lg:flex lg:min-h-0 lg:gap-2.5 lg:[grid-area:dock]">
+          {own && <OwnBoard {...seatProps(own)} />}
+          <div data-part="cards" className="min-h-0 min-w-0 lg:grid lg:flex-1">
             <OwnCards
               {...{ view, marks, disabled, onThing }}
               onRead={(card) => toggleDetail({ type: 'card', card })}
               isUseful={(thing) => decision?.options.some((o) => mentions(o, thing)) ?? false}
             />
-          )}
+          </div>
         </div>
-      </div>
-      <div data-part="log" className="flex min-h-0 flex-col gap-2 [grid-area:log] max-lg:overflow-y-auto">
+      )}
+      <div data-part="log" className="flex min-h-0 flex-col gap-2 overflow-y-auto [grid-area:log]">
         <Supplies view={view} />
+        {!isPhone && actions}
+        {view.you === null && <Watching room={room} />}
         <Inspector view={view} names={names} />
         {!isReading && !settingUp && !past && (
           <Recap
@@ -250,7 +249,8 @@ export function Table({ room, view: current }: { room: RoomState; view: PlayerVi
       </div>
       <TopBar room={room} undo={!isPhone && undo} />
       <CardMotions key={past ? 'past' : 'now'} log={log} you={view.you} />
-      <PutDownQuestion {...{ decision, draft, view, names, warning, disabled }} onGesture={gesture} />
+      {/* A phone has the actions on screen already, and this would cover the map. */}
+      {!isPhone && <OnTheSpot {...{ decision, draft, view, names, warning, disabled }} onGesture={gesture} />}
       <HeldThing view={view} names={names} />
     </main>
   );

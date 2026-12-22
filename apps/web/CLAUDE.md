@@ -26,7 +26,7 @@ React, Tailwind and an SVG board. The server's `PlayerView` is the only source o
   so that every player's numbers still fit.
 - Holding something, by dragging or by a click, picks the same options as the buttons, so don't tie a choice to a button.
   `lib/drop.ts` says where something can go, from the options alone, `lib/drag.ts` follows the pointer, and
-  `ui/PutDownQuestion.tsx` asks what is still open. To make something draggable or a place to drop, spread
+  `ui/OnTheSpot.tsx` asks what is still open, unless the map, the hand or the board can answer it. To make something draggable or a place to drop, spread
   `useGrab` or `useDrop` (`ui/useDrag.ts`) onto its element.
 
 ## Adding a faction
@@ -41,7 +41,13 @@ Shared code never names a faction. It asks `factions/index.ts`, which lists one 
    `ui/HeldItems.tsx`.
 3. Add its id to `OFFERED_FACTIONS` in the engine. The lobby and the server follow.
 
+4. Add a `Board` for the player's own faction, 830 by 200 pixels, from the parts in `ui/board/`: `Phase`, `BoardAction` for
+   whatever is printed as an action, `BoardPiece`, `CraftedBox` and `MoveOn` for ending things. Follow
+   `factions/marquise/Board.tsx`. Without one, the player gets the `Strip`. A card can be put on a `BoardAction`
+   (`actionSpot` in `lib/drop.ts`).
+
 ## Easy to get wrong
+
 
 - A click asks for confirmation only before a battle, or if `lib/warning.ts` has something to say: an option with
   `causesTurmoil`, a card given to another player, or whatever the faction's own `warning` finds, such as ending a turn
@@ -56,6 +62,8 @@ Shared code never names a faction. It asks `factions/index.ts`, which lists one 
 - The strip along the bottom has a fixed height, so that the map never moves. Long content scrolls inside it.
 - The table is a grid in `styles.css`. Someone who only watches has no board or hand, so they get another one, without
   `data-seated`. On a phone, your own summary is among the others (`ui/useIsPhone.ts`).
+- The board repeats some of the buttons in the actions panel. Tests find the panel's with `button()`, which leaves out
+  whatever is in `data-board` or `data-on-the-spot`.
 - Buttons outside the actions panel that change the question need `data-asks` around them, or keyboard users lose their place.
 - `test/fixtures.ts` has `realGame` (Marquise and Eyrie, set up), `allianceGame` (those two and the
   Alliance, which goes first), `vagabondGame` (the same with the Vagabond) and `newGame` (simple factions that nobody is offered).

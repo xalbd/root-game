@@ -67,7 +67,7 @@ test('a march, a building and a battle take only clicks on the table', async ({ 
     await pickUp(warriorsIn('c12'));
     const { choices } = cats;
     await page.locator('[data-dropping][data-drop^="clearing:c12/"]').first().click();
-    const question = page.getByRole('region', { name: 'What you put down' });
+    const question = page.getByRole('region', { name: 'Your choice, here' });
     await expect(question).toContainText('Ann: 1 warrior');
     await expect(question).toContainText(/Bob: \d warriors?/);
     expect(cats.choices).toBe(choices);
