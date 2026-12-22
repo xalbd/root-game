@@ -47,10 +47,12 @@ export function BattleSummary({ battle, view, names }: Props) {
         {dice && (
           <p className="flex items-center gap-1 text-xs text-muted">
             Dice
-            {dice.map((n, i) => (
-              // biome-ignore lint/suspicious/noArrayIndexKey: two dice
-              <Die key={i} value={n} />
-            ))}
+            {dice
+              .toSorted((a, b) => b - a)
+              .map((n, i) => (
+                // biome-ignore lint/suspicious/noArrayIndexKey: two dice
+                <Die key={i} value={n} />
+              ))}
           </p>
         )}
       </div>
