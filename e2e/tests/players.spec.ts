@@ -17,6 +17,11 @@ function late(message: RoomState) {
         itemLimit: 10,
       });
     }
+    if (seat.faction === 'eyrie') {
+      const suits = ['bird', 'bird', 'fox', 'fox', 'mouse', 'rabbit'];
+      const { decree } = seat.summary as { decree: Record<string, unknown> };
+      decree.move = suits.map((suit, i) => ({ card: `ambush-${suit}-1`, suit, done: i === 0 }));
+    }
     if (seat.faction === 'marquise') Object.assign(seat.summary as object, { turn: { actionsLeft: 2 } });
     seat.supply.warrior = 12;
     seat.items = kinds.map((item, i) => ({ id: `item${i}`, item, exhausted: i > 5, damaged: i === 3 }));
@@ -40,5 +45,9 @@ test('late in a game, the numbers of every other player are in sight', async ({ 
     await page.evaluate(() => document.fonts.ready);
     const over = await list.evaluate((x) => x.scrollHeight - x.clientHeight);
     expect(over, `cut off for ${name}`).toBe(0);
+    if (name !== 'Bob') await expect(page.getByTitle('2 bird, 1 done')).toBeInViewport({ ratio: 1 });
+    // On a player's own board, crafted cards are not under what else they crafted.
+    const own = page.getByRole('region', { name: 'Your board' });
+    await expect(own.getByRole('button', { name: /^Armorers/ })).toBeInViewport({ ratio: 1 });
   }
 });

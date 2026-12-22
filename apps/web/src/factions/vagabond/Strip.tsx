@@ -15,7 +15,7 @@ const LOOKS: Partial<Record<Relationship, string>> = {
 export function VagabondStrip({ seat, others, onCard }: PanelProps) {
   const { relationships, quests, itemLimit, draw } = seat.summary as VagabondSummary;
   return (
-    <div className="grid grid-cols-[minmax(0,1fr)] gap-0.75">
+    <div className="grid grid-cols-[minmax(0,1fr)] gap-1 lg:gap-0.5">
       <HeldItems items={seat.items} />
       <ul aria-label="Relationships" className="flex gap-1 text-xs">
         {others.map((other) => {

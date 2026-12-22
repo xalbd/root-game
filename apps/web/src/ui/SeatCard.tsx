@@ -72,8 +72,8 @@ export function SeatCard(props: SeatProps) {
       }`}
     >
       {/* On one line, so that nothing below it moves when the turn passes, and four players fit. */}
-      <div className="relative flex h-8 items-center lg:h-7.5 gap-1.5">
-        <PlayerMark faction={seat.faction} className="size-7.5" />
+      <div className="relative flex h-8 items-center lg:h-7 gap-1.5">
+        <PlayerMark faction={seat.faction} className="size-7.5 lg:size-7" />
         <SeatName seat={seat} view={view} names={names} onOpen={onOpen} isWide />
         <span className="min-w-0 flex-1 truncate text-xs text-muted" title={name}>
           {name}
