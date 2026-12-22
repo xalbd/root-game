@@ -48,7 +48,7 @@ test('friends join by link, someone who joined twice is removed, and with factio
   await expect(ann.page.getByText(/may not meet often enough/)).toHaveCount(0);
   await ann.button('Start the game').click();
   for (const p of [ann, bob, dot]) {
-    expect((await p.turnOrder()).toSorted()).toEqual(['Ann', 'Bob', 'Dot']);
+    await expect.poll(async () => (await p.turnOrder()).toSorted()).toEqual(['Ann', 'Bob', 'Dot']);
     await expect.poll(async () => (await p.cards()).length).toBe(3);
   }
   await expect(phone.page.getByRole('heading', { name: 'This game has already started' })).toBeVisible();
