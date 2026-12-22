@@ -1,0 +1,225 @@
+import {
+  type CardId,
+  type CardSuit,
+  type Column,
+  type EyrieSummary,
+  findCard,
+  type Leader,
+  ROOSTS_TRACK,
+} from '@root/engine';
+import { cardArt } from '../../lib/art.ts';
+import { thingOf } from '../../lib/choose.ts';
+import { count, suitName } from '../../lib/names.ts';
+import { BoardAction, MoveOn } from '../../ui/board/BoardAction.tsx';
+import { BoardPiece } from '../../ui/board/BoardPiece.tsx';
+import { CraftedBox } from '../../ui/board/CraftedBox.tsx';
+import { Phase } from '../../ui/board/Phase.tsx';
+import { PickCard } from '../../ui/board/PickCard.tsx';
+import { spaceState, TrackSpace } from '../../ui/board/TrackSpace.tsx';
+import { useAction } from '../../ui/board/useAsked.ts';
+import { SuitIcon } from '../../ui/icons.tsx';
+import { useDrop } from '../../ui/useDrag.ts';
+import type { PanelProps } from '../types.ts';
+import { COLUMNS, LEADERS } from './words.ts';
+
+const columns = Object.keys(COLUMNS) as Column[];
+const HOW: Record<Column, string> = {
+  recruit: 'at a matching roost',
+  move: 'from a matching clearing',
+  battle: 'in a matching clearing',
+  build: 'in a matching clearing you rule',
+};
+
+/** The same parts as the printed board, side by side. */
+export function EyrieBoard({ seat, phase, onCard }: PanelProps) {
+  const { leader, points, draw } = seat.summary as EyrieSummary;
+  const { options } = useAction('chooseLeader');
+  const warriors = seat.supply.warrior ?? 0;
+  return (
+    <div className="grid min-h-0 flex-1 grid-cols-[6.25rem_minmax(0,1fr)_12.25rem_5.75rem] gap-1.5">
+      <div className="flex min-h-0 flex-col items-center justify-between">
+        <LeaderCard leader={leader} />
+        <BoardPiece
+          seat={seat.seat}
+          faction={seat.faction}
+          piece="warrior"
+          count={warriors}
+          label={`${count(warriors, 'warrior')} not on the map`}
+        />
+      </div>
+      {options.length > 0 ? (
+        <section aria-label="Choose your leader" className="flex min-h-0 items-center justify-evenly">
+          {options.map((o) => {
+            const id = o.id.replace('leader:', '') as Leader;
+            return <PickCard key={o.id} option={o} art={cardArt(id)} text={LEADERS[id].ability} />;
+          })}
+        </section>
+      ) : (
+        <div className="grid min-h-0 grid-rows-[minmax(0,1fr)_auto] gap-1.5">
+          <Decree {...{ seat, onCard }} />
+          <RoostsTrack seat={seat} />
+        </div>
+      )}
+      <div className="flex min-h-0 flex-col justify-between gap-1">
+        <Phase phase="birdsong" now={phase}>
+          Add 1 or 2 cards, at most 1 bird
+        </Phase>
+        <Phase phase="daylight" now={phase}>
+          <BoardAction action="craft" className="flex-1">
+            Craft
+          </BoardAction>
+          <MoveOn idle="Resolve the Decree" isTurn={phase !== null} />
+        </Phase>
+        <Phase phase="evening" now={phase}>
+          Score {points}, draw {draw}, keep 5
+        </Phase>
+        <Turmoil seat={seat} />
+      </div>
+      <CraftedBox seat={seat} onCard={onCard} />
+    </div>
+  );
+}
+
+function LeaderCard({ leader }: { leader: Leader | null }) {
+  if (!leader) {
+    return (
+      <p className="grid h-33 w-full place-content-center rounded-lg border-2 border-dashed border-white/60 text-center text-xs text-white">
+        No leader
+      </p>
+    );
+  }
+  const { name, ability } = LEADERS[leader];
+  return (
+    <img
+      src={cardArt(leader)}
+      alt={`${name}. ${ability}`}
+      title={ability}
+      className="h-33 rounded-md shadow"
+    />
+  );
+}
+
+/** Cards are tucked in from above. The column they are at is lit. */
+function Decree({ seat, onCard }: Pick<PanelProps, 'seat' | 'onCard'>) {
+  const { current } = seat.summary as EyrieSummary;
+  return (
+    <section aria-label="Decree" className="grid min-h-0 grid-cols-4 gap-1.5">
+      {columns.map((column) => (
+        <DecreeColumn key={column} {...{ seat, column, onCard }} isCurrent={column === current} />
+      ))}
+    </section>
+  );
+}
+
+const ROOM_FOR_NAMES = 4;
+function DecreeColumn({
+  seat,
+  column,
+  isCurrent,
+  onCard,
+}: Pick<PanelProps, 'seat' | 'onCard'> & { column: Column; isCurrent: boolean }) {
+  const place = thingOf({ at: 'pile', seat: seat.seat, pile: column });
+  const drop = useDrop(place);
+  const orders = (seat.summary as EyrieSummary).decree[column];
+  const hasNames = orders.length <= ROOM_FOR_NAMES;
+  return (
+    <div {...drop} className="flex min-h-0 flex-col justify-end rounded-md">
+      <ul
+        className={`min-h-0 overflow-y-auto px-1 ${hasNames ? 'flex flex-col-reverse' : 'relative flex flex-wrap-reverse gap-0.5 pb-0.5'}`}
+      >
+        {orders.map((order, i) => (
+          // biome-ignore lint/suspicious/noArrayIndexKey: a column only grows, or is emptied
+          <li key={i} className={hasNames ? 'min-w-0' : ''}>
+            <Order {...order} {...{ hasNames, onCard }} />
+          </li>
+        ))}
+      </ul>
+      <BoardAction action={column} place={place} className={`decree-column ${isCurrent ? 'decree-now' : ''}`}>
+        <span className="grid flex-1 text-center leading-tight">
+          <span className="font-heading text-sm">{COLUMNS[column]}</span>
+          <span className="text-[0.6875rem] font-normal text-balance whitespace-normal">{HOW[column]}</span>
+        </span>
+      </BoardAction>
+    </div>
+  );
+}
+
+interface OrderProps {
+  card: CardId | null;
+  suit: CardSuit;
+  done: boolean;
+  hasNames: boolean;
+  onCard: (card: CardId) => void;
+}
+/** The top edge of a card, which is what shows of it. */
+function Order({ card, suit, done, hasNames, onCard }: OrderProps) {
+  const name = (card && findCard(card)?.name) ?? 'Loyal Vizier';
+  const words = `${name}, ${suitName(suit)}${done ? ', done' : ''}`;
+  const edge = (
+    <>
+      <SuitIcon suit={suit} className="size-4.5 shrink-0" />
+      {hasNames && <span className="truncate">{card ? name : 'Vizier'}</span>}
+      {done && <span className="ml-auto">✓</span>}
+      <span className="sr-only">{words}</span>
+    </>
+  );
+  const look = `relative flex h-5.5 w-full items-center gap-1 rounded-t-md border border-b-0 border-[#23201a] px-1 text-[0.6875rem] font-semibold text-[#23201a] ${done ? 'bg-[#9fb4cf]' : 'bg-[#fffdf8]'}`;
+  if (!card) {
+    return (
+      <span className={look} title={words}>
+        {edge}
+      </span>
+    );
+  }
+  return (
+    <button type="button" className={`${look} cursor-pointer`} title={words} onClick={() => onCard(card)}>
+      {edge}
+    </button>
+  );
+}
+
+function RoostsTrack({ seat }: Pick<PanelProps, 'seat'>) {
+  const placed = ROOSTS_TRACK.points.length - (seat.supply.roost ?? 0);
+  return (
+    <section aria-label="Roosts" className="board-box flex items-center py-1 pr-1 pl-2">
+      <h3 className="w-13 font-heading text-sm">Roosts</h3>
+      <ol className="flex flex-1">
+        {ROOSTS_TRACK.points.map((points, i) => {
+          const extraCard = ROOSTS_TRACK.extraDraws.includes(i + 1);
+          const draws = extraCard ? ' and draws 1 more card' : '';
+          return (
+            // biome-ignore lint/suspicious/noArrayIndexKey: the spaces of the board
+            <li key={i} className="flex-1">
+              <TrackSpace
+                {...{ seat, points, extraCard }}
+                piece={{ kind: 'building', name: 'roost' }}
+                label={`Roost ${i + 1}: with it, every Evening scores ${count(points, 'point')}${draws}`}
+                state={spaceState(i, placed)}
+                isCurrent={i === placed - 1}
+              />
+            </li>
+          );
+        })}
+      </ol>
+    </section>
+  );
+}
+
+/** Its price, until an order can't be carried out. */
+function Turmoil({ seat }: Pick<PanelProps, 'seat'>) {
+  const { turmoilCost } = seat.summary as EyrieSummary;
+  const { options } = useAction('turmoil');
+  return (
+    <div className="board-box flex min-h-7 items-center px-1.5 py-0.5 text-xs">
+      {options.length > 0 ? (
+        <BoardAction action="turmoil" className="flex-1">
+          Fall into turmoil: −{turmoilCost}
+        </BoardAction>
+      ) : (
+        <span title="If an order can't be carried out. One point for each bird card in the Decree.">
+          Turmoil would cost <strong className="font-semibold">{count(turmoilCost, 'point')}</strong>
+        </span>
+      )}
+    </div>
+  );
+}

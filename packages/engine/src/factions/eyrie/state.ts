@@ -13,6 +13,8 @@ export type EyrieSummary = {
   leadersLeft: Leader[];
   /** `card` is null for a Loyal Vizier. `done` only during their Daylight. */
   decree: Record<Column, { card: CardId | null; suit: CardSuit; done: boolean }[]>;
+  /** Where they are in it, during their Daylight. */
+  current: Column | null;
   /** Points each Evening with the roosts now on the map. */
   points: number;
   /** Cards drawn each Evening. */

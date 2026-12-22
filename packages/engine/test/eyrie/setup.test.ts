@@ -63,7 +63,7 @@ describe('setup', () => {
       expect(s.options()).toEqual(Object.keys(viziers).map((x) => `leader:${x}`));
       s.answer(`leader:${leader}`);
       const { decree, leadersLeft, turmoilCost, ...rest } = summaryOf(s);
-      expect(rest).toEqual({ leader, points: 0, draw: 1 });
+      expect(rest).toEqual({ leader, points: 0, draw: 1, current: null });
       expect(leadersLeft).toEqual(Object.keys(viziers).filter((x) => x !== leader));
       expect(turmoilCost).toBe(2);
       for (const [name, cards] of Object.entries(decree)) {

@@ -1,6 +1,6 @@
 import type { Unavailable } from '@root/engine';
 import { type ReactNode, useId } from 'react';
-import { isWayOut } from '../../lib/choose.ts';
+import { isWayOut, type Thing, thingOf } from '../../lib/choose.ts';
 import { actionSpot } from '../../lib/drop.ts';
 import { gesture } from '../../lib/store.ts';
 import { useDrop } from '../useDrag.ts';
@@ -19,26 +19,32 @@ export function BoardAction({
   action,
   children,
   className = '',
+  place,
 }: {
   action: string;
   children: ReactNode;
   className?: string;
+  /** Where a card can be put at other times. The place around this button says so itself. */
+  place?: Thing;
 }) {
   const { options, why, isChosen } = useAction(action);
+  const { decision } = useAsked();
   const drop = useDrop(actionSpot(action));
   const tip = useId();
-  const can = options.length > 0;
+  const isPlace = place !== undefined && !!decision?.options.some((o) => o.to && thingOf(o.to) === place);
+  const can = options.length > 0 || isPlace;
   return (
     <span className={`group/tip relative flex ${className}`}>
       <button
         type="button"
-        {...drop}
+        {...(place === undefined ? drop : {})}
         aria-disabled={!can}
         aria-pressed={isChosen}
         aria-describedby={why && !can ? tip : undefined}
         className={`board-action flex-1 ${isChosen ? 'board-action-on' : can ? 'board-action-can' : ''}`}
         onClick={() => {
-          if (isChosen) gesture({ type: 'cancel' });
+          if (isPlace) gesture({ type: 'thing', thing: place });
+          else if (isChosen) gesture({ type: 'cancel' });
           else if (can) pick({ action });
         }}
       >

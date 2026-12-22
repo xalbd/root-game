@@ -6,7 +6,7 @@ import { score } from '../../rules/score.ts';
 import { birdsong } from './birdsong.ts';
 import { drawCount, eveningPoints } from './board.ts';
 import { daylight } from './daylight.ts';
-import { birdsIn, isDone, ordersIn } from './decree.ts';
+import { birdsIn, currentColumn, isDone, ordersIn } from './decree.ts';
 import { hooks, leadersLeft } from './leaders.ts';
 import { setup } from './setup.ts';
 import {
@@ -43,6 +43,7 @@ function summary(g: Game, seat: Seat): EyrieSummary {
       battle: column('battle'),
       build: column('build'),
     },
+    current: (now && currentColumn(g, seat)) || null,
     points: eveningPoints(g, seat),
     draw: drawCount(g, seat),
     turmoilCost: birdsIn(g, seat),

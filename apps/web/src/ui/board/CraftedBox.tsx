@@ -17,7 +17,7 @@ export function CraftedBox({ seat, onCard }: { seat: SeatView; onCard: (card: Ca
     >
       <h3 className="font-heading text-sm leading-5">Crafted</h3>
       <p
-        className="flex items-center gap-1 text-[0.6875rem]"
+        className="flex flex-wrap items-center justify-center gap-x-1 text-[0.6875rem]"
         title="Crafting pieces that can still be used this turn, by suit"
       >
         Power <Power crafting={seat.crafting} />

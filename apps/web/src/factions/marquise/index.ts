@@ -53,7 +53,10 @@ export const marquise: FactionUi = {
     return `You have ${left === 1 ? 'an action' : `${left} actions`} left. Ending your turn draws cards, so it can't simply be undone.`;
   },
   sentence: () => null,
-  ability: { name: 'Field Hospitals', text: 'Spend a matching card to bring removed warriors to the keep' },
+  ability: () => ({
+    name: 'Field Hospitals',
+    text: 'Spend a matching card to bring removed warriors to the keep',
+  }),
   Board: MarquiseBoard,
   Strip: MarquiseStrip,
   Details: MarquiseDetails,
