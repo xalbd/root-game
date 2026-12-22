@@ -1,5 +1,5 @@
 import { afterEach, expect, test } from 'vitest';
-import { besideClearing, besidePoint } from './besidePoint.ts';
+import { aboveBoard, besideClearing, besidePoint } from './besidePoint.ts';
 
 afterEach(() => document.body.replaceChildren());
 
@@ -36,4 +36,13 @@ test('a question about a clearing leaves the pieces there in sight', () => {
   });
   // Not on a clearing.
   expect(besideClearing({ x: 400, y: 100 }, 4)).toEqual(besidePoint({ x: 400, y: 100 }, 4));
+});
+
+test('a question about the items on a board leaves the board in sight', () => {
+  const board = document.createElement('div');
+  board.dataset.ownBoard = '';
+  board.getBoundingClientRect = () => new DOMRect(0, 500, 800, 200);
+  document.body.append(board);
+  expect(aboveBoard({ x: 200, y: 620 }, 4)).toEqual({ left: 212, bottom: innerHeight - 496 });
+  expect(aboveBoard({ x: 200, y: 100 }, 4)).toEqual(besideClearing({ x: 200, y: 100 }, 4));
 });

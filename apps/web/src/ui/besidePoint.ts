@@ -30,3 +30,10 @@ export function besideClearing(point: Point, gap: number): CSSProperties {
   if (clearing.left - map.left >= widest() + gap) return { right: innerWidth - clearing.left + gap, ...y };
   return besidePoint(point, gap);
 }
+
+/** Above the player's own board, because the answer is on it. */
+export function aboveBoard(point: Point, gap: number): CSSProperties {
+  const board = document.querySelector('[data-own-board]')?.getBoundingClientRect();
+  if (!board || !contains(board, point)) return besideClearing(point, gap);
+  return { left: besidePoint(point, gap).left, bottom: innerHeight - board.top + gap };
+}

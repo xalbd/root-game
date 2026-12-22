@@ -1,5 +1,5 @@
 import { create } from 'zustand';
-import { cardOfThing } from './choose.ts';
+import { cardOfThing, stageOf } from './choose.ts';
 import { amountsOf, droppedOn, type Grab, type Spot, spotsFor } from './drop.ts';
 import { gesture, openDecision, useRoom } from './store.ts';
 
@@ -69,6 +69,17 @@ const grabAt = (target: EventTarget | null): Grab | null => {
   const thing = source?.getAttribute('data-grab');
   return thing ? { thing, from: source?.getAttribute('data-from') ?? null } : null;
 };
+/** Whether it is one of those to choose from for an action that was chosen before, such as a card to give or an item to pay with. */
+function isPartOfAnswer({ thing }: Grab): boolean {
+  const decision = openDecision();
+  const { draft } = useRoom.getState();
+  if (!decision || draft.decisionId !== decision.id || draft.steps.length === 0) return false;
+  const stage = stageOf(decision, draft);
+  if (stage.at === 'spread') return stage.spread.some((s) => s.thing === thing);
+  // Pieces are different: what comes next is where to put them.
+  if (stage.at !== 'choose' || !/^(card|item):/.test(thing)) return false;
+  return stage.choices.some(({ picks }) => picks[stage.facet] === thing);
+}
 const isSame = (a: Grab, b: Grab) => a.thing === b.thing && a.from === b.from;
 
 /** Returns how to stop. */
@@ -125,8 +136,10 @@ export function listenForDrags(): () => void {
   /** A click while something is held, or on something that can be. */
   const onPress = (e: PointerEvent, grab: Grab | null, start: Point) => {
     const at = { x: e.clientX, y: e.clientY };
-    pressedAt(e.target as Element, at);
     const { held } = useHeld.getState();
+    // Then a click only chooses it, and the question stays where it is.
+    if (grab && !canHold(held) && isPartOfAnswer(grab)) return;
+    pressedAt(e.target as Element, at);
     if (canHold(held)) {
       const spot = spotAt(at, held.spots);
       if (spot) {
