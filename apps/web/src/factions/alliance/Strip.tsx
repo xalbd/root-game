@@ -71,7 +71,7 @@ export function AllianceStrip({ seat, places, clearing }: PanelProps) {
               ? 'Supporters. With a base there is no limit'
               : `Supporters. At most ${count(capacity, 'supporter')} without a base`
           }
-          unit={supporters === 1 ? 'supporter' : 'supporters'}
+          unit={supporters === 1 && capacity === null ? 'supporter' : 'supporters'}
         >
           {supporters}
           {capacity !== null && <span className="text-xs font-normal"> of {capacity}</span>}
