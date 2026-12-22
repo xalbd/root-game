@@ -10,18 +10,21 @@ Last updated 2026-12-22.
 |---|---|
 | 0. Skeleton | **Done**, except running on the real host: waiting for the Cloudflare project to be connected |
 | 1. Core | **Done** |
-| 2. Marquise + Eyrie | Both factions and all card effects are done. **Next: the game screens**, which make them playable in the app |
+| 2. Marquise + Eyrie | **Done**: rules, card effects, lobby and screens. Two players can play a whole game |
 | 3. Alliance | Rules written, in review. Screens to do |
 | 4. Vagabond | Rules in progress. Screens to do |
 | 5. Table feel, 6. Polish | Not started |
 
-Until the game screens are in, the app plays a practice game with coloured warriors.
+The lobby offers the factions that have screens, one seat for each. So a room takes two players until the Alliance has
+its screens.
 
 **Not checked yet**
 
 - The printed numbers, against a physical copy ([docs/check](check/README.md)).
 - Processor time per move on Cloudflare. On a development machine, the engine takes about 0.1 ms per step.
-- Phones, Safari and Firefox. The browser tests run in Chromium only.
+- Safari, Firefox and real phones. The browser tests play in Chromium at 1440 by 900. The phone layout was only looked at
+  in Chromium at 390 by 844.
+- Three and four players on screen, beyond a made-up crowded board.
 
 ## 1. Goal and scope
 
@@ -332,7 +335,7 @@ tester that writes tests from the Law without reading the implementation.
 | Rule interactions take far longer than the UI | One pull request per faction; tests by Law number; random bots with every faction |
 | 10 ms CPU limit on Cloudflare's free plan | Measure on the first deploy; the paid plan is $5/month |
 | Wrong board or card values | Compare with a physical copy using [docs/check](check/README.md). **Not done yet** |
-| Always asking about ambushes slows long games | Players can pre-set "decline ambushes until my next turn" |
+| Always asking about ambushes slows long games | Players can pre-set "decline ambushes until my next turn". **Not built yet** |
 
 ## 10. Open questions
 

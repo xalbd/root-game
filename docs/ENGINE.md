@@ -64,7 +64,8 @@ Hooks return triggers. They never emit or ask.
 - One option takes at most one parameter: `count`, `subset` or `allocate`. Ask anything else as a second decision.
 - Explain what can't be done in `unavailable`, with a Law number.
 - Set `causesTurmoil` on an option that makes the Eyrie fall into turmoil (Law 7.7), so that the client can warn.
-- `kind` and `lawRef` are public. Add words for a new `kind` to `apps/web/src/lib/waiting.ts`.
+- `kind` and `lawRef` are public. Add words for a new `kind` to the faction's folder in `apps/web/src/factions`, or to
+  `apps/web/src/lib/waiting.ts` if it isn't about one faction.
 
 **No tells.** Whether someone is asked, and what others see of it, may depend only on public facts. Use `askForCard`,
 which asks whenever the hand isn't empty. Offer crafting whenever the player holds a card, even if nothing can be

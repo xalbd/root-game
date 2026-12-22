@@ -2,13 +2,33 @@
 
 React, Tailwind and an SVG board. The server's `PlayerView` is the only source of truth.
 
-- **No rules here.** `lib/choose.ts` turns clicks into one of the options the engine offered. If something can't be done,
-  show the engine's reason.
-- Anything others see about a decision depends only on its public `kind`. The words are in `lib/waiting.ts`: a new kind
-  needs some there.
-- `lib/store.ts` holds the room and what is selected. `lib/connection.ts` reconnects. `lib/token.ts` keeps the player's
-  token in this browser.
-- Every player's key numbers stay visible on a desktop without clicking. Details open beside the map, never over it.
+- **No rules here.** `lib/choose.ts` turns clicks on buttons, clearings and cards into one of the options the engine
+  offered. If something can't be done, show the engine's reason.
+- Anything others see about a decision depends only on its public `kind`. A new kind needs words in its faction's
+  `deciding`, or in `lib/waiting.ts` if it isn't about one faction.
+- `lib/store.ts` holds the room and what is selected. `lib/details.ts` holds what is open to read. `lib/connection.ts`
+  reconnects. `lib/token.ts` keeps the player's token in this browser.
+- Every player's key numbers stay visible on a desktop without clicking (`ui/SeatCard.tsx`). Cards, piles and whole
+  faction boards open in `ui/Inspector.tsx`, beside the map and never over it. On a phone it is a sheet from below.
 - Factions and suits have a shape or icon as well as a colour. Everything works by keyboard.
-- A choice that can't be taken back asks for confirmation.
 - Later, dragging will pick the same options as clicking, so don't tie a choice to a button.
+
+## Adding a faction
+
+Shared code never names a faction. It asks `factions/index.ts`, which lists one `FactionUi` per folder:
+
+1. Make `factions/<id>/` with a `FactionUi` (see `factions/types.ts`): name, colour, shape, emblem, pieces, words for its
+   decisions and actions, and `sentence` for its own log events. The order of `actions` is the order of the buttons.
+2. Add a `Strip` for the panel that is always open, and `Details` for the rest. Both read the summary type that the
+   engine exports. Delete its stand-in from `factions/practice.ts`.
+3. Add its id to `OFFERED_FACTIONS` in the engine. The lobby and the server follow, and there is a seat more.
+
+## Easy to get wrong
+
+- A click asks for confirmation only before a battle, or if `lib/warning.ts` has something to say: an option with
+  `causesTurmoil`, or whatever the faction's own `warning` finds, such as ending a turn with actions left.
+- A click on a thing before an action is chosen never acts at once, because nobody has said what they want to do.
+- If all options are about one thing, `mainQuestion` skips the list of actions and asks directly. Ways out sit beside it.
+- During setup the engine already says that the first seat has the turn. Use `isSettingUp`.
+- The row below the map has a fixed height, so that the map never moves. Long content scrolls inside it.
+- `test/fixtures.ts` has `realGame` (Marquise and Eyrie, set up) and `newGame` (simple factions that nobody is offered).
