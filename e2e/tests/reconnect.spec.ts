@@ -16,7 +16,7 @@ test('a player who drops out gets their seat, hand and open question back', asyn
   await expect(first.seat(second.name)).not.toContainText('Away');
 
   await second.context.grantPermissions(['clipboard-read', 'clipboard-write']);
-  await second.button('Links').click();
+  await second.button('Options').click();
   await second.button('Copy personal link').click();
   await expect(second.button('Copied')).toBeVisible();
   const personalLink = await second.page.evaluate(() => navigator.clipboard.readText());

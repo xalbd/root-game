@@ -1,0 +1,61 @@
+import { expect, test } from 'vitest';
+import { act, decisionOf, namesFor, newGame, publicLog } from '../test/fixtures.ts';
+import { pointsText, recapFor } from './recap.ts';
+
+/** Ana ends their turn, and Ben moves next to them and ends theirs. */
+function twoTurns() {
+  let game = act(
+    newGame(2, (s) => {
+      s.board.c5 = { warriors: { 1: 3 }, buildings: [], tokens: [], ruin: null };
+    }),
+    'end',
+  );
+  const recap = (you: number) => recapFor(publicLog(game, you), you, [0, 1], namesFor(game));
+  expect(recap(0)).toBeNull();
+  game = act(game, 'move:c5:c1', 2);
+  while (decisionOf(game).seat === 1) game = act(game, 'end');
+  return { game, recap };
+}
+
+test('tells what the others did, only on your own turn', () => {
+  const { recap } = twoTurns();
+  expect(recap(0)).toMatchObject({ losses: null, others: [{ seat: 1, did: ['Moved to Fox 1'] }] });
+  expect(recap(1)).toBeNull();
+});
+
+test('what was lost is added up by place, and paying a cost is no loss', () => {
+  const { game } = twoTurns();
+  const names = namesFor(game);
+  const removed = (cause: 'battle' | 'cost', count: number) => ({
+    type: 'piecesRemoved' as const,
+    cause,
+    pieces: [{ seat: 0, kind: 'warrior' as const, name: 'warrior', count, at: 'c1', by: 1 }],
+  });
+  const log = [
+    {
+      type: 'step' as const,
+      version: 1,
+      seat: 1,
+      events: [
+        { type: 'turnStarted' as const, seat: 1, number: 1 },
+        { type: 'battleStarted' as const, attacker: 1, defender: 0, at: 'c1' },
+        removed('battle', 2),
+        removed('battle', 1),
+        removed('cost', 4),
+        { type: 'scored' as const, seat: 1, points: 2, reason: 'testing' },
+        { type: 'turnStarted' as const, seat: 0, number: 2 },
+      ],
+    },
+  ];
+  expect(recapFor(log, 0, [0, 1], names)).toEqual({
+    turn: 2,
+    losses: 'You lost 3 warriors in Fox 1.',
+    others: [{ seat: 1, points: 2, did: ['Attacked you in Fox 1'] }],
+  });
+  const undone = [...log, { type: 'undo' as const, version: 2, seat: 1, toVersion: 0, agreed: true }];
+  expect(recapFor(undone, 0, [0, 1], names)).toBeNull();
+});
+
+test('points in words', () => {
+  expect([0, 1, 3, -1].map(pointsText)).toEqual(['no points', '+1 point', '+3 points', '−1 point']);
+});
