@@ -150,8 +150,12 @@ export async function choose(player: Person) {
             (name) => !/^(Undo|Ask to undo|Back|Cancel|Fewer: .*|Hide the list of choices)$/.test(name),
           ),
       );
-      expect(names.length > 0 || player.choices > choices).toBe(true);
-    }).toPass();
+      expect(names.length > 0 || player.choices > choices, 'something to press').toBe(true);
+    })
+      .toPass({ timeout: 15_000 })
+      .catch(async (cause) => {
+        throw new Error(`Nothing to press for 15 seconds.\n${await player.story()}`, { cause });
+      });
     if (player.choices > choices) return;
     const best = Math.min(...names.map(taste));
     const good = names.filter((name) => taste(name) === best);
