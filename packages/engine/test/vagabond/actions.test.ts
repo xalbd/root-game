@@ -36,7 +36,7 @@ describe('law 9.5.3: explore', () => {
     expect(s.state.board.b1?.ruin).toBeNull();
     expect(summaryOf(s).itemLimit).toBe(8);
     expect(s.sentTo(1)).toContain('ruin-bag');
-    expect(revealsNothing(s.state, s.events)).toBe(false);
+    expect(revealsNothing(s.state, 0, s.events)).toBe(false);
   });
   test('it takes a torch and a ruin', () => {
     refused(daylight({ ...start, items: ['torch:e'] }), 'explore', /torch/, '9.5.3');
@@ -80,7 +80,7 @@ describe('law 9.5.5: quests', () => {
       open: ['fundraising-fox', 'expel-bandits-mouse', 'give-a-speech-fox'],
       done: ['escort-mouse', 'errand-fox'],
     });
-    expect(revealsNothing(s.state, s.events)).toBe(false);
+    expect(revealsNothing(s.state, 0, s.events)).toBe(false);
     s.answer('quest:fundraising-fox:points');
     expect(scoreOf(s)).toBe(3);
     // The quest deck is empty now.
@@ -215,7 +215,7 @@ describe('law 9.5.9: special actions', () => {
     expect(s.state.hands[1]).toHaveLength(1);
     expect(itemsOf(s)).toEqual(['torch:e']);
     for (const viewer of [null, 2]) expect(s.sentTo(viewer)).not.toContain(stolen);
-    expect(revealsNothing(s.state, s.events)).toBe(false);
+    expect(revealsNothing(s.state, 0, s.events)).toBe(false);
     refused(s, 'steal', /torch/, '9.5.9');
   });
   test('the Tinker takes a matching card from the discard pile', () => {

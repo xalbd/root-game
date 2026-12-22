@@ -57,7 +57,7 @@ describe('law 9.3: setup', () => {
     const under = Object.values(s.state.board).flatMap((c) => (c.ruin ? [c.ruin.items] : []));
     expect(under.map((items) => items.length)).toEqual([1, 1, 1]);
     for (const viewer of [null, 0, 1]) expect(s.sentTo(viewer)).not.toMatch(/ruin-/);
-    expect(revealsNothing(s.state, s.events)).toBe(false);
+    expect(revealsNothing(s.state, 0, s.events)).toBe(false);
     // An undo that crosses a barrier shuffles them again.
     const orders = new Set(
       Array.from({ length: 20 }, (_, i) => {
