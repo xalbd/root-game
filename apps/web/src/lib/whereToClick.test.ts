@@ -11,7 +11,7 @@ const asked = (game: Session) => {
 
 test('names the part of the table that answers a question', () => {
   const daylight = realGame();
-  expect(asked(daylight)).toBe('Use your board, the map and your cards.');
+  expect(asked(daylight)).toBe('Click anything with a violet edge.');
   expect(asked(vagabondGame())).toBe('Click a clearing or forest with a violet edge.');
   const move = decisionOf(daylight).options.find((o) => o.action === 'move');
   expect(asked(act(daylight, move?.id ?? '', 1))).toBe('Click a clearing with a violet edge.');

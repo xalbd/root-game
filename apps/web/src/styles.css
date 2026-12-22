@@ -228,6 +228,20 @@ svg:not([data-in-forests]) > g > .forest-names {
   stroke-width: 10;
   filter: drop-shadow(0 0 7px #fff) drop-shadow(0 0 12px #fff);
 }
+/* Until you do something, the summary of what the others did stands in for the log and a hand shown before. */
+@media (width >= 64rem) {
+  [data-part="log"][data-acted] > [data-recap] {
+    min-height: 7rem;
+  }
+  [data-part="log"][data-acted]:has(> [data-shown-hands]) > [data-recap],
+  [data-part="log"]:not([data-acted]) > [data-recap] ~ :is([data-log], [data-shown-hands]) {
+    display: none;
+  }
+}
+.recap-line:hover {
+  background: var(--color-track);
+  box-shadow: 0 0 0 3px var(--color-track);
+}
 /* The dice tumble in from below, and what they mean follows when they lie still. */
 .die-rolls {
   animation: tumble 700ms cubic-bezier(0.2, 0.7, 0.3, 1);

@@ -19,7 +19,10 @@ function twoTurns() {
 
 test('tells what the others did, only on your own turn', () => {
   const { recap } = twoTurns();
-  expect(recap(0)).toMatchObject({ losses: null, others: [{ seat: 1, did: ['Moved to Fox 1'] }] });
+  expect(recap(0)).toMatchObject({
+    losses: null,
+    others: [{ seat: 1, did: [{ text: 'Moved to Fox 1', places: ['c1'] }] }],
+  });
   expect(recap(1)).toBeNull();
 });
 
@@ -87,8 +90,8 @@ test('what was lost is added up by place, and paying a cost is no loss', () => {
   expect(recapFor(log, 0, [0, 1], names)).toEqual({
     turn: 2,
     isFirst: true,
-    losses: 'You lost 3 warriors in Fox 1.',
-    others: [{ seat: 1, points: 2, did: ['Attacked you in Fox 1'] }],
+    losses: { text: 'You lost 3 warriors in Fox 1.', places: ['c1'] },
+    others: [{ seat: 1, points: 2, did: [{ text: 'Attacked you in Fox 1', places: ['c1'] }] }],
   });
   const undone = [...log, { type: 'undo' as const, version: 2, seat: 1, toVersion: 0, agreed: true }];
   expect(recapFor(undone, 0, [0, 1], names)).toBeNull();

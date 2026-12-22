@@ -7,14 +7,18 @@ import { useDrop } from '../useDrag.ts';
 import { BoardPart } from './BoardPart.tsx';
 import { ScrollList } from './ScrollList.tsx';
 
+/** So many cards are in sight at once. */
+const ROOM = 4;
+
 /** Lasting effects first, because they can still be used, then crafted items. Putting a card here crafts it. */
 export function CraftedBox({ seat, onCard }: { seat: SeatView; onCard: (card: CardId) => void }) {
   const drop = useDrop(actionSpot('craft'));
   const { usable, rest } = usePlayed(seat.play);
+  const isFull = seat.play.length > 2;
   const cards = (some: CardId[]) =>
     some.map((card) => (
       <li key={card} className="w-full">
-        <PlayedCard card={card} onOpen={onCard} />
+        <PlayedCard card={card} onOpen={onCard} isLow={isFull} />
       </li>
     ));
   const items = seat.items.toSorted((a, b) => a.item.localeCompare(b.item));
@@ -37,10 +41,12 @@ export function CraftedBox({ seat, onCard }: { seat: SeatView; onCard: (card: Ca
       className="board-box flex min-h-0 flex-1 flex-col items-center px-0.5 pb-1"
     >
       <div className="flex w-full items-center justify-center gap-1 px-0.5">
-        <h3 className="font-heading text-sm leading-5">Crafted</h3>
+        <h3 className="font-heading text-sm leading-5">
+          Crafted{seat.play.length > ROOM && ` (${seat.play.length})`}
+        </h3>
         {hasCards && items.length > 0 && <ul className="flex min-w-0">{icons}</ul>}
       </div>
-      <ScrollList className="relative flex w-full flex-wrap justify-center gap-1 px-0.5 py-0.5">
+      <ScrollList className="relative flex w-full flex-wrap justify-center gap-0.5 px-0.5 py-0.5">
         {cards(usable)}
         {cards(rest)}
         {!hasCards && icons}

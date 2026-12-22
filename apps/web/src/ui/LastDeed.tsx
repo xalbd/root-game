@@ -1,6 +1,7 @@
 import type { Location, MapInfo, PlayerView, Seat } from '@root/engine';
 import { factionUi } from '../factions/index.ts';
 import type { Deed } from '../lib/lastDeed.ts';
+import { usePointedAt } from '../lib/pointedAt.ts';
 import type { Changes } from '../lib/recap.ts';
 import { besideForest, between, CLEARING, clearingRim, type Layout } from './boardGeometry.ts';
 import { PieceShape } from './PieceIcon.tsx';
@@ -14,7 +15,10 @@ interface Props {
 }
 
 /** A glow around the clearings where the last action was. It lies under them. The log says it in words. */
-export function DeedPlaces({ deed: { places, moves }, layout }: Pick<Props, 'deed' | 'layout'>) {
+export function DeedPlaces({
+  deed: { places, moves },
+  layout,
+}: Pick<Props, 'layout'> & { deed: Omit<Deed, 'seat'> }) {
   const reached = moves.flatMap(({ to }) => (to.at === 'clearing' ? [to.clearing] : []));
   return [...new Set([...places, ...reached])].map((id) => {
     const { x, y } = layout.at(id);
@@ -28,6 +32,12 @@ export function DeedPlaces({ deed: { places, moves }, layout }: Pick<Props, 'dee
       />
     );
   });
+}
+
+/** Around the clearings that a line beside the map is about. */
+export function PointedPlaces({ layout }: Pick<Props, 'layout'>) {
+  const places = usePointedAt((s) => s.places);
+  return <DeedPlaces deed={{ places: [...places], moves: [] }} layout={layout} />;
 }
 
 /** At the start of your turn: how many pieces more or fewer there are than after your last one. */

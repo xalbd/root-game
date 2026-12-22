@@ -37,6 +37,7 @@ React, Tailwind and an SVG board. The server's `PlayerView` is the only source o
 - `lib/replay.ts` looks back. `Table` then draws `past.view` and the log up to there, and `openDecision` gives nothing. Use the
   `log` that `Table` passes down, not the store's, for whatever belongs to the position on screen.
 - `lib/recap.ts` sums up what the others did for the start of your turn. A faction's `notable` adds events of its own.
+  Pointing at a line lights its clearings (`lib/pointedAt.ts`).
   `changesFor` there gives the tags on the map: pieces gained and lost in each clearing since your last turn.
 - Violet (`--color-can`, `.can-rim`) marks what can be used now, and black what is chosen. Nothing else is violet.
 - `ui/SeatCard.tsx` is the small board of another player. Its first row is the same for everybody; a faction's `Strip` adds the rest.

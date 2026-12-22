@@ -273,7 +273,7 @@ export function Table({ room, view: current }: { room: RoomState; view: PlayerVi
       <ol
         aria-label={own ? 'The other players, in turn order after you' : 'Players in turn order'}
         data-part="players"
-        className="relative grid min-h-0 content-start gap-1.5 overflow-y-auto [grid-area:seats] lg:-m-0.5 lg:-mr-2 lg:gap-1 lg:p-0.5 lg:pr-2"
+        className="relative grid min-h-0 content-start gap-1.5 overflow-y-auto [grid-area:seats] lg:-m-0.5 lg:-mr-2 lg:gap-0.5 lg:p-0.5 lg:pr-2"
       >
         {others.map((s) => (
           <SeatCard key={s.seat} {...seatProps(s)} />
@@ -301,7 +301,12 @@ export function Table({ room, view: current }: { room: RoomState; view: PlayerVi
           </div>
         </div>
       )}
-      <div data-part="log" className="flex min-h-0 flex-col gap-2 overflow-y-auto [grid-area:log]">
+      <div
+        data-part="log"
+        // Once you have done something, a hand you were shown matters more than what came before.
+        data-acted={news === null || undefined}
+        className="flex min-h-0 flex-col gap-2 overflow-y-auto [grid-area:log]"
+      >
         {/* Everyone's result has to fit below them. */}
         <Supplies view={view} low={hasTray || isOver} />
         {!isPhone && tray}
@@ -319,7 +324,6 @@ export function Table({ room, view: current }: { room: RoomState; view: PlayerVi
             <Recap
               {...{ log, seats, names }}
               you={view.you}
-              isMarked={changes !== null && changes.size > 0}
               onWatch={since ? () => lookBack(since.version, true) : null}
             />
           )}

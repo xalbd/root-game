@@ -49,12 +49,16 @@ export function whereToClickNext(stage: Stage, view: PlayerView): string {
 export function whereToClick(d: Decision, view: PlayerView, names: Names): string | null {
   if (asksWhom(d)) return 'Click a faction board with a violet edge.';
   const options = d.options.filter((o) => !isWayOut(o.action) && isOnTable(o, view));
+  const [only] = options;
+  const own = view.seats.find((s) => s.seat === view.you);
+  if (options.length === 1 && only && own && factionUi(own.faction).onBoard?.includes(only.action))
+    return `Click “${only.label}” on your board.`;
   const places = [...new Set(options.map((o) => placeOf(o, view, names)))];
   if (places.length === 2 && places.every((p) => PLACE.test(p)))
     return 'Click a clearing or forest with a violet edge.';
   if (places.length === 0) return null;
   // On your turn almost anything may do.
-  if (d.kind === 'turn.action' || places.length > 2) return 'Use your board, the map and your cards.';
+  if (d.kind === 'turn.action' || places.length > 2) return 'Click anything with a violet edge.';
   return `Click ${places.join(' or ')}.`;
 }
 

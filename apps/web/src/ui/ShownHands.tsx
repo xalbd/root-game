@@ -33,6 +33,7 @@ export function ShownHands({ code, log, you, names }: Props) {
   const panel = shown.length > 0 && (
     <section
       aria-label="Shown to you"
+      data-shown-hands=""
       className="panel relative flex shrink-0 items-start gap-3 border-2 border-ink py-1.5 pr-1.5 pl-3 max-lg:[grid-area:shown] lg:pl-2.5"
     >
       <ul className="flex min-w-0 flex-1 flex-wrap gap-x-5 gap-y-1.5">
