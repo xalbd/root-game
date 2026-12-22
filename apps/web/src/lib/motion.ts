@@ -1,9 +1,9 @@
-import type { ClearingId, Location, PublicEvent, Seat } from '@root/engine';
+import type { CardId, ClearingId, Location, PublicEvent, Seat, Zone } from '@root/engine';
 import type { PublicLogEntry } from '@root/protocol';
 
 /*
- * What to show happening on the map, from the log. Only what every player sees there, so watching the map tells nobody
- * more than reading the log.
+ * What to show happening on the table, from the log. The server has already taken out of it what this viewer may not know,
+ * so watching the table tells nobody more than reading the log.
  */
 
 type Kind = 'warrior' | 'pawn' | 'building' | 'token';
@@ -50,10 +50,24 @@ const MAX_ENTRIES = 3;
  * Nothing if the game was only just opened.
  */
 export function motionsSince(log: PublicLogEntry[], seen: number): Motion[][] {
-  if (seen === 0 || log.length - seen > MAX_ENTRIES) return [];
-  return log
-    .slice(seen)
-    .flatMap((entry) => ('events' in entry ? entry.events : []))
+  return eventsSince(log, seen)
     .map(motionsOf)
     .filter((list) => list.length > 0);
 }
+
+export interface CardMotion {
+  /** Null for a card that this viewer sees only the back of. */
+  card: CardId | null;
+  from: Zone;
+  to: Zone;
+}
+/** The same for cards. */
+export const cardMotionsSince = (log: PublicLogEntry[], seen: number): CardMotion[] =>
+  eventsSince(log, seen).flatMap((e) =>
+    e.type === 'cardMoved' ? [{ card: e.card, from: e.from, to: e.to }] : [],
+  );
+
+const eventsSince = (log: PublicLogEntry[], seen: number): PublicEvent[] =>
+  seen === 0 || log.length - seen > MAX_ENTRIES
+    ? []
+    : log.slice(seen).flatMap((entry) => ('events' in entry ? entry.events : []));

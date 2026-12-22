@@ -22,7 +22,11 @@ export interface HandProps {
 /** All of your cards at once. Those that can be used can be clicked, and then the actions say what for. */
 export function Hand({ cards, header, marks, isUseful, disabled, onThing, onRead }: HandProps) {
   return (
-    <section aria-label="Your hand" className="panel flex min-h-0 min-w-0 flex-col gap-1.5 p-2">
+    <section
+      data-zone="hand"
+      aria-label="Your hand"
+      className="panel flex min-h-0 min-w-0 flex-col gap-1.5 p-2"
+    >
       {header ?? (
         <div className="flex items-baseline justify-between gap-x-3 px-0.5">
           <h2 className="text-sm font-semibold">Your hand ({cards.length})</h2>

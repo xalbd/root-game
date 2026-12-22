@@ -41,13 +41,9 @@ function spotAt({ x, y }: Point, spots: ReadonlySet<Spot>): Spot | null {
   return null;
 }
 
-let dropped = false;
-/** Whether what comes next was done by dropping something, and not by choosing afterwards. */
-export function takeDropped(): boolean {
-  const was = dropped;
-  dropped = false;
-  return was;
-}
+let droppedAt = -1;
+/** Whether what followed the first `seen` entries of the log was done by dropping something. */
+export const wasDropped = (seen: number): boolean => seen === droppedAt;
 
 /** Returns how to stop. */
 export function listenForDrags(): () => void {
@@ -103,7 +99,9 @@ export function listenForDrags(): () => void {
     pressed = null;
     hold(null);
     gesture({ type: 'drop', ids: droppedOn(decision, held.grab, spot) });
-    dropped = useRoom.getState().busy;
+    // Not if there is something left to choose.
+    const { busy, log } = useRoom.getState();
+    droppedAt = busy ? log.length : -1;
   };
   const onCancel = (e: PointerEvent) => {
     if (e.pointerId === pressed?.pointer) letGo();

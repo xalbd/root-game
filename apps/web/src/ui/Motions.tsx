@@ -1,6 +1,6 @@
 import type { Location, MapInfo, PlayerView, Seat } from '@root/engine';
 import { type CSSProperties, useEffect, useRef, useState } from 'react';
-import { takeDropped } from '../lib/drag.ts';
+import { wasDropped } from '../lib/drag.ts';
 import { type Motion, motionsSince } from '../lib/motion.ts';
 import { useRoom } from '../lib/store.ts';
 import { type Layout, type Point, ROWS, SLOT, slotSpots, spotFor, TOKEN } from './boardGeometry.ts';
@@ -34,10 +34,11 @@ export function Motions({ map, view, layout }: Props) {
 
   useEffect(() => {
     if (log.length === seen.current) return;
-    const steps = motionsSince(log, seen.current);
+    const before = seen.current;
     seen.current = log.length;
+    const steps = motionsSince(log, before);
     // Whoever dragged a piece there has just seen it move.
-    const shown = takeDropped() ? steps.filter(([m]) => m?.type !== 'move') : steps;
+    const shown = wasDropped(before) ? steps.filter(([m]) => m?.type !== 'move') : steps;
     setBatch(shown.length > 0 ? { key: log.length, steps: shown } : null);
   }, [log]);
   useEffect(() => {
