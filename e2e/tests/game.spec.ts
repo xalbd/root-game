@@ -30,7 +30,7 @@ test('a whole game, with the same scores and result for everyone', async ({ meet
   expect(Math.max(Ann, Bob)).toBeGreaterThanOrEqual(30);
   const winner = Ann >= 30 ? cats : birds;
   const result = await cats.actions.getByRole('listitem').allInnerTexts();
-  expect(result[0]).toContain(`${winner.name}: ${Math.max(Ann, Bob)} (winner)`);
+  expect(result[0]).toContain(`${winner.name}: ${Math.max(Ann, Bob)}`);
   for (const p of everyone) {
     expect(await p.actions.getByRole('listitem').allInnerTexts()).toEqual(result);
     const title = p === winner ? 'You win!' : `${winner.name} won`;

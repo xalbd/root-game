@@ -12,7 +12,7 @@ test('a spectator sees the board but no hands, and nobody is sent a hidden card'
   const everyone = [...players, cat];
 
   await expect(cat.hand).toHaveCount(0);
-  await expect(cat.actions).toHaveText('You are watching this game.');
+  await expect(cat.actions).toContainText('You are watching this game.');
   await expect(cat.button(/^Undo|Ask to undo/)).toHaveCount(0);
   await expect(cat.clearing('Fox 1')).toHaveAccessibleName(/Ann: \d warrior/);
 

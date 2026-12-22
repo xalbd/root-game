@@ -3,9 +3,10 @@ import type { PublicLogEntry } from '@root/protocol';
 import { type CSSProperties, useEffect, useRef, useState } from 'react';
 import { wasDropped } from '../lib/drag.ts';
 import { type Motion, motionsSince } from '../lib/motion.ts';
-import { type Layout, type Point, ROWS, SLOT, slotSpots, spotFor, TOKEN } from './boardGeometry.ts';
+import { armiesOf, type Layout, type Point, ROWS, SLOT, slotSpots, spotFor, TOKEN } from './boardGeometry.ts';
+import { Count } from './Movable.tsx';
 import { PieceShape } from './PieceIcon.tsx';
-import { Pawn, Piece } from './PlayerMark.tsx';
+import { FigureShape, Pawn } from './PlayerMark.tsx';
 
 /** How long one thing takes, as in styles.css, and how long after it the next one starts. */
 const LASTS = 600;
@@ -86,7 +87,7 @@ export function Motions({ map, view, layout, log }: Props) {
     return { x: middle.x + x, y: middle.y + y };
   }
   function inside(kind: Motion['kind'], name: string, seat: Seat, id: string): Point {
-    if (kind === 'warrior') return spotFor(seat, view.seats.length);
+    if (kind === 'warrior') return spotFor(seat, armiesOf(view));
     const clearing = view.clearings.find((c) => c.id === id);
     if (kind !== 'building' || !clearing) return { x: 0, y: ROWS.tokens };
     // A building that is gone left from one of the slots. Which one doesn't matter.
@@ -101,9 +102,12 @@ function Moving({ motion: { kind, name, count }, faction }: { motion: Motion; fa
   switch (kind) {
     case 'warrior':
       return (
-        <g fontSize={21}>
-          <Piece faction={faction} label={String(count)} size={19} />
-        </g>
+        <>
+          <g transform="scale(19)">
+            <FigureShape faction={faction} />
+          </g>
+          {count > 1 && <Count n={count} size={19} />}
+        </>
       );
     case 'pawn':
       return <Pawn faction={faction} size={14} />;

@@ -5,6 +5,7 @@ import type { Marks, Thing } from '../lib/choose.ts';
 import type { Deed } from '../lib/lastDeed.ts';
 import { showMapAsText, useMapAsText } from '../lib/mapAsText.ts';
 import type { Names } from '../lib/names.ts';
+import type { Changes } from '../lib/recap.ts';
 import { Board } from './Board.tsx';
 import { MapTable } from './MapTable.tsx';
 import { ScoreTrack } from './ScoreTrack.tsx';
@@ -18,10 +19,12 @@ interface Props {
   onThing: (thing: Thing) => void;
   log: PublicLogEntry[];
   deed: Deed | null;
+  /** What the others did since your last turn, at the start of a new one. */
+  changes: Changes | null;
 }
 
 /** The map, drawn or as text. */
-export function MapPanel({ view, names, marks, battleAt, active, onThing, log, deed }: Props) {
+export function MapPanel({ view, names, marks, battleAt, active, onThing, log, deed, changes }: Props) {
   const asText = useMapAsText((s) => s.on);
   const map = getMap(view.mapId);
   const panel = useRef<HTMLElement>(null);
@@ -61,7 +64,7 @@ export function MapPanel({ view, names, marks, battleAt, active, onThing, log, d
         {asText ? (
           <MapTable map={map} view={view} names={names} />
         ) : (
-          <Board map={map} {...{ view, names, marks, battleAt, active, onThing, log, deed }} />
+          <Board map={map} {...{ view, names, marks, battleAt, active, onThing, log, deed, changes }} />
         )}
       </div>
       <ScoreTrack view={view} names={names} />

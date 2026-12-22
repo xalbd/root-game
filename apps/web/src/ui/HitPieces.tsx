@@ -5,7 +5,16 @@ import { type Spread, stageOf, thingOf } from '../lib/choose.ts';
 import type { Names } from '../lib/names.ts';
 import { gesture } from '../lib/store.ts';
 import { useAsked } from './board/useAsked.ts';
-import { type Point, SLOT, slotSpots, spotFor, TOKEN, tokenSpots } from './boardGeometry.ts';
+import {
+  armiesOf,
+  type Point,
+  SLOT,
+  slotSpots,
+  spotFor,
+  TOKEN,
+  tokenSpots,
+  warriorSize,
+} from './boardGeometry.ts';
 import { grouped, pawnsAt } from './Clearing.tsx';
 
 interface Props {
@@ -29,13 +38,14 @@ export function HitPieces({ view, names, id, at }: Props) {
       <Target key={`${spot.x} ${spot.y}`} label={spreadLabel(entry, names)} {...{ entry, spot, size, nth }} />
     ) : null;
   };
+  const armies = armiesOf(view);
   const tokens = grouped(clearing.tokens);
   const inRow = tokenSpots([...tokens, ...pawnsAt(view, id).map(() => ({ count: 1 }))]);
   const slots = slotSpots(clearing.slots);
   return (
     <g transform={`translate(${at.x} ${at.y})`}>
-      {view.seats.map(({ seat }) =>
-        target({ type: 'warrior', seat }, spotFor(seat, view.seats.length), SLOT, null),
+      {armies.map((seat) =>
+        target({ type: 'warrior', seat }, spotFor(seat, armies), warriorSize(armies.length) * 2, null),
       )}
       {tokens.map(({ seat, name }, i) =>
         target({ type: 'piece', seat, kind: 'token', name }, inRow[i], TOKEN, null),
@@ -82,11 +92,11 @@ function Target({ entry, label, spot, size, nth }: TargetProps) {
       onClick={onHit}
       onKeyDown={onKeyDown}
     >
-      <circle r={half + 5} fill="transparent" stroke="#ffffff" strokeWidth={8} />
+      <circle r={half + 5} fill="transparent" stroke="#ffffff" strokeWidth={9} />
       <circle
         r={half + 5}
         fill={isHit ? '#b3261e55' : 'transparent'}
-        stroke={isHit ? '#b3261e' : '#1c1c1c'}
+        stroke={isHit ? '#b3261e' : 'var(--color-can)'}
         strokeWidth={4}
         className="group-focus-visible:[stroke-dasharray:6_4]"
       />

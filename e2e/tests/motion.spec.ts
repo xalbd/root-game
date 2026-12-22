@@ -52,7 +52,13 @@ test('a card that someone draws shows the others only its back', async ({ meet }
     await change(players, () => choose(next));
   }
   await expect.poll(async () => (await motions(birds.page)).at(-1)).toBe('hidden');
+  // Their own motion can begin a moment after the log has it.
+  const name = ((await drawn.last().textContent()) ?? '').replace(/^(You|Ann) drew (.*?) \(.*$/, '$2');
+  const slug = name
+    .toLowerCase()
+    .replace(/[^a-z -]/g, '')
+    .replaceAll(' ', '-');
+  await expect.poll(async () => (await motions(cats.page)).at(-1)).toContain(slug);
   const own = (await motions(cats.page)).at(-1) ?? '';
-  expect(own).not.toBe('hidden');
   expect(await birds.page.content()).not.toContain(own);
 });

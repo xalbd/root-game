@@ -34,7 +34,7 @@ export function Hand({ cards, pile, header, marks, isUseful, disabled, onThing, 
             Your hand <span className="font-sans text-sm">({cards.length})</span>
           </h2>
           {cards.some((card) => isUseful(cardThing(card))) && (
-            <p className="text-xs">The framed cards can be used now</p>
+            <p className="text-xs">The cards with a violet edge can be used now</p>
           )}
         </div>
       )}

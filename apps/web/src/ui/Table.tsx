@@ -9,6 +9,7 @@ import { closeDetail, closeDetails, toggleDetail, useDetails } from '../lib/deta
 import { lastDeed } from '../lib/lastDeed.ts';
 import { groupLog, isSettingUp, type LogGroup, sinceLastTurn, wouldUndo } from '../lib/log.ts';
 import { makeNames } from '../lib/names.ts';
+import { changesFor } from '../lib/recap.ts';
 import { backToNow, lookBack, playedLog, positionsIn } from '../lib/replay.ts';
 import { gesture, stopWatching, useRoom } from '../lib/store.ts';
 import { headline, untilYourTurn } from '../lib/waiting.ts';
@@ -32,6 +33,7 @@ import { OnTheSpot } from './OnTheSpot.tsx';
 import { OwnBoard } from './OwnBoard.tsx';
 import { OwnCards } from './OwnCards.tsx';
 import { PhoneTabs, type Tab } from './PhoneTabs.tsx';
+import { PlayerMark } from './PlayerMark.tsx';
 import { Question } from './Question.tsx';
 import { Recap } from './Recap.tsx';
 import { canRejoin, RejoinPrompt, RejoinWaiting } from './Rejoin.tsx';
@@ -46,6 +48,7 @@ import { UndoButton, UndoRequest } from './Undo.tsx';
 import { useIsPhone } from './useIsPhone.ts';
 import { useKeepFocus } from './useKeepFocus.ts';
 import { WhyNotHere } from './WhyNot.tsx';
+import { WithCards } from './WithCards.tsx';
 
 const onThing = (thing: Thing) => gesture({ type: 'thing', thing });
 
@@ -122,6 +125,8 @@ export function Table({ room, view: current }: { room: RoomState; view: PlayerVi
   const since = groups.find((g) => g.key === sinceLastTurn(groups, view.you));
 
   const deed = useMemo(() => lastDeed(log), [log]);
+  const news = useMemo(() => (view.you === null ? null : changesFor(log, view.you)), [log, view.you]);
+  const changes = decision && !isChoosing && !settingUp && !past ? news : null;
   const fought = useMemo(() => justFought(played), [played]);
   const isPhone = useIsPhone();
   // Then the result is what matters, and the last battle makes way for it.
@@ -201,14 +206,17 @@ export function Table({ room, view: current }: { room: RoomState; view: PlayerVi
         </>
       ) : (
         <div className="flex flex-wrap items-start justify-between gap-2">
-          <p tabIndex={-1} className="text-muted outline-none">
+          {!settingUp && !hasTray && (
+            <JustNow group={groups.findLast((g) => g.kind !== 'turn')} view={view} />
+          )}
+          <p tabIndex={-1} className="text-sm text-muted outline-none">
             {view.you === null
               ? 'You are watching this game.'
               : `Nothing for you to do right now.${settingUp ? '' : untilYourTurn(view, names)}`}
           </p>
           {isPhone && undo}
           {view.you !== null && view.turn.seat !== view.you && !settingUp && (
-            <NoAmbush short={hasTray} on={room.declinesAmbushes} disabled={disabled} />
+            <NoAmbush short on={room.declinesAmbushes} disabled={disabled} />
           )}
         </div>
       )}
@@ -236,7 +244,11 @@ export function Table({ room, view: current }: { room: RoomState; view: PlayerVi
         {past ? (
           <ReplayBar {...{ past, played, names, settingUp, now }} />
         ) : (
-          <Banner headline={asking ? { ...now, detail: asking } : now} turn={settingUp ? null : view.turn} />
+          <Banner
+            headline={asking ? { ...now, detail: asking } : now}
+            turn={settingUp ? null : view.turn}
+            who={(!settingUp && !isOver && view.seats.find((s) => s.seat === view.turn.seat)) || null}
+          />
         )}
         {room.rejoin.mine && <RejoinWaiting room={room} request={room.rejoin.mine} />}
         <RejoinPrompt room={room} disabled={disabled} />
@@ -271,6 +283,7 @@ export function Table({ room, view: current }: { room: RoomState; view: PlayerVi
         {...{ view, names, marks, onThing, log }}
         // While you choose, only what you can choose is marked.
         deed={decision || (!past && deed?.seat === view.you) ? null : deed}
+        changes={changes}
         battleAt={view.battle?.at ?? null}
         active={!!decision && !room.readOnly}
       />
@@ -295,7 +308,6 @@ export function Table({ room, view: current }: { room: RoomState; view: PlayerVi
         {!isPhone && actions}
         {view.you === null && <Watching room={room} />}
         <Inspector view={view} names={names} />
-        {!isPhone && shownHands}
         {/* A battle takes its place for as long as it is there, and so does a choice that is being made. */}
         {!isReading &&
           !isChoosing &&
@@ -307,9 +319,11 @@ export function Table({ room, view: current }: { room: RoomState; view: PlayerVi
             <Recap
               {...{ log, seats, names }}
               you={view.you}
+              isMarked={changes !== null && changes.size > 0}
               onWatch={since ? () => lookBack(since.version, true) : null}
             />
           )}
+        {!isPhone && shownHands}
         <Log
           hidden={isFighting}
           {...{ groups }}
@@ -365,6 +379,28 @@ function TopBar({ room, undo }: { room: RoomState; undo: ReactNode }) {
         </div>
       </div>
     </header>
+  );
+}
+
+/** What somebody did last, in large print for whoever is waiting. The map shows where. */
+function JustNow({ group, view }: { group: LogGroup | undefined; view: PlayerView }) {
+  if (!group) return null;
+  const faction = view.seats.find((s) => s.seat === group.seat)?.faction;
+  const lines = group.lines.filter((l) => !l.undone);
+  if (lines.length === 0) return null;
+  return (
+    <div data-just-now="" className="flex w-full items-start gap-2">
+      {faction && <PlayerMark faction={faction} className="size-8" />}
+      <div className="grid min-w-0 flex-1 gap-0.5">
+        <h3 className="text-xs font-semibold text-muted">Just now</h3>
+        {/* A long battle has a tray of its own, and the log has the rest. */}
+        {lines.slice(0, 3).map(({ text }, i) => (
+          <p key={text} className={i === 0 ? 'leading-snug font-semibold' : 'text-sm leading-snug'}>
+            <WithCards text={text} />
+          </p>
+        ))}
+      </div>
+    </div>
   );
 }
 

@@ -30,7 +30,12 @@ export class Person {
     });
     page.on('pageerror', (e) => this.problems.push(`exception: ${e.message}`));
     page.on('request', (r) => this.urls.push(r.url()));
-    page.on('requestfailed', (r) => this.problems.push(`failed: ${r.url()} ${r.failure()?.errorText}`));
+    page.on('requestfailed', (r) => {
+      const why = r.failure()?.errorText ?? '';
+      // Leaving a page stops the pictures that are still on their way.
+      if (/abort/i.test(why) && r.resourceType() === 'image') return;
+      this.problems.push(`failed: ${r.url()} ${why}`);
+    });
     page.on('response', (r) => {
       if (r.status() >= 400) this.problems.push(`status ${r.status()}: ${r.url()}`);
     });

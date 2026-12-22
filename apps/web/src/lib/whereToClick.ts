@@ -9,41 +9,49 @@ import { asksWhom, isOnTable } from './onTable.ts';
 const ownCards = (card: string, view: PlayerView) =>
   view.hand.includes(card) ? 'in your hand' : 'beside your hand';
 
+const PLACE = /^a (clearing|forest) with/;
+
 function placeOf(o: Option, view: PlayerView, names: Names): string {
   const own = view.seats.find((s) => s.seat === view.you);
   const card = o.subject?.type === 'card' ? o.subject.card : (o.card ?? o.spends?.[0]);
-  if (own?.play.some((x) => o.action === `use:${x}`)) return 'a framed card under Crafted on your board';
+  if (own?.play.some((x) => o.action === `use:${x}`))
+    return 'a card with a violet edge under Crafted on your board';
   if (o.action === 'takeItem' && o.from?.at === 'items')
-    return `a framed item beside ${names.seat(o.from.seat)}'s name`;
-  if (own && factionUi(own.faction).onBoard?.includes(o.action)) return 'what is framed on your board';
+    return `an item with a violet edge beside ${names.seat(o.from.seat)}'s name`;
+  if (own && factionUi(own.faction).onBoard?.includes(o.action))
+    return 'what has a violet edge on your board';
   if (card && isOnTable({ id: o.id, action: '', label: '', card }, view))
-    return `a framed card ${ownCards(card, view)}`;
+    return `a card with a violet edge ${ownCards(card, view)}`;
   if (o.subject?.type === 'item' || o.costs?.some((c) => c.subject.type === 'item'))
-    return 'a framed item on your board';
+    return 'an item with a violet edge on your board';
   // A pawn moves by a click on where it goes.
   const at = o.subject?.type === 'pawn' && o.to ? [o.to.at] : [o.from?.at, o.to?.at];
-  if (at.includes('clearing')) return 'a lit clearing';
-  if (at.includes('forest')) return 'a lit forest';
-  return 'what is lit on the table';
+  if (at.includes('clearing')) return 'a clearing with a violet edge';
+  if (at.includes('forest')) return 'a forest with a violet edge';
+  return 'what has a violet edge on the table';
 }
 
 /** For the next part of a choice that was begun, when it is on the table. */
 export function whereToClickNext(stage: Stage, view: PlayerView): string {
-  if (stage.at !== 'choose') return 'What you can choose is lit up on the table.';
+  if (stage.at !== 'choose') return 'What you can choose has a violet edge.';
   const options = stage.choices.map((c) => c.options[0]);
   const isIn = (kind: string) => options.every((o) => o[stage.facet === 'to' ? 'to' : 'from']?.at === kind);
   if (stage.facet === 'from' || stage.facet === 'to') {
-    return `Click a lit ${isIn('clearing') ? 'clearing' : isIn('forest') ? 'forest' : 'clearing or forest'}.`;
+    return `Click a ${isIn('clearing') ? 'clearing' : isIn('forest') ? 'forest' : 'clearing or forest'} with a violet edge.`;
   }
   const [card] = options.map((o) => (o.subject?.type === 'card' ? o.subject.card : o.card));
-  return card ? `Click a framed card ${ownCards(card, view)}.` : 'Click what is framed on your board.';
+  return card
+    ? `Click a card with a violet edge ${ownCards(card, view)}.`
+    : 'Click what has a violet edge on your board.';
 }
 
 /** Null when only buttons will do. */
 export function whereToClick(d: Decision, view: PlayerView, names: Names): string | null {
-  if (asksWhom(d)) return "Click a framed player's faction board.";
+  if (asksWhom(d)) return 'Click a faction board with a violet edge.';
   const options = d.options.filter((o) => !isWayOut(o.action) && isOnTable(o, view));
   const places = [...new Set(options.map((o) => placeOf(o, view, names)))];
+  if (places.length === 2 && places.every((p) => PLACE.test(p)))
+    return 'Click a clearing or forest with a violet edge.';
   if (places.length === 0) return null;
   // On your turn almost anything may do.
   if (d.kind === 'turn.action' || places.length > 2) return 'Use your board, the map and your cards.';

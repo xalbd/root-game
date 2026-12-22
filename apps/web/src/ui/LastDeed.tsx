@@ -1,7 +1,9 @@
 import type { Location, MapInfo, PlayerView } from '@root/engine';
 import { factionUi } from '../factions/index.ts';
 import type { Deed } from '../lib/lastDeed.ts';
-import { besideForest, between, clearingRim, type Layout } from './boardGeometry.ts';
+import type { Changes } from '../lib/recap.ts';
+import { besideForest, between, CLEARING, clearingRim, type Layout } from './boardGeometry.ts';
+import { FigureShape } from './PlayerMark.tsx';
 
 interface Props {
   deed: Deed;
@@ -23,6 +25,45 @@ export function DeedPlaces({ deed: { places, moves }, layout }: Pick<Props, 'dee
         transform={`translate(${x} ${y})`}
         className="deed-place"
       />
+    );
+  });
+}
+
+/** At the start of your turn: how many pieces more or fewer there are than after your last one. */
+export function ChangeTags({ changes, view, layout }: { changes: Changes } & Pick<Props, 'view' | 'layout'>) {
+  return [...changes].map(([id, all]) => {
+    const { x, y } = layout.at(id);
+    const shown = all.slice(0, 2);
+    const isCut = all.length > shown.length;
+    const width = shown.length * 56 + (isCut ? 20 : 4);
+    return (
+      <g
+        key={id}
+        data-changed={id}
+        transform={`translate(${x - CLEARING.width / 2} ${y + CLEARING.height / 2 + 4})`}
+        pointerEvents="none"
+      >
+        <rect y={-14} width={width} height={28} rx={14} fill="#1c1c1c" stroke="#fff" strokeWidth={2} />
+        {shown.map(({ seat, count }, i) => (
+          <g key={seat} transform={`translate(${i * 56 + 4} 0)`}>
+            <text x={5} dominantBaseline="central" fontSize={19} fontWeight={700} fill="#fff">
+              {count < 0 ? '−' : '+'}
+              {Math.abs(count)}
+            </text>
+            <g transform="translate(43 0)">
+              <circle r={11} fill="#f8eed6" />
+              <g transform="scale(8.5)">
+                <FigureShape faction={view.seats.find((s) => s.seat === seat)?.faction ?? ''} />
+              </g>
+            </g>
+          </g>
+        ))}
+        {isCut && (
+          <text x={width - 18} dominantBaseline="central" fontSize={19} fontWeight={700} fill="#fff">
+            …
+          </text>
+        )}
+      </g>
     );
   });
 }

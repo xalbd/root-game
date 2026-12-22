@@ -24,7 +24,12 @@ test('a march, a building and a battle take only clicks on the table', async ({ 
     await warriorsIn('c5').click();
     await expect(held).toHaveCount(0);
     await pickUp(warriorsIn('c5'));
+    // A clearing where they can't go says why, and they stay in hand.
     await cats.clearing('Rabbit 12').click();
+    await expect(cats.actions).toContainText('Law 4.2');
+    await expect(held).toBeVisible();
+    // The bare table.
+    await page.mouse.click(150, 620);
     await expect(held).toHaveCount(0);
     await pickUp(warriorsIn('c5'));
     await page.keyboard.press('Escape');

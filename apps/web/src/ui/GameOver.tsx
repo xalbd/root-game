@@ -71,7 +71,6 @@ export function GameOver({ room, view, names, log }: Props) {
             <div className="min-w-0">
               <p className="lg:leading-tight">
                 {names.seat(s.seat)}: <strong className="tabular-nums">{resultOf(s, view, names)}</strong>
-                {view.winners.includes(s.seat) && ' (winner)'}
               </p>
               <Sources sources={pointsBySource(log, s.seat)} short={!!room.next} />
             </div>
