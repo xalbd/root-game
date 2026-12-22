@@ -17,7 +17,8 @@
 }
 
 @theme static {
-  --font-sans: ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji";
+  /* Shipped with the game, because everything is laid out for its widths. */
+  --font-sans: "Inter Variable", ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji";
 
   --font-heading: Almendra, ui-serif, serif;
 

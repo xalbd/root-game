@@ -42,6 +42,7 @@ test('late in a game, the numbers of every other player are in sight', async ({ 
     await expect(banner).toBeVisible();
     const list = page.locator('[data-part="players"]');
     await expect(list.getByText('Tax Collector').first()).toBeVisible();
+    await page.evaluate(() => document.fonts.ready);
     const over = await list.evaluate((x) => x.scrollHeight - x.clientHeight);
     expect(over, `cut off for ${name}`).toBe(0);
     if (name !== 'Bob') await expect(page.getByTitle('2 bird, 1 done')).toBeInViewport({ ratio: 1 });
