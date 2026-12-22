@@ -84,8 +84,10 @@ describe('supporters', () => {
   test('are open to their owner alone, by suit, beside the hand', () => {
     show(roomFor(allianceGame(CARDS), 0));
     // The first question is about them, so they come up by themselves.
-    expect(supporters().getByRole('region', { name: 'Fox' }).textContent).toContain('AnvilProtection Racket');
-    expect(supporters().getByRole('region', { name: 'Rabbit' }).textContent).toContain('Cobbler');
+    const names = supporters()
+      .getAllByRole('listitem')
+      .map((li) => li.querySelector('strong')?.textContent);
+    expect(names).toEqual(['Fox: Anvil', 'Fox: Protection Racket', 'Rabbit: Cobbler']);
     expect(button(/^Supporters/).textContent).toBe('Supporters (3)Fox 2Rabbit 1');
     click('Hand (3)');
     expect(region('Your hand').querySelectorAll('li')).toHaveLength(3);
@@ -100,7 +102,7 @@ describe('supporters', () => {
 
   test('come up as well when there is no choice between them', () => {
     show(roomFor(allianceGame([ANVIL, COBBLER, 'root-tea-mouse-1']), 0));
-    fireEvent.click(supporters().getByRole('button', { name: 'Cobbler' }));
+    fireEvent.click(supporters().getByRole('button', { name: /:\s?Cobbler/ }));
     expect(actions().getByRole('button', { name: /^Spread sympathy/ })).toBeTruthy();
   });
 
@@ -111,8 +113,8 @@ describe('supporters', () => {
     expect(actions().getByRole('heading').textContent).toBe(
       'Spread sympathy in Fox 6 (centre left): choose which supporter to spend',
     );
-    fireEvent.click(supporters().getByRole('button', { name: 'Protection Racket' }));
-    expect(supporters().getByRole('button', { name: 'Protection Racket' }).ariaPressed).toBe('true');
+    fireEvent.click(supporters().getByRole('button', { name: /:\s?Protection Racket/ }));
+    expect(supporters().getByRole('button', { name: /:\s?Protection Racket/ }).ariaPressed).toBe('true');
     click('Spread sympathy in Fox 6 (centre left)');
     expect(sent()).toMatchObject({ optionId: 'spread:c6', param: [RACKET] });
   });
@@ -122,9 +124,9 @@ describe('supporters', () => {
     show(roomFor(allianceGame([ANVIL, RACKET, bird], sympathyInFox6), 0));
     click('Revolt');
     expect(actions().getByText('This removes everything your enemies have there.')).toBeTruthy();
-    fireEvent.click(supporters().getByRole('button', { name: 'Anvil' }));
+    fireEvent.click(supporters().getByRole('button', { name: /:\s?Anvil/ }));
     expect(actions().getByText('1 more to choose.')).toBeTruthy();
-    fireEvent.click(supporters().getByRole('button', { name: 'Sappers' }));
+    fireEvent.click(supporters().getByRole('button', { name: /:\s?Sappers/ }));
     click('Revolt in Fox 6 (centre left)');
     expect(sent()).toMatchObject({ optionId: 'revolt:c6', param: [ANVIL, bird] });
   });
@@ -157,7 +159,7 @@ describe('supporters', () => {
     } as const;
     const decision = { ...decisionOf(game), kind: 'alliance.supporters', unavailable: [] };
     show({ ...room, view: room.view && { ...room.view, decisions: [{ ...decision, options: [question] }] } });
-    fireEvent.click(supporters().getByRole('button', { name: 'Cobbler' }));
+    fireEvent.click(supporters().getByRole('button', { name: /:\s?Cobbler/ }));
     click('Discard');
     expect(sent()).toMatchObject({ optionId: 'discard', param: [COBBLER] });
     expect(deciding('alliance.supporters')).toBe('discarding supporters');

@@ -1,4 +1,4 @@
-import type { CardId, PlayerView } from '@root/engine';
+import { type CardId, type CardSuit, getCard, type PlayerView } from '@root/engine';
 import { useState } from 'react';
 import { factionUi } from '../factions/index.ts';
 import { cardThing } from '../lib/choose.ts';
@@ -6,7 +6,13 @@ import { useAskedPile } from '../lib/details.ts';
 import { suitName } from '../lib/names.ts';
 import { Hand, type HandProps } from './Hand.tsx';
 import { SuitIcon } from './icons.tsx';
-import { bySuit, SecretPile } from './SecretPile.tsx';
+
+const SUITS: CardSuit[] = ['fox', 'rabbit', 'mouse', 'bird'];
+/** Only the suits that there are. */
+const bySuit = (cards: CardId[]) =>
+  SUITS.map((suit) => ({ suit, cards: cards.filter((card) => getCard(card).suit === suit) })).filter(
+    (group) => group.cards.length > 0,
+  );
 
 type Props = Omit<HandProps, 'cards' | 'header'> & { view: PlayerView };
 
@@ -69,7 +75,8 @@ function Switcher({ hand, piles, ...rest }: Omit<Props, 'view'> & { hand: CardId
     </div>
   );
   return pile ? (
-    <SecretPile name={pile.name} cards={pile.cards} header={header} {...rest} />
+    // They count for their suit, so they are sorted by it.
+    <Hand pile={pile.name} cards={bySuit(pile.cards).flatMap((x) => x.cards)} header={header} {...rest} />
   ) : (
     <Hand cards={hand} header={header} {...rest} />
   );
