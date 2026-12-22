@@ -6,6 +6,7 @@ import {
   type Draft,
   emptyDraft,
   type Gesture,
+  isBesideThePoint,
   isNextStep,
   marksFor,
   perform as performWith,
@@ -288,4 +289,66 @@ test('a button that names only the action does not spend a card unseen', () => {
   expect(play(d, brief('recruit')).chosen).toEqual({ optionId: 'o1' });
   // In the list of choices the button says all of it.
   expect(play(d, pick({ action: 'overwork' })).chosen).toEqual({ optionId: 'o0' });
+});
+
+describe('when there is only one thing to do', () => {
+  const give = {
+    action: 'give',
+    label: 'Give',
+    subject: held('anvil-fox-1'),
+    from: { at: 'hand', seat: 0 },
+  } as const;
+  const showing = { action: 'decline', label: 'Show your hand' };
+
+  test('a click on it asks for a confirmation, and nothing else', () => {
+    const d = ask([give, showing]);
+    expect(marksFor(d, emptyDraft).legal).toEqual(new Set(['card:anvil-fox-1']));
+    const clicked = play(d, card('anvil-fox-1'));
+    expect(clicked.stage).toMatchObject({ at: 'confirm', option: { action: 'give' } });
+    expect(clicked.chosen).toBeUndefined();
+    expect(play(d, card('anvil-fox-1'), confirm).chosen).toBeDefined();
+  });
+  test('its place is lit', () => {
+    const d = ask([{ action: 'recruit', to: place('c4') }]);
+    expect(marksFor(d, emptyDraft).legal).toEqual(things('c4'));
+    expect(play(d, at('c4')).chosen).toBeDefined();
+  });
+});
+
+test('a click beside the point leaves the question as it was', () => {
+  const d = ask([
+    { action: 'build', to: place('c1') },
+    { action: 'build', to: place('c2') },
+  ]);
+  const wrong = play(d, at('c5'));
+  expect(isBesideThePoint(d, wrong.draft)).toBe(true);
+  expect(marksFor(d, wrong.draft).legal).toEqual(things('c1', 'c2'));
+  expect(play(d, at('c5'), at('c5')).draft.look).toBeNull();
+  expect(play(d, at('c5'), at('c1')).chosen).toBeDefined();
+});
+
+test('how many were put down is not asked again after the card for it', () => {
+  const move = {
+    action: 'move',
+    from: place('c1'),
+    to: place('c2'),
+    param: { type: 'count', min: 1, max: 7 },
+  } as const;
+  const d = ask([move, { ...move, card: 'anvil-fox-1' }]);
+  const ids = d.options.map((o) => o.id);
+  const dropped = play(d, { type: 'drop', ids, amount: 4 });
+  expect(dropped.stage).toMatchObject({ at: 'choose', facet: 'card' });
+  expect(play(d, { type: 'drop', ids, amount: 4 }, pick({ card: 'card:anvil-fox-1' })).chosen).toEqual({
+    optionId: ids[1],
+    param: 4,
+  });
+});
+
+test('what a choice sets off is said before it is made', () => {
+  const consequences = ['You will owe the Alliance a fox or bird card for Outrage.'];
+  const d = ask([{ action: 'recruit', to: place('c4'), consequences }]);
+  const { stage, chosen } = play(d, at('c4'));
+  expect(chosen).toBeUndefined();
+  expect(stage).toMatchObject({ at: 'confirm' });
+  expect(warningFor(undefined)(d.options[0] as Option)).toBe(consequences[0]);
 });

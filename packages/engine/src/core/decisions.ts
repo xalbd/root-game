@@ -33,6 +33,8 @@ export interface Option {
   points?: number;
   /** Choosing this makes the player fall into turmoil (Law 7.7), so a client should warn first. */
   causesTurmoil?: true;
+  /** What else it will cost or set off, in whole sentences. Added to every option by the `foretells` hooks. */
+  consequences?: string[];
 }
 export interface Cost {
   subject: Subject;

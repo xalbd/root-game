@@ -1,8 +1,8 @@
 import { findCard } from '../content/index.ts';
-import type { Intent, Param, PendingDecision } from './decisions.ts';
+import type { Intent, Option, Param, PendingDecision } from './decisions.ts';
 import type { GameEvent } from './events.ts';
 import { evolve } from './evolve.ts';
-import type { Ctx, FrameHandler, Rules } from './module.ts';
+import type { Ctx, FrameHandler, Game, Rules } from './module.ts';
 import { nextInt, shuffled } from './rng.ts';
 import type { Frame, GameState, Json, Seat } from './types.ts';
 
@@ -57,7 +57,8 @@ function context({ s, events, version, rules }: Run, frame: Frame): Ctx {
     },
     ask(d) {
       // Versions never repeat, so neither do ids.
-      s.pending.push({ ...d, id: `${version}.${s.pending.length}`, frame: frame.id });
+      const options = d.options.map((o) => foretold({ s, rules }, d.seat, o));
+      s.pending.push({ ...d, options, id: `${version}.${s.pending.length}`, frame: frame.id });
     },
     random(bound) {
       const [n, rng] = nextInt(s.rng, bound);
@@ -70,6 +71,15 @@ function context({ s, events, version, rules }: Run, frame: Frame): Ctx {
       return order;
     },
   };
+}
+
+/** With what other factions would do because of it. */
+function foretold(g: Game, who: Seat, o: Option): Option {
+  const consequences = g.s.seats.flatMap(({ faction }, seat) => {
+    if (seat === who) return [];
+    return g.rules.factions[faction]?.hooks?.foretells?.(g, { seat, card: null }, who, o) ?? [];
+  });
+  return consequences.length > 0 ? { ...o, consequences } : o;
 }
 
 /** Law 3.3.3. Done here, so that no rule can put a dominance card in the discard pile by another way. */

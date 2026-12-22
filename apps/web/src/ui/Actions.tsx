@@ -90,7 +90,7 @@ export function title(stage: Stage, names: Names, faction: string): string {
       return '';
     case 'look': {
       const thing = thingName(stage.thing, names);
-      return stage.choices.length ? `${thing}: what do you want to do?` : `${thing}: nothing you can do now`;
+      return stage.choices.length ? `${thing}: what do you want to do?` : `${thing} can't be chosen now`;
     }
     case 'choose': {
       const same = stage.choices.flatMap((c) => c.options);
@@ -119,7 +119,7 @@ export function StageBody({ stage, ...body }: Body & { stage: Stage }) {
         <>
           {card && <p className="text-sm">{cardText(card)}</p>}
           <Row>
-            {stage.choices.map((c) => (
+            {inOrder(stage.choices, faction, (c) => c.options[0].action).map((c) => (
               <ChoiceButton key={JSON.stringify(c.picks)} choice={c} onGesture={onGesture}>
                 {lookLabel(c, names, faction)}
               </ChoiceButton>
@@ -348,46 +348,48 @@ function SpreadChoice({
   );
 }
 
+/** As on the faction board. Ending the turn stays last, so that it never moves to where another button just was. */
+function inOrder<T>(all: readonly T[], faction: string, actionOf: (x: T) => string): T[] {
+  const order = Object.keys(factionUi(faction).actions);
+  const rank = (action: string) => {
+    if (isWayOut(action)) return order.length + 1;
+    return order.includes(action) ? order.indexOf(action) : order.length;
+  };
+  return all.toSorted((a, b) => rank(actionOf(a)) - rank(actionOf(b)));
+}
+
 /** One button per action, always in the same order, with the actions that aren't possible and why. */
 function ActionList({ decision, names, faction, warning, onGesture }: Body) {
   const { options, unavailable } = decision;
   const byAction = Map.groupBy(options, (o) => o.action);
   const actions = new Set([...byAction.keys(), ...unavailable.map((u) => u.action)]);
-  const order = Object.keys(factionUi(faction).actions);
-  // Ending the turn stays last, so that it never moves to where another button just was.
-  const rank = (action: string) => {
-    if (isWayOut(action)) return order.length + 1;
-    return order.includes(action) ? order.indexOf(action) : order.length;
-  };
   return (
     <>
       <Row>
-        {[...actions]
-          .sort((a, b) => rank(a) - rank(b))
-          .map((action) => {
-            const group = byAction.get(action) ?? [];
-            const [first] = group;
-            if (!first) {
-              return (
-                <button key={action} type="button" className="btn" disabled>
-                  {actionName(action, faction)}
-                </button>
-              );
-            }
-            // Pressing it does it at once, so the button has to say everything.
-            const isAboutOne = group.length === 1 && first.target !== undefined;
-            const says = isAboutOne || (group.length === 1 && isImmediate(first, warning));
+        {inOrder([...actions], faction, (action) => action).map((action) => {
+          const group = byAction.get(action) ?? [];
+          const [first] = group;
+          if (!first) {
             return (
-              <button
-                key={action}
-                type="button"
-                className={`btn ${isWayOut(action) && byAction.size > 1 ? '' : 'btn-main'}`}
-                onClick={() => onGesture({ type: 'pick', picks: { action } })}
-              >
-                {says ? describeOption(first, names) : startName(group, faction)}
+              <button key={action} type="button" className="btn" disabled>
+                {actionName(action, faction)}
               </button>
             );
-          })}
+          }
+          // Pressing it does it at once, so the button has to say everything.
+          const isAboutOne = group.length === 1 && first.target !== undefined;
+          const says = isAboutOne || (group.length === 1 && isImmediate(first, warning));
+          return (
+            <button
+              key={action}
+              type="button"
+              className={`btn ${isWayOut(action) && byAction.size > 1 ? '' : 'btn-main'}`}
+              onClick={() => onGesture({ type: 'pick', picks: { action } })}
+            >
+              {says ? describeOption(first, names) : startName(group, faction)}
+            </button>
+          );
+        })}
       </Row>
       <Reasons unavailable={unavailable} faction={faction} />
     </>

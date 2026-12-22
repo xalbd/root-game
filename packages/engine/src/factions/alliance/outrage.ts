@@ -1,3 +1,4 @@
+import type { Option } from '../../core/decisions.ts';
 import {
   type Ctx,
   clearingAt,
@@ -46,6 +47,20 @@ export function outrageAtMove(g: Game, seat: Seat, { to, pieces }: Movement): Tr
   if (at === null || !isSympathetic(g, seat, at)) return [];
   const movers = new Set(pieces.filter((p) => p.kind === 'warrior' && p.seat !== seat).map((p) => p.seat));
   return [...movers].map((payer) => trigger(g, { seat, payer, clearings: [at], why: 'moved' }, payer));
+}
+
+/** Law 8.2.6, before it is too late to do something else. */
+export function foretellOutrage(g: Game, seat: Seat, { action, subject, from, to, target }: Option) {
+  const owed = (at: ClearingId) =>
+    `owe the Alliance a ${suitsOf(g, at).join(' or ')} or bird card for Outrage.`;
+  const [origin, end] = [from && 'clearing' in from && from.clearing, to && 'clearing' in to && to.clearing];
+  if (subject?.type === 'warrior' && origin && end && isSympathetic(g, seat, end))
+    return `There is sympathy there, so you will ${owed(end)}`;
+  if (target !== seat) return null;
+  if (subject?.type === 'piece' && subject.name === 'sympathy' && origin) return `You will ${owed(origin)}`;
+  if (action === 'battle' && end && isSympathetic(g, seat, end))
+    return `If you remove the sympathy, you will ${owed(end)}`;
+  return null;
 }
 
 export const outrage: FrameHandler = {

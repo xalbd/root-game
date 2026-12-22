@@ -112,45 +112,48 @@ const drawsMore = (name: string, i: number) =>
 function BuildingTracks({ seat }: Pick<PanelProps, 'seat'>) {
   const { tracks } = seat.summary as MarquiseSummary;
   return (
-    <table className="board-box h-full w-full table-fixed text-center">
-      <caption className="sr-only">Buildings. Building one uncovers its points.</caption>
-      <thead>
-        <tr>
-          <th scope="col" className="w-20 pl-2 text-left text-[0.6875rem] font-medium">
-            Cost
-          </th>
-          {MARQUISE_TRACKS.cost.map((cost, i) => (
-            // biome-ignore lint/suspicious/noArrayIndexKey: the columns of the board
-            <th scope="col" key={i} className="pt-1 text-sm font-semibold">
-              <span className="inline-flex items-center gap-1">
-                <PieceIcon faction={seat.faction} kind="token" name="wood" className="size-4.5" />
-                {cost}
-              </span>
+    // WebKit doesn't give a table the height of a stretched grid cell, but it does here.
+    <div className="relative">
+      <table className="board-box absolute inset-0 h-full w-full table-fixed text-center">
+        <caption className="sr-only">Buildings. Building one uncovers its points.</caption>
+        <thead>
+          <tr>
+            <th scope="col" className="w-20 pl-2 text-left text-[0.6875rem] font-medium">
+              Cost
             </th>
-          ))}
-        </tr>
-      </thead>
-      <tbody>
-        {TRACKS.map(([name, title]) => (
-          <tr key={name}>
-            <th scope="row" className="pl-2 text-left font-heading text-sm">
-              {title}
-            </th>
-            {MARQUISE_TRACKS.points[name].map((points, i) => (
+            {MARQUISE_TRACKS.cost.map((cost, i) => (
               // biome-ignore lint/suspicious/noArrayIndexKey: the columns of the board
-              <td key={i}>
-                <TrackSpace
-                  {...{ seat, points }}
-                  piece={{ kind: 'building', name }}
-                  label={`${title}: costs ${MARQUISE_TRACKS.cost[i]} wood, scores ${count(points, 'point')}${drawsMore(name, i) ? ' and draws 1 more card every Evening' : ''}`}
-                  state={spaceState(i, tracks[name].built)}
-                  extraCard={drawsMore(name, i)}
-                />
-              </td>
+              <th scope="col" key={i} className="pt-1 text-sm font-semibold">
+                <span className="inline-flex items-center gap-1">
+                  <PieceIcon faction={seat.faction} kind="token" name="wood" className="size-4.5" />
+                  {cost}
+                </span>
+              </th>
             ))}
           </tr>
-        ))}
-      </tbody>
-    </table>
+        </thead>
+        <tbody>
+          {TRACKS.map(([name, title]) => (
+            <tr key={name}>
+              <th scope="row" className="pl-2 text-left font-heading text-sm">
+                {title}
+              </th>
+              {MARQUISE_TRACKS.points[name].map((points, i) => (
+                // biome-ignore lint/suspicious/noArrayIndexKey: the columns of the board
+                <td key={i}>
+                  <TrackSpace
+                    {...{ seat, points }}
+                    piece={{ kind: 'building', name }}
+                    label={`${title}: costs ${MARQUISE_TRACKS.cost[i]} wood, scores ${count(points, 'point')}${drawsMore(name, i) ? ' and draws 1 more card every Evening' : ''}`}
+                    state={spaceState(i, tracks[name].built)}
+                    extraCard={drawsMore(name, i)}
+                  />
+                </td>
+              ))}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
   );
 }

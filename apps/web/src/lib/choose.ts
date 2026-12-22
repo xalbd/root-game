@@ -34,10 +34,19 @@ export interface Draft {
   /** One entry per gesture, so that Back can take off the last. */
   steps: Picks[];
   amount: number | null;
+  /** How many were put down together, for when it is not yet clear what that means. */
+  held: number | null;
   /** For a subset or an allocation: how many of each key. */
   spread: Record<string, number>;
 }
-export const emptyDraft: Draft = { decisionId: null, look: null, steps: [], amount: null, spread: {} };
+export const emptyDraft: Draft = {
+  decisionId: null,
+  look: null,
+  steps: [],
+  amount: null,
+  held: null,
+  spread: {},
+};
 
 export type Gesture =
   /** `isBrief` if the button names only the action, and not which card it would spend. */
@@ -168,6 +177,17 @@ export function choicesAt(d: Decision, thing: Thing): Choice[] {
   return [...found.values()];
 }
 
+/** The only thing to do, besides moving on, when that is all the question is about. */
+function onlyOption(d: Decision): Option | null {
+  if (d.kind === 'turn.action') return null;
+  const [only, another] = d.options.filter((o) => !isWayOut(o.action));
+  return only && !another ? only : null;
+}
+
+/** Whether what was clicked has nothing to do with the question. Then that stays as it was. */
+export const isBesideThePoint = (d: Decision, draft: Draft): boolean =>
+  draft.decisionId === d.id && draft.look !== null && choicesAt(d, draft.look).length === 0;
+
 /** Two things clicked one after the other, such as a clearing to move from and one to move to. */
 function pair(d: Decision, first: Thing, second: Thing): Picks[] | null {
   const ways: [Facet, Facet][] = [
@@ -278,7 +298,8 @@ export function perform(
   g: Gesture,
   warning: Warning,
 ): { draft: Draft; chosen?: Chosen } {
-  const draft = before.decisionId === d.id ? before : { ...emptyDraft, decisionId: d.id };
+  const draft =
+    before.decisionId === d.id && !isBesideThePoint(d, before) ? before : { ...emptyDraft, decisionId: d.id };
   const stage = stageOf(d, draft);
   const send = (option: Option, param: Json | undefined) => ({
     draft: emptyDraft,
@@ -288,8 +309,18 @@ export function perform(
     const next: Draft = { ...draft, steps: [...draft.steps, ...steps], amount: null, spread: {} };
     const [option, another] = narrow(d.options, next.steps);
     if (!option) return { draft };
+    if (!another && draft.held !== null && option.param?.type === 'count')
+      return sendHeld(option, draft.held) ?? { draft: next };
     if (another || !isImmediate(option, warning) || !isComplete(option)) return { draft: next };
     return send(option, onlyValue(option.param));
+  };
+  /** As many of them as were held, or null if there are never that many to choose from. */
+  const sendHeld = (option: Option, held: number) => {
+    if (option.param?.type !== 'count') return null;
+    const { min, max } = option.param;
+    const amount = Math.min(max, Math.max(min, held));
+    if (warning(option) === null) return send(option, amount);
+    return { draft: { ...emptyDraft, decisionId: d.id, steps: [{ among: [option.id] }], amount } };
   };
   /** Nothing is sent before the player has seen all of it. What they had no choice in counts as seen. */
   const isSeen = (steps: Picks[]) => (o: Option) => {
@@ -324,14 +355,10 @@ export function perform(
       const [option, another] = wanted.length > 0 ? wanted : all;
       if (!option) return { draft };
       if (!another && isImmediate(option, warning)) return send(option, onlyValue(option.param));
-      if (!another && option.param?.type === 'count' && g.amount !== undefined) {
-        const { min, max } = option.param;
-        const amount = Math.min(max, Math.max(min, g.amount));
-        if (warning(option) === null) return send(option, amount);
-        return { draft: { ...emptyDraft, decisionId: d.id, steps: [{ among: [option.id] }], amount } };
-      }
+      const sent = !another && g.amount !== undefined && sendHeld(option, g.amount);
+      if (sent) return sent;
       const among = (wanted.length > 0 ? wanted : all).map((o) => o.id);
-      return { draft: { ...emptyDraft, decisionId: d.id, steps: [{ among }] } };
+      return { draft: { ...emptyDraft, decisionId: d.id, steps: [{ among }], held: g.amount ?? null } };
     }
     case 'thing': {
       const { thing } = g;
@@ -352,7 +379,11 @@ export function perform(
         if (draft.steps.length > 0) return { draft };
       }
       if (stage.at !== 'start' && stage.at !== 'look' && stage.at !== 'choose') return { draft };
-      if (draft.look === thing) return { draft: emptyDraft };
+      if (before.decisionId === d.id && before.look === thing) return { draft: emptyDraft };
+      // Where there is only one thing to do, a click on its card or place says enough. A piece still has to go somewhere.
+      const only = onlyOption(d);
+      if (only && /^(card|clearing|forest):/.test(thing) && mentions(only, thing))
+        return pick([{ id: only.id }], (o) => !usesCard(o));
       const both = draft.look && pair(d, draft.look, thing);
       if (both) return pick(both, isSeen(both));
       return { draft: { ...draft, look: thing } };
@@ -405,13 +436,17 @@ export interface Marks {
 export const noMarks: Marks = { legal: new Set(), chosen: new Set(), arrow: null, amounts: new Map() };
 
 export function marksFor(d: Decision, draft: Draft): Marks {
-  const stage = stageOf(d, draft);
+  const stage = stageOf(d, isBesideThePoint(d, draft) ? emptyDraft : draft);
   const isPlace = (thing: Thing | undefined): thing is Thing => /^(clearing|forest):/.test(thing ?? '');
   const real = (things: (Thing | undefined)[]) =>
     new Set(things.filter((x): x is Thing => x !== undefined && x !== ''));
   switch (stage.at) {
-    case 'start':
-      return noMarks;
+    case 'start': {
+      const only = onlyOption(d);
+      const card = only?.subject?.type === 'card' ? thingOf(only.subject) : undefined;
+      const [from, to] = [only?.from, only?.to].map((p) => p && thingOf(p));
+      return only ? { ...noMarks, legal: real([card, ...[from, to].filter(isPlace)]) } : noMarks;
+    }
     case 'look': {
       const next = d.options.flatMap((o) =>
         [o.from, o.subject].some((x) => x && thingOf(x) === stage.thing) || facetOf(o, 'card') === stage.thing

@@ -110,6 +110,7 @@ export function Table({ room, view: current }: { room: RoomState; view: PlayerVi
   useTabTitle(now, isAnswered);
   // What they have begun is asked at the top too, for when they click on the table instead of the buttons.
   const isBegun = decision?.id === draft.decisionId && draft.steps.length > 0;
+  const isChoosing = isBegun || (decision?.id === draft.decisionId && draft.look !== null);
   const asking = isBegun && title(stageOf(decision, draft), names, names.faction(decision.seat));
   // Before anything is begun, whatever could be part of a choice. After that, only what fits.
   const isUseful = (thing: Thing) =>
@@ -292,14 +293,20 @@ export function Table({ room, view: current }: { room: RoomState; view: PlayerVi
         {!isPhone && actions}
         {view.you === null && <Watching room={room} />}
         <Inspector view={view} names={names} />
-        {/* A battle takes its place for as long as it is there. */}
-        {!isReading && !settingUp && !past && !view.battle && !fought && view.winners.length === 0 && (
-          <Recap
-            {...{ log, seats, names }}
-            you={view.you}
-            onWatch={since ? () => lookBack(since.version, true) : null}
-          />
-        )}
+        {/* A battle takes its place for as long as it is there, and so does a choice that is being made. */}
+        {!isReading &&
+          !isChoosing &&
+          !settingUp &&
+          !past &&
+          !view.battle &&
+          !fought &&
+          view.winners.length === 0 && (
+            <Recap
+              {...{ log, seats, names }}
+              you={view.you}
+              onWatch={since ? () => lookBack(since.version, true) : null}
+            />
+          )}
         <Log
           hidden={isFighting}
           {...{ groups }}

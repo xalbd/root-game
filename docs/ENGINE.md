@@ -65,6 +65,8 @@ Hooks return triggers. They never emit or ask.
 - Say in `costs` which pieces or items an option uses up, if there is no choice, and in `points` what it is certain to score. The
   client shows both before the player decides.
 - Explain what can't be done in `unavailable`, with a Law number.
+- What a faction does because of somebody else's choice, such as Outrage, belongs in its `foretells` hook, so that the
+  client can say it before they choose. It may only depend on what everyone knows.
 - Set `causesTurmoil` on an option that makes the Eyrie fall into turmoil (Law 7.7), so that the client can warn.
 - `kind` and `lawRef` are public. Add words for a new `kind` to the faction's folder in `apps/web/src/factions`, or to
   `apps/web/src/lib/waiting.ts` if it isn't about one faction.

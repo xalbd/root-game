@@ -7,7 +7,7 @@ import { birdsong } from './birdsong.ts';
 import { baseOf, basesOf, drawCount, nextSympathy, placedOf, SYMPATHY_COUNT } from './board.ts';
 import { daylight } from './daylight.ts';
 import { evening, operationsLeft, organize } from './evening.ts';
-import { outrage, outrageAtMove, outrageAtRemoval } from './outrage.ts';
+import { foretellOutrage, outrage, outrageAtMove, outrageAtRemoval } from './outrage.ts';
 import { revolt, sites } from './revolt.ts';
 import { CAPACITY, SUPPORTERS, stackOf } from './supporters.ts';
 
@@ -109,6 +109,7 @@ export const alliance: FactionModule = {
       ...baseLossTriggers(g, seat, removal),
       ...outrageAtRemoval(g, seat, removal),
     ],
+    foretells: (g, { seat }, _who, o) => foretellOutrage(g, seat, o),
     onMoved: (g, { seat }, movement) => outrageAtMove(g, seat, movement),
   },
 };

@@ -1,7 +1,7 @@
 import type { Item, Option, PlayerView } from '@root/engine';
 import { useEffect } from 'react';
 import { cardArt } from '../lib/art.ts';
-import { describeOption } from '../lib/choiceText.ts';
+import { meaningsOf } from '../lib/choiceText.ts';
 import { cardOfThing, type Thing, thingOf } from '../lib/choose.ts';
 import { changeAmount, type Held, listenForDrags, RETURN_MS, useHeld } from '../lib/drag.ts';
 import { droppedOn } from '../lib/drop.ts';
@@ -52,11 +52,7 @@ function Tag({ held, view, names }: { held: Held; view: PlayerView; names: Names
   const ids = droppedOn(decision, held.grab, held.over);
   const options = decision.options.filter((o) => ids.includes(o.id));
   const only = options.length === 1 ? options[0] : undefined;
-  const meanings = options.map((o) => {
-    if (o.param?.type !== 'count') return describeOption(o, names);
-    const { min, max } = o.param;
-    return describeOption(o, names, Math.min(max, Math.max(min, held.amount?.value ?? min)));
-  });
+  const meanings = meaningsOf(options, names, names.faction(decision.seat), held.amount?.value);
   return (
     <div
       aria-hidden="true"
@@ -64,13 +60,21 @@ function Tag({ held, view, names }: { held: Held; view: PlayerView; names: Names
       className="pointer-events-none fixed z-50 grid w-max max-w-72 gap-0.5 rounded-md border-2 border-ink bg-panel px-2.5 py-1.5 text-sm font-medium shadow-lg"
       style={besidePoint(held.at, 30)}
     >
-      {[...new Set(meanings)].map((text, i) => (
+      {meanings.map((text, i) => (
         <p key={text}>
           {i > 0 && <span className="text-muted">or </span>}
           {text}
         </p>
       ))}
       {only && <CostsAndPoints option={only} names={names} />}
+      {options.length > 0 &&
+        options[0]?.consequences
+          ?.filter((text) => options.every((o) => o.consequences?.includes(text)))
+          .map((text) => (
+            <p key={text} className="font-normal">
+              {text}
+            </p>
+          ))}
     </div>
   );
 }

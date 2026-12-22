@@ -1,4 +1,4 @@
-import type { PlayerView, Seat } from '@root/engine';
+import type { PlayerView, Seat, SeatView } from '@root/engine';
 import type { PublicLogEntry } from '@root/protocol';
 import { goalOf } from './goal.ts';
 import { undoneVersions } from './log.ts';
@@ -13,6 +13,13 @@ export function pointsBySource(log: PublicLogEntry[], seat: Seat): { source: str
   return [...Map.groupBy(scored, (e) => e.reason)]
     .map(([source, all]) => ({ source, points: all.reduce((n, e) => n + e.points, 0) }))
     .toSorted((a, b) => b.points - a.points);
+}
+
+/** What a player ended with. Someone who plays for dominance has no score any more (Law 3.3.1). */
+export function resultOf(seat: SeatView, view: PlayerView, names: Names): string {
+  const goal = goalOf(seat, view, names);
+  if (!goal) return `${seat.score}`;
+  return goal.progress ? `Dominance, ${goal.progress} ${goal.short}` : goal.short;
 }
 
 /** How the game was won: by points, or by a dominance card, perhaps with an ally. */

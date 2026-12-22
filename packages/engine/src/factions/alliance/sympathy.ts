@@ -42,6 +42,7 @@ export function spreadChoices(g: Game, seat: Seat): Choices {
         subject: { type: 'piece', seat, kind: 'token', name: 'sympathy' },
         from: { at: 'supply', seat },
         to: inClearing(at),
+        points: next.points,
         ...cards,
       },
     ];

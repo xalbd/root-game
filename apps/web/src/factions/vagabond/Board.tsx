@@ -13,7 +13,7 @@ import type { ReactNode } from 'react';
 import { cardArt } from '../../lib/art.ts';
 import { cardThing } from '../../lib/choose.ts';
 import { seatSpot } from '../../lib/drop.ts';
-import { ITEMS_IN_TEXT, itemName, join, suitName } from '../../lib/names.ts';
+import { count, ITEMS_IN_TEXT, itemName, join, suitName } from '../../lib/names.ts';
 import { gesture } from '../../lib/store.ts';
 import { BoardAction, MoveOn } from '../../ui/board/BoardAction.tsx';
 import { BoardItem } from '../../ui/board/BoardItem.tsx';
@@ -256,19 +256,21 @@ function Items({ seat }: Pick<PanelProps, 'seat'>) {
 /** From one space to the next, with what reaching it scores. */
 function Relationships({ seat, others }: PanelProps) {
   const { relationships } = seat.summary as VagabondSummary;
-  const pointsFor = (status: Relationship) =>
-    Object.values(STEPS).find((step) => step.to === status)?.points ??
-    (status === 'allied' ? POINTS_FOR_AIDING_ALLY : null);
+  const stepTo = (status: Relationship) => Object.values(STEPS).find((step) => step.to === status);
   return (
     <BoardPart
       aria-label="Relationships"
       className="board-box grid grid-cols-[1fr_1.65fr_0.75fr_0.75fr_1.2fr] text-center"
     >
       {(Object.keys(RELATIONSHIPS) as Relationship[]).map((status) => {
-        const points = pointsFor(status);
+        const step = stepTo(status);
+        const points = step?.points ?? (status === 'allied' ? POINTS_FOR_AIDING_ALLY : null);
+        const here = others.filter((x) => (relationships[x.seat]?.status ?? 'indifferent') === status);
+        const aids = step && count(step.aids, 'aid');
         return (
           <div
             key={status}
+            title={aids && `Reached with ${aids} in one turn (Law 9.2.9.1)`}
             className={`min-w-0 border-[#c9a86a] not-last:border-r ${status === 'hostile' ? 'bg-[#e9bfb4] text-[#23201a]' : ''}`}
           >
             <h4 className="font-heading text-xs leading-4.5 whitespace-nowrap">
@@ -278,11 +280,12 @@ function Relationships({ seat, others }: PanelProps) {
               )}
             </h4>
             <ul className="flex min-h-8 justify-center gap-0.5">
-              {others
-                .filter((x) => (relationships[x.seat]?.status ?? 'indifferent') === status)
-                .map((x) => (
-                  <Other key={x.seat} {...x} {...relationships[x.seat]} />
-                ))}
+              {here.map((x) => (
+                <Other key={x.seat} {...x} {...relationships[x.seat]} />
+              ))}
+              {here.length === 0 && aids && (
+                <li className="self-center text-[0.6875rem] whitespace-nowrap">{aids}</li>
+              )}
             </ul>
           </div>
         );
