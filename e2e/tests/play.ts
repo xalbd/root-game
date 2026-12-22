@@ -90,7 +90,14 @@ export async function change(everyone: Person[], action: () => Promise<void>) {
   const before = Math.max(...everyone.map((p) => p.version));
   await action();
   const shown = async () => Math.min(...(await Promise.all(everyone.map((p) => p.shownVersion()))));
-  await expect.poll(shown).toBeGreaterThan(before);
+  try {
+    await expect.poll(shown).toBeGreaterThan(before);
+  } catch (error) {
+    const stories = await Promise.all(everyone.map((p) => p.story()));
+    throw new Error([`Not everyone saw what came after version ${before}.`, ...stories].join('\n'), {
+      cause: error,
+    });
+  }
 }
 
 /** Both players know whose turn it is only from what they see. */
@@ -149,6 +156,8 @@ export async function choose(player: Person) {
     const name = good[Math.floor(Math.random() * good.length)] as string;
     await actions.getByRole('button', { name, exact: true }).and(actions.locator(':enabled')).first().click();
   }
+  if (player.choices === choices)
+    throw new Error(`No choice after ${MAX_CLICKS} clicks.\n${await player.story()}`);
 }
 
 /** Let them play on until this player could end their turn, or their phase with another button. */

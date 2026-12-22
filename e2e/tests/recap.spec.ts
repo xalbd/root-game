@@ -1,22 +1,27 @@
 import { expect, test } from './fixtures.ts';
 import { change, choose, startGame, untilActing, whoDecides } from './play.ts';
 
+/** Stands in for the browser's own notifications, which a test can't see. There before the page asks about them. */
+function pretendToNotify() {
+  const told: string[] = [];
+  class Fake {
+    static permission = 'granted';
+    static requestPermission = async () => 'granted';
+    constructor(title: string) {
+      told.push(title);
+    }
+    close() {}
+  }
+  Object.assign(window, { Notification: Fake, told });
+}
+
 test('when your turn comes, you see what the others did, and are told if you were elsewhere', async ({
   meet,
 }) => {
-  const { cats, players } = await startGame(meet);
-  // Stands in for the browser's own notifications, which a test can't see.
-  await cats.page.evaluate(() => {
-    const told: string[] = [];
-    class Fake {
-      static permission = 'granted';
-      static requestPermission = async () => 'granted';
-      constructor(title: string) {
-        told.push(title);
-      }
-      close() {}
-    }
-    Object.assign(window, { Notification: Fake, told });
+  const { cats, players } = await startGame(async (name) => {
+    const person = await meet(name);
+    if (name === 'Ann') await person.context.addInitScript(pretendToNotify);
+    return person;
   });
   await untilActing(cats, players);
   await cats.button('Options').click();

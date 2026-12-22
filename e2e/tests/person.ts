@@ -74,6 +74,16 @@ export class Person {
     return this.states.at(-1)?.version ?? -1;
   }
 
+  /** What they see and how their connection fared, to explain why the game doesn't go on for them. */
+  async story(): Promise<string> {
+    const asked = await this.actions.innerText().catch(() => 'nothing');
+    return [
+      `${this.name}: told of version ${this.version}, shows ${await this.shownVersion()}, sent ${this.choices} choices`,
+      `  asked: ${asked.replace(/\s+/g, ' ')}`,
+      ...[...this.connections.slice(-10), ...this.problems].map((line) => `  ${line}`),
+    ].join('\n');
+  }
+
   get page(): Page {
     if (!this.#page) throw new Error(`${this.name} has no tab open`);
     return this.#page;
