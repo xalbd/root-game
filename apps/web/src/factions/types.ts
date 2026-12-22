@@ -92,6 +92,11 @@ export interface FactionUi {
   Board?: ComponentType<PanelProps>;
   /** Actions that this board has a place for, besides whatever is about a card, an item or a place on the map. */
   onBoard?: string[];
+  /**
+   * How to begin, for the player's first turn. By kind of decision, or by phase for `turn.action`, which every phase
+   * may use.
+   */
+  firstTurn?: Record<string, string>;
   /** What it can do that no other faction can, in a few words for its own board. */
   ability?: (summary: unknown) => { name: string; text: string } | null;
   /** Always visible in the player's panel. */

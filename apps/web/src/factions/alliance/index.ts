@@ -61,6 +61,12 @@ export const alliance: FactionUi = {
   },
   sentence,
   ability: () => ({ name: 'Guerrilla War', text: 'Deals the higher roll when defending' }),
+  firstTurn: {
+    birdsong:
+      'Click Spread sympathy on your board, then a clearing. Your supporters pay for it, with cards of that clearing’s suit. The more sympathy, the more points.',
+    daylight:
+      'Mobilize cards from your hand to get supporters for your next turn. You need a base before you can train officers.',
+  },
   Board: AllianceBoard,
   Strip: AllianceStrip,
   Details: AllianceDetails,

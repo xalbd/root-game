@@ -16,7 +16,8 @@ React, Tailwind and an SVG board. The server's `PlayerView` is the only source o
   use it. A piece on the map that takes a card says so with `takesCardFor` in its `PieceLook`.
 - The list of buttons (`ui/Actions.tsx`) is closed at first. `ui/Question.tsx` stands in for it, with buttons only for what
   `lib/onTable.ts` finds no place for. A new action that a board offers itself goes into its faction's `onBoard`.
-  `ui/reach.test.tsx` plays random games to find choices that can't be reached. It takes most of a minute.
+  How to begin a first turn is in each
+  faction's `firstTurn`. `ui/reach.test.tsx` plays random games to find choices that can't be reached. It takes most of a minute.
 - On a phone, `ui/PhoneTabs.tsx` chooses which `data-part` is under the map (`styles.css`). Desktops come first.
 - Official pictures are in `public/art`, and `lib/art.ts` finds them. Always have the same in words, for screen readers and in
   case a picture doesn't load.
