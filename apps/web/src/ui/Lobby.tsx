@@ -22,8 +22,8 @@ export function Lobby({ room }: { room: RoomState }) {
   const isOpen = room.status === 'lobby' && !room.readOnly;
   return (
     <main
-      className={`before-game mx-auto flex flex-col gap-3 p-4 lg:min-h-dvh lg:items-start lg:justify-center lg:gap-5 ${
-        isOpen ? 'max-w-xl lg:max-w-6xl lg:flex-row lg:pt-12' : 'max-w-xl'
+      className={`before-game mx-auto flex flex-col gap-3 p-4 lg:min-h-dvh lg:justify-center lg:gap-5 ${
+        isOpen ? 'max-w-xl lg:max-w-6xl lg:flex-row lg:items-start lg:pt-12' : 'max-w-xl'
       }`}
     >
       {/* One column on a phone, with the factions in the middle of it. */}
@@ -139,7 +139,7 @@ function Players({ room }: { room: RoomState }) {
       {room.players.length === 0 && <p className="text-sm text-muted">Nobody has joined yet.</p>}
       <ul className="divide-y divide-line">
         {room.players.map((p) => (
-          <li key={p.id} className="flex items-center justify-between py-2">
+          <li key={p.id} className="flex items-center justify-between gap-3 py-2">
             <span className="flex items-center gap-2">
               {p.faction ? (
                 <PlayerMark faction={p.faction} />
