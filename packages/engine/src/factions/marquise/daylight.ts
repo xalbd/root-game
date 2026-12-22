@@ -8,7 +8,8 @@ import { craftCard, craftOptions } from '../../rules/craft.ts';
 import { sharedActions, takeShared } from '../../rules/phaseActions.ts';
 import { inClearing, placePieces } from '../../rules/pieces.ts';
 import { clearingsOf, handOf, inSupply, matchesClearing, placesOf, warriorsAt } from '../../rules/queries.ts';
-import { buildOptions, cannotBuild, takeBuild } from './build.ts';
+import { refusedMoves } from '../../rules/refusals.ts';
+import { buildOptions, cannotBuild, refusedBuilds, takeBuild } from './build.ts';
 import { chosenSpread, countPlaces, type Spread, spreadParam } from './spread.ts';
 
 /** The frame's data. */
@@ -38,6 +39,7 @@ export const daylight: FrameHandler = {
       prompt: craft.options.length > 0 ? `${act} Craft before your first action.` : act,
       options: [...parts.flatMap((p) => p.options), { id: 'end', action: 'end', label: 'End turn' }],
       unavailable: parts.flatMap((p) => p.unavailable),
+      refused: actionsLeft > 0 ? [...refusedMoves(c, seat), ...refusedBuilds(c, seat)] : [],
     });
   },
   answer(c, f, { seat }, o, param) {

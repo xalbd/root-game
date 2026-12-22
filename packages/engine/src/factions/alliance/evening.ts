@@ -7,6 +7,7 @@ import { seatOf } from '../../rules/hooks.ts';
 import { sharedActions, takeShared } from '../../rules/phaseActions.ts';
 import { inClearing, payPieces, placePieces } from '../../rules/pieces.ts';
 import { canPlace, clearingsOf, inSupply, warriorsAt } from '../../rules/queries.ts';
+import { refusedMoves } from '../../rules/refusals.ts';
 import { basesOf, drawCount, isSympathetic, nextSympathy } from './board.ts';
 import { type Choices, orElse, together, unavailable } from './choices.ts';
 import { placeSympathy } from './sympathy.ts';
@@ -30,6 +31,7 @@ export const evening: FrameHandler = {
       prompt: `Choose a military operation (${left} left).`,
       options: [...options, { id: 'end', action: 'end', label: 'End turn' }],
       unavailable: missing,
+      refused: refusedMoves(c, seat),
     });
   },
   answer(c, f, { seat }, o, param) {

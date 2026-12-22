@@ -1,15 +1,17 @@
-import type { Item, Option, PlayerView } from '@root/engine';
+import type { Decision, Item, Option, PlayerView } from '@root/engine';
 import { useEffect } from 'react';
 import { cardArt } from '../lib/art.ts';
 import { meaningsOf } from '../lib/choiceText.ts';
-import { cardOfThing, type Thing, thingOf } from '../lib/choose.ts';
+import { cardOfThing, clearingOfThing, type Thing, thingOf } from '../lib/choose.ts';
 import { changeAmount, type Held, listenForDrags, RETURN_MS, useHeld } from '../lib/drag.ts';
 import { droppedOn } from '../lib/drop.ts';
 import { count, join, type Names } from '../lib/names.ts';
+import { whyNotThere } from '../lib/whyNot.ts';
 import { besidePoint } from './besidePoint.ts';
 import { ItemIcon } from './icons.tsx';
 import { PieceIcon } from './PieceIcon.tsx';
 import { PlayerMark } from './PlayerMark.tsx';
+import { WhyNot } from './WhyNot.tsx';
 
 /** Whatever is being held, under the pointer, and what putting it down there would do. */
 export function HeldThing({ view, names }: { view: PlayerView; names: Names }) {
@@ -48,7 +50,8 @@ export function HeldThing({ view, names }: { view: PlayerView; names: Names }) {
 
 function Tag({ held, view, names }: { held: Held; view: PlayerView; names: Names }) {
   const decision = view.decisions.find((d) => d.id === held.decisionId);
-  if (!decision || held.over === null) return null;
+  if (!decision) return null;
+  if (held.over === null) return <NotThere held={held} decision={decision} />;
   const ids = droppedOn(decision, held.grab, held.over);
   const options = decision.options.filter((o) => ids.includes(o.id));
   const only = options.length === 1 ? options[0] : undefined;
@@ -77,6 +80,14 @@ function Tag({ held, view, names }: { held: Held; view: PlayerView; names: Names
           ))}
     </div>
   );
+}
+
+/** Why the clearing under the pointer won't do. */
+function NotThere({ held, decision }: { held: Held; decision: Decision }) {
+  const place = document.elementFromPoint?.(held.at.x, held.at.y)?.closest('[data-drop^="clearing:"]');
+  const clearing = clearingOfThing(place?.getAttribute('data-drop')?.split('/')[0] ?? '');
+  const why = clearing && whyNotThere(decision, held.grab.thing, held.grab.from, clearing);
+  return why ? <WhyNot why={why} at={held.at} gap={30} /> : null;
 }
 
 /** "2 wood from Fox 1 and Rabbit 9", and what it scores. */

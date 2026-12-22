@@ -45,6 +45,7 @@ import { TheirBoard } from './TheirBoard.tsx';
 import { UndoButton, UndoRequest } from './Undo.tsx';
 import { useIsPhone } from './useIsPhone.ts';
 import { useKeepFocus } from './useKeepFocus.ts';
+import { WhyNotHere } from './WhyNot.tsx';
 
 const onThing = (thing: Thing) => gesture({ type: 'thing', thing });
 
@@ -321,6 +322,7 @@ export function Table({ room, view: current }: { room: RoomState; view: PlayerVi
       <CardMotions key={past ? 'past' : 'now'} log={log} you={view.you} />
       {/* A phone has the actions on screen already, and this would cover the map. */}
       {!isPhone && <OnTheSpot {...{ decision, draft, view, names, warning, disabled }} onGesture={gesture} />}
+      <WhyNotHere {...{ decision, draft }} />
       <HowToPlay factions={(own ? [own, ...others] : others).map((s) => s.faction)} />
       <HeldThing view={view} names={names} />
       <CardZoom view={view} />

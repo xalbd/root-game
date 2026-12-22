@@ -65,6 +65,7 @@ Hooks return triggers. They never emit or ask.
 - Say in `costs` which pieces or items an option uses up, if there is no choice, and in `points` what it is certain to score. The
   client shows both before the player decides.
 - Explain what can't be done in `unavailable`, with a Law number.
+- Say in `refused` why other clearings won't do (`rules/refusals.ts`), so that a wrong click or drop gets an answer.
 - What a faction does because of somebody else's choice, such as Outrage, belongs in its `foretells` hook, so that the
   client can say it before they choose. It may only depend on what everyone knows.
 - Set `causesTurmoil` on an option that makes the Eyrie fall into turmoil (Law 7.7), so that the client can warn.

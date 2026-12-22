@@ -6,7 +6,7 @@ import { handOf } from '../../rules/queries.ts';
 import { endPhase } from '../../rules/turn.ts';
 import { COLUMNS, currentColumn, openOrders } from './decree.ts';
 import { askForLeader, takeLeader } from './leaders.ts';
-import { orderOptions, takeOrder } from './orders.ts';
+import { orderOptions, refusedOrders, takeOrder } from './orders.ts';
 import type { Column } from './state.ts';
 import { fallIntoTurmoil } from './turmoil.ts';
 
@@ -102,6 +102,7 @@ function resolve(c: Ctx, seat: Seat) {
       : `${COLUMNS[column]}: ${HOW[column]} (${left.length} to do: ${suits})`,
     options: [...orders.options, ...shared.options],
     unavailable: [...orders.unavailable, ...shared.unavailable],
+    refused: refusedOrders(c, seat, column),
   });
 }
 

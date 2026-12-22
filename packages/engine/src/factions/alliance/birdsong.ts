@@ -2,7 +2,7 @@ import type { FrameHandler } from '../../core/module.ts';
 import { sharedActions, takeShared } from '../../rules/phaseActions.ts';
 import { together, unavailable } from './choices.ts';
 import { revoltChoices, takeRevolt } from './revolt.ts';
-import { spreadChoices, takeSpread } from './sympathy.ts';
+import { refusedSpreads, spreadChoices, takeSpread } from './sympathy.ts';
 
 /**
  * Law 8.4: all revolts, then all sympathy. One menu, where spreading sympathy ends the first step. It is shown even if
@@ -30,6 +30,7 @@ export const birdsong: FrameHandler = {
           : 'Spread more sympathy, or go on.',
       options: [...options, { id: 'end', action: 'end', label: 'Go to Daylight' }],
       unavailable: missing,
+      refused: refusedSpreads(c, seat),
     });
   },
   answer(c, _f, { seat }, o, param) {

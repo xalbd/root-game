@@ -1,4 +1,4 @@
-import type { CardId, Item, Json, Location, PieceKind, Seat } from './types.ts';
+import type { CardId, ClearingId, Item, Json, Location, PieceKind, Seat } from './types.ts';
 
 /** The one input an option may need. Anything more complex is a follow-up decision. */
 export type Param =
@@ -67,6 +67,19 @@ export interface Unavailable {
   lawRef: string;
 }
 
+/**
+ * Why a place won't do that a player might try. One without `at` is about every other place, and one without `piece` or
+ * `from` holds whichever it is. The most exact one counts.
+ */
+export interface Refused {
+  action: string;
+  piece?: string;
+  from?: ClearingId;
+  at?: ClearingId;
+  reason: string;
+  lawRef: string;
+}
+
 export interface Decision {
   id: string;
   seat: Seat;
@@ -76,6 +89,7 @@ export interface Decision {
   prompt: string;
   options: Option[];
   unavailable: Unavailable[];
+  refused?: Refused[];
 }
 
 /** With the frame that asked, which gets the answer even if other frames are above it by then. Internal. */

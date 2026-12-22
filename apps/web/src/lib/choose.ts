@@ -36,6 +36,8 @@ export interface Draft {
   amount: number | null;
   /** How many were put down together, for when it is not yet clear what that means. */
   held: number | null;
+  /** What was clicked last, if it doesn't fit what was begun. */
+  wrong: Thing | null;
   /** For a subset or an allocation: how many of each key. */
   spread: Record<string, number>;
 }
@@ -45,6 +47,7 @@ export const emptyDraft: Draft = {
   steps: [],
   amount: null,
   held: null,
+  wrong: null,
   spread: {},
 };
 
@@ -306,7 +309,13 @@ export function perform(
     chosen: { optionId: option.id, ...(param === undefined ? {} : { param }) },
   });
   const pick = (steps: Picks[], isComplete: (o: Option) => boolean) => {
-    const next: Draft = { ...draft, steps: [...draft.steps, ...steps], amount: null, spread: {} };
+    const next: Draft = {
+      ...draft,
+      steps: [...draft.steps, ...steps],
+      amount: null,
+      wrong: null,
+      spread: {},
+    };
     const [option, another] = narrow(d.options, next.steps);
     if (!option) return { draft };
     if (!another && draft.held !== null && option.param?.type === 'count')
@@ -341,7 +350,7 @@ export function perform(
       if (draft.amount !== null) return { draft: { ...draft, amount: null } };
       return draft.steps.length === 0
         ? { draft: emptyDraft }
-        : { draft: { ...draft, steps: draft.steps.slice(0, -1), spread: {} } };
+        : { draft: { ...draft, steps: draft.steps.slice(0, -1), wrong: null, spread: {} } };
     case 'pick': {
       // A button for a whole option says all of it. The one that starts an action does so if it is the only one.
       const saysAll = g.picks.id !== undefined || Object.keys(g.picks).join() === 'action';
@@ -376,7 +385,7 @@ export function perform(
         const order = [stage.facet, 'from', 'to', 'subject', 'card'] as const;
         const facet = order.find((f) => varies(left, f) && left.some((o) => facetOf(o, f) === thing));
         if (facet) return pick([{ [facet]: thing }], isSeen([{ [facet]: thing }]));
-        if (draft.steps.length > 0) return { draft };
+        if (draft.steps.length > 0) return { draft: { ...draft, wrong: thing } };
       }
       if (stage.at !== 'start' && stage.at !== 'look' && stage.at !== 'choose') return { draft };
       if (before.decisionId === d.id && before.look === thing) return { draft: emptyDraft };
