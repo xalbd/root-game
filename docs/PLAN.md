@@ -13,7 +13,8 @@ Last updated 2026-12-22.
 | 2. Marquise + Eyrie | **Done**: rules, card effects, lobby and screens |
 | 3. Alliance | **Done**: rules and screens. Two or three players can play a whole game |
 | 4. Vagabond | **Done**: rules and screens, with the Thief, Tinker and Ranger. **The full base game, for two to four players** |
-| 5. Table feel, 6. Polish | Not started |
+| 5. Table feel | Official artwork done. Dragging and animation to do |
+| 6. Polish | Not started |
 
 The lobby offers all four factions, one seat for each. Next is milestone 5.
 
@@ -77,7 +78,10 @@ Spot checks of the deck (5 cards) and quests (9 of 15) matched Leder's card imag
 independent projects. On 2026-12-22 the owner compared the boards, characters, map, quests and card costs with a physical
 copy. **Everything matched.**
 
-**Cards use the official text. All graphics are our own**: board, pieces, icons and card art.
+**Cards use the official text.** Where Leder Games has published artwork in its two repositories, we use it: cards, quests,
+leaders, Vagabond characters, items and faction figures ([details](../apps/web/public/art/README.md)). They have no board, map
+or building artwork, so the map, buildings, tokens and suit icons are our own drawings. The artwork has no open licence, so
+the game stays private, unofficial, free and out of search engines, credits it, and drops it if Leder Games asks.
 
 ### Our rulings
 
@@ -306,7 +310,7 @@ Each ends with something playable or measurable. Milestones 0-4 are about correc
 | **2. Marquise + Eyrie** | Both factions, all base card effects, board, panels, prompts, log | **First real 2-player game** |
 | **3. Alliance** | Supporters, revolt, Outrage, off-turn prompts | 3-player game (first with dominance, 5.1.3); every removal trigger tested |
 | **4. Vagabond** | Items, quests, relationships, coalition | **Full base game, 4 players** |
-| **5. Table feel** | Drag and drop, animated pieces and cards, own board and card art | A whole turn can be played by dragging, and still by clicking |
+| **5. Table feel** | Drag and drop, animated pieces and cards, official artwork, own board | A whole turn can be played by dragging, and still by clicking |
 | **6. Polish** | Recap, replay, phone layout, accessibility, notifications | Section 8 UX checks pass |
 
 The Vagabond comes last because he breaks most assumptions: he isn't a warrior, ignores rule and can't be removed.

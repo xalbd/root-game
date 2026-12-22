@@ -17,4 +17,6 @@ bun run test:e2e  # whole games in real browsers. Once: cd e2e && bunx playwrigh
 - Map, card costs, card copies and quest items: transcribed from
   [haunt-roll-fail](https://github.com/haunt-roll-fail/haunt-roll-fail) (MIT License).
 - Card names and text: [LederCards/cards](https://github.com/LederCards/cards).
-- Root is a game by Leder Games. The graphics here are our own.
+- Cards, items and faction figures: © Leder Games, art by Kyle Ferrin. See [apps/web/public/art](apps/web/public/art/README.md).
+  The map and the other pieces are our own drawings.
+- Root is a game by Leder Games. This is an unofficial fan project, not made or endorsed by them.

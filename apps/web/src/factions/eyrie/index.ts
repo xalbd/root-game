@@ -1,7 +1,6 @@
 import type { EyrieSummary } from '@root/engine';
-import { SHAPES } from '../shapes.ts';
 import type { FactionUi } from '../types.ts';
-import { EAGLE, NEST } from './icons.ts';
+import { NEST } from './icons.ts';
 import { EyrieDetails, EyrieStrip } from './Panel.tsx';
 import { sentence } from './words.ts';
 
@@ -9,8 +8,7 @@ export const eyrie: FactionUi = {
   id: 'eyrie',
   name: 'Eyrie Dynasties',
   color: 'blue',
-  shape: SHAPES.bird,
-  emblem: EAGLE,
+  figure: { width: 236, height: 242, label: { x: 0.22, y: 0.18 } },
   intro: {
     style:
       'You start in one corner and spread. Each turn you add orders to a Decree and must carry out all of it, or your government falls.',

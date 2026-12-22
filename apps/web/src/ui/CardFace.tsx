@@ -1,9 +1,39 @@
 import type { CardInfo, CraftCost, QuestInfo } from '@root/engine';
+import { type ReactNode, useState } from 'react';
+import { cardArt } from '../lib/art.ts';
 import { count, itemName } from '../lib/names.ts';
 import { ItemIcon, SuitIcon, SuitPill } from './icons.tsx';
 
-/** A whole card: suit, name, what it does and what it costs to craft. */
-export function CardFace({ card }: { card: CardInfo }) {
+/** A picture of the whole card. The same in words is for screen readers, and for everyone if it doesn't load. */
+function Pictured({ id, children }: { id: string; children: ReactNode }) {
+  const [failed, setFailed] = useState(false);
+  if (failed) return children;
+  return (
+    <>
+      <img
+        src={cardArt(id)}
+        alt=""
+        className="mx-auto w-full max-w-72 rounded-xl"
+        onError={() => setFailed(true)}
+      />
+      <div className="sr-only">{children}</div>
+    </>
+  );
+}
+
+export const CardFace = ({ card }: { card: CardInfo }) => (
+  <Pictured key={card.id} id={card.id}>
+    <CardWords card={card} />
+  </Pictured>
+);
+export const QuestFace = ({ quest }: { quest: QuestInfo }) => (
+  <Pictured key={quest.id} id={quest.id}>
+    <QuestWords quest={quest} />
+  </Pictured>
+);
+
+/** Suit, name, what it does and what it costs to craft. */
+function CardWords({ card }: { card: CardInfo }) {
   const { name, suit, text } = card;
   return (
     <span
@@ -32,7 +62,7 @@ export function CardFace({ card }: { card: CardInfo }) {
   );
 }
 
-export function QuestFace({ quest: { suit, items } }: { quest: QuestInfo }) {
+function QuestWords({ quest: { suit, items } }: { quest: QuestInfo }) {
   return (
     <div className="grid gap-2">
       <SuitPill suit={suit} />

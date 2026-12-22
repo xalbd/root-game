@@ -10,6 +10,8 @@ React, Tailwind and an SVG board. The server's `PlayerView` is the only source o
   reconnects. `lib/token.ts` keeps the player's token in this browser.
 - Every player's key numbers stay visible on a desktop without clicking (`ui/SeatCard.tsx`). Cards, piles and whole
   faction boards open in `ui/Inspector.tsx`, beside the map and never over it. On a phone it is a sheet from below.
+- Official pictures are in `public/art`, and `lib/art.ts` finds them. Always have the same in words, for screen readers and in
+  case a picture doesn't load.
 - Factions and suits have a shape or icon as well as a colour. Everything works by keyboard.
 - `ui/OwnCards.tsx` shows the hand and a faction's `secretPiles`, one at a time. What is asked about comes up by itself.
 - A hand that was shown to you stays in sight until you close it (`ui/ShownHands.tsx`). It takes its room from the map,
@@ -20,7 +22,7 @@ React, Tailwind and an SVG board. The server's `PlayerView` is the only source o
 
 Shared code never names a faction. It asks `factions/index.ts`, which lists one `FactionUi` per folder:
 
-1. Make `factions/<id>/` with a `FactionUi` (see `factions/types.ts`): name, colour, shape, emblem, pieces, words for its
+1. Make `factions/<id>/` with a `FactionUi` (see `factions/types.ts`): name, colour, figure, pieces, words for its
    decisions and actions, and `sentence` for its own log events. The order of `actions` is the order of the buttons.
 2. Add a `Strip` for the panel that is always open, and `Details` for the rest. Both read the summary type that the
    engine exports. A faction whose items are more than crafted ones sets `usesItems` and shows them with

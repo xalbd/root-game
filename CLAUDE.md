@@ -38,7 +38,8 @@ Shared code never asks which faction it is dealing with.
 - Modern tooling only: Bun (no npm, pnpm or yarn), TypeScript 7, Biome, Vite, Vitest.
 - Small files with one job each. Comments only for a reason the code can't show, or a Law number.
 - Text for players is plain and short, in sentence case. Players are "they".
-- Card text is official. All graphics are our own.
+- Card text is official. Use official artwork where Leder has published it (`apps/web/public/art`), and our own drawings
+  for the rest. Always credit it.
 - Tokens, room links and other secrets never go into logs, URLs sent to the server, or this repository.
 
 ## Pull requests

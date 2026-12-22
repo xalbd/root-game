@@ -1,4 +1,5 @@
 import type { CardId, CardSuit, Column, EyrieSummary } from '@root/engine';
+import { cardArt } from '../../lib/art.ts';
 import { suitName } from '../../lib/names.ts';
 import { CardChip } from '../../ui/CardChip.tsx';
 import { Fact, Facts } from '../../ui/Facts.tsx';
@@ -140,6 +141,7 @@ export function EyrieDetails({ seat, places, clearing, onCard }: PanelProps) {
       </section>
       <section className="grid gap-1">
         <h4 className="font-semibold">Leaders</h4>
+        {leader && <img src={cardArt(leader)} alt="" className="mx-auto w-48 rounded-lg" />}
         <ul className="grid gap-1">
           {Object.entries(LEADERS).map(([id, { name, ability, viziers }]) => (
             <li key={id} className={id === leader ? 'rounded border border-ink px-2 py-1' : 'px-2'}>

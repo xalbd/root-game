@@ -14,7 +14,7 @@ import {
 } from './boardGeometry.ts';
 import { CROWN, suitPath } from './icons.tsx';
 import { PieceShape } from './PieceIcon.tsx';
-import { Pawn, Piece } from './PlayerMark.tsx';
+import { FigureShape, labelColor, labelSpot, Pawn, Piece } from './PlayerMark.tsx';
 
 type Place = MapInfo['clearings'][number];
 interface Props {
@@ -318,23 +318,15 @@ function SuitLabel({ place: { id, suit } }: { place: Place }) {
   );
 }
 
-/** A crown on the ruler's own shape and colour. */
+/** A crown on the ruler's own figure. */
 function Ruler({ faction }: { faction: string }) {
-  const { shape, color } = factionUi(faction);
+  const { x, y } = labelSpot(faction);
   return (
     <g transform={`translate(${-LEFT - 14} ${TOP})`}>
-      <path
-        d={shape.path}
-        transform="scale(17)"
-        fill={`var(--color-player-${color})`}
-        stroke="var(--color-panel)"
-        strokeWidth={0.2}
-      />
-      <path
-        d={CROWN}
-        transform={`translate(0 ${shape.labelShift * 14 + 1}) scale(.85)`}
-        fill={`var(--color-on-${color})`}
-      />
+      <g transform="scale(18)">
+        <FigureShape faction={faction} />
+      </g>
+      <path d={CROWN} transform={`translate(${x * 18} ${y * 18 + 1}) scale(.8)`} fill={labelColor(faction)} />
     </g>
   );
 }

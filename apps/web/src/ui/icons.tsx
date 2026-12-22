@@ -1,4 +1,5 @@
 import type { CardSuit, Item } from '@root/engine';
+import { itemArt } from '../lib/art.ts';
 import { suitName } from '../lib/names.ts';
 
 const SUITS: Record<CardSuit, string> = {
@@ -51,33 +52,7 @@ export function SuitIcon({ suit, className = 'size-5' }: { suit: CardSuit | 'any
   );
 }
 
-/** Outlines in a 24 by 24 box. */
-const ITEMS: Record<Item, string> = {
-  boot: 'M7 3h7v8l5.5 3.5q1.5 1 1.5 3v1.5h-14zM7 19v2h14v-2M7 7h7',
-  bag: 'M9 7l-2-4h10l-2 4M9 7h6q5 4.5 5 9.5 0 4.5-4 4.5h-8q-4 0-4-4.5 0-5 5-9.5zM8.5 11h7',
-  crossbow: 'M12 3v18M4 10q1-6 8-6t8 6M4 10h16M9.5 21h5M12 3l-2 2.5M12 3l2 2.5',
-  hammer: 'M5 4h11l3 3v3h-14zM10 10h3.5v11h-3.5z',
-  sword: 'M12 2l2.5 3v10h-5v-10zM6.5 15h11M12 15v6M10 21h4',
-  tea: 'M5 10h12v5q0 5-6 5t-6-5zM17 11h1.5q2.5 0 2.5 2.5t-4.5 3M8 3q-1.5 2 0 4M12.5 3q-1.5 2 0 4',
-  coins:
-    'M3 8a6 2.5 0 1 0 12 0a6 2.5 0 1 0-12 0v8q0 2.5 6 2.5M3 12q0 2.5 6 2.5M9.5 16.5a5.5 2.5 0 1 0 11 0a5.5 2.5 0 1 0-11 0v2q0 2.5 5.5 2.5t5.5-2.5v-2M15 8v5',
-  torch: 'M9 12h6l-1.5 9h-3zM12 2q5 4.5 3 10h-6q-2-4.5 3-10z',
-};
-
 /** Say which item it is in text beside it. */
 export function ItemIcon({ item, className = 'size-8' }: { item: Item; className?: string }) {
-  return (
-    <svg
-      viewBox="0 0 24 24"
-      className={`shrink-0 ${className}`}
-      fill="none"
-      stroke="currentColor"
-      strokeWidth={1.7}
-      strokeLinejoin="round"
-      strokeLinecap="round"
-      aria-hidden="true"
-    >
-      <path d={ITEMS[item]} />
-    </svg>
-  );
+  return <img src={itemArt(item)} alt="" draggable={false} className={`shrink-0 ${className}`} />;
 }
