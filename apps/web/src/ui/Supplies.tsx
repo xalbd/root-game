@@ -9,13 +9,14 @@ import { ItemIcon } from './icons.tsx';
 import { useDrop } from './useDrag.ts';
 
 const ITEMS = Object.entries(itemSupply) as [Item, number][];
-const CARD = 'h-26.5 w-19 rounded-md';
+/** Without its lower half while there is less room. */
+const CARD = 'h-26.5 w-19 rounded-md in-data-low:h-11.5 in-data-low:object-cover in-data-low:object-top';
 
-/** What belongs to nobody: the deck, the discard pile, dominance cards and items. */
-export function Supplies({ view }: { view: PlayerView }) {
+/** What belongs to nobody: the deck, the discard pile, dominance cards and items. `low` makes room for a battle. */
+export function Supplies({ view, low }: { view: PlayerView; low: boolean }) {
   const drop = useDrop(DISCARD);
   return (
-    <section aria-label="Shared supplies" className="grid gap-2 text-sm">
+    <section aria-label="Shared supplies" data-low={low || undefined} className="grid gap-2 text-sm">
       <div className="panel flex justify-around gap-2 px-3 py-2">
         <div data-zone="deck" className="grid justify-items-center gap-1.5">
           {view.deckCount > 0 ? <CardBack className={`${CARD} card-stack`} /> : <Empty />}

@@ -98,7 +98,7 @@ function Side({
 }) {
   return (
     <div className="grid justify-items-center text-xs leading-tight">
-      <PlayerMark faction={names.faction(seat)} className="size-10" />
+      <PlayerMark faction={names.faction(seat)} className="size-8" />
       <strong className="mt-0.5 max-w-full truncate text-sm font-semibold">
         {names.seat(seat)}
         {seat === view.you && ' (you)'}
@@ -111,7 +111,11 @@ function Side({
           <span className="text-muted">{reasonFor(roll)}</span>
         </span>
       ) : (
-        most !== undefined && <span className="text-muted">Rolls {count(most, 'hit')} at most</span>
+        most !== undefined && (
+          <span className="text-muted">
+            {most === 0 ? 'Rolls no hits' : `Rolls up to ${count(most, 'hit')}`}
+          </span>
+        )
       )}
     </div>
   );

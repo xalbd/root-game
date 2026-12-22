@@ -72,6 +72,6 @@ test('a march, a building and a battle take only clicks on the table', async ({ 
     await expect(question).toContainText(/Bob: \d warriors?/);
     expect(cats.choices).toBe(choices);
     await change(players, () => question.getByRole('button', { name: /^Battle/ }).click());
-    for (const p of players) await expect(p.log).toContainText('Ann attacked Bob in');
+    for (const p of players) await expect(p.logInBattle).toContainText('Ann attacked Bob in');
   });
 });
