@@ -57,6 +57,23 @@ export const marquise: FactionUi = {
     name: 'Field Hospitals',
     text: 'Spend a matching card to bring removed warriors to the keep',
   }),
+  basics: [
+    {
+      title: 'Points',
+      text: 'Build. Buildings score when you place them, and later ones of a kind score more.',
+      law: '6.5.4',
+    },
+    {
+      title: 'Your turn',
+      text: 'Sawmills make wood in Birdsong. In Daylight, craft first. Then take up to three actions: battle, march, recruit, build or overwork. Each bird card you spend gives one more.',
+      law: '6.5',
+    },
+    {
+      title: 'Good to know',
+      text: 'Wood can only reach a building site through clearings you rule, so losing one in between can cut it off.',
+      law: '6.5.4',
+    },
+  ],
   firstTurn: {
     daylight:
       'Click warriors on the map to march or battle with them, or an action on your board. Buildings score points and are paid with wood, so a sawmill is a good start.',

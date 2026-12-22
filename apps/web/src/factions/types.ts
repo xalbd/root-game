@@ -1,5 +1,6 @@
 import type { CardId, FactionEvent, FactionId, Option, PlayerView, Seat, SeatView, Suit } from '@root/engine';
 import type { ComponentType } from 'react';
+import type { Rule } from '../lib/basics.ts';
 
 /** Drawn around 0,0 with a radius of about 1. */
 export interface Shape {
@@ -92,6 +93,8 @@ export interface FactionUi {
   Board?: ComponentType<PanelProps>;
   /** Actions that this board has a place for, besides whatever is about a card, an item or a place on the map. */
   onBoard?: string[];
+  /** What to know about it before a first game, for the rules sheet. */
+  basics?: Rule[];
   /**
    * How to begin, for the player's first turn. By kind of decision, or by phase for `turn.action`, which every phase
    * may use.

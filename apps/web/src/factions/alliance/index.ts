@@ -61,6 +61,23 @@ export const alliance: FactionUi = {
   },
   sentence,
   ability: () => ({ name: 'Guerrilla War', text: 'Deals the higher roll when defending' }),
+  basics: [
+    {
+      title: 'Points',
+      text: 'Place sympathy tokens. The first ones score little, and later ones up to 4 points each.',
+      law: '8.4.2',
+    },
+    {
+      title: 'Your turn',
+      text: 'Spend supporters to spread sympathy, or to revolt: that removes all enemy pieces from a clearing and gives you a base there. Then turn cards into supporters and officers. In the Evening, each officer can act once.',
+      law: '8.4',
+    },
+    {
+      title: 'Good to know',
+      text: 'Whoever moves warriors into a clearing with sympathy, or removes the token, has to give you a matching card as a supporter.',
+      law: '8.2.6',
+    },
+  ],
   firstTurn: {
     birdsong:
       'Click Spread sympathy on your board, then a clearing. Your supporters pay for it, with cards of that clearing’s suit. The more sympathy, the more points.',

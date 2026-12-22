@@ -49,6 +49,24 @@ export const eyrie: FactionUi = {
     const { leader } = summary as EyrieSummary;
     return leader && { name: LEADERS[leader].name, text: LEADERS[leader].ability };
   },
+  basics: [
+    {
+      title: 'Points',
+      text: 'Place roosts. Every Evening you score for all the roosts you have on the map.',
+      law: '7.6.1',
+    },
+    {
+      title: 'Your turn',
+      text: 'Add one or two cards to the Decree, then craft. Then carry out every card in the Decree, from left to right: recruit, move, battle and build.',
+      law: '7.5',
+    },
+    {
+      title: 'Good to know',
+      text: 'If you can’t carry out a card, you fall into turmoil: you lose 1 point for each bird card in the Decree, and start it over with a new leader.',
+      law: '7.7',
+    },
+    { title: 'Ruling', text: 'You rule a clearing in a tie too, if you have a piece there.', law: '7.2.2' },
+  ],
   firstTurn: {
     'eyrie.add':
       'Click a card in your hand, then a column of the Decree. It stays there, and you must do everything in the Decree every turn, so choose what you can keep doing.',

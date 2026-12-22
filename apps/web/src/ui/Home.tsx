@@ -3,6 +3,7 @@ import { ROOM_CODE_LENGTH } from '@root/protocol';
 import { type SubmitEvent, useEffect, useState } from 'react';
 import { createRoom } from '../lib/api.ts';
 import { navigate, readCode, roomPath } from '../lib/router.ts';
+import { HowToPlay, HowToPlayButton } from './HowToPlay.tsx';
 import { PlayerMark } from './PlayerMark.tsx';
 
 export function Home() {
@@ -42,6 +43,8 @@ export function Home() {
         </div>
         <h1 className="font-heading text-7xl leading-none">Root</h1>
         <p>Play the woodland board game online with your friends.</p>
+        <HowToPlayButton />
+        <HowToPlay factions={OFFERED_FACTIONS} />
       </header>
       <section className="panel shadow-lg grid gap-3 p-4">
         <h2 className="text-lg font-semibold">New game</h2>
