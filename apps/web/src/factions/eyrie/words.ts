@@ -27,7 +27,7 @@ export const LEADERS: Record<Leader, { name: string; ability: string; viziers: [
   },
   despot: {
     name: 'Despot',
-    ability: 'Scores one extra point for a battle that removes any enemy buildings or tokens.',
+    ability: 'Scores one extra point for a battle that removes enemy buildings or tokens.',
     viziers: ['move', 'build'],
   },
 };

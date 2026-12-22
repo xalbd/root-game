@@ -34,7 +34,7 @@ const HOW: Record<Column, string> = {
 
 /** The same parts as the printed board, side by side. */
 export function EyrieBoard({ seat, phase, onCard }: PanelProps) {
-  const { leader, points, draw } = seat.summary as EyrieSummary;
+  const { leader } = seat.summary as EyrieSummary;
   const { options } = useAction('chooseLeader');
   const warriors = seat.supply.warrior ?? 0;
   return (
@@ -50,10 +50,14 @@ export function EyrieBoard({ seat, phase, onCard }: PanelProps) {
         />
       </div>
       {options.length > 0 ? (
-        <BoardPart aria-label="Choose your leader" className="flex min-h-0 items-center justify-evenly">
+        <BoardPart aria-label="Choose your leader" className="col-span-2 flex min-h-0 justify-center gap-1.5">
           {options.map((o) => {
             const id = o.id.replace('leader:', '') as Leader;
-            return <PickCard key={o.id} option={o} art={cardArt(id)} text={LEADERS[id].ability} />;
+            const { name, viziers, ability } = LEADERS[id];
+            const gives = `Viziers: ${viziers.map((v) => COLUMNS[v]).join(', ')}`;
+            return (
+              <PickCard key={o.id} option={o} art={cardArt(id)} name={name} gives={gives} text={ability} />
+            );
           })}
         </BoardPart>
       ) : (
@@ -62,22 +66,29 @@ export function EyrieBoard({ seat, phase, onCard }: PanelProps) {
           <RoostsTrack seat={seat} />
         </div>
       )}
-      <div className="flex min-h-0 flex-col justify-between gap-1">
-        <Phase phase="birdsong" now={phase}>
-          Add 1 or 2 cards, at most 1 bird
-        </Phase>
-        <Phase phase="daylight" now={phase}>
-          <BoardAction action="craft" className="flex-1">
-            Craft
-          </BoardAction>
-          <MoveOn idle="Resolve the Decree" isTurn={phase !== null} />
-        </Phase>
-        <Phase phase="evening" now={phase}>
-          Score {points}, draw {draw}, keep 5
-        </Phase>
-        <Turmoil seat={seat} />
-      </div>
+      {options.length === 0 && <Turn {...{ seat, phase }} />}
       <CraftedBox seat={seat} onCard={onCard} />
+    </div>
+  );
+}
+
+function Turn({ seat, phase }: Pick<PanelProps, 'seat' | 'phase'>) {
+  const { points, draw } = seat.summary as EyrieSummary;
+  return (
+    <div className="flex min-h-0 flex-col justify-between gap-1">
+      <Phase phase="birdsong" now={phase}>
+        Add 1 or 2 cards, at most 1 bird
+      </Phase>
+      <Phase phase="daylight" now={phase}>
+        <BoardAction action="craft" className="flex-1">
+          Craft
+        </BoardAction>
+        <MoveOn idle="Resolve the Decree" isTurn={phase !== null} />
+      </Phase>
+      <Phase phase="evening" now={phase}>
+        Score {points}, draw {draw}, keep 5
+      </Phase>
+      <Turmoil seat={seat} />
     </div>
   );
 }

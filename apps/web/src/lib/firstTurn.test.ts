@@ -27,7 +27,7 @@ test('nothing about a question that explains itself', () => {
 test('before the first turn, whoever is first to play', () => {
   expect(setupHint(asked('marquise.keep'), viewAt(0, 1, 0))).toContain('your keep');
   expect(setupHint(asked('vagabond.forest'), viewAt(0, 1, 3))).toContain('Ruins');
-  expect(setupHint(asked('eyrie.turmoil'), viewAt(1, 2, 1))).toBeNull();
+  expect(setupHint(asked('eyrie.turmoil'), viewAt(1, 9, 1))).toContain('emptied');
 });
 
 test.each(FACTIONS)('the hints of %s are for questions it is asked', (faction) => {

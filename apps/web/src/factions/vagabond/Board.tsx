@@ -1,5 +1,6 @@
 import {
   CHARACTERS,
+  type Character,
   findQuest,
   type HeldItem,
   type Item,
@@ -12,7 +13,7 @@ import type { ReactNode } from 'react';
 import { cardArt } from '../../lib/art.ts';
 import { cardThing } from '../../lib/choose.ts';
 import { seatSpot } from '../../lib/drop.ts';
-import { itemName, join, suitName } from '../../lib/names.ts';
+import { ITEMS_IN_TEXT, itemName, join, suitName } from '../../lib/names.ts';
 import { gesture } from '../../lib/store.ts';
 import { BoardAction, MoveOn } from '../../ui/board/BoardAction.tsx';
 import { BoardItem } from '../../ui/board/BoardItem.tsx';
@@ -36,13 +37,22 @@ export function VagabondBoard(props: PanelProps) {
   const { usable, rest } = usePlayed(seat.play);
   if (options.length > 0) {
     return (
-      <BoardPart
-        aria-label="Choose your character"
-        className="flex min-h-0 flex-1 items-center justify-center gap-6"
-      >
-        {options.map((o) => (
-          <PickCard key={o.id} option={o} art={cardArt(o.id)} text={o.label} />
-        ))}
+      <BoardPart aria-label="Choose your character" className="flex min-h-0 flex-1 justify-center gap-1.5">
+        {options.map((o) => {
+          const special = SPECIAL[o.id as Character];
+          const { name, items } = CHARACTERS[o.id as Character];
+          const has = join(items.map((item) => ITEMS_IN_TEXT[item]));
+          return (
+            <PickCard
+              key={o.id}
+              option={o}
+              art={cardArt(o.id)}
+              name={name}
+              gives={`Has ${has}`}
+              text={`${special.name}: ${special.text}`}
+            />
+          );
+        })}
       </BoardPart>
     );
   }
