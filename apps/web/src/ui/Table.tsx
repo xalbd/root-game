@@ -18,7 +18,9 @@ import { Inspector } from './Inspector.tsx';
 import { PersonalLink, RoomLink } from './Links.tsx';
 import { Log } from './Log.tsx';
 import { MapPanel } from './MapPanel.tsx';
+import { NotifySetting } from './NotifySetting.tsx';
 import { OwnCards } from './OwnCards.tsx';
+import { Recap } from './Recap.tsx';
 import { canRejoin, RejoinPrompt, RejoinWaiting } from './Rejoin.tsx';
 import { SeatCard } from './SeatCard.tsx';
 import { ShownHands } from './ShownHands.tsx';
@@ -57,6 +59,8 @@ export function Table({ room, view }: { room: RoomState; view: PlayerView }) {
 
   const groups = useMemo(() => groupLog(log, names), [log, names]);
   const settingUp = useMemo(() => isSettingUp(log), [log]);
+  const seats = useMemo(() => view.seats.map((s) => s.seat), [view.seats]);
+  const isReading = useDetails((s) => s.open.length > 0);
   const decision = view.decisions[0];
   const marks = decision ? marksFor(decision, draft) : noMarks;
   const dock = useRef<HTMLDivElement>(null);
@@ -150,6 +154,7 @@ export function Table({ room, view }: { room: RoomState; view: PlayerView }) {
       <div className="flex min-h-0 flex-col gap-2 [grid-area:log]">
         <Supplies view={view} />
         <Inspector view={view} names={names} />
+        {!isReading && !settingUp && <Recap log={log} you={view.you} seats={seats} names={names} />}
         <Log groups={groups} seats={view.seats} you={view.you} />
       </div>
       <CardMotions you={view.you} />
@@ -167,7 +172,7 @@ function TopBar({ room }: { room: RoomState }) {
       <div className="flex items-center gap-3">
         <ConnectionStatus />
         <button type="button" className="btn" popoverTarget="links">
-          Links
+          Options
         </button>
         <div
           id="links"
@@ -177,6 +182,7 @@ function TopBar({ room }: { room: RoomState }) {
           <div className="grid gap-4">
             <RoomLink code={room.code} />
             {room.you !== null && <PersonalLink code={room.code} />}
+            {room.you !== null && <NotifySetting />}
           </div>
         </div>
       </div>

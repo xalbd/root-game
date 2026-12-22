@@ -1,5 +1,6 @@
 import type { PlayerView } from '@root/engine';
 import { useEffect } from 'react';
+import { clearTurn, tellTurn } from '../lib/notify.ts';
 import type { Headline } from '../lib/waiting.ts';
 import { LawRef } from './LawRef.tsx';
 
@@ -9,6 +10,13 @@ export function Banner({ headline, turn }: { headline: Headline; turn: PlayerVie
   useEffect(() => {
     document.title = `${tab} · Root`;
   }, [tab]);
+
+  // Once when it becomes theirs to decide, not again for each question that follows.
+  const isMine = tone === 'you';
+  useEffect(() => {
+    if (isMine) tellTurn(title);
+    else clearTurn();
+  }, [isMine, title]);
 
   const loud = tone === 'you' || tone === 'over';
   return (

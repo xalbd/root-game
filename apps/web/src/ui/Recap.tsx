@@ -1,0 +1,59 @@
+import type { Seat } from '@root/engine';
+import type { PublicLogEntry } from '@root/protocol';
+import { useMemo, useState } from 'react';
+import type { Names } from '../lib/names.ts';
+import { pointsText, recapFor } from '../lib/recap.ts';
+import { PlayerMark } from './PlayerMark.tsx';
+
+interface Props {
+  log: PublicLogEntry[];
+  you: Seat | null;
+  seats: Seat[];
+  names: Names;
+}
+
+/** What happened while you waited. It comes up when your turn begins, and stays until you close it or the turn ends. */
+export function Recap({ log, you, seats, names }: Props) {
+  const [closed, setClosed] = useState(0);
+  const recap = useMemo(
+    () => (you === null ? null : recapFor(log, you, seats, names)),
+    [log, you, seats, names],
+  );
+  if (!recap || recap.turn === closed) return null;
+  return (
+    <section
+      aria-labelledby="recap-title"
+      className="panel flex min-h-0 shrink-0 flex-col border-2 border-ink lg:max-h-[55%]"
+    >
+      <header className="flex items-center justify-between gap-2 border-b border-line py-1 pr-1 pl-3">
+        <h2 id="recap-title" className="text-sm font-semibold">
+          Since your last turn
+        </h2>
+        <button type="button" className="btn" onClick={() => setClosed(recap.turn)}>
+          Close
+        </button>
+      </header>
+      <div className="relative grid min-h-0 content-start gap-2.5 overflow-y-auto p-3 text-sm">
+        {recap.losses && <p className="font-semibold">{recap.losses}</p>}
+        <ul className="grid gap-2.5">
+          {recap.others.map(({ seat, points, did }) => (
+            <li key={seat} className="flex gap-2">
+              <PlayerMark faction={names.faction(seat)} className="size-6" />
+              <div className="min-w-0">
+                <p>
+                  <strong className="font-semibold">{names.seat(seat)}</strong>, {pointsText(points)}
+                </p>
+                <ul>
+                  {did.length === 0 && <li className="text-muted">Nothing on the map</li>}
+                  {did.map((deed) => (
+                    <li key={deed}>{deed}</li>
+                  ))}
+                </ul>
+              </div>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  );
+}

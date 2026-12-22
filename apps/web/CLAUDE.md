@@ -16,6 +16,7 @@ React, Tailwind and an SVG board. The server's `PlayerView` is the only source o
   log, from which the server has taken what this viewer may not know. Never fill in a hidden card from anywhere else.
 - Factions and suits have a shape or icon as well as a colour. Everything works by keyboard.
 - `ui/OwnCards.tsx` shows the hand and a faction's `secretPiles`, one at a time. What is asked about comes up by itself.
+- `lib/recap.ts` sums up what the others did for the start of your turn. A faction's `notable` adds events of its own.
 - A hand that was shown to you stays in sight until you close it (`ui/ShownHands.tsx`). It takes its room from the map,
   so that every player's numbers still fit.
 - Dragging picks the same options as clicking, so don't tie a choice to a button. `lib/drop.ts` says where something can go,

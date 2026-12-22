@@ -42,6 +42,7 @@ export const eyrie: FactionUi = {
     const points = cost === 0 ? 'no points' : cost === 1 ? '1 point' : `${cost} points`;
     return `This makes you fall into turmoil: you lose ${points}, your Decree is emptied, a new leader takes over and your Daylight ends.`;
   },
+  notable: (e) => (e.type === 'turmoil' ? 'Fell into turmoil' : null),
   sentence,
   Strip: EyrieStrip,
   Details: EyrieDetails,

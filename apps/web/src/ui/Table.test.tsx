@@ -255,9 +255,9 @@ describe('keyboard focus', () => {
     expect(document.activeElement).toBe(document.body);
 
     press('No ambush');
-    button('Links').focus();
+    button('Options').focus();
     serve(roomFor(play(next, 'decline'), 1));
-    expect(document.activeElement).toBe(button('Links'));
+    expect(document.activeElement).toBe(button('Options'));
 
     serve(roomFor(next, 1));
     button('No ambush').focus();

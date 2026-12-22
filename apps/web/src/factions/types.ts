@@ -82,6 +82,8 @@ export interface FactionUi {
   /** Why an option needs a second look before it is taken, or null. */
   warning?: (option: Option, seat: SeatView) => string | null;
   sentence: (e: FactionEvent, words: Words) => string | null;
+  /** An event of its own that everybody should know about, for the summary at the start of their turn. */
+  notable?: (e: FactionEvent) => string | null;
   /** Always visible in the player's panel. */
   Strip?: ComponentType<PanelProps>;
   /** One click away. */
