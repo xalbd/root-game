@@ -76,7 +76,7 @@ function Target({ entry, label, spot, size, nth }: TargetProps) {
       tabIndex={0}
       aria-pressed={isHit}
       aria-label={isStack ? `${label}: ${entry.value} of ${entry.max} take a hit` : `${label}: takes a hit`}
-      data-hit-piece=""
+      data-hit-piece={entry.thing}
       transform={`translate(${spot.x} ${spot.y})`}
       className="cursor-pointer outline-none group"
       onClick={onHit}

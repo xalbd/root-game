@@ -90,6 +90,8 @@ export interface FactionUi {
   notable?: (e: FactionEvent) => string | null;
   /** The player's own board, which is what they play with. The others see the `Strip`. */
   Board?: ComponentType<PanelProps>;
+  /** Actions that this board has a place for, besides whatever is about a card, an item or a place on the map. */
+  onBoard?: string[];
   /** What it can do that no other faction can, in a few words for its own board. */
   ability?: (summary: unknown) => { name: string; text: string } | null;
   /** Always visible in the player's panel. */

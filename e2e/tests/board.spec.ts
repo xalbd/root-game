@@ -26,6 +26,10 @@ for (const by of ['mouse', 'keyboard'] as const) {
       for (const p of players) await expect(p.log).toContainText(words);
     };
 
+    // As a new player finds it.
+    await use(cats.button('Hide the list of choices'));
+    await expect(cats.actions.getByRole('button', { name: 'Recruit' })).toHaveCount(0);
+
     // What can't be done says why.
     const craft = button('Craft');
     if ((await craft.getAttribute('aria-disabled')) === 'true') {
@@ -62,6 +66,9 @@ for (const by of ['mouse', 'keyboard'] as const) {
 
     await change(players, () => use(button('End turn')));
     await expect(button('End turn')).toHaveAttribute('aria-disabled', 'true');
+    // The list stays as they left it.
+    await untilActing(cats, players, 'All choices');
+    await expect(cats.actions.getByRole('button', { name: 'Recruit' })).toHaveCount(0);
   });
 }
 
@@ -171,6 +178,7 @@ test('the Vagabond plays a turn with their items', async ({ meet }) => {
   await untilActing(loner, players, 'Stay here');
   await change(players, () => loner.clearing('Fox 6').click());
   await untilActing(loner, players);
+  await loner.button('Hide the list of choices').click();
 
   await test.step('a torch explores the ruin, and turns face down', async () => {
     await item('Torch').click();

@@ -128,7 +128,7 @@ function thingOfKey(param: SpreadParam, key: string): Thing {
 }
 export const totalOf = (p: SpreadParam) => (p.type === 'subset' ? p.size : p.total);
 
-function spreadOf(param: SpreadParam, values: Record<string, number>): Spread[] {
+export function spreadOf(param: SpreadParam, values: Record<string, number>): Spread[] {
   const limits: [string, number][] =
     param.type === 'subset' ? param.of.map((key) => [key, 1]) : Object.entries(param.max);
   return limits.map(([key, max]) => ({
@@ -142,7 +142,7 @@ function spreadOf(param: SpreadParam, values: Record<string, number>): Spread[] 
 /** Items of one kind are interchangeable, so an option that uses one could use any other. */
 export const isAlike = (subject: Subject, thing: Thing): boolean =>
   subject.type === 'item' && thing.startsWith('item:') && thing.endsWith(`:${subject.item}`);
-const isSpread = (p: Param | undefined): p is SpreadParam => p !== undefined && p.type !== 'count';
+export const isSpread = (p: Param | undefined): p is SpreadParam => p !== undefined && p.type !== 'count';
 export const mentions = (o: Option, thing: Thing): boolean =>
   FACETS.some((f) => facetOf(o, f) === thing) ||
   (o.spends ?? []).some((card) => cardThing(card) === thing) ||

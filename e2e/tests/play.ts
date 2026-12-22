@@ -146,7 +146,9 @@ export async function choose(player: Person) {
         buttons
           .filter((b) => !b.matches(':disabled, [aria-pressed=true]'))
           .map((b) => b.getAttribute('aria-label') ?? b.textContent ?? '')
-          .filter((name) => !/^(Undo|Ask to undo|Back|Cancel|Fewer: .*)$/.test(name)),
+          .filter(
+            (name) => !/^(Undo|Ask to undo|Back|Cancel|Fewer: .*|Hide the list of choices)$/.test(name),
+          ),
       );
       expect(names.length > 0 || player.choices > choices).toBe(true);
     }).toPass();

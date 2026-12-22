@@ -1,6 +1,8 @@
 import type { CardId, PlayerView, Seat, SeatView } from '@root/engine';
 import type { RoomState } from '@root/protocol';
 import { type ReactNode, useEffect, useMemo, useRef, useState } from 'react';
+import { factionUi } from '../factions/index.ts';
+import { showAllChoices, useAllChoices } from '../lib/allChoices.ts';
 import { justFought } from '../lib/battle.ts';
 import { marksFor, mentions, noMarks, stageOf, type Thing } from '../lib/choose.ts';
 import { closeDetail, closeDetails, toggleDetail, useDetails } from '../lib/details.ts';
@@ -26,6 +28,7 @@ import { OnTheSpot } from './OnTheSpot.tsx';
 import { OwnBoard } from './OwnBoard.tsx';
 import { OwnCards } from './OwnCards.tsx';
 import { PhoneTabs, type Tab } from './PhoneTabs.tsx';
+import { Question } from './Question.tsx';
 import { Recap } from './Recap.tsx';
 import { canRejoin, RejoinPrompt, RejoinWaiting } from './Rejoin.tsx';
 import { ReplayBar } from './ReplayBar.tsx';
@@ -127,6 +130,9 @@ export function Table({ room, view: current }: { room: RoomState; view: PlayerVi
     <UndoButton undo={room.undo} version={room.version} disabled={disabled} />
   );
 
+  // The list is there for keyboards, for screen readers and for anyone stuck. A phone has no board to use instead.
+  const canClose = own !== undefined && factionUi(own.faction).Board !== undefined;
+  const isListed = useAllChoices((s) => s.open) || !canClose;
   const tray = <BattleTray view={view} names={names} fought={fought} />;
   const actions = (
     <section
@@ -144,11 +150,25 @@ export function Table({ room, view: current }: { room: RoomState; view: PlayerVi
         <GameOver view={view} names={names} />
       ) : decision ? (
         <>
-          <Actions
-            {...{ decision, draft, names, warning, disabled }}
-            undo={isPhone && undo}
-            onGesture={gesture}
-          />
+          {isListed ? (
+            <Actions
+              {...{ decision, draft, names, warning, disabled }}
+              undo={isPhone && undo}
+              onGesture={gesture}
+            />
+          ) : (
+            <Question {...{ decision, draft, view, names, warning, disabled }} onGesture={gesture} />
+          )}
+          {canClose && (
+            <button
+              type="button"
+              aria-expanded={isListed}
+              className="w-fit cursor-pointer text-xs text-muted underline underline-offset-3 hover:text-ink"
+              onClick={() => showAllChoices(!isListed)}
+            >
+              {isListed ? 'Hide the list of choices' : 'All choices'}
+            </button>
+          )}
           {decision.kind === 'battle.ambush' && <NoAmbush on={room.declinesAmbushes} disabled={disabled} />}
         </>
       ) : (
@@ -240,7 +260,8 @@ export function Table({ room, view: current }: { room: RoomState; view: PlayerVi
         {!isPhone && actions}
         {view.you === null && <Watching room={room} />}
         <Inspector view={view} names={names} />
-        {!isReading && !settingUp && !past && (
+        {/* A battle takes its place for as long as it is there. */}
+        {!isReading && !settingUp && !past && !view.battle && !fought && (
           <Recap
             {...{ log, seats, names }}
             you={view.you}

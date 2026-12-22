@@ -48,6 +48,7 @@ export function SecretPile({
                   <li key={id} className="min-w-0" title={`${card.name}: ${cardText(card)}`}>
                     <button
                       type="button"
+                      data-card={thing}
                       disabled={useful && disabled}
                       aria-pressed={useful ? chosen : undefined}
                       className={`flex min-h-11 max-w-full cursor-pointer items-center rounded-md border-l-6 px-2 text-xs font-semibold ring-ink disabled:cursor-not-allowed pointer-fine:min-h-8 ${

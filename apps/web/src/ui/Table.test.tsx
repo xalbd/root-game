@@ -1,6 +1,7 @@
 import { CLOSE_REPLACED, type RoomState } from '@root/protocol';
 import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
+import { showAllChoices } from '../lib/allChoices.ts';
 import { FakeSocket } from '../test/fakeSocket.ts';
 import { decisionOf, newGame, act as play, realGame, roomFor } from '../test/fixtures.ts';
 import { Room } from './Room.tsx';
@@ -12,6 +13,7 @@ beforeEach(() => {
   Element.prototype.scrollTo = () => {};
   Element.prototype.scrollBy = () => {};
   FakeSocket.all = [];
+  showAllChoices(true);
 });
 afterEach(() => {
   cleanup();

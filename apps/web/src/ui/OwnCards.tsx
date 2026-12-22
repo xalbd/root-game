@@ -39,11 +39,13 @@ function Switcher({ hand, piles, ...rest }: Omit<Props, 'view'> & { hand: CardId
     const [first, another] = all.filter((x) => x.cards.some(has));
     return another ? undefined : first?.id;
   };
-  const wanted =
-    only((card) => rest.marks.legal.has(cardThing(card))) ?? only((card) => rest.isUseful(cardThing(card)));
+  const now = only((card) => rest.marks.legal.has(cardThing(card)));
+  const best = now ?? only((card) => rest.isUseful(cardThing(card)));
+  // Choosing among them now brings them up again, even if the other cards were opened since.
+  const wanted = best && `${best}${now ? ' now' : ''}`;
   const asked = useAskedPile((s) => s.asked);
-  const [open, setOpen] = useState({ id: wanted ?? 'hand', wanted, asked });
-  if (open.wanted !== wanted) setOpen({ id: wanted ?? open.id, wanted, asked });
+  const [open, setOpen] = useState({ id: best ?? 'hand', wanted, asked });
+  if (open.wanted !== wanted) setOpen({ id: best ?? open.id, wanted, asked });
   else if (open.asked !== asked) setOpen({ id: asked?.pile ?? open.id, wanted, asked });
 
   const pile = piles.find((x) => x.id === open.id);
@@ -53,6 +55,7 @@ function Switcher({ hand, piles, ...rest }: Omit<Props, 'view'> & { hand: CardId
         <button
           key={id}
           type="button"
+          data-pile={id}
           aria-pressed={id === open.id}
           className={`flex min-h-11 cursor-pointer items-center gap-2 rounded-md border px-2 text-sm font-semibold whitespace-nowrap pointer-fine:min-h-8 ${
             id === open.id ? 'border-ink bg-paper' : 'border-line bg-panel text-muted hover:bg-paper'

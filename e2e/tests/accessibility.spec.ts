@@ -41,6 +41,8 @@ test('no known accessibility problem on any screen', async ({ meet }) => {
   await cats.seat('Ann').getByRole('button', { name: 'March' }).click();
   await expectAccessible(cats, 'board, marching');
   await cats.seat('Ann').getByRole('button', { name: 'March' }).click();
+  await cats.button('Hide the list of choices').click();
+  await expectAccessible(cats, 'table without the list');
   await expectAccessible(birds, 'table, waiting');
   await expectAccessible(loner, 'table, Vagabond');
   await expectAccessible(rebels, 'table, Alliance');

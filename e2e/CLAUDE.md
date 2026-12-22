@@ -13,6 +13,8 @@ E2E_PORT=8897 bun run test:e2e                  # beside another run; the next p
 - `startGame` returns `cats` (Ann, the Marquise) and `birds` (Bob, the Eyrie) after setup. Turn order is random, so use
   `untilActing`. `choose` makes any choice by pressing buttons, best first by the list in `TASTE`: a new action works
   without an entry there, but games may take longer.
+- The list of all choices, which is closed for a new player, is open in these tests (`fixtures.ts`), and `choose` presses its
+  buttons. A test of the table itself closes it first, as in `board.spec.ts`.
 - `startGameOfThree` adds Dot (Alliance), and `startGameOfFour` also Eve (Vagabond, who still has to choose a forest).
 - Dice and cards are random too. A test has to cope with every game, so run a new one with `--repeat-each 5`. Many
   more hit the limit on connections per minute (status 429), which is real and stays on.

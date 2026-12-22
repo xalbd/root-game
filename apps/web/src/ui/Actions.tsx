@@ -175,7 +175,7 @@ const ChoiceButton = ({
 );
 
 /** Ways out, such as declining. */
-const Others = ({ options, onGesture }: Send & { options: Option[] }) =>
+export const Others = ({ options, onGesture }: Send & { options: Option[] }) =>
   options.map((o) => (
     <button
       key={o.id}
