@@ -5,6 +5,7 @@ import {
   type ClearingId,
   type Ctx,
   type Decision,
+  type FactionId,
   type FrameHandler,
   type GameEvent,
   type GameState,
@@ -14,7 +15,7 @@ import {
   type Seat,
   viewFor,
 } from '../src/index.ts';
-import { type StubFaction, stubGame, stubRules } from './stubs/index.ts';
+import { stubGame, stubRules } from './stubs/index.ts';
 
 /** One rule at a time, on a board the test has arranged. Everybody starts without cards and pieces on the map. */
 
@@ -42,7 +43,7 @@ export class Scene {
   readonly all: GameEvent[];
   #version = 0;
 
-  constructor(factions: StubFaction[], arrange: (s: GameState) => void, run: Act = () => {}) {
+  constructor(factions: FactionId[], arrange: (s: GameState) => void, run: Act = () => {}) {
     const s = stubGame(factions);
     s.deck.push(...s.hands.flat());
     s.hands = s.hands.map(() => []);

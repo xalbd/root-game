@@ -88,7 +88,7 @@ Names in *italics* are hooks.
 |---|---|
 | **Marquise** 6.2.1 | `pieceCrafters` |
 | 6.2.2 Keep | *forbidsPlacing* |
-| 6.2.3 Field Hospitals | *onRemoved*, one trigger per clearing; `askForCard`; `placePieces` at the keep |
+| 6.2.3 Field Hospitals | *onRemoved*, one trigger that asks for each clearing; `askForCard`; `placePieces` at the keep |
 | 6.3 Setup | `cornersOf`, `oppositeOf`, `placePieces` |
 | 6.4 Birdsong wood | `placesOf`, `placePieces` |
 | 6.5 Actions, bird cards | own frame data; `discard` |
