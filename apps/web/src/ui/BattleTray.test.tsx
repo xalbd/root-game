@@ -52,7 +52,7 @@ test('hits are taken by clicking the pieces', () => {
   // The other one instead, because there is only one hit.
   fireEvent.click(piece(/base.*: takes a hit$/));
   expect(piece(/Sympathy.*: takes a hit$/).getAttribute('aria-pressed')).toBe('false');
-  fireEvent.click(screen.getByRole('button', { name: 'Take the hits' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Take the hit' }));
   expect(sent()[0].intent).toMatchObject({ optionId: 'take', param: { '2:building:base-fox': 1 } });
 });
 

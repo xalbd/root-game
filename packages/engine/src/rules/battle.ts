@@ -147,12 +147,22 @@ function takeHits(c: Ctx, b: Battle, next: string) {
     taken[side] = { ...fixed, ...b.chosen[side] };
     if (!choice || b.chosen[side]) continue;
     asked = true;
+    const hits = choice.total === 1 ? 'hit' : `${choice.total} hits`;
+    // Where warriors go first, only what is left over is a choice.
+    const last = choice.total < b.incoming[side] ? 'last ' : '';
     c.ask({
       seat: b[side],
       kind: 'battle.hits',
       lawRef: '4.3.6',
-      prompt: `Choose what takes ${choice.total === 1 ? 'the last hit' : `the last ${choice.total} hits`}`,
-      options: [{ id: 'take', action: 'takeHits', label: 'Take the hits', param: choice }],
+      prompt: `Choose what takes the ${last}${hits}`,
+      options: [
+        {
+          id: 'take',
+          action: 'takeHits',
+          label: `Take the ${choice.total === 1 ? 'hit' : 'hits'}`,
+          param: choice,
+        },
+      ],
       unavailable: [],
     });
   }

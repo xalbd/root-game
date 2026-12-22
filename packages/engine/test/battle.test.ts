@@ -176,6 +176,13 @@ describe('dealing hits', () => {
       },
       (c) => startBattle(c, 0, 1, 'b2'),
     );
+  test('the question says how many hits, and whether others were taken already', () => {
+    expect(siege([0, 0]).decision()).toMatchObject({
+      prompt: 'Choose what takes the hit',
+      options: [{ label: 'Take the hit' }],
+    });
+    expect(siege([2, 2], 1).decision().prompt).toBe('Choose what takes the last hit');
+  });
   test('law 4.3.6: the side taking hits chooses which buildings and tokens go', () => {
     const s = siege([0, 0]);
     expect(s.asked).toEqual(['1 battle.hits']);
