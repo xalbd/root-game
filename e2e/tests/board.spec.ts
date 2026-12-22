@@ -1,6 +1,6 @@
 import type { Locator } from '@playwright/test';
 import { expect, test } from './fixtures.ts';
-import { change, choose, startGame, untilActing, whoDecides } from './play.ts';
+import { change, choose, startGame, startGameOfThree, untilActing, whoDecides } from './play.ts';
 
 for (const by of ['mouse', 'keyboard'] as const) {
   test(`the Marquise plays a turn on their board and the map, by ${by}`, async ({ meet }) => {
@@ -100,5 +100,51 @@ test('the Eyrie play a turn on their board and the map', async ({ meet }) => {
     await expect(leaders.getByRole('button')).toHaveCount(3);
     await change(players, () => leaders.getByRole('button', { name: /^Commander/ }).click());
     for (const p of players) await expect(p.log).toContainText('Bob chose the Commander as their leader.');
+  });
+});
+
+test('the Alliance play a turn on their board and the map', async ({ meet }) => {
+  const { rebels, players } = await startGameOfThree(meet);
+  await untilActing(rebels, players, 'Go to Daylight');
+  const { page } = rebels;
+  const board = page.getByRole('region', { name: 'Your board' });
+  const button = (name: string | RegExp) => board.getByRole('button', { name });
+  const inHand = rebels.hand.locator('[data-grab^="card:"]');
+
+  await test.step('sympathy leaves its track, and supporters pay', async () => {
+    await expect(board.getByRole('region', { name: 'Supporters' })).toContainText('3 of 5');
+    await button(/^Sympathy: costs 1 supporter, scores 0/).click();
+    const { choices } = rebels;
+    await page.locator('[data-dropping][data-drop^="clearing:"]').first().click();
+    // Which of them pays is asked only if there is a choice.
+    const pay = rebels.page.getByRole('region', { name: 'Your choice, here' });
+    await expect(async () => {
+      if (rebels.choices === choices) await expect(pay).toBeVisible({ timeout: 100 });
+    }).toPass();
+    if (rebels.choices === choices) {
+      const one = rebels.secrets('Your supporters').getByRole('listitem').getByRole('button');
+      await one.and(page.locator('[aria-pressed]')).first().click();
+      await pay.getByRole('button', { name: /^Spread sympathy/ }).click();
+    }
+    await expect(button(/^Sympathy: costs 1 supporter, scores 1/)).toBeVisible();
+    await expect(board.getByRole('region', { name: 'Supporters' })).toContainText('2 of 5');
+  });
+
+  await test.step('a card on the stack mobilizes it', async () => {
+    while (await button('Go to Daylight').isVisible()) {
+      await change(players, () => button('Go to Daylight').click());
+    }
+    await rebels.button(/^Hand/).click();
+    await inHand.first().click();
+    await change(players, () => button('Look at your supporters').click());
+    await expect(board.getByRole('region', { name: 'Supporters' })).toContainText('3 of 5');
+  });
+
+  await test.step('a click on the stack shows it, and the turn moves on in the same place', async () => {
+    await button('Look at your supporters').click();
+    await expect(rebels.secrets('Your supporters').getByRole('listitem')).toHaveCount(3);
+    await expect(button('Train')).toHaveAttribute('aria-disabled', 'true');
+    await change(players, () => button('Go to Evening').click());
+    await expect(rebels.log).toContainText('Dot drew');
   });
 });

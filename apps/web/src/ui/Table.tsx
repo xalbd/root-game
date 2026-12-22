@@ -101,6 +101,11 @@ export function Table({ room, view: current }: { room: RoomState; view: PlayerVi
   // What they have begun is asked at the top too, for when they click on the table instead of the buttons.
   const isBegun = decision?.id === draft.decisionId && draft.steps.length > 0;
   const asking = isBegun && title(stageOf(decision, draft), names, names.faction(decision.seat));
+  // Before anything is begun, whatever could be part of a choice. After that, only what fits.
+  const isUseful = (thing: Thing) =>
+    isBegun
+      ? marks.legal.has(thing) || marks.chosen.has(thing)
+      : (decision?.options.some((o) => mentions(o, thing)) ?? false);
   const previous = positionsIn(played).at(-2);
   const since = groups.find((g) => g.key === sinceLastTurn(groups, view.you));
 
@@ -221,7 +226,7 @@ export function Table({ room, view: current }: { room: RoomState; view: PlayerVi
             <OwnCards
               {...{ view, marks, disabled, onThing }}
               onRead={(card) => toggleDetail({ type: 'card', card })}
-              isUseful={(thing) => decision?.options.some((o) => mentions(o, thing)) ?? false}
+              isUseful={isUseful}
             />
           </div>
         </div>

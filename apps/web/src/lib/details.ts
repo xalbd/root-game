@@ -24,3 +24,7 @@ export const openWithin = (detail: Detail) =>
   set(({ open }) => ({ open: isSame(open.at(-1), detail) ? open : [...open, detail] }));
 export const closeDetail = () => set(({ open }) => ({ open: open.slice(0, -1) }));
 export const closeDetails = () => set({ open: [] });
+
+/** Which of their own cards someone asked to see, by clicking a stack on their board. A new object each time. */
+export const useAskedPile = create<{ asked: { pile: string } | null }>(() => ({ asked: null }));
+export const askForPile = (pile: string) => useAskedPile.setState({ asked: { pile } });

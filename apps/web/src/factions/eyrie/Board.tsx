@@ -83,7 +83,7 @@ export function EyrieBoard({ seat, phase, onCard }: PanelProps) {
 function LeaderCard({ leader }: { leader: Leader | null }) {
   if (!leader) {
     return (
-      <p className="grid h-33 w-full place-content-center rounded-lg border-2 border-dashed border-white/60 text-center text-xs text-white">
+      <p className="grid h-32 w-full place-content-center rounded-lg border-2 border-dashed border-white/60 text-center text-xs text-white">
         No leader
       </p>
     );
@@ -94,7 +94,7 @@ function LeaderCard({ leader }: { leader: Leader | null }) {
       src={cardArt(leader)}
       alt={`${name}. ${ability}`}
       title={ability}
-      className="h-33 rounded-md shadow"
+      className="h-32 rounded-md shadow"
     />
   );
 }

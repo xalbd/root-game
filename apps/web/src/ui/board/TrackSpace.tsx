@@ -44,15 +44,18 @@ export function TrackSpace({
           +{points}
         </span>
       )}
-      {extraCard && (
-        <span
-          aria-hidden="true"
-          className="pointer-events-none absolute -top-1 -right-1 h-3.5 w-2.5 rounded-xs border-2 border-[#7a2f1d] bg-[#f3c27a]"
-        />
-      )}
+      {extraCard && <ExtraCardMark />}
     </span>
   );
 }
 
 export const spaceState = (index: number, used: number) =>
   index < used ? 'used' : index === used ? 'next' : 'later';
+
+/** Printed where a piece that leaves lets its player draw one card more. */
+export const ExtraCardMark = () => (
+  <span
+    aria-hidden="true"
+    className="pointer-events-none absolute -top-1 -right-1 h-3.5 w-2.5 rounded-xs border-2 border-[#7a2f1d] bg-[#f3c27a]"
+  />
+);
