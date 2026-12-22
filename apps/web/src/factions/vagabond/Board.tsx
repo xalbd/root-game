@@ -93,7 +93,8 @@ function Phases({ seat, phase }: PanelProps) {
   return (
     <div className="flex min-h-0 flex-col justify-between">
       <Phase phase="birdsong" now={phase}>
-        Turn {BASE_REFRESH + REFRESH_PER_TEA * teas} items face up, then slip away or stay
+        <span className="flex-1">Turn {BASE_REFRESH + REFRESH_PER_TEA * teas} items face up, then slip</span>
+        <MoveOn isTurn={phase === 'birdsong'} />
       </Phase>
       <Phase phase="daylight" now={phase}>
         <div className="vagabond-actions grid w-full grid-cols-3 gap-0.5">
@@ -132,7 +133,7 @@ function Phases({ seat, phase }: PanelProps) {
         <span className="flex-1 leading-tight">
           Draw {draw}, keep 5 cards and {itemLimit} items
         </span>
-        <MoveOn idle="End turn" isTurn={phase !== null} />
+        <MoveOn idle="End turn" isTurn={phase !== null && phase !== 'birdsong'} />
       </Phase>
     </div>
   );

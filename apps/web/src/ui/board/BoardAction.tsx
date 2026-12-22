@@ -76,13 +76,22 @@ const Tip = ({ id, why }: { id: string; why: Unavailable }) => (
   </span>
 );
 
-/** Whatever goes on with the turn without doing anything else, such as ending it. Always in the same place. */
-export function MoveOn({ idle, isTurn }: { idle: string; isTurn: boolean }) {
+/** Whatever goes on with the turn without doing anything else, such as ending it. */
+export function MoveOn({
+  idle,
+  isTurn,
+}: {
+  /** Shown faded while it can't be used. Without it, there is nothing then. */
+  idle?: string;
+  /** Whether it is this player's turn, and the part of it that this belongs to. */
+  isTurn: boolean;
+}) {
   const { decision } = useAsked();
   const looking = useLookingOnly();
   if (looking) return null;
   const ways = (isTurn && decision?.options.filter((o) => isNextStep(decision, o.action))) || [];
   if (ways.length === 0) {
+    if (!idle) return null;
     return (
       <button type="button" aria-disabled="true" className="board-action px-3">
         {idle}

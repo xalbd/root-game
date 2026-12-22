@@ -27,6 +27,7 @@ import {
   type Warning,
 } from '../lib/choose.ts';
 import type { Names } from '../lib/names.ts';
+import { promptOf } from '../lib/prompt.ts';
 import { cardText } from './CardFace.tsx';
 import { ItemIcon, SuitIcon } from './icons.tsx';
 import { PieceIcon } from './PieceIcon.tsx';
@@ -55,7 +56,7 @@ export function Actions({ decision, draft, names, warning, disabled, undo, onGes
     <div className="grid content-start gap-2">
       <div className="flex items-start justify-between gap-2">
         <h3 tabIndex={-1} className="text-base leading-snug font-semibold outline-none">
-          {isAsking ? decision.prompt : title(stage, names, faction)}
+          {isAsking ? promptOf(decision) : title(stage, names, faction)}
         </h3>
         {undo}
       </div>

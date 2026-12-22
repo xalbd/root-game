@@ -77,13 +77,14 @@ function Turn({ seat, phase }: Pick<PanelProps, 'seat' | 'phase'>) {
   return (
     <div className="flex min-h-0 flex-col justify-between gap-1">
       <Phase phase="birdsong" now={phase}>
-        Add 1 or 2 cards, at most 1 bird
+        <span className="flex-1">Add 1 or 2, at most 1 bird</span>
+        <MoveOn isTurn={phase === 'birdsong'} />
       </Phase>
       <Phase phase="daylight" now={phase}>
         <BoardAction action="craft" className="flex-1">
           Craft
         </BoardAction>
-        <MoveOn idle="Resolve the Decree" isTurn={phase !== null} />
+        <MoveOn idle="Resolve the Decree" isTurn={phase !== null && phase !== 'birdsong'} />
       </Phase>
       <Phase phase="evening" now={phase}>
         Score {points}, draw {draw}, keep 5
