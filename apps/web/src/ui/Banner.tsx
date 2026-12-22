@@ -2,6 +2,7 @@ import type { PlayerView } from '@root/engine';
 import { useEffect } from 'react';
 import { clearTurn, tellTurn } from '../lib/notify.ts';
 import type { Headline } from '../lib/waiting.ts';
+import { HowToPlayButton } from './HowToPlay.tsx';
 import { LawRef } from './LawRef.tsx';
 
 /** Says how things stand on the browser's tab, and in a notification. */
@@ -45,7 +46,10 @@ export function Banner({ headline, turn }: { headline: Headline; turn: PlayerVie
           <LawRef rule={lawRef} />
         </span>
       )}
-      {tone !== 'over' && turn && <Phases turn={turn} />}
+      <div className="ml-auto flex shrink-0 items-center gap-4">
+        {tone !== 'over' && turn && <Phases turn={turn} />}
+        <HowToPlayButton className="cursor-pointer text-sm underline underline-offset-3 max-lg:hidden" />
+      </div>
     </section>
   );
 }
@@ -55,7 +59,7 @@ export const PHASES = { birdsong: 'Birdsong', daylight: 'Daylight', evening: 'Ev
 /** Where the turn is, in its three phases. */
 function Phases({ turn }: { turn: PlayerView['turn'] }) {
   return (
-    <div className="ml-auto flex shrink-0 items-center gap-2 text-xs">
+    <div className="flex items-center gap-2 text-xs">
       <span className="opacity-85">Turn {turn.number}</span>
       <ol aria-label="Phases of the turn" className="flex overflow-hidden rounded-full border border-current">
         {Object.entries(PHASES).map(([phase, name]) => {

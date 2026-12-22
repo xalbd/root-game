@@ -84,6 +84,23 @@ export const vagabond: FactionUi = {
     const { character } = summary as VagabondSummary;
     return character && SPECIAL[character];
   },
+  basics: [
+    {
+      title: 'Points',
+      text: 'Complete quests, explore ruins, and aid the others until they trust you. Once someone is hostile, you score for beating them in battle.',
+      law: '9.2.9',
+    },
+    {
+      title: 'Your turn',
+      text: 'Some of your items turn face up in Birdsong. Every action turns the items it needs face down: boots to move, swords to battle, torches to explore.',
+      law: '9.5',
+    },
+    {
+      title: 'Good to know',
+      text: 'You are one piece that can’t be removed and never rules. Hits damage your items instead, until you repair them or rest in a forest.',
+      law: '9.2.7',
+    },
+  ],
   firstTurn: {
     'vagabond.slip':
       'You have only one piece, and you act where it stands. Click a lit clearing to go there.',

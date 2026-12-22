@@ -6,6 +6,7 @@ import { joinRoom } from '../lib/api.ts';
 import { join as list } from '../lib/names.ts';
 import { notify, reconnect, send, useRoom, watch } from '../lib/store.ts';
 import { saveToken } from '../lib/token.ts';
+import { HowToPlay, HowToPlayButton } from './HowToPlay.tsx';
 import { LawRef } from './LawRef.tsx';
 import { PersonalLink, RoomLink } from './Links.tsx';
 import { PlayerMark } from './PlayerMark.tsx';
@@ -184,9 +185,13 @@ function Factions({ room }: { room: RoomState }) {
   const choose = (faction: string | null) => send({ type: 'chooseFaction', faction });
   return (
     <section aria-labelledby="factions" className="order-1 grid min-w-0 flex-1 gap-3 lg:order-first">
-      <h2 id="factions" className="font-heading text-2xl leading-none text-on-wood">
-        {me && !me.faction ? 'Choose your faction' : 'Factions'}
-      </h2>
+      <div className="flex items-center justify-between gap-3">
+        <h2 id="factions" className="font-heading text-2xl leading-none text-on-wood">
+          {me && !me.faction ? 'Choose your faction' : 'Factions'}
+        </h2>
+        <HowToPlayButton />
+      </div>
+      <HowToPlay factions={OFFERED_FACTIONS} />
       <ul className="grid gap-3 lg:grid-cols-2 lg:gap-4">
         {OFFERED_FACTIONS.map((id) => {
           const { name, color, intro } = factionUi(id);

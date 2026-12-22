@@ -18,6 +18,7 @@ import { BattleTray } from './BattleTray.tsx';
 import { CardMotions } from './CardMotions.tsx';
 import { GameOver } from './GameOver.tsx';
 import { HeldThing } from './HeldThing.tsx';
+import { HowToPlay, HowToPlayButton } from './HowToPlay.tsx';
 import { Inspector } from './Inspector.tsx';
 import { PersonalLink, RoomLink } from './Links.tsx';
 import { Log } from './Log.tsx';
@@ -287,6 +288,7 @@ export function Table({ room, view: current }: { room: RoomState; view: PlayerVi
       <CardMotions key={past ? 'past' : 'now'} log={log} you={view.you} />
       {/* A phone has the actions on screen already, and this would cover the map. */}
       {!isPhone && <OnTheSpot {...{ decision, draft, view, names, warning, disabled }} onGesture={gesture} />}
+      <HowToPlay factions={(own ? [own, ...others] : others).map((s) => s.faction)} />
       <HeldThing view={view} names={names} />
     </main>
   );
@@ -316,6 +318,7 @@ function TopBar({ room, undo }: { room: RoomState; undo: ReactNode }) {
           className="panel fixed inset-auto top-14 right-3 w-80 lg:top-auto lg:bottom-77 max-w-[90vw] p-4 text-ink shadow-lg"
         >
           <div className="grid gap-4">
+            <HowToPlayButton className="btn w-fit" />
             <RoomLink code={room.code} />
             {room.you !== null && <PersonalLink code={room.code} />}
             {room.you !== null && <NotifySetting />}

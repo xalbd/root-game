@@ -65,6 +65,9 @@ test('no known accessibility problem on any screen', async ({ meet }) => {
   await cats.button('As text').click();
   await expectAccessible(cats, 'map as text');
   await cats.button('As map').click();
+  await cats.button('How to play').first().click();
+  await expectAccessible(cats, 'how to play');
+  await cats.page.keyboard.press('Escape');
   await cats.button('Options').click();
   await expectAccessible(cats, 'options');
   await cats.page.keyboard.press('Escape');
