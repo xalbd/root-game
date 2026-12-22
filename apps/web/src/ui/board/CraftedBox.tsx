@@ -18,23 +18,32 @@ export function CraftedBox({ seat, onCard }: { seat: SeatView; onCard: (card: Ca
       </li>
     ));
   const items = seat.items.toSorted((a, b) => a.item.localeCompare(b.item));
+  const hasCards = seat.play.length > 0;
+  // Beside the heading they stay in sight whatever the cards take, and slide over each other when there are many.
+  const icons = items.map(({ id, item }, i) => (
+    <li
+      key={id}
+      title={itemName(item)}
+      className={hasCards ? 'min-w-1.5 last:shrink-0' : items[i - 1]?.item === item ? '-ml-4' : ''}
+    >
+      <ItemIcon item={item} className={`max-w-none ${hasCards ? 'size-5' : 'size-6'}`} />
+      <span className="sr-only">{itemName(item)}</span>
+    </li>
+  ));
   return (
     <BoardPart
       {...drop}
       aria-label="Crafted"
       className="board-box flex min-h-0 flex-1 flex-col items-center px-0.5 pb-1"
     >
-      <h3 className="font-heading text-sm leading-5">Crafted</h3>
+      <div className="flex w-full items-center justify-center gap-1 px-0.5">
+        <h3 className="font-heading text-sm leading-5">Crafted</h3>
+        {hasCards && items.length > 0 && <ul className="flex min-w-0">{icons}</ul>}
+      </div>
       <ScrollList className="relative flex w-full flex-wrap justify-center gap-1 px-0.5 py-0.5">
         {cards(usable)}
         {cards(rest)}
-        {items.map(({ id, item }, i) => (
-          // The same ones lie on each other.
-          <li key={id} title={itemName(item)} className={items[i - 1]?.item === item ? '-ml-4' : ''}>
-            <ItemIcon item={item} className="size-6" />
-            <span className="sr-only">{itemName(item)}</span>
-          </li>
-        ))}
+        {!hasCards && icons}
       </ScrollList>
     </BoardPart>
   );

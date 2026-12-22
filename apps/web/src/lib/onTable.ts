@@ -3,10 +3,12 @@ import { factionUi } from '../factions/index.ts';
 import {
   cardOfThing,
   cardThing,
+  emptyDraft,
   isSpread,
   isWayOut,
   type Stage,
   spreadOf,
+  stageOf,
   type Thing,
   thingOf,
 } from './choose.ts';
@@ -55,9 +57,17 @@ export function isOnTable(o: Option, view: PlayerView): boolean {
   return [...subject, ...cards, ...places, ...used, ...spread].some((thing) => isThingOnTable(thing, view));
 }
 
+/** Whether all that is asked is which player. Then their faction boards are framed (`ui/SeatCard.tsx`). */
+export function asksWhom(d: Decision): boolean {
+  const stage = stageOf(d, emptyDraft);
+  return stage.at === 'choose' && stage.facet === 'target';
+}
+
 /** What needs a button of its own while the list of all choices is closed. */
 export const offTable = (d: Decision, view: PlayerView): Option[] =>
-  d.options.filter((o) => !isWayOut(o.action) && !isOnTable(o, view));
+  d.options.filter(
+    (o) => !isWayOut(o.action) && !isOnTable(o, view) && !(asksWhom(d) && o.target !== undefined),
+  );
 
 /** Whether the next click belongs on the map, a card or the board, where whatever will do is lit. */
 export function isAnsweredOnTheTable(stage: Stage, view: PlayerView): boolean {

@@ -28,7 +28,7 @@ export function ShownHands({ code, log, you, names }: Props) {
   const panel = shown.length > 0 && (
     <section
       aria-label="Shown to you"
-      className="shown-hands flex items-start gap-3 rounded-lg border-2 border-ink bg-panel py-1.5 pr-1.5 pl-3 [grid-area:shown]"
+      className="shown-hands flex items-start gap-3 rounded-lg border-2 border-ink bg-parchment py-1.5 pr-1.5 pl-3 [grid-area:shown]"
     >
       <ul className="flex min-w-0 flex-1 flex-wrap gap-x-5 gap-y-1.5">
         {shown.map(({ seat, cards }) => (
