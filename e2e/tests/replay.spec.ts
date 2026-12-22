@@ -3,7 +3,8 @@ import { change, choose, startGame, whoDecides } from './play.ts';
 
 test('anyone can look back at the game as they saw it, while the others play on', async ({ meet }) => {
   const { cats, birds, players } = await startGame(meet);
-  for (let i = 0; i < 25; i++) {
+  // Not in the middle of a battle that Ann has to answer, which takes the place of the log.
+  for (let i = 0; i < 25 || !(await cats.log.isVisible()); i++) {
     const next = await whoDecides(players);
     await change(players, () => choose(next));
   }

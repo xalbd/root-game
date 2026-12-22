@@ -8,6 +8,8 @@ import { useGrab } from './useDrag.ts';
 
 export interface HandProps {
   cards: CardId[];
+  /** What they are called if they are not your hand. These stay where they are, so they can't be dragged. */
+  pile?: string;
   /** Instead of the usual title. */
   header?: ReactNode;
   marks: Marks;
@@ -19,11 +21,11 @@ export interface HandProps {
 }
 
 /** All of your cards, whole and side by side, or overlapping if there are many. Pointing at one enlarges it. */
-export function Hand({ cards, header, marks, isUseful, disabled, onThing, onRead }: HandProps) {
+export function Hand({ cards, pile, header, marks, isUseful, disabled, onThing, onRead }: HandProps) {
   return (
     <section
-      data-zone="hand"
-      aria-label="Your hand"
+      data-zone={pile ? undefined : 'hand'}
+      aria-label={`Your ${pile ?? 'hand'}`}
       className="flex min-h-0 min-w-0 flex-col gap-1.5 max-lg:panel max-lg:p-2"
     >
       {header ?? (
@@ -36,13 +38,14 @@ export function Hand({ cards, header, marks, isUseful, disabled, onThing, onRead
           )}
         </div>
       )}
-      {cards.length === 0 && <p className="px-0.5 text-sm lg:text-on-wood">You have no cards.</p>}
+      {cards.length === 0 && <p className="px-0.5 text-sm lg:text-on-wood">You have no {pile ?? 'cards'}.</p>}
       <ul className={`hand-cards flex px-1 pt-2 ${header ? 'hand-cards-low' : ''}`}>
         {cards.map((card) => (
           <HandCard
             key={card}
             {...{ card, marks, disabled, onThing, onRead }}
             useful={isUseful(cardThing(card))}
+            movable={!pile}
           />
         ))}
       </ul>
@@ -54,10 +57,15 @@ function HandCard({
   card: id,
   marks,
   useful,
+  movable,
   disabled,
   onThing,
   onRead,
-}: Omit<HandProps, 'cards' | 'header' | 'isUseful'> & { card: CardId; useful: boolean }) {
+}: Omit<HandProps, 'cards' | 'pile' | 'header' | 'isUseful'> & {
+  card: CardId;
+  useful: boolean;
+  movable: boolean;
+}) {
   const [failed, setFailed] = useState(false);
   const card = getCard(id);
   const thing = cardThing(id);
@@ -91,7 +99,7 @@ function HandCard({
       <button
         type="button"
         data-card={thing}
-        {...(useful ? grab : {})}
+        {...(useful && movable ? grab : {})}
         disabled={useful && disabled}
         aria-pressed={useful ? chosen : undefined}
         className={`hand-card block cursor-pointer overflow-hidden rounded-lg shadow-md disabled:cursor-not-allowed ${
