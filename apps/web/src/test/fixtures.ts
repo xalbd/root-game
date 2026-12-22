@@ -92,6 +92,7 @@ export function roomFor(s: Session, viewer: Seat | null): RoomState {
     log: { from: 0, entries: publicLog(s, viewer) },
     undo: { mode: viewer === null ? 'none' : undoStatus(s, viewer).mode, request: null },
     rejoin: { mine: null, toAnswer: [] },
+    next: null,
   };
 }
 

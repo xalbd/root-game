@@ -149,7 +149,7 @@ export function Table({ room, view: current }: { room: RoomState; view: PlayerVi
       {past ? (
         <WhatHappened group={groups.at(-1)} />
       ) : view.winners.length > 0 ? (
-        <GameOver {...{ view, names, log }} />
+        <GameOver {...{ room, view, names, log }} />
       ) : decision ? (
         <>
           {isListed ? (

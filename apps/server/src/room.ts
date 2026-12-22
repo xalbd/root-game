@@ -23,6 +23,7 @@ import type {
   ClientMessage,
   ErrorCode,
   ErrorReply,
+  NextRoom,
   Past,
   PublicLogEntry,
   RejoinEnd,
@@ -78,6 +79,8 @@ export interface Room {
   session: Session | null;
   /** When to say no to the open question about an ambush, for a player who said so in advance. */
   declineAt?: { decisionId: string; time: number } | null;
+  /** Where they play again after this game. */
+  next?: NextRoom | null;
   /** Saved under other rules than the ones running now: it can be looked at, but not played. */
   readOnly: boolean;
 }
@@ -150,6 +153,7 @@ export function act(
   const { seat } = player;
   if (!session || seat === null) return refuse('not-started');
   if (action.type === 'declineAmbushes') return declineAmbushes(room, player, action.on, now);
+  if (action.type === 'nextRoom') return openNext(room, player, action.code);
   if (action.type === 'answerRejoin') {
     return answerRejoin(room, player, action.requestId, action.approve, connected, now);
   }
@@ -207,6 +211,14 @@ export function declineInTime(room: Room, now: number): Change | null {
   const result = asked && applyIntent(session, asked.seat, { decisionId, optionId: 'decline' });
   if (!result?.ok) return { room: { ...room, declineAt: null } };
   return { room: withDeclines({ ...room, session: result.session }, room, now) };
+}
+
+function openNext(room: Room, player: Player, code: string): Outcome {
+  if (!room.session?.state.winners.length) return refuse('refused', 'not-over');
+  // Two may ask at the same moment. Then everybody goes to the first room.
+  if (room.next) return refuse('refused', 'next-room-exists');
+  if (code === room.code) return refuse('bad-message');
+  return { ok: true, room: { ...room, next: { code, by: player.id } } };
 }
 
 function remove(room: Room, by: number, id: number, connected: ReadonlySet<number>): Outcome {
@@ -383,6 +395,7 @@ export function roomState(
       request: request && { id: request.id, by: request.by, approvals: request.approvals },
     },
     rejoin: { mine: mine ? publicRejoin(mine) : null, toAnswer: toAnswer.map(publicRejoin) },
+    next: room.next ?? null,
   };
 }
 

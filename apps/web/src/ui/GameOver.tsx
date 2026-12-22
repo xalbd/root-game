@@ -1,12 +1,16 @@
 import type { PlayerView } from '@root/engine';
-import type { PublicLogEntry } from '@root/protocol';
+import type { PublicLogEntry, RoomState } from '@root/protocol';
+import { useState } from 'react';
 import { pointsBySource, wonBy } from '../lib/ending.ts';
-import { join, type Names } from '../lib/names.ts';
+import { join, type Names, playerName } from '../lib/names.ts';
+import { goToNext, playAgain } from '../lib/nextGame.ts';
 import { lookBack } from '../lib/replay.ts';
 import { navigate } from '../lib/router.ts';
+import { useRoom } from '../lib/store.ts';
 import { PlayerMark } from './PlayerMark.tsx';
 
 interface Props {
+  room: RoomState;
   view: PlayerView;
   names: Names;
   /** All of it, from the first turn. */
@@ -14,7 +18,14 @@ interface Props {
 }
 
 /** Who won and how, and where everybody's points came from. */
-export function GameOver({ view, names, log }: Props) {
+export function GameOver({ room, view, names, log }: Props) {
+  const [isGoing, setGoing] = useState(false);
+  const isLive = useRoom((s) => s.status === 'live');
+  const going = isGoing || !isLive;
+  const go = (where: () => Promise<void>) => () => {
+    setGoing(true);
+    where().finally(() => setGoing(false));
+  };
   const standings = view.seats.toSorted(
     (a, b) =>
       Number(view.winners.includes(b.seat)) - Number(view.winners.includes(a.seat)) || b.score - a.score,
@@ -27,8 +38,26 @@ export function GameOver({ view, names, log }: Props) {
         </h3>
         <p className="text-sm text-muted">{wonBy(view, names)}</p>
       </div>
+      {room.next && (
+        <p role="status" className="text-sm font-medium">
+          {room.next.by === room.you ? 'You have' : `${playerName(room, room.next.by)} has`} opened a room for
+          another game.
+        </p>
+      )}
       <div className="flex flex-wrap gap-2">
-        <button type="button" className="btn btn-main" onClick={() => lookBack(0, true)}>
+        {room.next ? (
+          <button type="button" className="btn btn-main" disabled={going} onClick={go(goToNext)}>
+            {room.you === null ? 'Go to the next game' : 'Join the next game'}
+          </button>
+        ) : (
+          room.you !== null &&
+          !room.readOnly && (
+            <button type="button" className="btn btn-main" disabled={going} onClick={go(playAgain)}>
+              Play again
+            </button>
+          )
+        )}
+        <button type="button" className="btn" onClick={() => lookBack(0, true)}>
           Watch the whole game
         </button>
         <button type="button" className="btn" onClick={() => navigate('/')}>

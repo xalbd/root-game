@@ -26,6 +26,8 @@ const REFUSED: Record<string, string> = {
   'no-request': 'That request to undo is no longer open.',
   'nothing-to-undo': 'There is nothing to undo.',
   'game-over': 'The game is over.',
+  'not-over': 'This game is still going on.',
+  'next-room-exists': 'Somebody else was faster. Everybody goes to their room.',
   'no-rejoin': 'That request to rejoin is no longer open.',
   'player-is-here': 'That player is connected, so nobody can rejoin as them right now.',
   'already-asked': 'You have already asked to rejoin.',

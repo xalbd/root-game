@@ -386,6 +386,7 @@ describe('arriving', () => {
     log: { from: 0, entries: [] },
     undo: { mode: 'none', request: null },
     rejoin: { mine: null, toAnswer: [] },
+    next: null,
   };
   test('a room link offers to join or watch, and does neither by itself', () => {
     const fetch = vi.fn();
@@ -574,6 +575,7 @@ describe('the lobby', () => {
     log: { from: 0, entries: [] },
     undo: { mode: 'none', request: null },
     rejoin: { mine: null, toAnswer: [] },
+    next: null,
   });
   test('offers every faction that is free, and says who has the others', () => {
     show(lobby(1, null, 'eyrie'));

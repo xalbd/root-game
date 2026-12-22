@@ -56,6 +56,8 @@ export const clientMessage = z.discriminatedUnion('type', [
   z.object({ type: z.literal('answerRejoin'), requestId: z.number().int(), approve: z.boolean() }),
   /** Say no to every ambush until your next turn, without being asked. Nobody else can tell. */
   z.object({ type: z.literal('declineAmbushes'), on: z.boolean() }),
+  /** After the game: the code of a new room, for everybody here to go on to. The first one counts. */
+  z.object({ type: z.literal('nextRoom'), code: roomCode }),
   /** How the table looked at this version. Nobody else is told. */
   z.object({ type: z.literal('lookBack'), version: z.number().int().min(0) }),
 ]);
@@ -107,6 +109,8 @@ export interface RoomState {
     /** Open requests that you may answer, oldest first. */
     toAnswer: RejoinRequest[];
   };
+  /** Where the same people play again, once a player has opened a room for it. */
+  next: NextRoom | null;
 }
 
 /**
@@ -117,6 +121,12 @@ export interface Past {
   type: 'past';
   version: number;
   view: PlayerView;
+}
+
+export interface NextRoom {
+  code: string;
+  /** The player who opened it. */
+  by: number;
 }
 
 /** Somebody asks for the place of this player. */
