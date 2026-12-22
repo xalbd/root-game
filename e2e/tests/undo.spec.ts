@@ -19,7 +19,7 @@ test('undo is free after recruiting, but after the dice were rolled everyone mus
 
   await attack(cats, birds, players);
   // Asked about an ambush or not, everyone's answers lead to a roll.
-  while (!(await cats.log.getByText(/Dice: /).count())) {
+  while (!(await cats.logInBattle.getByText(/Dice: /).count())) {
     const next = await whoDecides(players);
     await change(players, () => choose(next));
   }
@@ -29,7 +29,7 @@ test('undo is free after recruiting, but after the dice were rolled everyone mus
     'Still to answer: Bob',
   );
   // Nothing is taken back until the other player agrees.
-  await expect(cats.log).toContainText(/Dice: /);
+  await expect(cats.logInBattle).toContainText(/Dice: /);
   expect(cats.version).toBe(version);
   await expect(birds.page.getByRole('region', { name: 'Request to undo' })).toContainText(
     'Ann asked to take back their last action',
@@ -38,7 +38,7 @@ test('undo is free after recruiting, but after the dice were rolled everyone mus
 
   for (const p of players) {
     await expect(p.page.getByRole('region', { name: 'Request to undo' })).toHaveCount(0);
-    await expect(p.log).toContainText('Ann took back an action, and everyone agreed.');
+    await expect(p.logInBattle).toContainText('Ann took back an action, and everyone agreed.');
     // Versions never go back, so that an old message can't match.
     expect(p.version).toBe(version + 1);
   }
