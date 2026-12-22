@@ -213,9 +213,7 @@ describe('outrage', () => {
 
 describe('the panel', () => {
   const card = () =>
-    within(screen.getByRole('list', { name: 'Players in turn order' }))
-      .getByRole('button', { name: /^Ana/ })
-      .closest('li')?.textContent;
+    screen.getByRole('button', { name: /^Ana.*open everything/ }).closest('[data-seat]')?.textContent;
   test('shows where they stand', () => {
     show(roomFor(allianceGame(CARDS, sympathyInFox6), 1));
     expect(card()).toContain('Fox base: No baseRabbit base: No baseMouse base: No base');

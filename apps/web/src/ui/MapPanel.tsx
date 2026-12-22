@@ -5,6 +5,7 @@ import type { Marks, Thing } from '../lib/choose.ts';
 import type { Names } from '../lib/names.ts';
 import { Board } from './Board.tsx';
 import { MapTable } from './MapTable.tsx';
+import { ScoreTrack } from './ScoreTrack.tsx';
 
 interface Props {
   view: PlayerView;
@@ -48,11 +49,11 @@ export function MapPanel({ view, names, marks, battleAt, active, onThing, log }:
     <section
       ref={panel}
       aria-label="Map"
-      className={`panel relative grid min-h-0 overflow-hidden [grid-area:map] max-lg:content-start max-lg:overflow-y-auto ${asText ? 'lg:grid-rows-[auto_minmax(0,1fr)]' : ''}`}
+      className={`panel relative grid min-h-0 overflow-hidden [grid-area:map] max-lg:content-start max-lg:overflow-y-auto ${asText ? 'lg:grid-rows-[auto_minmax(0,1fr)_auto]' : 'lg:grid-rows-[minmax(0,1fr)_auto]'}`}
     >
       <div
         tabIndex={asText ? 0 : undefined}
-        className={asText ? 'min-h-0 overflow-auto' : 'relative lg:absolute lg:inset-0'}
+        className={asText ? 'min-h-0 overflow-auto' : 'relative min-h-0'}
       >
         {asText ? (
           <MapTable map={map} view={view} names={names} />
@@ -63,6 +64,7 @@ export function MapPanel({ view, names, marks, battleAt, active, onThing, log }:
         {!asText && button}
       </div>
       {asText && button}
+      <ScoreTrack view={view} names={names} />
     </section>
   );
 }

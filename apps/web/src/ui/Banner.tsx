@@ -25,7 +25,7 @@ export function Banner({ headline, turn }: { headline: Headline; turn: PlayerVie
     <section
       aria-label="Whose turn it is"
       aria-live="polite"
-      className={`flex min-h-12 flex-wrap items-center gap-x-4 gap-y-0.5 rounded-lg border-2 px-4 py-1.5 ${
+      className={`flex min-h-12 flex-wrap items-center gap-x-4 gap-y-0.5 rounded-lg border-2 px-4 py-1.5 lg:min-h-10 lg:py-0.5 ${
         loud ? 'phases-on-ink border-ink bg-ink text-panel' : 'border-line bg-panel'
       }`}
     >

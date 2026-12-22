@@ -42,7 +42,8 @@ export function Recap({ log, you, seats, names, onWatch }: Props) {
           </button>
         </div>
       </header>
-      <div className="relative grid min-h-0 content-start gap-2.5 overflow-y-auto p-3 text-sm">
+      {/* biome-ignore lint/a11y/noNoninteractiveTabindex: to scroll it with the keyboard */}
+      <div tabIndex={0} className="relative grid min-h-0 content-start gap-2.5 overflow-y-auto p-3 text-sm">
         {recap.losses && <p className="font-semibold">{recap.losses}</p>}
         <ul className="grid gap-2.5">
           {recap.others.map(({ seat, points, did }) => (

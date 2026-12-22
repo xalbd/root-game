@@ -24,6 +24,7 @@ export function PutDownQuestion({ decision, draft, view, names, warning, disable
   return (
     <section
       aria-label="What you put down"
+      data-asks=""
       className="fixed z-40 grid w-max max-w-72 gap-2 rounded-lg border-2 border-ink bg-panel p-2.5 shadow-lg"
       style={besidePoint(putAt, 14)}
     >

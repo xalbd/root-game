@@ -1,54 +1,106 @@
-import type { Item, PlayerView } from '@root/engine';
+import { type CardId, findCard, type Item, itemSupply, type PlayerView } from '@root/engine';
+import type { ReactNode } from 'react';
+import { cardArt } from '../lib/art.ts';
 import { type Detail, toggleDetail } from '../lib/details.ts';
 import { DISCARD } from '../lib/drop.ts';
 import { count, itemName } from '../lib/names.ts';
+import { CardBack } from './CardBack.tsx';
 import { ItemIcon } from './icons.tsx';
 import { useDrop } from './useDrag.ts';
 
-/** In the order of the item supply, with how many there are at the start. */
-const ITEMS: Item[] = ['boot', 'bag', 'crossbow', 'hammer', 'sword', 'tea', 'coins'];
+const ITEMS = Object.entries(itemSupply) as [Item, number][];
+const CARD = 'h-26.5 w-19 rounded-md';
 
 /** What belongs to nobody: the deck, the discard pile, dominance cards and items. */
 export function Supplies({ view }: { view: PlayerView }) {
-  const open = (pile: Extract<Detail, { type: 'pile' }>['pile'], label: string, n: number) => (
+  const drop = useDrop(DISCARD);
+  return (
+    <section aria-label="Shared supplies" className="grid gap-2 text-sm">
+      <div className="panel flex justify-around gap-2 px-3 py-2">
+        <div data-zone="deck" className="grid justify-items-center gap-1.5">
+          {view.deckCount > 0 ? <CardBack className={`${CARD} card-stack`} /> : <Empty />}
+          <Label name="Deck" n={view.deckCount} />
+        </div>
+        <div {...drop} className="rounded-md">
+          <Pile pile="discard" cards={view.discard} label="Discard" />
+        </div>
+        <Pile pile="available" cards={view.available} label="Dominance" />
+      </div>
+      <ul aria-label="Items left to craft" className="panel flex justify-between gap-1 px-3 py-1.5">
+        {ITEMS.map(([item, start]) => (
+          <Items
+            key={item}
+            item={item}
+            start={start}
+            left={view.itemSupply.filter((x) => x.item === item).length}
+          />
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+const Label = ({ name, n }: { name: string; n: number }) => (
+  <span className="text-xs">
+    {name} <strong className="font-semibold tabular-nums">{n}</strong>
+  </span>
+);
+const Empty = ({ children }: { children?: ReactNode }) => (
+  <span className={`${CARD} block border-2 border-dashed border-line`}>{children}</span>
+);
+
+/** The last card is on top. Clicking spreads out the whole pile. */
+function Pile({
+  pile,
+  cards,
+  label,
+}: {
+  pile: Extract<Detail, { type: 'pile' }>['pile'];
+  cards: CardId[];
+  label: string;
+}) {
+  const top = cards.at(-1);
+  return (
     <button
       type="button"
       data-zone={pile}
-      className="cursor-pointer underline underline-offset-2 disabled:cursor-default disabled:no-underline max-lg:min-h-9"
-      disabled={n === 0}
+      className="grid cursor-pointer justify-items-center gap-1.5 disabled:cursor-default"
+      disabled={!top}
       onClick={() => toggleDetail({ type: 'pile', pile })}
     >
-      {label} <strong className="font-semibold tabular-nums">{n}</strong>
+      {top ? (
+        <img
+          src={cardArt(top)}
+          alt=""
+          draggable={false}
+          className={`${CARD} ${cards.length > 1 ? 'card-stack' : ''}`}
+        />
+      ) : (
+        <Empty />
+      )}
+      <Label name={label} n={cards.length} />
+      {top && <span className="sr-only">, {findCard(top)?.name} on top, open all</span>}
     </button>
   );
-  const drop = useDrop(DISCARD);
+}
+
+/** One picture for each that is left, over a faint one for each that is gone. */
+function Items({ item, start, left }: { item: Item; start: number; left: number }) {
   return (
-    <section {...drop} aria-label="Shared supplies" className="panel grid gap-1.5 px-3 py-2 text-sm">
-      <div className="flex flex-wrap gap-x-4 gap-y-1">
-        <span data-zone="deck">
-          Deck <strong className="font-semibold tabular-nums">{view.deckCount}</strong>
+    <li title={`${itemName(item)}: ${left} left to craft`} className="relative h-9 w-9.5">
+      {Array.from({ length: start }, (_, i) => (
+        <span
+          // biome-ignore lint/suspicious/noArrayIndexKey: places in the supply
+          key={i}
+          className={`absolute ${i < left ? '' : 'opacity-20 grayscale'}`}
+          style={{ left: i * 7, top: i * 5, zIndex: i < left ? 1 : 0 }}
+        >
+          <ItemIcon item={item} className="size-7.5" />
         </span>
-        {open('discard', 'Discard', view.discard.length)}
-        {open('available', 'Dominance', view.available.length)}
-      </div>
-      <ul aria-label="Items left to craft" className="flex justify-between gap-1">
-        {ITEMS.map((item) => {
-          const left = view.itemSupply.filter((x) => x.item === item).length;
-          return (
-            <li
-              key={item}
-              title={`${itemName(item)}: ${left} left to craft`}
-              className={`flex items-center text-xs tabular-nums ${left === 0 ? 'opacity-35' : ''}`}
-            >
-              <ItemIcon item={item} className="size-6" />
-              <span aria-hidden="true">{left}</span>
-              <span className="sr-only">
-                {itemName(item)}: {count(left, 'left', 'left')}
-              </span>
-            </li>
-          );
-        })}
-      </ul>
-    </section>
+      ))}
+      <span className="sr-only">
+        {itemName(item)}: {count(left, 'left', 'left')}
+      </span>
+    </li>
   );
 }

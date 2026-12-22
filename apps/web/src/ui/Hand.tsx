@@ -1,10 +1,9 @@
 import { type CardId, getCard } from '@root/engine';
-import type { ReactNode } from 'react';
+import { type ReactNode, useState } from 'react';
 import { cardArt } from '../lib/art.ts';
 import { cardThing, type Marks, type Thing } from '../lib/choose.ts';
 import { suitName } from '../lib/names.ts';
 import { Cost, cardText } from './CardFace.tsx';
-import { SuitIcon } from './icons.tsx';
 import { useGrab } from './useDrag.ts';
 
 export interface HandProps {
@@ -19,24 +18,26 @@ export interface HandProps {
   onRead: (card: CardId) => void;
 }
 
-/** All of your cards at once. Those that can be used can be clicked, and then the actions say what for. */
+/** All of your cards, whole and side by side, or overlapping if there are many. Pointing at one enlarges it. */
 export function Hand({ cards, header, marks, isUseful, disabled, onThing, onRead }: HandProps) {
   return (
     <section
       data-zone="hand"
       aria-label="Your hand"
-      className="panel flex min-h-0 min-w-0 flex-col gap-1.5 p-2"
+      className="flex min-h-0 min-w-0 flex-col gap-1.5 max-lg:panel max-lg:p-2"
     >
       {header ?? (
-        <div className="flex items-baseline justify-between gap-x-3 px-0.5">
-          <h2 className="text-sm font-semibold">Your hand ({cards.length})</h2>
+        <div className="flex h-5 items-baseline justify-between gap-x-3 px-0.5 lg:text-on-wood">
+          <h2 className="font-heading text-lg leading-none">
+            Your hand <span className="font-sans text-sm">({cards.length})</span>
+          </h2>
           {cards.some((card) => isUseful(cardThing(card))) && (
-            <p className="text-xs text-muted">The framed cards can be used now</p>
+            <p className="text-xs">The framed cards can be used now</p>
           )}
         </div>
       )}
-      {cards.length === 0 && <p className="px-0.5 text-sm text-muted">You have no cards.</p>}
-      <ul className="relative -m-1 grid auto-rows-[3.625rem] grid-cols-2 gap-1.5 overflow-y-auto p-1 max-lg:auto-rows-[4.5rem]">
+      {cards.length === 0 && <p className="px-0.5 text-sm lg:text-on-wood">You have no cards.</p>}
+      <ul className={`hand-cards flex px-1 pt-2 ${header ? 'hand-cards-low' : ''}`}>
         {cards.map((card) => (
           <HandCard
             key={card}
@@ -57,58 +58,53 @@ function HandCard({
   onThing,
   onRead,
 }: Omit<HandProps, 'cards' | 'header' | 'isUseful'> & { card: CardId; useful: boolean }) {
+  const [failed, setFailed] = useState(false);
   const card = getCard(id);
   const thing = cardThing(id);
   const grab = useGrab(thing);
   const chosen = marks.chosen.has(thing) || (marks.amounts.get(thing)?.value ?? 0) > 0;
-  const text = cardText(card);
-  const face = (
+  const words = (
     <>
-      <span
-        className="relative w-10 shrink-0 rounded-l-xs bg-size-[165%] bg-position-[50%_36%]"
-        style={{ backgroundImage: `url(${cardArt(id)})` }}
-      >
-        <SuitIcon suit={card.suit} className="absolute bottom-0.5 left-0.5 size-4.5" />
-      </span>
-      <span className="min-w-0 flex-1 py-1.5 pr-1.5">
-        <span className="flex items-center justify-between gap-1">
-          <strong className="truncate text-xs leading-tight font-semibold">
-            <span className="sr-only">{suitName(card.suit)}: </span>
-            {card.name}
-          </strong>
-          {'cost' in card && <Cost cost={card.cost} className="size-3.5" />}
-        </span>
-        <span className="line-clamp-2 text-[0.6875rem] leading-tight max-lg:line-clamp-3">{text}</span>
-      </span>
+      <strong className="font-semibold">
+        <span className="sr-only">{suitName(card.suit)}: </span>
+        {card.name}
+      </strong>
+      {'cost' in card && <Cost cost={card.cost} className="size-3.5" />}
+      <span>{cardText(card)}</span>
     </>
   );
-  const look = 'flex size-full gap-1.5 overflow-hidden rounded-md border-l-6 text-left cursor-pointer';
+  const face = failed ? (
+    <span
+      className="grid h-full content-start gap-1 border-t-8 bg-panel p-2 text-left text-xs text-ink"
+      style={{ borderColor: `var(--color-suit-${card.suit})` }}
+    >
+      {words}
+    </span>
+  ) : (
+    <>
+      <img src={cardArt(id)} alt="" draggable={false} className="size-full" onError={() => setFailed(true)} />
+      <span className="sr-only">{words}</span>
+    </>
+  );
   return (
-    <li className="min-w-0" title={`${card.name}: ${text}`}>
-      {useful ? (
-        <button
-          type="button"
-          {...grab}
-          disabled={disabled}
-          aria-pressed={chosen}
-          className={`${look} ring-ink disabled:cursor-not-allowed ${
-            chosen ? 'bg-ink text-panel ring-2' : 'ring-2 hover:bg-paper'
-          }`}
-          style={{ borderColor: `var(--color-suit-${card.suit})` }}
-          onClick={() => onThing(thing)}
-        >
-          {face}
-        </button>
-      ) : (
-        <button
-          type="button"
-          className={`${look} ring-1 ring-line hover:bg-paper`}
-          style={{ borderColor: `var(--color-suit-${card.suit})` }}
-          onClick={() => onRead(id)}
-        >
-          {face}
-          <span className="sr-only">, read the card</span>
-        </button>
+    <li className="group relative min-w-0">
+      <button
+        type="button"
+        {...(useful ? grab : {})}
+        disabled={useful && disabled}
+        aria-pressed={useful ? chosen : undefined}
+        className={`hand-card block cursor-pointer overflow-hidden rounded-lg shadow-md disabled:cursor-not-allowed ${
+          useful ? 'hand-card-useful' : ''
+        } ${chosen ? 'hand-card-chosen' : ''}`}
+        onClick={() => (useful ? onThing(thing) : onRead(id))}
+      >
+        {face}
+        {!useful && <span className="sr-only">, read the card</span>}
+      </button>
+      {!failed && (
+        <span aria-hidden="true" className="hand-zoom">
+          <img src={cardArt(id)} alt="" className="w-full rounded-xl" />
+        </span>
       )}
     </li>
   );

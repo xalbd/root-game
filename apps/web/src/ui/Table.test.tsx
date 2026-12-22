@@ -491,21 +491,18 @@ describe('rejoining', () => {
 });
 
 describe('a real game', () => {
-  const panel = (name: RegExp) =>
-    within(screen.getByRole('list', { name: 'Players in turn order' }))
-      .getByRole('button', { name })
-      .closest('li');
+  const panel = (name: RegExp) => screen.getByRole('button', { name }).closest('[data-seat]');
 
   test('shows where both factions stand', () => {
     show(roomFor(realGame(), 0));
-    const marquise = panel(/^Ana/);
+    const marquise = panel(/^Ana.*open everything/);
     expect(marquise?.textContent).toContain('0 points of /30');
     expect(marquise?.textContent).toContain('Actions left3');
     expect(marquise?.textContent).toContain('KeepFox 1');
     expect(within(marquise as HTMLElement).getByRole('row', { name: /Sawmills/ }).textContent).toBe(
       'Sawmills1 of 6 builtNext 1 wood, +1',
     );
-    const eyrie = panel(/^Ben/);
+    const eyrie = panel(/^Ben, open everything/);
     expect(eyrie?.textContent).toContain('LeaderDespot');
     expect(eyrie?.textContent).toContain('Roosts1 of 7');
     expect(eyrie?.textContent).toContain('Move: Loyal Vizier, a bird');

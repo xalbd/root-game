@@ -1,6 +1,7 @@
 import { type CardId, findCard, findQuest, type PlayerView, type SeatView } from '@root/engine';
 import { useEffect, useRef } from 'react';
 import { factionUi } from '../factions/index.ts';
+import { cardArt } from '../lib/art.ts';
 import { closeDetail, type Detail, openWithin, useDetails } from '../lib/details.ts';
 import { goalOf } from '../lib/goal.ts';
 import { itemName, itemState, type Names } from '../lib/names.ts';
@@ -83,7 +84,7 @@ function Content({ detail, view, names }: { detail: Detail; view: PlayerView; na
               can activate it to win in its way instead of by points.
             </p>
           )}
-          <Cards cards={view[detail.pile].toReversed()} />
+          <Spread cards={view[detail.pile].toReversed()} />
         </>
       );
     case 'seat': {
@@ -98,6 +99,23 @@ const Cards = ({ cards }: { cards: CardId[] }) => (
     {cards.map((card) => (
       <li key={card} className="max-w-full">
         <CardChip card={card} onOpen={openCard} />
+      </li>
+    ))}
+  </ul>
+);
+
+/** A pile laid out, the last card first. */
+const Spread = ({ cards }: { cards: CardId[] }) => (
+  <ul className="grid grid-cols-3 gap-1.5">
+    {cards.map((card) => (
+      <li key={card}>
+        <button type="button" className="block w-full cursor-pointer" onClick={() => openCard(card)}>
+          <img
+            src={cardArt(card)}
+            alt={findCard(card)?.name ?? card}
+            className="w-full rounded-md shadow-sm"
+          />
+        </button>
       </li>
     ))}
   </ul>

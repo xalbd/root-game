@@ -9,12 +9,27 @@
 @theme static {
   --font-sans: ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji";
 
+  --font-heading: Almendra, ui-serif, serif;
+
   --color-paper: light-dark(#efece4, #14171a);
   --color-panel: light-dark(#fffdf8, #1f2429);
   --color-line: light-dark(#d5cebf, #3b434c);
   --color-edge: light-dark(#867d6b, #7d8791);
   --color-ink: light-dark(#23201a, #efebe2);
   --color-muted: light-dark(#5c564a, #b1b7bd);
+
+  /* The table and what lies on it. White text can be read on the boards. */
+  --color-wood: light-dark(#6a4d36, #2b211a);
+  --color-on-wood: #fff8ea;
+  --color-parchment: light-dark(#f8eed6, #2a2620);
+  --color-board-orange: #b45f06;
+  --color-board-blue: #1d3f7d;
+  --color-board-green: #1f6e39;
+  --color-board-grey: #555b66;
+  --color-track: light-dark(#e9d9b4, #3f3728);
+  --color-track-ten: light-dark(#dcc794, #5a4d33);
+  --color-track-edge: light-dark(#8a6f4d, #7a6a4c);
+  --color-track-ink: light-dark(#4d3d24, #efe3c8);
 
   --color-player-orange: #ef8a1d;
   --color-player-blue: #1f5fbf;
@@ -241,19 +256,123 @@ body:has([data-held]) [data-grab] {
     display: none;
   }
 }
+/*
+ * Your own place at the table is the strip along the bottom, and the map keeps its size. Hands that were shown to you
+ * take their room from the map alone, so that every player's numbers still fit beside it.
+ */
 @media (width >= 64rem) {
+  body:has(.table-grid) {
+    background: var(--color-wood) repeating-linear-gradient(91deg, #0000 0 118px, #0002 118px 120px);
+  }
   .table-grid {
     grid-template:
-      "banner banner top" auto
+      "banner banner log" auto
       "seats map log" minmax(0, 1fr)
-      "seats dock log" 14.75rem / 19rem minmax(0, 1fr) 20rem;
+      "seats dock log" 11.5rem
+      "seats dock top" auto / 19rem minmax(0, 1fr) 20rem;
   }
-  /* Takes its room from the map alone, so that every player's numbers still fit beside it. */
-  .table-grid:has(.shown-hands) {
+  .table-grid[data-seated] {
     grid-template:
-      "banner banner top" auto
+      "banner banner log" auto
+      "seats map log" minmax(0, 1fr)
+      "seats map top" auto
+      "dock dock dock" 14.875rem / 19rem minmax(0, 1fr) 20rem;
+  }
+  .table-grid[data-seated]:has(.shown-hands) {
+    grid-template:
+      "banner banner log" auto
       "seats shown log" auto
       "seats map log" minmax(0, 1fr)
-      "seats dock log" 14.75rem / 19rem minmax(0, 1fr) 20rem;
+      "seats map top" auto
+      "dock dock dock" 14.875rem / 19rem minmax(0, 1fr) 20rem;
+  }
+}
+
+.faction-board {
+  background-image: repeating-radial-gradient(circle at 0 0, #fff1 0 6px, #0000 6px 14px);
+}
+.parchment {
+  background: var(--color-parchment);
+  box-shadow:
+    inset 0 0 0 2px var(--color-parchment),
+    inset 0 0 0 3px #c9a86a;
+}
+.card-back {
+  background: conic-gradient(
+    var(--color-suit-fox) 0 25%,
+    var(--color-suit-rabbit) 0 50%,
+    var(--color-suit-mouse) 0 75%,
+    #4b8f8a 0
+  );
+}
+.card-stack {
+  box-shadow:
+    2px 2px 0 #ddd,
+    4px 4px 0 #aaa,
+    5px 6px 6px #0007;
+}
+
+/* Cards shrink into an overlap: each but the last may take less room than it is wide. */
+.hand-cards {
+  --card: 6.5rem;
+}
+.hand-cards > li {
+  flex: 0 1 calc(var(--card) + 0.5rem);
+}
+.hand-cards > li:last-child {
+  flex-shrink: 0;
+}
+.hand-card {
+  width: var(--card);
+  aspect-ratio: 537 / 749;
+  transition: translate 120ms;
+}
+.hand-card-useful {
+  box-shadow:
+    0 0 0 2px white,
+    0 0 0 5px #111,
+    0 4px 8px #0008;
+}
+.hand-card-chosen {
+  translate: 0 -0.6rem;
+}
+.hand-zoom {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  z-index: 30;
+  width: 18rem;
+  translate: -50%;
+  filter: drop-shadow(0 6px 14px #000a);
+  pointer-events: none;
+  opacity: 0;
+  visibility: hidden;
+}
+.hand-cards > li:first-child .hand-zoom {
+  left: 0;
+  translate: none;
+}
+.hand-cards > li:last-child .hand-zoom {
+  right: 0;
+  left: auto;
+  translate: none;
+}
+@media (width >= 64rem) {
+  .hand-cards {
+    --card: 8.9rem;
+  }
+  /* Below tabs, which are higher than the title. */
+  .hand-cards-low {
+    --card: 8.3rem;
+  }
+}
+@media (hover: hover) {
+  /* While you hold a card, it would lie over the places where that can go. */
+  body:not(:has([data-held])) .hand-cards > li:is(:hover, :has(:focus-visible)) .hand-zoom {
+    opacity: 1;
+    visibility: visible;
+    transition:
+      opacity 120ms 250ms,
+      visibility 0s 250ms;
   }
 }

@@ -151,20 +151,17 @@ export class Person {
       .getByRole('group', { name: 'Map' })
       .getByRole('button', { name: new RegExp(`^${place} `) });
   }
-  /** The public summary of one player. */
+  /** What everyone can see about one player: their summary, or their own board. */
   seat(name: string) {
-    return this.page
-      .getByRole('list', { name: 'Players in turn order' })
-      .getByRole('listitem')
-      .filter({
-        has: this.page.getByRole('button', { name: new RegExp(`^${name}( \\(you\\))? ?, open everything$`) }),
-      });
+    return this.page.locator('[data-seat]').filter({
+      has: this.page.getByRole('button', { name: new RegExp(`^${name}( \\(you\\))? ?, open everything$`) }),
+    });
   }
 
+  /** Of everyone, whichever of them is first on the screen of this player. */
   turnOrder = async () => {
-    const seats = this.page.getByRole('list', { name: 'Players in turn order' });
-    const names = await seats.getByRole('button', { name: /, open everything$/ }).allTextContents();
-    return names.map((name) => name.replace(/( \(you\))?, open everything$/, ''));
+    const { view, players } = this.states.at(-1) ?? {};
+    return (view?.seats ?? []).map(({ seat }) => players?.find((p) => p.seat === seat)?.name ?? '');
   };
   /** By name and suit, as in "Ambush! (Mouse)". */
   cards = () =>
