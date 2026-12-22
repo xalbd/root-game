@@ -178,23 +178,30 @@ function onTracks(items: HeldItem[]): Record<(typeof TRACKS)[number]['item'], He
   return { tea: on('tea'), coins: on('coins'), bag: on('bag') };
 }
 
+/** Large ones fit in one row. Smaller ones fit in two, which leaves ten in sight. */
+const LARGE_ITEMS = { wide: 4, narrow: 3 };
+/** Two rows of these fit beside a satchel of the usual width. */
+const DAMAGED_IN_SIGHT = 6;
 function Items({ seat }: Pick<PanelProps, 'seat'>) {
   const tracks = onTracks(seat.items);
   const placed = new Set(Object.values(tracks).flat());
   const rest = seat.items.filter((i) => !placed.has(i)).sort((a, b) => a.item.localeCompare(b.item));
   const damaged = rest.filter((i) => i.damaged);
   const satchel = rest.filter((i) => !i.damaged);
+  const isNarrow = damaged.length > DAMAGED_IN_SIGHT;
   return (
-    <div className="grid min-h-0 flex-1 grid-cols-[1.4fr_1fr] grid-rows-[minmax(0,1fr)_auto] gap-1.5">
+    <div
+      className={`grid min-h-0 flex-1 grid-rows-[minmax(0,1fr)_auto] gap-1.5 ${isNarrow ? 'grid-cols-2' : 'grid-cols-[1.6fr_1fr]'}`}
+    >
       <BoardPart aria-label="Satchel" className="board-box flex min-h-0 flex-col px-2 pb-1">
         <h3 className="font-heading text-sm leading-5">Satchel</h3>
-        <ScrollList className="relative flex flex-1 flex-wrap content-start gap-1.5 p-1">
+        <ScrollList className="relative flex flex-1 flex-wrap content-start gap-x-1 gap-y-1.5 p-1">
           {satchel.map((held) => (
             <li key={held.id}>
               <BoardItem
                 seat={seat.seat}
                 held={held}
-                className={satchel.length > 6 ? 'size-6.5' : 'size-8'}
+                className={satchel.length > LARGE_ITEMS[isNarrow ? 'narrow' : 'wide'] ? 'size-6' : 'size-8'}
               />
             </li>
           ))}
@@ -202,10 +209,10 @@ function Items({ seat }: Pick<PanelProps, 'seat'>) {
       </BoardPart>
       <BoardPart aria-label="Damaged" className="board-box flex min-h-0 flex-col px-1.5 pb-1">
         <h3 className="font-heading text-sm leading-5">Damaged</h3>
-        <ScrollList className="relative flex flex-wrap content-start gap-1.5 p-0.5">
+        <ScrollList className="relative flex flex-wrap content-start gap-1.5 p-1">
           {damaged.map((held) => (
             <li key={held.id}>
-              <BoardItem seat={seat.seat} held={held} className="size-6.5" />
+              <BoardItem seat={seat.seat} held={held} className="size-6" />
             </li>
           ))}
         </ScrollList>
@@ -243,7 +250,7 @@ function Relationships({ seat, others }: PanelProps) {
   return (
     <BoardPart
       aria-label="Relationships"
-      className="board-box grid grid-cols-[1fr_1.35fr_0.8fr_0.8fr_1.25fr] text-center"
+      className="board-box grid grid-cols-[1fr_1.65fr_0.75fr_0.75fr_1.2fr] text-center"
     >
       {(Object.keys(RELATIONSHIPS) as Relationship[]).map((status) => {
         const points = pointsFor(status);
@@ -286,9 +293,9 @@ function Other({
     <li
       {...drop}
       title={isUnderWay ? `${name}: aided ${aided} of ${needed} times this turn` : name}
-      className="flex items-center rounded text-[0.625rem] font-semibold"
+      className="flex min-w-0 items-center rounded text-[0.625rem] font-semibold"
     >
-      <PlayerMark faction={faction} className="size-7" />
+      <PlayerMark faction={faction} className="h-7 w-7 min-w-0 shrink" />
       <span className="sr-only">{name}</span>
       {isUnderWay && (
         <span>
