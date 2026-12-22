@@ -1,5 +1,5 @@
 import type { Decision, Option, Seat } from '@root/engine';
-import { type Thing, thingOf } from './choose.ts';
+import { isAlike, type Thing, thingOf } from './choose.ts';
 
 /*
  * What putting something down in a place means, as options the engine offered. It only compares what an option says it
@@ -23,9 +23,26 @@ export const DISCARD: Spot = thingOf({ at: 'discard' });
 /** The space on a player's own board where a card for this action goes. */
 export const actionSpot = (action: string): Spot => `action:${action}`;
 
+const isItem = (thing: Thing) => thing.startsWith('item:');
+
 function spotsOf(o: Option, grab: Grab, holder: Seat): Spot[] {
+  if (isItem(grab.thing)) {
+    const uses = usesFor(o, grab);
+    if (uses.length > 0) return [actionSpot(o.action), ...uses];
+  }
   const spots = placesFor(o, grab, holder);
   return o.subject?.type === 'card' && spots.length > 0 ? [actionSpot(o.action), ...spots] : spots;
+}
+
+/** An item is used up by what it does, so what counts is where that happens. */
+function usesFor(o: Option, { thing, from }: Grab): Spot[] {
+  if (!o.costs?.some((c) => isAlike(c.subject, thing) && thingOf(c.from) === from)) return [];
+  const isAttack = o.target !== undefined && o.subject?.type !== 'pawn';
+  const there = [o.to, o.from].find((x) => x?.at === 'clearing' || x?.at === 'forest');
+  const on = o.subject?.type === 'item' || o.subject?.type === 'card' ? [thingOf(o.subject)] : [];
+  if (isAttack)
+    return [...(there ? [foeSpot(thingOf(there), o.target ?? -1)] : []), seatSpot(o.target ?? -1), ...on];
+  return [...(there ? [thingOf(there)] : []), ...on];
 }
 
 function placesFor(o: Option, { thing, from }: Grab, holder: Seat): Spot[] {

@@ -1,6 +1,14 @@
 import type { Locator } from '@playwright/test';
 import { expect, test } from './fixtures.ts';
-import { change, choose, startGame, startGameOfThree, untilActing, whoDecides } from './play.ts';
+import {
+  change,
+  choose,
+  startGame,
+  startGameOfFour,
+  startGameOfThree,
+  untilActing,
+  whoDecides,
+} from './play.ts';
 
 for (const by of ['mouse', 'keyboard'] as const) {
   test(`the Marquise plays a turn on their board and the map, by ${by}`, async ({ meet }) => {
@@ -146,5 +154,55 @@ test('the Alliance play a turn on their board and the map', async ({ meet }) => 
     await expect(button('Train')).toHaveAttribute('aria-disabled', 'true');
     await change(players, () => button('Go to Evening').click());
     await expect(rebels.log).toContainText('Dot drew');
+  });
+});
+
+test('the Vagabond plays a turn with their items', async ({ meet }) => {
+  test.setTimeout(120_000);
+  const { loner, players } = await startGameOfFour(meet, 'Tinker');
+  const { page } = loner;
+  const board = page.getByRole('region', { name: 'Your board' });
+  const button = (name: string | RegExp) => board.getByRole('button', { name });
+  const item = (name: string) => board.getByRole('button', { name, exact: true });
+  const logged = async (words: RegExp) => {
+    for (const p of players) await expect(p.log).toContainText(words);
+  };
+  await change(players, () => loner.map.getByRole('button', { name: /^Forest D\b/ }).click());
+  await untilActing(loner, players, 'Stay here');
+  await change(players, () => loner.clearing('Fox 6').click());
+  await untilActing(loner, players);
+
+  await test.step('a torch explores the ruin, and turns face down', async () => {
+    await item('Torch').click();
+    await expect(page.locator('[data-held]')).toBeVisible();
+    await loner.clearing('Fox 6').hover();
+    await expect(page.locator('[data-tag]')).toContainText('+1 point');
+    await change(players, () => loner.clearing('Fox 6').click());
+    await logged(/Eve took .+ from the ruin in Fox 6/);
+    await expect(item('Torch, face down')).toHaveAttribute('aria-disabled', 'true');
+  });
+
+  await test.step('an action without its item says why', async () => {
+    await button(/Explore$/).hover();
+    await expect(board.getByRole('tooltip').filter({ visible: true })).toContainText('torch');
+  });
+
+  await test.step('a boot moves the pawn', async () => {
+    await item('Boot').first().click();
+    const lit = page.locator('[data-dropping][data-drop^="clearing:"]').first();
+    await change(players, () => lit.click());
+    await logged(/Eve moved their pawn from Fox 6 to/);
+    await expect(item('Boot, face down')).toHaveCount(1);
+  });
+
+  await test.step('the turn ends in the same place, and asks first if items are left', async () => {
+    const { choices } = loner;
+    await button('End turn').click();
+    const question = page.getByRole('region', { name: 'Your choice, here' });
+    if (await question.isVisible()) {
+      expect(loner.choices).toBe(choices);
+      await question.getByRole('button', { name: /^End turn/ }).click();
+    }
+    await expect.poll(() => loner.choices).toBeGreaterThan(choices);
   });
 });

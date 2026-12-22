@@ -19,6 +19,7 @@ export const move: TurnAction = {
       ({ to }) =>
         to?.at === 'clearing' && 1 + extraBoots(g, seat, to.clearing) <= readyItems(g, seat, 'boot').length,
     ),
+  uses: (g, seat, { to }) => 1 + (to?.at === 'clearing' ? extraBoots(g, seat, to.clearing) : 0),
   otherwise: () => 'Every clearing next to you has hostile warriors, so you need two boots to move there.',
   take: takeMove,
 };
@@ -39,7 +40,13 @@ export const explore: TurnAction = {
     const here = hereOf(g, seat);
     if (!at(g, here).ruin?.items.length) return [];
     return [
-      { id: 'explore', action: 'explore', label: 'Explore the ruin', to: { at: 'clearing', clearing: here } },
+      {
+        id: 'explore',
+        action: 'explore',
+        label: 'Explore the ruin',
+        to: { at: 'clearing', clearing: here },
+        points: 1,
+      },
     ];
   },
   otherwise: () => 'There is no ruin in your clearing.',

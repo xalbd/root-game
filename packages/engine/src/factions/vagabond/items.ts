@@ -1,4 +1,4 @@
-import type { Param } from '../../core/decisions.ts';
+import type { Cost, Param } from '../../core/decisions.ts';
 import type { Ctx, Game } from '../../core/module.ts';
 import type { HeldItem, Item, Json, Seat } from '../../core/types.ts';
 import { seatOf } from '../../rules/hooks.ts';
@@ -41,6 +41,14 @@ export function pay(c: Ctx, seat: Seat, item: Item, count = 1) {
   if (ids.length < count) throw new Error(`no ${item} to exhaust`);
   exhaust(c, seat, ids.slice(0, count));
 }
+
+/** For the option that exhausts them. */
+export const costOf = (seat: Seat, items: HeldItem[]): Cost[] =>
+  items.map(({ id, item }) => ({
+    subject: { type: 'item', id, item },
+    from: { at: 'items', seat },
+    count: 1,
+  }));
 
 /** Nothing to choose if none or all are taken, or if they are all the same. */
 const isForced = (items: HeldItem[], size: number) =>

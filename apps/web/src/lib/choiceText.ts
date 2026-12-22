@@ -1,4 +1,4 @@
-import { type CardId, findCard, type Option, type Place, type Subject } from '@root/engine';
+import { type CardId, findCard, type Item, type Option, type Place, type Subject } from '@root/engine';
 import { factionUi } from '../factions/index.ts';
 import {
   type Choice,
@@ -9,7 +9,7 @@ import {
   type Spread,
   type Thing,
 } from './choose.ts';
-import { type Names, warriors } from './names.ts';
+import { itemName, type Names, warriors } from './names.ts';
 
 const upper = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
@@ -195,6 +195,7 @@ export function thingName(thing: Thing, names: Names): string {
   if (card) return names.card(card);
   const [type, kind = '', name = '', seat] = thing.split(':');
   if (type === 'forest') return `Forest ${kind}`;
+  if (type === 'item') return itemName(name as Item);
   if (type === 'pile') return upper(factionUi(names.faction(Number(name))).piles[kind] ?? kind);
   return type === 'piece' ? upper(names.pieces({ seat: Number(seat), kind, name, count: 1 })) : 'This';
 }

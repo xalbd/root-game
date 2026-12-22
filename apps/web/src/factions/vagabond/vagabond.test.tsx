@@ -89,6 +89,11 @@ describe('the panel', () => {
     for (const viewer of [0, 1]) {
       show(roomFor(game, viewer));
       expect(document.body.textContent).toContain('Damaged');
+      if (viewer === 0) {
+        const damaged = within(screen.getByRole('region', { name: 'Damaged' }));
+        expect(damaged.getByRole('button').ariaLabel).toContain('Bag');
+        continue;
+      }
       expect(document.body.textContent).toContain('DamagedBag');
       const [relationships] = screen.getAllByRole('list', { name: 'Relationships' });
       expect(relationships?.textContent).toContain('Ben: Indifferent');
@@ -159,7 +164,7 @@ test('refreshing says which items are damaged', () => {
   );
   show(roomFor(vagabondGame('thief', withItems(...items)), 0));
   expect(button('Bag (damaged, face down)')).toBeTruthy();
-  expect(document.body.textContent).toContain('Bag (face down too)');
+  expect(screen.getByRole('button', { name: 'Bag, face down, damaged' })).toBeTruthy();
   expect(button('Refresh').disabled).toBe(true);
 });
 

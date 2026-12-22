@@ -1,4 +1,4 @@
-import type { Option, PlayerView } from '@root/engine';
+import type { Item, Option, PlayerView } from '@root/engine';
 import { useEffect } from 'react';
 import { cardArt } from '../lib/art.ts';
 import { describeOption } from '../lib/choiceText.ts';
@@ -7,6 +7,7 @@ import { changeAmount, type Held, listenForDrags, RETURN_MS, useHeld } from '../
 import { droppedOn } from '../lib/drop.ts';
 import { count, join, type Names } from '../lib/names.ts';
 import { besidePoint } from './besidePoint.ts';
+import { ItemIcon } from './icons.tsx';
 import { PieceIcon } from './PieceIcon.tsx';
 import { PlayerMark } from './PlayerMark.tsx';
 
@@ -140,6 +141,7 @@ function Picture({ thing, view }: { thing: Thing; view: PlayerView }) {
   const [type, ...rest] = thing.split(':');
   const faction = view.seats.find((s) => s.seat === Number(rest.at(-1)))?.faction ?? '';
   const [kind, name = ''] = rest;
+  if (type === 'item') return <ItemIcon item={name as Item} className="size-10" />;
   return type === 'piece' && (kind === 'building' || kind === 'token') ? (
     <PieceIcon {...{ faction, kind, name }} className="size-10" />
   ) : (

@@ -1,9 +1,10 @@
 import type { VagabondSummary } from '@root/engine';
 import { count } from '../../lib/names.ts';
 import type { FactionUi } from '../types.ts';
+import { VagabondBoard } from './Board.tsx';
 import { VagabondDetails } from './Details.tsx';
 import { VagabondStrip } from './Strip.tsx';
-import { sentence } from './words.ts';
+import { SPECIAL, sentence } from './words.ts';
 
 /** Used up by actions. Tea, coins and bags are worth more face up. */
 const FOR_ACTIONS = ['boot', 'sword', 'torch', 'crossbow', 'hammer'];
@@ -79,6 +80,11 @@ export const vagabond: FactionUi = {
     }
   },
   sentence,
+  ability(summary) {
+    const { character } = summary as VagabondSummary;
+    return character && SPECIAL[character];
+  },
+  Board: VagabondBoard,
   Strip: VagabondStrip,
   Details: VagabondDetails,
 };

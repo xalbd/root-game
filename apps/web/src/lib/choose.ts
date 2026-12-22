@@ -139,10 +139,14 @@ function spreadOf(param: SpreadParam, values: Record<string, number>): Spread[] 
     value: Math.min(max, values[key] ?? 0),
   }));
 }
+/** Items of one kind are interchangeable, so an option that uses one could use any other. */
+export const isAlike = (subject: Subject, thing: Thing): boolean =>
+  subject.type === 'item' && thing.startsWith('item:') && thing.endsWith(`:${subject.item}`);
 const isSpread = (p: Param | undefined): p is SpreadParam => p !== undefined && p.type !== 'count';
 export const mentions = (o: Option, thing: Thing): boolean =>
   FACETS.some((f) => facetOf(o, f) === thing) ||
   (o.spends ?? []).some((card) => cardThing(card) === thing) ||
+  (o.costs ?? []).some((c) => isAlike(c.subject, thing)) ||
   (isSpread(o.param) && spreadOf(o.param, {}).some((s) => s.thing === thing));
 
 /** What can be done with something: leave it, enter it, spend it, or act in it. */

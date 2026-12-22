@@ -210,7 +210,7 @@ function Turmoil({ seat }: Pick<PanelProps, 'seat'>) {
   const { turmoilCost } = seat.summary as EyrieSummary;
   const { options } = useAction('turmoil');
   return (
-    <div className="board-box flex min-h-7 items-center px-1.5 py-0.5 text-xs">
+    <div className="board-box flex min-h-6 items-center px-1.5 text-xs">
       {options.length > 0 ? (
         <BoardAction action="turmoil" className="flex-1">
           Fall into turmoil: −{turmoilCost}
