@@ -10,8 +10,9 @@ import {
   layoutFor,
   PATH_WIDTH,
   type Point,
+  pines,
+  rimTrees,
   riverPoints,
-  trees,
 } from './boardGeometry.ts';
 
 const map = getMap('autumn');
@@ -83,7 +84,9 @@ describe.each([
     }
   });
   test('grows trees, and the same ones every time', () => {
-    expect(trees(map, layout).length).toBeGreaterThan(80);
-    expect(trees(map, layout)).toEqual(trees(map, layoutFor(map, narrow)));
+    expect(pines(map, layout).flat().length).toBeGreaterThan(300);
+    expect(pines(map, layout)).toEqual(pines(map, layoutFor(map, narrow)));
+    const around = Map.groupBy(rimTrees(map, layout), (t) => t.suit);
+    expect([...around.keys()].sort()).toEqual(['fox', 'mouse', 'rabbit']);
   });
 });

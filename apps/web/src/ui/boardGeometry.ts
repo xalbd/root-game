@@ -1,11 +1,11 @@
-import { type ClearingId, forestOutline, type MapInfo, type Seat } from '@root/engine';
+import { type ClearingId, forestOutline, type MapInfo, type Seat, type Suit } from '@root/engine';
 
 /** Where everything on the board goes, in SVG units. A clearing is the same size in both layouts. */
 export interface Point {
   x: number;
   y: number;
 }
-export const CLEARING = { width: 160, height: 134, corner: 38 };
+export const CLEARING = { width: 160, height: 134 };
 /** The label with suit and number sits on the top edge, and sticks out by half of this. */
 export const LABEL_HEIGHT = 30;
 export const PATH_WIDTH = 18;
@@ -156,44 +156,99 @@ function isInside(p: Point, outline: Point[]): boolean {
   return inside;
 }
 
-export interface Tree extends Point {
-  size: number;
-  kind: 'pine' | 'round';
-}
-
 /** Always the same number for the same tree, so that the wood never changes. */
 const chance = (n: number) => {
   const x = Math.sin(n * 127.1 + 311.7) * 43758.5453;
   return x - Math.floor(x);
 };
 
-/** Decoration only: trees wherever there is room, close together in forests and scattered elsewhere. */
-export function trees(map: MapInfo, layout: Layout): Tree[] {
-  const clearings = map.clearings.map((c) => layout.at(c.id));
+const RIM_POINTS = 28;
+/** How square a clearing is. 2 would be an ellipse, which leaves no room for the outer building slots. */
+const SQUARENESS = 4.5;
+
+/** The rim of a clearing around 0,0: a trodden patch of earth, never larger than its box and never quite regular. */
+export function clearingRim(id: ClearingId, grow = 0): string {
+  const seed = [...id].reduce((n, letter) => n * 31 + letter.charCodeAt(0), 7) % 997;
+  const reach = (axis: number, half: number) =>
+    Math.sign(axis) * Math.abs(axis) ** (2 / SQUARENESS) * (half + grow);
+  const points = Array.from({ length: RIM_POINTS }, (_, i) => {
+    const angle = (i / RIM_POINTS) * 2 * Math.PI;
+    const inwards = 1 - chance(seed + i) * 0.035;
+    return {
+      x: reach(Math.cos(angle), CLEARING.width / 2) * inwards,
+      y: reach(Math.sin(angle), CLEARING.height / 2) * inwards,
+    };
+  });
+  const middle = (a: Point, b: Point) => `${((a.x + b.x) / 2).toFixed(1)} ${((a.y + b.y) / 2).toFixed(1)}`;
+  const next = (i: number) => points[(i + 1) % RIM_POINTS] as Point;
+  const curves = points.map((p, i) => `Q${p.x.toFixed(1)} ${p.y.toFixed(1)} ${middle(p, next(i))}`);
+  return `M${middle(points.at(-1) as Point, points[0] as Point)}${curves.join('')}z`;
+}
+
+export interface Tree extends Point {
+  size: number;
+}
+
+/** What keeps trees away: paths and the river. */
+function openGround(map: MapInfo, layout: Layout) {
   const paths = map.paths.map(([a, b]) => [layout.at(a), layout.at(b)] as const);
   const river = riverPoints(map, layout);
+  return (p: Point, room: number) =>
+    paths.every(([a, b]) => distanceToLine(p, a, b) > PATH_WIDTH / 2 + room) &&
+    river.every((b, i) => i === 0 || distanceToLine(p, river[i - 1] as Point, b) > RIVER_WIDTH / 2 + room);
+}
+
+/** Decoration only: pines wherever there is room, close together in forests and thinner elsewhere. By row. */
+export function pines(map: MapInfo, layout: Layout): Tree[][] {
+  const clearings = map.clearings.map((c) => layout.at(c.id));
+  const isOpen = openGround(map, layout);
   const forests = forestShapes(map, layout);
-  const found: Tree[] = [];
-  const [stepX, stepY] = [27, 23];
-  for (let row = 0; row * stepY < layout.height; row++) {
-    for (let col = 0; col * stepX < layout.width + stepX; col++) {
-      const n = row * 101 + col * 3;
-      const p = {
-        x: (col + (row % 2) / 2) * stepX + (chance(n) - 0.5) * 12,
-        y: (row + 0.6) * stepY + (chance(n + 1) - 0.5) * 10,
+  const [stepX, stepY] = [17, 12];
+  return Array.from({ length: Math.ceil(layout.height / stepY) + 1 }, (_, row) =>
+    Array.from({ length: Math.ceil(layout.width / stepX) + 1 }, (_, col) => {
+      const n = row * 211 + col * 3;
+      return {
+        x: (col + (row % 2) / 2) * stepX + (chance(n) - 0.5) * 9,
+        y: (row + 0.6) * stepY + (chance(n + 1) - 0.5) * 7,
+        size: 0.85 + chance(n + 2) * 0.45,
       };
-      const inForest = forests.some((f) => isInside(p, f.outline));
-      const grows =
-        (inForest || chance(n + 2) < 0.25) &&
-        clearings.every((c) => distanceToClearing(p, c) > 16) &&
-        paths.every(([a, b]) => distanceToLine(p, a, b) > PATH_WIDTH / 2 + 15) &&
-        river.every(
-          (b, i) => i === 0 || distanceToLine(p, river[i - 1] as Point, b) > RIVER_WIDTH / 2 + 19,
-        ) &&
-        forests.every((f) => Math.hypot(p.x - f.at.x, p.y - f.at.y) > FOREST_SPOT + 8);
-      if (grows)
-        found.push({ ...p, size: 0.85 + chance(n + 4) * 0.4, kind: chance(n + 5) < 0.7 ? 'pine' : 'round' });
-    }
-  }
-  return found;
+    }).filter(
+      (p) =>
+        (chance(p.x) < 0.5 || forests.some((f) => isInside(p, f.outline))) &&
+        clearings.every((c) => distanceToClearing(p, c) > 27) &&
+        isOpen(p, 13) &&
+        forests.every((f) => Math.hypot(p.x - f.at.x, p.y - f.at.y) > FOREST_SPOT + 4),
+    ),
+  );
+}
+
+/** The trees around a clearing, which have the colour of its suit. */
+export function rimTrees(map: MapInfo, layout: Layout): (Tree & { suit: Suit })[] {
+  const clearings = map.clearings.map((c) => ({ id: c.id, ...layout.at(c.id) }));
+  const isOpen = openGround(map, layout);
+  const spots = map.forests.map((f) => layout.place(f));
+  const [halfWidth, halfHeight] = [CLEARING.width / 2 + 5, CLEARING.height / 2 + 5];
+  const count = 24;
+  return map.clearings.flatMap(({ id, suit }, k) => {
+    const c = layout.at(id);
+    return Array.from({ length: count }, (_, i) => {
+      const n = k * 101 + i * 3;
+      const angle = ((i + chance(n) * 0.6) / count) * 2 * Math.PI;
+      const round = (axis: number, half: number) => Math.sign(axis) * Math.abs(axis) ** 0.5 * half;
+      const out = chance(n + 1) * 9;
+      return {
+        x: c.x + round(Math.cos(angle), halfWidth + out),
+        y: c.y + round(Math.sin(angle), halfHeight + out),
+        size: 0.85 + chance(n + 2) * 0.5,
+        suit,
+      };
+    })
+      .filter(
+        (p) =>
+          isOpen(p, 9) &&
+          spots.every((f) => Math.hypot(p.x - f.x, p.y - f.y) > FOREST_SPOT) &&
+          clearings.every((other) => other.id === id || distanceToClearing(p, other) > 12),
+      )
+      .sort((a, b) => a.y - b.y);
+  });
 }
