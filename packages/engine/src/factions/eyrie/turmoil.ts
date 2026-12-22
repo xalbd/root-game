@@ -21,9 +21,6 @@ export function fallIntoTurmoil(c: Ctx, seat: Seat): string {
   if (leader) say({ type: 'leaderDeposed', leader }); // 7.7.3
   if (leadersLeft(c, seat).length === 0) say({ type: 'newClutch' }); // 7.7.3.1
   const lost = before - seatOf(c, seat).score;
-  const cost =
-    lost > 0
-      ? `${lost} ${lost === 1 ? 'point' : 'points'}, your Decree and your leader`
-      : 'your Decree and your leader';
-  return `Turmoil! You couldn't do everything in your Decree. That cost you ${cost}. Choose a new leader.`;
+  const cost = lost > 0 ? ` You lost ${lost} ${lost === 1 ? 'point' : 'points'}.` : '';
+  return `Turmoil!${cost} Choose a new leader`;
 }

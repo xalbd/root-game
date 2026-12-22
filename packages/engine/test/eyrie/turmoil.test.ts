@@ -72,9 +72,7 @@ describe('turmoil', () => {
     expect(s.asked).toEqual(['0 eyrie.turmoil']);
     expect(summaryOf(s)).toMatchObject({ leader: null, leadersLeft: ['charismatic', 'commander'] });
     expect(s.options()).toEqual(['leader:charismatic', 'leader:commander']);
-    expect(s.decision().prompt).toBe(
-      "Turmoil! You couldn't do everything in your Decree. That cost you 2 points, your Decree and your leader. Choose a new leader.",
-    );
+    expect(s.decision().prompt).toBe('Turmoil! You lost 2 points. Choose a new leader');
     s.answer('leader:commander');
     expect(summaryOf(s)).toMatchObject({ leader: 'commander', leadersLeft: ['charismatic'] });
   });
@@ -134,7 +132,7 @@ describe('turmoil', () => {
       if (st) st.victory = { type: 'dominance', card: 'dominance-fox', suit: 'fox' };
     });
     expect(s.find('scored')).toEqual([]);
-    expect(s.decision().prompt).toContain('That cost you your Decree and your leader.');
+    expect(s.decision().prompt).toBe('Turmoil! Choose a new leader');
     expect(s.asked).toEqual(['0 eyrie.turmoil']);
   });
 });

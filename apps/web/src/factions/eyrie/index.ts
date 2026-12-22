@@ -73,6 +73,8 @@ export const eyrie: FactionUi = {
       'You spread out from here. Every turn you score for the roosts on the map, so you need room to build.',
     'eyrie.leader':
       'Each leader puts a Loyal Vizier in two columns of your Decree. Those are orders that you must carry out every turn.',
+    'eyrie.turmoil':
+      'You couldn’t carry out an order, so your Decree is emptied and your Daylight ends. A new leader puts a Loyal Vizier in two of its columns.',
   },
   firstTurn: {
     'eyrie.add':
