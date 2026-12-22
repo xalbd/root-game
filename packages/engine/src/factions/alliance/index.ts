@@ -109,7 +109,7 @@ export const alliance: FactionModule = {
       ...baseLossTriggers(g, seat, removal),
       ...outrageAtRemoval(g, seat, removal),
     ],
-    foretells: (g, { seat }, _who, o) => foretellOutrage(g, seat, o),
+    foretells: (g, { seat }, who, o) => foretellOutrage(g, seat, who, o),
     onMoved: (g, { seat }, movement) => outrageAtMove(g, seat, movement),
   },
 };

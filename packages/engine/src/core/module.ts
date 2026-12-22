@@ -104,6 +104,8 @@ export interface EffectModule {
   id: string;
   /** For an immediate effect (Law 4.1.2). The card is discarded once everything this starts has ended. */
   craft?(c: Ctx, self: Self): void;
+  /** Where `craft` removes every enemy piece, so that a player can be told beforehand what that sets off. */
+  clears?(g: Game): ClearingId[];
   /** For a lasting effect, in force while the card is in the play area (Law 4.1.3). */
   hooks?: Hooks;
   frames?: Handlers;
@@ -124,8 +126,8 @@ export interface Hooks {
   /* The map */
   /** Law 7.2.2. */
   winsRuleTies?(g: Game, self: Self, at: ClearingId): boolean;
-  /** Stops another seat from placing any piece here (Law 6.2.2). */
-  forbidsPlacing?(g: Game, self: Self, who: Seat, at: ClearingId): boolean;
+  /** What stops another seat from placing any piece here, such as "The keep", or null (Law 6.2.2). */
+  forbidsPlacing?(g: Game, self: Self, who: Seat, at: ClearingId): string | null;
   /** Law 9.2.3. */
   movesWithoutRule?(g: Game, self: Self): boolean;
   /**

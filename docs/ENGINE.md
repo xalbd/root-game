@@ -42,7 +42,8 @@ factions and cards in `packages/engine/test/stubs`.
 
 Make `effects/<effect>.ts` with an `EffectModule`, and add it to `effects/index.ts`. `id` is `effect` in the card data.
 
-- **Immediate:** `craft(c, self)`. The card is discarded after everything it starts.
+- **Immediate:** `craft(c, self)`. The card is discarded after everything it starts. If it removes every
+  enemy piece from some clearings, name them in `clears`, so that players are told beforehand what that sets off.
 - **Lasting:** `hooks`, which apply while the card is in the play area. `self` is the owner and the card. If the card
   says to discard it, do so in `use`: `discard(c, self.seat, card, { zone: 'play', seat })`.
 

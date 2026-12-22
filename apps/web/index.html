@@ -7,6 +7,20 @@
     <meta name="color-scheme" content="light dark" />
     <meta name="robots" content="noindex" />
     <title>Root</title>
+    <script>
+      // While a new version goes live, its files can be missing for a moment. src/main.tsx clears the count.
+      addEventListener(
+        'error',
+        ({ target }) => {
+          if (!(target instanceof HTMLScriptElement || target instanceof HTMLLinkElement)) return;
+          const tries = Number(sessionStorage.getItem('root:reloads'));
+          sessionStorage.setItem('root:reloads', tries + 1);
+          if (tries < 4) setTimeout(() => location.reload(), 1000 * 2 ** tries);
+          else document.getElementById('root').textContent = 'The game could not be loaded. Please reload the page.';
+        },
+        true,
+      );
+    </script>
     <link rel="icon" href="/icon.svg" type="image/svg+xml" />
   </head>
   <body>

@@ -1,7 +1,16 @@
 import type { Refused } from '../core/decisions.ts';
 import type { Game } from '../core/module.ts';
 import type { ClearingId, Seat } from '../core/types.ts';
-import { adjacentTo, canPlace, clearingsOf, mayMove, openSlots, pieceKind, warriorsAt } from './queries.ts';
+import {
+  adjacentTo,
+  canPlace,
+  clearingsOf,
+  mayMove,
+  openSlots,
+  pieceKind,
+  warriorsAt,
+  whatForbidsPlacing,
+} from './queries.ts';
 
 /* Why a place that a player might try won't do. Only for the player who is asked, like the options. */
 
@@ -13,7 +22,7 @@ export function cannotPlace(g: Game, seat: Seat, piece: string, at: ClearingId):
   if (canPlace(g, seat, piece, at)) return null;
   return pieceKind(g, seat, piece) === 'building' && openSlots(g, at) <= 0
     ? because('There is no open slot.', '2.2.3')
-    : because('Another player stops you from placing pieces there.', '6.2.2');
+    : because(`${whatForbidsPlacing(g, seat, at)} stops you from placing pieces there.`, '6.2.2');
 }
 
 /** Every clearing that `why` has something against, for one action with one piece. */

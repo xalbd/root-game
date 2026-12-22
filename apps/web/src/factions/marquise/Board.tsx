@@ -114,8 +114,11 @@ function BuildingTracks({ seat }: Pick<PanelProps, 'seat'>) {
   return (
     // WebKit doesn't give a table the height of a stretched grid cell, but it does here.
     <div className="relative">
-      <table className="board-box absolute inset-0 h-full w-full table-fixed text-center">
-        <caption className="sr-only">Buildings. Building one uncovers its points.</caption>
+      <table
+        // A caption, even a hidden one, takes its height from the table in WebKit.
+        aria-label="Buildings. Building one uncovers its points."
+        className="board-box absolute inset-0 h-full w-full table-fixed text-center"
+      >
         <thead>
           <tr>
             <th scope="col" className="w-20 pl-2 text-left text-[0.6875rem] font-medium">

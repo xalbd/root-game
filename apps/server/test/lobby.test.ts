@@ -22,6 +22,11 @@ test('a new room has a readable code and nobody in it', async () => {
   });
 });
 
+test('a missing file is not found, instead of the page', async () => {
+  expect((await get('/assets/index-old.js')).status).toBe(404);
+  expect((await get('/art/cards/nothing.webp')).status).toBe(404);
+});
+
 test('a code that is taken is not handed out again', async () => {
   const code = await createRoom();
   await joinRoom(code, 'Ann');

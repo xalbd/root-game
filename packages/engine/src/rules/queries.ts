@@ -12,7 +12,7 @@ import type {
   Seat,
   Suit,
 } from '../core/types.ts';
-import { factionOf, seatOf, some } from './hooks.ts';
+import { factionOf, first, seatOf, some } from './hooks.ts';
 
 /*
  * Questions about the board. Rules ask these and never read the board directly, so that a faction or a card only
@@ -157,9 +157,17 @@ export function mayMove(g: Game, seat: Seat, from: ClearingId, to: ClearingId): 
 /** Whether one more of these can be placed here (Law 2.2.3, 6.2.2). The supply isn't checked. */
 export function canPlace(g: Game, seat: Seat, name: string, clearing: ClearingId): boolean {
   if (pieceKind(g, seat, name) === 'building' && openSlots(g, clearing) <= 0) return false;
-  return ![...g.s.seats.keys()].some(
-    (other) => other !== seat && some(g, other, (h, self) => h.forbidsPlacing?.(g, self, seat, clearing)),
-  );
+  return whatForbidsPlacing(g, seat, clearing) === null;
+}
+/** Such as "The keep" (Law 6.2.2). */
+export function whatForbidsPlacing(g: Game, seat: Seat, clearing: ClearingId): string | null {
+  for (const other of g.s.seats.keys()) {
+    const what =
+      other !== seat &&
+      first(g, other, (h, self) => h.forbidsPlacing?.(g, self, seat, clearing) ?? undefined);
+    if (what) return what;
+  }
+  return null;
 }
 export function pieceKind(g: Game, seat: Seat, name: string) {
   const piece = factionOf(g, seat).pieces[name];

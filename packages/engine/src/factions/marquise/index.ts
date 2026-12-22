@@ -74,7 +74,7 @@ export const marquise: FactionModule = {
   },
   summary,
   hooks: {
-    forbidsPlacing: (g, { seat }, _who, at) => keepOf(g, seat) === at, // 6.2.2
+    forbidsPlacing: (g, { seat }, _who, at) => (keepOf(g, seat) === at ? "The Marquise's keep" : null), // 6.2.2
     onRemoved: (g, { seat }, removal) => hospitalTriggers(g, seat, removal),
   },
 };

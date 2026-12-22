@@ -1,3 +1,4 @@
+import { getCard } from '../../content/index.ts';
 import type { Option } from '../../core/decisions.ts';
 import {
   type Ctx,
@@ -8,9 +9,9 @@ import {
   type Removal,
   type Trigger,
 } from '../../core/module.ts';
-import type { ClearingId, Frame, Seat } from '../../core/types.ts';
+import type { CardId, ClearingId, Frame, Seat } from '../../core/types.ts';
 import { askForCard, drawInto, giveCard, showHand, subjectCard } from '../../rules/cards.ts';
-import { handOf, matchesClearing, placeName, suitsOf } from '../../rules/queries.ts';
+import { handOf, isEnemy, matchesClearing, placeName, suitsOf } from '../../rules/queries.ts';
 import { isSympathetic } from './board.ts';
 import { gainZone, isFull } from './supporters.ts';
 
@@ -50,7 +51,8 @@ export function outrageAtMove(g: Game, seat: Seat, { to, pieces }: Movement): Tr
 }
 
 /** Law 8.2.6, before it is too late to do something else. */
-export function foretellOutrage(g: Game, seat: Seat, { action, subject, from, to, target }: Option) {
+export function foretellOutrage(g: Game, seat: Seat, who: Seat, option: Option) {
+  const { action, subject, from, to, target } = option;
   const owed = (at: ClearingId) =>
     `owe the Alliance a ${suitsOf(g, at).join(' or ')} or bird card for Outrage.`;
   const [origin, end] = [from && 'clearing' in from && from.clearing, to && 'clearing' in to && to.clearing];
@@ -64,12 +66,26 @@ export function foretellOutrage(g: Game, seat: Seat, { action, subject, from, to
     end &&
     isSympathetic(g, seat, end)
   )
-    return `There is sympathy there, so whoever's warriors come along will ${owed(end)}`;
+    return `There is sympathy there, so the owner of the warriors that come along will ${owed(end)}`;
+  if (action === 'craft' && subject?.type === 'card' && isEnemy(g, who, seat)) {
+    const lost = clearedBy(g, subject.card).filter((at) => isSympathetic(g, seat, at));
+    const [only] = lost;
+    if (!only) return null;
+    return lost.length === 1
+      ? `It removes sympathy, so you will ${owed(only)}`
+      : `It removes ${lost.length} sympathy, so you will owe the Alliance a matching card for each of them, for Outrage.`;
+  }
   if (target !== seat) return null;
   if (subject?.type === 'piece' && subject.name === 'sympathy' && origin) return `You will ${owed(origin)}`;
-  if (action === 'battle' && end && isSympathetic(g, seat, end))
+  // A battle, also one that a card allows. A strike names a piece.
+  if (!subject && end && isSympathetic(g, seat, end))
     return `If you remove the sympathy, you will ${owed(end)}`;
   return null;
+}
+
+function clearedBy(g: Game, card: CardId): ClearingId[] {
+  const info = getCard(card);
+  return (info.kind === 'effect' && g.rules.effects[info.effect]?.clears?.(g)) || [];
 }
 
 export const outrage: FrameHandler = {

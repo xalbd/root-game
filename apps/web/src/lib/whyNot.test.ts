@@ -53,6 +53,20 @@ test('says why a clicked clearing will not do', () => {
   expect(play(pick('move'), at('c12'))).toBe('far');
 });
 
+test('says why a clearing is not where a move to a known place can start', () => {
+  const two = { ...d, options: [...d.options, move('c2', 'c5')] };
+  let draft: Draft = emptyDraft;
+  for (const g of [pick('move'), at('c5'), at('c9')]) ({ draft } = perform(two, draft, g, () => null));
+  expect(lastMistake(two, draft)?.why?.reason).toBe('far');
+});
+
+test('what was picked up stays so after a click that is no use, with the reason', () => {
+  const token = { type: 'thing', thing: thingOf(sawmill) } as const;
+  const { draft } = perform(d, perform(d, emptyDraft, token, () => null).draft, at('c4'), () => null);
+  expect(draft.look).toBe(token.thing);
+  expect(lastMistake(d, draft)?.why?.reason).toBe('full');
+});
+
 test('says why what is held can not go there', () => {
   const warrior = thingOf({ type: 'warrior', seat: 0 });
   expect(whyNotThere(d, thingOf(sawmill), null, 'c4')?.reason).toBe('full');

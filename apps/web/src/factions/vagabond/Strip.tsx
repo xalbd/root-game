@@ -29,14 +29,24 @@ export function VagabondStrip({ seat, others, onCard }: PanelProps) {
             <li
               key={other.seat}
               title={`${other.name}: ${RELATIONSHIPS[status]}${needed === null ? '' : `. Aided ${aided} of ${needed} times this turn for the next step`}`}
-              className={`flex min-w-0 flex-1 items-center gap-1 rounded border px-1 py-0.5 ${LOOKS[status] ?? 'border-line'}`}
+              className={`relative flex min-w-0 flex-1 items-center gap-1 rounded border px-1 py-0.5 ${LOOKS[status] ?? 'border-line'}`}
             >
               <PlayerMark faction={other.faction} className="size-4.5" />
               <span className="sr-only">{other.name}: </span>
               <span className="truncate">{RELATIONSHIPS[status]}</span>
               {aided > 0 && needed !== null && (
-                <span className="font-semibold tabular-nums">
-                  {aided}/{needed}
+                // On the edge, because the words need all of the room.
+                <span className="absolute right-1 -bottom-1 flex gap-0.5 rounded-full bg-parchment px-0.5 py-px">
+                  <span className="sr-only">
+                    {aided}/{needed}
+                  </span>
+                  {Array.from({ length: needed }, (_, i) => (
+                    <span
+                      // biome-ignore lint/suspicious/noArrayIndexKey: they are all alike
+                      key={i}
+                      className={`size-1.5 rounded-full border border-ink ${i < aided ? 'bg-ink' : ''}`}
+                    />
+                  ))}
                 </span>
               )}
             </li>
