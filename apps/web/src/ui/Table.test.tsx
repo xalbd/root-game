@@ -10,6 +10,7 @@ import { Room } from './Room.tsx';
 beforeEach(() => {
   vi.stubGlobal('WebSocket', FakeSocket);
   Element.prototype.scrollTo = () => {};
+  Element.prototype.scrollBy = () => {};
   FakeSocket.all = [];
 });
 afterEach(() => {

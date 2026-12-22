@@ -85,6 +85,7 @@ export function Clearing({
       {...drop}
       role="button"
       tabIndex={0}
+      data-legal={legal || undefined}
       aria-label={label}
       aria-disabled={!active}
       transform={`translate(${at.x} ${at.y})`}

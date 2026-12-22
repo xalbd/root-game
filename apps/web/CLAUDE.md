@@ -10,6 +10,7 @@ React, Tailwind and an SVG board. The server's `PlayerView` is the only source o
   reconnects. `lib/token.ts` keeps the player's token in this browser.
 - Every player's key numbers stay visible on a desktop without clicking (`ui/SeatCard.tsx`). Cards, piles and whole
   faction boards open in `ui/Inspector.tsx`, beside the map and never over it. On a phone it is a sheet from below.
+- On a phone, `ui/PhoneTabs.tsx` chooses which `data-part` is under the map (`styles.css`). Desktops come first.
 - Official pictures are in `public/art`, and `lib/art.ts` finds them. Always have the same in words, for screen readers and in
   case a picture doesn't load.
 - `ui/Motions.tsx` draws pieces, and `ui/CardMotions.tsx` cards, on their way over a table that already shows the result. `lib/motion.ts` gets them from the

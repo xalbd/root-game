@@ -14,9 +14,10 @@ Last updated 2026-12-22.
 | 3. Alliance | **Done**: rules and screens. Two or three players can play a whole game |
 | 4. Vagabond | **Done**: rules and screens, with the Thief, Tinker and Ranger. **The full base game, for two to four players** |
 | 5. Table feel | **Done**: official artwork, dragging, and pieces and cards that visibly move |
-| 6. Polish | Recap and notifications done. Replay, phone layout and accessibility to do |
+| 6. Polish | Recap and notifications done. Replay and accessibility to do |
 
-The lobby offers all four factions, one seat for each. Next is milestone 6.
+The lobby offers all four factions, one seat for each. Next is milestone 6, **for desktops only**. Phones have
+a working layout, and any more work on it comes last (milestone 7).
 
 **Not checked yet**
 
@@ -24,8 +25,8 @@ The lobby offers all four factions, one seat for each. Next is milestone 6.
   spectator took 1.2 ms (slowest 1 in 100: 3.6 ms). If the room had been asleep, it took 3.7 ms (8.0 ms), and about 1 in
   1,000 of those took 13 ms. This leaves out saving. Cloudflare's own figures are in its dashboard.
 - Dragging with a finger on a real device.
-- Safari, Firefox and real phones. The browser tests play in Chromium at 1440 by 900. The phone layout was only looked at
-  in Chromium at 390 by 844.
+- Safari, Firefox and real phones. The browser tests play in Chromium at 1440 by 900, and one of them at the
+  size of an iPhone 13.
 - Four players on a screen lower than 900 pixels: the list of players scrolls there. It can also scroll late in a game,
   when several players have many crafted cards.
 
@@ -249,7 +250,8 @@ crafted effects, plus a strip designed for each faction:
 | Vagabond | Items ready / exhausted / damaged, relationships, location | Each item, quests, aid progress |
 
 - Panels never collapse on desktop. With 2 players, the opponent's whole board stays open. Details open beside the
-  map, never over it. Phones get a strip of all players above the map.
+  map, never over it. On a phone the scores, the map and one of the other parts share the screen,
+  chosen with tabs. The map scrolls by itself, to what can be chosen. Pressing the open tab again folds it away.
 - Alerts state facts, not advice: "Eyrie: no legal target for Move (Fox)", "rules 2 of 3 Fox clearings".
 - Pick an action to see legal pieces, or a piece to see legal actions. Disabled actions say why, with the rule number.
 - When your turn begins, a recap says what you lost, and what each of the others scored and did. The log can also be cut
@@ -325,7 +327,8 @@ Each ends with something playable or measurable. Milestones 0-4 are about correc
 | **3. Alliance** | Supporters, revolt, Outrage, off-turn prompts | 3-player game (first with dominance, 5.1.3); every removal trigger tested |
 | **4. Vagabond** | Items, quests, relationships, coalition | **Full base game, 4 players** |
 | **5. Table feel** | Drag and drop, animated pieces and cards, official artwork, own board | A whole turn can be played by dragging, and still by clicking |
-| **6. Polish** | Recap, replay, phone layout, accessibility, notifications | Section 8 UX checks pass |
+| **6. Polish** | Recap, replay, accessibility, notifications. Easier to understand, closer to the real game | Section 8 UX checks pass on a desktop |
+| **7. Phones** | More work on the phone layout, dragging by touch | Not planned until the owner asks |
 
 The Vagabond comes last because he breaks most assumptions: he isn't a warrior, ignores rule and can't be removed.
 Milestone 1 therefore tests his awkward cases (allied warriors, splitting hits, item damage) with throwaway fixtures

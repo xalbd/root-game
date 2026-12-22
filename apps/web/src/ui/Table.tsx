@@ -1,6 +1,6 @@
 import type { PlayerView, Seat } from '@root/engine';
 import type { RoomState } from '@root/protocol';
-import { useEffect, useMemo, useRef } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { marksFor, mentions, noMarks, type Thing } from '../lib/choose.ts';
 import { closeDetail, closeDetails, toggleDetail, useDetails } from '../lib/details.ts';
 import { groupLog, isSettingUp } from '../lib/log.ts';
@@ -20,8 +20,10 @@ import { Log } from './Log.tsx';
 import { MapPanel } from './MapPanel.tsx';
 import { NotifySetting } from './NotifySetting.tsx';
 import { OwnCards } from './OwnCards.tsx';
+import { PhoneTabs, type Tab } from './PhoneTabs.tsx';
 import { Recap } from './Recap.tsx';
 import { canRejoin, RejoinPrompt, RejoinWaiting } from './Rejoin.tsx';
+import { ScoreStrip } from './ScoreStrip.tsx';
 import { SeatCard } from './SeatCard.tsx';
 import { ShownHands } from './ShownHands.tsx';
 import { ConnectionStatus, Notice } from './Status.tsx';
@@ -63,6 +65,17 @@ export function Table({ room, view }: { room: RoomState; view: PlayerView }) {
   const isReading = useDetails((s) => s.open.length > 0);
   const decision = view.decisions[0];
   const marks = decision ? marksFor(decision, draft) : noMarks;
+  const [tab, setTab] = useState<Tab>('actions');
+  const [folded, setFolded] = useState(false);
+  // A new question, or something chosen on the map or in the hand, brings the actions up.
+  const step = `${decision?.id} ${draft.look} ${draft.steps.length}`;
+  const isMine = decision !== undefined;
+  // biome-ignore lint/correctness/useExhaustiveDependencies: whenever the question changes
+  useEffect(() => {
+    if (!isMine) return;
+    setTab('actions');
+    setFolded(false);
+  }, [step, isMine]);
   const dock = useRef<HTMLDivElement>(null);
   useKeepFocus(dock, `${decision?.id} ${draft.look} ${draft.steps.length} ${draft.amount}`);
   const isConnected = (seat: Seat) => room.players.find((p) => p.seat === seat)?.connected ?? false;
@@ -73,9 +86,23 @@ export function Table({ room, view }: { room: RoomState; view: PlayerView }) {
   );
 
   return (
-    <div data-version={room.version} className="table-grid mx-auto max-w-[120rem] gap-2 p-2 lg:p-2.5">
+    <div
+      data-version={room.version}
+      data-tab={folded ? undefined : tab}
+      className="table-grid mx-auto max-w-[120rem] gap-2 p-2 max-lg:gap-1.5 max-lg:p-1.5 lg:p-2.5"
+    >
       <TopBar room={room} />
-      <div className="grid gap-2 [grid-area:banner] max-lg:sticky max-lg:top-0 max-lg:z-10">
+      <ScoreStrip view={view} names={names} onOpen={(seat) => toggleDetail({ type: 'seat', seat })} />
+      <PhoneTabs
+        {...{ tab, folded }}
+        hand={view.you === null ? null : view.hand.length}
+        asked={decision !== undefined}
+        onTab={(next) => {
+          setFolded(next === tab && !folded);
+          setTab(next);
+        }}
+      />
+      <div className="grid gap-2 [grid-area:banner] max-lg:max-h-[40dvh] max-lg:overflow-y-auto">
         <Banner
           headline={headline(view, room.status, names, settingUp)}
           turn={settingUp ? null : view.turn}
@@ -101,7 +128,8 @@ export function Table({ room, view }: { room: RoomState; view: PlayerView }) {
       <ShownHands code={room.code} log={log} you={view.you} names={names} />
       <ol
         aria-label="Players in turn order"
-        className="relative grid min-h-0 grid-cols-2 content-start gap-1.5 [grid-area:seats] lg:grid-cols-1 lg:overflow-y-auto"
+        data-part="players"
+        className="relative grid min-h-0 content-start gap-1.5 overflow-y-auto [grid-area:seats]"
       >
         {view.seats.map((s) => (
           <SeatCard
@@ -125,7 +153,8 @@ export function Table({ room, view }: { room: RoomState; view: PlayerView }) {
       >
         <section
           aria-label="Your actions"
-          className="panel relative grid min-h-0 min-w-0 content-start gap-2 overflow-y-auto p-2.5 max-lg:sticky max-lg:bottom-0 max-lg:z-10 max-lg:max-h-[45dvh] max-lg:border-ink"
+          className="panel relative grid min-h-0 min-w-0 content-start gap-2 overflow-y-auto p-2.5 max-lg:border-ink"
+          data-part="actions"
         >
           {view.battle && <BattleSummary battle={view.battle} view={view} names={names} />}
           {view.winners.length > 0 ? (
@@ -141,21 +170,23 @@ export function Table({ room, view }: { room: RoomState; view: PlayerView }) {
             </div>
           )}
         </section>
-        {view.you === null ? (
-          <Watching room={room} />
-        ) : (
-          <OwnCards
-            {...{ view, marks, disabled, onThing }}
-            onRead={(card) => toggleDetail({ type: 'card', card })}
-            isUseful={(thing) => decision?.options.some((o) => mentions(o, thing)) ?? false}
-          />
-        )}
+        <div data-part="cards" className="min-h-0 lg:contents">
+          {view.you === null ? (
+            <Watching room={room} />
+          ) : (
+            <OwnCards
+              {...{ view, marks, disabled, onThing }}
+              onRead={(card) => toggleDetail({ type: 'card', card })}
+              isUseful={(thing) => decision?.options.some((o) => mentions(o, thing)) ?? false}
+            />
+          )}
+        </div>
       </div>
-      <div className="flex min-h-0 flex-col gap-2 [grid-area:log]">
+      <div data-part="log" className="flex min-h-0 flex-col gap-2 [grid-area:log] max-lg:overflow-y-auto">
         <Supplies view={view} />
         <Inspector view={view} names={names} />
         {!isReading && !settingUp && <Recap log={log} you={view.you} seats={seats} names={names} />}
-        <Log groups={groups} seats={view.seats} you={view.you} />
+        <Log groups={groups} seats={view.seats} you={view.you} shown={tab === 'log' && !folded} />
       </div>
       <CardMotions you={view.you} />
       <HeldThing view={view} />
@@ -165,7 +196,10 @@ export function Table({ room, view }: { room: RoomState; view: PlayerView }) {
 
 function TopBar({ room }: { room: RoomState }) {
   return (
-    <header className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 px-1 [grid-area:top]">
+    <header
+      data-part="room"
+      className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 px-1 [grid-area:top]"
+    >
       <h1 className="text-sm">
         Room <strong className="tracking-wider">{room.code}</strong>
       </h1>

@@ -80,7 +80,7 @@ export function Actions({ decision, draft, names, warning, disabled, undo, onGes
 }
 
 const Row = ({ children }: { children: ReactNode }) => (
-  <div className="relative -m-1 flex max-h-44 flex-wrap gap-2 overflow-y-auto p-1">{children}</div>
+  <div className="relative -m-1 flex flex-wrap gap-2 p-1 lg:max-h-44 lg:overflow-y-auto">{children}</div>
 );
 
 function title(stage: Stage, names: Names, faction: string): string {

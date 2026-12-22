@@ -49,6 +49,7 @@ export function Forest({ id, at, view, names, marks, onThing }: Props) {
       {...drop}
       role="button"
       tabIndex={0}
+      data-legal=""
       aria-label={`${label}. You can choose this`}
       transform={`translate(${at.x} ${at.y})`}
       className="cursor-pointer"
