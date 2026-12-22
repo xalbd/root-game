@@ -34,6 +34,10 @@ test('undo is free after recruiting, but after the dice were rolled everyone mus
   await expect(birds.page.getByRole('region', { name: 'Request to undo' })).toContainText(
     'Ann asked to take back their last action',
   );
+  // The one who answers can read what it is about, and so could the one who asked.
+  for (const p of players) {
+    await expect(p.page.getByRole('region', { name: 'Request to undo' })).toContainText(/Ann .+ in .+\./);
+  }
   await change(players, () => birds.button('Agree to undo').click());
 
   for (const p of players) {

@@ -209,6 +209,7 @@ Rules the engine core must get right from the start:
   Spending or crafting your own card isn't one.
 - Past a barrier, the other players must agree, and the request expires if they don't answer. An agreed undo **reseeds**
   the dice and reshuffles any deck cards that were seen, so nobody can use what they learned. It is logged.
+  The request names the action, taken from the log, so everyone sees only what their own log says.
 - The version number keeps rising through an undo, and decision ids are never reused.
 - Snapshots are authoritative; events feed the log and recap. Every position is kept as long as the room (at most 18 KB
   each, 8 MB for a very long game), except those an undo took back. Only the latest 40 are loaded, for undo.
