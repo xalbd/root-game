@@ -1,7 +1,9 @@
 name: CI
 
+# This repository is private, so every minute counts. A branch is checked through its pull request, and only once.
 on:
   push:
+    branches: [main]
   pull_request:
 
 permissions:
