@@ -1,0 +1,64 @@
+import type { PlayerView, Victory } from '@root/engine';
+import type { PublicLogEntry } from '@root/protocol';
+import { expect, test } from 'vitest';
+import { pointsBySource, wonBy } from './ending.ts';
+import type { Names } from './names.ts';
+
+const scored = (version: number, seat: number, points: number, reason: string) =>
+  ({
+    type: 'choice',
+    version,
+    events: [{ type: 'scored', seat, points, reason }],
+  }) as unknown as PublicLogEntry;
+
+test('adds up points by source, most first, and what cost points last', () => {
+  const log = [
+    scored(1, 0, 2, 'crafting an item'),
+    scored(2, 0, -3, 'turmoil'),
+    scored(3, 0, 3, 'roosts'),
+    scored(4, 1, 9, 'roosts'),
+    scored(5, 0, 4, 'roosts'),
+  ];
+  expect(pointsBySource(log, 0)).toEqual([
+    { source: 'roosts', points: 7 },
+    { source: 'crafting an item', points: 2 },
+    { source: 'turmoil', points: -3 },
+  ]);
+  expect(pointsBySource(log, 2)).toEqual([]);
+});
+
+const ended = (seats: { score: number; victory: Victory }[], winners: number[]) =>
+  ({
+    mapId: 'autumn',
+    clearings: [],
+    winners,
+    seats: seats.map((s, seat) => ({ ...s, seat })),
+  }) as unknown as PlayerView;
+
+test('says how the game was won', () => {
+  const names = {} as Names;
+  const points = { type: 'points' } as const;
+  expect(
+    wonBy(
+      ended(
+        [
+          { score: 12, victory: points },
+          { score: 31, victory: points },
+        ],
+        [1],
+      ),
+      names,
+    ),
+  ).toBe('With 31 points');
+  const fox = { type: 'dominance', card: 'dominance-fox', suit: 'fox' } as const;
+  expect(wonBy(ended([{ score: 11, victory: fox }], [0]), names)).toBe('By dominance (Fox)');
+  const allied = { type: 'coalition', card: 'dominance-fox', with: 1 } as const;
+  const together = ended(
+    [
+      { score: 10, victory: allied },
+      { score: 30, victory: points },
+    ],
+    [0, 1],
+  );
+  expect(wonBy(together, names)).toBe('With 30 points');
+});

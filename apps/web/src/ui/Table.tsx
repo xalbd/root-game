@@ -138,7 +138,9 @@ export function Table({ room, view: current }: { room: RoomState; view: PlayerVi
     <section
       ref={dock}
       aria-label="Your actions"
-      className="panel relative grid min-h-0 min-w-0 content-start gap-2 overflow-y-auto p-2.5 max-lg:border-ink lg:max-h-[40%] lg:shrink-0"
+      className={`panel relative grid min-h-0 min-w-0 content-start gap-2 overflow-y-auto p-2.5 max-lg:border-ink ${
+        view.winners.length > 0 && !past ? '' : 'lg:max-h-[40%] lg:shrink-0'
+      }`}
       data-part="actions"
       // What happened on a long turn needs scrolling, and has nothing else in it to focus.
       tabIndex={past ? 0 : undefined}
@@ -147,7 +149,7 @@ export function Table({ room, view: current }: { room: RoomState; view: PlayerVi
       {past ? (
         <WhatHappened group={groups.at(-1)} />
       ) : view.winners.length > 0 ? (
-        <GameOver view={view} names={names} />
+        <GameOver {...{ view, names, log }} />
       ) : decision ? (
         <>
           {isListed ? (
@@ -261,7 +263,7 @@ export function Table({ room, view: current }: { room: RoomState; view: PlayerVi
         {view.you === null && <Watching room={room} />}
         <Inspector view={view} names={names} />
         {/* A battle takes its place for as long as it is there. */}
-        {!isReading && !settingUp && !past && !view.battle && !fought && (
+        {!isReading && !settingUp && !past && !view.battle && !fought && view.winners.length === 0 && (
           <Recap
             {...{ log, seats, names }}
             you={view.you}
