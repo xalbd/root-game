@@ -71,9 +71,9 @@ export function SeatCard(props: SeatProps) {
       }`}
     >
       {/* On one line, so that nothing below it moves when the turn passes, and four players fit. */}
-      <div className="flex h-8 items-center gap-1.5">
+      <div className="relative flex h-8 items-center gap-1.5">
         <PlayerMark faction={seat.faction} className="size-7.5" />
-        <SeatName seat={seat} view={view} names={names} onOpen={onOpen} />
+        <SeatName seat={seat} view={view} names={names} onOpen={onOpen} isWide />
         <span className="min-w-0 flex-1 truncate text-xs text-muted" title={name}>
           {name}
         </span>
@@ -90,13 +90,17 @@ export function SeatName({
   view,
   names,
   onOpen,
-}: Pick<SeatProps, 'seat' | 'view' | 'names' | 'onOpen'>) {
+  isWide = false,
+}: Pick<SeatProps, 'seat' | 'view' | 'names' | 'onOpen'> & {
+  /** The whole line around it can be clicked too. */
+  isWide?: boolean;
+}) {
   const name = names.seat(seat.seat);
   return (
     <h3 className="min-w-0 shrink-0 leading-tight font-semibold">
       <button
         type="button"
-        className="max-w-28 cursor-pointer truncate underline decoration-current/50 underline-offset-3 hover:decoration-current max-lg:min-h-8 max-lg:max-w-44"
+        className={`max-w-28 cursor-pointer truncate underline decoration-current/50 underline-offset-3 hover:decoration-current max-lg:min-h-8 max-lg:max-w-44 ${isWide ? 'after:absolute after:inset-0' : ''}`}
         title={`${name}: open everything`}
         onClick={onOpen}
       >

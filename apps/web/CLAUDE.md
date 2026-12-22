@@ -9,8 +9,11 @@ React, Tailwind and an SVG board. The server's `PlayerView` is the only source o
 - `lib/store.ts` holds the room and what is selected. `lib/details.ts` holds what is open to read. `lib/connection.ts`
   reconnects. `lib/token.ts` keeps the player's token in this browser.
 - Every player's key numbers stay visible on a desktop without clicking (`ui/SeatCard.tsx`, and `ui/OwnBoard.tsx` for
-  your own). Cards, piles and whole
-  faction boards open in `ui/Inspector.tsx`, beside the map and never over it. On a phone it is a sheet from below.
+  your own). Cards, piles and more about a player open in `ui/Inspector.tsx`, beside the map. On a phone it is a sheet from
+  below. On a desktop a click on a player also lays their faction board on the lower part of the map (`ui/TheirBoard.tsx`).
+  It is drawn by the same `Board` as their own, inside `LookingOnly`: there `useAsked`, `useGrab` and `useDrop` give nothing.
+  Name the parts of a board with `BoardPart`, not `section`. A part with buttons of
+  its own has to ask `useLookingOnly` too.
 - `ui/BattleTray.tsx` shows a battle, and how it went until the next thing happens (`lib/battle.ts`, from the log).
   `ui/HitPieces.tsx` makes the pieces that can take hits clickable. A crafted card shown as a `PlayedCard` is pressed to
   use it. A piece on the map that takes a card says so with `takesCardFor` in its `PieceLook`.

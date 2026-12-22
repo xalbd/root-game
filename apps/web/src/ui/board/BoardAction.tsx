@@ -3,6 +3,7 @@ import { type ReactNode, useId } from 'react';
 import { isWayOut, type Thing, thingOf } from '../../lib/choose.ts';
 import { actionSpot } from '../../lib/drop.ts';
 import { gesture } from '../../lib/store.ts';
+import { useLookingOnly } from '../lookingOnly.ts';
 import { useDrop } from '../useDrag.ts';
 import { useAction, useAsked } from './useAsked.ts';
 
@@ -31,8 +32,16 @@ export function BoardAction({
   const { decision } = useAsked();
   const drop = useDrop(actionSpot(action));
   const tip = useId();
+  const looking = useLookingOnly();
   const isPlace = place !== undefined && !!decision?.options.some((o) => o.to && thingOf(o.to) === place);
   const can = options.length > 0 || isPlace;
+  if (looking) {
+    return (
+      <span className={`flex ${className}`}>
+        <span className="board-action board-action-printed flex-1">{children}</span>
+      </span>
+    );
+  }
   return (
     <span className={`group/tip relative flex ${className}`}>
       <button
@@ -69,6 +78,8 @@ const Tip = ({ id, why }: { id: string; why: Unavailable }) => (
 /** Whatever moves on without doing anything else, such as ending the turn. Always in the same place. */
 export function MoveOn({ idle, isTurn }: { idle: string; isTurn: boolean }) {
   const { decision } = useAsked();
+  const looking = useLookingOnly();
+  if (looking) return null;
   const ways = (isTurn && decision?.options.filter((o) => isWayOut(o.action))) || [];
   if (ways.length === 0) {
     return (

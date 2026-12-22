@@ -2,6 +2,7 @@ import { CLOSE_REPLACED, type RoomState } from '@root/protocol';
 import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import { showAllChoices } from '../lib/allChoices.ts';
+import { openWithin } from '../lib/details.ts';
 import { FakeSocket } from '../test/fakeSocket.ts';
 import { decisionOf, newGame, act as play, realGame, roomFor } from '../test/fixtures.ts';
 import { Room } from './Room.tsx';
@@ -527,6 +528,27 @@ describe('a real game', () => {
     expect(document.activeElement?.textContent).toBe('Ben');
     fireEvent.keyDown(document.body, { key: 'Escape' });
     expect(screen.queryByRole('region', { name: 'Ben' })).toBeNull();
+  });
+
+  test("lays out another player's board, only to look at", () => {
+    show(roomFor(realGame(), 0));
+    click(/^Ben, open everything/);
+    const board = within(screen.getByRole('region', { name: "Ben's board" }));
+    expect(board.getByRole('group', { name: 'Decree' }).textContent).toContain('Loyal Vizier');
+    // It is Ana's turn, and Ana can march and battle. That is not for this board to offer.
+    expect(board.queryByRole('button', { name: /^(Craft|Move|Battle)/ })).toBeNull();
+    expect(board.getByRole('button', { name: /^Roost 2/ })).toHaveProperty('disabled', true);
+    expect(document.querySelector('[aria-label="Ben\'s board"] :is([data-drop], [data-grab])')).toBeNull();
+    click("Close Ben's board");
+    expect(screen.queryByRole('region', { name: "Ben's board" })).toBeNull();
+    expect(screen.queryByRole('region', { name: 'Ben' })).toBeNull();
+  });
+
+  test('keeps their board open while a card on it is read', () => {
+    show(roomFor(realGame(), 1));
+    click(/^Ana, open everything/);
+    act(() => openWithin({ type: 'card', card: 'ambush-bird-1' }));
+    expect(screen.getByRole('region', { name: "Ana's board" })).toBeTruthy();
   });
 
   test('asks before a turn is ended with actions left', () => {

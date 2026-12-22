@@ -398,6 +398,21 @@ body:has([data-held]) [data-grab] {
   }
 }
 
+/* Made to fit on the map, so that it covers nothing beside it. The numbers are the map's width over the board's. */
+.their-board {
+  zoom: 0.93;
+}
+@media (width < 90rem) {
+  .their-board {
+    zoom: 0.75;
+  }
+}
+@media (width >= 90rem) and (min-aspect-ratio: 5 / 3) {
+  .their-board {
+    zoom: 1;
+  }
+}
+
 /* The parts of a faction board (ui/board). */
 .board-box {
   position: relative;
@@ -429,6 +444,9 @@ body:has([data-held]) [data-grab] {
   font-weight: 600;
   white-space: nowrap;
   color: var(--color-muted);
+}
+.board-action-printed {
+  color: var(--color-ink);
 }
 .board-action-can {
   cursor: pointer;

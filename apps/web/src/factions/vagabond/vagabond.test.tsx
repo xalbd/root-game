@@ -92,7 +92,7 @@ describe('the panel', () => {
       show(roomFor(game, viewer));
       expect(document.body.textContent).toContain('Damaged');
       if (viewer === 0) {
-        const damaged = within(screen.getByRole('region', { name: 'Damaged' }));
+        const damaged = within(screen.getByRole('group', { name: 'Damaged' }));
         expect(damaged.getByRole('button').ariaLabel).toContain('Bag');
         continue;
       }

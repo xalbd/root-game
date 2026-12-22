@@ -2,6 +2,7 @@ import type { FactionId, Seat, Subject } from '@root/engine';
 import { mentions, thingOf } from '../../lib/choose.ts';
 import { useHeld } from '../../lib/drag.ts';
 import { gesture } from '../../lib/store.ts';
+import { useLookingOnly } from '../lookingOnly.ts';
 import { PieceIcon } from '../PieceIcon.tsx';
 import { PlayerMark } from '../PlayerMark.tsx';
 import { useGrab } from '../useDrag.ts';
@@ -25,6 +26,7 @@ export function BoardPiece({ seat, faction, piece, label, count, className = 'si
     piece === 'warrior' ? { type: 'warrior', seat } : { type: 'piece', seat, ...piece };
   const thing = thingOf(subject);
   const from = thingOf({ at: 'supply', seat });
+  const looking = useLookingOnly();
   const grab = useGrab(thing, from);
   const isHeld = useHeld(({ held }) => held?.grab.thing === thing && held.grab.from === from);
   const fromHere = decision?.options.filter((o) => o.from?.at === 'supply' && mentions(o, thing)) ?? [];
@@ -34,6 +36,7 @@ export function BoardPiece({ seat, faction, piece, label, count, className = 'si
     <button
       type="button"
       {...grab}
+      disabled={looking}
       aria-label={label}
       aria-disabled={!can}
       aria-pressed={can ? isChosen : undefined}

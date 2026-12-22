@@ -3,6 +3,7 @@ import { askForPile } from '../../lib/details.ts';
 import { actionSpot } from '../../lib/drop.ts';
 import { count, suitName } from '../../lib/names.ts';
 import { BoardAction, MoveOn } from '../../ui/board/BoardAction.tsx';
+import { BoardPart } from '../../ui/board/BoardPart.tsx';
 import { BoardPiece } from '../../ui/board/BoardPiece.tsx';
 import { CraftedBox } from '../../ui/board/CraftedBox.tsx';
 import { Phase } from '../../ui/board/Phase.tsx';
@@ -54,7 +55,7 @@ export function AllianceBoard({ seat, phase, onCard }: PanelProps) {
       </div>
       <div className="flex min-h-0 flex-col gap-1.5">
         <CraftedBox seat={seat} onCard={onCard} />
-        <section
+        <BoardPart
           aria-label="Supply"
           className="board-box flex items-center justify-evenly px-1.5 pt-0.5 pb-1.5"
         >
@@ -66,7 +67,7 @@ export function AllianceBoard({ seat, phase, onCard }: PanelProps) {
             count={warriors}
             label={`${count(warriors, 'warrior')} neither on the map nor officers`}
           />
-        </section>
+        </BoardPart>
         <div className="board-box flex flex-col p-1 [&>*]:justify-center">
           <MoveOn idle="End turn" isTurn={phase !== null} />
         </div>
@@ -80,8 +81,14 @@ function Supporters({ seat }: { seat: SeatView }) {
   const { capacity } = seat.summary as AllianceSummary;
   const { count: held = 0, cards } = seat.piles.supporters ?? {};
   const drop = useDrop(actionSpot('mobilize'));
+  const backs = Array.from({ length: Math.min(held, 3) }, (_, i) => (
+    // biome-ignore lint/suspicious/noArrayIndexKey: backs of cards
+    <span key={i} className="absolute" style={{ left: i * 5, top: i * 4 }}>
+      <CardBack className="h-20 w-14 rounded-md shadow" />
+    </span>
+  ));
   return (
-    <section
+    <BoardPart
       {...drop}
       aria-label="Supporters"
       className="board-box flex flex-col items-center justify-between px-1 pb-1.5 text-xs"
@@ -91,32 +98,32 @@ function Supporters({ seat }: { seat: SeatView }) {
         {held}
         {capacity !== null && ` of ${capacity}`}
       </p>
-      <button
-        type="button"
-        aria-label="Look at your supporters"
-        className="relative h-22 w-18 cursor-pointer"
-        onClick={() => askForPile('supporters')}
-      >
-        {Array.from({ length: Math.min(held, 3) }, (_, i) => (
-          <span
-            // biome-ignore lint/suspicious/noArrayIndexKey: backs of cards
-            key={i}
-            className="absolute"
-            style={{ left: i * 5, top: i * 4 }}
+      {cards ? (
+        <>
+          <button
+            type="button"
+            aria-label="Look at your supporters"
+            className="relative h-22 w-18 cursor-pointer"
+            onClick={() => askForPile('supporters')}
           >
-            <CardBack className="h-20 w-14 rounded-md shadow" />
-          </span>
-        ))}
-      </button>
-      <SuitCounts cards={cards ?? []} />
-      <p className="text-[0.625rem] whitespace-nowrap text-muted">Only you see which</p>
-    </section>
+            {backs}
+          </button>
+          <SuitCounts cards={cards} />
+          <p className="text-[0.625rem] whitespace-nowrap text-muted">Only you see which</p>
+        </>
+      ) : (
+        <>
+          <div className="relative h-22 w-18">{backs}</div>
+          <p className="text-center text-[0.625rem] text-muted">Only their player sees which</p>
+        </>
+      )}
+    </BoardPart>
   );
 }
 
 function Bases({ seat }: { seat: SeatView }) {
   return (
-    <section aria-label="Bases" className="board-box flex items-center gap-2.5 px-2 py-1">
+    <BoardPart aria-label="Bases" className="board-box flex items-center gap-2.5 px-2 py-1">
       <h3 className="font-heading text-sm">Bases</h3>
       {SUITS.map((suit) => {
         const name = `base-${suit}`;
@@ -141,7 +148,7 @@ function Bases({ seat }: { seat: SeatView }) {
           </span>
         );
       })}
-    </section>
+    </BoardPart>
   );
 }
 
@@ -150,7 +157,7 @@ function Officers({ seat, left }: { seat: SeatView; left: number | null }) {
   const drop = useDrop(actionSpot('train'));
   const ready = left ?? seat.boxed;
   return (
-    <section
+    <BoardPart
       {...drop}
       aria-label="Officers"
       title="Each allows one military operation every Evening"
@@ -171,7 +178,7 @@ function Officers({ seat, left }: { seat: SeatView; left: number | null }) {
           <PlayerMark faction={seat.faction} className="size-7" />
         </span>
       ))}
-    </section>
+    </BoardPart>
   );
 }
 
@@ -179,7 +186,7 @@ function SympathyTrack({ seat }: { seat: SeatView }) {
   const { sympathy } = seat.summary as AllianceSummary;
   const { cost: costs, points: allPoints } = SYMPATHY_TRACK;
   return (
-    <section aria-label="Sympathy" className="board-box flex items-center py-0.5 pr-1 pl-2">
+    <BoardPart aria-label="Sympathy" className="board-box flex items-center py-0.5 pr-1 pl-2">
       <h3 className="w-16 font-heading text-sm">Sympathy</h3>
       <ol className="flex flex-1">
         {allPoints.map((points, i) => {
@@ -200,6 +207,6 @@ function SympathyTrack({ seat }: { seat: SeatView }) {
           );
         })}
       </ol>
-    </section>
+    </BoardPart>
   );
 }

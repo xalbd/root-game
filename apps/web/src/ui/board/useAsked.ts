@@ -1,16 +1,21 @@
 import type { Decision, Option, Unavailable } from '@root/engine';
 import { type Draft, emptyDraft, stageOf } from '../../lib/choose.ts';
 import { useRoom } from '../../lib/store.ts';
+import { useLookingOnly } from '../lookingOnly.ts';
 
 interface Asked {
   decision: Decision | null;
   draft: Draft;
 }
 
-/** What this player is being asked, and what they have chosen so far. Nothing while they look back or are offline. */
+/**
+ * What this player is being asked, and what they have chosen so far. Nothing while they look back or are offline,
+ * and nothing for what lies on somebody else's board.
+ */
 export function useAsked(): Asked {
   const { room, draft, status, lookingAt } = useRoom();
-  const isOpen = room && !room.readOnly && status === 'live' && lookingAt === null;
+  const looking = useLookingOnly();
+  const isOpen = !looking && room && !room.readOnly && status === 'live' && lookingAt === null;
   const decision = isOpen ? room.view?.decisions[0] : null;
   if (!decision) return { decision: null, draft: emptyDraft };
   return { decision, draft: draft.decisionId === decision.id ? draft : emptyDraft };

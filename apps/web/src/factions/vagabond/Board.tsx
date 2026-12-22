@@ -16,8 +16,10 @@ import { itemName, join, suitName } from '../../lib/names.ts';
 import { gesture } from '../../lib/store.ts';
 import { BoardAction, MoveOn } from '../../ui/board/BoardAction.tsx';
 import { BoardItem } from '../../ui/board/BoardItem.tsx';
+import { BoardPart } from '../../ui/board/BoardPart.tsx';
 import { Phase } from '../../ui/board/Phase.tsx';
 import { PickCard } from '../../ui/board/PickCard.tsx';
+import { ScrollList } from '../../ui/board/ScrollList.tsx';
 import { useAction } from '../../ui/board/useAsked.ts';
 import { ItemIcon, SuitIcon } from '../../ui/icons.tsx';
 import { PlayedCard } from '../../ui/PlayedCard.tsx';
@@ -33,14 +35,14 @@ export function VagabondBoard(props: PanelProps) {
   const { options } = useAction('chooseCharacter');
   if (options.length > 0) {
     return (
-      <section
+      <BoardPart
         aria-label="Choose your character"
         className="flex min-h-0 flex-1 items-center justify-center gap-6"
       >
         {options.map((o) => (
           <PickCard key={o.id} option={o} art={cardArt(o.id)} text={o.label} />
         ))}
-      </section>
+      </BoardPart>
     );
   }
   return (
@@ -54,13 +56,13 @@ export function VagabondBoard(props: PanelProps) {
             className="w-full rounded-md shadow"
           />
         )}
-        <ul aria-label="Crafted" className="relative flex min-h-0 flex-col gap-0.5 overflow-y-auto">
+        <ScrollList aria-label="Crafted" className="relative flex flex-col gap-0.5">
           {seat.play.map((card) => (
             <li key={card} className="flex">
               <PlayedCard card={card} onOpen={onCard} />
             </li>
           ))}
-        </ul>
+        </ScrollList>
       </div>
       <Phases {...props} />
       <div className="flex min-h-0 flex-col gap-1.5">
@@ -182,10 +184,10 @@ function Items({ seat }: Pick<PanelProps, 'seat'>) {
   const damaged = rest.filter((i) => i.damaged);
   const satchel = rest.filter((i) => !i.damaged);
   return (
-    <div className="grid min-h-0 flex-1 grid-cols-[minmax(0,1fr)_4.75rem] gap-1.5">
-      <section aria-label="Satchel" className="board-box flex min-h-0 flex-col px-2 pb-1">
+    <div className="grid min-h-0 flex-1 grid-cols-[1.4fr_1fr] grid-rows-[minmax(0,1fr)_auto] gap-1.5">
+      <BoardPart aria-label="Satchel" className="board-box flex min-h-0 flex-col px-2 pb-1">
         <h3 className="font-heading text-sm leading-5">Satchel</h3>
-        <ul className="relative flex min-h-0 flex-1 flex-wrap content-start gap-1.5 overflow-y-auto p-1">
+        <ScrollList className="relative flex flex-1 flex-wrap content-start gap-1.5 p-1">
           {satchel.map((held) => (
             <li key={held.id}>
               <BoardItem
@@ -195,38 +197,38 @@ function Items({ seat }: Pick<PanelProps, 'seat'>) {
               />
             </li>
           ))}
-        </ul>
-        <div className="flex justify-between">
-          {TRACKS.map(({ item, title, does }) => (
-            <section key={item} aria-label={title} title={does}>
-              <h4 className="font-heading text-xs leading-4">{title}</h4>
-              <div className="flex">
-                {Array.from({ length: TRACK_SPACES }, (_, i) => {
-                  const held = tracks[item][i];
-                  return held ? (
-                    <BoardItem key={held.id} seat={seat.seat} held={held} className="size-5" />
-                  ) : (
-                    // biome-ignore lint/suspicious/noArrayIndexKey: the spaces of the board
-                    <span key={i} className="rounded-sm border border-dashed border-[#a68a56]">
-                      <ItemIcon item={item} className="size-5 opacity-20 grayscale" />
-                    </span>
-                  );
-                })}
-              </div>
-            </section>
-          ))}
-        </div>
-      </section>
-      <section aria-label="Damaged" className="board-box flex min-h-0 flex-col px-1.5 pb-1">
+        </ScrollList>
+      </BoardPart>
+      <BoardPart aria-label="Damaged" className="board-box flex min-h-0 flex-col px-1.5 pb-1">
         <h3 className="font-heading text-sm leading-5">Damaged</h3>
-        <ul className="relative flex min-h-0 flex-wrap content-start gap-1.5 overflow-y-auto p-0.5">
+        <ScrollList className="relative flex flex-wrap content-start gap-1.5 p-0.5">
           {damaged.map((held) => (
             <li key={held.id}>
               <BoardItem seat={seat.seat} held={held} className="size-6.5" />
             </li>
           ))}
-        </ul>
-      </section>
+        </ScrollList>
+      </BoardPart>
+      <div className="board-box col-span-2 flex justify-between px-2 pb-1">
+        {TRACKS.map(({ item, title, does }) => (
+          <BoardPart key={item} aria-label={title} title={does}>
+            <h4 className="font-heading text-xs leading-4">{title}</h4>
+            <div className="flex">
+              {Array.from({ length: TRACK_SPACES }, (_, i) => {
+                const held = tracks[item][i];
+                return held ? (
+                  <BoardItem key={held.id} seat={seat.seat} held={held} className="size-6" />
+                ) : (
+                  // biome-ignore lint/suspicious/noArrayIndexKey: the spaces of the board
+                  <span key={i} className="rounded-sm border border-dashed border-[#a68a56]">
+                    <ItemIcon item={item} className="size-6 opacity-20 grayscale" />
+                  </span>
+                );
+              })}
+            </div>
+          </BoardPart>
+        ))}
+      </div>
     </div>
   );
 }
@@ -238,7 +240,7 @@ function Relationships({ seat, others }: PanelProps) {
     Object.values(STEPS).find((step) => step.to === status)?.points ??
     (status === 'allied' ? POINTS_FOR_AIDING_ALLY : null);
   return (
-    <section
+    <BoardPart
       aria-label="Relationships"
       className="board-box grid grid-cols-[1fr_1.35fr_0.8fr_0.8fr_1.25fr] text-center"
     >
@@ -265,7 +267,7 @@ function Relationships({ seat, others }: PanelProps) {
           </div>
         );
       })}
-    </section>
+    </BoardPart>
   );
 }
 
@@ -299,7 +301,7 @@ function Other({
 function Quests({ seat, onCard }: PanelProps) {
   const { quests } = seat.summary as VagabondSummary;
   return (
-    <section aria-label="Quests" className="board-box flex min-h-0 flex-col gap-1 px-1.5 pb-1.5">
+    <BoardPart aria-label="Quests" className="board-box flex min-h-0 flex-col gap-1 px-1.5 pb-1.5">
       <h3 className="flex items-baseline justify-between font-heading text-sm leading-5">
         Quests
         <span className="font-sans text-[0.6875rem] font-medium">{quests.done.length} done</span>
@@ -311,7 +313,7 @@ function Quests({ seat, onCard }: PanelProps) {
           </li>
         ))}
       </ul>
-    </section>
+    </BoardPart>
   );
 }
 
