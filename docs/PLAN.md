@@ -12,16 +12,19 @@ Last updated 2026-12-22.
 | 1. Core | **Done** |
 | 2. Marquise + Eyrie | **Done**: rules, card effects, lobby and screens |
 | 3. Alliance | **Done**: rules and screens. Two or three players can play a whole game |
-| 4. Vagabond | Rules in progress. Screens to do |
+| 4. Vagabond | Rules done, with the Thief, Tinker and Ranger. Screens to do |
 | 5. Table feel, 6. Polish | Not started |
 
-The lobby offers the factions that have screens, one seat for each: Marquise, Eyrie and Alliance.
+The lobby offers the factions that have screens, one seat for each. So a room takes three players until
+the Vagabond has its screens.
 
 **Not checked yet**
 
 - The printed numbers, against a physical copy ([docs/check](check/README.md)).
 - Processor time per move on Cloudflare. On a development machine, the engine takes about 0.1 ms per step.
-- Phones, Safari and Firefox. The browser tests run in Chromium only.
+- Safari, Firefox and real phones. The browser tests play in Chromium at 1440 by 900. The phone layout was only looked at
+  in Chromium at 390 by 844.
+- Four players on screen, beyond a made-up crowded board.
 
 ## 1. Goal and scope
 
@@ -87,6 +90,11 @@ Where the Law leaves room, this is what the app does. Change one if you play it 
 | Alliance, full stack (8.2.3.1) | Mobilizing is allowed and Outrage is still paid. Either way the card is discarded face up |
 | Alliance, officers lost in Evening (8.6.1) | Operations already taken count against the new number of officers |
 | Outrage, forced moves (8.2.6, 1.5.5) | The owner of the warriors pays, so the Alliance never does |
+| Vagabond, refresh (9.4.1) | Damaged items can be flipped face up too, and stay damaged |
+| Vagabond, moving with an ally (9.2.9.2.2, 9.4.2) | Also on a Slip between clearings, never into or out of a forest. The ally must be able to make the move by the usual rules |
+| Vagabond, ally in battle (9.2.9.2.4) | Once all items are damaged, the ally's warriors must take the remaining hits. One ally may help against another |
+| Vagabond, Aid and Steal (9.5.4, 9.5.9) | A coalition partner can be aided or robbed: the rules say "a player with faction pieces there", not "an enemy" |
+| Ranger, Hideout (9.5.9) | With fewer than three damaged items, repairs them all |
 | Better Burrow Bank | You draw first, then choose which enemy draws |
 | Brutal Tactics | The defender scores before the hits land, and can win by it |
 | Codebreakers | Can look at a coalition partner's hand: the card says "another player" |
@@ -182,7 +190,8 @@ Rules the engine core must get right from the start:
 ### 4.3 Undo and saves
 
 - Undo is free back to the last barrier. A barrier is **new information, or another seat's answer**: dice, draws,
-  looking at a hand, random takes, ruins, new quests. Spending or crafting your own card isn't one.
+  looking at a hand, random takes, ruins, new quests, what another player's supporters lose with a base.
+  Spending or crafting your own card isn't one.
 - Past a barrier, the other players must agree, and the request expires if they don't answer. An agreed undo **reseeds**
   the dice and reshuffles any deck cards that were seen, so nobody can use what they learned. It is logged.
 - The version number keeps rising through an undo, and decision ids are never reused.
@@ -332,7 +341,7 @@ tester that writes tests from the Law without reading the implementation.
 | Rule interactions take far longer than the UI | One pull request per faction; tests by Law number; random bots with every faction |
 | 10 ms CPU limit on Cloudflare's free plan | Measure on the first deploy; the paid plan is $5/month |
 | Wrong board or card values | Compare with a physical copy using [docs/check](check/README.md). **Not done yet** |
-| Always asking about ambushes slows long games | Players can pre-set "decline ambushes until my next turn" |
+| Always asking about ambushes slows long games | Players can pre-set "decline ambushes until my next turn". **Not built yet** |
 
 ## 10. Open questions
 

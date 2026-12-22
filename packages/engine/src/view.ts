@@ -193,10 +193,27 @@ export function redactEvent(
   }
 }
 
-/** Whether everybody could already know everything that these events tell. If not, they can't simply be undone. */
-export function revealsNothing(s: GameState, events: GameEvent[], rules: Rules = appRules): boolean {
+/**
+ * Whether everybody could already know everything that these events tell. If not, the player whose choice led to them
+ * can't simply undo it.
+ */
+export function revealsNothing(
+  s: GameState,
+  by: Seat,
+  events: GameEvent[],
+  rules: Rules = appRules,
+): boolean {
+  const visibilityOf = (seat: Seat, pile: string) =>
+    rules.factions[s.setup.factions[seat] ?? '']?.piles?.[pile];
+  const hidesCards = (seat: Seat) =>
+    Object.entries(s.seats[seat]?.piles ?? {}).some(
+      ([pile, cards]) => cards.length > 0 && visibilityOf(seat, pile) === 'owner',
+    );
   return !events.some((e) => {
     switch (e.type) {
+      // 8.2.4: which supporters go with a base tells something, even if none do.
+      case 'piecesRemoved':
+        return e.pieces.some((p) => p.kind === 'building' && p.seat !== by && hidesCards(p.seat));
       case 'diceRolled':
       case 'deckShuffled':
       case 'handShown':
@@ -208,12 +225,14 @@ export function revealsNothing(s: GameState, events: GameEvent[], rules: Rules =
       case 'cardMoved': {
         const { from, to } = e;
         if (from.zone === 'deck') return true;
+        if (from.zone !== 'hand' && from.zone !== 'pile') return false;
         if (from.zone === 'pile') {
-          const module = rules.factions[s.setup.factions[from.seat] ?? ''];
-          if (module?.piles?.[from.pile] === 'none') return true;
+          const visibility = visibilityOf(from.seat, from.pile);
+          if (visibility === 'all') return false;
+          if (visibility === 'none') return true;
         }
-        // Showing your own card is your own choice. Another player learning it privately can't be taken back.
-        return 'seat' in from && 'seat' in to && from.seat !== to.seat;
+        // Showing your own card is your own choice. Another player's card, or telling only one of them, is not.
+        return from.seat !== by || ('seat' in to && to.seat !== from.seat);
       }
       default:
         return false;

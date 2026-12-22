@@ -59,8 +59,8 @@ test('undo shuffles again what nobody could know, and nothing else', () => {
 });
 test('what somebody has learned cannot simply be undone', () => {
   const { state } = table();
-  const move = (from: object, to: object) =>
-    revealsNothing(state, [{ type: 'cardMoved', card: 'make-tea-3', from, to } as never], stubRules);
+  const move = (from: object, to: object, by = 0) =>
+    revealsNothing(state, by, [{ type: 'cardMoved', card: 'make-tea-3', from, to } as never], stubRules);
   const [hand, theirs] = [
     { zone: 'hand', seat: 0 },
     { zone: 'hand', seat: 1 },
@@ -68,9 +68,14 @@ test('what somebody has learned cannot simply be undone', () => {
   expect(move(hand, { zone: 'discard' })).toBe(true);
   expect(move(hand, { zone: 'pile', seat: 0, pile: 'supporters' })).toBe(true);
   expect(move(hand, theirs)).toBe(false);
+  // Somebody else's card, turned up by what you did.
+  expect(move(hand, { zone: 'discard' }, 1)).toBe(false);
+  expect(move({ zone: 'pile', seat: 0, pile: 'supporters' }, { zone: 'discard' })).toBe(true);
+  expect(move({ zone: 'pile', seat: 0, pile: 'supporters' }, { zone: 'discard' }, 1)).toBe(false);
+  expect(move({ zone: 'pile', seat: 2, pile: 'decree' }, { zone: 'discard' }, 1)).toBe(true);
   expect(move({ zone: 'deck' }, hand)).toBe(false);
   expect(move({ zone: 'pile', seat: 1, pile: 'questDeck' }, theirs)).toBe(false);
-  expect(revealsNothing(state, [{ type: 'handShown', seat: 0, to: 1, cards: [] }], stubRules)).toBe(false);
+  expect(revealsNothing(state, 0, [{ type: 'handShown', seat: 0, to: 1, cards: [] }], stubRules)).toBe(false);
 });
 test('two modules cannot take the same name', () => {
   expect(() => createRules(sharedFrames, [cats, cats], [])).toThrow();

@@ -70,7 +70,7 @@ export function applyIntent(s: Session, seat: Seat, intent: Intent): SessionResu
   const snapshot: Snapshot = {
     version: s.version,
     seat,
-    barrier: !revealsNothing(s.state, r.events),
+    barrier: !revealsNothing(s.state, seat, r.events),
     before: s.state,
   };
   return {

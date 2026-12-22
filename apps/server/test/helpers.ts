@@ -145,13 +145,13 @@ export async function until(ready: () => boolean) {
 }
 
 /** A started game: `seats` are the players' tabs in seat order. */
-export async function startGame(names = ['Ann', 'Bob']) {
+export async function startGame(names = ['Ann', 'Bob'], factions = TOY_FACTIONS) {
   const code = await createRoom();
   const joined: JoinReply[] = [];
   for (const name of names) joined.push(await joinRoom(code, name));
   const tabs = await Promise.all(joined.map((j) => Tab.enter(code, j.token)));
   const spectator = await Tab.enter(code);
-  for (const [i, tab] of tabs.entries()) tab.chooseFaction(TOY_FACTIONS[i] ?? null);
+  for (const [i, tab] of tabs.entries()) tab.chooseFaction(factions[i] ?? null);
   await until(() => tabs[0]?.latest.players.every((p) => p.faction) ?? false);
   tabs[0]?.send({ type: 'start' });
   await sync([...tabs, spectator], 0, 'playing');

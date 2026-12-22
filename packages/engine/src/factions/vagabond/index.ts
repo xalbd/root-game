@@ -1,0 +1,103 @@
+import type { FactionModule, Game } from '../../core/module.ts';
+import type { Seat } from '../../core/types.ts';
+import { suitsOf } from '../../rules/queries.ts';
+import { aided } from './aid.ts';
+import { askAlly, battleHooks } from './battle.ts';
+import { birdsong } from './birdsong.ts';
+import { type Character, type Relationship, STEPS } from './board.ts';
+import { daylight } from './daylight.ts';
+import { evening } from './evening.ts';
+import { damage, hostile, removalHooks } from './hostility.ts';
+import { drawCount, exhaust, itemLimit, readyItems } from './items.ts';
+import { DECK, DONE, OPEN, questsIn } from './quests.ts';
+import { setup } from './setup.ts';
+import {
+  characterOf,
+  clearingOf,
+  evolve,
+  isHostile,
+  type Own,
+  type OwnEvent,
+  othersOf,
+  record,
+  redact,
+  relationOf,
+} from './state.ts';
+import { ownMoves } from './travel.ts';
+
+export type { Relationship } from './board.ts';
+export type VagabondSummary = {
+  character: Character | null;
+  relationships: Record<
+    Seat,
+    {
+      status: Relationship;
+      /** Aids that still count this turn. */
+      aided: number;
+      /** Aids needed for the next step, null if none. */
+      needed: number | null;
+    }
+  >;
+  /** The three open quests, and the completed ones, by id. */
+  quests: { open: string[]; done: string[] };
+  itemLimit: number;
+  /** Cards drawn each Evening. */
+  draw: number;
+};
+
+const summary = (g: Game, seat: Seat): VagabondSummary => ({
+  character: characterOf(g, seat),
+  relationships: Object.fromEntries(
+    othersOf(g, seat).map((other) => {
+      const { status, aided } = relationOf(g, seat, other);
+      return [other, { status, aided, needed: STEPS[status]?.aids ?? null }];
+    }),
+  ),
+  quests: { open: [...questsIn(g, seat, OPEN)], done: [...questsIn(g, seat, DONE)] },
+  itemLimit: itemLimit(g, seat),
+  draw: drawCount(g, seat),
+});
+
+/** Law 9, for one Vagabond in a game (without 9.7). */
+export const vagabond: FactionModule<Own, OwnEvent> = {
+  id: 'vagabond',
+  setupOrder: 'D',
+  pieces: { pawn: { kind: 'pawn', count: 1 } },
+  piles: { [DECK]: 'none', [OPEN]: 'all', [DONE]: 'all' },
+  initial: () => ({ character: null, relations: {} }),
+  setup: 'vagabond.setup',
+  phases: { birdsong: 'vagabond.birdsong', daylight: 'vagabond.daylight', evening: 'vagabond.evening' },
+  offers: { daylight: 'none' },
+  frames: {
+    'vagabond.setup': setup,
+    'vagabond.birdsong': birdsong,
+    'vagabond.daylight': daylight,
+    'vagabond.evening': evening,
+    'vagabond.aid': aided,
+    'vagabond.ally': askAlly,
+    'vagabond.hostile': hostile,
+    'vagabond.damage': damage,
+  },
+  // 9.2.1 and 9.5.8. Not limited to once per turn, since a hammer that is face up again can be used again.
+  crafters(g, seat) {
+    const here = clearingOf(g, seat);
+    const suits = here === null ? [] : suitsOf(g, here);
+    return readyItems(g, seat, 'hammer').map(({ id }) => ({ id, suits }));
+  },
+  activate: exhaust,
+  evolve,
+  redact,
+  summary,
+  hooks: {
+    movesWithoutRule: () => true, // 9.2.3
+    ownMoves,
+    formsCoalitions: true, // 9.2.8
+    // 9.2.9.3.4
+    onCoalition(c, { seat }, partner) {
+      if (!isHostile(c, seat, partner)) return;
+      record(c, seat, { type: 'relationshipChanged', seat: partner, status: 'indifferent' });
+    },
+    ...battleHooks,
+    ...removalHooks,
+  },
+};
