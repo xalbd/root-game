@@ -18,8 +18,10 @@ test('undo is free after recruiting, but after the dice were rolled everyone mus
   await expect(cats.button('Ask to undo')).toBeEnabled();
 
   await attack(cats, birds, players);
-  // Asked about an ambush or not, everyone's answers lead to a roll.
-  while (!(await cats.logInBattle.getByText(/Dice: /).count())) {
+  // Asked about an ambush or not, everyone's answers lead to a roll, unless an ambush ends the battle before it.
+  // That was the other player's choice, so it can't be taken back freely either.
+  const past = /Dice: |Bob ambushed/;
+  while (!(await cats.logInBattle.getByText(past).count())) {
     const next = await whoDecides(players);
     await change(players, () => choose(next));
   }
@@ -29,11 +31,18 @@ test('undo is free after recruiting, but after the dice were rolled everyone mus
     'Still to answer: Bob',
   );
   // Nothing is taken back until the other player agrees.
-  await expect(cats.logInBattle).toContainText(/Dice: /);
+  await expect(cats.logInBattle).toContainText(past);
   expect(cats.version).toBe(version);
   await expect(birds.page.getByRole('region', { name: 'Request to undo' })).toContainText(
     'Ann asked to take back their last action',
   );
+  // The one who answers can read what it is about, and so could the one who asked.
+  // It is the attack, or Ann's answer about an ambush if that came later.
+  for (const p of players) {
+    await expect(p.page.getByRole('region', { name: 'Request to undo' })).toContainText(
+      /(last action|after it)\. ?Ann .+\. ?Still/,
+    );
+  }
   await change(players, () => birds.button('Agree to undo').click());
 
   for (const p of players) {

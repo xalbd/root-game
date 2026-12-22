@@ -2,7 +2,7 @@ import { answerUndo, logRejoin, type PublicEvent, requestUndo, type Session } fr
 import type { PublicLogEntry } from '@root/protocol';
 import { describe, expect, test } from 'vitest';
 import { act, namesFor, newGame, publicLog, realGame } from '../test/fixtures.ts';
-import { groupLog, sinceLastTurn, spliceLog, undoneVersions } from './log.ts';
+import { groupLog, sinceLastTurn, spliceLog, undoneVersions, wouldUndo } from './log.ts';
 import { sentence } from './sentence.ts';
 
 const names = namesFor(newGame(3));
@@ -102,14 +102,14 @@ describe('a real game', () => {
   });
 });
 
-describe('grouping', () => {
-  const ambush = newGame(2, (s) => {
-    s.hands = [['anvil-fox-1'], ['ambush-fox-1']];
-    s.board.c6 = { warriors: { 0: 4, 1: 4 }, buildings: [], tokens: [], ruin: null };
-  });
+const ambushed = newGame(2, (s) => {
+  s.hands = [['anvil-fox-1'], ['ambush-fox-1']];
+  s.board.c6 = { warriors: { 0: 4, 1: 4 }, buildings: [], tokens: [], ruin: null };
+});
 
+describe('grouping', () => {
   test('a battle and its answers make one group', () => {
-    const s = act(act(act(ambush, 'battle:c6:1'), 'ambush:ambush-fox-1'), 'decline');
+    const s = act(act(act(ambushed, 'battle:c6:1'), 'ambush:ambush-fox-1'), 'decline');
     const battle = texts(s).at(-1);
     expect(battle?.slice(0, 4)).toEqual([
       'Ana attacked Ben in Fox 6.',
@@ -119,14 +119,14 @@ describe('grouping', () => {
     ]);
   });
   test('what follows a battle starts a new group', () => {
-    const s = act(act(act(ambush, 'battle:c6:1'), 'decline'), 'recruit');
+    const s = act(act(act(ambushed, 'battle:c6:1'), 'decline'), 'recruit');
     expect(texts(s).at(-1)).toEqual(['Ana placed 1 warrior in Fox 1.']);
   });
   test('turns get a heading', () => {
     expect(texts(act(newGame(2), 'end'))).toEqual([['Setup'], ['Turn 2: Ben']]);
   });
   test('rejoining during a battle gets a line of its own, and the battle goes on below it', () => {
-    const s = act(logRejoin(act(ambush, 'battle:c6:1'), 1, 0), 'ambush:ambush-fox-1');
+    const s = act(logRejoin(act(ambushed, 'battle:c6:1'), 1, 0), 'ambush:ambush-fox-1');
     expect(texts(s).slice(-3)).toEqual([
       ['Ana attacked Ben in Fox 6.'],
       ['Ben rejoined on a new device, confirmed by Ana.'],
@@ -146,6 +146,21 @@ describe('grouping', () => {
   test('an action after an undo is not marked as undone', () => {
     const s = act(undo(act(newGame(2), 'recruit'), 0, []), 'draw');
     expect(undoneVersions(publicLog(s, null))).toEqual(new Set([1]));
+  });
+});
+
+describe('what an undo would take back', () => {
+  const would = (s: Session, seat: number) => wouldUndo(publicLog(s, null), seat, namesFor(s));
+  test('is your latest action, even after someone else acted', () => {
+    const one = act(newGame(2), 'recruit');
+    expect(would(one, 0)).toEqual({ did: 'Ana placed 1 warrior in Fox 1.', isLast: true });
+    expect(would(one, 1)).toBeNull();
+    const s = act(act(act(ambushed, 'recruit'), 'battle:c6:1'), 'decline');
+    expect(would(s, 0)).toEqual({ did: 'Ana attacked Ben in Fox 6.', isLast: false });
+  });
+  test('is the one before, once the latest was taken back', () => {
+    const s = undo(act(act(newGame(2), 'recruit'), 'draw'), 0, [1]);
+    expect(would(s, 0)).toEqual({ did: 'Ana placed 1 warrior in Fox 1.', isLast: true });
   });
 });
 

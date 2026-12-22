@@ -7,7 +7,7 @@ import { justFought } from '../lib/battle.ts';
 import { marksFor, mentions, noMarks, stageOf, type Thing } from '../lib/choose.ts';
 import { closeDetail, closeDetails, toggleDetail, useDetails } from '../lib/details.ts';
 import { lastDeed } from '../lib/lastDeed.ts';
-import { groupLog, isSettingUp, type LogGroup, sinceLastTurn } from '../lib/log.ts';
+import { groupLog, isSettingUp, type LogGroup, sinceLastTurn, wouldUndo } from '../lib/log.ts';
 import { makeNames } from '../lib/names.ts';
 import { backToNow, lookBack, playedLog, positionsIn } from '../lib/replay.ts';
 import { gesture, stopWatching, useRoom } from '../lib/store.ts';
@@ -138,7 +138,12 @@ export function Table({ room, view: current }: { room: RoomState; view: PlayerVi
   });
 
   const undo = view.you !== null && (
-    <UndoButton undo={room.undo} version={room.version} disabled={disabled} />
+    <UndoButton
+      undo={room.undo}
+      version={room.version}
+      action={wouldUndo(everything, view.you, names)?.did}
+      disabled={disabled}
+    />
   );
 
   // The list is there for keyboards, for screen readers and for anyone stuck. A phone has no board to use instead.
@@ -233,6 +238,7 @@ export function Table({ room, view: current }: { room: RoomState; view: PlayerVi
             you={view.you}
             seats={view.seats.map((s) => s.seat)}
             names={names}
+            action={wouldUndo(everything, room.undo.request.by, names)}
             disabled={disabled}
           />
         )}

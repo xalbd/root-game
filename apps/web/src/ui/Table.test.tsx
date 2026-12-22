@@ -359,7 +359,7 @@ describe('undo', () => {
   };
   test('others can agree or decline', () => {
     show(asked(1));
-    expect(screen.getByText(/Agreed: Cat\. Still to answer: Ben\./)).toBeTruthy();
+    expect(screen.getByText(/Agreed: Cat\. Still to answer: you\./)).toBeTruthy();
     click('Agree to undo');
     expect(sent()).toEqual([{ type: 'answerUndo', requestId: 3, approve: true }]);
   });

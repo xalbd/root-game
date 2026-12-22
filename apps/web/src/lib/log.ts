@@ -82,6 +82,19 @@ export function groupLog(log: PublicLogEntry[], names: Names): LogGroup[] {
   return groups;
 }
 
+/** What an undo by this player would take back, and whether anything came after it. The server picks the same step. */
+export function wouldUndo(
+  log: PublicLogEntry[],
+  seat: Seat,
+  names: Names,
+): { did: string; isLast: boolean } | null {
+  const undone = undoneVersions(log);
+  const steps = log.flatMap((e) => (e.type === 'step' && !undone.has(e.version) ? [e] : []));
+  const last = steps.findLast((e) => e.seat === seat);
+  const [first] = last ? sentences(last.events, names) : [];
+  return last && first ? { did: first.text, isLast: last === steps.at(-1) } : null;
+}
+
 function isInBattle(events: PublicEvent[], before: boolean): boolean {
   const last = events.findLast((e) => e.type === 'battleStarted' || e.type === 'battleEnded');
   return last ? last.type === 'battleStarted' : before;

@@ -1,21 +1,30 @@
+import type { Seat } from '@root/engine';
 import type { RoomState } from '@root/protocol';
+import type { wouldUndo } from '../lib/log.ts';
 import { join, type Names } from '../lib/names.ts';
 import { send } from '../lib/store.ts';
 
 export function UndoButton({
   undo: { mode, request },
   version,
+  action,
   disabled,
-}: Pick<RoomState, 'undo' | 'version'> & { disabled: boolean }) {
+}: Pick<RoomState, 'undo' | 'version'> & {
+  /** What it takes back, in a sentence. */
+  action: string | undefined;
+  disabled: boolean;
+}) {
   if (request) return null;
   const ask = mode === 'ask';
+  const why = ask ? WHY_ASK : 'Take back your last action.';
+  const help = mode !== 'none' && action ? `${why} It was: ${action}` : why;
   return (
     <>
       <button
         type="button"
         className="btn shrink-0"
         disabled={disabled || mode === 'none'}
-        title={ask ? WHY_ASK : 'Take back your last action'}
+        title={help}
         aria-describedby={ask ? 'undo-help' : undefined}
         onClick={() => mode !== 'none' && send({ type: 'undo', expectedVersion: version, mode })}
       >
@@ -23,7 +32,7 @@ export function UndoButton({
       </button>
       {ask && (
         <span id="undo-help" className="sr-only">
-          {WHY_ASK}
+          {help}
         </span>
       )}
     </>
@@ -38,14 +47,17 @@ interface RequestProps {
   you: number | null;
   seats: number[];
   names: Names;
+  /** What it takes back, if the log says so. */
+  action: ReturnType<typeof wouldUndo>;
   disabled: boolean;
 }
 
-export function UndoRequest({ request, you, seats, names, disabled }: RequestProps) {
+export function UndoRequest({ request, you, seats, names, action, disabled }: RequestProps) {
   const { id, by, approvals } = request;
   const mine = by === you;
-  const agreed = approvals.map(names.seat);
-  const undecided = seats.filter((s) => s !== by && !approvals.includes(s)).map(names.seat);
+  const name = (s: Seat) => (s === you ? 'you' : names.seat(s));
+  const agreed = approvals.map(name);
+  const undecided = seats.filter((s) => s !== by && !approvals.includes(s)).map(name);
   const canAnswer = you !== null && !mine && !approvals.includes(you);
   const answer = (approve: boolean) => send({ type: 'answerUndo', requestId: id, approve });
   return (
@@ -56,8 +68,9 @@ export function UndoRequest({ request, you, seats, names, disabled }: RequestPro
       <div role="status" className="min-w-0 flex-1 basis-64">
         <p className="font-semibold">
           {mine ? 'You asked' : `${names.seat(by)} asked`} to take back {mine ? 'your' : 'their'} last action
-          and everything after it.
+          {action?.isLast ? '.' : ' and everything after it.'}
         </p>
+        {action && <p>{action.did}</p>}
         <p className="text-sm text-muted">
           {agreed.length > 0 && `Agreed: ${join(agreed)}. `}
           {undecided.length > 0 && `Still to answer: ${join(undecided)}. `}
