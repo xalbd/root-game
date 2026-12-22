@@ -1,0 +1,60 @@
+import AxeBuilder from '@axe-core/playwright';
+import { expect, test } from './fixtures.ts';
+import type { Person } from './person.ts';
+import { change, choose, createRoom, startGameOfFour, untilActing, whoDecides } from './play.ts';
+
+/** A clearing's name starts with the one on the map, and says in words how many pieces the numbers on them stand for. */
+const isNumberOnPiece = (rule: string, html: string) =>
+  rule === 'label-content-name-mismatch' && html.startsWith('<g data-drop="clearing:');
+
+/** What a program can find: names, roles, contrast, sizes. Whether it makes sense to a listener takes a person. */
+async function expectAccessible({ page }: Person, where: string) {
+  const { violations } = await new AxeBuilder({ page })
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice'])
+    .analyze();
+  const found = violations.flatMap(({ id, help, nodes }) =>
+    nodes
+      .filter((n) => !isNumberOnPiece(id, n.html))
+      .map((n) => `${where}: ${id}, ${help}\n  ${n.html.slice(0, 200)}\n  ${n.failureSummary}`),
+  );
+  expect.soft(found.join('\n')).toBe('');
+}
+
+test('no known accessibility problem on any screen', async ({ meet }) => {
+  test.setTimeout(150_000);
+  const host = await meet('Zoe');
+  await host.open('/');
+  await expectAccessible(host, 'start');
+  await host.closeTab();
+  await createRoom(host);
+  await host.join();
+  await expectAccessible(host, 'lobby');
+
+  const { cats, birds, loner, players } = await startGameOfFour(meet);
+  for (let i = 0; i < 40; i++) {
+    const next = await whoDecides(players);
+    await change(players, () => choose(next));
+  }
+  await untilActing(cats, players);
+  await cats.page.emulateMedia({ reducedMotion: 'reduce' });
+  await expectAccessible(cats, 'table, your turn');
+  await expectAccessible(birds, 'table, waiting');
+  await expectAccessible(loner, 'table, Vagabond');
+
+  for (const name of ['Ann', 'Bob', 'Dot', 'Eve']) {
+    await cats
+      .seat(name)
+      .getByRole('button', { name: /open everything$/ })
+      .click();
+    await expectAccessible(cats, `details of ${name}`);
+  }
+  await cats.button('Close').first().click();
+  await cats.button('As text').click();
+  await expectAccessible(cats, 'map as text');
+  await cats.button('As map').click();
+  await cats.button('Options').click();
+  await expectAccessible(cats, 'options');
+  await cats.page.keyboard.press('Escape');
+  await cats.log.getByRole('button', { name: 'Look back' }).click();
+  await expectAccessible(cats, 'looking back');
+});

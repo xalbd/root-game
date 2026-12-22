@@ -116,7 +116,7 @@ const Quests = ({ ids }: { ids: string[] }) => (
 
 const Block = ({ title, children }: { title: string; children: ReactNode }) => (
   <section className="grid gap-0.5">
-    <h4 className="font-semibold">{title}</h4>
+    <h3 className="font-semibold">{title}</h3>
     {children}
   </section>
 );

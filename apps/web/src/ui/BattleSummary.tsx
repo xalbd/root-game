@@ -18,11 +18,11 @@ export function BattleSummary({ battle, view, names }: Props) {
     return (own && factionUi(own.faction).strength?.(own)) ?? warriors(here[seat] ?? 0);
   };
   const side = (role: string, seat: number, takes: number | undefined) => (
-    <div className="flex items-center gap-2">
-      <PlayerMark faction={names.faction(seat)} />
-      <div className="min-w-0 text-[0.8125rem] leading-tight">
-        <dt className="sr-only">{role}</dt>
-        <dd>
+    <div>
+      <dt className="sr-only">{role}</dt>
+      <dd className="flex items-center gap-2">
+        <PlayerMark faction={names.faction(seat)} />
+        <p className="min-w-0 text-[0.8125rem] leading-tight">
           <strong className="font-semibold">
             {names.seat(seat)}
             {seat === view.you && ' (you)'}
@@ -38,8 +38,8 @@ export function BattleSummary({ battle, view, names }: Props) {
               , takes <strong className="font-semibold">{takes === 1 ? '1 hit' : `${takes} hits`}</strong>
             </>
           )}
-        </dd>
-      </div>
+        </p>
+      </dd>
     </div>
   );
   return (

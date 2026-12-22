@@ -16,6 +16,7 @@ React, Tailwind and an SVG board. The server's `PlayerView` is the only source o
 - `ui/Motions.tsx` draws pieces, and `ui/CardMotions.tsx` cards, on their way over a table that already shows the result. `lib/motion.ts` gets them from the
   log, from which the server has taken what this viewer may not know. Never fill in a hidden card from anywhere else.
 - Factions and suits have a shape or icon as well as a colour. Everything works by keyboard.
+  `e2e/tests/accessibility.spec.ts` scans every screen: add new ones to it.
 - `ui/OwnCards.tsx` shows the hand and a faction's `secretPiles`, one at a time. What is asked about comes up by itself.
 - `lib/replay.ts` looks back. `Table` then draws `past.view` and the log up to there, and `openDecision` gives nothing. Use the
   `log` that `Table` passes down, not the store's, for whatever belongs to the position on screen.
