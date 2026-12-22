@@ -27,13 +27,17 @@ interface Props {
   onGesture: (g: Gesture) => void;
 }
 
+const isForced = (d: Decision) => d.options.every((o) => isWayOut(o.action) || o.causesTurmoil);
+/** How to choose is no help to someone who can't. */
+const howToBegin = (d: Decision, view: PlayerView) => (isForced(d) ? null : firstTurnHint(d, view));
+
 /** What is asked, with buttons only for what has no place on the table: the answer is there, not here. */
 export function Question(props: Props) {
   const { decision, draft, view, names, disabled, onGesture } = props;
   const stage = stageOf(decision, draft);
   const isBegun = draft.decisionId === decision.id && (draft.steps.length > 0 || draft.look !== null);
-  const hint = setupHint(decision, view) ?? firstTurnHint(decision, view);
-  const hasNoChoice = decision.options.every((o) => isWayOut(o.action));
+  const hasNoChoice = isForced(decision);
+  const hint = setupHint(decision, view) ?? howToBegin(decision, view);
   const reasons = !isBegun && decision.kind !== 'turn.action' && (
     <Reasons unavailable={decision.unavailable} faction={names.faction(decision.seat)} />
   );
@@ -70,7 +74,7 @@ function Start({ stage, ...props }: Props & { stage: Stage }) {
   const waysOut = decision.kind === 'turn.action' ? [] : decision.options.filter((o) => isWayOut(o.action));
   const listed = [...offTable(decision, view), ...waysOut];
   // A hint for the first turn has said it already.
-  const where = firstTurnHint(decision, view) ? null : whereToClick(decision, view, names);
+  const where = howToBegin(decision, view) ? null : whereToClick(decision, view, names);
   return (
     <>
       {where && <p className="text-sm text-muted">{where}</p>}

@@ -20,7 +20,8 @@ function placeOf(o: Option, view: PlayerView, names: Names): string {
     return `a framed card ${ownCards(card, view)}`;
   if (o.subject?.type === 'item' || o.costs?.some((c) => c.subject.type === 'item'))
     return 'a framed item on your board';
-  const at = [o.from?.at, o.to?.at];
+  // A pawn moves by a click on where it goes.
+  const at = o.subject?.type === 'pawn' && o.to ? [o.to.at] : [o.from?.at, o.to?.at];
   if (at.includes('clearing')) return 'a lit clearing';
   if (at.includes('forest')) return 'a lit forest';
   return 'what is lit on the table';

@@ -16,6 +16,23 @@ test('names the part of the table that answers a question', () => {
   expect(asked(act(daylight, move?.id ?? '', 1))).toBe('Click a lit clearing.');
 });
 
+test('a pawn in a clearing can go to a forest', () => {
+  const game = vagabondGame();
+  const slip = (to: Option['to']): Option => ({
+    id: JSON.stringify(to),
+    action: 'slip',
+    label: 'Slip',
+    subject: { type: 'pawn', seat: 0 },
+    from: { at: 'clearing', clearing: 'c1' },
+    to,
+  });
+  const options = [slip({ at: 'clearing', clearing: 'c5' }), slip({ at: 'forest', forest: 'A' })];
+  const d = { ...decisionOf(game), kind: 'vagabond.slip', options };
+  expect(whereToClick(d, viewFor(game.state, 0), namesFor(game))).toBe(
+    'Click a lit clearing or a lit forest.',
+  );
+});
+
 test('says nothing when only buttons will do', () => {
   const game = realGame();
   const d = { ...decisionOf(game), kind: 'battle.effect', options: [] };
