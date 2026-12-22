@@ -1,18 +1,33 @@
 import { expect } from '@playwright/test';
-import type { PublicLogEntry, ServerMessage } from '@root/protocol';
+import type { PublicLogEntry, RoomState, ServerMessage } from '@root/protocol';
 import type { Person } from './person.ts';
 
 const CARD_ID = /\b[a-z]+(?:-[a-z]+)*-(?:fox|rabbit|mouse|bird)-\d+\b/g;
 
-/** Everybody can look at the cards here, and at nothing in the deck or in a hand. The Decree is a pile. */
-const OPEN_ZONES = ['discard', 'available', 'play', 'pile'];
+type View = NonNullable<RoomState['view']>;
+type Happened = Extract<PublicLogEntry, { events: unknown }>['events'][number];
+type Zone = Extract<Happened, { type: 'cardMoved' }>['from'];
+/** Piles that only their owner may look at. Others, such as the Decree, are open. */
+const SECRET_PILES = ['supporters'];
+/** Everybody can look at the cards here, and at nothing in the deck, in a hand or in a secret pile. */
+const isOpen = (zone: Zone) =>
+  zone.zone === 'pile'
+    ? !SECRET_PILES.includes(zone.pile)
+    : ['discard', 'available', 'play'].includes(zone.zone);
+/** Everything that this player holds and nobody else may see. */
+const holds = (view: View): string[] => [
+  ...view.hand,
+  ...view.seats.flatMap((seat) =>
+    (seat.seat === view.you ? SECRET_PILES : []).flatMap((pile) => seat.piles[pile]?.cards ?? []),
+  ),
+];
 /** Cards that everybody saw because they were played, or because they came to or from an open place. */
 const shownToAll = (entry: PublicLogEntry): string[] =>
   'events' in entry
     ? entry.events.flatMap((e) => {
         if (e.type === 'ambushPlayed') return [e.card];
         if (e.type !== 'cardMoved' || !e.card) return [];
-        return OPEN_ZONES.includes(e.from.zone) || OPEN_ZONES.includes(e.to.zone) ? [e.card] : [];
+        return isOpen(e.from) || isOpen(e.to) ? [e.card] : [];
       })
     : [];
 /** Cards that an effect showed to this seat alone. */
@@ -23,10 +38,10 @@ const shownTo = (entry: PublicLogEntry, seat: number | null): string[] =>
 
 /**
  * Looks at every message each person was sent. It may name a card only if that card had been in the person's own
- * hand, or had been in the open, by then. That covers the hands of others, the deck and the order of the draws.
- * What the message says about the present may never name a card that is in someone else's hand, even if everyone
- * has seen that card before.
- * Returns how many times a card in someone else's hand was looked for.
+ * hand or secret pile, or had been in the open, by then. That covers what others hold, the deck and the order of the
+ * draws. What the message says about the present may never name a card that someone else holds, even if everyone has
+ * seen that card before.
+ * Returns how many times a card that someone else held was looked for.
  */
 export function expectSecretsKept(people: Person[]): number {
   const seen = people.map(({ name, states }) => ({ name, states }));
@@ -41,7 +56,7 @@ export function expectSecretsKept(people: Person[]): number {
     }
     if (s.you === null || !s.view) continue;
     if (!hands.has(s.version)) hands.set(s.version, new Map());
-    hands.get(s.version)?.set(s.you, s.view.hand);
+    hands.get(s.version)?.set(s.you, holds(s.view));
   }
 
   const leaks = new Set<string>();
@@ -49,7 +64,7 @@ export function expectSecretsKept(people: Person[]): number {
   for (const { name, states } of seen) {
     const owned = new Set<string>();
     for (const s of states) {
-      const shown = s.view?.hand ?? [];
+      const shown = s.view ? holds(s.view) : [];
       const others = [...(hands.get(s.version) ?? [])].flatMap(([id, cards]) => (id === s.you ? [] : cards));
       looked += others.length;
       if (s.you !== null) for (const card of shown) owned.add(card);
