@@ -174,6 +174,14 @@ test('an item goes where its action happens', () => {
   expect(spots(d, item('boot'))).toContain('clearing:c5');
 });
 
+test('an ambush goes to the battle, or on the discard pile', () => {
+  const game = newGame(2, (s) => {
+    s.hands[1] = ['ambush-fox-1'];
+  });
+  const d = decisionOf(act(game, 'battle:c6:1'));
+  expect(spots(d, card('ambush-fox-1'))).toEqual(['action:ambush', 'discard']);
+});
+
 test('sympathy goes from the panel to the map', () => {
   const d = decisionOf(allianceGame(['anvil-fox-1', 'root-tea-mouse-1', 'root-tea-rabbit-1']));
   const token = { thing: 'piece:token:sympathy:0', from: 'supply:0' };

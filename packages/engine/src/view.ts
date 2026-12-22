@@ -1,12 +1,12 @@
 import { getClearing } from './content/index.ts';
 import type { FactionEvent, GameEvent, PublicEvent } from './core/events.ts';
-import type { FactionModule, Game, Rules } from './core/module.ts';
+import type { BattleSide, FactionModule, Game, Rules } from './core/module.ts';
 import type { BattleView, PlayerView, SeatView } from './core/playerView.ts';
 import type { FactionId, GameState, Seat, Zone } from './core/types.ts';
 import { rules as appRules } from './game.ts';
 import { craftingPower } from './rules/craft.ts';
 import { factionOf } from './rules/hooks.ts';
-import { battleIn, totalHits } from './rules/inBattle.ts';
+import { battleIn, maxRolled, totalHits } from './rules/inBattle.ts';
 import { at, clearingsOf, handOf, mapOf, rulerOf, suitsOf } from './rules/queries.ts';
 
 /**
@@ -44,7 +44,7 @@ export function viewFor(s: GameState, viewer: Seat | null, rules: Rules = appRul
     deckCount: s.deck.length,
     discard: [...s.discard],
     available: [...s.available],
-    battle: battleView(s),
+    battle: battleView(g),
     waitingOn: s.pending.map(({ seat, kind, lawRef }) => ({ seat, kind, lawRef })),
     decisions: s.pending
       .filter((p) => p.seat === viewer)
@@ -87,8 +87,8 @@ function seatView(g: Game, seat: Seat, viewer: Seat | null, clearingsRuled: numb
   };
 }
 
-function battleView(s: GameState): BattleView | null {
-  const b = battleIn({ s });
+function battleView(g: Game): BattleView | null {
+  const b = battleIn(g);
   if (!b) return null;
   const { attacker, defender, ally, dice, sides } = b;
   return {
@@ -96,11 +96,15 @@ function battleView(s: GameState): BattleView | null {
     defender,
     ally,
     at: b.at,
-    stage: s.stack.findLast((f) => f.kind === 'battle')?.step ?? '',
+    stage: g.s.stack.findLast((f) => f.kind === 'battle')?.step ?? '',
+    most: { attacker: maxRolled(g, b, 'attacker'), defender: maxRolled(g, b, 'defender') },
     dice: dice && [...dice],
+    rolls: dice && { attacker: rollOf(sides.attacker), defender: rollOf(sides.defender) },
     hits: dice && { attacker: totalHits(sides.attacker), defender: totalHits(sides.defender) },
   };
 }
+
+const rollOf = ({ rolled, capped, extra, ignored }: BattleSide) => ({ rolled, capped, extra, ignored });
 
 function seesPile(module: FactionModule, name: string, isOwner: boolean): boolean {
   const visibility = module.piles?.[name];

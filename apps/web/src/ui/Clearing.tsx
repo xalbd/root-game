@@ -2,6 +2,7 @@ import type { ClearingView, MapInfo, PlayerView, Seat } from '@root/engine';
 import type { KeyboardEvent, SVGProps } from 'react';
 import { factionUi } from '../factions/index.ts';
 import { clearingThing, thingOf } from '../lib/choose.ts';
+import { actionSpot } from '../lib/drop.ts';
 import { clearingNumber, count, type Names, suitName, warriors } from '../lib/names.ts';
 import {
   CLEARING,
@@ -140,7 +141,8 @@ export const pawnsAt = (view: PlayerView, id: string): Seat[] =>
   });
 
 type Group = { seat: Seat; name: string; count: number };
-const grouped = (pieces: { seat: Seat; name: string }[]): Group[] =>
+/** Pieces of one kind and owner, which lie together. */
+export const grouped = (pieces: { seat: Seat; name: string }[]): Group[] =>
   [...Map.groupBy(pieces, (p) => `${p.seat}:${p.name}`).values()].flatMap((list) =>
     list[0] ? [{ seat: list[0].seat, name: list[0].name, count: list.length }] : [],
   );
@@ -247,6 +249,7 @@ function Tokens({ clearing, pawns, view }: { clearing: ClearingView; pawns: Seat
         {token && (
           <Foe seat={token.seat} at={clearingThing(clearing.id)}>
             <PieceShape kind="token" name={token.name} faction={factionAt(view, token.seat)} size={TOKEN} />
+            <CardSpot {...token} faction={factionAt(view, token.seat)} />
             <CostRing {...token} at={clearingThing(clearing.id)} />
             {token.count > 1 && (
               <text
@@ -274,6 +277,22 @@ function Tokens({ clearing, pawns, view }: { clearing: ClearingView; pawns: Seat
       </g>
     );
   });
+}
+
+/** Where a card can be put on a piece of your own, such as the keep for Field Hospitals. */
+function CardSpot({ name, faction }: { name: string; faction: string }) {
+  const drop = useDrop(actionSpot(factionUi(faction).pieces[name]?.takesCardFor ?? 'none'));
+  const dropping = drop['data-dropping'];
+  return (
+    <g {...drop}>
+      <circle
+        r={TOKEN / 2 + (dropping ? 9 : 0)}
+        fill="transparent"
+        stroke={dropping ? '#1c1c1c' : 'none'}
+        strokeWidth={dropping === 'over' ? 8 : 5}
+      />
+    </g>
+  );
 }
 
 /** Around pieces that the choice in progress will use up. */

@@ -24,6 +24,8 @@ export interface PieceLook {
   icon: string;
   /** Drawn on top of it, in the middle, for a piece that belongs to a suit. */
   suit?: Suit;
+  /** The action that a card put down on it is for. */
+  takesCardFor?: string;
 }
 
 /** What a faction's own words need. `seat` is whoever plays it. */

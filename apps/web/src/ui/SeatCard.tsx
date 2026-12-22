@@ -1,9 +1,19 @@
-import { type CardId, findCard, type PlayerView, type SeatView, type Suit } from '@root/engine';
+import {
+  type CardId,
+  findCard,
+  type HeldItem,
+  type PlayerView,
+  type SeatView,
+  type Suit,
+} from '@root/engine';
 import { factionUi } from '../factions/index.ts';
 import type { PanelProps } from '../factions/types.ts';
+import { thingOf } from '../lib/choose.ts';
 import { seatSpot } from '../lib/drop.ts';
 import { goalOf } from '../lib/goal.ts';
 import { itemName, type Names, suitName } from '../lib/names.ts';
+import { gesture } from '../lib/store.ts';
+import { useAsked } from './board/useAsked.ts';
 import { CardChip } from './CardChip.tsx';
 import { Fact, Facts } from './Facts.tsx';
 import { ItemIcon, SuitIcon } from './icons.tsx';
@@ -204,8 +214,7 @@ function CraftedList({ items, play, onCard }: Pick<SeatView, 'items' | 'play'> &
     <ul aria-label="Crafted" className="flex max-w-full items-center gap-1">
       {items.map(({ id, item }) => (
         <li key={id} title={itemName(item)} className="shrink-0">
-          <ItemIcon item={item} className="size-5.5" />
-          <span className="sr-only">{itemName(item)}</span>
+          <TakeableItem id={id} item={item} />
         </li>
       ))}
       {play.map((card) => (
@@ -214,5 +223,32 @@ function CraftedList({ items, play, onCard }: Pick<SeatView, 'items' | 'play'> &
         </li>
       ))}
     </ul>
+  );
+}
+
+/** Another player's crafted item, which can sometimes be taken (Law 9.5.4). */
+function TakeableItem({ id, item }: Pick<HeldItem, 'id' | 'item'>) {
+  const { decision } = useAsked();
+  const thing = thingOf({ type: 'item', id, item });
+  const option = decision?.options.find(
+    (o) => o.action === 'takeItem' && o.subject && thingOf(o.subject) === thing,
+  );
+  const icon = <ItemIcon item={item} className="size-5.5" />;
+  if (!option)
+    return (
+      <>
+        {icon}
+        <span className="sr-only">{itemName(item)}</span>
+      </>
+    );
+  return (
+    <button
+      type="button"
+      aria-label={option.label}
+      className="board-piece board-piece-can min-h-6 min-w-6"
+      onClick={() => gesture({ type: 'pick', picks: { id: option.id } })}
+    >
+      {icon}
+    </button>
   );
 }

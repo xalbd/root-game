@@ -1,6 +1,7 @@
 import type { CardId, PlayerView, Seat, SeatView } from '@root/engine';
 import type { RoomState } from '@root/protocol';
 import { type ReactNode, useEffect, useMemo, useRef, useState } from 'react';
+import { justFought } from '../lib/battle.ts';
 import { marksFor, mentions, noMarks, stageOf, type Thing } from '../lib/choose.ts';
 import { closeDetail, closeDetails, toggleDetail, useDetails } from '../lib/details.ts';
 import { groupLog, isSettingUp, type LogGroup, sinceLastTurn } from '../lib/log.ts';
@@ -11,7 +12,7 @@ import { headline } from '../lib/waiting.ts';
 import { warningFor } from '../lib/warning.ts';
 import { Actions, title } from './Actions.tsx';
 import { Banner, useTabTitle } from './Banner.tsx';
-import { BattleSummary } from './BattleSummary.tsx';
+import { BattleTray } from './BattleTray.tsx';
 import { CardMotions } from './CardMotions.tsx';
 import { GameOver } from './GameOver.tsx';
 import { HeldThing } from './HeldThing.tsx';
@@ -109,6 +110,7 @@ export function Table({ room, view: current }: { room: RoomState; view: PlayerVi
   const previous = positionsIn(played).at(-2);
   const since = groups.find((g) => g.key === sinceLastTurn(groups, view.you));
 
+  const fought = useMemo(() => justFought(played), [played]);
   const isPhone = useIsPhone();
   const own = isPhone ? undefined : view.seats.find((s) => s.seat === view.you);
   // As at a real table: from the player after you on, in turn order.
@@ -125,6 +127,7 @@ export function Table({ room, view: current }: { room: RoomState; view: PlayerVi
     <UndoButton undo={room.undo} version={room.version} disabled={disabled} />
   );
 
+  const tray = <BattleTray view={view} names={names} fought={fought} />;
   const actions = (
     <section
       ref={dock}
@@ -134,7 +137,7 @@ export function Table({ room, view: current }: { room: RoomState; view: PlayerVi
       // What happened on a long turn needs scrolling, and has nothing else in it to focus.
       tabIndex={past ? 0 : undefined}
     >
-      {view.battle && <BattleSummary battle={view.battle} view={view} names={names} />}
+      {isPhone && tray}
       {past ? (
         <WhatHappened group={groups.at(-1)} />
       ) : view.winners.length > 0 ? (
@@ -233,6 +236,7 @@ export function Table({ room, view: current }: { room: RoomState; view: PlayerVi
       )}
       <div data-part="log" className="flex min-h-0 flex-col gap-2 overflow-y-auto [grid-area:log]">
         <Supplies view={view} />
+        {!isPhone && tray}
         {!isPhone && actions}
         {view.you === null && <Watching room={room} />}
         <Inspector view={view} names={names} />

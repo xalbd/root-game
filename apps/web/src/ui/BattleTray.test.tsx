@@ -1,0 +1,76 @@
+import type { Session } from '@root/engine';
+import type { RoomState } from '@root/protocol';
+import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
+import { afterEach, beforeEach, expect, test, vi } from 'vitest';
+import { FakeSocket } from '../test/fakeSocket.ts';
+import { act as play, realGame, roomFor } from '../test/fixtures.ts';
+import { Room } from './Room.tsx';
+
+beforeEach(() => {
+  vi.stubGlobal('WebSocket', FakeSocket);
+  Element.prototype.scrollTo = () => {};
+  Element.prototype.scrollBy = () => {};
+  FakeSocket.all = [];
+});
+afterEach(() => {
+  cleanup();
+  vi.unstubAllGlobals();
+});
+function show(room: RoomState) {
+  render(<Room code={room.code} />);
+  act(() => FakeSocket.last.accept());
+  FakeSocket.last.readyState = FakeSocket.OPEN;
+  act(() => FakeSocket.last.receive(room));
+}
+const sent = () => FakeSocket.last.sent.map((s) => JSON.parse(s)).filter((m) => m.type === 'intent');
+
+/** The Marquise attack the Alliance's undefended base and sympathy in Fox 1, until the dice fall as wanted. */
+function fight(done: (s: Session) => boolean): Session {
+  for (let seed = 1; seed < 200; seed++) {
+    const start = structuredClone(realGame(undefined, ['marquise', 'eyrie', 'alliance']));
+    const place = start.state.board.c1;
+    if (!place) throw new Error('no such clearing');
+    place.buildings = [{ seat: 2, name: 'base-fox' }];
+    place.tokens = [{ seat: 2, name: 'sympathy' }];
+    start.state.rng = [seed, 2, 3, 4];
+    // Recruiting first has the engine look at the map again.
+    const s = play(play(play(start, 'recruit'), 'battle:c1:2'), 'decline');
+    if (done(s)) return s;
+  }
+  throw new Error('no such battle');
+}
+
+test('hits are taken by clicking the pieces', () => {
+  const s = fight((x) => x.state.pending[0]?.kind === 'battle.hits');
+  show(roomFor(s, 2));
+  const tray = within(screen.getByRole('region', { name: 'Battle' }));
+  expect(tray.getByText('Hits').getAttribute('aria-current')).toBe('step');
+  const map = within(screen.getByRole('group', { name: 'Map' }));
+  const piece = (name: RegExp) => map.getByRole('button', { name });
+  fireEvent.click(piece(/Sympathy.*: takes a hit$/));
+  expect(piece(/Sympathy.*: takes a hit$/).getAttribute('aria-pressed')).toBe('true');
+  // The other one instead, because there is only one hit.
+  fireEvent.click(piece(/base.*: takes a hit$/));
+  expect(piece(/Sympathy.*: takes a hit$/).getAttribute('aria-pressed')).toBe('false');
+  fireEvent.click(screen.getByRole('button', { name: 'Take the hits' }));
+  expect(sent()[0].intent).toMatchObject({ optionId: 'take', param: { '2:building:base-fox': 1 } });
+});
+
+test('nobody else sees what can take the hits', () => {
+  const s = fight((x) => x.state.pending[0]?.kind === 'battle.hits');
+  show(roomFor(s, 0));
+  expect(screen.queryAllByRole('button', { name: /takes a hit$/ })).toEqual([]);
+});
+
+test('how a battle went stays in sight until something else happens', () => {
+  const s = play(
+    fight((x) => x.state.pending[0]?.kind === 'battle.hits'),
+    'take',
+    { '2:building:base-fox': 1 },
+  );
+  show(roomFor(s, 0));
+  const tray = within(screen.getByRole('region', { name: 'Battle that just ended' }));
+  expect(tray.getByRole('heading').textContent).toBe('Battle in Fox 1 (top left), over');
+  expect(tray.getAllByText(/^Deals \d hits?$/)).toHaveLength(2);
+  expect(tray.getByText('Lost the fox base')).toBeTruthy();
+});

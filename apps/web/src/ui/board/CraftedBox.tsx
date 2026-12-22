@@ -1,8 +1,8 @@
 import type { CardId, SeatView } from '@root/engine';
 import { actionSpot } from '../../lib/drop.ts';
 import { itemName } from '../../lib/names.ts';
-import { CardChip } from '../CardChip.tsx';
 import { ItemIcon } from '../icons.tsx';
+import { PlayedCard } from '../PlayedCard.tsx';
 import { Power } from '../SeatCard.tsx';
 import { useDrop } from '../useDrag.ts';
 
@@ -31,7 +31,7 @@ export function CraftedBox({ seat, onCard }: { seat: SeatView; onCard: (card: Ca
         ))}
         {seat.play.map((card) => (
           <li key={card} className="max-w-full">
-            <CardChip card={card} onOpen={onCard} />
+            <PlayedCard card={card} onOpen={onCard} />
           </li>
         ))}
       </ul>

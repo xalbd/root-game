@@ -179,8 +179,14 @@ describe('choosing', () => {
   test('the defender sees the place, both sides and a way to decline', () => {
     show(roomFor(attacked, 1));
     expect(screen.getByRole('heading', { name: 'Battle in Fox 6 (centre left)' })).toBeTruthy();
-    expect(screen.getByText('Attacker').nextSibling?.textContent).toBe('Ana attacks2 warriors');
-    expect(screen.getByText('Defender').nextSibling?.textContent).toBe('Ben (you) defends2 warriors');
+    const tray = within(screen.getByRole('region', { name: 'Battle' }));
+    expect(tray.getByText('Ana').parentElement?.textContent).toBe(
+      'Anaattacks: 2 warriorsRolls 2 hits at most',
+    );
+    expect(tray.getByText('Ben (you)').parentElement?.textContent).toBe(
+      'Ben (you)defends: 2 warriorsRolls 2 hits at most',
+    );
+    expect(tray.getByText('Ambush').getAttribute('aria-current')).toBe('step');
     click('No ambush');
     expect(sent()[0].intent).toMatchObject({ optionId: 'decline' });
   });

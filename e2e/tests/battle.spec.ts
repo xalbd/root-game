@@ -23,7 +23,7 @@ test('the defender is asked about an ambush while the attacker only sees that th
 
   await expect(birds.banner).toContainText('Your decision');
   for (const p of players) {
-    const battle = p.actions.getByRole('region', { name: 'Battle' });
+    const battle = p.page.getByRole('region', { name: 'Battle', exact: true });
     await expect(battle).toContainText('Ann');
     await expect(battle).toContainText('Bob');
     await expect(p.page.getByRole('button', { name: /battle here now/ })).toHaveCount(1);
@@ -33,6 +33,7 @@ test('the defender is asked about an ambush while the attacker only sees that th
     await expect(p.log).toContainText('Ann attacked Bob in');
     await expect(p.log).toContainText('Bob played no ambush.');
     await expect(p.log).toContainText(/Dice: \d and \d\./);
+    await expect(p.page.getByRole('region', { name: /^Battle/ })).toContainText(/Deals \d hits?/);
   }
 });
 
