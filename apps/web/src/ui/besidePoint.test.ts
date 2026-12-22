@@ -1,15 +1,39 @@
 import { afterEach, expect, test } from 'vitest';
-import { besidePoint } from './besidePoint.ts';
+import { besideClearing, besidePoint } from './besidePoint.ts';
 
 afterEach(() => document.body.replaceChildren());
 
-test('stays over the map, so that it never covers the list of choices next to it', () => {
+function addMap() {
   const map = document.createElement('div');
   map.dataset.map = '';
   map.getBoundingClientRect = () => new DOMRect(100, 50, 700, 500);
   document.body.append(map);
+  return map;
+}
+
+test('stays over the map, so that it never covers the list of choices next to it', () => {
+  addMap();
   expect(besidePoint({ x: 200, y: 100 }, 14)).toEqual({ left: 212, top: 114 });
   expect(besidePoint({ x: 780, y: 100 }, 14)).toEqual({ left: 800 - 288, top: 114 });
   // Next to the map there is nothing to keep clear of but the edge of the screen.
   expect(besidePoint({ x: innerWidth - 5, y: 100 }, 14)).toEqual({ left: innerWidth - 8 - 288, top: 114 });
+});
+
+test('a question about a clearing leaves the pieces there in sight', () => {
+  const map = addMap();
+  const add = (id: string, rect: DOMRect) => {
+    const clearing = document.createElement('div');
+    clearing.dataset.drop = `clearing:${id}`;
+    clearing.getBoundingClientRect = () => rect;
+    map.append(clearing);
+  };
+  add('c1', new DOMRect(150, 100, 100, 100));
+  add('c12', new DOMRect(650, 400, 100, 100));
+  expect(besideClearing({ x: 200, y: 150 }, 4)).toEqual({ left: 254, top: 100 });
+  expect(besideClearing({ x: 700, y: 450 }, 4)).toEqual({
+    right: innerWidth - 646,
+    bottom: innerHeight - 500,
+  });
+  // Not on a clearing.
+  expect(besideClearing({ x: 400, y: 100 }, 4)).toEqual(besidePoint({ x: 400, y: 100 }, 4));
 });

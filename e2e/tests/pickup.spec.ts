@@ -70,6 +70,10 @@ test('a march, a building and a battle take only clicks on the table', async ({ 
     const question = page.getByRole('region', { name: 'Your choice, here' });
     await expect(question).toContainText('Ann: 1 warrior');
     await expect(question).toContainText(/Bob: \d warriors?/);
+    // Beside the clearing, so that who stands there can still be seen.
+    const asks = await question.boundingBox();
+    const mine = await warriorsIn('c12').boundingBox();
+    expect(mine?.x).toBeGreaterThan((asks?.x ?? 0) + (asks?.width ?? 0));
     expect(cats.choices).toBe(choices);
     await change(players, () => question.getByRole('button', { name: /^Battle/ }).click());
     for (const p of players) await expect(p.logInBattle).toContainText('Ann attacked Bob in');
