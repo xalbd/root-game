@@ -10,12 +10,12 @@ Last updated 2026-12-22.
 |---|---|
 | 0. Skeleton | **Done**, except running on the real host: waiting for the Cloudflare project to be connected |
 | 1. Core | **Done** |
-| 2. Marquise + Eyrie | Both factions and all card effects are done. **Next: the game screens**, which make them playable in the app |
-| 3. Alliance | Rules written, in review. Screens to do |
+| 2. Marquise + Eyrie | **Done**: rules, card effects, lobby and screens |
+| 3. Alliance | **Done**: rules and screens. Two or three players can play a whole game |
 | 4. Vagabond | Rules in progress. Screens to do |
 | 5. Table feel, 6. Polish | Not started |
 
-Until the game screens are in, the app plays a practice game with coloured warriors.
+The lobby offers the factions that have screens, one seat for each: Marquise, Eyrie and Alliance.
 
 **Not checked yet**
 
