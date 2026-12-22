@@ -1,4 +1,4 @@
-import type { Decision, PlayerView } from '@root/engine';
+import { type Decision, findCard, type PlayerView } from '@root/engine';
 import { describeOption, leftToChoose } from '../lib/choiceText.ts';
 import {
   type Draft,
@@ -14,6 +14,7 @@ import type { Names } from '../lib/names.ts';
 import { isAnsweredOnTheTable, isThingOnTable, offTable } from '../lib/onTable.ts';
 import { whereToClick, whereToClickThem } from '../lib/whereToClick.ts';
 import { Others, StageBody, title } from './Actions.tsx';
+import { cardText } from './CardFace.tsx';
 import { useIsAskedOnTheSpot } from './OnTheSpot.tsx';
 import { Reasons } from './Reasons.tsx';
 
@@ -46,6 +47,7 @@ export function Question(props: Props) {
       <h3 tabIndex={-1} className="text-base leading-snug font-semibold outline-none">
         {isBegun ? title(stage, names, names.faction(decision.seat)) : decision.prompt}
       </h3>
+      {!isBegun && <Effects decision={decision} />}
       {!isBegun && hint && <p className="text-sm">{hint}</p>}
       {/* With nothing to choose, why comes first. */}
       {hasNoChoice && reasons}
@@ -64,6 +66,22 @@ export function Question(props: Props) {
       )}
     </div>
   );
+}
+
+/** What the crafted cards say that this question is about. On the board there is only room for their names. */
+function Effects({ decision: { kind, options } }: Pick<Props, 'decision'>) {
+  if (kind !== 'battle.effect' && kind !== 'turn.effect') return null;
+  const used = options.flatMap((o) => (o.action.startsWith('use:') ? [o.action.slice('use:'.length)] : []));
+  return [...new Set(used)].map((id) => {
+    const card = findCard(id);
+    return (
+      card && (
+        <p key={id} className="text-sm">
+          <strong className="font-semibold">{card.name}:</strong> {cardText(card)}
+        </p>
+      )
+    );
+  });
 }
 
 /** Before anything is chosen. */

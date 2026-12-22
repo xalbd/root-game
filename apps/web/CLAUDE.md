@@ -37,7 +37,7 @@ React, Tailwind and an SVG board. The server's `PlayerView` is the only source o
 - `lib/replay.ts` looks back. `Table` then draws `past.view` and the log up to there, and `openDecision` gives nothing. Use the
   `log` that `Table` passes down, not the store's, for whatever belongs to the position on screen.
 - `lib/recap.ts` sums up what the others did for the start of your turn. A faction's `notable` adds events of its own.
-- A hand that was shown to you stays in sight until you close it (`ui/ShownHands.tsx`). It takes its room from the map,
+- A hand that was shown to you stays in sight until you close it or have had a whole turn since (`ui/ShownHands.tsx`). It takes its room from the map,
   so that every player's numbers still fit.
 - Holding something, by dragging or by a click, picks the same options as the buttons, so don't tie a choice to a button.
   `lib/drop.ts` says where something can go, from the options alone, `lib/drag.ts` follows the pointer, and

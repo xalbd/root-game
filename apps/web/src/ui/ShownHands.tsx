@@ -14,7 +14,7 @@ interface Props {
   names: Names;
 }
 
-/** Cards that somebody had to show to you alone. They stay until you close them, so that you can't miss them. */
+/** Cards that somebody had to show to you alone. They stay until you close them or have had a turn since, so that you can't miss them. */
 export function ShownHands({ code, log, you, names }: Props) {
   const [seen, setSeen] = useState(() => loadSeen(code));
   const shown = useMemo(() => shownHands(log, you, seen), [log, you, seen]);

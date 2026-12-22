@@ -558,6 +558,25 @@ describe('a real game', () => {
     expect(sent()[0].intent).toMatchObject({ optionId: 'end' });
   });
 
+  test('says what a crafted card does when asking whether to use it', () => {
+    showAllChoices(false);
+    const room = roomFor(realGame(), 0);
+    const [decision] = room.view?.decisions ?? [];
+    const own = room.view?.seats[0];
+    if (!decision || !own) throw new Error('nothing to decide');
+    own.play = ['sappers-bird-1'];
+    decision.kind = 'battle.effect';
+    decision.prompt = 'Use an effect after the roll?';
+    const action = 'use:sappers-bird-1';
+    decision.options = [
+      { id: `${action}:use`, action, label: 'Sappers: Discard it' },
+      { id: 'done', action: 'done', label: 'Continue' },
+    ];
+    show(room);
+    const actions = screen.getByRole('region', { name: 'Your actions' });
+    expect(actions.textContent).toMatch(/Sappers: In battle as defender, may discard this/);
+  });
+
   test('warns of turmoil, and says what it costs', () => {
     let game = play(realGame(), 'end');
     const add = decisionOf(game).options.find((o) => o.action === 'addToDecree');

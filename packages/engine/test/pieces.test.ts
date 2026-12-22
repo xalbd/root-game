@@ -209,6 +209,10 @@ describe('the order of effects', () => {
     for (const turn of [0, 2]) {
       const s = melee(turn);
       expect(s.asked).toEqual([`${turn} triggers.side`]);
+      expect(s.decision().options.map((o) => o.label)).toEqual([
+        "The attacker's: Hospitals for b2",
+        "The defender's: Base b2, Outrage in b2",
+      ]);
       s.answer('side:defender');
       expect(s.asked).toEqual(['1 triggers.order']);
       const labels = s.decision().options.map((o) => o.label);

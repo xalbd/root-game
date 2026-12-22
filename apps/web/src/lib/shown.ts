@@ -8,13 +8,22 @@ export interface ShownHand {
   version: number;
 }
 
-/** Hands that others showed to this player after a version of the game. Only the latest of each still tells much. */
+/**
+ * Hands that others showed to this player after a version of the game. Only the latest of each still tells much, and
+ * once this player has had a whole turn to use it, it is left to the log.
+ */
 export function shownHands(log: PublicLogEntry[], you: Seat | null, after: number): ShownHand[] {
   const undone = undoneVersions(log);
   const latest = new Map<Seat, ShownHand>();
+  let turnSince: number | null = null;
   for (const entry of log) {
     if (entry.type !== 'step' || entry.version <= after || undone.has(entry.version)) continue;
     for (const e of entry.events) {
+      if (e.type === 'turnStarted') {
+        for (const [seat, { version }] of latest)
+          if (turnSince !== null && version < turnSince) latest.delete(seat);
+        turnSince = e.seat === you ? entry.version : null;
+      }
       if (e.type === 'handShown' && e.to === you && e.cards) {
         latest.set(e.seat, { seat: e.seat, cards: e.cards, version: entry.version });
       }
