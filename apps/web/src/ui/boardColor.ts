@@ -1,7 +1,15 @@
-import type { SeatView } from '@root/engine';
+import type { FactionId } from '@root/engine';
 import { factionUi } from '../factions/index.ts';
 
-/** What a faction's board is printed on. */
-export const boardColor = (seat: SeatView) => ({
-  backgroundColor: `var(--color-board-${factionUi(seat.faction).color})`,
-});
+const TILE = 46;
+
+/** What a faction's board is printed on: its colour, with its own sign all over. */
+export function boardColor({ faction }: { faction: FactionId }) {
+  const { color, motif } = factionUi(faction);
+  const sign = (x: number, y: number) => `<path transform='translate(${x} ${y})' d='${motif}'/>`;
+  const tile = `<svg xmlns='http://www.w3.org/2000/svg' width='${TILE}' height='${TILE}'><g fill='#fff' fill-opacity='.1'>${sign(12, 12)}${sign(35, 35)}</g></svg>`;
+  return {
+    backgroundColor: `var(--color-board-${color})`,
+    ...(motif && { backgroundImage: `url("data:image/svg+xml,${encodeURIComponent(tile)}")` }),
+  };
+}

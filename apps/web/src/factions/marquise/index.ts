@@ -11,6 +11,7 @@ export const marquise: FactionUi = {
   color: 'orange',
   figure: { width: 238, height: 218 },
   wooden: WOODEN,
+  motif: 'M-9-5l4.5 3.5 4.5-6.5 4.5 6.5 4.5-3.5-1.5 8h-15zM-7.5 4.5h15v2h-15z',
   intro: {
     style:
       'You start with warriors almost everywhere. Turn wood into buildings for points, and keep the paths between them safe.',

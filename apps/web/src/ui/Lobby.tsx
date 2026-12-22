@@ -6,6 +6,7 @@ import { joinRoom } from '../lib/api.ts';
 import { join as list } from '../lib/names.ts';
 import { notify, reconnect, send, useRoom, watch } from '../lib/store.ts';
 import { saveToken } from '../lib/token.ts';
+import { boardColor } from './boardColor.ts';
 import { HowToPlay, HowToPlayButton } from './HowToPlay.tsx';
 import { LawRef } from './LawRef.tsx';
 import { PersonalLink, RoomLink } from './Links.tsx';
@@ -194,7 +195,7 @@ function Factions({ room }: { room: RoomState }) {
       <HowToPlay factions={OFFERED_FACTIONS} />
       <ul className="grid gap-3 lg:grid-cols-2 lg:gap-4">
         {OFFERED_FACTIONS.map((id) => {
-          const { name, color, intro } = factionUi(id);
+          const { name, intro } = factionUi(id);
           const owner = room.players.find((p) => p.faction === id);
           const isMine = owner !== undefined && owner.id === room.you;
           return (
@@ -203,7 +204,7 @@ function Factions({ room }: { room: RoomState }) {
               className={`faction-board grid grid-rows-[auto_minmax(0,1fr)] gap-2 rounded-lg p-2.5 shadow-lg ${
                 isMine ? 'outline-4 outline-offset-2 outline-on-wood' : ''
               }`}
-              style={{ backgroundColor: `var(--color-board-${color})` }}
+              style={boardColor({ faction: id })}
             >
               <h3 className="text-center font-heading text-2xl leading-none text-white">{name}</h3>
               <div className="parchment grid grid-cols-[auto_minmax(0,1fr)] content-between gap-x-4 gap-y-3 rounded-sm p-4">

@@ -1,6 +1,7 @@
 import type { SeatView } from '@root/engine';
 import { PieceIcon } from '../PieceIcon.tsx';
 import { BoardPiece } from './BoardPiece.tsx';
+import { Laurel } from './Laurel.tsx';
 
 interface Props {
   seat: SeatView;
@@ -28,11 +29,9 @@ export function TrackSpace({
   return (
     <span className="board-slot relative mx-auto grid size-10.5 place-content-center" title={label}>
       {state === 'used' && (
-        <span
-          className={`grid size-7 place-content-center rounded-full border-2 border-[#8c6a2e] text-xs font-bold ${isCurrent ? 'bg-[#ffe08a] text-[#23201a]' : ''}`}
-        >
+        <Laurel isCurrent={isCurrent}>
           <span className="sr-only">On the map, </span>+{points}
-        </span>
+        </Laurel>
       )}
       {state === 'next' && <BoardPiece seat={seat.seat} faction={seat.faction} piece={piece} label={label} />}
       {state === 'later' && <PieceIcon faction={seat.faction} {...piece} className="size-9" />}

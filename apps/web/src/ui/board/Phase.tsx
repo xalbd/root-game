@@ -22,6 +22,7 @@ export function Phase({
 }) {
   const isNow = phase === now;
   const isDone = now !== null && ORDER.indexOf(phase) < ORDER.indexOf(now);
+  const note = isDone ? 'Done' : aside;
   return (
     <BoardPart
       aria-label={PHASES[phase]}
@@ -29,12 +30,10 @@ export function Phase({
       className={`board-box ${isNow ? 'board-now' : ''}`}
     >
       <div
-        className={`board-phase-${phase} flex items-center justify-between px-2 text-[#23201a] ${isNow ? '' : 'opacity-85'}`}
+        className={`board-phase board-phase-${phase} ${note ? '' : 'board-phase-twig'} mx-px mt-px flex items-center justify-between px-2`}
       >
         <h3 className="font-heading text-sm leading-4.5">{PHASES[phase]}</h3>
-        <span className="flex items-center gap-1 text-[0.6875rem] font-semibold">
-          {isDone ? 'Done' : aside}
-        </span>
+        {note && <span className="flex items-center gap-1 text-[0.6875rem] font-semibold">{note}</span>}
       </div>
       <div className="flex flex-wrap items-center gap-1 px-1.5 py-0.5 text-xs">{children}</div>
     </BoardPart>
