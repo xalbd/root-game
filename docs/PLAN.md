@@ -8,7 +8,7 @@ Last updated 2026-12-22.
 
 | Milestone | State |
 |---|---|
-| 0. Skeleton | **Done**, except running on the real host: waiting for the Cloudflare project to be connected |
+| 0. Skeleton | **Done**, and live at <https://root-game.albertd.workers.dev/>. Processor time there is still to be measured |
 | 1. Core | **Done** |
 | 2. Marquise + Eyrie | **Done**: rules, card effects, lobby and screens |
 | 3. Alliance | **Done**: rules and screens. Two or three players can play a whole game |
@@ -21,7 +21,9 @@ the Vagabond has its screens.
 **Not checked yet**
 
 - The printed numbers, against a physical copy ([docs/check](check/README.md)).
-- Processor time per move on Cloudflare. On a development machine, the engine takes about 0.1 ms per step.
+- Processor time per move on Cloudflare. On a development machine, a move with three players and a
+  spectator took 1.2 ms (slowest 1 in 100: 3.6 ms). If the room had been asleep, it took 3.7 ms (8.0 ms), and about 1 in
+  1,000 of those took 13 ms. This leaves out saving. Cloudflare's own figures are in its dashboard.
 - Safari, Firefox and real phones. The browser tests play in Chromium at 1440 by 900. The phone layout was only looked at
   in Chromium at 390 by 844.
 - Four players on screen, beyond a made-up crowded board.
@@ -279,14 +281,8 @@ recommended reach (5.2.1). With two players, that means Marquise and Eyrie are t
 
 ### Deployment
 
-Cloudflare builds and publishes the app from GitHub on every push, so no access key is stored anywhere. The game lives on
-its `workers.dev` address, and **`albertd.com/root` redirects there**. DNS stays at Porkbun. `albertd.com` is
-hosted on Vercel, so the redirect goes in that site's `vercel.json`. It's temporary, so that browsers don't remember an
-old address:
-
-```json
-{ "redirects": [{ "source": "/root", "destination": "https://<game address>", "permanent": false }] }
-```
+Cloudflare builds and publishes `main` from GitHub on every push, so no access key is stored anywhere. The game lives at
+<https://root-game.albertd.workers.dev/>. Nothing on `albertd.com` points to it.
 
 Settings for the Cloudflare project, with the root directory left at the repository root:
 
