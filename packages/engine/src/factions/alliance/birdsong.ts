@@ -23,9 +23,11 @@ export const birdsong: FrameHandler = {
       seat,
       kind: 'turn.action',
       lawRef: '8.4',
-      prompt: mayRevolt
+      prompt: options.some((o) => o.action === 'revolt')
         ? 'Revolt or spread sympathy, as often as you can. Revolts come first.'
-        : 'Spread more sympathy, or go on.',
+        : mayRevolt
+          ? 'Spread sympathy, as often as you can.'
+          : 'Spread more sympathy, or go on.',
       options: [...options, { id: 'end', action: 'end', label: 'Go to Daylight' }],
       unavailable: missing,
     });
