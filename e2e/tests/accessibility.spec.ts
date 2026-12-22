@@ -60,7 +60,8 @@ test('no known accessibility problem on any screen', async ({ meet }) => {
       .click();
     await expectAccessible(cats, `details of ${name}`);
   }
-  await cats.button('Close').first().click();
+  // A hand that was shown to them has a "Close" too.
+  await cats.page.getByRole('button', { name: "Close Eve's board" }).click();
   await cats.button('As text').click();
   await expectAccessible(cats, 'map as text');
   await cats.button('As map').click();
