@@ -3,15 +3,21 @@ import {
   answerUndo,
   applyIntent,
   logRejoin,
+  newGame,
   type RngState,
+  RULES_VERSION,
   requestUndo,
+  rules,
+  SCHEMA,
   type Session,
   type SessionResult,
+  startSession,
   UNDO_EXPIRY_MS,
   undoStatus,
   validParam,
 } from '../src/index.ts';
 import { act, custom, decisionOf, newSession, setWarriors } from './helpers.ts';
+import { pull, put } from './scene.ts';
 
 const fresh: RngState = [91, 92, 93, 94];
 const ok = (r: SessionResult): Session => {
@@ -84,6 +90,29 @@ test("another player's answer is a barrier even when nothing was revealed", () =
   expect(undoStatus(s, 0).mode).toBe('free'); // the defender hasn't answered
   s = act(s, 1, 'ambush:ambush-mouse-1');
   expect(undoStatus(s, 0)).toMatchObject({ mode: 'ask', toVersion: 0 });
+});
+
+test('law 8.2.4: removing a base shows supporters, which cannot be taken back for free', () => {
+  const x = newGame(
+    rules,
+    { map: 'autumn', deck: 'base', factions: ['marquise', 'alliance'], targetScore: 30 },
+    [1, 2, 3, 4],
+    { schema: SCHEMA, rulesVersion: RULES_VERSION },
+  );
+  put(x, 0, 'workshop', 'c1', 1);
+  put(x, 0, 'workshop', 'c8', 1);
+  put(x, 0, 'workshop', 'c10', 1);
+  put(x, 1, 'base-fox', 'c6', 1);
+  x.deck.push(...x.hands.flat());
+  x.hands = [pull(x, ['favor-of-the-foxes-fox-1']), []];
+  x.seats[1]?.piles.supporters?.push(...pull(x, ['anvil-fox-1', 'root-tea-mouse-1']));
+  x.stack = [{ id: 0, kind: 'turn', step: 'begin', data: { phase: 'daylight', since: 0 } }];
+  const s = startSession(x);
+  const craft = decisionOf(s, 0).options.find((o) => o.action === 'craft')?.id ?? '';
+  const done = act(s, 0, craft);
+  expect(done.state.discard).toContain('anvil-fox-1');
+  expect(done.history.every((h) => h.seat === 0)).toBe(true);
+  expect(undoStatus(done, 0).mode).toBe('ask');
 });
 
 test('a refused, withdrawn, expired or overtaken request does nothing', () => {

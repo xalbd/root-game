@@ -99,7 +99,7 @@ describe('Stand and Deliver!', () => {
     expect(told(s, card as string)).toEqual([0, 1]);
     expect(scores(s)).toEqual([0, 1, 0, 0]);
     expect(now(s)).toEqual([0, 'daylight']); // once per turn
-    expect(revealsNothing(s.state, s.events)).toBe(false);
+    expect(revealsNothing(s.state, 0, s.events)).toBe(false);
   });
   test('law 21.22: any card may be the one', () => {
     const taken = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(
@@ -243,7 +243,7 @@ describe('Codebreakers', () => {
     expect(told(s, 'root-tea-fox-1')).toEqual([3]);
     expect(s.state.hands[1]).toHaveLength(2);
     expect(effectsOffered(s)).toEqual([]);
-    expect(revealsNothing(s.state, s.events)).toBe(false);
+    expect(revealsNothing(s.state, 0, s.events)).toBe(false);
     // The table still learns that it happened, and how many cards there were.
     expect(s.sentTo(null)).toContain('"handShown"');
     s.answer('end');

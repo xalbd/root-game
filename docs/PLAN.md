@@ -182,7 +182,8 @@ Rules the engine core must get right from the start:
 ### 4.3 Undo and saves
 
 - Undo is free back to the last barrier. A barrier is **new information, or another seat's answer**: dice, draws,
-  looking at a hand, random takes, ruins, new quests. Spending or crafting your own card isn't one.
+  looking at a hand, random takes, ruins, new quests, another player's supporters shown when their base falls.
+  Spending or crafting your own card isn't one.
 - Past a barrier, the other players must agree, and the request expires if they don't answer. An agreed undo **reseeds**
   the dice and reshuffles any deck cards that were seen, so nobody can use what they learned. It is logged.
 - The version number keeps rising through an undo, and decision ids are never reused.

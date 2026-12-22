@@ -193,8 +193,16 @@ export function redactEvent(
   }
 }
 
-/** Whether everybody could already know everything that these events tell. If not, they can't simply be undone. */
-export function revealsNothing(s: GameState, events: GameEvent[], rules: Rules = appRules): boolean {
+/**
+ * Whether everybody could already know everything that these events tell. If not, the player whose choice led to them
+ * can't simply undo it.
+ */
+export function revealsNothing(
+  s: GameState,
+  by: Seat,
+  events: GameEvent[],
+  rules: Rules = appRules,
+): boolean {
   return !events.some((e) => {
     switch (e.type) {
       case 'diceRolled':
@@ -208,12 +216,14 @@ export function revealsNothing(s: GameState, events: GameEvent[], rules: Rules =
       case 'cardMoved': {
         const { from, to } = e;
         if (from.zone === 'deck') return true;
+        if (from.zone !== 'hand' && from.zone !== 'pile') return false;
         if (from.zone === 'pile') {
-          const module = rules.factions[s.setup.factions[from.seat] ?? ''];
-          if (module?.piles?.[from.pile] === 'none') return true;
+          const visibility = rules.factions[s.setup.factions[from.seat] ?? '']?.piles?.[from.pile];
+          if (visibility === 'all') return false;
+          if (visibility === 'none') return true;
         }
-        // Showing your own card is your own choice. Another player learning it privately can't be taken back.
-        return 'seat' in from && 'seat' in to && from.seat !== to.seat;
+        // Showing your own card is your own choice. Another player's card, or telling only one of them, is not.
+        return from.seat !== by || ('seat' in to && to.seat !== from.seat);
       }
       default:
         return false;
