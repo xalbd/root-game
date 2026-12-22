@@ -18,6 +18,14 @@ const MARQUISE_TABLES: FactionId[][] = [
   ['marquise', 'orange'],
   ['blue', 'marquise', 'orange'],
 ];
+const EYRIE_TABLES: FactionId[][] = [
+  ['eyrie', 'marquise'],
+  ['mice', 'eyrie'],
+  ['rogue', 'eyrie'],
+  ['eyrie', 'birds'],
+  ['marquise', 'eyrie', 'orange'],
+  ['mice', 'rogue', 'eyrie', 'cats'],
+];
 const GAMES = 10;
 const MAX_STEPS = 4000;
 
@@ -133,6 +141,34 @@ test('so do they with the Marquise', () => {
     'marquise.march',
     'marquise.wood',
   ]);
+}, 60_000);
+
+test('so do they with the Eyrie, through every leader and every way into turmoil', () => {
+  const seen = new Set<string>();
+  for (const factions of EYRIE_TABLES) {
+    for (let seed = 1; seed <= 4; seed++) {
+      const game = playBots(realCardRules, autumnGame(factions, seed), seed, MAX_STEPS, {
+        on(s, events) {
+          for (const e of events) {
+            if (e.type !== 'faction' || s.seats[e.seat]?.faction !== 'eyrie') continue;
+            const { type, leader, column } = e.event;
+            seen.add([type, leader ?? column ?? ''].join(' ').trim());
+          }
+        },
+      });
+      for (const k of game.kinds) if (k.startsWith('eyrie.')) seen.add(k);
+    }
+  }
+  const leaders = ['builder', 'charismatic', 'commander', 'despot'];
+  const columns = ['recruit', 'move', 'battle', 'build'];
+  expect([...seen].toSorted()).toEqual(
+    [
+      ...['corner', 'leader', 'add', 'roost', 'craft', 'decree', 'end'].map((k) => `eyrie.${k}`),
+      ...leaders.flatMap((x) => [`leaderChosen ${x}`, `leaderDeposed ${x}`]),
+      ...columns.flatMap((x) => [`orderCarriedOut ${x}`, `turmoil ${x}`]),
+      'newClutch',
+    ].toSorted(),
+  );
 }, 60_000);
 
 test('so do players of the practice game', () => {

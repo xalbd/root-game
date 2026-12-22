@@ -8,6 +8,7 @@ export type * from './core/module.ts';
 export type * from './core/playerView.ts';
 export { validParam } from './core/runtime.ts';
 export type * from './core/types.ts';
+export type { Column, EyrieEvent, EyrieSummary, Leader } from './factions/eyrie/state.ts';
 export { TOY_FACTIONS } from './factions/index.ts';
 export type { MarquiseSummary } from './factions/marquise/index.ts';
 export { MAX_PLAYERS, MIN_PLAYERS, RULES_VERSION, rules, SCHEMA, setUp } from './game.ts';

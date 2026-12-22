@@ -23,6 +23,8 @@ export interface Option {
   /** A card this spends or gives, when that isn't the subject. */
   card?: CardId;
   param?: Param;
+  /** Choosing this makes the player fall into turmoil (Law 7.7), so a client should warn first. */
+  causesTurmoil?: true;
 }
 export type Subject =
   | { type: 'warrior'; seat: Seat }
