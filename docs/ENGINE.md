@@ -62,7 +62,7 @@ Hooks return triggers. They never emit or ask.
 - Give each option an `id` that is unique in the decision, an `action` for its kind, and `subject`, `from`, `to`, `target`
   and `card` as far as they apply. The client uses these for clicking and dragging.
 - One option takes at most one parameter: `count`, `subset` or `allocate`. Ask anything else as a second decision.
-- Say in `costs` which pieces an option uses up, if there is no choice, and in `points` what it is certain to score. The
+- Say in `costs` which pieces or items an option uses up, if there is no choice, and in `points` what it is certain to score. The
   client shows both before the player decides.
 - Explain what can't be done in `unavailable`, with a Law number.
 - Set `causesTurmoil` on an option that makes the Eyrie fall into turmoil (Law 7.7), so that the client can warn.

@@ -21,6 +21,7 @@ test('four players see how everyone stands, and the Vagabond slips out of the fo
     for (const name of NAMES) await expect(p.seat(name)).toBeInViewport({ ratio: 1 });
     const eve = p.seat('Eve');
     await expect(eve.getByRole('list', { name: 'Open quests' }).getByRole('listitem')).toHaveCount(3);
+    if (p === loner) continue;
     await expect(eve.getByRole('list', { name: 'Relationships' })).toContainText('Ann: Indifferent');
     await expect(eve).toContainText(/Face up\s*Bag, Boot, Hammer, Torch/);
   }
@@ -43,7 +44,9 @@ test('four players see how everyone stands, and the Vagabond slips out of the fo
   for (const p of players) {
     await expect(p.log).toContainText(/Eve took .+ from the ruin in Fox 6\./);
     await expect(p.log).toContainText('Eve scored 1 point for exploring a ruin.');
-    await expect(p.seat('Eve')).toContainText(/Face down\s*Torch/);
+    if (p === loner)
+      await expect(p.seat('Eve').getByRole('button', { name: 'Torch, face down' })).toBeVisible();
+    else await expect(p.seat('Eve')).toContainText(/Face down\s*Torch/);
     expect(await p.score('Eve')).toBe(1);
   }
 });

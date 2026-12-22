@@ -62,7 +62,7 @@ function isAnsweredOnTheTable(stage: Stage, view: PlayerView): boolean {
     if (facet === 'from' || facet === 'to') return /^(clearing|forest):/.test(thing);
     if (facet !== 'subject' && facet !== 'card') return false;
     const card = cardOfThing(thing);
-    return card ? view.hand.includes(card) : hasBoard && thing.startsWith('piece:');
+    return card ? view.hand.includes(card) : hasBoard && /^(piece|item):/.test(thing);
   });
 }
 

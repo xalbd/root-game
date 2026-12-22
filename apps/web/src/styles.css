@@ -440,6 +440,10 @@ body:has([data-held]) [data-grab] {
   outline: 3px solid #fffdf8;
   border-color: var(--color-ink);
 }
+.vagabond-actions .board-action {
+  padding: 0 0.25rem;
+  font-size: 0.72rem;
+}
 .board-space .board-action:not(.board-action-on) {
   border-style: dashed;
   border-color: #a68a56;
@@ -455,6 +459,13 @@ body:has([data-held]) [data-grab] {
 .board-piece {
   display: block;
   border-radius: 6px;
+}
+.board-item-on {
+  outline: 3px solid var(--color-ink);
+  box-shadow: 0 0 0 6px #ffe08a;
+}
+.board-item[data-cost] {
+  outline: 3px dashed #b3261e;
 }
 .board-piece-can {
   cursor: pointer;

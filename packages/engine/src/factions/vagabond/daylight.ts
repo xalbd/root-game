@@ -7,7 +7,7 @@ import type { TurnAction } from './action.ts';
 import { battle, explore, move, repair, strike } from './actions.ts';
 import { aid } from './aid.ts';
 import { CHARACTERS } from './board.ts';
-import { pay, readyItems } from './items.ts';
+import { costOf, pay, readyItems } from './items.ts';
 import { quest } from './quests.ts';
 import { SPECIAL } from './special.ts';
 import { characterOf, clearingOf } from './state.ts';
@@ -59,7 +59,11 @@ function choices(g: Game, seat: Seat, name: string, action: TurnAction): Choices
   if (action.pays && readyItems(g, seat, action.pays).length === 0) {
     return no(`You have no face-up, undamaged ${action.pays} to exhaust.`);
   }
-  const options = action.options(g, seat);
+  const { pays, uses } = action;
+  const options = action.options(g, seat).map((o) => {
+    if (!pays) return o;
+    return { ...o, costs: costOf(seat, readyItems(g, seat, pays).slice(0, uses?.(g, seat, o) ?? 1)) };
+  });
   return options.length > 0 ? { options, unavailable: [] } : no(action.otherwise(g, seat));
 }
 

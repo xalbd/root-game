@@ -14,7 +14,7 @@ Last updated 2026-12-22.
 | 3. Alliance | **Done**: rules and screens. Two or three players can play a whole game |
 | 4. Vagabond | **Done**: rules and screens, with the Thief, Tinker and Ranger. **The full base game, for two to four players** |
 | 5. Table feel | **Done**: official artwork, dragging, and pieces and cards that visibly move |
-| 6. Polish | Recap, notifications, replay and an accessibility check done. The look and controls of the real game: steps 1 to 3 of 6 below, and the boards of the Eyrie and the Alliance of step 4 |
+| 6. Polish | Recap, notifications, replay and an accessibility check done. The look and controls of the real game: steps 1 to 4 of 6 below |
 
 The lobby offers all four factions, one seat for each. Next is milestone 6, **for desktops only**. Phones have
 a working layout, and any more work on it comes last (milestone 7).
@@ -253,7 +253,7 @@ crafted effects, plus a strip designed for each faction:
 | Marquise | Building tracks, wood on map, warriors left, keep. Your own is a whole board | Next cost and VP, wood by clearing |
 | Eyrie | Decree as a 4-column by suit grid, leader, roosts. Your own is a whole board | Actual cards, turmoil cost, leaders left |
 | Alliance | Supporter count, officers, bases, sympathy. Your own is a whole board | Track costs, sympathetic clearings with an unbuilt base |
-| Vagabond | Items ready / exhausted / damaged, relationships, location | Each item, quests, aid progress |
+| Vagabond | Items ready / exhausted / damaged, relationships, location. Your own is a whole board | Each item, quests, aid progress |
 
 - Panels never collapse on desktop. Details open beside the
   map, never over it. On a phone the scores, the map and one of the other parts share the screen,
@@ -280,8 +280,7 @@ drag-and-drop are two ways to pick the **same option**, without touching the rul
 - You lift a whole stack of warriors, and take fewer with the mouse wheel, the + and - keys or the buttons beside it.
 - If something is still open, such as what a drop means, or whether to battle, the question appears where you put it
   down. The list of buttons always works too, for keyboards and accessibility.
-- Not by dragging: what a click on one button does (ending a turn, using a crafted card), quests, and most of the Vagabond's
-  actions with items. On a touch screen, cards can't be dragged, because fingers scroll the hand.
+- Not by dragging: what a click on one button does (ending a turn, using a crafted card), quests. On a touch screen, cards can't be dragged, because fingers scroll the hand.
 - Cards, and pieces that move, arrive or are removed, are shown on their way, from the events in the log. The table below
   already shows the result, so nobody waits for it. There is none of it for people who ask their device for less motion,
   for whoever dragged the piece or card themselves, or after several actions were missed. A card that the log hides from
@@ -295,7 +294,8 @@ steps, each playable by itself:
    the left, the score track along the map, real piles for the deck, the discards and dominance cards.
 3. **Done.** The Marquise's board, where the printed phases, tracks and spaces are what you click. Pointing at an action that
    can't be done says why. While something is chosen or held, rings mark the wood it takes and the tag says what it scores.
-4. The boards of the Eyrie and the Alliance (**both done**), and the Vagabond.
+4. **Done.** The boards of the Eyrie, the Alliance and the Vagabond. The Vagabond lifts an item and puts it down where they
+   use it: a boot on a clearing, a torch on a ruin, a hammer on a damaged item.
 5. Battles in a tray of their own, and every interruption where it belongs on the table.
 6. The list of buttons, "All choices", closed until you ask for it.
 

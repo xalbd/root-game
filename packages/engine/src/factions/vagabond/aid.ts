@@ -7,7 +7,7 @@ import { handOf, isPresent, matchesClearing } from '../../rules/queries.ts';
 import { score } from '../../rules/score.ts';
 import type { TurnAction } from './action.ts';
 import { POINTS_FOR_AIDING_ALLY, STEPS } from './board.ts';
-import { exhaust, itemsOf, pickedItems, pickItems, readyItems } from './items.ts';
+import { costOf, exhaust, itemsOf, pickedItems, pickItems, readyItems } from './items.ts';
 import { hereOf, othersOf, record, relationOf } from './state.ts';
 
 /** Law 9.5.4: "a player", so a coalition partner too. A parameter says what to exhaust, if there is a choice. */
@@ -16,6 +16,8 @@ export const aid: TurnAction = {
   options(g, seat) {
     const items = readyItems(g, seat);
     if (items.length === 0) return [];
+    const choice = pickItems(items, 1);
+    const pay = choice.param ? choice : { costs: costOf(seat, items.slice(0, 1)) };
     const here = hereOf(g, seat);
     const cards = handOf(g, seat).filter((card) => matchesClearing(g, card, here));
     return othersOf(g, seat)
@@ -30,7 +32,7 @@ export const aid: TurnAction = {
             from: { at: 'hand', seat },
             to: { at: 'hand', seat: target },
             target,
-            ...pickItems(items, 1),
+            ...pay,
           }),
         ),
       );

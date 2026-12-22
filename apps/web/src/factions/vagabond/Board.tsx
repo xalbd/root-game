@@ -1,0 +1,352 @@
+import {
+  CHARACTERS,
+  findQuest,
+  type HeldItem,
+  type Item,
+  POINTS_FOR_AIDING_ALLY,
+  type Relationship,
+  STEPS,
+  type VagabondSummary,
+} from '@root/engine';
+import type { ReactNode } from 'react';
+import { cardArt } from '../../lib/art.ts';
+import { cardThing } from '../../lib/choose.ts';
+import { seatSpot } from '../../lib/drop.ts';
+import { itemName, join, suitName } from '../../lib/names.ts';
+import { gesture } from '../../lib/store.ts';
+import { BoardAction, MoveOn } from '../../ui/board/BoardAction.tsx';
+import { BoardItem } from '../../ui/board/BoardItem.tsx';
+import { Phase } from '../../ui/board/Phase.tsx';
+import { PickCard } from '../../ui/board/PickCard.tsx';
+import { useAction } from '../../ui/board/useAsked.ts';
+import { CardChip } from '../../ui/CardChip.tsx';
+import { ItemIcon, SuitIcon } from '../../ui/icons.tsx';
+import { PlayerMark } from '../../ui/PlayerMark.tsx';
+import { useDrop } from '../../ui/useDrag.ts';
+import type { PanelProps } from '../types.ts';
+import { RELATIONSHIPS, SPECIAL } from './words.ts';
+
+/** The same parts as the printed board, side by side. */
+export function VagabondBoard(props: PanelProps) {
+  const { seat, onCard } = props;
+  const { character } = seat.summary as VagabondSummary;
+  const { options } = useAction('chooseCharacter');
+  if (options.length > 0) {
+    return (
+      <section
+        aria-label="Choose your character"
+        className="flex min-h-0 flex-1 items-center justify-center gap-6"
+      >
+        {options.map((o) => (
+          <PickCard key={o.id} option={o} art={cardArt(o.id)} text={o.label} />
+        ))}
+      </section>
+    );
+  }
+  return (
+    <div className="grid min-h-0 flex-1 grid-cols-[6.5rem_17rem_minmax(0,1fr)_8.25rem] gap-1.5">
+      <div className="flex min-h-0 flex-col gap-1">
+        {character && (
+          <img
+            src={cardArt(character)}
+            alt={`${CHARACTERS[character].name}. ${SPECIAL[character].name}: ${SPECIAL[character].text}`}
+            title={SPECIAL[character].text}
+            className="w-full rounded-md shadow"
+          />
+        )}
+        <ul aria-label="Crafted" className="relative flex min-h-0 flex-col gap-0.5 overflow-y-auto">
+          {seat.play.map((card) => (
+            <li key={card} className="flex">
+              <CardChip card={card} onOpen={onCard} />
+            </li>
+          ))}
+        </ul>
+      </div>
+      <Phases {...props} />
+      <div className="flex min-h-0 flex-col gap-1.5">
+        <Items seat={seat} />
+        <Relationships {...props} />
+      </div>
+      <Quests {...props} />
+    </div>
+  );
+}
+
+const BASE_REFRESH = 3;
+const REFRESH_PER_TEA = 2;
+function Phases({ seat, phase }: PanelProps) {
+  const { character, draw, itemLimit } = seat.summary as VagabondSummary;
+  const teas = onTracks(seat.items).tea.length;
+  return (
+    <div className="flex min-h-0 flex-col justify-between">
+      <Phase phase="birdsong" now={phase}>
+        Turn {BASE_REFRESH + REFRESH_PER_TEA * teas} items face up, then slip away or stay
+      </Phase>
+      <Phase phase="daylight" now={phase}>
+        <div className="vagabond-actions grid w-full grid-cols-3 gap-0.5">
+          <Act action="move" item="boot">
+            Move
+          </Act>
+          <Act action="battle" item="sword">
+            Battle
+          </Act>
+          <Act action="explore" item="torch">
+            Explore
+          </Act>
+          <Act action="strike" item="crossbow">
+            Strike
+          </Act>
+          <Act action="aid" any="any">
+            Aid
+          </Act>
+          <Act action="quest" any="2">
+            Quest
+          </Act>
+          <Act action="craft" item="hammer">
+            Craft
+          </Act>
+          <Act action="repair" item="hammer">
+            Repair
+          </Act>
+          {character && (
+            <Act action={CHARACTERS[character].action} item="torch">
+              {SPECIAL[character].name}
+            </Act>
+          )}
+        </div>
+      </Phase>
+      <Phase phase="evening" now={phase}>
+        <span className="flex-1 leading-tight">
+          Draw {draw}, keep 5 cards and {itemLimit} items
+        </span>
+        <MoveOn idle="End turn" isTurn={phase !== null} />
+      </Phase>
+    </div>
+  );
+}
+
+/** With the item it takes. */
+function Act({
+  action,
+  item,
+  any,
+  children,
+}: {
+  action: string;
+  item?: Item;
+  any?: string;
+  children: ReactNode;
+}) {
+  return (
+    <BoardAction action={action}>
+      {item && (
+        <>
+          <ItemIcon item={item} className="size-4.5" />
+          <span className="sr-only">{itemName(item)}: </span>
+        </>
+      )}
+      {any && (
+        <>
+          <span
+            aria-hidden="true"
+            className="rounded-sm border border-current px-0.5 text-[0.625rem] leading-3.5"
+          >
+            {any}
+          </span>
+          <span className="sr-only">{any === 'any' ? 'any item' : `${any} items`}: </span>
+        </>
+      )}
+      {children}
+    </BoardAction>
+  );
+}
+
+const TRACK_SPACES = 3;
+const TRACKS = [
+  { item: 'tea', title: 'Refresh', does: 'Each turns 2 more items face up in Birdsong' },
+  { item: 'coins', title: 'Draw', does: 'Each draws 1 more card every Evening' },
+  { item: 'bag', title: 'Carry', does: 'Each lets you hold 2 more items' },
+] as const;
+
+/** Law 9.2.5.1: up to three each of these lie on their own track while they are face up and undamaged. */
+function onTracks(items: HeldItem[]): Record<(typeof TRACKS)[number]['item'], HeldItem[]> {
+  const on = (item: Item) =>
+    items.filter((i) => i.item === item && !i.exhausted && !i.damaged).slice(0, TRACK_SPACES);
+  return { tea: on('tea'), coins: on('coins'), bag: on('bag') };
+}
+
+function Items({ seat }: Pick<PanelProps, 'seat'>) {
+  const tracks = onTracks(seat.items);
+  const placed = new Set(Object.values(tracks).flat());
+  const rest = seat.items.filter((i) => !placed.has(i)).sort((a, b) => a.item.localeCompare(b.item));
+  const damaged = rest.filter((i) => i.damaged);
+  const satchel = rest.filter((i) => !i.damaged);
+  return (
+    <div className="grid min-h-0 flex-1 grid-cols-[minmax(0,1fr)_4.75rem] gap-1.5">
+      <section aria-label="Satchel" className="board-box flex min-h-0 flex-col px-2 pb-1">
+        <h3 className="font-heading text-sm leading-5">Satchel</h3>
+        <ul className="relative flex min-h-0 flex-1 flex-wrap content-start gap-1.5 overflow-y-auto p-1">
+          {satchel.map((held) => (
+            <li key={held.id}>
+              <BoardItem
+                seat={seat.seat}
+                held={held}
+                className={satchel.length > 6 ? 'size-6.5' : 'size-8'}
+              />
+            </li>
+          ))}
+        </ul>
+        <div className="flex justify-between">
+          {TRACKS.map(({ item, title, does }) => (
+            <section key={item} aria-label={title} title={does}>
+              <h4 className="font-heading text-xs leading-4">{title}</h4>
+              <div className="flex">
+                {Array.from({ length: TRACK_SPACES }, (_, i) => {
+                  const held = tracks[item][i];
+                  return held ? (
+                    <BoardItem key={held.id} seat={seat.seat} held={held} className="size-5" />
+                  ) : (
+                    // biome-ignore lint/suspicious/noArrayIndexKey: the spaces of the board
+                    <span key={i} className="rounded-sm border border-dashed border-[#a68a56]">
+                      <ItemIcon item={item} className="size-5 opacity-20 grayscale" />
+                    </span>
+                  );
+                })}
+              </div>
+            </section>
+          ))}
+        </div>
+      </section>
+      <section aria-label="Damaged" className="board-box flex min-h-0 flex-col px-1.5 pb-1">
+        <h3 className="font-heading text-sm leading-5">Damaged</h3>
+        <ul className="relative flex min-h-0 flex-wrap content-start gap-1.5 overflow-y-auto p-0.5">
+          {damaged.map((held) => (
+            <li key={held.id}>
+              <BoardItem seat={seat.seat} held={held} className="size-6.5" />
+            </li>
+          ))}
+        </ul>
+      </section>
+    </div>
+  );
+}
+
+/** From one space to the next, with what reaching it scores. */
+function Relationships({ seat, others }: PanelProps) {
+  const { relationships } = seat.summary as VagabondSummary;
+  const pointsFor = (status: Relationship) =>
+    Object.values(STEPS).find((step) => step.to === status)?.points ??
+    (status === 'allied' ? POINTS_FOR_AIDING_ALLY : null);
+  return (
+    <section
+      aria-label="Relationships"
+      className="board-box grid grid-cols-[1fr_1.35fr_0.8fr_0.8fr_1.25fr] text-center"
+    >
+      {(Object.keys(RELATIONSHIPS) as Relationship[]).map((status) => {
+        const points = pointsFor(status);
+        return (
+          <div
+            key={status}
+            className={`min-w-0 border-[#c9a86a] not-last:border-r ${status === 'hostile' ? 'bg-[#e9bfb4] text-[#23201a]' : ''}`}
+          >
+            <h4 className="font-heading text-xs leading-4.5 whitespace-nowrap">
+              <span className={status.startsWith('friendly') ? 'sr-only' : ''}>{RELATIONSHIPS[status]}</span>
+              {points !== null && (
+                <span className="font-sans text-[0.6875rem] font-semibold"> +{points}</span>
+              )}
+            </h4>
+            <ul className="flex min-h-8 justify-center gap-0.5">
+              {others
+                .filter((x) => (relationships[x.seat]?.status ?? 'indifferent') === status)
+                .map((x) => (
+                  <Other key={x.seat} {...x} {...relationships[x.seat]} />
+                ))}
+            </ul>
+          </div>
+        );
+      })}
+    </section>
+  );
+}
+
+/** Putting a card on them aids them, as on their panel. */
+function Other({
+  seat,
+  faction,
+  name,
+  aided = 0,
+  needed = null,
+}: PanelProps['others'][number] & { aided?: number; needed?: number | null }) {
+  const drop = useDrop(seatSpot(seat));
+  const isUnderWay = aided > 0 && needed !== null;
+  return (
+    <li
+      {...drop}
+      title={isUnderWay ? `${name}: aided ${aided} of ${needed} times this turn` : name}
+      className="flex items-center rounded text-[0.625rem] font-semibold"
+    >
+      <PlayerMark faction={faction} className="size-7" />
+      <span className="sr-only">{name}</span>
+      {isUnderWay && (
+        <span>
+          {aided}/{needed}
+        </span>
+      )}
+    </li>
+  );
+}
+
+function Quests({ seat, onCard }: PanelProps) {
+  const { quests } = seat.summary as VagabondSummary;
+  return (
+    <section aria-label="Quests" className="board-box flex min-h-0 flex-col gap-1 px-1.5 pb-1.5">
+      <h3 className="flex items-baseline justify-between font-heading text-sm leading-5">
+        Quests
+        <span className="font-sans text-[0.6875rem] font-medium">{quests.done.length} done</span>
+      </h3>
+      <ul aria-label="Open quests" className="flex min-h-0 flex-1 flex-col gap-1">
+        {quests.open.map((id) => (
+          <li key={id} className="flex min-h-0 flex-1 flex-col">
+            <OpenQuest id={id} onRead={() => onCard(id)} />
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+/** Clicking one that can be completed does so, and any other opens it to read. */
+function OpenQuest({ id, onRead }: { id: string; onRead: () => void }) {
+  const { options } = useAction('quest');
+  const drop = useDrop(cardThing(id));
+  const quest = findQuest(id);
+  if (!quest) return null;
+  const { name, suit, items } = quest;
+  const can = options.some((o) => o.subject?.type === 'card' && o.subject.card === id);
+  return (
+    <button
+      type="button"
+      {...drop}
+      title={`${name}: ${join(items.map(itemName))} in a ${suit} clearing`}
+      className={`grid min-h-0 flex-1 cursor-pointer content-center justify-items-center gap-0.5 rounded-md border border-t-4 bg-[#fffdf8] px-1 text-[#23201a] ${can ? 'board-piece-can' : ''}`}
+      style={{ borderColor: `var(--color-suit-${suit})` }}
+      onClick={() => {
+        if (!can) return onRead();
+        gesture({ type: 'cancel' });
+        gesture({ type: 'pick', picks: { action: 'quest', subject: cardThing(id) } });
+      }}
+    >
+      <span className="w-full truncate text-[0.6875rem] font-semibold">{name}</span>
+      <span className="flex items-center gap-1">
+        <SuitIcon suit={suit} className="size-4.5" />
+        {items.map((item, i) => (
+          // biome-ignore lint/suspicious/noArrayIndexKey: the same item can be needed twice
+          <ItemIcon key={i} item={item} className="size-5" />
+        ))}
+      </span>
+      <span className="sr-only">
+        ({suitName(suit)}): {join(items.map(itemName))}. {can ? 'Complete the quest' : 'Read the quest'}
+      </span>
+    </button>
+  );
+}

@@ -1,13 +1,13 @@
 import { findQuest } from '../../content/quests.ts';
 import type { Option } from '../../core/decisions.ts';
 import type { Ctx, Game } from '../../core/module.ts';
-import type { CardId, QuestInfo, Seat, Suit } from '../../core/types.ts';
+import type { CardId, HeldItem, QuestInfo, Seat, Suit } from '../../core/types.ts';
 import { drawCards, subjectCard } from '../../rules/cards.ts';
 import { seatOf } from '../../rules/hooks.ts';
 import { suitsOf } from '../../rules/queries.ts';
 import { score } from '../../rules/score.ts';
 import type { TurnAction } from './action.ts';
-import { exhaust, readyItems } from './items.ts';
+import { costOf, exhaust, readyItems } from './items.ts';
 import { hereOf } from './state.ts';
 
 /** Names of the faction's own piles. */
@@ -33,10 +33,10 @@ export function drawQuest(c: Ctx, seat: Seat) {
 }
 
 /** The two items to exhaust, or null if they aren't both ready. */
-function itemsFor(g: Game, seat: Seat, { items: [first, second] }: QuestInfo): string[] | null {
+function itemsFor(g: Game, seat: Seat, { items: [first, second] }: QuestInfo): HeldItem[] | null {
   const a = readyItems(g, seat, first)[0];
   const b = readyItems(g, seat, second).find((i) => i.id !== a?.id);
-  return a && b ? [a.id, b.id] : null;
+  return a && b ? [a, b] : null;
 }
 const openHere = (g: Game, seat: Seat): QuestInfo[] => {
   const suits = suitsOf(g, hereOf(g, seat));
@@ -64,9 +64,12 @@ export const quest: TurnAction = {
           subject: { type: 'card', card: q.id },
           from: { at: 'pile', seat, pile: OPEN },
           to: { at: 'pile', seat, pile: DONE },
+          costs: costOf(seat, itemsFor(g, seat, q) ?? []),
         });
         return [
-          ...(scores ? [reward('points', points === 1 ? 'score 1 point' : `score ${points} points`)] : []),
+          ...(scores
+            ? [{ ...reward('points', points === 1 ? 'score 1 point' : `score ${points} points`), points }]
+            : []),
           reward('cards', `draw ${REWARD_CARDS} cards`),
         ];
       });
@@ -78,7 +81,11 @@ export const quest: TurnAction = {
   take(c, seat, o) {
     const card = subjectCard(o);
     const { suit } = questInfo(card);
-    exhaust(c, seat, itemsFor(c, seat, questInfo(card)) ?? []);
+    exhaust(
+      c,
+      seat,
+      (itemsFor(c, seat, questInfo(card)) ?? []).map((i) => i.id),
+    );
     const pile = (name: string) => ({ zone: 'pile', seat, pile: name }) as const;
     c.emit({ type: 'cardMoved', card, from: pile(OPEN), to: pile(DONE) });
     if (o.id.endsWith(':points')) {

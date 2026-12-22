@@ -161,6 +161,19 @@ test("the Vagabond's pawn moves, battles and gives cards away", () => {
   });
 });
 
+test('an item goes where its action happens', () => {
+  const start = vagabondGame('thief');
+  const there = act(
+    start,
+    drop(decisionOf(start), { thing: 'pawn:0', from: 'forest:D' }, 'clearing:c6').chosen?.optionId ?? '',
+  );
+  const d = decisionOf(there);
+  const item = (kind: string) => ({ thing: `item:start-${kind}:${kind}`, from: 'items:0' });
+  expect(spots(d, item('torch'))).toContain('clearing:c6');
+  expect(drop(d, item('torch'), 'clearing:c6').chosen?.optionId).toBe('explore');
+  expect(spots(d, item('boot'))).toContain('clearing:c5');
+});
+
 test('sympathy goes from the panel to the map', () => {
   const d = decisionOf(allianceGame(['anvil-fox-1', 'root-tea-mouse-1', 'root-tea-rabbit-1']));
   const token = { thing: 'piece:token:sympathy:0', from: 'supply:0' };
