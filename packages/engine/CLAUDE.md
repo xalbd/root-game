@@ -1,0 +1,31 @@
+# Engine
+
+Pure rules: no I/O, clock, `Math.random` or imports from other packages. Read [docs/ENGINE.md](../../docs/ENGINE.md)
+before writing a faction, card effect or trigger. It has a table of which rule uses which function.
+
+- `core/` runs any game: frames, events, decisions. `rules/` is Law sections 1 to 5. `factions/` and `effects/` plug in
+  through hooks. `content/` is data. `session.ts` adds history, undo and the log. `view.ts` decides who sees what.
+- Modules import types from `core/` and functions from `kit.ts` or `rules/`.
+
+## Easy to get wrong
+
+- **What you push runs after your function returns.** Never read the board after `removePieces`, `movePieces` or
+  `takeBattle` in the same function. Go on in a new step.
+- Only events change the state. A new event needs a case in `evolve` and in `redactEvent`, or it won't compile.
+- **No tells.** Whether someone is asked may depend only on public facts. Use `askForCard`.
+- `unavailable` is only for the player deciding. `kind` and `lawRef` are for everyone, and must give nothing away.
+- "As many as possible" (Law 1.5.4) applies to placing and removing, never to costs.
+- Raise `SCHEMA` when the saved state changes shape and `RULES_VERSION` when a rule changes. Older games then become
+  view-only.
+- Printed numbers live in one table per faction (`board.ts`). `test/check.test.ts` compares them with
+  `docs/check/README.md`, so change both.
+
+## Tests
+
+- Name them after the Law: `law 6.2.3: a matching card brings those warriors to the keep`. Write them from the Law's
+  text, not from the code.
+- `test/scene.ts` sets up a situation and answers decisions. `test/stubs` has made-up factions and cards that use every
+  part of the engine.
+- `test/bots.test.ts` plays random games and checks after every step that nothing is lost, leaked or stuck. Add every new
+  faction there, together with the real ones.
+- For a risky rule, break the code and see a test fail.

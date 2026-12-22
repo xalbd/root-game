@@ -1,6 +1,27 @@
 # Root web app: implementation plan
 
-Status: approved to start milestone 0. Researched and reviewed against the Law 2026-12-21.
+Written 2026-12-21 and kept up to date since: **every pull request updates the parts it changes**.
+
+## Where we are
+
+Last updated 2026-12-22.
+
+| Milestone | State |
+|---|---|
+| 0. Skeleton | **Done**, except running on the real host: waiting for the Cloudflare project to be connected |
+| 1. Core | **Done** |
+| 2. Marquise + Eyrie | Both factions and all card effects are done. **Next: the game screens**, which make them playable in the app |
+| 3. Alliance | Rules written, in review. Screens to do |
+| 4. Vagabond | Rules in progress. Screens to do |
+| 5. Table feel, 6. Polish | Not started |
+
+Until the game screens are in, the app plays a practice game with coloured warriors.
+
+**Not checked yet**
+
+- The printed numbers, against a physical copy ([docs/check](check/README.md)).
+- Processor time per move on Cloudflare. On a development machine, the engine takes about 0.1 ms per step.
+- Phones, Safari and Firefox. The browser tests run in Chromium only.
 
 ## 1. Goal and scope
 
@@ -53,6 +74,24 @@ independent projects. **Forest layout and faction tracks rest on one source**, s
 
 **Cards use the official text. All graphics are our own**: board, pieces, icons and card art.
 
+### Our rulings
+
+Where the Law leaves room, this is what the app does. Change one if you play it differently.
+
+| About | Ruling |
+|---|---|
+| Marquise, extra actions (6.5) | Spending a bird card ends crafting, as the first action does |
+| Field Hospitals (6.2.3) | With losses in several clearings, asks about the largest first. Also saves warriors the Marquise removes as a cost, as for Tax Collector |
+| Eyrie, new roost (7.4.3) | "Fewest warriors" counts everyone's, the Eyrie's own too. With fewer than three warriors left, all of them are placed |
+| Eyrie, certain turmoil (7.7) | Still waits for a click, because a card such as Tax Collector can prevent it |
+| Alliance, full stack (8.2.3.1) | Mobilizing is allowed and Outrage is still paid. Either way the card is discarded face up |
+| Alliance, officers lost in Evening (8.6.1) | Operations already taken count against the new number of officers |
+| Outrage, forced moves (8.2.6, 1.5.5) | The owner of the warriors pays, so the Alliance never does |
+| Better Burrow Bank | You draw first, then choose which enemy draws |
+| Brutal Tactics | The defender scores before the hits land, and can win by it |
+| Codebreakers | Can look at a coalition partner's hand: the card says "another player" |
+| Effects and actions that would do nothing | Not offered, for example Armorers when no hits were rolled |
+
 ## 4. Architecture
 
 ```
@@ -60,11 +99,15 @@ apps/web          React client: board, player panels, prompts, log
 apps/server       Worker (create/join) + GameRoom Durable Object (sockets, storage)
 packages/protocol zod message schemas
 packages/engine   pure rules
-  core/           state, frames, events, visibility, RNG
+  core/           state, frames, events, RNG
   rules/          move, battle, craft, rule, scoring, dominance
-  factions/       marquise/ eyrie/ alliance/ vagabond/
+  factions/       one folder per faction
+  effects/        craftable card effects
   content/        cards, quests, autumn map (data)
+e2e               whole games in real browsers
 ```
+
+Each of these folders has a `CLAUDE.md` with what to know before changing it.
 
 ```
 client --intent--> GameRoom --step()--> engine --> new state + events
@@ -267,7 +310,7 @@ before the interfaces settle.
 
 **Pull requests.** Milestone 0 is one PR. After that, every substantial feature gets its own branch and PR into `main`:
 for example the Autumn map, the deck and crafting, and each faction. A milestone is usually several PRs. Each one passes
-CI by itself and leaves the game playable.
+CI by itself, leaves the game playable, and updates this plan and any `CLAUDE.md` it makes out of date.
 
 **Splitting work across subagents.** Milestones 0 and 1 set the interfaces, so one agent owns the engine core. After
 that these run in parallel, each in its own worktree: a faction module, its panel, card effects, content data, and a
@@ -286,16 +329,16 @@ tester that writes tests from the Law without reading the implementation.
 
 | Risk | Response |
 |---|---|
-| Rule interactions take far longer than the UI | Factions one at a time; tests by Law number; bots from milestone 1 |
-| 10 ms CPU limit on Cloudflare's free plan | Measure in milestone 0; the paid plan is $5/month |
-| Wrong board or card values | Check against a physical copy before milestone 2 |
+| Rule interactions take far longer than the UI | One pull request per faction; tests by Law number; random bots with every faction |
+| 10 ms CPU limit on Cloudflare's free plan | Measure on the first deploy; the paid plan is $5/month |
+| Wrong board or card values | Compare with a physical copy using [docs/check](check/README.md). **Not done yet** |
 | Always asking about ambushes slows long games | Players can pre-set "decline ambushes until my next turn" |
 
 ## 10. Open questions
 
 1. ~~Is Cloudflare fine?~~ Yes.
 2. ~~Does someone own the physical game?~~ Yes. The values to compare are in [docs/check](check/README.md).
-3. **Show the Alliance's supporter count to everyone?** The Law hides the cards but never mentions the count. Proposed: yes.
+3. **Show the Alliance's supporter count to everyone?** The Law hides the cards but never mentions the count. Built as yes, unless you object.
 
 Existing alternatives: [Root Digital](https://ledergames.com/products/root-digital) and the free, open-source
-haunt-roll-fail. Try both before milestone 1, if only to note what to do better.
+haunt-roll-fail.
