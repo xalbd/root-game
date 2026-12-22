@@ -1,8 +1,9 @@
-import type { Option } from '../../core/decisions.ts';
+import type { Option, Refused } from '../../core/decisions.ts';
 import type { Ctx, Game } from '../../core/module.ts';
 import type { ClearingId, Json, Seat } from '../../core/types.ts';
 import { inClearing, placePieces } from '../../rules/pieces.ts';
 import { adjacentTo, canPlace, clearingsOf, warriorsAt } from '../../rules/queries.ts';
+import { because, cannotPlace, refusedPlaces } from '../../rules/refusals.ts';
 import { score } from '../../rules/score.ts';
 import { isSympathetic, nextSympathy, sympathetic } from './board.ts';
 import { type Choices, orElse, unavailable } from './choices.ts';
@@ -55,6 +56,25 @@ export function spreadChoices(g: Game, seat: Seat): Choices {
       `The next token costs ${cost} matching its clearing, and 1 more where another player has 3 or more warriors.`,
       '8.4.2.2',
     );
+  });
+}
+
+/** Why it can't spread to the other clearings. */
+export function refusedSpreads(g: Game, seat: Seat): Refused[] {
+  const next = nextSympathy(g, seat);
+  if (!next) return [];
+  const places = targets(g, seat);
+  return refusedPlaces(g, 'spread', 'sympathy', (at) => {
+    if (isSympathetic(g, seat, at)) return because('It has your sympathy already.', '8.4.2.1');
+    const no = cannotPlace(g, seat, 'sympathy', at);
+    if (no) return no;
+    if (!places.includes(at)) return because('It is not next to your sympathy.', '8.4.2.1');
+    const martial = underMartialLaw(g, seat, at);
+    const cost = next.cost + (martial ? 1 : 0);
+    if (payment(g, seat, at, cost)) return null;
+    const why = martial ? ', 1 of them for the 3 or more warriors of another player' : '';
+    const supporters = cost === 1 ? '1 supporter' : `${cost} supporters`;
+    return because(`It costs ${supporters} of its suit or birds${why}. You have too few.`, '8.4.2.2');
   });
 }
 

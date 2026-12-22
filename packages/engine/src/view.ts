@@ -48,7 +48,7 @@ export function viewFor(s: GameState, viewer: Seat | null, rules: Rules = appRul
     waitingOn: s.pending.map(({ seat, kind, lawRef }) => ({ seat, kind, lawRef })),
     decisions: s.pending
       .filter((p) => p.seat === viewer)
-      .map(({ id, seat, kind, lawRef, prompt, options, unavailable }) => ({
+      .map(({ id, seat, kind, lawRef, prompt, options, unavailable, refused }) => ({
         id,
         seat,
         kind,
@@ -56,6 +56,7 @@ export function viewFor(s: GameState, viewer: Seat | null, rules: Rules = appRul
         prompt,
         options,
         unavailable,
+        ...(refused ? { refused } : {}),
       })),
     winners: [...s.winners],
   };

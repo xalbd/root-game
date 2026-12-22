@@ -1,9 +1,10 @@
-import type { Option, Unavailable } from '../../core/decisions.ts';
+import type { Option, Refused, Unavailable } from '../../core/decisions.ts';
 import type { Ctx, Game } from '../../core/module.ts';
 import type { ClearingId, Json, Seat } from '../../core/types.ts';
 import { battleOptions, moveOptions, takeBattle, takeMove } from '../../rules/actions.ts';
 import { inClearing, placePieces } from '../../rules/pieces.ts';
 import { canPlace, clearingsOf, inSupply, ruledBy, warriorsAt } from '../../rules/queries.ts';
+import { because, cannotPlace, refusedMoves, refusedPlaces } from '../../rules/refusals.ts';
 import { roostsOf } from './board.ts';
 import { allows, nameOf, type Order, openOrders } from './decree.ts';
 import { warriorsPerRecruit } from './leaders.ts';
@@ -127,6 +128,25 @@ export function orderOptions(
     if (failure) unavailable.push({ action: column, ...failure });
   }
   return { options, unavailable };
+}
+
+/** Why the other clearings won't do for any card that is left in this column. */
+export function refusedOrders(g: Game, seat: Seat, column: Column): Refused[] {
+  const orders = openOrders(g, seat, column);
+  const suits = [...new Set(orders.map((o) => o.suit))].join(' or ');
+  const mismatch = (at: ClearingId, lawRef: string) =>
+    orders.some((o) => allows(g, o, at))
+      ? null
+      : because(`What is left of this order needs a ${suits} clearing.`, lawRef);
+  if (column === 'move') return refusedMoves(g, seat, (at) => mismatch(at, '7.5.2.2'));
+  if (column !== 'build') return [];
+  return refusedPlaces(g, 'build', 'roost', (at) => {
+    const no = mismatch(at, '7.5.2.4');
+    if (no) return no;
+    if (!ruledBy(g, seat).includes(at)) return because("You don't rule it.", '7.5.2.4');
+    if (roostsOf(g, seat).includes(at)) return because('It has a roost already.', '7.5.2.4');
+    return cannotPlace(g, seat, 'roost', at);
+  });
 }
 
 /** Carry out a choice from `orderOptions`. Returns whether it makes them fall into turmoil. */

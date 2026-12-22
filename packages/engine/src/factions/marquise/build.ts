@@ -1,8 +1,9 @@
-import type { Cost, Option, Unavailable } from '../../core/decisions.ts';
+import type { Cost, Option, Refused, Unavailable } from '../../core/decisions.ts';
 import type { Ctx, FrameHandler, Game } from '../../core/module.ts';
 import type { ClearingId, Json, Seat } from '../../core/types.ts';
 import { inClearing, payPieces, placePieces } from '../../rules/pieces.ts';
 import { adjacentTo, canPlace, ruledBy, tokensAt } from '../../rules/queries.ts';
+import { because, cannotPlace, refusedPlaces } from '../../rules/refusals.ts';
 import { score } from '../../rules/score.ts';
 import { BUILDINGS, type Building, nextBuilding } from './board.ts';
 import { chosenSpread, type Spread, spreadParam, sum } from './spread.ts';
@@ -43,6 +44,19 @@ export function buildOptions(g: Game, seat: Seat): Option[] {
   });
 }
 
+/** Why each building can't go in the other clearings. */
+export const refusedBuilds = (g: Game, seat: Seat): Refused[] =>
+  BUILDINGS.flatMap((name) => {
+    const next = nextBuilding(g, seat, name);
+    if (!next) return [];
+    return refusedPlaces(g, 'build', name, (at) => {
+      if (!ruledBy(g, seat).includes(at)) return because("You don't rule it.", '6.5.4.1');
+      const wood = sum(woodFor(g, seat, at));
+      if (wood >= next.cost) return cannotPlace(g, seat, name, at);
+      return because(`It costs ${next.cost} wood, and only ${wood} can reach this clearing.`, '6.5.4.2');
+    });
+  });
+
 /** Which wood, or a choice of it. */
 function payment(seat: Seat, cost: number, wood: Spread): Pick<Option, 'param' | 'costs'> {
   const choice = spreadParam(cost, wood);
@@ -59,15 +73,15 @@ function payment(seat: Seat, cost: number, wood: Spread): Pick<Option, 'param' |
 
 /** Why there are no `buildOptions`. */
 export function cannotBuild(g: Game, seat: Seat): Unavailable {
-  const because = (reason: string, lawRef: string): Unavailable => ({ action: 'build', reason, lawRef });
+  const no = (reason: string, lawRef: string): Unavailable => ({ action: 'build', reason, lawRef });
   const left = BUILDINGS.filter((name) => nextBuilding(g, seat, name));
-  if (left.length === 0) return because('All your buildings are on the map.', '6.5.4.1');
+  if (left.length === 0) return no('All your buildings are on the map.', '6.5.4.1');
   const ruled = ruledBy(g, seat);
-  if (ruled.length === 0) return because("You don't rule any clearing.", '6.5.4.1');
+  if (ruled.length === 0) return no("You don't rule any clearing.", '6.5.4.1');
   if (!left.some((name) => ruled.some((at) => canPlace(g, seat, name, at)))) {
-    return because('No clearing you rule has room for another building.', '2.2.3');
+    return no('No clearing you rule has room for another building.', '2.2.3');
   }
-  return because(
+  return no(
     'You need more wood. It has to be where you build, or connected to it through clearings you rule.',
     '6.5.4.2',
   );

@@ -56,6 +56,15 @@ export function foretellOutrage(g: Game, seat: Seat, { action, subject, from, to
   const [origin, end] = [from && 'clearing' in from && from.clearing, to && 'clearing' in to && to.clearing];
   if (subject?.type === 'warrior' && origin && end && isSympathetic(g, seat, end))
     return `There is sympathy there, so you will ${owed(end)}`;
+  // Along with a pawn. Their own faction pays, unless it is the Alliance.
+  if (
+    subject?.type === 'pawn' &&
+    target !== undefined &&
+    target !== seat &&
+    end &&
+    isSympathetic(g, seat, end)
+  )
+    return `There is sympathy there, so whoever's warriors come along will ${owed(end)}`;
   if (target !== seat) return null;
   if (subject?.type === 'piece' && subject.name === 'sympathy' && origin) return `You will ${owed(origin)}`;
   if (action === 'battle' && end && isSympathetic(g, seat, end))

@@ -83,9 +83,11 @@ describe('moving', () => {
     expect(play(turn, at('c4'), at('c1')).chosen).toEqual({ optionId: 'move:c4:c1', param: 1 });
   });
 
-  test('a clearing that is not a legal place changes nothing', () => {
+  test('a clearing that is not a legal place is only remembered as a mistake', () => {
     const before = play(turn, pick({ action: 'move' }), at('c1'));
-    expect(perform(turn, before.draft, at('c12'))).toEqual({ draft: before.draft });
+    expect(perform(turn, before.draft, at('c12'))).toEqual({
+      draft: { ...before.draft, wrong: 'clearing:c12' },
+    });
   });
 
   test('one gesture can fix everything, as dropping a piece will', () => {

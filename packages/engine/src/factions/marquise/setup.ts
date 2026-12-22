@@ -2,6 +2,7 @@ import type { Ctx, FrameHandler } from '../../core/module.ts';
 import type { ClearingId, Seat } from '../../core/types.ts';
 import { inClearing, placePieces } from '../../rules/pieces.ts';
 import { adjacentTo, canPlace, clearingsOf, cornersOf, inSupply, oppositeOf } from '../../rules/queries.ts';
+import { because, cannotPlace, refusedPlaces } from '../../rules/refusals.ts';
 import { BUILDING_COUNT, BUILDINGS, keepOf } from './board.ts';
 
 /** Law 6.3. */
@@ -31,6 +32,13 @@ export const setup: FrameHandler = {
           })),
       ),
       unavailable: [],
+      refused: left.flatMap((name) =>
+        refusedPlaces(c, 'placeBuilding', name, (at) =>
+          at === keep || adjacentTo(c, keep).includes(at)
+            ? cannotPlace(c, seat, name, at)
+            : because('It is neither at your keep nor next to it.', '6.3.4'),
+        ),
+      ),
     });
   },
   answer(c, _f, { seat }, { subject, to, id }) {
@@ -55,6 +63,9 @@ function askForKeep(c: Ctx, seat: Seat) {
       to: inClearing(at),
     })),
     unavailable: [],
+    refused: refusedPlaces(c, 'placeKeep', 'keep', (at) =>
+      cornersOf(c).includes(at) ? null : because('The keep goes in a corner clearing.', '6.3.2'),
+    ),
   });
 }
 

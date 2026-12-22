@@ -93,6 +93,7 @@ export function playBots(
         checkCounts(state, totals as Totals, events, items);
         checkSecrets(rules, state, events);
         checkOptions(state);
+        checkRefusals(state);
         state = saved(state);
       }
       on?.(state, events);
@@ -185,6 +186,33 @@ function checkCounts(s: GameState, totals: Totals, events: GameEvent[], items: S
   }
   if ([...s.discard, ...s.deck].some((id) => id.startsWith('dominance') && s.discard.includes(id))) {
     throw new Error('a dominance card is in the discard pile');
+  }
+}
+
+/** Every clearing is either offered or refused, and never both. */
+function checkRefusals(s: GameState) {
+  const clearing = (p: Option['to']) => (p?.at === 'clearing' ? p.clearing : undefined);
+  const clearings = Object.keys(s.board);
+  for (const { refused = [], options, kind } of s.pending) {
+    for (const [what, all] of Map.groupBy(refused, (r) => `${r.action} ${r.piece ?? ''}`)) {
+      const [action, piece] = what.split(' ');
+      const offered = options.filter(
+        (o) => o.action === action && (o.subject?.type === 'piece' ? o.subject.name : '') === piece,
+      );
+      for (const from of piece ? [undefined] : clearings) {
+        const open = new Set(offered.filter((o) => clearing(o.from) === from).map((o) => clearing(o.to)));
+        const own = all.filter((r) => r.from === from);
+        const isStuck = own.some((r) => !r.at);
+        if (from && isStuck !== (open.size === 0))
+          throw new Error(`${kind}: ${what} from ${from} is unclear`);
+        for (const at of clearings) {
+          const isRefused = own.some((r) => r.at === at);
+          if (isRefused && open.has(at)) throw new Error(`${kind}: ${what} at ${at} is offered and refused`);
+          if (piece && !isRefused && !open.has(at))
+            throw new Error(`${kind}: no reason for ${what} at ${at}`);
+        }
+      }
+    }
   }
 }
 
