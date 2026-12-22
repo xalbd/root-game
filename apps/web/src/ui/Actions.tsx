@@ -125,7 +125,7 @@ export function StageBody({ stage, ...body }: Body & { stage: Stage }) {
       const canCraft = stage.choices.some((c) => c.options[0].action === 'craft');
       return (
         <>
-          {card && <p className="text-sm">{canCraft ? craftText(card) : cardText(card)}</p>}
+          {card && <p className="text-sm">{canCraft ? craftText(card, faction) : cardText(card)}</p>}
           <Row>
             {inOrder(stage.choices, faction, (c) => c.options[0].action).map((c) => (
               <ChoiceButton key={JSON.stringify(c.picks)} choice={c} onGesture={onGesture}>
@@ -160,7 +160,7 @@ export function StageBody({ stage, ...body }: Body & { stage: Stage }) {
     case 'confirm':
       return (
         <>
-          <Crafting option={stage.option} />
+          <Crafting option={stage.option} faction={faction} />
           {warning(stage.option) && <p className="text-sm">{warning(stage.option)}</p>}
           <button type="button" className="btn btn-main w-fit" onClick={() => onGesture({ type: 'confirm' })}>
             {describeOption(stage.option, names, stage.amount ?? undefined)}
@@ -171,9 +171,9 @@ export function StageBody({ stage, ...body }: Body & { stage: Stage }) {
 }
 
 /** The last moment to see what a card is good for. */
-function Crafting({ option: { action, subject } }: { option: Option }) {
+function Crafting({ option: { action, subject }, faction }: { option: Option; faction: string }) {
   const card = action === 'craft' && subject?.type === 'card' && findCard(subject.card);
-  return card ? <p className="text-sm">{craftText(card)}</p> : null;
+  return card ? <p className="text-sm">{craftText(card, faction)}</p> : null;
 }
 
 type Send = Pick<Props, 'onGesture'>;

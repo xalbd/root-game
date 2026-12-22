@@ -115,7 +115,7 @@ function Side({
       {roll ? (
         <span className="after-roll grid">
           <strong className="font-semibold">Deals {count(hitsOf(roll), 'hit')}</strong>
-          <span className="text-muted">{reasonFor(roll)}</span>
+          <span className="text-muted">{reasonFor(roll, factionUi(names.faction(seat)).unarmed)}</span>
         </span>
       ) : (
         most !== undefined && (
@@ -155,9 +155,10 @@ function lossesOf(events: PublicEvent[], seat: Seat, names: Names): string {
 const sum = (groups: { count: number }[]) => groups.reduce((n, g) => n + g.count, 0);
 
 /** Why it isn't simply what was rolled. */
-function reasonFor({ rolled, capped, extra, ignored }: SideRoll): string | null {
+function reasonFor({ rolled, capped, extra, ignored }: SideRoll, unarmed = 'No warriors'): string | null {
   const parts = [
-    capped < rolled && `Rolled ${rolled}, only ${capped} can hit`,
+    capped === 0 && rolled > 0 && `${unarmed}, so no rolled hits`,
+    0 < capped && capped < rolled && `Rolled ${rolled}, only ${capped} can hit`,
     extra > 0 && `+${extra} extra`,
     ignored > 0 && `−${ignored} ignored`,
   ].filter(Boolean);

@@ -19,6 +19,11 @@ export function HeldThing({ view, names }: { view: PlayerView; names: Names }) {
   const { held } = useHeld();
   if (!held) return null;
   const { at, returning, grab, amount } = held;
+  // A card that was clicked would cover its own text.
+  const isAtHome =
+    held.byClick &&
+    cardOfThing(grab.thing) !== null &&
+    document.elementFromPoint?.(at.x, at.y)?.closest('[data-grab]')?.getAttribute('data-grab') === grab.thing;
   return (
     <>
       <div
@@ -32,7 +37,7 @@ export function HeldThing({ view, names }: { view: PlayerView; names: Names }) {
       >
         {/* A card hangs from the pointer, so that the place below it stays in sight. */}
         <div
-          className={`relative w-fit drop-shadow-lg ${cardOfThing(grab.thing) ? 'translate-2.5' : '-translate-1/2'}`}
+          className={`relative w-fit drop-shadow-lg ${isAtHome ? 'opacity-0' : ''} ${cardOfThing(grab.thing) ? 'translate-2.5' : '-translate-1/2'}`}
         >
           <Picture thing={grab.thing} view={view} />
           {amount && (

@@ -90,6 +90,10 @@ export interface FactionUi {
   usesItems?: true;
   /** What it fights with, if it has no warriors. */
   strength?: (seat: SeatView) => string;
+  /** Why it can't roll any hits, if that isn't for want of warriors. */
+  unarmed?: string;
+  /** What it pays to craft, if its crafting pieces aren't used up by it. */
+  craftsWith?: (icons: number) => string;
   /** Why an option needs a second look before it is taken, or null. */
   warning?: (option: Option, seat: SeatView) => string | null;
   sentence: (e: FactionEvent, words: Words) => string | null;
