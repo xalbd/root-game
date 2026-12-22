@@ -169,12 +169,12 @@ export function Score({ seat, view, names }: Pick<SeatProps, 'seat' | 'view' | '
   if (goal) {
     return (
       <p data-score="" className="max-w-24 shrink-0 text-right leading-none" title={goal.text}>
-        {goal.progress && <strong className="block text-base leading-none">{goal.progress} </strong>}
-        <span
-          className={`block truncate ${goal.progress ? 'text-xs leading-none' : 'text-sm font-semibold'}`}
+        <strong
+          className={`block truncate ${goal.progress ? 'text-base leading-none' : 'text-sm font-semibold'}`}
         >
-          {goal.short}
-        </span>
+          {goal.progress || goal.short}
+        </strong>
+        {goal.progress && <span className="block truncate text-xs leading-none"> {goal.short}</span>}
       </p>
     );
   }
