@@ -30,9 +30,9 @@ test('the defender is asked about an ambush while the attacker only sees that th
   }
   await change(players, () => birds.button('No ambush').click());
   for (const p of players) {
-    await expect(p.log).toContainText('Ann attacked Bob in');
-    await expect(p.log).toContainText('Bob played no ambush.');
-    await expect(p.log).toContainText(/Dice: \d and \d\./);
+    await expect(p.logInBattle).toContainText('Ann attacked Bob in');
+    await expect(p.logInBattle).toContainText('Bob played no ambush.');
+    await expect(p.logInBattle).toContainText(/Dice: \d and \d\./);
     await expect(p.page.getByRole('region', { name: /^Battle/ })).toContainText(/Deals \d hits?/);
   }
 });
@@ -49,7 +49,7 @@ test('who said no to ambushes in advance is not waited for, and the attacker see
   await expect(cats.banner).toContainText('Bob: deciding whether to ambush');
   const { version } = cats;
   await expect.poll(() => cats.shownVersion(), { timeout: 15_000 }).toBeGreaterThan(version);
-  await expect(cats.log).toContainText(/Bob .*ambush/);
+  await expect(cats.logInBattle).toContainText(/Bob .*ambush/);
   expect(birds.received.filter((text) => text.includes('"declinesAmbushes":true')).length).toBeGreaterThan(0);
   expect(cats.received.filter((text) => text.includes('"declinesAmbushes":true'))).toEqual([]);
 });

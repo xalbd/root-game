@@ -32,7 +32,9 @@ test('three players, with sympathy, new supporters and an Outrage that each sees
   expect(before).toBe(3);
   const [card] = await rebels.cards();
   await rebels.button('Mobilize a supporter').click();
-  await change(players, () => rebels.actions.getByRole('button', { name: card, exact: true }).click());
+  await change(players, () =>
+    rebels.actions.getByRole('button', { name: card, exact: true }).first().click(),
+  );
   await expect(rebels.log).toContainText(`Dot added ${card} to their supporters. Only you see which.`);
   for (const p of others) await expect(p.log).toContainText('Dot added a card to their supporters.');
 

@@ -121,6 +121,8 @@ export function Table({ room, view: current }: { room: RoomState; view: PlayerVi
   const deed = useMemo(() => lastDeed(log), [log]);
   const fought = useMemo(() => justFought(played), [played]);
   const isPhone = useIsPhone();
+  // The battle, the question and the piles then fill the column. The tray says what the log would.
+  const isFighting = !isPhone && view.battle !== null && decision !== undefined;
   const own = isPhone ? undefined : view.seats.find((s) => s.seat === view.you);
   const read = isPhone ? undefined : view.seats.find((s) => s.seat === openSeat && s !== own);
   // As at a real table: from the player after you on, in turn order.
@@ -178,7 +180,9 @@ export function Table({ room, view: current }: { room: RoomState; view: PlayerVi
               {isListed ? 'Hide the list of choices' : 'All choices'}
             </button>
           )}
-          {decision.kind === 'battle.ambush' && <NoAmbush on={room.declinesAmbushes} disabled={disabled} />}
+          {decision.kind === 'battle.ambush' && (
+            <NoAmbush short on={room.declinesAmbushes} disabled={disabled} />
+          )}
         </>
       ) : (
         <div className="flex flex-wrap items-start justify-between gap-2">
@@ -269,7 +273,7 @@ export function Table({ room, view: current }: { room: RoomState; view: PlayerVi
         </div>
       )}
       <div data-part="log" className="flex min-h-0 flex-col gap-2 overflow-y-auto [grid-area:log]">
-        <Supplies view={view} />
+        <Supplies view={view} low={isFighting} />
         {!isPhone && tray}
         {!isPhone && actions}
         {view.you === null && <Watching room={room} />}
@@ -283,6 +287,7 @@ export function Table({ room, view: current }: { room: RoomState; view: PlayerVi
           />
         )}
         <Log
+          hidden={isFighting}
           {...{ groups }}
           seats={view.seats}
           you={view.you}

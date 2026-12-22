@@ -9,13 +9,15 @@ interface Props {
   you: Seat | null;
   /** On a phone, whether it is on screen. */
   shown: boolean;
+  /** Out of the way for now. New lines are still announced. */
+  hidden: boolean;
   /** Shows the table as it was at this version. */
   onLookBack: (version: number) => void;
   /** The same for one step before now. */
   onLatest: (() => void) | null;
 }
 
-export function Log({ groups, seats, you, shown: isShown, onLookBack, onLatest }: Props) {
+export function Log({ groups, seats, you, shown: isShown, hidden, onLookBack, onLatest }: Props) {
   const [recent, setRecent] = useState(false);
   const since = sinceLastTurn(groups, you);
   const shown = recent && since !== null ? groups.filter((g) => g.key >= since) : groups;
@@ -26,52 +28,57 @@ export function Log({ groups, seats, you, shown: isShown, onLookBack, onLatest }
   // biome-ignore lint/correctness/useExhaustiveDependencies: follow the newest line
   useEffect(() => {
     list.current?.scrollTo({ top: list.current.scrollHeight });
-  }, [lines, recent, isShown]);
+  }, [lines, recent, isShown, hidden]);
 
   return (
-    <section
-      aria-labelledby="log-title"
-      className="panel flex min-h-0 flex-1 flex-col max-lg:min-h-48 lg:min-h-10 lg:overflow-hidden"
-    >
-      <div className="flex min-h-10 items-center justify-between gap-2 border-b border-line px-3 py-0.5">
-        <h2 id="log-title" className="text-sm font-semibold">
-          Log
-        </h2>
-        {since !== null && (
-          <button
-            type="button"
-            className="cursor-pointer text-xs underline underline-offset-2 max-lg:min-h-9"
-            aria-pressed={recent}
-            onClick={() => setRecent(!recent)}
-          >
-            {recent ? 'Show the whole game' : 'Show since your last turn'}
-          </button>
-        )}
-        {onLatest && (
-          <button
-            type="button"
-            className="cursor-pointer text-xs underline underline-offset-2 max-lg:min-h-9"
-            onClick={onLatest}
-          >
-            Look back
-          </button>
-        )}
-      </div>
+    <>
       {/* Only the newest line is announced. Reading out every change to a long list would never end. */}
       <p aria-live="polite" className="sr-only">
         {latest?.text}
       </p>
-      <ol ref={list} className="relative grid min-h-0 flex-1 content-start gap-2 overflow-y-auto p-3 text-sm">
-        {shown.map((g) => (
-          <Group
-            key={g.key}
-            group={g}
-            onLookBack={onLookBack}
-            faction={seats.find((s) => s.seat === g.seat)?.faction}
-          />
-        ))}
-      </ol>
-    </section>
+      <section
+        aria-labelledby="log-title"
+        className={`panel min-h-0 flex-1 flex-col max-lg:min-h-48 lg:min-h-10 lg:overflow-hidden ${hidden ? 'hidden' : 'flex'}`}
+      >
+        <div className="flex min-h-10 items-center justify-between gap-2 border-b border-line px-3 py-0.5">
+          <h2 id="log-title" className="text-sm font-semibold">
+            Log
+          </h2>
+          {since !== null && (
+            <button
+              type="button"
+              className="cursor-pointer text-xs underline underline-offset-2 max-lg:min-h-9"
+              aria-pressed={recent}
+              onClick={() => setRecent(!recent)}
+            >
+              {recent ? 'Show the whole game' : 'Show since your last turn'}
+            </button>
+          )}
+          {onLatest && (
+            <button
+              type="button"
+              className="cursor-pointer text-xs underline underline-offset-2 max-lg:min-h-9"
+              onClick={onLatest}
+            >
+              Look back
+            </button>
+          )}
+        </div>
+        <ol
+          ref={list}
+          className="relative grid min-h-0 flex-1 content-start gap-2 overflow-y-auto p-3 text-sm"
+        >
+          {shown.map((g) => (
+            <Group
+              key={g.key}
+              group={g}
+              onLookBack={onLookBack}
+              faction={seats.find((s) => s.seat === g.seat)?.faction}
+            />
+          ))}
+        </ol>
+      </section>
+    </>
   );
 }
 

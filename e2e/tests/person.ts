@@ -145,6 +145,10 @@ export class Person {
   get log() {
     return this.page.getByRole('region', { name: 'Log' });
   }
+  /** Also while a battle takes its place on the screen. */
+  get logInBattle() {
+    return this.page.getByRole('region', { name: 'Log', includeHidden: true });
+  }
   get map() {
     return this.page.getByRole('group', { name: 'Map' });
   }

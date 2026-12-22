@@ -18,6 +18,7 @@ React, Tailwind and an SVG board. The server's `PlayerView` is the only source o
   when the keyboard gets to the map.
 - `ui/BattleTray.tsx` shows a battle, and how it went until the next thing happens (`lib/battle.ts`, from the log).
   `ui/Die.tsx` draws and rolls the dice.
+  In a battle that asks you something, `Table` lowers the piles and hides the log, so that nothing beside the map scrolls.
   `ui/HitPieces.tsx` makes the pieces that can take hits clickable. A crafted card shown as a `PlayedCard` is pressed to
   use it. A piece on the map that takes a card says so with `takesCardFor` in its `PieceLook`.
 - The list of buttons (`ui/Actions.tsx`) is closed at first. `ui/Question.tsx` stands in for it, with buttons only for what
