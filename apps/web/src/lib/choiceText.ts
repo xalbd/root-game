@@ -193,7 +193,9 @@ export function thingName(thing: Thing, names: Names): string {
   const [clearing, card] = [clearingOfThing(thing), cardOfThing(thing)];
   if (clearing) return names.clearing(clearing);
   if (card) return names.card(card);
-  return thing.startsWith('forest:') ? `Forest ${thing.slice('forest:'.length)}` : 'This';
+  const [type, kind = '', name = '', seat] = thing.split(':');
+  if (type === 'forest') return `Forest ${kind}`;
+  return type === 'piece' ? upper(names.pieces({ seat: Number(seat), kind, name, count: 1 })) : 'This';
 }
 /** Where an amount is taken from or goes to, or which card or piece it is. */
 export const spreadLabel = ({ thing, subject }: Spread, names: Names): string =>

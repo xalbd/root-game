@@ -226,7 +226,7 @@ export function Table({ room, view: current }: { room: RoomState; view: PlayerVi
           </div>
         </div>
       )}
-      <div data-part="log" className="flex min-h-0 flex-col gap-2 [grid-area:log] max-lg:overflow-y-auto">
+      <div data-part="log" className="flex min-h-0 flex-col gap-2 overflow-y-auto [grid-area:log]">
         <Supplies view={view} />
         {!isPhone && actions}
         {view.you === null && <Watching room={room} />}

@@ -103,7 +103,7 @@ function BuildingTracks({ seat }: Pick<PanelProps, 'seat'>) {
       <thead>
         <tr>
           <th scope="col" className="w-20 pl-2 text-left text-[0.6875rem] font-medium">
-            Wood to build
+            Cost
           </th>
           {MARQUISE_TRACKS.cost.map((cost, i) => (
             // biome-ignore lint/suspicious/noArrayIndexKey: the columns of the board
