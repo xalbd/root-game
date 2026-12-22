@@ -22,6 +22,7 @@ import { Phase } from '../../ui/board/Phase.tsx';
 import { PickCard } from '../../ui/board/PickCard.tsx';
 import { ScrollList } from '../../ui/board/ScrollList.tsx';
 import { useAction } from '../../ui/board/useAsked.ts';
+import { reads } from '../../ui/CardZoom.tsx';
 import { ItemIcon, SuitIcon } from '../../ui/icons.tsx';
 import { PlayedCard, usePlayed } from '../../ui/PlayedCard.tsx';
 import { PlayerMark } from '../../ui/PlayerMark.tsx';
@@ -348,7 +349,7 @@ function OpenQuest({ id, onRead }: { id: string; onRead: () => void }) {
     <button
       type="button"
       {...drop}
-      title={`${name}: ${join(items.map(itemName))} in a ${suit} clearing`}
+      {...reads(id)}
       className={`grid min-h-0 flex-1 cursor-pointer content-center justify-items-center gap-0.5 rounded-md border border-t-4 bg-[#fffdf8] px-1 text-[#23201a] ${can ? 'board-piece-can' : ''}`}
       style={{ borderColor: `var(--color-suit-${suit})` }}
       onClick={() => {

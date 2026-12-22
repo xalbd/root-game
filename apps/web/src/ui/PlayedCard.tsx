@@ -3,6 +3,7 @@ import { cardArt } from '../lib/art.ts';
 import { suitName } from '../lib/names.ts';
 import { gesture } from '../lib/store.ts';
 import { useAsked } from './board/useAsked.ts';
+import { reads } from './CardZoom.tsx';
 import { SuitIcon } from './icons.tsx';
 
 interface Props {
@@ -34,8 +35,8 @@ export function PlayedCard({ card, onOpen }: Props) {
   return (
     <button
       type="button"
+      {...reads(card)}
       aria-pressed={canUse ? isChosen : undefined}
-      title={options.length === 1 ? options[0]?.label : canUse ? `Use ${name}` : name}
       className={`flex h-7.5 w-full cursor-pointer items-stretch overflow-hidden rounded-sm border border-edge text-left ${look}`}
       onClick={() => (canUse ? gesture({ type: 'pick', picks: { action }, isBrief: true }) : onOpen(card))}
     >

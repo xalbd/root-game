@@ -1,5 +1,6 @@
 import { findQuest, type Relationship, type VagabondSummary } from '@root/engine';
 import { itemName, join, suitName } from '../../lib/names.ts';
+import { reads } from '../../ui/CardZoom.tsx';
 import { Fact, Facts } from '../../ui/Facts.tsx';
 import { HeldItems } from '../../ui/HeldItems.tsx';
 import { ItemIcon, SuitIcon } from '../../ui/icons.tsx';
@@ -72,7 +73,7 @@ function QuestChip({ id, onOpen }: { id: string; onOpen: (id: string) => void })
   return (
     <button
       type="button"
-      title={`${name}: ${join(items.map(itemName))} in a ${suit} clearing`}
+      {...reads(id)}
       className="flex w-full cursor-pointer items-center justify-center gap-1 rounded-full border border-edge bg-panel px-0.5 py-px hover:bg-paper"
       onClick={() => onOpen(id)}
     >
