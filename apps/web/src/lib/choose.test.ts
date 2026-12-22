@@ -15,7 +15,10 @@ const confirm: Gesture = { type: 'confirm' };
 
 /** Ana rules two clearings next to each other, and shares a third with both others. */
 const threePlayers = newGame(3, (s) => {
-  s.warriors = { c1: { 0: 3 }, c2: { 0: 2 }, c4: { 0: 1, 1: 1, 2: 1 }, c12: { 1: 2 } };
+  const warriors = { c1: { 0: 3 }, c2: { 0: 2 }, c4: { 0: 1, 1: 1, 2: 1 }, c12: { 1: 2 } };
+  for (const [at, clearing] of Object.entries(s.board)) {
+    clearing.warriors = { ...warriors[at as keyof typeof warriors] };
+  }
 });
 const turn = decisionOf(threePlayers);
 
@@ -131,7 +134,7 @@ describe('at once', () => {
   test('an action that is not on offer does nothing', () => {
     const d = decisionOf(
       newGame(2, (s) => {
-        for (const seat of s.seats) seat.supply = 0;
+        for (const seat of s.seats) seat.supply.warrior = 0;
       }),
     );
     expect(d.unavailable.map((u) => u.action)).toContain('recruit');

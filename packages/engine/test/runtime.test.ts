@@ -1,6 +1,13 @@
 import { expect, test } from 'vitest';
-import { begin, type Handlers, type Rules, step } from '../src/core/runtime.ts';
-import { type GameState, setUp, TOY_FACTIONS } from '../src/index.ts';
+import { begin, step } from '../src/core/runtime.ts';
+import {
+  rules as appRules,
+  type GameState,
+  type Handlers,
+  type Rules,
+  setUp,
+  TOY_FACTIONS,
+} from '../src/index.ts';
 
 /* Two seats decide at the same time, which no rule of the practice game does. */
 
@@ -41,7 +48,7 @@ const handlers: Handlers = {
   },
   idle: { enter: (c) => c.ask(question(0, 'idle')) },
 };
-const rules: Rules = { handlers, targetScore: 30 };
+const rules: Rules = { ...appRules, handlers };
 const saved = <T>(x: T): T => JSON.parse(JSON.stringify(x));
 
 function start() {

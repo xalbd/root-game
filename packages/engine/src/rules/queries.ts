@@ -1,53 +1,172 @@
+import { adjacentForests as nextTo } from '../content/forests.ts';
 import { getCard, getClearing, getMap } from '../content/index.ts';
-import type { CardId, ClearingId, GameState, Seat, Suit } from '../core/types.ts';
+import type { Game } from '../core/module.ts';
+import type {
+  CardId,
+  CardSuit,
+  ClearingId,
+  ClearingState,
+  ForestId,
+  Location,
+  PieceGroup,
+  Seat,
+  Suit,
+} from '../core/types.ts';
+import { factionOf, seatOf, some } from './hooks.ts';
 
 /*
- * Questions about the board that factions will be able to change. Rules must ask these, never read the board
- * directly, so that a new faction only has to change the answer.
+ * Questions about the board. Rules ask these and never read the board directly, so that a faction or a card only
+ * has to change the answer.
  */
 
-export function suitsOf(s: GameState, at: ClearingId): Suit[] {
-  return [getClearing(getMap(s.setup.map), at).suit];
+export const mapOf = (g: Game) => getMap(g.s.setup.map);
+export const clearingsOf = (g: Game): ClearingId[] => mapOf(g).clearings.map((c) => c.id);
+
+export function at(g: Game, clearing: ClearingId): ClearingState {
+  const c = g.s.board[clearing];
+  if (!c) throw new Error(`no clearing ${clearing}`);
+  return c;
 }
 
-export function adjacentTo(s: GameState, at: ClearingId): ClearingId[] {
-  return getMap(s.setup.map).paths.flatMap(([a, b]) => (a === at ? [b] : b === at ? [a] : []));
+export function suitsOf(g: Game, clearing: ClearingId): Suit[] {
+  return [getClearing(mapOf(g), clearing).suit];
 }
 
-export function warriorsAt(s: GameState, at: ClearingId, seat: Seat): number {
-  return s.warriors[at]?.[seat] ?? 0;
+export function adjacentTo(g: Game, clearing: ClearingId): ClearingId[] {
+  return mapOf(g).paths.flatMap(([a, b]) => (a === clearing ? [b] : b === clearing ? [a] : []));
 }
 
-export function isEnemy(_s: GameState, a: Seat, b: Seat): boolean {
-  return a !== b;
-}
-
-/** Law 2.5: strictly the most warriors and buildings. A tie means nobody rules. */
-export function rulerOf(s: GameState, at: ClearingId): Seat | null {
-  let best: Seat | null = null;
-  let most = 0;
-  for (let seat = 0; seat < s.seats.length; seat++) {
-    const n = warriorsAt(s, at, seat);
-    if (n > most) {
-      most = n;
-      best = seat;
-    } else if (n === most) best = null;
+/** Corner clearings, where most factions start. */
+export const cornersOf = (g: Game): ClearingId[] => mapOf(g).opposites.flat();
+export function oppositeOf(g: Game, corner: ClearingId): ClearingId | null {
+  for (const [a, b] of mapOf(g).opposites) {
+    if (a === corner) return b;
+    if (b === corner) return a;
   }
-  return best;
+  return null;
 }
+
+/** Law 2.4.1: a forest and the clearings that touch it. */
+export const forestsAt = (g: Game, clearing: ClearingId): ForestId[] =>
+  mapOf(g)
+    .forests.filter((f) => f.clearings.includes(clearing))
+    .map((f) => f.id);
+export function clearingsAround(g: Game, forest: ForestId): ClearingId[] {
+  return mapOf(g).forests.find((f) => f.id === forest)?.clearings ?? [];
+}
+export const adjacentForests = (g: Game, forest: ForestId): ForestId[] => nextTo(mapOf(g), forest);
+
+export function warriorsAt(g: Game, clearing: ClearingId, seat: Seat): number {
+  return at(g, clearing).warriors[seat] ?? 0;
+}
+export function buildingsAt(g: Game, clearing: ClearingId, seat: Seat, name?: string): number {
+  return countOf(at(g, clearing).buildings, seat, name);
+}
+export function tokensAt(g: Game, clearing: ClearingId, seat: Seat, name?: string): number {
+  return countOf(at(g, clearing).tokens, seat, name);
+}
+const countOf = (list: { seat: Seat; name: string }[], seat: Seat, name?: string) =>
+  list.filter((p) => p.seat === seat && (name === undefined || p.name === name)).length;
+
+export const pawnAt = (g: Game, seat: Seat): Location | null => g.s.pawns[seat] ?? null;
+export function hasPawnAt(g: Game, clearing: ClearingId, seat: Seat): boolean {
+  const pawn = pawnAt(g, seat);
+  return pawn?.at === 'clearing' && pawn.clearing === clearing;
+}
+
+/** A seat's pieces in a clearing, warriors first. A pawn isn't included, since it can't be removed. */
+export function piecesAt(g: Game, clearing: ClearingId, seat: Seat): PieceGroup[] {
+  const { buildings, tokens } = at(g, clearing);
+  const count = warriorsAt(g, clearing, seat);
+  const groups: PieceGroup[] = count > 0 ? [{ seat, kind: 'warrior', name: 'warrior', count }] : [];
+  const add = (kind: 'building' | 'token', list: { seat: Seat; name: string }[]) => {
+    for (const name of new Set(list.filter((p) => p.seat === seat).map((p) => p.name))) {
+      groups.push({ seat, kind, name, count: countOf(list, seat, name) });
+    }
+  };
+  add('building', buildings);
+  add('token', tokens);
+  return groups;
+}
+
+/** Whether a seat has any faction piece here, its pawn included (Law 21.10). */
+export const isPresent = (g: Game, clearing: ClearingId, seat: Seat): boolean =>
+  piecesAt(g, clearing, seat).length > 0 || hasPawnAt(g, clearing, seat);
+
+/** Where a building or token is, with one entry per piece. */
+export const placesOf = (g: Game, seat: Seat, name: string): ClearingId[] =>
+  clearingsOf(g).flatMap((c) => {
+    const { buildings, tokens } = at(g, c);
+    return Array.from({ length: countOf([...buildings, ...tokens], seat, name) }, () => c);
+  });
+
+export const inSupply = (g: Game, seat: Seat, name: string): number => seatOf(g, seat).supply[name] ?? 0;
+
+/** Law 2.2.3. */
+export function openSlots(g: Game, clearing: ClearingId): number {
+  const { buildings, ruin } = at(g, clearing);
+  return getClearing(mapOf(g), clearing).slots - buildings.length - (ruin ? 1 : 0);
+}
+
+/** Law 21.8: everyone but yourself and your partner in a coalition. */
+export function isEnemy(g: Game, a: Seat, b: Seat): boolean {
+  return a !== b && partnerOf(g, a) !== b && partnerOf(g, b) !== a;
+}
+const partnerOf = (g: Game, seat: Seat): Seat | null => {
+  const { victory } = seatOf(g, seat);
+  return victory.type === 'coalition' ? victory.with : null;
+};
+export const enemiesOf = (g: Game, seat: Seat): Seat[] =>
+  [...g.s.seats.keys()].filter((other) => isEnemy(g, seat, other));
+
+/** Law 2.5: strictly the most warriors and buildings. A tie means nobody rules, except by Law 7.2.2. */
+export function rulerOf(g: Game, clearing: ClearingId): Seat | null {
+  let most = 0;
+  let tied: Seat[] = [];
+  for (const seat of g.s.seats.keys()) {
+    const n = warriorsAt(g, clearing, seat) + buildingsAt(g, clearing, seat);
+    if (n === 0 || n < most) continue;
+    tied = n === most ? [...tied, seat] : [seat];
+    most = n;
+  }
+  const [only] = tied;
+  if (only === undefined) return null;
+  if (tied.length === 1) return only;
+  return tied.find((seat) => some(g, seat, (h, self) => h.winsRuleTies?.(g, self, clearing))) ?? null;
+}
+export const doesRule = (g: Game, seat: Seat, clearing: ClearingId): boolean => rulerOf(g, clearing) === seat;
+export const ruledBy = (g: Game, seat: Seat): ClearingId[] =>
+  clearingsOf(g).filter((c) => doesRule(g, seat, c));
 
 /** Law 4.2.1: you must rule where you leave, where you arrive, or both. */
-export function mayMove(s: GameState, seat: Seat, from: ClearingId, to: ClearingId): boolean {
-  return adjacentTo(s, from).includes(to) && (rulerOf(s, from) === seat || rulerOf(s, to) === seat);
+export function mayMove(g: Game, seat: Seat, from: ClearingId, to: ClearingId): boolean {
+  if (!adjacentTo(g, from).includes(to)) return false;
+  return (
+    some(g, seat, (h, self) => h.movesWithoutRule?.(g, self)) ||
+    doesRule(g, seat, from) ||
+    doesRule(g, seat, to)
+  );
 }
 
-/** Law 2.1.1: birds stand in for any suit, never the reverse. */
-export function cardMatches(s: GameState, card: CardId, at: ClearingId): boolean {
-  const { suit } = getCard(card);
-  return suit === 'bird' || suitsOf(s, at).includes(suit);
+/** Whether one more of these can be placed here (Law 2.2.3, 6.2.2). The supply isn't checked. */
+export function canPlace(g: Game, seat: Seat, name: string, clearing: ClearingId): boolean {
+  if (pieceKind(g, seat, name) === 'building' && openSlots(g, clearing) <= 0) return false;
+  return ![...g.s.seats.keys()].some(
+    (other) => other !== seat && some(g, other, (h, self) => h.forbidsPlacing?.(g, self, seat, clearing)),
+  );
+}
+export function pieceKind(g: Game, seat: Seat, name: string) {
+  const piece = factionOf(g, seat).pieces[name];
+  if (!piece || piece.kind === 'pawn') throw new Error(`seat ${seat} can't place a ${name}`);
+  return piece.kind;
 }
 
-/** Law 4.3.3.1: rolled hits are limited by your own warriors in the battle. */
-export function maxRolledHits(s: GameState, seat: Seat, at: ClearingId): number {
-  return warriorsAt(s, at, seat);
+/** Law 2.1.1: birds stand in for any suit, never the reverse (2.1.1.2). */
+export function matchesSuit(card: CardId, suit: CardSuit): boolean {
+  const own = getCard(card).suit;
+  return own === 'bird' || own === suit;
 }
+export const matchesClearing = (g: Game, card: CardId, clearing: ClearingId): boolean =>
+  suitsOf(g, clearing).some((suit) => matchesSuit(card, suit));
+
+export const handOf = (g: Game, seat: Seat): CardId[] => g.s.hands[seat] ?? [];

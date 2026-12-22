@@ -1,0 +1,66 @@
+import type { ParamKeys, Subject } from '../core/decisions.ts';
+import type { RemovedGroup } from '../core/events.ts';
+import type { Battle, Game, HitTarget, SideName } from '../core/module.ts';
+import { first } from './hooks.ts';
+import { other } from './inBattle.ts';
+import { piecesAt } from './queries.ts';
+
+/** How `Battle.sides.taken` and an allocation of hits name what takes them. */
+export const targetKey = (t: HitTarget): string =>
+  t.type === 'item' ? `item:${t.id}` : `${t.seat}:${t.kind}:${t.name}`;
+const sizeOf = (t: HitTarget) => (t.type === 'item' ? 1 : t.count);
+const subjectOf = (t: HitTarget): Subject => {
+  if (t.type === 'item') return { type: 'item', id: t.id, item: t.item };
+  return t.kind === 'warrior'
+    ? { type: 'warrior', seat: t.seat }
+    : { type: 'piece', seat: t.seat, kind: t.kind, name: t.name };
+};
+
+/** Law 4.3.6: all warriors before any building or token, unless a faction takes hits in its own way (9.2.7). */
+export function absorbers(g: Game, b: Battle, side: SideName): HitTarget[][] {
+  const seat = b[side];
+  const own = first(g, seat, (h, self) => h.absorbs?.(g, self, b));
+  if (own) return own;
+  const pieces = piecesAt(g, b.at, seat).map((p): HitTarget => ({ type: 'piece', ...p }));
+  const isWarrior = (t: HitTarget) => t.type === 'piece' && t.kind === 'warrior';
+  return [pieces.filter(isWarrior), pieces.filter((t) => !isWarrior(t))];
+}
+
+/** Hits taken for certain, and the choice that is left, if there is one. Hits with nothing to take them are lost. */
+export function assign(groups: HitTarget[][], hits: number) {
+  const fixed: Record<string, number> = {};
+  let left = hits;
+  for (const group of groups) {
+    const size = group.reduce((n, t) => n + sizeOf(t), 0);
+    const [only] = group;
+    if (left >= size) {
+      for (const t of group) fixed[targetKey(t)] = sizeOf(t);
+      left -= size;
+    } else if (left > 0 && only && group.length === 1) {
+      fixed[targetKey(only)] = left;
+      left = 0;
+    } else if (left > 0) {
+      const keys: ParamKeys = {};
+      const max: Record<string, number> = {};
+      for (const t of group) {
+        keys[targetKey(t)] = subjectOf(t);
+        max[targetKey(t)] = sizeOf(t);
+      }
+      return { fixed, choice: { type: 'allocate' as const, total: left, max, keys } };
+    } else break;
+  }
+  return { fixed, choice: null };
+}
+
+/** Turn an assignment into what happens on the table. */
+export function losses(g: Game, b: Battle, side: SideName, taken: Record<string, number>) {
+  const pieces: RemovedGroup[] = [];
+  const items: string[] = [];
+  for (const t of absorbers(g, b, side).flat()) {
+    const count = taken[targetKey(t)] ?? 0;
+    if (count === 0) continue;
+    if (t.type === 'item') items.push(t.id);
+    else pieces.push({ seat: t.seat, kind: t.kind, name: t.name, count, at: b.at, by: b[other(side)] });
+  }
+  return { pieces, items };
+}

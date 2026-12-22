@@ -1,7 +1,15 @@
 import * as fc from 'fast-check';
 import { expect, test } from 'vitest';
-import { evolve, type PublicEvent, redactEvent, type Seat, type Session, viewFor } from '../src/index.ts';
-import { act, custom, decisionOf, lastEvents, newSession, playRandomly } from './helpers.ts';
+import {
+  evolve,
+  type PublicEvent,
+  redactEvent,
+  rules,
+  type Seat,
+  type Session,
+  viewFor,
+} from '../src/index.ts';
+import { act, custom, decisionOf, lastEvents, newSession, playRandomly, setWarriors } from './helpers.ts';
 
 const games = fc.tuple(
   fc.integer({ min: 2, max: 4 }),
@@ -10,7 +18,7 @@ const games = fc.tuple(
 );
 const sent = (s: Session, viewer: Seat | null) => ({
   view: viewFor(s.state, viewer),
-  events: lastEvents(s).map((e): PublicEvent => redactEvent(e, viewer)),
+  events: lastEvents(s).map((e): PublicEvent => redactEvent(s.state, e, viewer)),
 });
 
 test('nobody is ever sent a card they may not see, or any random state', async () => {
@@ -47,7 +55,7 @@ test('nobody is ever sent a card they may not see, or any random state', async (
 test('others cannot tell whether the defender holds an ambush', () => {
   const seenBy = (hand: string[], viewer: Seat | null) => {
     const s = custom((x) => {
-      x.warriors = { c7: { 0: 3, 1: 3 } };
+      setWarriors(x, { c7: { 0: 3, 1: 3 } });
       x.hands = [[], hand, []];
     }, 3);
     return JSON.stringify(sent(act(s, 0, 'battle:c7:1'), viewer));
@@ -60,10 +68,10 @@ test('others cannot tell whether the defender holds an ambush', () => {
 test('others cannot tell whether the attacker could foil an ambush', () => {
   const seenBy = (hand: string[], viewer: Seat | null) => {
     const s = custom((x) => {
-      x.warriors = { c7: { 0: 3, 1: 3 } };
+      setWarriors(x, { c7: { 0: 3, 1: 3 } });
       x.hands = [hand, ['ambush-bird-1'], []];
     }, 3);
-    return JSON.stringify(sent(act(act(s, 0, 'battle:c7:1'), 1, 'play:ambush-bird-1'), viewer));
+    return JSON.stringify(sent(act(act(s, 0, 'battle:c7:1'), 1, 'ambush:ambush-bird-1'), viewer));
   };
   for (const viewer of [null, 1, 2]) {
     expect(seenBy(['ambush-mouse-1'], viewer)).toBe(seenBy(['anvil-fox-1'], viewer));
@@ -71,7 +79,9 @@ test('others cannot tell whether the attacker could foil an ambush', () => {
 });
 
 test('an event nobody has classified is refused, not sent', () => {
-  expect(() => redactEvent({ type: 'plotRevealed', card: 'secret' } as never, 1)).toThrow();
+  expect(() =>
+    redactEvent(newSession().state, { type: 'plotRevealed', card: 'secret' } as never, 1),
+  ).toThrow();
 });
 
 test('only the deciding seat gets options, reasons and prompts', () => {
@@ -90,7 +100,9 @@ test('pieces and cards are conserved, a live game always waits on someone, and e
       const cards = [...start.state.deck, ...start.state.hands.flat()].toSorted();
       const totals = (s: Session) =>
         s.state.seats.map(
-          (p, seat) => p.supply + Object.values(s.state.warriors).reduce((n, c) => n + (c[seat] ?? 0), 0),
+          (p, seat) =>
+            (p.supply.warrior ?? 0) +
+            Object.values(s.state.board).reduce((n, c) => n + (c.warriors[seat] ?? 0), 0),
         );
       const end = playRandomly(players, seed, picks, (_, s) => {
         expect(totals(s)).toEqual(totals(start));
@@ -99,8 +111,8 @@ test('pieces and cards are conserved, a live game always waits on someone, and e
       });
       const replay = structuredClone(start.state);
       for (const entry of end.log.slice(1))
-        if (entry.type === 'step') for (const e of entry.events) evolve(replay, e);
-      for (const k of ['seats', 'warriors', 'deck', 'discard', 'hands', 'turn', 'winners'] as const) {
+        if (entry.type === 'step') for (const e of entry.events) evolve(rules, replay, e);
+      for (const k of ['seats', 'board', 'deck', 'discard', 'hands', 'turn', 'winners'] as const) {
         expect(replay[k]).toEqual(end.state[k]);
       }
     }),

@@ -1,49 +1,33 @@
-import { getDeck, getMap } from './content/index.ts';
-import { seedRng, shuffled } from './core/rng.ts';
-import type { Rules } from './core/runtime.ts';
+import type { Rules } from './core/module.ts';
+import { createRules } from './core/registry.ts';
 import type { FactionId, GameState, RngState } from './core/types.ts';
-import { battle } from './rules/battle.ts';
-import { homeOf, MEETING_PLACE, toyTurn } from './rules/toyTurn.ts';
+import { effects } from './effects/index.ts';
+import { factions } from './factions/index.ts';
+import { homeOf, MEETING_PLACE } from './factions/practice/index.ts';
+import { sharedFrames } from './rules/index.ts';
+import { newGame } from './rules/setup.ts';
 
-export const SCHEMA = 2;
-export const RULES_VERSION = 'm1-practice';
+export const SCHEMA = 3;
+export const RULES_VERSION = 'm1';
 export const MIN_PLAYERS = 2;
 export const MAX_PLAYERS = 4;
-/** Placeholder colours until the real factions arrive. */
-export const TOY_FACTIONS: FactionId[] = ['orange', 'blue', 'green', 'grey'];
 
-export const rules: Rules = { handlers: { turn: toyTurn, battle }, targetScore: 10 };
+/** What the app plays by. */
+export const rules: Rules = createRules(sharedFrames, factions, effects);
 
-export function setUp(factions: FactionId[], seed: RngState): GameState {
-  if (factions.length < MIN_PLAYERS || factions.length > MAX_PLAYERS) {
+/** The practice game. */
+export function setUp(chosen: FactionId[], seed: RngState): GameState {
+  if (chosen.length < MIN_PLAYERS || chosen.length > MAX_PLAYERS) {
     throw new Error('this game is for 2 to 4 players');
   }
-  const setup = { map: 'autumn', deck: 'base', factions };
-  const dominance = factions.length > 2; // Law 5.1.3: two players play without these cards
-  const cards = getDeck(setup.deck).filter((c) => dominance || c.kind !== 'dominance');
-  const [deck, rng] = shuffled(
-    seedRng(seed),
-    cards.map((c) => c.id),
-  );
-  const state: GameState = {
-    schema: SCHEMA,
-    rulesVersion: RULES_VERSION,
-    setup,
-    seats: factions.map((faction) => ({ faction, score: 0, supply: 8 })),
-    warriors: Object.fromEntries(getMap(setup.map).clearings.map((c) => [c.id, {}])),
-    deck,
-    discard: [],
-    hands: factions.map(() => deck.splice(-3)), // Law 5.1.3: three cards each
-    rng,
-    turn: { seat: 0, number: 1 },
-    stack: [{ id: 0, kind: 'turn', step: 'start', data: null }],
-    nextFrameId: 1,
-    pending: [],
-    winners: [],
-  };
-  factions.forEach((_, seat) => {
-    state.warriors[homeOf(state, seat)] = { [seat]: 4 };
-    state.warriors[MEETING_PLACE] = { ...state.warriors[MEETING_PLACE], [seat]: 2 };
+  const setup = { map: 'autumn', deck: 'base', factions: chosen, targetScore: 10 };
+  const state = newGame(rules, setup, seed, { schema: SCHEMA, rulesVersion: RULES_VERSION });
+  state.seats.forEach(({ supply }, seat) => {
+    supply.warrior = (supply.warrior ?? 0) - 6;
+    for (const [at, count] of [[homeOf(seat), 4] as const, [MEETING_PLACE, 2] as const]) {
+      const { warriors } = state.board[at] ?? {};
+      if (warriors) warriors[seat] = count;
+    }
   });
   return state;
 }

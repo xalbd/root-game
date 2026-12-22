@@ -1,0 +1,9 @@
+import type { FactionModule } from '../core/module.ts';
+import type { FactionId } from '../core/types.ts';
+import { practiceFaction } from './practice/index.ts';
+
+/** Placeholder colours until the real factions arrive. */
+export const TOY_FACTIONS: FactionId[] = ['orange', 'blue', 'green', 'grey'];
+
+/** Every faction that can be played. */
+export const factions: FactionModule[] = TOY_FACTIONS.map(practiceFaction);

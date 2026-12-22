@@ -1,0 +1,70 @@
+import type { Battle, BattleSide, Ctx, Game, SideName } from '../core/module.ts';
+import type { ClearingId, GameState, Seat } from '../core/types.ts';
+import { hasPawnAt, warriorsAt } from './queries.ts';
+
+/** The innermost battle in progress, live: changing it changes the battle. */
+export function battleIn({ s }: { s: GameState }): Battle | null {
+  const f = s.stack.findLast((x) => x.kind === 'battle');
+  return f ? (f.data as Battle) : null;
+}
+
+export const other = (side: SideName): SideName => (side === 'attacker' ? 'defender' : 'attacker');
+/** Which side a seat fights on. An ally's warriors fight for the attacker. */
+export function sideOf(
+  b: { attacker: Seat; defender: Seat; ally: Seat | null },
+  seat: Seat,
+): SideName | null {
+  if (seat === b.defender) return 'defender';
+  return seat === b.attacker || seat === b.ally ? 'attacker' : null;
+}
+
+/** Let the attacker treat another seat's warriors as its own for this battle (Law 9.2.9.2.3). */
+export function joinBattle(c: Ctx, seat: Seat) {
+  const b = battleIn(c);
+  if (!b) throw new Error('there is no battle to join');
+  b.ally = seat;
+  c.emit({ type: 'battleJoined', seat, attacker: b.attacker, at: b.at });
+}
+
+/** Warriors that fight for a side, with those an attacker treats as its own (Law 9.2.9.2.3). */
+export function fightersFor(g: Game, b: Battle, side: SideName): number {
+  const own = warriorsAt(g, b.at, b[side]);
+  return own + (side === 'attacker' && b.ally !== null ? warriorsAt(g, b.at, b.ally) : 0);
+}
+/** Law 4.3.1.2. */
+export const attackersRemain = (g: Game, b: Battle): boolean =>
+  fightersFor(g, b, 'attacker') > 0 || hasPawnAt(g, b.at, b.attacker);
+
+function sideFor(b: Battle, seat: Seat): BattleSide {
+  const side = sideOf(b, seat);
+  if (!side) throw new Error(`seat ${seat} is not in this battle`);
+  return b.sides[side];
+}
+/** Law 4.3.5.1. */
+export function addHits(b: Battle, dealtBy: Seat, count: number) {
+  sideFor(b, dealtBy).extra += count;
+}
+/** Law 4.3.5.3. Ignores hits up to the number dealt. */
+export function ignoreHits(b: Battle, takenBy: Seat, count: number) {
+  sideFor(b, takenBy === b.defender ? b.attacker : b.defender).ignored += count;
+}
+/** Rolled hits this seat is about to take. */
+export const rolledAgainst = (b: Battle, seat: Seat): number =>
+  sideFor(b, seat === b.defender ? b.attacker : b.defender).capped;
+export const totalHits = ({ capped, extra, ignored }: BattleSide): number =>
+  Math.max(0, capped + extra - ignored);
+
+const noHits = (): BattleSide => ({ rolled: 0, capped: 0, extra: 0, ignored: 0, taken: {} });
+export const newBattle = (attacker: Seat, defender: Seat, at: ClearingId): Battle => ({
+  attacker,
+  defender,
+  at,
+  ally: null,
+  dice: null,
+  sides: { attacker: noHits(), defender: noHits() },
+  used: [],
+  passed: [],
+  deferred: false,
+  incoming: { attacker: 0, defender: 0 },
+  chosen: {},
+});

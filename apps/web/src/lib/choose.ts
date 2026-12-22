@@ -1,4 +1,4 @@
-import type { ClearingId, Decision, Intent, Json, Option, Param, Place } from '@root/engine';
+import type { ClearingId, Decision, Intent, Json, Option, Param, Place, Subject } from '@root/engine';
 
 /*
  * The one place where what the player does with their hands becomes a choice the engine offered.
@@ -10,7 +10,7 @@ import type { ClearingId, Decision, Intent, Json, Option, Param, Place } from '@
  */
 
 /** In the order we ask for them. */
-const FACETS = ['action', 'subject', 'from', 'to', 'target', 'id'] as const;
+const FACETS = ['action', 'subject', 'from', 'to', 'target', 'card', 'id'] as const;
 export type Facet = (typeof FACETS)[number];
 export type Picks = Partial<Record<Facet, string>>;
 
@@ -48,8 +48,12 @@ export type Stage =
   /** The option needs an input this version of the client can't ask for. */
   | { at: 'unsupported'; option: Option };
 
-export const placeKey = (p: Place): string =>
-  p.at === 'clearing' ? `clearing:${p.clearing}` : p.at === 'hand' ? `hand:${p.seat}` : p.at;
+/** `clearing:nw`, `card:bake-sale-1`: what it is, then its other fields. */
+function keyOf(x: Place | Subject): string {
+  const kind = 'at' in x ? x.at : x.type;
+  const rest = Object.entries(x).filter(([field]) => field !== 'at' && field !== 'type');
+  return [kind, ...rest.sort(([a], [b]) => (a < b ? -1 : 1)).map(([, value]) => value)].join(':');
+}
 export const clearingOf = (p: Place | undefined): ClearingId | null =>
   p?.at === 'clearing' ? p.clearing : null;
 
@@ -58,15 +62,15 @@ function facetOf(o: Option, facet: Facet): string {
     case 'action':
       return o.action;
     case 'subject':
-      return o.subject
-        ? `${o.subject.type}:${o.subject.type === 'card' ? o.subject.card : o.subject.seat}`
-        : '';
+      return o.subject ? keyOf(o.subject) : '';
     case 'from':
-      return o.from ? placeKey(o.from) : '';
+      return o.from ? keyOf(o.from) : '';
     case 'to':
-      return o.to ? placeKey(o.to) : '';
+      return o.to ? keyOf(o.to) : '';
     case 'target':
       return o.target === undefined ? '' : String(o.target);
+    case 'card':
+      return o.card ?? '';
     case 'id':
       return o.id;
   }

@@ -20,6 +20,8 @@ export function getDeck(id: string): CardInfo[] {
   if (!d) throw new Error(`unknown deck ${id}`);
   return d;
 }
+/** Also accepts ids of cards from outside the deck, such as quests, which have no `CardInfo`. */
+export const findCard = (id: CardId): CardInfo | undefined => cards.get(id);
 export function getCard(id: CardId): CardInfo {
   const c = cards.get(id);
   if (!c) throw new Error(`unknown card ${id}`);
@@ -29,4 +31,10 @@ export function getClearing(map: MapInfo, id: ClearingId) {
   const c = map.clearings.find((x) => x.id === id);
   if (!c) throw new Error(`unknown clearing ${id}`);
   return c;
+}
+/** A map and deck that aren't part of the app, such as those in tests. */
+export function addContent(map: MapInfo, deck: { id: string; cards: CardInfo[] }) {
+  maps[map.id] = map;
+  decks[deck.id] = deck.cards;
+  for (const c of deck.cards) cards.set(c.id, c);
 }

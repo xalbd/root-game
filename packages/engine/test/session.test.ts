@@ -11,7 +11,7 @@ import {
   undoStatus,
   validParam,
 } from '../src/index.ts';
-import { act, custom, decisionOf, newSession } from './helpers.ts';
+import { act, custom, decisionOf, newSession, setWarriors } from './helpers.ts';
 
 const fresh: RngState = [91, 92, 93, 94];
 const ok = (r: SessionResult): Session => {
@@ -67,7 +67,7 @@ test('drawing a card is a barrier: everyone else must agree, and the deck is res
 
 test('dice are a barrier even when the defender had no cards and was never asked', () => {
   let s = custom((x) => {
-    x.warriors = { c7: { 0: 2, 1: 3 }, c1: { 0: 1 } };
+    setWarriors(x, { c7: { 0: 2, 1: 3 }, c1: { 0: 1 } });
     x.hands = [[], []];
   });
   s = act(s, 0, 'battle:c7:1');
@@ -77,12 +77,12 @@ test('dice are a barrier even when the defender had no cards and was never asked
 
 test("another player's answer is a barrier even when nothing was revealed", () => {
   let s = custom((x) => {
-    x.warriors = { c7: { 0: 2, 1: 3 }, c1: { 0: 1 } };
+    setWarriors(x, { c7: { 0: 2, 1: 3 }, c1: { 0: 1 } });
     x.hands = [[], ['ambush-mouse-1']];
   });
   s = act(s, 0, 'battle:c7:1');
   expect(undoStatus(s, 0).mode).toBe('free'); // the defender hasn't answered
-  s = act(s, 1, 'play:ambush-mouse-1');
+  s = act(s, 1, 'ambush:ambush-mouse-1');
   expect(undoStatus(s, 0)).toMatchObject({ mode: 'ask', toVersion: 0 });
 });
 
