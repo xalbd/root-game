@@ -1,4 +1,4 @@
-import type { CardId, FactionEvent, FactionId, Option, SeatView } from '@root/engine';
+import type { CardId, FactionEvent, FactionId, Option, Seat, SeatView, Suit } from '@root/engine';
 import type { ComponentType } from 'react';
 
 /** Drawn around 0,0 with a radius of about 1. */
@@ -13,11 +13,14 @@ export interface PieceLook {
   many: string;
   /** In a 24 by 24 box, filled, with holes by the even-odd rule. */
   icon: string;
+  /** Drawn on top of it, in the middle, for a piece that belongs to a suit. */
+  suit?: Suit;
 }
 
 /** What a faction's own words need. `seat` is whoever plays it. */
 export interface Words {
   seat: string;
+  player: (seat: Seat) => string;
   card: (id: CardId) => string;
   clearing: (id: string) => string;
 }
@@ -56,6 +59,10 @@ export interface FactionUi {
   spreads?: Record<string, (total: number) => string>;
   /** "Recruit column", for piles of cards. */
   piles: Record<string, string>;
+  /** Those that only their owner may look at. The owner has them beside the hand. */
+  secretPiles?: string[];
+  /** Warriors kept on the faction board, such as officers. */
+  boxed?: { one: string; many: string };
   /** Why an option needs a second look before it is taken, or null. */
   warning?: (option: Option, seat: SeatView) => string | null;
   sentence: (e: FactionEvent, words: Words) => string | null;

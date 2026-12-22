@@ -1,11 +1,14 @@
 import { type CardId, getCard } from '@root/engine';
+import type { ReactNode } from 'react';
 import { cardThing, type Marks, type Thing } from '../lib/choose.ts';
 import { suitName } from '../lib/names.ts';
 import { Cost, cardText } from './CardFace.tsx';
 import { SuitIcon } from './icons.tsx';
 
-interface Props {
+export interface HandProps {
   cards: CardId[];
+  /** Instead of the usual title. */
+  header?: ReactNode;
   marks: Marks;
   /** Whether anything can be done with a card right now. */
   isUseful: (thing: Thing) => boolean;
@@ -15,15 +18,17 @@ interface Props {
 }
 
 /** All of your cards at once. Those that can be used can be clicked, and then the actions say what for. */
-export function Hand({ cards, marks, isUseful, disabled, onThing, onRead }: Props) {
+export function Hand({ cards, header, marks, isUseful, disabled, onThing, onRead }: HandProps) {
   return (
     <section aria-label="Your hand" className="panel flex min-h-0 min-w-0 flex-col gap-1.5 p-2">
-      <div className="flex items-baseline justify-between gap-x-3 px-0.5">
-        <h2 className="text-sm font-semibold">Your hand ({cards.length})</h2>
-        {cards.some((card) => isUseful(cardThing(card))) && (
-          <p className="text-xs text-muted">The framed cards can be used now</p>
-        )}
-      </div>
+      {header ?? (
+        <div className="flex items-baseline justify-between gap-x-3 px-0.5">
+          <h2 className="text-sm font-semibold">Your hand ({cards.length})</h2>
+          {cards.some((card) => isUseful(cardThing(card))) && (
+            <p className="text-xs text-muted">The framed cards can be used now</p>
+          )}
+        </div>
+      )}
       {cards.length === 0 && <p className="px-0.5 text-sm text-muted">You have no cards.</p>}
       <ul className="relative -m-1 grid auto-rows-[3.625rem] grid-cols-2 gap-1.5 overflow-y-auto p-1 max-lg:auto-rows-[4.5rem]">
         {cards.map((card) => (
@@ -45,7 +50,7 @@ function HandCard({
   disabled,
   onThing,
   onRead,
-}: Omit<Props, 'cards' | 'isUseful'> & { card: CardId; useful: boolean }) {
+}: Omit<HandProps, 'cards' | 'header' | 'isUseful'> & { card: CardId; useful: boolean }) {
   const card = getCard(id);
   const thing = cardThing(id);
   const chosen = marks.chosen.has(thing) || (marks.amounts.get(thing)?.value ?? 0) > 0;
