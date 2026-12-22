@@ -14,7 +14,7 @@ export function RejoinChoices({ room }: { room: RoomState }) {
     return (
       <p className="text-sm text-muted">
         Every player is connected, so there is nobody to rejoin as. If you are one of them, open your personal
-        link on this device. You can copy it under Links wherever you are still connected.
+        link on this device. You can copy it under Options wherever you are still connected.
       </p>
     );
   }
