@@ -35,3 +35,20 @@ test('the defender is asked about an ambush while the attacker only sees that th
     await expect(p.log).toContainText(/Dice: \d and \d\./);
   }
 });
+
+test('who said no to ambushes in advance is not waited for, and the attacker sees what they always see', async ({
+  meet,
+}) => {
+  const { cats, birds, players } = await startGame(meet);
+  await untilActing(cats, players);
+  const no = birds.page.getByRole('checkbox', { name: /^No ambushes until my next turn/ });
+  await no.click();
+  await expect(no).toBeChecked();
+  await attack(cats, birds, players);
+  await expect(cats.banner).toContainText('Bob: deciding whether to ambush');
+  const { version } = cats;
+  await expect.poll(() => cats.shownVersion(), { timeout: 15_000 }).toBeGreaterThan(version);
+  await expect(cats.log).toContainText(/Bob .*ambush/);
+  expect(birds.received.filter((text) => text.includes('"declinesAmbushes":true')).length).toBeGreaterThan(0);
+  expect(cats.received.filter((text) => text.includes('"declinesAmbushes":true'))).toEqual([]);
+});

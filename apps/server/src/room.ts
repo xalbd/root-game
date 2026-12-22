@@ -28,7 +28,7 @@ import type {
   RejoinEnd,
   RoomState,
 } from '@root/protocol';
-import { randomSeed, shuffle } from './random.ts';
+import { randomSeed, shuffle, thinkingTime } from './random.ts';
 
 /*
  * What a room does, with nothing about where it is stored or how messages travel, so that it can run on any
@@ -41,6 +41,8 @@ export interface Player {
   tokenHash: string;
   seat: Seat | null;
   faction: FactionId | null;
+  /** Until their next turn. Only they are told. */
+  declinesAmbushes?: boolean;
 }
 
 /** Someone without a token wants the place of a player who is away. */
@@ -74,6 +76,8 @@ export interface Room {
   /** Never reused, so a late answer can't count towards a different request. */
   nextRejoinId: number;
   session: Session | null;
+  /** When to say no to the open question about an ambush, for a player who said so in advance. */
+  declineAt?: { decisionId: string; time: number } | null;
   /** Saved under other rules than the ones running now: it can be looked at, but not played. */
   readOnly: boolean;
 }
@@ -86,6 +90,8 @@ export interface EndedRejoin {
 }
 export interface Change {
   room: Room;
+  /** Only this player may notice that anything changed. */
+  onlyFor?: number;
   ended?: EndedRejoin[];
 }
 export type Outcome = ({ ok: true } & Change) | { ok: false; error: ErrorReply };
@@ -143,6 +149,7 @@ export function act(
   const { session } = room;
   const { seat } = player;
   if (!session || seat === null) return refuse('not-started');
+  if (action.type === 'declineAmbushes') return declineAmbushes(room, player, action.on, now);
   if (action.type === 'answerRejoin') {
     return answerRejoin(room, player, action.requestId, action.approve, connected, now);
   }
@@ -162,8 +169,44 @@ export function act(
   };
   const result = change();
   return result.ok
-    ? { ok: true, room: { ...room, session: result.session } }
+    ? { ok: true, room: withDeclines({ ...room, session: result.session }, room, now) }
     : refuse('refused', result.error);
+}
+
+function declineAmbushes(room: Room, player: Player, on: boolean, now: number): Outcome {
+  const players = room.players.map((p) => (p === player ? { ...p, declinesAmbushes: on } : p));
+  return { ok: true, onlyFor: player.id, room: withDeclines({ ...room, players }, room, now) };
+}
+
+const isAskedToAmbush = (session: Session, seat: Seat | null) =>
+  session.state.pending.find((d) => d.kind === 'battle.ambush' && d.seat === seat);
+
+/** Ends what was said in advance when that player's turn begins, and sees to an open question it answers. */
+function withDeclines(room: Room, before: Room, now: number): Room {
+  const { session } = room;
+  if (!session || (!room.declineAt && !room.players.some((p) => p.declinesAmbushes))) return room;
+  const { seat } = session.state.turn;
+  const isNewTurn = seat !== before.session?.state.turn.seat;
+  const players = room.players.map((p) =>
+    p.declinesAmbushes && isNewTurn && p.seat === seat ? { ...p, declinesAmbushes: false } : p,
+  );
+  const asked = players
+    .filter((p) => p.declinesAmbushes)
+    .flatMap((p) => isAskedToAmbush(session, p.seat) ?? [])[0];
+  if (!asked) return { ...room, players, declineAt: null };
+  if (room.declineAt?.decisionId === asked.id) return { ...room, players };
+  return { ...room, players, declineAt: { decisionId: asked.id, time: now + thinkingTime() } };
+}
+
+/** Says no for a player who said so in advance, once it is time. Null if there is nothing to answer. */
+export function declineInTime(room: Room, now: number): Change | null {
+  const { session, declineAt } = room;
+  if (!session || !declineAt || declineAt.time > now) return null;
+  const { decisionId } = declineAt;
+  const asked = session.state.pending.find((d) => d.id === decisionId);
+  const result = asked && applyIntent(session, asked.seat, { decisionId, optionId: 'decline' });
+  if (!result?.ok) return { room: { ...room, declineAt: null } };
+  return { room: withDeclines({ ...room, session: result.session }, room, now) };
 }
 
 function remove(room: Room, by: number, id: number, connected: ReadonlySet<number>): Outcome {
@@ -328,6 +371,7 @@ export function roomState(
     you: you?.id ?? null,
     version: session?.version ?? 0,
     view,
+    declinesAmbushes: you?.declinesAmbushes ?? false,
     log: {
       from: logFrom,
       entries: session

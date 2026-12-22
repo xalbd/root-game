@@ -5,13 +5,13 @@ import type { Headline } from '../lib/waiting.ts';
 import { LawRef } from './LawRef.tsx';
 
 /** Says how things stand on the browser's tab, and in a notification. */
-export function useTabTitle({ tone, title, tab }: Headline) {
+export function useTabTitle({ tone, title, tab }: Headline, isAnswered = false) {
   useEffect(() => {
     document.title = `${tab} · Root`;
   }, [tab]);
 
   // Once when it becomes theirs to decide, not again for each question that follows.
-  const isMine = tone === 'you';
+  const isMine = tone === 'you' && !isAnswered;
   useEffect(() => {
     if (isMine) tellTurn(title);
     else clearTurn();

@@ -54,6 +54,30 @@ describe('the banner', () => {
     expect(banner()).toContain('Your decision');
     expect(document.title).toMatch(/^▶/);
   });
+  test('does not call someone back for an ambush that they declined in advance', () => {
+    const told: string[] = [];
+    vi.stubGlobal(
+      'Notification',
+      class {
+        static permission = 'granted';
+        constructor(title: string) {
+          told.push(title);
+        }
+        close() {}
+      },
+    );
+    vi.spyOn(document, 'hidden', 'get').mockReturnValue(true);
+    localStorage.setItem('root:notify', 'on');
+    show(roomFor(newGame(2), 1));
+    fireEvent.click(screen.getByRole('checkbox', { name: /^No ambushes until my next turn/ }));
+    expect(sent()).toEqual([{ type: 'declineAmbushes', on: true }]);
+    serve({ ...roomFor(attacked, 1), declinesAmbushes: true });
+    expect(told).toEqual([]);
+    serve(roomFor(attacked, 1));
+    expect(told).toEqual(['Your decision']);
+    localStorage.clear();
+    vi.restoreAllMocks();
+  });
   test('says the same about an ambush whatever the defender holds', () => {
     const holding = (hand: string[]) =>
       play(
@@ -346,6 +370,7 @@ describe('arriving', () => {
     you: null,
     version: 0,
     view: null,
+    declinesAmbushes: false,
     log: { from: 0, entries: [] },
     undo: { mode: 'none', request: null },
     rejoin: { mine: null, toAnswer: [] },
@@ -538,6 +563,7 @@ describe('the lobby', () => {
     you,
     version: 0,
     view: null,
+    declinesAmbushes: false,
     log: { from: 0, entries: [] },
     undo: { mode: 'none', request: null },
     rejoin: { mine: null, toAnswer: [] },

@@ -14,7 +14,7 @@ Last updated 2026-12-22.
 | 3. Alliance | **Done**: rules and screens. Two or three players can play a whole game |
 | 4. Vagabond | **Done**: rules and screens, with the Thief, Tinker and Ranger. **The full base game, for two to four players** |
 | 5. Table feel | **Done**: official artwork, dragging, and pieces and cards that visibly move |
-| 6. Polish | Recap, notifications, replay and an accessibility check done. Pre-set declines (section 9) and the look of the real game to do |
+| 6. Polish | Recap, notifications, replay and an accessibility check done. The look and controls of the real game to do |
 
 The lobby offers all four factions, one seat for each. Next is milestone 6, **for desktops only**. Phones have
 a working layout, and any more work on it comes last (milestone 7).
@@ -195,7 +195,8 @@ Rules the engine core must get right from the start:
 - Panels and alerts are computed from the spectator view, never from the full state, so they can't leak.
 - **No tells.** A defender with any cards in hand is always asked about an ambush, whether or not they hold one. The
   same goes for the attacker's chance to foil it, and for Field Hospitals while the keep stands. Others always see the
-  same "waiting" text. A pre-set decline is never disclosed and answers after a random delay.
+  same "waiting" text. A decline in advance (`declineAt` in `room.ts`) answers after 2 to 8
+  seconds, even while the room sleeps. Setting it sends nothing at all to anyone else.
 
 ### 4.3 Undo and saves
 
@@ -364,7 +365,7 @@ tester that writes tests from the Law without reading the implementation.
 | Rule interactions take far longer than the UI | One pull request per faction; tests by Law number; random bots with every faction |
 | 10 ms CPU limit on Cloudflare's free plan | Measure on the first deploy; the paid plan is $5/month |
 | Wrong board or card values | Compared with a physical copy: all correct. Do the same for new content |
-| Always asking about ambushes slows long games | Players can pre-set "decline ambushes until my next turn". **Not built yet** |
+| Always asking about ambushes slows long games | Players can say no in advance, until their next turn |
 
 ## 10. Open questions
 

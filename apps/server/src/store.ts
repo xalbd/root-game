@@ -23,6 +23,7 @@ interface Meta {
   nextPlayerId: number;
   rejoins: Room['rejoins'];
   nextRejoinId: number;
+  declineAt?: Room['declineAt'];
   game: Omit<Session, 'history' | 'log'> | null;
 }
 
@@ -34,7 +35,7 @@ export function loadRoom(sql: SqlStorage): Room | null {
     Array.from(sql.exec<{ json: string }>(query), (r) => JSON.parse(r.json) as T);
   const [meta] = read<Meta>('SELECT json FROM meta');
   if (!meta) return null;
-  const { format, code, players, nextPlayerId, rejoins, nextRejoinId, game } = meta;
+  const { format, code, players, nextPlayerId, rejoins, nextRejoinId, declineAt, game } = meta;
   const readOnly =
     format !== FORMAT ||
     (game !== null && (game.state.schema !== SCHEMA || game.state.rulesVersion !== RULES_VERSION));
@@ -44,6 +45,7 @@ export function loadRoom(sql: SqlStorage): Room | null {
     nextPlayerId,
     rejoins: readOnly ? [] : rejoins,
     nextRejoinId,
+    declineAt: readOnly ? null : declineAt,
     session: game && {
       ...game,
       history: read<Snapshot>(
@@ -87,6 +89,7 @@ export function saveRoom(storage: DurableObjectStorage, prev: Room | null, next:
       nextPlayerId: next.nextPlayerId,
       rejoins: next.rejoins,
       nextRejoinId: next.nextRejoinId,
+      declineAt: next.declineAt,
       game: next.session && (game as Meta['game']),
     };
     sql.exec('INSERT OR REPLACE INTO meta VALUES (1, ?, ?)', now, JSON.stringify(meta));
