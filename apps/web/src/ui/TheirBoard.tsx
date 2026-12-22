@@ -1,6 +1,7 @@
 import { factionUi } from '../factions/index.ts';
 import { closeDetails, openWithin } from '../lib/details.ts';
-import { boardColor, FactionBoard } from './FactionBoard.tsx';
+import { boardColor } from './boardColor.ts';
+import { FactionBoard } from './FactionBoard.tsx';
 import { LookingOnly } from './lookingOnly.ts';
 import type { SeatProps } from './SeatCard.tsx';
 

@@ -65,7 +65,7 @@ Shared code never names a faction. It asks `factions/index.ts`, which lists one 
 
 ## Easy to get wrong
 
-
+- On a desktop, `.panel` is parchment inside `.table-grid`. A bar that sticks inside a panel needs `on-paper` to match it.
 - A click asks for confirmation only before a battle, or if `lib/warning.ts` has something to say: an option with
   `causesTurmoil`, a card given to another player, or whatever the faction's own `warning` finds, such as ending a turn
   with actions left.

@@ -53,7 +53,7 @@ export function Log({ groups, seats, you, shown: isShown, hidden, onLookBack, on
         className={`panel min-h-0 flex-1 flex-col max-lg:min-h-48 lg:min-h-10 lg:overflow-hidden ${hidden ? 'hidden' : 'flex'}`}
       >
         <div className="flex min-h-10 items-center justify-between gap-2 border-b border-line px-3 py-0.5">
-          <h2 id="log-title" className="text-sm font-semibold">
+          <h2 id="log-title" className="text-sm font-semibold lg:font-heading lg:text-base">
             Log
           </h2>
           {since !== null && (

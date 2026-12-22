@@ -330,7 +330,7 @@ function SpreadChoice({
         })}
       </div>
       {/* Stays in sight below a long list. */}
-      <div className="sticky -bottom-2 -mt-1 -mb-2 flex flex-wrap gap-2 bg-panel pt-1 pb-2">
+      <div className="sticky -bottom-2 -mt-1 -mb-2 flex flex-wrap gap-2 bg-panel pt-1 pb-2 on-paper">
         <button
           type="button"
           className="btn btn-main"

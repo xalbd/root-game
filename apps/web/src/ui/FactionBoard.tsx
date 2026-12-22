@@ -60,7 +60,3 @@ export function FactionBoard({
     </>
   );
 }
-
-export const boardColor = (seat: SeatProps['seat']) => ({
-  backgroundColor: `var(--color-board-${factionUi(seat.faction).color})`,
-});

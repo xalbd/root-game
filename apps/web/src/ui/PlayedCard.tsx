@@ -1,8 +1,8 @@
 import { type CardId, getCard } from '@root/engine';
+import { cardArt } from '../lib/art.ts';
 import { suitName } from '../lib/names.ts';
 import { gesture } from '../lib/store.ts';
 import { useAsked } from './board/useAsked.ts';
-import { CardChip } from './CardChip.tsx';
 import { SuitIcon } from './icons.tsx';
 
 interface Props {
@@ -17,26 +17,44 @@ export function usePlayed(play: CardId[]): { usable: CardId[]; rest: CardId[] } 
   return { usable: play.filter(isUsable), rest: play.filter((card) => !isUsable(card)) };
 }
 
-/** A card you crafted. While its effect can be used, pressing it does that. Otherwise it opens the card. */
+/** A card you crafted, small. While its effect can be used, pressing it does that. Otherwise it opens the card. */
 export function PlayedCard({ card, onOpen }: Props) {
   const { decision, draft } = useAsked();
   // How the engine names the effects of crafted cards: `ownOptions` in rules/abilities.ts.
   const action = `use:${card}`;
   const options = decision?.options.filter((o) => o.action === action) ?? [];
-  if (options.length === 0) return <CardChip card={card} onOpen={onOpen} />;
+  const canUse = options.length > 0;
   const { suit, name } = getCard(card);
   const isChosen = decision !== null && draft.steps.some((s) => s.action === action);
+  const look = isChosen
+    ? 'bg-ink text-panel board-piece-can'
+    : canUse
+      ? 'bg-panel board-piece-can'
+      : 'bg-panel';
   return (
     <button
       type="button"
-      aria-pressed={isChosen}
-      title={options.length === 1 ? options[0]?.label : `Use ${name}`}
-      className={`board-action board-action-can ${isChosen ? 'board-action-on' : 'board-piece-can'} max-w-full gap-1 rounded-full! py-0.5 pr-2 pl-0.5`}
-      onClick={() => gesture({ type: 'pick', picks: { action }, isBrief: true })}
+      aria-pressed={canUse ? isChosen : undefined}
+      title={options.length === 1 ? options[0]?.label : canUse ? `Use ${name}` : name}
+      className={`flex h-7.5 w-full cursor-pointer items-stretch overflow-hidden rounded-sm border border-edge text-left ${look}`}
+      onClick={() => (canUse ? gesture({ type: 'pick', picks: { action }, isBrief: true }) : onOpen(card))}
     >
-      <SuitIcon suit={suit} className="size-4.5" />
-      <span className="truncate">{name}</span>
-      <span className="sr-only"> ({suitName(suit)}), use it</span>
+      <span className="relative w-5 shrink-0">
+        <img
+          src={cardArt(card)}
+          alt=""
+          draggable={false}
+          className="size-full object-cover object-[50%_30%]"
+        />
+        <SuitIcon suit={suit} className="absolute bottom-0 left-0 size-3.5" />
+      </span>
+      <span className="min-w-0 flex-1 self-center pl-0.75 text-[0.65625rem] leading-3 font-semibold tracking-tight">
+        {name}
+      </span>
+      <span className="sr-only">
+        {' '}
+        ({suitName(suit)}), {canUse ? 'use it' : 'read the card'}
+      </span>
     </button>
   );
 }

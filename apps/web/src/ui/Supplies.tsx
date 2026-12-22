@@ -17,7 +17,7 @@ export function Supplies({ view, low }: { view: PlayerView; low: boolean }) {
   const drop = useDrop(DISCARD);
   return (
     <section aria-label="Shared supplies" data-low={low || undefined} className="grid gap-2 text-sm">
-      <div className="panel flex justify-around gap-2 px-3 py-2">
+      <div className="flex justify-around gap-2 px-3 py-2 max-lg:panel lg:py-1 lg:text-on-wood">
         <div data-zone="deck" className="grid justify-items-center gap-1.5">
           {view.deckCount > 0 ? <CardBack className={`${CARD} card-stack`} /> : <Empty />}
           <Label name="Deck" n={view.deckCount} />
@@ -27,7 +27,10 @@ export function Supplies({ view, low }: { view: PlayerView; low: boolean }) {
         </div>
         <Pile pile="available" cards={view.available} label="Dominance" />
       </div>
-      <ul aria-label="Items left to craft" className="panel flex justify-between gap-1 px-3 py-1.5">
+      <ul
+        aria-label="Items left to craft"
+        className="flex justify-between gap-1 px-3 py-1.5 max-lg:panel lg:rounded-lg lg:bg-[#0003]"
+      >
         {ITEMS.map(([item, start]) => (
           <Items
             key={item}
@@ -47,7 +50,7 @@ const Label = ({ name, n }: { name: string; n: number }) => (
   </span>
 );
 const Empty = ({ children }: { children?: ReactNode }) => (
-  <span className={`${CARD} block border-2 border-dashed border-line`}>{children}</span>
+  <span className={`${CARD} block border-2 border-dashed border-line lg:border-on-wood/50`}>{children}</span>
 );
 
 /** The last card is on top. Clicking spreads out the whole pile. */

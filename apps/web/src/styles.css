@@ -333,6 +333,17 @@ body:has([data-held]) [data-grab] {
   body:has(.table-grid) {
     @apply bare-table;
   }
+  /* What is said about the game is on sheets of paper that lie on the table, like the faction boards' insides. */
+  .table-grid :is(.panel, .lg\:panel, .on-paper) {
+    background: var(--color-parchment);
+  }
+  .table-grid :is(.panel, .lg\:panel) {
+    border-color: var(--color-track-edge);
+    box-shadow: 0 2px 5px #0006;
+  }
+  .table-grid .panel.border-ink {
+    border-color: var(--color-ink);
+  }
   .table-grid {
     grid-template:
       "banner banner log" auto

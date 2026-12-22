@@ -1,6 +1,7 @@
 import { factionUi } from '../factions/index.ts';
 import { seatSpot } from '../lib/drop.ts';
-import { boardColor, FactionBoard } from './FactionBoard.tsx';
+import { boardColor } from './boardColor.ts';
+import { FactionBoard } from './FactionBoard.tsx';
 import { SeatFacts, SeatName, type SeatProps } from './SeatCard.tsx';
 import { useDrop } from './useDrag.ts';
 

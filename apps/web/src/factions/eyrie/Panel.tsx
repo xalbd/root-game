@@ -90,7 +90,7 @@ function Tally({ orders }: { orders: EyrieSummary['decree'][Column] }) {
 function DecreeColumn({ seat, column, children }: { seat: Seat; column: Column; children: ReactNode }) {
   const drop = useDrop(thingOf({ at: 'pile', seat, pile: column }));
   return (
-    <div {...drop} className="rounded bg-paper p-1 lg:py-0.5">
+    <div {...drop} className="rounded bg-panel p-1 lg:py-0.5">
       {children}
     </div>
   );
