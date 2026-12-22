@@ -37,7 +37,7 @@ export function ConnectionStatus() {
 export function Notice() {
   const { notice, status, room } = useRoom();
   return (
-    <div role="alert" className="grid gap-2">
+    <div role="alert" className="grid gap-2 in-[.before-game]:empty:-mt-3">
       {status === 'stopped' && (
         <Message text="This room is open in too many tabs, so this one was disconnected and may be out of date.">
           <button type="button" className="btn" onClick={reconnect}>
