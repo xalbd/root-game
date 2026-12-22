@@ -25,7 +25,7 @@ export function Recap({ log, you, seats, names, onWatch }: Props) {
   return (
     <section
       aria-labelledby="recap-title"
-      className="panel flex min-h-0 shrink-0 flex-col border-2 border-ink lg:max-h-[55%]"
+      className="panel flex min-h-0 flex-col border-2 border-ink max-lg:shrink-0 lg:max-h-[55%] lg:min-h-28"
     >
       <header className="flex items-center justify-between gap-2 border-b border-line py-1 pr-1 pl-3">
         <h2 id="recap-title" className="text-sm font-semibold">

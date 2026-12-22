@@ -35,7 +35,7 @@ export function Phase({
           {isDone ? 'Done' : aside}
         </span>
       </div>
-      <div className="flex flex-wrap items-center gap-1 px-1.5 py-1 text-xs">{children}</div>
+      <div className="flex flex-wrap items-center gap-1 px-1.5 py-0.5 text-xs">{children}</div>
     </section>
   );
 }

@@ -275,7 +275,7 @@ body:has([data-held]) [data-grab] {
       "banner banner log" auto
       "seats map log" minmax(0, 1fr)
       "seats map top" auto
-      "dock dock dock" 14.875rem / 19rem minmax(0, 1fr) 20rem;
+      "dock dock dock" 15.375rem / 19rem minmax(0, 1fr) 20rem;
   }
   .table-grid[data-seated]:has(.shown-hands) {
     grid-template:
@@ -283,7 +283,7 @@ body:has([data-held]) [data-grab] {
       "seats shown log" auto
       "seats map log" minmax(0, 1fr)
       "seats map top" auto
-      "dock dock dock" 14.875rem / 19rem minmax(0, 1fr) 20rem;
+      "dock dock dock" 15.375rem / 19rem minmax(0, 1fr) 20rem;
   }
 }
 

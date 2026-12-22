@@ -124,8 +124,10 @@ export function Table({ room, view: current }: { room: RoomState; view: PlayerVi
     <section
       ref={dock}
       aria-label="Your actions"
-      className="panel relative grid min-h-0 min-w-0 content-start gap-2 overflow-y-auto p-2.5 max-lg:border-ink lg:max-h-[45%] lg:shrink-0"
+      className="panel relative grid min-h-0 min-w-0 content-start gap-2 overflow-y-auto p-2.5 max-lg:border-ink lg:max-h-[40%] lg:shrink-0"
       data-part="actions"
+      // What happened on a long turn needs scrolling, and has nothing else in it to focus.
+      tabIndex={past ? 0 : undefined}
     >
       {view.battle && <BattleSummary battle={view.battle} view={view} names={names} />}
       {past ? (
