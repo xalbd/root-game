@@ -1,0 +1,50 @@
+import type { EyrieSummary } from '@root/engine';
+import { SHAPES } from '../shapes.ts';
+import type { FactionUi } from '../types.ts';
+import { EAGLE, NEST } from './icons.ts';
+import { EyrieDetails, EyrieStrip } from './Panel.tsx';
+import { sentence } from './words.ts';
+
+export const eyrie: FactionUi = {
+  id: 'eyrie',
+  name: 'Eyrie Dynasties',
+  color: 'blue',
+  shape: SHAPES.bird,
+  emblem: EAGLE,
+  intro: {
+    style:
+      'You start in one corner and spread. Each turn you add orders to a Decree and must carry out all of it, or your government falls.',
+    difficulty: 'Medium: rewards planning ahead',
+  },
+  pieces: { roost: { one: 'a roost', many: 'roosts', icon: NEST } },
+  deciding: {
+    'eyrie.corner': 'choosing where to start',
+    'eyrie.leader': 'choosing a leader',
+    'eyrie.add': 'adding to the Decree',
+    'eyrie.roost': 'placing a new roost',
+    'eyrie.craft': 'crafting cards',
+    'eyrie.decree': 'carrying out the Decree',
+    'eyrie.end': 'finishing Daylight',
+  },
+  actions: {
+    craft: 'Craft a card',
+    addToDecree: 'Add a card to the Decree',
+    newRoost: 'Place a new roost',
+    recruit: 'Recruit',
+    move: 'Move',
+    battle: 'Battle',
+    build: 'Build a roost',
+    turmoil: 'Fall into turmoil',
+    chooseLeader: 'Choose a leader',
+  },
+  piles: { recruit: 'Recruit column', move: 'Move column', battle: 'Battle column', build: 'Build column' },
+  warning(option, { summary }) {
+    if (!option.causesTurmoil) return null;
+    const cost = (summary as EyrieSummary).turmoilCost;
+    const points = cost === 0 ? 'no points' : cost === 1 ? '1 point' : `${cost} points`;
+    return `This makes you fall into turmoil: you lose ${points}, your Decree is emptied, a new leader takes over and your Daylight ends.`;
+  },
+  sentence,
+  Strip: EyrieStrip,
+  Details: EyrieDetails,
+};

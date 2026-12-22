@@ -15,6 +15,7 @@ import {
   rejectToken,
   savePending,
 } from './token.ts';
+import { warningFor } from './warning.ts';
 
 interface RoomStore {
   code: string | null;
@@ -137,7 +138,8 @@ export function gesture(g: Gesture) {
   const { room, draft, busy, status } = useRoom.getState();
   const decision = room?.view?.decisions[0];
   if (!room || !decision || room.readOnly || busy || status !== 'live') return;
-  const result = perform(decision, draft, g);
+  const seat = room.view?.seats.find((s) => s.seat === decision.seat);
+  const result = perform(decision, draft, g, warningFor(seat));
   set({ draft: result.draft });
   if (result.chosen) send({ type: 'intent', intent: toIntent(decision, result.chosen) });
 }

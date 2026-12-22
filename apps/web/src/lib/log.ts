@@ -1,7 +1,7 @@
-import type { ClearingId, Seat } from '@root/engine';
+import type { PublicEvent, Seat } from '@root/engine';
 import type { PublicLogEntry, RoomState } from '@root/protocol';
 import type { Names } from './names.ts';
-import { sentence } from './sentence.ts';
+import { sentences } from './sentence.ts';
 
 /** Put the received part of the log in place. Null means we missed something and need the whole log again. */
 export function spliceLog(log: PublicLogEntry[], part: RoomState['log']): PublicLogEntry[] | null {
@@ -17,22 +17,6 @@ export function undoneVersions(log: PublicLogEntry[]): Set<number> {
       if (e.type === 'step' && e.version > entry.toVersion) undone.add(e.version);
   });
   return undone;
-}
-
-export type Battle = { attacker: Seat; defender: Seat; at: ClearingId };
-
-/** The battle being fought now, if any. */
-export function activeBattle(log: PublicLogEntry[]): Battle | null {
-  const undone = undoneVersions(log);
-  let battle: Battle | null = null;
-  for (const entry of log) {
-    if (!('events' in entry) || undone.has(entry.version)) continue;
-    for (const e of entry.events) {
-      if (e.type === 'battleStarted') battle = { attacker: e.attacker, defender: e.defender, at: e.at };
-      if (e.type === 'battleEnded' || e.type === 'gameWon') battle = null;
-    }
-  }
-  return battle;
 }
 
 export interface LogLine {
@@ -68,29 +52,37 @@ export function groupLog(log: PublicLogEntry[], names: Names): LogGroup[] {
       continue;
     }
     const isUndone = entry.type === 'step' && undone.has(entry.version);
-    if (entry.type === 'start') add(0, 'turn', `The game starts. ${names.seat(0)} goes first`, false);
+    if (entry.type === 'start') add(null, 'turn', 'Setup', false);
 
     // Answers to an ambush belong with the battle they are part of, not in a group of their own.
     let group = inBattle ? groups.at(-1) : undefined;
-    entry.events.forEach((e, i) => {
-      if (e.type === 'battleStarted') inBattle = true;
-      if (e.type === 'battleEnded') inBattle = false;
-      if (e.type === 'turnStarted') {
-        add(e.seat, 'turn', `Turn ${e.number}: ${names.seat(e.seat)}`, isUndone);
+    for (const { event, text } of sentences(entry.events, names)) {
+      if (event.type === 'turnStarted') {
+        add(event.seat, 'turn', text, isUndone);
         group = undefined;
-        return;
-      }
-      const text = sentence(e, names, entry.events[i - 1]);
-      if (!text) return;
-      if (group) group.lines.push({ text, undone: isUndone });
+      } else if (group) group.lines.push({ text, undone: isUndone });
       else {
-        const seat = entry.type === 'step' ? entry.seat : null;
-        add(seat, 'action', text, isUndone);
+        add(entry.type === 'step' ? entry.seat : null, 'action', text, isUndone);
         group = groups.at(-1);
       }
-    });
+    }
+    inBattle = isInBattle(entry.events, inBattle);
   }
   return groups;
+}
+
+function isInBattle(events: PublicEvent[], before: boolean): boolean {
+  const last = events.findLast((e) => e.type === 'battleStarted' || e.type === 'battleEnded');
+  return last ? last.type === 'battleStarted' : before;
+}
+
+/** Where everything begins that happened since `you` last had a turn, or null if there is nothing to catch up on. */
+export function sinceLastTurn(groups: LogGroup[], you: Seat | null): number | null {
+  const turns = groups.filter((g) => g.kind === 'turn' && g.seat !== null && !g.lines[0]?.undone);
+  const mine = turns.findLastIndex((g) => g.seat === you);
+  // On your own turn, what matters came before it.
+  const last = mine === turns.length - 1 ? turns.slice(0, mine).findLastIndex((g) => g.seat === you) : mine;
+  return last < 0 ? null : (turns[last + 1]?.key ?? null);
 }
 
 const undoText = (name: string, agreed: boolean) =>

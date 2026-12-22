@@ -2,12 +2,12 @@ import type { CardInfo, CraftCost } from '@root/engine';
 import { count } from '../lib/names.ts';
 import { ItemIcon, itemName, SuitIcon, SuitPill } from './icons.tsx';
 
-/** A whole card: suit, name, what it does and what it costs to craft. */
-export function CardFace({ card }: { card: CardInfo }) {
+/** A whole card: suit, name, what it does and what it costs to craft. Large to be read, small for a hand. */
+export function CardFace({ card, large = false }: { card: CardInfo; large?: boolean }) {
   const { name, suit, text } = card;
   return (
     <span
-      className="flex h-39 w-40 flex-col gap-1 rounded-lg border border-edge border-t-8 bg-panel p-2"
+      className={`flex flex-col gap-1 rounded-lg border border-edge border-t-8 bg-panel p-2 ${large ? 'min-h-39 w-full max-w-72' : 'h-39 w-40'}`}
       style={{ borderTopColor: `var(--color-suit-${suit})` }}
     >
       <SuitPill suit={suit} />
@@ -20,7 +20,7 @@ export function CardFace({ card }: { card: CardInfo }) {
           </span>
         </span>
       ) : (
-        <span className="text-[0.6875rem] leading-tight">{text}</span>
+        <span className={large ? 'text-sm' : 'text-[0.6875rem] leading-tight'}>{text}</span>
       )}
       {'cost' in card && <Cost cost={card.cost} />}
     </span>

@@ -8,27 +8,9 @@ import {
   type Seat,
 } from '@root/engine';
 import type { PlayerInfo, RoomState } from '@root/protocol';
+import { factionUi } from '../factions/index.ts';
 
 export const suitName = (suit: CardSuit) => suit.charAt(0).toUpperCase() + suit.slice(1);
-
-export type Shape = 'circle' | 'square' | 'triangle' | 'diamond';
-export interface FactionLook {
-  name: string;
-  /** Two letters, for places too small for a name. */
-  code: string;
-  shape: Shape;
-  /** Matches the --color-player-* tokens. */
-  color: string;
-}
-
-const FACTIONS: Record<FactionId, FactionLook> = {
-  orange: { name: 'Orange', code: 'OR', shape: 'circle', color: 'orange' },
-  blue: { name: 'Blue', code: 'BL', shape: 'square', color: 'blue' },
-  green: { name: 'Green', code: 'GN', shape: 'triangle', color: 'green' },
-  grey: { name: 'Grey', code: 'GY', shape: 'diamond', color: 'grey' },
-};
-export const factionLook = (id: FactionId): FactionLook =>
-  FACTIONS[id] ?? { name: id, code: id.slice(0, 2).toUpperCase(), shape: 'circle', color: 'grey' };
 
 /** Where each clearing is, so that its name can be found on the board. */
 const PLACES: Record<string, Record<ClearingId, string>> = {
@@ -58,6 +40,8 @@ export interface Names {
   clearing: (id: ClearingId) => string;
   /** "Root Tea (Mouse)", because several cards share a name. */
   card: (id: CardId) => string;
+  /** "a sawmill", "3 wood" */
+  pieces: (piece: { seat: Seat; kind: string; name: string; count: number }) => string;
 }
 
 export function makeNames(players: PlayerInfo[], factions: FactionId[], mapId: string): Names {
@@ -66,7 +50,7 @@ export function makeNames(players: PlayerInfo[], factions: FactionId[], mapId: s
   return {
     faction: (seat) => factions[seat] ?? '',
     seat(seat) {
-      const faction = factionLook(factions[seat] ?? '').name;
+      const faction = factionUi(factions[seat] ?? '').name;
       const name = seated[seat];
       if (!name) return faction;
       const shared = seated.filter((n) => n?.toLowerCase() === name.toLowerCase()).length > 1;
@@ -81,6 +65,11 @@ export function makeNames(players: PlayerInfo[], factions: FactionId[], mapId: s
       const card = findCard(id);
       // Quests and the like have no card data of their own.
       return card ? `${card.name} (${suitName(card.suit)})` : id;
+    },
+    pieces({ seat, kind, name, count: n }) {
+      if (kind === 'warrior') return warriors(n);
+      const piece = factionUi(factions[seat] ?? '').pieces[name] ?? { one: `a ${name}`, many: `${name}s` };
+      return n === 1 ? piece.one : `${n} ${piece.many}`;
     },
   };
 }

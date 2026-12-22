@@ -5,7 +5,7 @@ const TEXT: Record<ErrorCode, string> = {
   'bad-token':
     "That personal link doesn't work for this room. It may be incomplete, or out of date because its player has left or rejoined on another device.",
   'no-such-room': 'There is no room with this code. Check the link, or create a new room.',
-  'room-full': 'This room already has four players. You can still watch.',
+  'room-full': 'Every seat in this room is taken. You can still watch.',
   'already-started': 'This game has already started. You can still watch.',
   'not-enough-players': 'You need at least two players to start.',
   'not-a-player': "You are watching this game, so you can't do that.",
@@ -19,6 +19,9 @@ const TEXT: Record<ErrorCode, string> = {
 const REFUSED: Record<string, string> = {
   stale: 'The game changed just before you chose. Look again, then choose.',
   'not-your-decision': 'The game has moved on, so that choice is no longer yours to make.',
+  'faction-taken': 'Somebody else has just chosen that faction.',
+  'faction-missing': 'Everyone has to choose a faction before the game can start.',
+  'no-such-faction': "That faction can't be played yet.",
   'request-open': 'Somebody has already asked to undo.',
   'no-request': 'That request to undo is no longer open.',
   'nothing-to-undo': 'There is nothing to undo.',

@@ -1,9 +1,20 @@
-import type { ClearingView, MapInfo, PlayerView } from '@root/engine';
+import type { ClearingView, MapInfo, PlayerView, Seat } from '@root/engine';
 import type { KeyboardEvent, SVGProps } from 'react';
-import { clearingNumber, count, factionLook, type Names, suitName, warriors } from '../lib/names.ts';
-import { CLEARING, LABEL_HEIGHT, type Point, SLOT, slotSpots, spotFor } from './boardGeometry.ts';
-import { CROWN, shapePath, suitPath } from './icons.tsx';
-import { Piece } from './PlayerMark.tsx';
+import { factionUi } from '../factions/index.ts';
+import { clearingNumber, count, type Names, suitName, warriors } from '../lib/names.ts';
+import {
+  CLEARING,
+  LABEL_HEIGHT,
+  type Point,
+  SLOT,
+  slotSpots,
+  spotFor,
+  TOKEN,
+  tokenSpots,
+} from './boardGeometry.ts';
+import { CROWN, suitPath } from './icons.tsx';
+import { PieceShape } from './PieceIcon.tsx';
+import { Pawn, Piece } from './PlayerMark.tsx';
 
 type Place = MapInfo['clearings'][number];
 interface Props {
@@ -15,6 +26,8 @@ interface Props {
   legal: boolean;
   chosen: boolean;
   battle: boolean;
+  /** How much of what is being chosen comes from here. */
+  amount: { value: number; max: number } | undefined;
   active: boolean;
   onChoose: () => void;
 }
@@ -30,25 +43,30 @@ export function Clearing({
   legal,
   chosen,
   battle,
+  amount,
   active,
   onChoose,
 }: Props) {
-  const present = view.seats.filter(({ seat }) => (clearing.warriors[seat] ?? 0) > 0);
+  const pawns = pawnsAt(view, clearing.id);
+  const present = view.seats.flatMap(({ seat }) => {
+    const pieces = piecesOf(clearing, seat, names);
+    if (pawns.includes(seat)) pieces.push('their pawn');
+    return pieces.length > 0 ? [`${names.seat(seat)}: ${pieces.join(', ')}`] : [];
+  });
   const label = [
     names.clearing(clearing.id),
-    present.length
-      ? present.map(({ seat }) => `${names.seat(seat)}: ${warriors(clearing.warriors[seat] ?? 0)}`).join(', ')
-      : 'no warriors',
+    present.length ? present.join('. ') : 'no pieces',
     clearing.ruler === null ? 'no one rules' : `${names.seat(clearing.ruler)} rules`,
-    slotText(place),
+    slotText(clearing),
     battle && 'battle here now',
     legal && 'you can choose this',
     chosen && 'chosen',
+    amount && `${amount.value} of ${amount.max} taken from here`,
   ]
     .filter(Boolean)
     .join('. ');
   const ruler = view.seats.find((s) => s.seat === clearing.ruler);
-  const rulerLook = ruler && factionLook(ruler.faction);
+  const rulerLook = ruler && factionUi(ruler.faction);
 
   function onKeyDown(e: KeyboardEvent) {
     if (e.key !== 'Enter' && e.key !== ' ') return;
@@ -73,7 +91,7 @@ export function Clearing({
         strokeWidth={rulerLook ? 7 : 4}
       />
       {(legal || chosen || battle) && <Highlight pulsing={legal} />}
-      <Slots place={place} />
+      <Slots clearing={clearing} view={view} />
       {view.seats.map(({ seat, faction }) => {
         const n = clearing.warriors[seat] ?? 0;
         const { x, y } = spotFor(seat, view.seats.length);
@@ -85,13 +103,15 @@ export function Clearing({
             opacity={n > 0 ? 1 : 0}
             fontSize={21}
           >
-            <Piece faction={faction} label={n > 0 ? String(n) : ''} size={16} />
+            <Piece faction={faction} label={n > 0 ? String(n) : ''} size={16.5} />
           </g>
         );
       })}
+      <Tokens clearing={clearing} pawns={pawns} view={view} />
       <SuitLabel place={place} />
       {ruler && <Ruler faction={ruler.faction} />}
       {battle && <BattleMarker />}
+      {amount && <Amount {...amount} />}
       <Ground
         grow={8}
         className="opacity-0 group-focus-visible:opacity-100"
@@ -104,9 +124,34 @@ export function Clearing({
   );
 }
 
-/** "2 building slots, 1 under a ruin" */
-export function slotText({ slots, ruin }: Place): string {
-  return count(slots, 'building slot') + (ruin ? ', 1 under a ruin' : '');
+const pawnsAt = (view: PlayerView, id: string): Seat[] =>
+  view.seats.flatMap(({ seat }) => {
+    const at = view.pawns[seat];
+    return at?.at === 'clearing' && at.clearing === id ? [seat] : [];
+  });
+
+type Group = { seat: Seat; name: string; count: number };
+const grouped = (pieces: { seat: Seat; name: string }[]): Group[] =>
+  [...Map.groupBy(pieces, (p) => `${p.seat}:${p.name}`).values()].flatMap((list) =>
+    list[0] ? [{ seat: list[0].seat, name: list[0].name, count: list.length }] : [],
+  );
+
+/** "4 warriors", "a sawmill", "3 wood" */
+export function piecesOf(clearing: ClearingView, seat: Seat, names: Names): string[] {
+  const own = (kind: 'building' | 'token', pieces: ClearingView['tokens']) =>
+    grouped(pieces.filter((p) => p.seat === seat)).map((p) => names.pieces({ ...p, kind }));
+  const n = clearing.warriors[seat] ?? 0;
+  return [
+    ...(n > 0 ? [warriors(n)] : []),
+    ...own('building', clearing.buildings),
+    ...own('token', clearing.tokens),
+  ];
+}
+
+/** "2 building slots, 1 free, 1 under a ruin" */
+export function slotText({ slots, buildings, ruin }: ClearingView): string {
+  const free = slots - buildings.length - (ruin ? 1 : 0);
+  return `${count(slots, 'building slot')}, ${free} free${ruin ? ', 1 under a ruin' : ''}`;
 }
 
 /** The outline of a clearing. When it grows, it makes room for the label on top as well. */
@@ -140,23 +185,89 @@ function Highlight({ pulsing }: { pulsing: boolean }) {
   );
 }
 
-function Slots({ place }: { place: Place }) {
-  return slotSpots(place.slots).map(({ x, y }, i) => (
-    <g key={x} transform={`translate(${x} ${y})`}>
+const factionAt = (view: PlayerView, seat: Seat) => view.seats.find((s) => s.seat === seat)?.faction ?? '';
+
+/** Buildings fill the slots from the left. A ruin is in the last one, so that nothing moves when it goes. */
+function Slots({ clearing: { slots, buildings, ruin }, view }: { clearing: ClearingView; view: PlayerView }) {
+  return slotSpots(slots).map(({ x, y }, i) => {
+    const building = buildings[i];
+    const isRuin = ruin && i === slots - 1;
+    return (
+      <g key={x} transform={`translate(${x} ${y})`}>
+        <rect
+          x={-SLOT / 2}
+          y={-SLOT / 2}
+          width={SLOT}
+          height={SLOT}
+          rx={5}
+          fill="var(--color-slot)"
+          stroke="var(--color-edge)"
+          strokeWidth={2.5}
+          strokeDasharray={isRuin ? undefined : '6 4'}
+        />
+        {isRuin && <Ruin />}
+        {building && (
+          <PieceShape
+            kind="building"
+            name={building.name}
+            faction={factionAt(view, building.seat)}
+            size={SLOT + 1}
+          />
+        )}
+      </g>
+    );
+  });
+}
+
+function Tokens({ clearing, pawns, view }: { clearing: ClearingView; pawns: Seat[]; view: PlayerView }) {
+  const tokens = grouped(clearing.tokens);
+  const spots = tokenSpots([...tokens, ...pawns.map(() => ({ count: 1 }))]);
+  return spots.map(({ x, y }, i) => {
+    const token = tokens[i];
+    const pawn = pawns[i - tokens.length];
+    return (
+      <g key={token ? `${token.seat}:${token.name}` : `pawn ${pawn}`} transform={`translate(${x} ${y})`}>
+        {token && (
+          <>
+            <PieceShape kind="token" name={token.name} faction={factionAt(view, token.seat)} size={TOKEN} />
+            {token.count > 1 && (
+              <text x={TOKEN / 2 + 2} dominantBaseline="central" fontSize={20} fontWeight={700} fill="var(--color-ink)">
+                {token.count}
+              </text>
+            )}
+          </>
+        )}
+        {pawn !== undefined && <Pawn faction={factionAt(view, pawn)} size={13} />}
+      </g>
+    );
+  });
+}
+
+/** How many of the pieces here are part of the choice in progress. */
+function Amount({ value, max }: { value: number; max: number }) {
+  return (
+    <g transform={`translate(0 ${-TOP + 2})`}>
       <rect
-        x={-SLOT / 2}
-        y={-SLOT / 2}
-        width={SLOT}
-        height={SLOT}
-        rx={5}
-        fill="var(--color-slot)"
-        stroke="var(--color-edge)"
-        strokeWidth={2.5}
-        strokeDasharray={place.ruin && i === 0 ? undefined : '6 4'}
+        x={-38}
+        y={-15}
+        width={76}
+        height={30}
+        rx={15}
+        fill={value > 0 ? 'var(--color-ink)' : 'var(--color-panel)'}
+        stroke="var(--color-ink)"
+        strokeWidth={3}
       />
-      {place.ruin && i === 0 && <Ruin />}
+      <text
+        textAnchor="middle"
+        dominantBaseline="central"
+        fontSize={19}
+        fontWeight={700}
+        fill={value > 0 ? 'var(--color-panel)' : 'var(--color-ink)'}
+      >
+        {value} of {max}
+      </text>
     </g>
-  ));
+  );
 }
 
 /** A broken wall. */
@@ -203,11 +314,11 @@ function SuitLabel({ place: { id, suit } }: { place: Place }) {
 
 /** A crown on the ruler's own shape and colour. */
 function Ruler({ faction }: { faction: string }) {
-  const { shape, color } = factionLook(faction);
+  const { shape, color } = factionUi(faction);
   return (
     <g transform={`translate(${-LEFT - 14} ${TOP})`}>
       <path
-        d={shapePath(shape)}
+        d={shape.path}
         transform="scale(17)"
         fill={`var(--color-player-${color})`}
         stroke="var(--color-panel)"
@@ -215,7 +326,7 @@ function Ruler({ faction }: { faction: string }) {
       />
       <path
         d={CROWN}
-        transform={`translate(0 ${shape === 'triangle' ? 4 : 0})`}
+        transform={`translate(0 ${shape.labelShift * 14 + 1}) scale(.85)`}
         fill={`var(--color-on-${color})`}
       />
     </g>

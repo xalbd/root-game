@@ -1,21 +1,20 @@
 import type { FactionId } from '@root/engine';
-import { factionLook } from '../lib/names.ts';
-import { labelShift, shapePath } from './icons.tsx';
+import { factionUi } from '../factions/index.ts';
 
-/** A player's shape in their colour, with a short code or a number inside. For use within an SVG. */
+/** Warriors: their player's shape and colour, with a number inside. For use within an SVG. */
 export function Piece({ faction, label, size }: { faction: FactionId; label: string; size: number }) {
-  const { shape, color } = factionLook(faction);
+  const { shape, color } = factionUi(faction);
   return (
     <>
       <path
-        d={shapePath(shape)}
+        d={shape.path}
         transform={`scale(${size})`}
         fill={`var(--color-player-${color})`}
         stroke="white"
         strokeWidth={0.12}
       />
       <text
-        y={labelShift(shape) * size}
+        y={shape.labelShift * size}
         textAnchor="middle"
         dominantBaseline="central"
         fontWeight={700}
@@ -27,10 +26,38 @@ export function Piece({ faction, label, size }: { faction: FactionId; label: str
   );
 }
 
+function Emblem({ faction }: { faction: FactionId }) {
+  const { shape, color, emblem } = factionUi(faction);
+  return (
+    <>
+      <path d={shape.path} fill={`var(--color-player-${color})`} stroke="white" strokeWidth={0.12} />
+      <path
+        d={emblem}
+        transform={`translate(-.66 ${-0.6 + shape.labelShift}) scale(.055)`}
+        fill={`var(--color-on-${color})`}
+        fillRule="evenodd"
+      />
+    </>
+  );
+}
+
+/** A pawn, with a dark rim so that nobody takes it for warriors. For use within an SVG. */
+export function Pawn({ faction, size }: { faction: FactionId; size: number }) {
+  return (
+    <g transform={`scale(${size})`}>
+      <circle r={1.35} fill="var(--color-panel)" stroke="var(--color-ink)" strokeWidth={0.16} />
+      <g transform="scale(.95)">
+        <Emblem faction={faction} />
+      </g>
+    </g>
+  );
+}
+
+/** Stands for a player wherever their name is. */
 export function PlayerMark({ faction, className = 'size-8' }: { faction: FactionId; className?: string }) {
   return (
-    <svg viewBox="-12.5 -12.5 25 25" className={`shrink-0 ${className}`} fontSize={8} aria-hidden="true">
-      <Piece faction={faction} label={factionLook(faction).code} size={10.5} />
+    <svg viewBox="-1.25 -1.25 2.5 2.5" className={`shrink-0 ${className}`} aria-hidden="true">
+      <Emblem faction={faction} />
     </svg>
   );
 }
