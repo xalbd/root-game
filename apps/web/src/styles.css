@@ -6,6 +6,16 @@
  *
  * Static, because components build these names from data, where Tailwind can't see that they are used.
  */
+/* Less room beside the map: during a battle, or on a low screen. */
+@custom-variant low {
+  &:is([data-low] *) {
+    @slot;
+  }
+  @media (width >= 64rem) and (height < 54rem) {
+    @slot;
+  }
+}
+
 @theme static {
   --font-sans: ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji";
 
@@ -82,11 +92,12 @@
   }
   /*
    * The table is laid out for 1440 by 900 pixels. On a larger screen everything on it grows, instead of leaving an
-   * empty table around small boards and cards.
+   * empty table around small boards and cards. On a laptop, where the browser's own bars leave less height, everything
+   * shrinks a little, so that the map and the other players keep their room.
    */
   @media (width >= 64rem) {
     html {
-      font-size: clamp(100%, min(100vw / 90, 100vh / 56.25), 150%);
+      font-size: clamp(90%, min(100vw / 90, 100vh / 56.25), 150%);
     }
   }
   body {

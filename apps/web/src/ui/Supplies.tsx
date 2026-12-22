@@ -10,7 +10,7 @@ import { useDrop } from './useDrag.ts';
 
 const ITEMS = Object.entries(itemSupply) as [Item, number][];
 /** Without its lower half while there is less room. */
-const CARD = 'h-26.5 w-19 rounded-md in-data-low:h-11.5 in-data-low:object-cover in-data-low:object-top';
+const CARD = 'h-26.5 w-19 rounded-md low:h-11.5 low:object-cover low:object-top';
 
 /** What belongs to nobody: the deck, the discard pile, dominance cards and items. `low` makes room for a battle. */
 export function Supplies({ view, low }: { view: PlayerView; low: boolean }) {

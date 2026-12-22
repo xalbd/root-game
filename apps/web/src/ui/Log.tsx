@@ -31,6 +31,7 @@ export function Log({ groups, seats, you, shown: isShown, hidden, onLookBack, on
   }, [lines, recent, isShown, hidden]);
   // Still the newest line when a longer question takes some of the room, unless they are reading further up.
   const isAtEnd = useRef(true);
+  const lastTop = useRef(0);
   useEffect(() => {
     const el = list.current;
     if (!el || typeof ResizeObserver === 'undefined') return; // jsdom
@@ -78,7 +79,10 @@ export function Log({ groups, seats, you, shown: isShown, hidden, onLookBack, on
         <ol
           ref={list}
           onScroll={({ currentTarget: el }) => {
-            isAtEnd.current = el.scrollHeight - el.clientHeight - el.scrollTop <= 1;
+            // Not at the end without having moved up: the list got smaller, and nobody scrolled.
+            if (el.scrollHeight - el.clientHeight - el.scrollTop <= 1) isAtEnd.current = true;
+            else if (el.scrollTop < lastTop.current) isAtEnd.current = false;
+            lastTop.current = el.scrollTop;
           }}
           className="relative grid min-h-0 flex-1 content-start gap-2 overflow-y-auto p-3 text-sm"
         >

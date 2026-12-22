@@ -247,7 +247,7 @@ export function Table({ room, view: current }: { room: RoomState; view: PlayerVi
       <ol
         aria-label={own ? 'The other players, in turn order after you' : 'Players in turn order'}
         data-part="players"
-        className="relative grid min-h-0 content-start gap-1.5 overflow-y-auto [grid-area:seats] lg:gap-1"
+        className="relative grid min-h-0 content-start gap-1.5 overflow-y-auto [grid-area:seats] lg:gap-0.5"
       >
         {others.map((s) => (
           <SeatCard key={s.seat} {...seatProps(s)} />
