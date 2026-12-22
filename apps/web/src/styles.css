@@ -92,6 +92,59 @@
 .piece {
   transition: opacity 200ms;
 }
+/* Pieces on their way over the map (ui/Motions.tsx). */
+.motion-move,
+.motion-arrive,
+.motion-leave {
+  opacity: 0;
+}
+.motion-move {
+  animation: move 600ms ease-in-out;
+}
+.motion-arrive {
+  animation: arrive 600ms ease-in-out;
+}
+.motion-leave {
+  animation: leave 600ms ease-in-out;
+}
+@keyframes move {
+  from {
+    transform: translate(var(--from));
+    opacity: 1;
+  }
+  85% {
+    transform: translate(var(--to));
+    opacity: 1;
+  }
+  to {
+    transform: translate(var(--to));
+    opacity: 0;
+  }
+}
+@keyframes arrive {
+  from {
+    transform: translate(var(--to)) scale(2.4);
+    opacity: 0;
+  }
+  70% {
+    transform: translate(var(--to));
+    opacity: 1;
+  }
+  to {
+    transform: translate(var(--to));
+    opacity: 0;
+  }
+}
+@keyframes leave {
+  from {
+    transform: translate(var(--from));
+    opacity: 1;
+  }
+  to {
+    transform: translate(var(--from)) scale(1.9);
+    opacity: 0;
+  }
+}
 .legal-ring {
   animation: breathe 1.6s ease-in-out infinite;
 }
@@ -102,7 +155,10 @@
 }
 @media (prefers-reduced-motion: reduce) {
   .legal-ring,
-  .piece {
+  .piece,
+  .motion-move,
+  .motion-arrive,
+  .motion-leave {
     animation: none;
     transition: none;
   }

@@ -13,7 +13,7 @@ Last updated 2026-12-22.
 | 2. Marquise + Eyrie | **Done**: rules, card effects, lobby and screens |
 | 3. Alliance | **Done**: rules and screens. Two or three players can play a whole game |
 | 4. Vagabond | **Done**: rules and screens, with the Thief, Tinker and Ranger. **The full base game, for two to four players** |
-| 5. Table feel | Official artwork and dragging done. Animation to do |
+| 5. Table feel | Official artwork, dragging, and pieces that move on the map done. Moving cards to do |
 | 6. Polish | Not started |
 
 The lobby offers all four factions, one seat for each. Next is milestone 5.
@@ -269,7 +269,9 @@ drag-and-drop are two ways to pick the **same option**, without touching the rul
   dragging does too. Clicking always works, for phones, keyboards and accessibility.
 - Not by dragging: what a click on one button does (ending a turn, using a crafted card), quests, and most of the Vagabond's
   actions with items. On a touch screen, cards can't be dragged, because fingers scroll the hand.
-- Pieces keep stable positions and ids on screen, so moves, battles and draws can animate from the event list.
+- Pieces that move, arrive or are removed are shown on their way, from the events in the log. The map below already shows the
+  result, so nobody waits for it. There is none of it for people who ask their device for less motion, for whoever dragged
+  the piece themselves, or after several actions were missed. Cards don't move yet: that must never show more than the log.
 
 ## 6. Joining
 

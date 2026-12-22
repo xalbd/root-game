@@ -6,6 +6,7 @@ import type { Names } from '../lib/names.ts';
 import { between, type Layout, layoutFor } from './boardGeometry.ts';
 import { Clearing } from './Clearing.tsx';
 import { Forest } from './Forest.tsx';
+import { Motions } from './Motions.tsx';
 import { Scenery } from './Scenery.tsx';
 import { useDrop } from './useDrag.ts';
 import { useIsNarrow } from './useIsNarrow.ts';
@@ -67,6 +68,7 @@ export function Board({ map, view, names, marks, battleAt, active, onThing }: Pr
           {...{ view, names, marks, onThing }}
         />
       ))}
+      <Motions {...{ map, view, layout }} />
       {from && to && <Arrow layout={layout} from={from} to={to} />}
     </svg>
   );
