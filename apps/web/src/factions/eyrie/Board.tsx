@@ -38,7 +38,7 @@ export function EyrieBoard({ seat, phase, onCard }: PanelProps) {
   const { options } = useAction('chooseLeader');
   const warriors = seat.supply.warrior ?? 0;
   return (
-    <div className="grid min-h-0 flex-1 grid-cols-[6.25rem_minmax(0,1fr)_12.25rem_5.75rem] gap-1.5">
+    <div className="grid min-h-0 flex-1 grid-cols-[5.75rem_minmax(0,1fr)_12.25rem_6.25rem] gap-1.5">
       <div className="flex min-h-0 flex-col items-center justify-between">
         <LeaderCard leader={leader} />
         <BoardPiece

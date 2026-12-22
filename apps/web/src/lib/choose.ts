@@ -193,6 +193,11 @@ const WAYS_OUT = ['end', 'done', 'stop', 'decline', 'continue', 'resolve', 'defe
 /** Moves on without doing anything else, so it comes last. */
 export const isWayOut = (action: string) => WAYS_OUT.includes(action);
 
+const ANSWERS = ['decline', 'defer', 'takeNothing'];
+/** Goes on with the turn, as printed on the board. Saying no to a question, or anything in a battle, does not. */
+export const isNextStep = ({ kind }: Decision, action: string) =>
+  isWayOut(action) && !ANSWERS.includes(action) && !kind.startsWith('battle.');
+
 /**
  * If the question is really about one thing, such as where to place the keep or whether to march on, it is asked at
  * once instead of behind a button. The rest are the ways out.

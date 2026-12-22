@@ -1,6 +1,6 @@
 import type { Unavailable } from '@root/engine';
 import { type ReactNode, useId } from 'react';
-import { isWayOut, type Thing, thingOf } from '../../lib/choose.ts';
+import { isNextStep, type Thing, thingOf } from '../../lib/choose.ts';
 import { actionSpot } from '../../lib/drop.ts';
 import { gesture } from '../../lib/store.ts';
 import { useLookingOnly } from '../lookingOnly.ts';
@@ -75,12 +75,12 @@ const Tip = ({ id, why }: { id: string; why: Unavailable }) => (
   </span>
 );
 
-/** Whatever moves on without doing anything else, such as ending the turn. Always in the same place. */
+/** Whatever goes on with the turn without doing anything else, such as ending it. Always in the same place. */
 export function MoveOn({ idle, isTurn }: { idle: string; isTurn: boolean }) {
   const { decision } = useAsked();
   const looking = useLookingOnly();
   if (looking) return null;
-  const ways = (isTurn && decision?.options.filter((o) => isWayOut(o.action))) || [];
+  const ways = (isTurn && decision?.options.filter((o) => isNextStep(decision, o.action))) || [];
   if (ways.length === 0) {
     return (
       <button type="button" aria-disabled="true" className="board-action px-3">

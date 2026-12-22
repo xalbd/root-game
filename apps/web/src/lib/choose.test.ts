@@ -6,6 +6,7 @@ import {
   type Draft,
   emptyDraft,
   type Gesture,
+  isNextStep,
   marksFor,
   perform as performWith,
   stageOf,
@@ -265,4 +266,13 @@ test('an intent names the decision it was made for', () => {
     decisionId: turn.id,
     optionId: 'draw',
   });
+});
+
+test('the board goes on with the turn, but gives no answers', () => {
+  const d = decisionOf(newGame());
+  expect(isNextStep(d, 'end')).toBe(true);
+  // Such as showing the Alliance your hand, which has nothing to do with Daylight.
+  expect(isNextStep(d, 'decline')).toBe(false);
+  expect(isNextStep(d, 'takeNothing')).toBe(false);
+  expect(isNextStep({ ...d, kind: 'battle.effect' }, 'done')).toBe(false);
 });
