@@ -1,7 +1,7 @@
-import type { CardId, HeldItem, PlayerView, SeatView, Suit } from '@root/engine';
+import type { CardId, HeldItem, PlayerView, Seat, SeatView, Suit } from '@root/engine';
 import { factionUi } from '../factions/index.ts';
 import type { PanelProps } from '../factions/types.ts';
-import { thingOf } from '../lib/choose.ts';
+import { stageOf, thingOf } from '../lib/choose.ts';
 import { seatSpot } from '../lib/drop.ts';
 import { alliesOf, goalOf } from '../lib/goal.ts';
 import { itemName, type Names, suitName } from '../lib/names.ts';
@@ -56,20 +56,30 @@ export function SeatCard(props: SeatProps) {
   const drop = useDrop(seatSpot(seat.seat));
   const isAwaited = view.waitingOn.some((w) => w.seat === seat.seat);
   const { name: faction, variant } = factionUi(seat.faction);
+  const canChoose = useIsChoice(seat.seat);
   const name = [faction, variant?.(seat.summary)].filter(Boolean).join(', ');
   return (
     <li
       {...drop}
       data-seat={seat.seat}
-      className={`faction-board grid grid-cols-[minmax(0,1fr)] content-start rounded-lg border-2 px-0.5 pb-0.5 ${isAwaited ? 'border-white' : 'border-[#0005]'}`}
+      className={`faction-board relative isolate grid grid-cols-[minmax(0,1fr)] content-start rounded-lg border-2 px-0.5 pb-0.5 ${isAwaited ? 'border-white' : 'border-[#0005]'}`}
       style={boardColor(seat)}
     >
+      {/* Over everything but the crafted cards and items, which can still be read. */}
+      {canChoose && (
+        <button
+          type="button"
+          aria-label={`Choose ${names.seat(seat.seat)}`}
+          className="seat-choice board-piece-can absolute -inset-0.5 z-10 rounded-lg"
+          onClick={() => gesture({ type: 'pick', picks: { target: `${seat.seat}` } })}
+        />
+      )}
       {/* On one line, so that nothing below it moves when the turn passes, and four players fit. */}
-      <div className="relative flex h-8 items-center gap-1.5 px-1 text-white lg:h-7">
+      <div className="relative flex h-8 items-center gap-1.5 px-1 text-white lg:h-7 lg:gap-1">
         <span className="rounded-full bg-parchment p-0.5">
           <PlayerMark faction={seat.faction} className="size-5.5 lg:size-5" />
         </span>
-        <SeatName seat={seat} view={view} names={names} onOpen={onOpen} isWide />
+        <SeatName seat={seat} view={view} names={names} onOpen={onOpen} isWide={!canChoose} />
         <span className="min-w-0 flex-1 truncate text-xs" title={name}>
           {name}
         </span>
@@ -81,6 +91,14 @@ export function SeatCard(props: SeatProps) {
       </div>
     </li>
   );
+}
+
+/** Whether the question now is which player, and this is one of the answers. */
+function useIsChoice(seat: Seat): boolean {
+  const { decision, draft } = useAsked();
+  const stage = decision && stageOf(decision, draft);
+  if (stage?.at !== 'choose' || stage.facet !== 'target') return false;
+  return stage.choices.some((c) => c.picks.target === `${seat}`);
 }
 
 export function SeatName({
@@ -98,7 +116,7 @@ export function SeatName({
     <h3 className="min-w-0 shrink-0 leading-tight font-semibold">
       <button
         type="button"
-        className={`max-w-28 cursor-pointer truncate underline decoration-current/50 underline-offset-3 hover:decoration-current max-lg:min-h-8 max-lg:max-w-44 ${isWide ? 'after:absolute after:inset-0' : ''}`}
+        className={`max-w-28 cursor-pointer truncate underline decoration-current/50 underline-offset-3 hover:decoration-current max-lg:min-h-8 max-lg:max-w-44 ${isWide ? 'after:absolute after:inset-0' : 'relative z-20'}`}
         title={`${name}: open everything`}
         onClick={onOpen}
       >
@@ -115,7 +133,7 @@ export function Standing({ seat, view, settingUp, connected }: SeatProps) {
   const isTurn = !settingUp && view.turn.seat === seat.seat && view.winners.length === 0;
   const isAwaited = view.waitingOn.some((w) => w.seat === seat.seat);
   return (
-    <span className="flex shrink-0 gap-1 text-xs whitespace-nowrap">
+    <span className="flex shrink-0 gap-0.75 text-[0.6875rem] leading-4 tracking-tight whitespace-nowrap">
       {isTurn && (
         <span className="rounded border border-current px-1 font-semibold" title="Has the turn">
           Turn
@@ -232,7 +250,7 @@ function CraftedList({ items, play, onCard }: Pick<SeatView, 'items' | 'play'> &
   const sorted = items.toSorted((a, b) => a.item.localeCompare(b.item));
   const size = items.length < MANY ? 'size-5.5' : 'size-5';
   return (
-    <ul aria-label="Crafted" className="flex max-w-full items-center gap-1">
+    <ul aria-label="Crafted" className="relative z-20 flex max-w-full items-center gap-1">
       {sorted.map(({ id, item }, i) => (
         <li
           key={id}

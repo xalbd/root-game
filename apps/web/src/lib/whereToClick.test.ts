@@ -1,6 +1,7 @@
 import { type Option, type Session, viewFor } from '@root/engine';
 import { expect, test } from 'vitest';
 import { act, decisionOf, namesFor, realGame, vagabondGame } from '../test/fixtures.ts';
+import { offTable } from './onTable.ts';
 import { whereToClick, whereToClickThem } from './whereToClick.ts';
 
 const asked = (game: Session) => {
@@ -63,4 +64,18 @@ test('several things at once', () => {
   const [card] = view.hand;
   expect(whereToClickThem([{ thing: `card:${card}` }], view, 2)).toBe('Click them in your hand.');
   expect(whereToClickThem([{ thing: 'item:x:boot' }], view, 1)).toBe('Click it on your board.');
+});
+
+test('a question about players is answered on their faction boards', () => {
+  const game = realGame();
+  const options = [1, 2].map((target) => ({
+    id: `${target}`,
+    action: 'use',
+    label: 'Extra card for',
+    target,
+  }));
+  const d = { ...decisionOf(game), kind: 'effect', options, unavailable: [] };
+  const view = viewFor(game.state, 0);
+  expect(whereToClick(d, view, namesFor(game))).toBe("Click a framed player's faction board.");
+  expect(offTable(d, view)).toEqual([]);
 });

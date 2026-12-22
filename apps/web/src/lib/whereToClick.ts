@@ -2,7 +2,7 @@ import type { Decision, Option, PlayerView } from '@root/engine';
 import { factionUi } from '../factions/index.ts';
 import { cardOfThing, isWayOut, type Thing } from './choose.ts';
 import { join, type Names } from './names.ts';
-import { isOnTable } from './onTable.ts';
+import { asksWhom, isOnTable } from './onTable.ts';
 
 /* Says in words which part of the table answers a question, for someone who doesn't know yet where to look. */
 
@@ -29,6 +29,7 @@ function placeOf(o: Option, view: PlayerView, names: Names): string {
 
 /** Null when only buttons will do. */
 export function whereToClick(d: Decision, view: PlayerView, names: Names): string | null {
+  if (asksWhom(d)) return "Click a framed player's faction board.";
   const options = d.options.filter((o) => !isWayOut(o.action) && isOnTable(o, view));
   const places = [...new Set(options.map((o) => placeOf(o, view, names)))];
   if (places.length === 0) return null;

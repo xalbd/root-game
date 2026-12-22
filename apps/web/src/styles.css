@@ -562,6 +562,19 @@ body:has([data-held]) [data-grab] {
     0 0 0 4.5px #fff,
     0 4px 8px #0008;
 }
+/* Inside its edge, because the list of players cuts off what is outside. */
+.seat-choice {
+  outline: none;
+  box-shadow:
+    inset 0 0 0 3px #fff,
+    inset 0 0 0 5px #111;
+}
+.seat-choice:is(:hover, :focus-visible) {
+  background: #fff4;
+  box-shadow:
+    inset 0 0 0 3px #fff,
+    inset 0 0 0 6px #111;
+}
 /* The space for a card says more than the whole board around it. */
 .faction-board[data-dropping]:has([data-dropping]) {
   outline: none;
