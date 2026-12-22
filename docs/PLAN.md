@@ -14,7 +14,7 @@ Last updated 2026-12-22.
 | 3. Alliance | **Done**: rules and screens. Two or three players can play a whole game |
 | 4. Vagabond | **Done**: rules and screens, with the Thief, Tinker and Ranger. **The full base game, for two to four players** |
 | 5. Table feel | **Done**: official artwork, dragging, and pieces and cards that visibly move |
-| 6. Polish | Recap, notifications, replay and an accessibility check done. The look and controls of the real game to do |
+| 6. Polish | Recap, notifications, replay and an accessibility check done. The look and controls of the real game: step 1 of 6 below |
 
 The lobby offers all four factions, one seat for each. Next is milestone 6, **for desktops only**. Phones have
 a working layout, and any more work on it comes last (milestone 7).
@@ -272,19 +272,32 @@ crafted effects, plus a strip designed for each faction:
 Every option names the piece or card it uses, where it starts and where it can go. So click-to-choose and
 drag-and-drop are two ways to pick the **same option**, without touching the rules:
 
-- Lift a warrior, pawn or card, or a piece from your own panel, and the places where it can go light up. Drop it there to
-  choose. Anywhere else, it slides back. Nobody else can tell that something is being held.
+- Lift a warrior, pawn or card, or a piece from your own panel, by dragging it or with a click, and the places where it
+  can go light up. Put it down there to choose. Over a lit place, a tag says what will happen. Anywhere else, or with Esc,
+  it goes back. Nobody else can tell that something is being held.
 - Drop warriors on an enemy in the same clearing, or on that player's panel, to battle.
 - Drop a card on your own panel to craft it, on a column of the Decree, on a clearing, on the discard pile or on another
   player.
-- Dropping a stack asks how many, and a drop that can mean several things asks which. Whatever clicking asks to confirm,
-  dragging does too. Clicking always works, for phones, keyboards and accessibility.
+- You lift a whole stack of warriors, and take fewer with the mouse wheel, the + and - keys or the buttons beside it.
+- If something is still open, such as what a drop means, or whether to battle, the question appears where you put it
+  down. The list of buttons always works too, for keyboards and accessibility.
 - Not by dragging: what a click on one button does (ending a turn, using a crafted card), quests, and most of the Vagabond's
   actions with items. On a touch screen, cards can't be dragged, because fingers scroll the hand.
 - Cards, and pieces that move, arrive or are removed, are shown on their way, from the events in the log. The table below
   already shows the result, so nobody waits for it. There is none of it for people who ask their device for less motion,
   for whoever dragged the piece or card themselves, or after several actions were missed. A card that the log hides from
   someone shows them its back.
+
+**The end goal is that it looks like playing the board game on a website**, with the clarity only a website can give. The
+steps, each playable by itself:
+
+1. **Done.** Clicking lifts things as dragging does, with the tag and the number held.
+2. The table: your own faction board and your hand of whole cards below the map, the other players as summaries on the left,
+   the score track along the map, real piles for the deck, the discards and dominance cards.
+3. The Marquise's board, where the printed phases, tracks and spaces are what you click.
+4. The boards of the Eyrie, the Alliance and the Vagabond.
+5. Battles in a tray of their own, and every interruption where it belongs on the table.
+6. The list of buttons, "All choices", closed until you ask for it.
 
 ## 6. Joining
 

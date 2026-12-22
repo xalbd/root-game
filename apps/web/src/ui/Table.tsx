@@ -23,6 +23,7 @@ import { NoAmbush } from './NoAmbush.tsx';
 import { NotifySetting } from './NotifySetting.tsx';
 import { OwnCards } from './OwnCards.tsx';
 import { PhoneTabs, type Tab } from './PhoneTabs.tsx';
+import { PutDownQuestion } from './PutDownQuestion.tsx';
 import { Recap } from './Recap.tsx';
 import { canRejoin, RejoinPrompt, RejoinWaiting } from './Rejoin.tsx';
 import { ReplayBar } from './ReplayBar.tsx';
@@ -232,7 +233,8 @@ export function Table({ room, view: current }: { room: RoomState; view: PlayerVi
         />
       </div>
       <CardMotions key={past ? 'past' : 'now'} log={log} you={view.you} />
-      <HeldThing view={view} />
+      <PutDownQuestion {...{ decision, draft, view, names, warning, disabled }} onGesture={gesture} />
+      <HeldThing view={view} names={names} />
     </main>
   );
 }

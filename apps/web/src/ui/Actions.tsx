@@ -83,7 +83,7 @@ const Row = ({ children }: { children: ReactNode }) => (
   <div className="relative -m-1 flex flex-wrap gap-2 p-1 lg:max-h-44 lg:overflow-y-auto">{children}</div>
 );
 
-function title(stage: Stage, names: Names, faction: string): string {
+export function title(stage: Stage, names: Names, faction: string): string {
   switch (stage.at) {
     case 'start':
       return '';
@@ -107,7 +107,7 @@ function title(stage: Stage, names: Names, faction: string): string {
   }
 }
 
-function StageBody({ stage, ...body }: Body & { stage: Stage }) {
+export function StageBody({ stage, ...body }: Body & { stage: Stage }) {
   const { names, faction, warning, onGesture } = body;
   switch (stage.at) {
     case 'start':

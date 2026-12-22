@@ -1,14 +1,15 @@
 import { create } from 'zustand';
 import { cardOfThing } from './choose.ts';
-import { droppedOn, type Grab, type Spot, spotsFor } from './drop.ts';
+import { amountsOf, droppedOn, type Grab, type Spot, spotsFor } from './drop.ts';
 import { gesture, openDecision, useRoom } from './store.ts';
 
 /*
- * Picking things up with a mouse, pen or finger. Whatever can be held has `data-grab` and wherever it can go has
- * `data-drop`, from the hooks in ui/useDrag.ts. Nobody else is told that something is being held.
+ * Picking things up with a mouse, pen or finger: by dragging them, or by clicking them and then the place where they
+ * go. Whatever can be held has `data-grab` and wherever it can go has `data-drop`, from the hooks in ui/useDrag.ts.
+ * Nobody else is told that something is being held.
  */
 
-interface Point {
+export interface Point {
   x: number;
   y: number;
 }
@@ -17,14 +18,30 @@ export interface Held {
   decisionId: string;
   spots: ReadonlySet<Spot>;
   over: Spot | null;
+  /** By a click, so that no button is held down. */
+  byClick: boolean;
+  /** How many of them, if there is a choice. */
+  amount: { value: number; min: number; max: number } | null;
   /** Where it was picked up, on the screen. */
   start: Point;
   at: Point;
   /** Let go where it can't be, and on its way to where it was. */
   returning: boolean;
 }
-export const useHeld = create<{ held: Held | null }>(() => ({ held: null }));
+interface Holding {
+  held: Held | null;
+  /** Where something was put down that still leaves a question. */
+  putAt: Point | null;
+}
+export const useHeld = create<Holding>(() => ({ held: null, putAt: null }));
 const hold = (held: Held | null) => useHeld.setState({ held });
+
+export function changeAmount(by: number) {
+  const { held } = useHeld.getState();
+  if (!held?.amount) return;
+  const { value, min, max } = held.amount;
+  hold({ ...held, amount: { min, max, value: Math.min(max, Math.max(min, value + by)) } });
+}
 
 /** A shorter way than this is a click by an unsteady hand. */
 const MIN_DISTANCE = 6;
@@ -46,74 +63,141 @@ let droppedAt = -1;
 export const wasDropped = (seen: number): boolean =>
   seen === droppedAt && useRoom.getState().lookingAt === null;
 
+const canHold = (held: Held | null): held is Held => held !== null && !held.returning;
+const grabAt = (target: EventTarget | null): Grab | null => {
+  const source = (target as Element | null)?.closest('[data-grab]');
+  const thing = source?.getAttribute('data-grab');
+  return thing ? { thing, from: source?.getAttribute('data-from') ?? null } : null;
+};
+const isSame = (a: Grab, b: Grab) => a.thing === b.thing && a.from === b.from;
+
 /** Returns how to stop. */
 export function listenForDrags(): () => void {
-  let pressed: { grab: Grab; start: Point; pointer: number } | null = null;
+  let pressed: { grab: Grab | null; start: Point; pointer: number; isTouch: boolean } | null = null;
   let timer: ReturnType<typeof setTimeout> | undefined;
+  /** What was chosen before something was picked up. The click that picks it up may choose more. */
+  let before = useRoom.getState().draft;
 
   const letGo = () => {
     pressed = null;
     const { held } = useHeld.getState();
-    if (!held || held.returning) return;
+    if (!canHold(held)) return;
     hold({ ...held, returning: true, over: null, spots: new Set(), at: held.start });
     timer = setTimeout(() => hold(null), RETURN_MS);
   };
+  /** Also takes back what the click on it chose. */
+  const putBack = () => {
+    letGo();
+    if (useRoom.getState().draft !== before) useRoom.setState({ draft: before });
+  };
+  /** False if it can't go anywhere. */
+  const pickUp = (grab: Grab, start: Point, at: Point, byClick: boolean): boolean => {
+    const decision = openDecision();
+    const spots = decision && spotsFor(decision, grab);
+    if (!decision || !spots?.size) return false;
+    clearTimeout(timer);
+    if (!canHold(useHeld.getState().held)) before = useRoom.getState().draft;
+    getSelection()?.removeAllRanges();
+    const amounts = amountsOf(decision, grab);
+    // All of them, as when a hand sweeps up a stack.
+    const amount = amounts && { ...amounts, value: amounts.max };
+    const over = byClick ? null : spotAt(at, spots);
+    hold({ grab, decisionId: decision.id, spots, over, start, at, byClick, amount, returning: false });
+    useHeld.setState({ putAt: null });
+    return true;
+  };
+  const putDown = (held: Held, spot: Spot, at: Point) => {
+    const decision = openDecision();
+    if (decision?.id !== held.decisionId) return letGo();
+    pressed = null;
+    hold(null);
+    const amount = held.amount?.value;
+    const ids = droppedOn(decision, held.grab, spot);
+    gesture({ type: 'drop', ids, ...(amount === undefined ? {} : { amount }) });
+    // Not if there is something left to choose.
+    const { busy, log, draft } = useRoom.getState();
+    droppedAt = busy && !held.byClick ? log.length : -1;
+    useHeld.setState({ putAt: !busy && draft.steps.length > 0 ? at : null });
+  };
+  /** A click while something is held, or on something that can be. */
+  const onPress = (e: PointerEvent, grab: Grab | null, start: Point) => {
+    const at = { x: e.clientX, y: e.clientY };
+    const { held } = useHeld.getState();
+    if (canHold(held)) {
+      const spot = spotAt(at, held.spots);
+      if (spot) {
+        skipNextClick();
+        return putDown(held, spot, at);
+      }
+      if (grab && isSame(grab, held.grab)) {
+        skipNextClick();
+        return putBack();
+      }
+      if (!grab) {
+        // Buttons still work, and the tag beside what is held has some of its own.
+        const target = e.target as Element;
+        if (target.closest('[data-holding]')) return;
+        if (target.closest('button, a, input, summary')) return letGo();
+        skipNextClick();
+        return putBack();
+      }
+    }
+    // The click goes on, to say what else can be done with it.
+    if (grab) pickUp(grab, start, at, true);
+  };
+
   const onDown = (e: PointerEvent) => {
     if (pressed) return letGo(); // a second finger
     if (e.button !== 0 || !e.isPrimary) return;
-    const source = (e.target as Element).closest('[data-grab]');
-    const thing = source?.getAttribute('data-grab');
-    // Fingers scroll the hand instead.
-    if (!source || !thing || (e.pointerType === 'touch' && cardOfThing(thing))) return;
-    const grab = { thing, from: source.getAttribute('data-from') };
-    pressed = { grab, start: { x: e.clientX, y: e.clientY }, pointer: e.pointerId };
+    pressed = {
+      grab: grabAt(e.target),
+      start: { x: e.clientX, y: e.clientY },
+      pointer: e.pointerId,
+      isTouch: e.pointerType === 'touch',
+    };
   };
   const onMove = (e: PointerEvent) => {
-    if (e.pointerId !== pressed?.pointer) return;
-    const { grab, start } = pressed;
     const at = { x: e.clientX, y: e.clientY };
     const { held } = useHeld.getState();
-    if (held && !held.returning) return hold({ ...held, at, over: spotAt(at, held.spots) });
+    if (canHold(held) && (held.byClick || e.pointerId === pressed?.pointer))
+      return hold({ ...held, at, over: spotAt(at, held.spots) });
+    if (e.pointerId !== pressed?.pointer) return;
+    const { grab, start, isTouch } = pressed;
     if (Math.hypot(at.x - start.x, at.y - start.y) < MIN_DISTANCE) return;
-    const decision = openDecision();
-    const spots = decision && spotsFor(decision, grab);
-    if (!decision || !spots?.size) {
-      pressed = null;
-      return;
-    }
-    clearTimeout(timer);
-    getSelection()?.removeAllRanges();
-    const over = spotAt(at, spots);
-    hold({ grab, decisionId: decision.id, spots, over, start, at, returning: false });
+    // Fingers scroll the hand instead.
+    if (!grab || (isTouch && cardOfThing(grab.thing)) || !pickUp(grab, start, at, false)) pressed = null;
   };
   const onUp = (e: PointerEvent) => {
     if (e.pointerId !== pressed?.pointer) return;
+    const { grab, start } = pressed;
     const { held } = useHeld.getState();
-    if (!held || held.returning) {
+    if (!canHold(held) || held.byClick) {
       pressed = null;
-      return;
+      return onPress(e, grab, start);
     }
     skipNextClick();
-    const decision = openDecision();
-    const spot = spotAt({ x: e.clientX, y: e.clientY }, held.spots);
-    if (!spot || decision?.id !== held.decisionId) return letGo();
-    pressed = null;
-    hold(null);
-    gesture({ type: 'drop', ids: droppedOn(decision, held.grab, spot) });
-    // Not if there is something left to choose.
-    const { busy, log } = useRoom.getState();
-    droppedAt = busy ? log.length : -1;
+    const at = { x: e.clientX, y: e.clientY };
+    const spot = spotAt(at, held.spots);
+    if (spot) putDown(held, spot, at);
+    else letGo();
   };
   const onCancel = (e: PointerEvent) => {
     if (e.pointerId === pressed?.pointer) letGo();
   };
   const onKey = (e: KeyboardEvent) => {
-    if (e.key !== 'Escape' || !useHeld.getState().held) return;
+    if (!canHold(useHeld.getState().held)) return;
+    if (e.key === '+' || e.key === '-') return changeAmount(e.key === '+' ? 1 : -1);
+    if (e.key !== 'Escape') return;
     e.stopPropagation();
-    letGo();
+    putBack();
+  };
+  const onWheel = (e: WheelEvent) => {
+    if (!useHeld.getState().held?.amount) return;
+    e.preventDefault();
+    if (e.deltaY !== 0) changeAmount(e.deltaY < 0 ? 1 : -1);
   };
   // The browser's own dragging of pictures and links would take over.
-  const onNativeDrag = (e: Event) => pressed && e.preventDefault();
+  const onNativeDrag = (e: Event) => pressed?.grab && e.preventDefault();
 
   document.addEventListener('pointerdown', onDown);
   document.addEventListener('pointermove', onMove);
@@ -121,11 +205,14 @@ export function listenForDrags(): () => void {
   document.addEventListener('pointercancel', onCancel);
   document.addEventListener('dragstart', onNativeDrag);
   document.addEventListener('keydown', onKey, true);
+  document.addEventListener('wheel', onWheel, { passive: false });
   window.addEventListener('blur', letGo);
   // The question can go away while something is held, for example when somebody takes an action back.
   const stopWatching = useRoom.subscribe(() => {
     const { held } = useHeld.getState();
-    if (held && !held.returning && openDecision()?.id !== held.decisionId) letGo();
+    if (canHold(held) && openDecision()?.id !== held.decisionId) letGo();
+    if (useHeld.getState().putAt && useRoom.getState().draft.steps.length === 0)
+      useHeld.setState({ putAt: null });
   });
   return () => {
     document.removeEventListener('pointerdown', onDown);
@@ -134,10 +221,11 @@ export function listenForDrags(): () => void {
     document.removeEventListener('pointercancel', onCancel);
     document.removeEventListener('dragstart', onNativeDrag);
     document.removeEventListener('keydown', onKey, true);
+    document.removeEventListener('wheel', onWheel);
     window.removeEventListener('blur', letGo);
     stopWatching();
     clearTimeout(timer);
-    hold(null);
+    useHeld.setState({ held: null, putAt: null });
   };
 }
 
