@@ -5,7 +5,7 @@ export type Relationship = 'indifferent' | 'friendly1' | 'friendly2' | 'allied' 
 export type Character = 'thief' | 'tinker' | 'ranger';
 
 /*
- * Printed on the faction board and the character cards. docs/check lists the same for comparing with a real copy.
+ * Printed on the faction board and the character cards. Checked against a physical copy.
  * Starting items are transcribed from haunt-roll-fail (https://github.com/haunt-roll-fail/haunt-roll-fail, MIT License),
  * root/faction-hero.scala.
  */

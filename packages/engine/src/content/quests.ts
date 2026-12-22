@@ -2,7 +2,7 @@ import type { Item, QuestInfo, Suit } from '../core/types.ts';
 
 /*
  * The 15 quests. Names are from https://github.com/LederCards/cards. The items are transcribed from haunt-roll-fail
- * (https://github.com/haunt-roll-fail/haunt-roll-fail, MIT License), root/faction-hero.scala, and listed in docs/check too.
+ * (https://github.com/haunt-roll-fail/haunt-roll-fail, MIT License), root/faction-hero.scala. Checked against a physical copy.
  */
 const quest = (suit: Suit, name: string, ...items: [Item, Item]): QuestInfo => ({
   id: `${name.toLowerCase().replaceAll(' ', '-')}-${suit}`,

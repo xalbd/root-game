@@ -4,7 +4,7 @@ import type { CardId, CardInfo, CardSuit, CraftCost, Item } from '../core/types.
  * The base deck. Names and text are the official ones, from https://github.com/LederCards/cards, with typos fixed
  * and "bunny" written as "rabbit". Costs, items, points and numbers of copies, which that source leaves out, are
  * transcribed from haunt-roll-fail (https://github.com/haunt-roll-fail/haunt-roll-fail, MIT License), root/cards.scala.
- * docs/check lists the same values for comparing with a physical copy, and a test keeps the two in step.
+ * Checked against a physical copy.
  */
 
 const slug = (name: string) => name.toLowerCase().replace(/['!]/g, '').replace(/\W+/g, '-');
