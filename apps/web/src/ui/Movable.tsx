@@ -51,7 +51,6 @@ export function MovableWarriors({
           ))}
         {figure}
       </g>
-      {count > 1 && <Count n={count} size={size} />}
     </g>
   );
 }
@@ -62,6 +61,12 @@ const CROWD = [2, 4, 7];
 /** At the lower right, as on the supply. One warrior has none, so that every number says something. */
 export const Count = ({ n, size }: { n: number; size: number }) => (
   <g transform={`translate(${size * 0.63} ${size * 0.74})`}>
+    <CountPill n={n} />
+  </g>
+);
+
+export const CountPill = ({ n }: { n: number }) => (
+  <>
     <rect
       x={n > 9 ? -14 : -11}
       y={-10.5}
@@ -75,7 +80,7 @@ export const Count = ({ n, size }: { n: number; size: number }) => (
     <text textAnchor="middle" dominantBaseline="central" fontSize={18} fontWeight={700} fill="#fff">
       {n}
     </text>
-  </g>
+  </>
 );
 
 /** How far each piece of a stack shows behind the one before it. */

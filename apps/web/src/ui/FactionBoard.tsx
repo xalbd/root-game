@@ -32,10 +32,7 @@ export function FactionBoard({
             className="flex shrink-0 items-center gap-1 text-xs"
             title="Crafting pieces that can still be used this turn, by suit"
           >
-            Crafting{' '}
-            <strong className="font-semibold">
-              <Power crafting={seat.crafting} />
-            </strong>
+            Crafting <Power crafting={seat.crafting} />
           </span>
         )}
         <p className="flex-auto shrink-0 text-center font-heading text-[1.1875rem] leading-none whitespace-nowrap">

@@ -18,7 +18,7 @@ import {
   warriorSize,
 } from './boardGeometry.ts';
 import { CROWN, suitPath } from './icons.tsx';
-import { Foe, MovablePawn, MovableWarriors, Stack } from './Movable.tsx';
+import { Count, CountPill, Foe, MovablePawn, MovableWarriors, Stack } from './Movable.tsx';
 import { PieceShape } from './PieceIcon.tsx';
 import { FigureShape } from './PlayerMark.tsx';
 import { useIsCost } from './useCosts.ts';
@@ -103,11 +103,11 @@ export function Clearing({
       onClick={onChoose}
       onKeyDown={onKeyDown}
     >
+      {/* The edge of the ground, which lies a little above the woods. */}
+      <Ground id={clearing.id} grow={2} transform="translate(0 7)" fill="#0006" />
       {(legal || chosen || battle || dropping) && (
         <Highlight id={clearing.id} pulsing={dropping ? dropping === 'legal' : legal} />
       )}
-      {/* The edge of the ground, which lies a little above the woods. */}
-      <Ground id={clearing.id} grow={2} transform="translate(0 7)" fill="#0006" />
       {/* Dark on both sides, because a ruler's colour can be close to that of the ground or the trees. */}
       <Ground id={clearing.id} grow={2} fill="#1c1c1c" />
       <Ground
@@ -137,6 +137,19 @@ export function Clearing({
         );
       })}
       <Tokens clearing={clearing} pawns={pawns} view={view} />
+      {/* Over the tokens, so that no number is ever hidden. */}
+      {armies.map((seat) => {
+        const n = clearing.warriors[seat] ?? 0;
+        const { x, y } = spotFor(seat, armies);
+        const raised = clearing.tokens.length + pawns.length > 0 ? 9 : 0;
+        return (
+          n > 1 && (
+            <g key={seat} pointerEvents="none" transform={`translate(${x} ${y - raised})`}>
+              <Count n={n} size={size} />
+            </g>
+          )
+        );
+      })}
       {aside && <Ground id={clearing.id} grow={3} fill="#141a14" opacity={0.35} pointerEvents="none" />}
       <SuitLabel place={place} />
       {ruler && <Ruler faction={ruler.faction} />}
@@ -194,10 +207,15 @@ function Ground({ id, grow = 0, ...props }: { id: ClearingId; grow?: number } & 
 /** The colour of what can be used, or ink for what was chosen, around white: it shows on every ground. */
 function Highlight({ id, pulsing }: { id: ClearingId; pulsing: boolean }) {
   return (
-    <g className={pulsing ? 'legal-ring' : ''}>
-      <Ground id={id} grow={12} fill={pulsing ? 'var(--color-can)' : '#1c1c1c'} />
+    <>
+      <Ground
+        id={id}
+        grow={12}
+        className={pulsing ? 'legal-ring' : ''}
+        fill={pulsing ? 'var(--color-can)' : '#1c1c1c'}
+      />
       <Ground id={id} grow={7} fill="#ffffff" />
-    </g>
+    </>
   );
 }
 
@@ -262,15 +280,9 @@ function Tokens({ clearing, pawns, view }: { clearing: ClearingView; pawns: Seat
             <CardSpot {...token} faction={factionAt(view, token.seat)} />
             <CostRing {...token} at={clearingThing(clearing.id)} />
             {token.count > 1 && (
-              <text
-                x={TOKEN / 2 + 2 + (token.count > 2 ? 7 : 3.5)}
-                dominantBaseline="central"
-                fontSize={20}
-                fontWeight={700}
-                fill="var(--color-ink)"
-              >
-                {token.count}
-              </text>
+              <g transform={`translate(${TOKEN / 2 + 9} 4)`}>
+                <CountPill n={token.count} />
+              </g>
             )}
           </Foe>
         )}

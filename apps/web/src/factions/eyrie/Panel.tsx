@@ -7,6 +7,7 @@ import { CardChip } from '../../ui/CardChip.tsx';
 import { reads } from '../../ui/CardZoom.tsx';
 import { Fact, Facts, SupplyFact } from '../../ui/Facts.tsx';
 import { SuitIcon } from '../../ui/icons.tsx';
+import { PieceIcon } from '../../ui/PieceIcon.tsx';
 import { useDrop } from '../../ui/useDrag.ts';
 import type { PanelProps } from '../types.ts';
 import { COLUMNS, LEADERS } from './words.ts';
@@ -16,13 +17,19 @@ const columns = Object.keys(COLUMNS) as Column[];
 const ROOM_FOR_ORDERS = 4;
 
 export function EyrieStrip({ seat, onCard }: PanelProps) {
-  const { decree, leader, leadersLeft, points, turmoilCost } = seat.summary as EyrieSummary;
+  const { decree, leader, points, current } = seat.summary as EyrieSummary;
   const roostsLeft = seat.supply.roost ?? 0;
   return (
     <div className="grid gap-1">
       <section aria-label="Decree" className="grid grid-cols-4 gap-1">
         {columns.map((column) => (
-          <DecreeColumn key={column} seat={seat.seat} column={column}>
+          <DecreeColumn
+            key={column}
+            seat={seat.seat}
+            column={column}
+            isCurrent={column === current}
+            isDone={decree[column].length > 0 && decree[column].every((o) => o.done)}
+          >
             <h4 className="text-center text-[0.6875rem] leading-tight font-semibold">{COLUMNS[column]}</h4>
             {decree[column].length > ROOM_FOR_ORDERS ? (
               <Tally orders={decree[column]} />
@@ -40,28 +47,26 @@ export function EyrieStrip({ seat, onCard }: PanelProps) {
         ))}
       </section>
       <Facts>
-        <Fact label="Leader" title={leader ? LEADERS[leader].ability : undefined}>
-          {leader ? LEADERS[leader].name : 'None yet'}
-        </Fact>
+        <div title={leader ? LEADERS[leader].ability : undefined} className="text-sm font-bold">
+          <dt className="sr-only">Leader</dt>
+          <dd>{leader ? LEADERS[leader].name : 'No leader yet'}</dd>
+        </div>
         <SupplyFact
           seat={seat.seat}
           piece={{ kind: 'building', name: 'roost' }}
           label="Roosts"
-          title={`${roostsLeft} left to build`}
+          title={`Roosts on the map, with ${roostsLeft} left to build`}
+          icon={<PieceIcon faction="eyrie" kind="building" name="roost" className="size-5" />}
         >
-          {7 - roostsLeft} of 7
+          {7 - roostsLeft}
+          <span className="text-xs font-normal"> of 7</span>
         </SupplyFact>
-        <Fact label="Evening" title="Points scored each Evening for roosts on the map">
+        <Fact
+          label="Every Evening"
+          title="Points scored each Evening for roosts on the map"
+          unit="each Evening"
+        >
           +{points}
-        </Fact>
-        <Fact label="Turmoil" title="Points lost if the Decree fails: one for each bird card in it">
-          −{turmoilCost}
-        </Fact>
-        <SupplyFact seat={seat.seat} piece="warrior" label="Warriors left" title="Warriors not on the map">
-          {seat.supply.warrior ?? 0}
-        </SupplyFact>
-        <Fact label="Leaders left" title={leadersLeft.map((x) => LEADERS[x].name).join(', ')}>
-          {leadersLeft.length}
         </Fact>
       </Facts>
     </div>
@@ -88,10 +93,27 @@ function Tally({ orders }: { orders: EyrieSummary['decree'][Column] }) {
 }
 
 /** Cards can be dropped on it. */
-function DecreeColumn({ seat, column, children }: { seat: Seat; column: Column; children: ReactNode }) {
+function DecreeColumn({
+  seat,
+  column,
+  isCurrent,
+  isDone,
+  children,
+}: {
+  seat: Seat;
+  column: Column;
+  /** They are at it now. */
+  isCurrent: boolean;
+  isDone: boolean;
+  children: ReactNode;
+}) {
   const drop = useDrop(thingOf({ at: 'pile', seat, pile: column }));
   return (
-    <div {...drop} className="rounded bg-panel p-1 lg:py-0.5">
+    <div
+      {...drop}
+      className={`rounded border-2 bg-panel p-0.5 lg:py-0 ${isCurrent ? 'border-ink' : 'border-transparent'} ${isDone && !isCurrent ? 'opacity-55' : ''}`}
+    >
+      {isCurrent && <span className="sr-only">Now: </span>}
       {children}
     </div>
   );

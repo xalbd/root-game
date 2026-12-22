@@ -27,12 +27,37 @@ test('the map marks what changed, until you do something', () => {
   const { game } = twoTurns();
   const changes = (g: typeof game, you: number) => changesFor(publicLog(g, you), you);
   expect([...(changes(game, 0) ?? [])]).toEqual([
-    ['c5', [{ seat: 1, count: -2 }]],
-    ['c1', [{ seat: 1, count: 2 }]],
+    ['c5', [{ seat: 1, kind: 'warrior', name: 'warrior', count: -2 }]],
+    ['c1', [{ seat: 1, kind: 'warrior', name: 'warrior', count: 2 }]],
   ]);
   expect(changes(game, 1)).toBeNull();
   const mine = decisionOf(game).options.find((o) => o.action !== 'end');
   expect(changes(act(game, mine?.id ?? '', 1), 0)).toBeNull();
+});
+
+test('the map tells wood from warriors, and shows your own first', () => {
+  const { game } = twoTurns();
+  const placed = (seat: number, kind: 'warrior' | 'token', name: string, count: number) => ({
+    type: 'piecesPlaced' as const,
+    at: 'c1',
+    seat,
+    kind,
+    name,
+    count,
+  });
+  const [first, ...rest] = publicLog(game, 0);
+  if (!first) throw new Error('nothing happened');
+  const last = rest.findLastIndex((e) => e.type === 'step' && e.seat === 1);
+  const log = [first, ...rest].map((e, i) =>
+    i === last + 1 && 'events' in e
+      ? { ...e, events: [placed(0, 'token', 'wood', 2), placed(0, 'warrior', 'warrior', 1), ...e.events] }
+      : e,
+  );
+  expect(changesFor(log, 0)?.get('c1')).toEqual([
+    { seat: 0, kind: 'warrior', name: 'warrior', count: 1 },
+    { seat: 0, kind: 'token', name: 'wood', count: 2 },
+    { seat: 1, kind: 'warrior', name: 'warrior', count: 2 },
+  ]);
 });
 
 test('what was lost is added up by place, and paying a cost is no loss', () => {

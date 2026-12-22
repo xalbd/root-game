@@ -69,7 +69,7 @@ export interface Layout {
  */
 export function layoutFor(map: MapInfo, narrow: boolean): Layout {
   const stretch = narrow ? { x: 0.56, y: 1.47 } : { x: 1, y: 1 };
-  const side = CLEARING.width / 2 + (narrow ? 6 : 12);
+  const side = CLEARING.width / 2 + (narrow ? 6 : 20);
   const top = (CLEARING.height + LABEL_HEIGHT) / 2 + 8;
   const bottom = CLEARING.height / 2 + 10;
   const xs = map.clearings.map((c) => c.x);

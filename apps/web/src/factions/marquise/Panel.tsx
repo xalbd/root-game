@@ -1,6 +1,7 @@
-import type { MarquiseSummary } from '@root/engine';
+import type { MarquiseSummary, Seat } from '@root/engine';
 import type { ReactNode } from 'react';
 import { Fact, Facts, SupplyFact } from '../../ui/Facts.tsx';
+import { Next } from '../../ui/Next.tsx';
 import { SupplyPiece } from '../../ui/PieceIcon.tsx';
 import type { PanelProps } from '../types.ts';
 
@@ -47,11 +48,11 @@ export function MarquiseStrip({ seat, places }: PanelProps) {
                   {cost === null ? (
                     'All built'
                   ) : (
-                    <span title="The next one: wood it costs, and points it scores">
-                      <span className="text-muted">Next </span>
-                      <strong className="font-semibold">{cost}</strong> wood,{' '}
-                      <strong className="font-semibold">+{points}</strong>
-                    </span>
+                    <Next points={points} title="The next one: wood it costs, and points it scores">
+                      <WoodIcon seat={seat.seat} />
+                      {cost}
+                      <span className="sr-only"> wood</span>
+                    </Next>
                   )}
                 </td>
               </tr>
@@ -61,19 +62,30 @@ export function MarquiseStrip({ seat, places }: PanelProps) {
       </table>
       <Facts>
         {turn && (
-          <Fact label="Actions" title="Actions left. Bird cards can be spent for more">
+          <Fact
+            label="Actions left"
+            title="Actions left. Bird cards can be spent for more"
+            unit="actions left"
+          >
             <span className="rounded bg-ink px-1.5 text-panel">{turn.actionsLeft}</span>
           </Fact>
         )}
-        <Fact label="Wood" title={`On the map, with ${seat.supply.wood ?? 0} left to place`}>
+        <Fact
+          label="Wood on the map"
+          title={`Wood on the map, with ${seat.supply.wood ?? 0} left to place`}
+          icon={<WoodIcon seat={seat.seat} />}
+          unit={turn ? 'on the map' : 'wood on the map'}
+        >
           {wood}
         </Fact>
-        <SupplyFact seat={seat.seat} piece="warrior" label="Warriors left" title="Warriors not on the map">
-          {seat.supply.warrior ?? 0}
-        </SupplyFact>
         {/* While it stands, the map shows where. */}
         {!keep && !seat.supply.keep && (
-          <SupplyFact seat={seat.seat} piece={{ kind: 'token', name: 'keep' }} label="Keep">
+          <SupplyFact
+            seat={seat.seat}
+            piece={{ kind: 'token', name: 'keep' }}
+            label="Keep"
+            title="The keep was removed"
+          >
             Lost
           </SupplyFact>
         )}
@@ -81,6 +93,10 @@ export function MarquiseStrip({ seat, places }: PanelProps) {
     </div>
   );
 }
+
+const WoodIcon = ({ seat }: { seat: Seat }) => (
+  <SupplyPiece seat={seat} faction="marquise" kind="token" name="wood" className="size-4.5" />
+);
 
 function Pips({ built, total }: { built: number; total: number }) {
   return (

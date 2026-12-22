@@ -75,12 +75,19 @@ test('the lobby warns about factions that would rarely meet, and lets them start
 });
 
 // Not one of the people, whose tests fail as soon as anything is missing.
-test('while a new version goes live, the page tries again by itself', async ({ page }) => {
-  let asked = 0;
-  await page.route('**/assets/*.js', (route) =>
-    asked++ === 0 ? route.fulfill({ status: 404, body: 'Not found' }) : route.continue(),
-  );
-  await page.goto('/');
-  await expect(page.getByRole('heading').first()).toBeVisible();
-  expect(asked).toBeGreaterThan(1);
-});
+for (const kind of ['js', 'css']) {
+  test(`while a new version goes live without its ${kind}, the page says so and tries again`, async ({
+    page,
+  }) => {
+    let asked = 0;
+    await page.route(`**/assets/*.${kind}`, (route) =>
+      asked++ < 2 ? route.fulfill({ status: 404, body: 'Not found' }) : route.continue(),
+    );
+    await page.goto('/', { waitUntil: 'commit' });
+    await expect(page.getByText('A new version of the game is going live.')).toBeVisible();
+    await expect(page.getByRole('heading').first()).toBeVisible({ timeout: 15_000 });
+    expect(asked).toBeGreaterThan(2);
+    // The next time starts from the beginning.
+    await expect.poll(() => page.evaluate(() => sessionStorage.getItem('root:reloads'))).toBeNull();
+  });
+}

@@ -1,6 +1,8 @@
 import type { AllianceSummary, Suit } from '@root/engine';
 import { count, suitName } from '../../lib/names.ts';
-import { Fact, Facts, SupplyFact } from '../../ui/Facts.tsx';
+import { Fact, Facts } from '../../ui/Facts.tsx';
+import { CardIcon } from '../../ui/icons.tsx';
+import { Next } from '../../ui/Next.tsx';
 import { SupplyPiece } from '../../ui/PieceIcon.tsx';
 import type { PanelProps } from '../types.ts';
 
@@ -8,16 +10,17 @@ export const SUITS: Suit[] = ['fox', 'rabbit', 'mouse'];
 
 export function AllianceStrip({ seat, places, clearing }: PanelProps) {
   const { sympathy, capacity, operationsLeft } = seat.summary as AllianceSummary;
+  const supporters = seat.piles.supporters?.count ?? 0;
   const total = sympathy.placed + (seat.supply.sympathy ?? 0);
   return (
     <div className="grid grid-cols-[minmax(0,1fr)] gap-1">
-      <ul aria-label="Bases" className="grid grid-cols-3 gap-1 text-xs">
+      <ul aria-label="Bases" className="flex gap-1 text-xs">
         {SUITS.map((suit) => {
           const at = places.find((p) => p.name === `base-${suit}`)?.at;
           return (
             <li
               key={suit}
-              className={`flex items-center gap-1.5 rounded border px-1 py-0.5 whitespace-nowrap ${at ? 'border-ink font-semibold' : 'border-dashed border-edge text-muted'}`}
+              className={`flex items-center gap-1.5 rounded border px-1 py-0.5 whitespace-nowrap ${at ? 'flex-1 border-ink bg-panel font-semibold' : 'min-w-10 justify-center border-dashed border-edge'}`}
             >
               <SupplyPiece
                 seat={seat.seat}
@@ -27,7 +30,7 @@ export function AllianceStrip({ seat, places, clearing }: PanelProps) {
                 className={`size-6 ${at ? '' : 'opacity-45'}`}
               />
               <span className="sr-only">{suitName(suit)} base: </span>
-              {at ? clearing(at) : 'No base'}
+              {at ? clearing(at) : <span className="sr-only">not built</span>}
             </li>
           );
         })}
@@ -43,18 +46,21 @@ export function AllianceStrip({ seat, places, clearing }: PanelProps) {
           {sympathy.cost === null ? (
             'All placed'
           ) : (
-            <span title="The next one: supporters it costs, and points it scores">
-              <span className="text-muted">Next </span>
-              <strong className="font-semibold">{sympathy.cost}</strong>{' '}
-              {sympathy.cost === 1 ? 'card' : 'cards'},{' '}
-              <strong className="font-semibold">+{sympathy.points}</strong>
-            </span>
+            <Next points={sympathy.points} title="The next one: supporters it costs, and points it scores">
+              <CardIcon />
+              {sympathy.cost}
+              <span className="sr-only"> {sympathy.cost === 1 ? 'card' : 'cards'}</span>
+            </Next>
           )}
         </span>
       </div>
       <Facts>
         {operationsLeft !== null && (
-          <Fact label="Operations" title="Military operations left this Evening, one for each officer">
+          <Fact
+            label="Operations left"
+            title="Military operations left this Evening, one for each officer"
+            unit="operations left"
+          >
             <span className="rounded bg-ink px-1.5 text-panel">{operationsLeft}</span>
           </Fact>
         )}
@@ -62,24 +68,21 @@ export function AllianceStrip({ seat, places, clearing }: PanelProps) {
           label="Supporters"
           title={
             capacity === null
-              ? 'With a base there is no limit'
-              : `At most ${count(capacity, 'supporter')} without a base`
+              ? 'Supporters. With a base there is no limit'
+              : `Supporters. At most ${count(capacity, 'supporter')} without a base`
           }
+          unit={supporters === 1 ? 'supporter' : 'supporters'}
         >
-          {seat.piles.supporters?.count ?? 0}
-          {capacity !== null && <span className="font-normal"> of {capacity}</span>}
+          {supporters}
+          {capacity !== null && <span className="text-xs font-normal"> of {capacity}</span>}
         </Fact>
-        <Fact label="Officers" title="Each allows one military operation every Evening">
+        <Fact
+          label="Officers"
+          title="Officers. Each allows one military operation every Evening"
+          unit={seat.boxed === 1 ? 'officer' : 'officers'}
+        >
           {seat.boxed}
         </Fact>
-        <SupplyFact
-          seat={seat.seat}
-          piece="warrior"
-          label="Warriors left"
-          title="Warriors neither on the map nor officers"
-        >
-          {seat.supply.warrior ?? 0}
-        </SupplyFact>
       </Facts>
     </div>
   );

@@ -39,10 +39,13 @@ React, Tailwind and an SVG board. The server's `PlayerView` is the only source o
 - `lib/recap.ts` sums up what the others did for the start of your turn. A faction's `notable` adds events of its own.
   `changesFor` there gives the tags on the map: pieces gained and lost in each clearing since your last turn.
 - Violet (`--color-can`, `.can-rim`) marks what can be used now, and black what is chosen. Nothing else is violet.
+- `ui/SeatCard.tsx` is the small board of another player. Its first row is the same for everybody; a faction's `Strip` adds the rest.
+  Numbers are large with an icon (`ui/Facts.tsx`), and the words are in the tooltip and for screen readers.
+- The bar on top asks the question. `ui/Question.tsx` beside the map starts with where to click.
 - `ui/boardGeometry.ts` decides where each army stands in a clearing and how large. `ui/Movable.tsx` draws its pile and number.
 - A hand that was shown to you stays in sight until you close it or have had a whole turn since (`ui/ShownHands.tsx`). It lies in the column with
   the log, because the map keeps its size.
-- `index.html` reloads the page if a script is missing, which happens for a moment while a new version goes live.
+- `index.html` says so and reloads the page for up to a minute and a half if a script or style is missing, which happens for a moment while a new version goes live.
 - Holding something, by dragging or by a click, picks the same options as the buttons, so don't tie a choice to a button.
   `lib/drop.ts` says where something can go, from the options alone, `lib/drag.ts` follows the pointer, and
   `ui/OnTheSpot.tsx` asks what is still open, unless the map, the hand or the board can answer it. To make something draggable or a place to drop, spread

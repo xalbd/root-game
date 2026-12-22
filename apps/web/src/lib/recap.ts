@@ -1,4 +1,4 @@
-import type { ClearingId, PublicEvent, Seat } from '@root/engine';
+import type { ClearingId, MovedGroup, PieceGroup, PublicEvent, Seat } from '@root/engine';
 import type { PublicLogEntry } from '@root/protocol';
 import { factionUi } from '../factions/index.ts';
 import { undoneVersions } from './log.ts';
@@ -34,8 +34,15 @@ function eventsBefore(
     : null;
 }
 
-/** How many pieces of each player there are more or fewer in a clearing than at the end of your last turn. */
-export type Changes = ReadonlyMap<ClearingId, { seat: Seat; count: number }[]>;
+/** Pieces of one kind that there are more or fewer of in a clearing than at the end of your last turn. */
+export interface Change {
+  seat: Seat;
+  kind: 'warrior' | 'building' | 'token';
+  name: string;
+  count: number;
+}
+export type Changes = ReadonlyMap<ClearingId, Change[]>;
+const KINDS: Change['kind'][] = ['warrior', 'building', 'token'];
 
 /** What to mark on the map at the start of your turn, your own pieces first. Null as soon as you have done something. */
 export function changesFor(log: PublicLogEntry[], you: Seat): Changes | null {
@@ -45,25 +52,34 @@ export function changesFor(log: PublicLogEntry[], you: Seat): Changes | null {
   const began = log.findLastIndex((e) => 'events' in e && e.events.some((x) => x.type === 'turnStarted'));
   if (log.slice(began + 1).some((e) => e.type === 'step' && e.seat === you && !undone.has(e.version)))
     return null;
-  const net = new Map<ClearingId, Map<Seat, number>>();
-  const add = (at: ClearingId, seat: Seat, count: number) => {
-    const here = net.get(at) ?? new Map<Seat, number>();
-    net.set(at, here.set(seat, (here.get(seat) ?? 0) + count));
+  const net = new Map<ClearingId, Map<string, Change>>();
+  const add = (
+    at: ClearingId,
+    { seat, kind, name = kind, count }: PieceGroup | (MovedGroup & { name?: undefined }),
+    sign: 1 | -1,
+  ) => {
+    if (kind === 'pawn') return; // it says where it is by itself
+    const here = net.get(at) ?? new Map<string, Change>();
+    const key = `${seat}:${name}`;
+    const before = here.get(key)?.count ?? 0;
+    net.set(at, here.set(key, { seat, kind, name, count: before + sign * count }));
   };
   for (const e of found.events) {
-    if (e.type === 'piecesPlaced') add(e.at, e.seat, e.count);
-    if (e.type === 'piecesRemoved') for (const p of e.pieces) add(p.at, p.seat, -p.count);
+    if (e.type === 'piecesPlaced') add(e.at, e, 1);
+    if (e.type === 'piecesRemoved') for (const p of e.pieces) add(p.at, p, -1);
     if (e.type !== 'piecesMoved') continue;
-    for (const { seat, count, kind } of e.pieces) {
-      if (kind === 'pawn') continue; // it says where it is by itself
-      if (e.from.at === 'clearing') add(e.from.clearing, seat, -count);
-      if (e.to.at === 'clearing') add(e.to.clearing, seat, count);
+    for (const moved of e.pieces) {
+      if (e.from.at === 'clearing') add(e.from.clearing, moved, -1);
+      if (e.to.at === 'clearing') add(e.to.clearing, moved, 1);
     }
   }
   return new Map(
     [...net].flatMap(([at, here]) => {
-      const changed = [...here].flatMap(([seat, count]) => (count === 0 ? [] : [{ seat, count }]));
-      changed.sort((a, b) => Number(b.seat === you) - Number(a.seat === you));
+      const changed = [...here.values()].filter(({ count }) => count !== 0);
+      changed.sort(
+        (a, b) =>
+          Number(b.seat === you) - Number(a.seat === you) || KINDS.indexOf(a.kind) - KINDS.indexOf(b.kind),
+      );
       return changed.length > 0 ? [[at, changed] as const] : [];
     }),
   );
