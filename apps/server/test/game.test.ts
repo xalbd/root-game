@@ -37,7 +37,7 @@ test('a battle with an off-turn ambush, seen by everyone', async () => {
   expect(waiting?.waitingOn).toEqual([{ seat: defender, kind: 'battle.ambush', lawRef: '4.3.1' }]);
   expect(seat(game, attacker).latest.view?.decisions).toEqual([]);
 
-  await play(game, defender, `play:${card}`);
+  await play(game, defender, `ambush:${card}`);
   await play(game, attacker, 'decline');
   for (const tab of game.all) {
     expect(tab.latest.view?.clearings.find((c) => c.id === 'c6')?.warriors).toEqual({ [defender]: 2 });
@@ -59,7 +59,7 @@ test('hidden cards never reach the wire', async () => {
     await play(game, n, 'end');
   }
   const { attacker, defender, card } = await attackIntoAmbush(game);
-  await play(game, defender, `play:${card}`);
+  await play(game, defender, `ambush:${card}`);
   await play(game, attacker, 'decline');
   // Go through the deck, because a reshuffle records the new order.
   const events = () => game.spectator.log.flatMap((e) => ('events' in e ? e.events : []));
@@ -160,7 +160,7 @@ test('a game survives eviction, in the middle of a battle and with sockets open'
   expect(back.latest.view).toEqual(before.view);
   expect(back.log).toEqual(seat(game, defender).log);
   // The tabs that were open before still know who they are and which entries they have.
-  await play(game, defender, `play:${card}`);
+  await play(game, defender, `ambush:${card}`);
   expect(seat(game, attacker).latest.log).toMatchObject({ from: before.version + 1 });
   expect(seat(game, attacker).latest.log.entries).toHaveLength(1);
   await sync([back], before.version + 1);
@@ -230,7 +230,7 @@ test('stale, foreign and illegal intents change nothing', async () => {
   seat(game, 0).choose('recruit');
   expect(await seat(game, 0).error()).toMatchObject({ error: 'refused', detail: 'stale' });
   await sync(game.all, 1);
-  expect(game.spectator.latest.view?.seats[0]?.supply).toBe(7);
+  expect(game.spectator.latest.view?.seats[0]?.supply.warrior).toBe(7);
 });
 
 test('bad messages get an error and do no harm', async () => {
@@ -310,7 +310,7 @@ test('undo is free for your own latest action', async () => {
 
   seat(game, 0).undo();
   await sync(game.all, 2);
-  expect(game.spectator.latest.view?.seats[0]?.supply).toBe(8);
+  expect(game.spectator.latest.view?.seats[0]?.supply.warrior).toBe(8);
   expect(game.spectator.log.at(-1)).toEqual({
     type: 'undo',
     version: 2,
@@ -419,7 +419,7 @@ test('a game from other rules can be watched but not played', async () => {
   await query(game.code, `UPDATE meta SET json = json_set(json, '$.game.state.rulesVersion', 'older')`);
   await evictDurableObject(stubOf(game.code));
   const tab = await Tab.enter(game.code, token(game, 0));
-  expect(tab.latest.view?.seats[0]?.supply).toBe(7);
+  expect(tab.latest.view?.seats[0]?.supply.warrior).toBe(7);
   expect(tab.latest).toMatchObject({ readOnly: true, undo: { mode: 'none' } });
   tab.choose('recruit');
   expect(await tab.error()).toMatchObject({ error: 'refused', detail: expect.stringContaining('version') });

@@ -1,20 +1,106 @@
-import type { CardId, ClearingId, GameEvent, GameState, Seat, Zone } from './types.ts';
+import type { GameEvent } from './events.ts';
+import type { Rules } from './module.ts';
+import type { CardId, ClearingId, GameState, ItemPiece, ItemZone, Location, Seat, Zone } from './types.ts';
 
-function pile(s: GameState, z: Zone): CardId[] {
-  if (z.zone === 'deck') return s.deck;
-  if (z.zone === 'discard') return s.discard;
-  const hand = s.hands[z.seat];
-  if (!hand) throw new Error(`no hand for seat ${z.seat}`);
-  return hand;
-}
-
-function addWarriors(s: GameState, at: ClearingId, seat: Seat, delta: number) {
-  s.warriors[at] ??= {};
-  const here = s.warriors[at];
-  const count = (here[seat] ?? 0) + delta;
-  if (count < 0) throw new Error(`seat ${seat} has no such warriors in ${at}`);
-  if (count === 0) delete here[seat];
-  else here[seat] = count;
+/** Apply one event, in place. The only code that changes material state. */
+export function evolve(rules: Rules, s: GameState, e: GameEvent): void {
+  switch (e.type) {
+    case 'turnStarted':
+      s.turn = { seat: e.seat, number: e.number, phase: 'birdsong', activated: [], used: [] };
+      return;
+    case 'phaseStarted':
+      s.turn.phase = e.phase;
+      return;
+    case 'cardMoved':
+      take(cardsIn(s, e.from), e.card, e.from.zone);
+      cardsIn(s, e.to).push(e.card);
+      return;
+    case 'deckShuffled':
+      s.deck = [...e.order];
+      s.discard = [];
+      return;
+    case 'pileFilled':
+      cardsIn(s, { zone: 'pile', seat: e.seat, pile: e.pile }).push(...e.cards);
+      return;
+    case 'startingClearing':
+      seatState(s, e.seat).home = e.at;
+      return;
+    case 'piecesPlaced':
+      addToSupply(s, e.seat, e.name, -e.count);
+      addPieces(s, e.at, e, e.count);
+      return;
+    case 'piecesMoved':
+      movePieces(s, e);
+      return;
+    case 'piecesRemoved':
+      for (const p of e.pieces) {
+        addPieces(s, p.at, p, -p.count);
+        addToSupply(s, p.seat, p.name, p.count);
+      }
+      return;
+    case 'pawnPlaced':
+      s.pawns[e.seat] = e.at;
+      return;
+    case 'warriorsBoxed': {
+      const st = seatState(s, e.seat);
+      if (st.boxed + e.count < 0) throw new Error(`seat ${e.seat} has no such warriors on its board`);
+      addToSupply(s, e.seat, 'warrior', -e.count);
+      st.boxed += e.count;
+      return;
+    }
+    case 'itemMoved':
+      takeItem(s, e.from, e.item);
+      putItem(s, e.to, e.item);
+      return;
+    case 'itemsChanged':
+      for (const id of e.ids) {
+        const item = seatState(s, e.seat).items.find((i) => i.id === id);
+        if (!item) throw new Error(`seat ${e.seat} has no ${id}`);
+        if (e.exhausted !== undefined) item.exhausted = e.exhausted;
+        if (e.damaged !== undefined) item.damaged = e.damaged;
+      }
+      return;
+    case 'ruinsFilled':
+      for (const [at, items] of Object.entries(e.items)) ruinItems(s, at).push(...items);
+      return;
+    case 'ruinRemoved':
+      clearing(s, e.at).ruin = null;
+      return;
+    case 'craftersActivated':
+      s.turn.activated.push(...e.ids);
+      return;
+    case 'abilityUsed':
+      s.turn.used.push(e.key);
+      return;
+    case 'scored':
+      seatState(s, e.seat).score += e.points;
+      return;
+    case 'victoryChanged':
+      seatState(s, e.seat).victory = e.victory;
+      return;
+    case 'gameWon':
+      s.winners = [...e.winners];
+      return;
+    case 'faction': {
+      const st = seatState(s, e.seat);
+      const module = rules.factions[st.faction];
+      if (!module) throw new Error(`unknown faction ${st.faction}`);
+      module.evolve(st.own, e.event);
+      return;
+    }
+    case 'handShown':
+    case 'cardCrafted':
+    case 'battleStarted':
+    case 'battleJoined':
+    case 'battleEnded':
+    case 'ambushPlayed':
+    case 'ambushDeclined':
+    case 'diceRolled':
+    case 'hitsCounted':
+      return;
+    default:
+      e satisfies never;
+  }
 }
 
 function seatState(s: GameState, seat: Seat) {
@@ -22,51 +108,103 @@ function seatState(s: GameState, seat: Seat) {
   if (!st) throw new Error(`no seat ${seat}`);
   return st;
 }
+function clearing(s: GameState, at: ClearingId) {
+  const c = s.board[at];
+  if (!c) throw new Error(`no clearing ${at}`);
+  return c;
+}
 
-/** Apply one event, in place. The only code that changes material state. */
-export function evolve(s: GameState, e: GameEvent): void {
-  switch (e.type) {
-    case 'turnStarted':
-      s.turn = { seat: e.seat, number: e.number };
-      return;
-    case 'cardMoved': {
-      const from = pile(s, e.from);
-      const i = from.lastIndexOf(e.card);
-      if (i < 0) throw new Error(`${e.card} is not in ${e.from.zone}`);
-      from.splice(i, 1);
-      pile(s, e.to).push(e.card);
-      return;
+function cardsIn(s: GameState, z: Zone): CardId[] {
+  switch (z.zone) {
+    case 'deck':
+      return s.deck;
+    case 'discard':
+      return s.discard;
+    case 'available':
+      return s.available;
+    case 'hand': {
+      const hand = s.hands[z.seat];
+      if (!hand) throw new Error(`no hand for seat ${z.seat}`);
+      return hand;
     }
-    case 'deckShuffled':
-      s.deck = [...e.order];
-      s.discard = [];
-      return;
-    case 'warriorsPlaced':
-      seatState(s, e.seat).supply -= e.count;
-      if (seatState(s, e.seat).supply < 0) throw new Error('supply is empty');
-      addWarriors(s, e.at, e.seat, e.count);
-      return;
-    case 'warriorsMoved':
-      addWarriors(s, e.from, e.seat, -e.count);
-      addWarriors(s, e.to, e.seat, e.count);
-      return;
-    case 'warriorsRemoved':
-      addWarriors(s, e.at, e.seat, -e.count);
-      seatState(s, e.seat).supply += e.count;
-      return;
-    case 'scored':
-      seatState(s, e.seat).score += e.points;
-      return;
-    case 'gameWon':
-      s.winners = [...e.winners];
-      return;
-    case 'battleStarted':
-    case 'battleEnded':
-    case 'ambushPlayed':
-    case 'ambushDeclined':
-    case 'diceRolled':
-      return;
-    default:
-      e satisfies never;
+    case 'play':
+      return seatState(s, z.seat).play;
+    case 'pile': {
+      const pile = seatState(s, z.seat).piles[z.pile];
+      if (!pile) throw new Error(`seat ${z.seat} has no pile ${z.pile}`);
+      return pile;
+    }
   }
+}
+
+function take(cards: CardId[], card: CardId, where: string) {
+  const i = cards.lastIndexOf(card);
+  if (i < 0) throw new Error(`${card} is not in ${where}`);
+  cards.splice(i, 1);
+}
+
+function addToSupply(s: GameState, seat: Seat, name: string, delta: number) {
+  const { supply } = seatState(s, seat);
+  const count = supply[name];
+  if (count === undefined) throw new Error(`seat ${seat} has no pieces called ${name}`);
+  if (count + delta < 0) throw new Error('supply is empty');
+  supply[name] = count + delta;
+}
+
+function addPieces(
+  s: GameState,
+  at: ClearingId,
+  p: { seat: Seat; kind: string; name: string },
+  delta: number,
+) {
+  if (p.kind === 'warrior') return addWarriors(s, at, p.seat, delta);
+  const c = clearing(s, at);
+  const list = p.kind === 'building' ? c.buildings : c.tokens;
+  for (let i = 0; i < delta; i++) list.push({ seat: p.seat, name: p.name });
+  for (let i = 0; i < -delta; i++) {
+    const found = list.findLastIndex((x) => x.seat === p.seat && x.name === p.name);
+    if (found < 0) throw new Error(`there is no such ${p.name} in ${at}`);
+    list.splice(found, 1);
+  }
+}
+
+function addWarriors(s: GameState, at: ClearingId, seat: Seat, delta: number) {
+  const { warriors } = clearing(s, at);
+  const count = (warriors[seat] ?? 0) + delta;
+  if (count < 0) throw new Error(`seat ${seat} has no such warriors in ${at}`);
+  if (count === 0) delete warriors[seat];
+  else warriors[seat] = count;
+}
+
+function movePieces(s: GameState, { from, to, pieces }: Extract<GameEvent, { type: 'piecesMoved' }>) {
+  for (const p of pieces) {
+    if (p.kind === 'pawn') s.pawns[p.seat] = to;
+    else {
+      addWarriors(s, clearingOf(from), p.seat, -p.count);
+      addWarriors(s, clearingOf(to), p.seat, p.count);
+    }
+  }
+}
+function clearingOf(l: Location): ClearingId {
+  if (l.at !== 'clearing') throw new Error('warriors only move between clearings');
+  return l.clearing;
+}
+
+function ruinItems(s: GameState, at: ClearingId): ItemPiece[] {
+  const { ruin } = clearing(s, at);
+  if (!ruin) throw new Error(`no ruin in ${at}`);
+  return ruin.items;
+}
+function takeItem(s: GameState, z: ItemZone, { id }: ItemPiece) {
+  if (z.zone === 'box') return;
+  const list =
+    z.zone === 'supply' ? s.items : z.zone === 'seat' ? seatState(s, z.seat).items : ruinItems(s, z.clearing);
+  const i = list.findIndex((x) => x.id === id);
+  if (i < 0) throw new Error(`${id} is not in ${z.zone}`);
+  list.splice(i, 1);
+}
+function putItem(s: GameState, z: ItemZone, { id, item }: ItemPiece) {
+  if (z.zone === 'supply') s.items.push({ id, item });
+  else if (z.zone === 'ruin') ruinItems(s, z.clearing).push({ id, item });
+  else if (z.zone === 'seat') seatState(s, z.seat).items.push({ id, item, exhausted: false, damaged: false });
 }

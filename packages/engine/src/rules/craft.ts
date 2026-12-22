@@ -1,0 +1,173 @@
+import { getCard } from '../content/index.ts';
+import type { Option, Unavailable } from '../core/decisions.ts';
+import type { Crafter, Ctx, FrameHandler, Game } from '../core/module.ts';
+import type { CardId, CraftCost, ItemPiece, Seat, Suit } from '../core/types.ts';
+import { discard } from './cards.ts';
+import { factionOf, first, seatOf } from './hooks.ts';
+import { clearingsOf, handOf, placesOf, suitsOf } from './queries.ts';
+import { score } from './score.ts';
+
+/** Crafters for a faction that activates its buildings or tokens, such as workshops. */
+export function pieceCrafters(g: Game, seat: Seat, name: string): Crafter[] {
+  const places = placesOf(g, seat, name);
+  return clearingsOf(g).flatMap((at) =>
+    places.filter((p) => p === at).map((_, n) => ({ id: `${name}:${at}:${n}`, suits: suitsOf(g, at) })),
+  );
+}
+
+/** Law 4.1.1: pieces that can still be activated this turn. */
+export const readyCrafters = (g: Game, seat: Seat): Crafter[] =>
+  factionOf(g, seat)
+    .crafters(g, seat)
+    .filter((x) => !g.s.turn.activated.includes(x.id));
+
+/** Every different way to pay, leaving out those that only swap pieces of the same suit. */
+export function payments(cost: CraftCost, ready: readonly Crafter[]): Crafter[][] {
+  const kinds = [...Map.groupBy(ready, (x) => x.suits.join()).values()];
+  const used = kinds.map(() => 0);
+  const found = new Map<string, Crafter[]>();
+  const ordered = cost.toSorted((a, b) => Number(a === 'any') - Number(b === 'any'));
+  const pay = (i: number) => {
+    const need = ordered[i];
+    if (need === undefined) {
+      const key = used.join();
+      if (!found.has(key))
+        found.set(
+          key,
+          kinds.flatMap((group, k) => group.slice(0, used[k])),
+        );
+      return;
+    }
+    kinds.forEach((group, k) => {
+      const suits = group[0]?.suits ?? [];
+      const fits = need === 'any' ? suits.length > 0 : suits.includes(need);
+      if (!fits || (used[k] ?? 0) >= group.length) return;
+      used[k] = (used[k] ?? 0) + 1;
+      pay(i + 1);
+      used[k] = (used[k] ?? 0) - 1;
+    });
+  };
+  pay(0);
+  return [...found.values()];
+}
+
+type Plan = { option: Option; card: CardId; crafters: Crafter[] };
+
+/** Why a card can't be crafted however much there is to pay with, or null if it can. */
+function obstacle(g: Game, seat: Seat, card: CardId): string | null {
+  const info = getCard(card);
+  switch (info.kind) {
+    case 'item':
+      return itemInSupply(g, info.item) ? null : 'The item is no longer in the supply.';
+    case 'effect': {
+      if (!g.rules.effects[info.effect]) return 'This card has no effect in this version of the game.';
+      const same = (x: CardId) => {
+        const there = getCard(x);
+        return there.kind === 'effect' && there.effect === info.effect;
+      };
+      const has = info.lasting && seatOf(g, seat).play.some(same); // 4.1.4
+      return has ? 'You already have this effect.' : null;
+    }
+    default:
+      return 'This card has nothing to craft.';
+  }
+}
+const itemInSupply = (g: Game, item: string): ItemPiece | undefined => g.s.items.find((x) => x.item === item);
+
+function plans(g: Game, seat: Seat): Plan[] {
+  const ready = readyCrafters(g, seat);
+  return handOf(g, seat).flatMap((card) => {
+    const info = getCard(card);
+    if (!('cost' in info) || obstacle(g, seat, card)) return [];
+    const ways = payments(info.cost, ready);
+    const lasting = info.kind === 'effect' && info.lasting;
+    return ways.map((crafters): Plan => {
+      const paid = describe(crafters);
+      return {
+        card,
+        crafters,
+        option: {
+          id: `craft:${card}:${crafters.map((x) => x.id).join('+')}`,
+          action: 'craft',
+          label: ways.length > 1 ? `Craft ${info.name} with ${paid}` : `Craft ${info.name}`,
+          subject: { type: 'card', card },
+          from: { at: 'hand', seat },
+          to: lasting ? { at: 'play', seat } : { at: 'discard' },
+        },
+      };
+    });
+  });
+}
+function describe(crafters: Crafter[]): string {
+  const bySuit = Map.groupBy(crafters, (x) => x.suits.join('/'));
+  return [...bySuit].map(([suits, list]) => `${list.length} ${suits}`).join(', ');
+}
+
+/**
+ * Law 4.1. Ask for this whenever the player holds any card, even if `options` is empty: skipping the question tells
+ * everyone that they hold nothing they can craft.
+ */
+export function craftOptions(g: Game, seat: Seat): { options: Option[]; unavailable: Unavailable[] } {
+  const options = plans(g, seat).map((p) => p.option);
+  if (options.length > 0) return { options, unavailable: [] };
+  const reasons = new Set(
+    handOf(g, seat).flatMap((card) => ('cost' in getCard(card) ? (obstacle(g, seat, card) ?? []) : [])),
+  );
+  const [only] = reasons;
+  const reason =
+    only && reasons.size === 1 && handOf(g, seat).length === 1
+      ? only
+      : 'You have no card that you can craft with the pieces you can still activate.';
+  return { options, unavailable: [{ action: 'craft', reason, lawRef: '4.1' }] };
+}
+
+/** Carry out a choice from `craftOptions`. */
+export function craftCard(c: Ctx, seat: Seat, o: Option) {
+  const plan = plans(c, seat).find((p) => p.option.id === o.id);
+  if (!plan) throw new Error(`${o.id} can't be crafted`);
+  const { card } = plan;
+  const ids = plan.crafters.map((x) => x.id);
+  const { activate } = factionOf(c, seat);
+  if (activate) activate(c, seat, ids);
+  else c.emit({ type: 'craftersActivated', seat, ids });
+  c.emit({ type: 'cardCrafted', seat, card });
+  c.emit({ type: 'cardMoved', card, from: { zone: 'hand', seat }, to: { zone: 'play', seat } });
+  const info = getCard(card);
+  if (info.kind === 'effect' && info.lasting) return; // 4.1.3
+  c.push('craft', 'resolve', { seat, card });
+}
+
+/** Law 4.1.2: an immediate effect, or an item. The card lies open until it is resolved, then it is discarded. */
+export const craft: FrameHandler = {
+  enter(c, f) {
+    const { seat, card } = f.data as { seat: Seat; card: CardId };
+    if (f.step === 'discard') {
+      discard(c, seat, card, { zone: 'play', seat });
+      return c.pop();
+    }
+    c.goto('discard');
+    const info = getCard(card);
+    if (info.kind === 'item') return takeItem(c, seat, info.item, info.points);
+    if (info.kind !== 'effect') throw new Error(`${card} has no effect`);
+    const effect = c.rules.effects[info.effect];
+    if (!effect?.craft) throw new Error(`${info.effect} has no immediate effect`);
+    effect.craft(c, { seat, card });
+  },
+};
+
+function takeItem(c: Ctx, seat: Seat, name: string, printed: number) {
+  const item = itemInSupply(c, name);
+  if (!item) throw new Error(`no ${name} left`);
+  c.emit({ type: 'itemMoved', item: { ...item }, from: { zone: 'supply' }, to: { zone: 'seat', seat } });
+  const points = first(c, seat, (h, self) => h.itemPoints?.(c, self, printed)) ?? printed;
+  score(c, [{ seat, points, reason: 'crafting an item' }]);
+}
+
+/** How many ready crafters there are of each suit. */
+export function craftingPower(g: Game, seat: Seat): Partial<Record<Suit, number>> {
+  const power: Partial<Record<Suit, number>> = {};
+  for (const { suits } of readyCrafters(g, seat)) {
+    for (const suit of suits) power[suit] = (power[suit] ?? 0) + 1;
+  }
+  return power;
+}

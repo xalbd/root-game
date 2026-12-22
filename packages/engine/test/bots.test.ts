@@ -1,0 +1,102 @@
+import { expect, test } from 'vitest';
+import { type GameEvent, rules, setUp, TOY_FACTIONS } from '../src/index.ts';
+import { playBots } from './bot.ts';
+import { autumnGame, realCardRules, type StubFaction, stubGame, stubRules } from './stubs/index.ts';
+
+const TABLES: StubFaction[][] = [
+  ['cats', 'birds'],
+  ['birds', 'mice'],
+  ['rogue', 'cats', 'mice'],
+  ['mice', 'rogue', 'birds', 'cats'],
+];
+const GAMES = 10;
+const MAX_STEPS = 4000;
+
+test('random players finish every game, and nothing is lost, leaked or stuck on the way', () => {
+  const kinds = new Set<string>();
+  const events = new Set<string>();
+  for (const factions of TABLES) {
+    for (let seed = 1; seed <= GAMES; seed++) {
+      const game = playBots(stubRules, stubGame(factions, seed), seed, MAX_STEPS);
+      for (const k of game.kinds) kinds.add(k);
+      for (const e of game.events) events.add(e);
+    }
+  }
+  // Guard against games that pass only because nothing interesting happened. An ally in a battle takes three players
+  // in one clearing, which is too rare to count on here, and is tested in battle.test.ts.
+  expect([...kinds].filter((k) => !/^(birds|cats)\.|^rogue\.ally$/.test(k)).toSorted()).toEqual([
+    'battle.ambush',
+    'battle.effect',
+    'battle.foil',
+    'battle.hits',
+    'hand.discard',
+    'mice.birdsong',
+    'mice.daylight',
+    'mice.operations',
+    'mice.outrage',
+    'rogue.action',
+    'rogue.forest',
+    'rogue.slip',
+    'rogue.travel',
+    'rogue.wreckage',
+    'triggers.order',
+    'triggers.side',
+    'turn.effect',
+  ]);
+  expect(kinds).toContain('cats.hospitals');
+  expect([...EVENTS].filter((e) => !events.has(e) && e !== 'battleJoined')).toEqual([]);
+}, 60_000);
+
+/** Every type there is, or this won't compile. */
+const EVENTS = new Set(
+  Object.keys({
+    abilityUsed: 0,
+    ambushDeclined: 0,
+    ambushPlayed: 0,
+    battleEnded: 0,
+    battleJoined: 0,
+    battleStarted: 0,
+    cardCrafted: 0,
+    cardMoved: 0,
+    craftersActivated: 0,
+    deckShuffled: 0,
+    diceRolled: 0,
+    faction: 0,
+    gameWon: 0,
+    handShown: 0,
+    hitsCounted: 0,
+    itemMoved: 0,
+    itemsChanged: 0,
+    pawnPlaced: 0,
+    phaseStarted: 0,
+    piecesMoved: 0,
+    piecesPlaced: 0,
+    piecesRemoved: 0,
+    pileFilled: 0,
+    ruinRemoved: 0,
+    ruinsFilled: 0,
+    scored: 0,
+    startingClearing: 0,
+    turnStarted: 0,
+    victoryChanged: 0,
+    warriorsBoxed: 0,
+  } satisfies Record<GameEvent['type'], 0>),
+);
+
+test('so do they on the Autumn map with the base deck', () => {
+  const events = new Set<string>();
+  for (const factions of TABLES) {
+    for (let seed = 1; seed <= 6; seed++) {
+      const game = playBots(realCardRules, autumnGame(factions, seed), seed, MAX_STEPS);
+      for (const e of game.events) events.add(e);
+    }
+  }
+  for (const e of ['cardCrafted', 'itemMoved', 'ruinRemoved', 'victoryChanged']) expect(events).toContain(e);
+}, 60_000);
+
+test('so do players of the practice game', () => {
+  for (let seed = 1; seed <= 20; seed++) {
+    const players = 2 + (seed % 3);
+    playBots(rules, setUp(TOY_FACTIONS.slice(0, players), [seed, 2, 3, 4]), seed, MAX_STEPS);
+  }
+});

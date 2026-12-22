@@ -1,0 +1,74 @@
+import type { Option } from '../core/decisions.ts';
+import type { Ctx, Game } from '../core/module.ts';
+import type { ClearingId, Json, Seat } from '../core/types.ts';
+import { first } from './hooks.ts';
+import { newBattle } from './inBattle.ts';
+import { inClearing, movePieces } from './pieces.ts';
+import { adjacentTo, clearingsOf, enemiesOf, hasPawnAt, isPresent, mayMove, warriorsAt } from './queries.ts';
+
+/*
+ * Moving and battling, as options for any menu and as what happens when one is chosen. Pass `from` or `where` to
+ * limit them to some clearings.
+ */
+
+/** Law 4.2. */
+export function moveOptions(g: Game, seat: Seat, from?: (at: ClearingId) => boolean): Option[] {
+  const own = first(g, seat, (h, self) => h.ownMoves?.options(g, self, from));
+  if (own) return own;
+  return clearingsOf(g)
+    .filter((at) => warriorsAt(g, at, seat) > 0 && (!from || from(at)))
+    .flatMap((origin) =>
+      adjacentTo(g, origin)
+        .filter((to) => mayMove(g, seat, origin, to))
+        .map((to) => ({
+          id: `move:${origin}:${to}`,
+          action: 'move',
+          label: 'Move',
+          subject: { type: 'warrior', seat },
+          from: inClearing(origin),
+          to: inClearing(to),
+          param: { type: 'count', min: 1, max: warriorsAt(g, origin, seat) },
+        })),
+    );
+}
+
+/** Carry out a choice from `moveOptions`. */
+export function takeMove(c: Ctx, seat: Seat, o: Option, param: Json | undefined) {
+  const own = first(c, seat, (h, self) => h.ownMoves && { take: h.ownMoves.take, self });
+  if (own) return own.take(c, own.self, o, param);
+  if (o.from?.at !== 'clearing' || o.to?.at !== 'clearing') throw new Error(`${o.id} is not a move`);
+  movePieces(c, {
+    actor: seat,
+    from: o.from,
+    to: o.to,
+    pieces: [{ seat, kind: 'warrior', count: Number(param) }],
+  });
+}
+
+/** Law 4.3: anyone you share a clearing with, whether they have warriors, only buildings, or a pawn there. */
+export function battleOptions(g: Game, seat: Seat, where?: (at: ClearingId) => boolean): Option[] {
+  return clearingsOf(g)
+    .filter((at) => (warriorsAt(g, at, seat) > 0 || hasPawnAt(g, at, seat)) && (!where || where(at)))
+    .flatMap((at) =>
+      enemiesOf(g, seat)
+        .filter((target) => isPresent(g, at, target))
+        .map((target) => ({
+          id: `battle:${at}:${target}`,
+          action: 'battle',
+          label: 'Battle',
+          to: inClearing(at),
+          target,
+        })),
+    );
+}
+
+/** Carry out a choice from `battleOptions`. */
+export function takeBattle(c: Ctx, seat: Seat, o: Option) {
+  if (o.to?.at !== 'clearing' || o.target === undefined) throw new Error(`${o.id} is not a battle`);
+  startBattle(c, seat, o.target, o.to.clearing);
+}
+
+/** Whoever attacks and defends makes all decisions in the battle, whoever's turn it is (Law 1.5.5.1). */
+export function startBattle(c: Ctx, attacker: Seat, defender: Seat, at: ClearingId) {
+  c.push('battle', 'start', newBattle(attacker, defender, at));
+}

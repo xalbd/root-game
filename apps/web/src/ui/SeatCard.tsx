@@ -48,7 +48,7 @@ export function SeatCard({ seat, name, target, connected, isYou, isTurn, isAwait
       </div>
       <dl className="grid grid-cols-3 gap-1 text-center">
         <Stat label="Hand" title="Cards in hand" value={seat.handCount} />
-        <Stat label="Supply" title="Warriors not on the map" value={seat.supply} />
+        <Stat label="Supply" title="Warriors not on the map" value={seat.supply.warrior ?? 0} />
         <Stat label="Rules" title="Clearings ruled" value={seat.clearingsRuled} />
       </dl>
       <p className="min-h-5 text-xs font-semibold">

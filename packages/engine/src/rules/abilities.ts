@@ -1,0 +1,28 @@
+import { getCard } from '../content/index.ts';
+import type { Option } from '../core/decisions.ts';
+import type { Self } from '../core/module.ts';
+
+/** Something a crafted card or a faction lets its owner do now. */
+export interface Usable {
+  /** Marks it as used, for this turn or this battle. */
+  key: string;
+  self: Self;
+  options: Option[];
+}
+
+export const own = (self: Self, options: Option[]): Usable => ({
+  key: self.card ?? 'faction',
+  self,
+  options,
+});
+
+/** The options as they appear in a menu that may hold other actions too, so that ids and actions can't clash. */
+export function ownOptions({ key, self, options }: Usable): Option[] {
+  const name = self.card === null ? null : getCard(self.card).name;
+  return options.map((o) => ({
+    ...o,
+    id: `use:${key}:${o.id}`,
+    action: `use:${key}`,
+    label: name ? `${name}: ${o.label}` : o.label,
+  }));
+}

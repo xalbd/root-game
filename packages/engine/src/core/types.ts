@@ -1,37 +1,112 @@
+import type { PendingDecision } from './decisions.ts';
+
 /** Index into `GameState.seats`, in turn order. */
 export type Seat = number;
 export type CardId = string;
 export type ClearingId = string;
+export type ForestId = string;
 export type FactionId = string;
 export type Suit = 'fox' | 'rabbit' | 'mouse';
 export type CardSuit = Suit | 'bird';
+export type Phase = 'birdsong' | 'daylight' | 'evening';
 export type Json = null | boolean | number | string | Json[] | { [key: string]: Json };
 
-export type Zone = { zone: 'deck' } | { zone: 'discard' } | { zone: 'hand'; seat: Seat };
+export type PieceKind = 'warrior' | 'building' | 'token' | 'pawn';
+/** Identical pieces of one faction. `name` is `warrior`, or the faction's own word for a building or token. */
+export type PieceGroup = {
+  seat: Seat;
+  kind: Exclude<PieceKind, 'pawn'>;
+  name: string;
+  count: number;
+};
+/** Where a pawn is, or where pieces move from or to. */
+export type Location = { at: 'clearing'; clearing: ClearingId } | { at: 'forest'; forest: ForestId };
+
+/** Where a card is. A pile belongs to a faction, which says who may see it. */
+export type Zone =
+  | { zone: 'deck' }
+  | { zone: 'discard' }
+  /** Dominance cards beside the map (Law 3.3.3). */
+  | { zone: 'available' }
+  | { zone: 'hand'; seat: Seat }
+  /** The play area: lasting effects and an activated dominance card (Law 2.1.4). */
+  | { zone: 'play'; seat: Seat }
+  | { zone: 'pile'; seat: Seat; pile: string };
+
+export type ItemPiece = { id: string; item: Item };
+/** An item on a faction board. Only some factions ever turn or damage theirs. */
+export type HeldItem = ItemPiece & { exhausted: boolean; damaged: boolean };
+export type ItemZone =
+  | { zone: 'supply' }
+  | { zone: 'seat'; seat: Seat }
+  | { zone: 'ruin'; clearing: ClearingId }
+  /** Out of the game. */
+  | { zone: 'box' };
+
+/** How a seat can win. Without `points` its score marker is off the track, and it can't score (Law 3.3.1). */
+export type Victory =
+  | { type: 'points' }
+  | { type: 'dominance'; card: CardId; suit: CardSuit }
+  | { type: 'coalition'; card: CardId; with: Seat };
 
 export interface SeatState {
   faction: FactionId;
   score: number;
-  /** Warriors not on the map. */
-  supply: number;
+  victory: Victory;
+  /** The starting clearing, which limits where later factions may start. */
+  home: ClearingId | null;
+  /** Faction pieces that are neither on the map nor boxed, by name. Tracks follow from this. */
+  supply: Record<string, number>;
+  /** Warriors kept on the faction board, such as officers. */
+  boxed: number;
+  /** Crafted Items box, or everything a Vagabond carries. */
+  items: HeldItem[];
+  /** Play area. */
+  play: CardId[];
+  /** The faction's own piles of cards, by name. */
+  piles: Record<string, CardId[]>;
+  /** The faction's own state. Only its module knows what is inside. */
+  own: Json;
+}
+
+export interface ClearingState {
+  /** Zero counts are removed. */
+  warriors: Record<Seat, number>;
+  buildings: { seat: Seat; name: string }[];
+  tokens: { seat: Seat; name: string }[];
+  /** Null without a ruin. The items under it are secret. */
+  ruin: { items: ItemPiece[] } | null;
 }
 
 /** 128-bit generator state. Never leaves the server. */
 export type RngState = [number, number, number, number];
 
+export interface TurnState {
+  seat: Seat;
+  number: number;
+  phase: Phase;
+  /** Crafting pieces activated this turn (Law 4.1.1). */
+  activated: string[];
+  /** Once-per-turn effects and actions already used. */
+  used: string[];
+}
+
 export interface GameState {
   schema: number;
   rulesVersion: string;
-  setup: { map: string; deck: string; factions: FactionId[] };
+  setup: { map: string; deck: string; factions: FactionId[]; targetScore: number };
   seats: SeatState[];
-  /** Warriors by clearing, then by seat. Zero counts are removed. */
-  warriors: Record<ClearingId, Record<Seat, number>>;
+  board: Record<ClearingId, ClearingState>;
+  pawns: Record<Seat, Location>;
+  /** Items that can be crafted. */
+  items: ItemPiece[];
   /** Top of the deck is the last element. */
   deck: CardId[];
   discard: CardId[];
+  available: CardId[];
   hands: CardId[][];
   rng: RngState;
-  turn: { seat: Seat; number: number };
+  turn: TurnState;
   /** Rules in progress, innermost last. Plain JSON, so a game can be saved at any point. */
   stack: Frame[];
   nextFrameId: number;
@@ -48,101 +123,6 @@ export interface Frame {
   step: string;
   data: Json;
 }
-
-/** The one input an option may need. Anything more complex is a follow-up decision. */
-export type Param =
-  | { type: 'count'; min: number; max: number }
-  | { type: 'subset'; size: number; of: string[] }
-  | { type: 'allocate'; total: number; max: Record<string, number> };
-
-/**
- * One legal choice. `subject`, `from` and `to` say what it does on the table, so a client can offer it as a
- * button, as a click on the board, or as dragging the subject from one place to another.
- */
-export interface Option {
-  id: string;
-  action: string;
-  label: string;
-  subject?: { type: 'warrior'; seat: Seat } | { type: 'card'; card: CardId };
-  from?: Place;
-  to?: Place;
-  target?: Seat;
-  param?: Param;
-}
-export type Place =
-  { at: 'clearing'; clearing: ClearingId } | { at: 'hand'; seat: Seat } | { at: 'deck' } | { at: 'discard' };
-
-/** An action the player might expect but can't take now, and why. */
-export interface Unavailable {
-  action: string;
-  reason: string;
-  lawRef: string;
-}
-
-export interface Decision {
-  id: string;
-  seat: Seat;
-  /** Public: other players see this and nothing else about the decision. */
-  kind: string;
-  lawRef: string;
-  prompt: string;
-  options: Option[];
-  unavailable: Unavailable[];
-}
-
-/** With the frame that asked, which gets the answer even if other frames are above it by then. Internal. */
-export interface PendingDecision extends Decision {
-  frame: number;
-}
-
-export interface Intent {
-  /** Never reused, not even after an undo, so a double click or an old tab can't answer a later question. */
-  decisionId: string;
-  optionId: string;
-  param?: Json;
-}
-
-/** What happened. Outcomes are included, so applying an event never needs rules or randomness. */
-export type GameEvent =
-  | { type: 'turnStarted'; seat: Seat; number: number }
-  | { type: 'cardMoved'; card: CardId; from: Zone; to: Zone }
-  | { type: 'deckShuffled'; order: CardId[] }
-  | { type: 'warriorsPlaced'; seat: Seat; at: ClearingId; count: number }
-  | {
-      type: 'warriorsMoved';
-      seat: Seat;
-      actor: Seat;
-      from: ClearingId;
-      to: ClearingId;
-      count: number;
-    }
-  | { type: 'warriorsRemoved'; seat: Seat; actor: Seat; at: ClearingId; count: number }
-  | { type: 'battleStarted'; attacker: Seat; defender: Seat; at: ClearingId }
-  | { type: 'ambushPlayed'; seat: Seat; card: CardId; foil: boolean }
-  | { type: 'ambushDeclined'; seat: Seat; foil: boolean }
-  | {
-      type: 'diceRolled';
-      attacker: Seat;
-      defender: Seat;
-      dice: [number, number];
-      /** Rolled hits after capping by warriors (Law 4.3.3.1), plus extras. */
-      hits: { attacker: Hits; defender: Hits };
-    }
-  | { type: 'battleEnded'; attacker: Seat; defender: Seat; at: ClearingId }
-  | { type: 'scored'; seat: Seat; points: number; reason: string }
-  | { type: 'gameWon'; winners: Seat[] };
-
-export interface Hits {
-  rolled: number;
-  capped: number;
-  extra: number;
-}
-
-/** A hidden card appears as `null`. */
-export type PublicEvent =
-  | Exclude<GameEvent, { type: 'cardMoved' | 'deckShuffled' }>
-  | { type: 'cardMoved'; card: CardId | null; from: Zone; to: Zone }
-  | { type: 'deckShuffled' };
 
 export type Item = 'boot' | 'bag' | 'crossbow' | 'hammer' | 'sword' | 'tea' | 'coins' | 'torch';
 /** One entry per crafting piece needed. */
@@ -182,34 +162,4 @@ export interface MapInfo {
   forests: { id: string; x: number; y: number; clearings: ClearingId[] }[];
   /** Diagonally opposite corner clearings. */
   opposites: [ClearingId, ClearingId][];
-}
-
-export interface ClearingView {
-  id: ClearingId;
-  suit: Suit;
-  warriors: Record<Seat, number>;
-  ruler: Seat | null;
-}
-
-/** Everything one viewer may know. `you` is null for a spectator. */
-export interface PlayerView {
-  you: Seat | null;
-  mapId: string;
-  turn: { seat: Seat; number: number };
-  targetScore: number;
-  seats: {
-    seat: Seat;
-    faction: FactionId;
-    score: number;
-    supply: number;
-    handCount: number;
-    clearingsRuled: number;
-  }[];
-  clearings: ClearingView[];
-  hand: CardId[];
-  deckCount: number;
-  discard: CardId[];
-  waitingOn: { seat: Seat; kind: string; lawRef: string }[];
-  decisions: Decision[];
-  winners: Seat[];
 }

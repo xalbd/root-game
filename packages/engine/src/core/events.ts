@@ -1,0 +1,94 @@
+import type {
+  CardId,
+  ClearingId,
+  FactionId,
+  ItemPiece,
+  ItemZone,
+  Json,
+  Location,
+  Phase,
+  PieceGroup,
+  Seat,
+  Victory,
+  Zone,
+} from './types.ts';
+
+/** Why pieces left the map. `cost` is paying with your own. */
+export type RemovalCause = 'battle' | 'effect' | 'cost';
+export type RemovedGroup = PieceGroup & {
+  at: ClearingId;
+  /** Whoever removed it, who scores for it (Law 3.2.1). */
+  by: Seat;
+};
+export type MovedGroup = { seat: Seat; kind: 'warrior' | 'pawn'; count: number };
+
+/** Hits one side deals. */
+export interface Hits {
+  rolled: number;
+  /** Rolled hits after the limit (Law 4.3.3.1). */
+  capped: number;
+  extra: number;
+}
+
+/** An event of a faction module. Declare these as `type`, not `interface`, so that they count as JSON. */
+export type FactionEvent = { type: string; [key: string]: Json };
+
+/** What happened. Outcomes are included, so applying an event never needs rules or randomness. */
+export type GameEvent =
+  | { type: 'turnStarted'; seat: Seat; number: number }
+  | { type: 'phaseStarted'; seat: Seat; phase: Phase }
+  | { type: 'cardMoved'; card: CardId; from: Zone; to: Zone }
+  | { type: 'deckShuffled'; order: CardId[] }
+  /** Cards from outside the deck, such as quests, top last. */
+  | { type: 'pileFilled'; seat: Seat; pile: string; cards: CardId[] }
+  | { type: 'handShown'; seat: Seat; to: Seat; cards: CardId[] }
+  | { type: 'startingClearing'; seat: Seat; at: ClearingId }
+  | ({ type: 'piecesPlaced'; at: ClearingId } & PieceGroup)
+  /** `actor` takes the move. The pieces' owner may differ, if the actor forces them along (Law 1.5.5). */
+  | { type: 'piecesMoved'; actor: Seat; from: Location; to: Location; pieces: MovedGroup[] }
+  /** Everything removed at the same moment (Law 1.5.4). */
+  | { type: 'piecesRemoved'; cause: RemovalCause; pieces: RemovedGroup[] }
+  | { type: 'pawnPlaced'; seat: Seat; at: Location }
+  /** From the supply onto the faction board, or back if `count` is negative. */
+  | { type: 'warriorsBoxed'; seat: Seat; count: number }
+  | { type: 'itemMoved'; item: ItemPiece; from: ItemZone; to: ItemZone }
+  /** Flips or damages items, or undoes that. */
+  | { type: 'itemsChanged'; seat: Seat; ids: string[]; exhausted?: boolean; damaged?: boolean }
+  | { type: 'ruinsFilled'; items: Record<ClearingId, ItemPiece[]> }
+  | { type: 'ruinRemoved'; at: ClearingId }
+  | { type: 'craftersActivated'; seat: Seat; ids: string[] }
+  | { type: 'cardCrafted'; seat: Seat; card: CardId }
+  /** Counts as used until the end of the turn. `card` is set if a crafted card did it. */
+  | { type: 'abilityUsed'; seat: Seat; key: string; card: CardId | null }
+  | { type: 'battleStarted'; attacker: Seat; defender: Seat; at: ClearingId }
+  /** The attacker treats this seat's warriors as its own. */
+  | { type: 'battleJoined'; seat: Seat; attacker: Seat; at: ClearingId }
+  | { type: 'ambushPlayed'; seat: Seat; card: CardId; foil: boolean }
+  | { type: 'ambushDeclined'; seat: Seat; foil: boolean }
+  | {
+      type: 'diceRolled';
+      attacker: Seat;
+      defender: Seat;
+      dice: [number, number];
+      hits: { attacker: Hits; defender: Hits };
+    }
+  /** Totals dealt, if effects changed them after the roll. */
+  | { type: 'hitsCounted'; attacker: Seat; defender: Seat; hits: { attacker: number; defender: number } }
+  | { type: 'battleEnded'; attacker: Seat; defender: Seat; at: ClearingId }
+  /** Points can be negative. */
+  | { type: 'scored'; seat: Seat; points: number; reason: string }
+  | { type: 'victoryChanged'; seat: Seat; victory: Victory }
+  | { type: 'gameWon'; winners: Seat[] }
+  | { type: 'faction'; seat: Seat; event: FactionEvent };
+
+type Redacted = 'cardMoved' | 'deckShuffled' | 'pileFilled' | 'handShown' | 'ruinsFilled' | 'faction';
+/** What one viewer is told. A hidden card appears as `null`. */
+export type PublicEvent =
+  | Exclude<GameEvent, { type: Redacted }>
+  | { type: 'cardMoved'; card: CardId | null; from: Zone; to: Zone }
+  | { type: 'deckShuffled' }
+  | { type: 'pileFilled'; seat: Seat; pile: string; count: number; cards: CardId[] | null }
+  | { type: 'handShown'; seat: Seat; to: Seat; count: number; cards: CardId[] | null }
+  | { type: 'ruinsFilled' }
+  /** `event` is what the faction's module lets this viewer see. */
+  | { type: 'faction'; seat: Seat; faction: FactionId; event: FactionEvent };

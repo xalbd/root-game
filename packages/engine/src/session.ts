@@ -1,7 +1,10 @@
-import { seedRng, shuffled } from './core/rng.ts';
+import type { Intent } from './core/decisions.ts';
+import type { GameEvent } from './core/events.ts';
 import { begin, type StepError, step } from './core/runtime.ts';
-import type { GameEvent, GameState, Intent, RngState, Seat } from './core/types.ts';
+import type { GameState, RngState, Seat } from './core/types.ts';
 import { rules } from './game.ts';
+import { reseed } from './reseed.ts';
+import { revealsNothing } from './view.ts';
 
 /** The game as it stood before `seat` acted at `version`. */
 export interface Snapshot {
@@ -59,9 +62,6 @@ export function startSession(setup: GameState): Session {
   };
 }
 
-const isBarrier = (e: GameEvent) =>
-  e.type === 'diceRolled' || e.type === 'deckShuffled' || (e.type === 'cardMoved' && e.from.zone === 'deck');
-
 export function applyIntent(s: Session, seat: Seat, intent: Intent): SessionResult {
   if (s.state.winners.length > 0) return { ok: false, error: 'game-over' };
   const r = step(s.state, s.version, seat, intent, rules);
@@ -70,7 +70,7 @@ export function applyIntent(s: Session, seat: Seat, intent: Intent): SessionResu
   const snapshot: Snapshot = {
     version: s.version,
     seat,
-    barrier: r.events.some(isBarrier),
+    barrier: !revealsNothing(s.state, r.events),
     before: s.state,
   };
   return {
@@ -150,12 +150,8 @@ function rewind(s: Session, seat: Seat, toVersion: number, entropy: RngState | n
   if (!target) return { ok: false, error: 'nothing-to-undo' };
   const version = s.version + 1;
   const state = structuredClone(target.before);
-  if (entropy) {
-    // Players have seen dice or cards. Randomise again, so that nobody can use what they learned.
-    const [deck, rng] = shuffled(seedRng(entropy), state.deck);
-    state.deck = deck;
-    state.rng = rng;
-  }
+  // Players have seen dice or cards. Randomise again, so that nobody can use what they learned.
+  if (entropy) reseed(state, rules, entropy);
   // New ids, so an answer to the old question can't be replayed against the restored one.
   state.pending = state.pending.map((p, n) => ({ ...p, id: `${version}.${n}` }));
   return {

@@ -1,47 +1,10 @@
+import { findCard } from '../content/index.ts';
+import type { Intent, Param, PendingDecision } from './decisions.ts';
+import type { GameEvent } from './events.ts';
 import { evolve } from './evolve.ts';
+import type { Ctx, FrameHandler, Rules } from './module.ts';
 import { nextInt, shuffled } from './rng.ts';
-import type {
-  Decision,
-  Frame,
-  GameEvent,
-  GameState,
-  Intent,
-  Json,
-  Option,
-  Param,
-  PendingDecision,
-  Seat,
-} from './types.ts';
-
-/** The only way rules may change the game. Belongs to one frame, the one that is running or being answered. */
-export interface Ctx {
-  readonly s: GameState;
-  /** Apply an event and record it. Ignored once somebody has won, since winning is immediate (Law 3.1). */
-  emit(e: GameEvent): void;
-  /** Score simultaneously, then check for a win. */
-  score(entries: { seat: Seat; points: number; reason: string }[]): void;
-  /** Start a nested rule on top of everything else. This frame resumes when it pops. */
-  push(kind: string, step: string, data?: Json): void;
-  /** End this frame. */
-  pop(): void;
-  /** Change this frame's step, even if others are now above it. */
-  goto(step: string, data?: Json): void;
-  ask(d: Omit<Decision, 'id'>): void;
-  rollDie(): number;
-  draw(seat: Seat): void;
-}
-
-export interface FrameHandler {
-  /** Run until something is asked, pushed, popped or moved to another step. */
-  enter(c: Ctx, f: Frame): void;
-  answer?(c: Ctx, f: Frame, d: Decision, o: Option, param: Json | undefined): void;
-}
-export type Handlers = Record<string, FrameHandler>;
-
-export interface Rules {
-  handlers: Handlers;
-  targetScore: number;
-}
+import type { Frame, GameState, Json, Seat } from './types.ts';
 
 export type StepError = 'stale' | 'not-your-decision' | 'illegal-option' | 'illegal-param';
 export type StepResult =
@@ -70,27 +33,18 @@ function frameOf(s: GameState, d: PendingDecision): Frame {
 }
 
 function context({ s, events, version, rules }: Run, frame: Frame): Ctx {
-  const emit = (e: GameEvent) => {
+  const emit = (event: GameEvent) => {
     if (s.winners.length > 0) return;
-    evolve(s, e);
+    const e = toAvailable(event);
+    evolve(rules, s, e);
     events.push(e);
     if (e.type === 'cardMoved') refillDeck(s, emit);
   };
   return {
     s,
+    rules,
+    version,
     emit,
-    score(entries) {
-      for (const e of entries) if (e.points !== 0) emit({ type: 'scored', ...e });
-      // Law 3.1.1: on a simultaneous finish, closest clockwise to the current player wins, current player first.
-      const n = s.seats.length;
-      for (let i = 0; i < n; i++) {
-        const seat = (s.turn.seat + i) % n;
-        if ((s.seats[seat]?.score ?? 0) >= rules.targetScore) {
-          emit({ type: 'gameWon', winners: [seat] });
-          return;
-        }
-      }
-    },
     push(kind, step, data = null) {
       s.stack.push({ id: s.nextFrameId++, kind, step, data });
     },
@@ -105,17 +59,24 @@ function context({ s, events, version, rules }: Run, frame: Frame): Ctx {
       // Versions never repeat, so neither do ids.
       s.pending.push({ ...d, id: `${version}.${s.pending.length}`, frame: frame.id });
     },
-    rollDie() {
-      const [n, rng] = nextInt(s.rng, 4);
+    random(bound) {
+      const [n, rng] = nextInt(s.rng, bound);
       s.rng = rng;
       return n;
     },
-    draw(seat) {
-      const card = s.deck.at(-1);
-      if (card === undefined) return;
-      emit({ type: 'cardMoved', card, from: { zone: 'deck' }, to: { zone: 'hand', seat } });
+    shuffle(items) {
+      const [order, rng] = shuffled(s.rng, items);
+      s.rng = rng;
+      return order;
     },
   };
+}
+
+/** Law 3.3.3. Done here, so that no rule can put a dominance card in the discard pile by another way. */
+function toAvailable(e: GameEvent): GameEvent {
+  return e.type === 'cardMoved' && e.to.zone === 'discard' && findCard(e.card)?.kind === 'dominance'
+    ? { ...e, to: { zone: 'available' } }
+    : e;
 }
 
 /** Law 2.1: as soon as the deck is empty and there is a discard pile, that becomes the new deck. */

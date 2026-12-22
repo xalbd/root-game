@@ -1,36 +1,50 @@
-import { getMap } from './content/index.ts';
-import type { GameEvent, GameState, PlayerView, PublicEvent, Seat, Zone } from './core/types.ts';
-import { rules } from './game.ts';
-import { rulerOf, suitsOf } from './rules/queries.ts';
+import { getClearing } from './content/index.ts';
+import type { FactionEvent, GameEvent, PublicEvent } from './core/events.ts';
+import type { FactionModule, Game, Rules } from './core/module.ts';
+import type { BattleView, PlayerView, SeatView } from './core/playerView.ts';
+import type { FactionId, GameState, Seat, Zone } from './core/types.ts';
+import { rules as appRules } from './game.ts';
+import { craftingPower } from './rules/craft.ts';
+import { factionOf } from './rules/hooks.ts';
+import { battleIn, totalHits } from './rules/inBattle.ts';
+import { at, clearingsOf, handOf, mapOf, rulerOf, suitsOf } from './rules/queries.ts';
 
 /**
  * What one viewer may know. This is an allow-list: name each public field here, and never copy state across
  * wholesale, so that forgetting something hides it instead of leaking it.
  */
-export function viewFor(s: GameState, viewer: Seat | null): PlayerView {
-  const clearings = getMap(s.setup.map).clearings.map(({ id }) => ({
-    id,
-    suit: suitsOf(s, id)[0] as PlayerView['clearings'][number]['suit'],
-    warriors: { ...s.warriors[id] },
-    ruler: rulerOf(s, id),
-  }));
+export function viewFor(s: GameState, viewer: Seat | null, rules: Rules = appRules): PlayerView {
+  const g: Game = { s, rules };
+  const clearings = clearingsOf(g).map((id) => {
+    const { warriors, buildings, tokens, ruin } = at(g, id);
+    return {
+      id,
+      suit: suitsOf(g, id)[0] as PlayerView['clearings'][number]['suit'],
+      warriors: { ...warriors },
+      buildings: buildings.map(({ seat, name }) => ({ seat, name })),
+      tokens: tokens.map(({ seat, name }) => ({ seat, name })),
+      slots: getClearing(mapOf(g), id).slots,
+      ruin: ruin !== null, // never what is under it
+      ruler: rulerOf(g, id),
+    };
+  });
   return {
     you: viewer,
     mapId: s.setup.map,
-    turn: { seat: s.turn.seat, number: s.turn.number },
-    targetScore: rules.targetScore,
-    seats: s.seats.map((p, seat) => ({
-      seat,
-      faction: p.faction,
-      score: p.score,
-      supply: p.supply,
-      handCount: s.hands[seat]?.length ?? 0,
-      clearingsRuled: clearings.filter((c) => c.ruler === seat).length,
-    })),
+    turn: { seat: s.turn.seat, number: s.turn.number, phase: s.turn.phase },
+    targetScore: s.setup.targetScore,
+    seats: [...s.seats.keys()].map((seat) =>
+      seatView(g, seat, viewer, clearings.filter((c) => c.ruler === seat).length),
+    ),
     clearings,
-    hand: viewer === null ? [] : [...(s.hands[viewer] ?? [])],
+    pawns: { ...s.pawns },
+    itemSupply: s.items.map(({ id, item }) => ({ id, item })),
+    hand: viewer === null ? [] : [...handOf(g, viewer)],
+    own: viewer === null ? null : (factionOf(g, viewer).secrets?.(g, viewer) ?? null),
     deckCount: s.deck.length,
     discard: [...s.discard],
+    available: [...s.available],
+    battle: battleView(s),
     waitingOn: s.pending.map(({ seat, kind, lawRef }) => ({ seat, kind, lawRef })),
     decisions: s.pending
       .filter((p) => p.seat === viewer)
@@ -47,32 +61,162 @@ export function viewFor(s: GameState, viewer: Seat | null): PlayerView {
   };
 }
 
+function seatView(g: Game, seat: Seat, viewer: Seat | null, clearingsRuled: number): SeatView {
+  const st = g.s.seats[seat];
+  if (!st) throw new Error(`no seat ${seat}`);
+  const module = factionOf(g, seat);
+  return {
+    seat,
+    faction: st.faction,
+    score: st.score,
+    victory: st.victory,
+    supply: { ...st.supply },
+    boxed: st.boxed,
+    handCount: handOf(g, seat).length,
+    clearingsRuled,
+    crafting: craftingPower(g, seat),
+    items: st.items.map(({ id, item, exhausted, damaged }) => ({ id, item, exhausted, damaged })),
+    play: [...st.play],
+    piles: Object.fromEntries(
+      Object.entries(st.piles).map(([name, cards]) => [
+        name,
+        { count: cards.length, cards: seesPile(module, name, viewer === seat) ? [...cards] : null },
+      ]),
+    ),
+    summary: module.summary(g, seat),
+  };
+}
+
+function battleView(s: GameState): BattleView | null {
+  const b = battleIn({ s });
+  if (!b) return null;
+  const { attacker, defender, ally, dice, sides } = b;
+  return {
+    attacker,
+    defender,
+    ally,
+    at: b.at,
+    stage: s.stack.findLast((f) => f.kind === 'battle')?.step ?? '',
+    dice: dice && [...dice],
+    hits: dice && { attacker: totalHits(sides.attacker), defender: totalHits(sides.defender) },
+  };
+}
+
+function seesPile(module: FactionModule, name: string, isOwner: boolean): boolean {
+  const visibility = module.piles?.[name];
+  if (!visibility) throw new Error(`pile ${name} of ${module.id} has no visibility`);
+  return visibility === 'all' || (visibility === 'owner' && isOwner);
+}
+
 /**
  * Every event type is listed, so a new one won't compile until someone decides who may see it. The default
  * throws rather than passing an unknown event through.
  */
-export function redactEvent(e: GameEvent, viewer: Seat | null): PublicEvent {
-  switch (e.type) {
-    case 'cardMoved': {
-      const visible = (z: Zone) => z.zone === 'discard' || (z.zone === 'hand' && z.seat === viewer);
-      return { ...e, card: visible(e.from) || visible(e.to) ? e.card : null };
+export function redactEvent(
+  s: { setup: { factions: FactionId[] } },
+  e: GameEvent,
+  viewer: Seat | null,
+  rules: Rules = appRules,
+): PublicEvent {
+  const moduleAt = (seat: Seat): FactionModule => {
+    const module = rules.factions[s.setup.factions[seat] ?? ''];
+    if (!module) throw new Error(`no faction for seat ${seat}`);
+    return module;
+  };
+  const sees = (z: Zone): boolean => {
+    switch (z.zone) {
+      case 'deck':
+        return false;
+      case 'hand':
+        return z.seat === viewer;
+      case 'pile':
+        return seesPile(moduleAt(z.seat), z.pile, z.seat === viewer);
+      case 'discard':
+      case 'available':
+      case 'play':
+        return true;
+      default:
+        z satisfies never;
+        throw new Error('this place has no visibility rule');
     }
+  };
+  switch (e.type) {
+    case 'cardMoved':
+      return { ...e, card: sees(e.from) || sees(e.to) ? e.card : null };
     case 'deckShuffled':
       return { type: 'deckShuffled' };
+    case 'pileFilled': {
+      const { type, seat, pile, cards } = e;
+      const seen = sees({ zone: 'pile', seat, pile });
+      return { type, seat, pile, count: cards.length, cards: seen ? cards : null };
+    }
+    case 'handShown': {
+      const { type, seat, to, cards } = e;
+      const seen = viewer === seat || viewer === to;
+      return { type, seat, to, count: cards.length, cards: seen ? cards : null };
+    }
+    case 'ruinsFilled':
+      return { type: 'ruinsFilled' };
+    case 'faction': {
+      const module = moduleAt(e.seat);
+      const event: FactionEvent = module.redact(e.event, viewer === e.seat);
+      return { type: 'faction', seat: e.seat, faction: module.id, event };
+    }
     case 'turnStarted':
-    case 'warriorsPlaced':
-    case 'warriorsMoved':
-    case 'warriorsRemoved':
+    case 'phaseStarted':
+    case 'startingClearing':
+    case 'piecesPlaced':
+    case 'piecesMoved':
+    case 'piecesRemoved':
+    case 'pawnPlaced':
+    case 'warriorsBoxed':
+    case 'itemMoved':
+    case 'itemsChanged':
+    case 'ruinRemoved':
+    case 'craftersActivated':
+    case 'cardCrafted':
+    case 'abilityUsed':
     case 'battleStarted':
+    case 'battleJoined':
     case 'ambushPlayed':
     case 'ambushDeclined':
     case 'diceRolled':
+    case 'hitsCounted':
     case 'battleEnded':
     case 'scored':
+    case 'victoryChanged':
     case 'gameWon':
       return e;
     default:
       e satisfies never;
       throw new Error('this event has no visibility rule');
   }
+}
+
+/** Whether everybody could already know everything that these events tell. If not, they can't simply be undone. */
+export function revealsNothing(s: GameState, events: GameEvent[], rules: Rules = appRules): boolean {
+  return !events.some((e) => {
+    switch (e.type) {
+      case 'diceRolled':
+      case 'deckShuffled':
+      case 'handShown':
+      case 'pileFilled':
+      case 'ruinsFilled':
+        return true;
+      case 'itemMoved':
+        return e.from.zone === 'ruin';
+      case 'cardMoved': {
+        const { from, to } = e;
+        if (from.zone === 'deck') return true;
+        if (from.zone === 'pile') {
+          const module = rules.factions[s.setup.factions[from.seat] ?? ''];
+          if (module?.piles?.[from.pile] === 'none') return true;
+        }
+        // Showing your own card is your own choice. Another player learning it privately can't be taken back.
+        return 'seat' in from && 'seat' in to && from.seat !== to.seat;
+      }
+      default:
+        return false;
+    }
+  });
 }

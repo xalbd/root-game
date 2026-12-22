@@ -1,126 +1,175 @@
 import { getCard } from '../content/index.ts';
-import type { Ctx, FrameHandler } from '../core/runtime.ts';
-import type { ClearingId, Frame, Hits, Option, Seat } from '../core/types.ts';
-import { cardMatches, maxRolledHits, warriorsAt } from './queries.ts';
+import type { Option } from '../core/decisions.ts';
+import type { Battle, Ctx, FrameHandler, SideName } from '../core/module.ts';
+import type { Frame, Seat } from '../core/types.ts';
+import { answerBattleAction, askForBattleAction } from './battleActions.ts';
+import { askForCard, discard, subjectCard } from './cards.ts';
+import { absorbers, assign, losses } from './hits.ts';
+import { allSources, first, some, sourcesOf } from './hooks.ts';
+import { attackersRemain, fightersFor, totalHits } from './inBattle.ts';
+import { removePieces } from './pieces.ts';
+import { matchesClearing } from './queries.ts';
+import { runTriggers } from './triggers.ts';
 
-type Battle = { attacker: Seat; defender: Seat; at: ClearingId; ambush: string | null };
 const data = (f: Frame) => f.data as Battle;
+const SIDES = ['attacker', 'defender'] as const;
 
 /** Law 4.3. Steps follow the Law's own order, so each effect has an obvious place to go. */
 export const battle: FrameHandler = {
   enter(c, f) {
     const b = data(f);
+    const { attacker, defender, at } = b;
     switch (f.step) {
-      case 'start':
-        c.emit({ type: 'battleStarted', attacker: b.attacker, defender: b.defender, at: b.at });
-        return c.goto('ambush');
+      case 'start': {
+        c.emit({ type: 'battleStarted', attacker, defender, at });
+        c.goto('ambush');
+        const triggers = allSources(c).flatMap(({ hooks, self }) => hooks.onBattleStart?.(c, self, b) ?? []);
+        return runTriggers(c, triggers, null);
+      }
       case 'ambush': // 4.3.1
-        return askForAmbush(c, b, b.defender, false) ? undefined : c.goto('roll');
+        if (some(c, attacker, (h, self) => h.ignoresAmbush?.(c, self, b))) return c.goto('beforeRoll');
+        return askForAmbush(c, b, defender, false) ? undefined : c.goto('beforeRoll');
       case 'foil': // 4.3.1.1
-        return askForAmbush(c, b, b.attacker, true) ? undefined : c.goto('ambushHits');
+        return askForAmbush(c, b, attacker, true) ? undefined : c.goto('ambushHits');
       case 'ambushHits': // 4.3.1.2
-        dealHits(c, b, [{ to: b.attacker, by: b.defender, hits: 2 }]);
-        return c.goto('afterAmbush');
+        b.incoming = { attacker: 2, defender: 0 };
+        return takeHits(c, b, 'afterAmbush');
       case 'afterAmbush':
         // Its own step, because effects such as Field Hospitals resolve before this check.
-        return c.goto(warriorsAt(c.s, b.at, b.attacker) === 0 ? 'end' : 'roll');
-      case 'roll':
+        return c.goto(attackersRemain(c, b) ? 'beforeRoll' : 'end');
+      case 'beforeRoll': // 4.3.2
+        return askForBattleAction(c, b, 'beforeRoll') ? undefined : c.goto('roll');
+      case 'roll': // 4.3.3
         roll(c, b);
-        return c.goto('end');
-      case 'end':
-        c.emit({ type: 'battleEnded', attacker: b.attacker, defender: b.defender, at: b.at });
-        return c.pop();
+        return c.goto('afterRoll');
+      case 'afterRoll': // 4.3.4
+        return askForBattleAction(c, b, 'afterRoll') ? undefined : c.goto('count');
+      case 'count': // 4.3.5
+        countHits(c, b);
+        return c.goto('hits');
+      case 'hits': // 4.3.6
+        return takeHits(c, b, 'end');
+      case 'end': {
+        c.emit({ type: 'battleEnded', attacker, defender, at });
+        const triggers = allSources(c).flatMap(({ hooks, self }) => hooks.onBattleEnd?.(c, self, b) ?? []);
+        c.pop();
+        return runTriggers(c, triggers, null);
+      }
       default:
         throw new Error(`unknown battle step ${f.step}`);
     }
   },
-  answer(c, f, d, o) {
+  answer(c, f, d, o, param) {
     const b = data(f);
-    const foil = f.step === 'foil';
-    if (o.subject?.type !== 'card') {
-      c.emit({ type: 'ambushDeclined', seat: d.seat, foil });
-      return c.goto(foil ? 'ambushHits' : 'roll');
+    switch (d.kind) {
+      case 'battle.hits':
+        b.chosen[d.seat === b.attacker ? 'attacker' : 'defender'] = param as Record<string, number>;
+        return;
+      case 'battle.effect':
+        return answerBattleAction(c, b, d.seat, o);
+      default:
+        return answerAmbush(c, f, d.seat, o);
     }
-    const { card } = o.subject;
-    c.emit({ type: 'ambushPlayed', seat: d.seat, card, foil });
-    c.emit({
-      type: 'cardMoved',
-      card,
-      from: { zone: 'hand', seat: d.seat },
-      to: { zone: 'discard' },
-    });
-    c.goto(foil ? 'roll' : 'foil', { ...b, ambush: card });
   },
 };
 
-/**
- * Ask whenever the player holds any card at all. Asking only when they hold an ambush would tell everyone
- * else that they do. An empty hand is public (Law 1.2.1), so skipping then gives nothing away.
- */
 function askForAmbush(c: Ctx, b: Battle, seat: Seat, foil: boolean): boolean {
-  const hand = c.s.hands[seat] ?? [];
-  if (hand.length === 0) return false;
-  const playable: Option[] = hand
-    .filter((id) => getCard(id).kind === 'ambush' && cardMatches(c.s, id, b.at))
-    .map((id) => ({
-      id: `play:${id}`,
-      action: 'ambush',
-      label: `Play ${getCard(id).name}`,
-      subject: { type: 'card', card: id },
-      from: { at: 'hand', seat },
-      to: { at: 'discard' },
-    }));
-  c.ask({
+  return askForCard(c, {
     seat,
     kind: foil ? 'battle.foil' : 'battle.ambush',
     lawRef: foil ? '4.3.1.1' : '4.3.1',
     prompt: foil
       ? 'You were ambushed. Foil it with an ambush of your own?'
       : 'You are being attacked. Play an ambush?',
-    options: [...playable, { id: 'decline', action: 'decline', label: foil ? 'Take the hits' : 'No ambush' }],
-    unavailable:
-      playable.length === 0
-        ? [
-            {
-              action: 'ambush',
-              reason: "You have no ambush card matching this clearing's suit.",
-              lawRef: foil ? '4.3.1.1' : '4.3.1',
-            },
-          ]
-        : [],
+    action: 'ambush',
+    verb: 'Play',
+    to: { zone: 'discard' },
+    fits: (card) => getCard(card).kind === 'ambush' && matchesClearing(c, card, b.at),
+    decline: foil ? 'Take the hits' : 'No ambush',
+    none: "You have no ambush card matching this clearing's suit.",
   });
-  return true;
+}
+
+function answerAmbush(c: Ctx, f: Frame, seat: Seat, o: Option) {
+  const foil = f.step === 'foil';
+  if (o.action === 'decline') {
+    c.emit({ type: 'ambushDeclined', seat, foil });
+    return c.goto(foil ? 'ambushHits' : 'beforeRoll');
+  }
+  const card = subjectCard(o);
+  c.emit({ type: 'ambushPlayed', seat, card, foil });
+  discard(c, seat, card);
+  c.goto(foil ? 'beforeRoll' : 'foil');
 }
 
 function roll(c: Ctx, b: Battle) {
-  const dice: [number, number] = [c.rollDie(), c.rollDie()];
-  const cap = (rolled: number, seat: Seat, extra: number): Hits => ({
-    rolled,
-    capped: Math.min(rolled, maxRolledHits(c.s, seat, b.at)),
-    extra,
+  const dice: [number, number] = [c.random(4), c.random(4)];
+  b.dice = dice;
+  const [low, high] = [Math.min(...dice), Math.max(...dice)];
+  const swapped = some(c, b.defender, (h, self) => h.takesHighRoll?.(c, self, b)); // 8.2.2
+  b.sides.attacker.rolled = swapped ? low : high;
+  b.sides.defender.rolled = swapped ? high : low;
+  for (const side of SIDES) {
+    const own = b.sides[side];
+    const seat = b[side];
+    // 4.3.3.1
+    const max = first(c, seat, (h, self) => h.maxRolledHits?.(c, self, b)) ?? fightersFor(c, b, side);
+    own.capped = Math.min(own.rolled, max);
+    for (const { hooks, self } of sourcesOf(c, seat)) own.extra += hooks.extraHits?.(c, self, b) ?? 0;
+  }
+  // 4.3.5.2
+  const defenseless =
+    first(c, b.defender, (h, self) => h.isDefenseless?.(c, self, b)) ?? fightersFor(c, b, 'defender') === 0;
+  if (defenseless) b.sides.attacker.extra += 1;
+  const hits = ({ rolled, capped, extra }: Battle['sides'][SideName]) => ({ rolled, capped, extra });
+  c.emit({
+    type: 'diceRolled',
+    attacker: b.attacker,
+    defender: b.defender,
+    dice,
+    hits: { attacker: hits(b.sides.attacker), defender: hits(b.sides.defender) },
   });
-  // 4.3.5.2: a defender with no warriors takes an extra hit.
-  const defenseless = warriorsAt(c.s, b.at, b.defender) === 0 ? 1 : 0;
-  const hits = {
-    attacker: cap(Math.max(...dice), b.attacker, defenseless),
-    defender: cap(Math.min(...dice), b.defender, 0),
-  };
-  c.emit({ type: 'diceRolled', attacker: b.attacker, defender: b.defender, dice, hits });
-  dealHits(c, b, [
-    { to: b.defender, by: b.attacker, hits: hits.attacker.capped + hits.attacker.extra },
-    { to: b.attacker, by: b.defender, hits: hits.defender.capped + hits.defender.extra },
-  ]);
 }
 
-/** Law 4.3.6. Both sides' hits land together: remove everything first, then resolve what follows. */
-function dealHits(c: Ctx, b: Battle, sides: { to: Seat; by: Seat; hits: number }[]) {
-  const losses = sides.map((x) => ({
-    ...x,
-    count: Math.min(x.hits, warriorsAt(c.s, b.at, x.to)),
-  }));
-  for (const { to, by, count } of losses) {
-    if (count > 0) c.emit({ type: 'warriorsRemoved', seat: to, actor: by, at: b.at, count });
+function countHits(c: Ctx, b: Battle) {
+  const hits = { attacker: totalHits(b.sides.attacker), defender: totalHits(b.sides.defender) };
+  b.incoming = { attacker: hits.defender, defender: hits.attacker };
+  if (b.used.length > 0) c.emit({ type: 'hitsCounted', attacker: b.attacker, defender: b.defender, hits });
+}
+
+/**
+ * Law 4.3.6. Whoever has a choice makes it first, both sides at once. Then everything lands together, so a side
+ * that is wiped out still deals its own hits.
+ */
+function takeHits(c: Ctx, b: Battle, next: string) {
+  const taken: Record<SideName, Record<string, number>> = { attacker: {}, defender: {} };
+  let asked = false;
+  for (const side of SIDES) {
+    const { fixed, choice } = assign(absorbers(c, b, side), b.incoming[side]);
+    taken[side] = { ...fixed, ...b.chosen[side] };
+    if (!choice || b.chosen[side]) continue;
+    asked = true;
+    c.ask({
+      seat: b[side],
+      kind: 'battle.hits',
+      lawRef: '4.3.6',
+      prompt: `Choose what takes ${choice.total === 1 ? 'the last hit' : `the last ${choice.total} hits`}`,
+      options: [{ id: 'take', action: 'takeHits', label: 'Take the hits', param: choice }],
+      unavailable: [],
+    });
   }
-  // Practice rule, not in the Law: warriors score, so that a game with nothing else in it can end.
-  c.score(losses.map(({ by, count }) => ({ seat: by, points: count, reason: 'practice: warriors removed' })));
+  if (asked) return;
+
+  const lost = SIDES.map((side) => ({ side, ...losses(c, b, side, taken[side]) }));
+  for (const { side, items } of lost) {
+    for (const [key, n] of Object.entries(taken[side])) {
+      b.sides[side].taken[key] = (b.sides[side].taken[key] ?? 0) + n;
+    }
+    if (items.length > 0) c.emit({ type: 'itemsChanged', seat: b[side], ids: items, damaged: true });
+  }
+  b.incoming = { attacker: 0, defender: 0 };
+  b.chosen = {};
+  c.goto(next);
+  const pieces = lost.flatMap((l) => l.pieces);
+  if (pieces.length > 0) removePieces(c, 'battle', pieces);
 }

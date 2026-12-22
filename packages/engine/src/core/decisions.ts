@@ -1,0 +1,74 @@
+import type { CardId, Item, Json, Location, PieceKind, Seat } from './types.ts';
+
+/** The one input an option may need. Anything more complex is a follow-up decision. */
+export type Param =
+  | { type: 'count'; min: number; max: number }
+  | { type: 'subset'; size: number; of: string[]; keys?: ParamKeys }
+  | { type: 'allocate'; total: number; max: Record<string, number>; keys?: ParamKeys };
+/** What the keys of a subset or an allocation stand for, unless they are plain card or clearing ids. */
+export type ParamKeys = Record<string, Subject>;
+
+/**
+ * One legal choice. `subject`, `from` and `to` say what it does on the table, so a client can offer it as a
+ * button, as a click on the board, or as dragging the subject from one place to another.
+ */
+export interface Option {
+  id: string;
+  action: string;
+  label: string;
+  subject?: Subject;
+  from?: Place;
+  to?: Place;
+  target?: Seat;
+  /** A card this spends or gives, when that isn't the subject. */
+  card?: CardId;
+  param?: Param;
+}
+export type Subject =
+  | { type: 'warrior'; seat: Seat }
+  | { type: 'pawn'; seat: Seat }
+  | { type: 'piece'; seat: Seat; kind: PieceKind; name: string }
+  | { type: 'card'; card: CardId }
+  | { type: 'item'; id: string; item: Item };
+export type Place =
+  | Location
+  | { at: 'hand'; seat: Seat }
+  | { at: 'play'; seat: Seat }
+  | { at: 'pile'; seat: Seat; pile: string }
+  /** A seat's items. */
+  | { at: 'items'; seat: Seat }
+  /** Pieces not on the map. */
+  | { at: 'supply'; seat: Seat }
+  | { at: 'deck' }
+  | { at: 'discard' }
+  | { at: 'available' };
+
+/** An action the player might expect but can't take now, and why. */
+export interface Unavailable {
+  action: string;
+  reason: string;
+  lawRef: string;
+}
+
+export interface Decision {
+  id: string;
+  seat: Seat;
+  /** Public: other players see this and `lawRef`, and nothing else about the decision. */
+  kind: string;
+  lawRef: string;
+  prompt: string;
+  options: Option[];
+  unavailable: Unavailable[];
+}
+
+/** With the frame that asked, which gets the answer even if other frames are above it by then. Internal. */
+export interface PendingDecision extends Decision {
+  frame: number;
+}
+
+export interface Intent {
+  /** Never reused, not even after an undo, so a double click or an old tab can't answer a later question. */
+  decisionId: string;
+  optionId: string;
+  param?: Json;
+}

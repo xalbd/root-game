@@ -308,7 +308,7 @@ export function roomState(
     log: {
       from: logFrom,
       entries: session
-        ? attempt(() => session.log.slice(logFrom).map((entry) => redactEntry(entry, seat)), [])
+        ? attempt(() => session.log.slice(logFrom).map((entry) => redactEntry(session, entry, seat)), [])
         : [],
     },
     undo: {
@@ -319,7 +319,7 @@ export function roomState(
   };
 }
 
-function redactEntry(entry: LogEntry, viewer: Seat | null): PublicLogEntry {
+function redactEntry({ state }: Session, entry: LogEntry, viewer: Seat | null): PublicLogEntry {
   if (!('events' in entry)) return entry;
-  return { ...entry, events: entry.events.map((e) => redactEvent(e, viewer)) };
+  return { ...entry, events: entry.events.map((e) => redactEvent(state, e, viewer)) };
 }
