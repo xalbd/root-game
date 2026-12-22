@@ -3,9 +3,18 @@ import { create } from 'zustand';
 import { roomExists } from './api.ts';
 import { type Draft, emptyDraft, type Gesture, perform, toIntent } from './choose.ts';
 import { type Connection, connect, type Status } from './connection.ts';
-import { errorText } from './errors.ts';
+import { errorText, REJOIN_GONE, rejoinEndText } from './errors.ts';
 import { spliceLog } from './log.ts';
-import { forgetToken, loadToken, rejectToken } from './token.ts';
+import { playerName } from './names.ts';
+import {
+  forgetPending,
+  forgetToken,
+  loadPending,
+  loadToken,
+  promotePending,
+  rejectToken,
+  savePending,
+} from './token.ts';
 
 interface RoomStore {
   code: string | null;
@@ -40,6 +49,8 @@ const set = useRoom.setState;
 let connection: Connection | null = null;
 /** What the current socket said hello with. Another tab may have stored a newer token since. */
 let usedToken: string | null = null;
+/** The current socket's token for a request to rejoin, until somebody agrees. Never set together with `usedToken`. */
+let usedPending: string | null = null;
 
 export function enterRoom(code: string) {
   leaveRoom();
@@ -49,7 +60,8 @@ export function enterRoom(code: string) {
     url: `${protocol === 'https:' ? 'wss:' : 'ws:'}//${host}/api/rooms/${code}/ws`,
     token: () => {
       usedToken = loadToken(code);
-      return usedToken;
+      usedPending = usedToken ? null : loadPending(code);
+      return usedToken ?? usedPending;
     },
     onMessage: (m) => receive(code, m),
     onStatus: (status) => set(status === 'live' ? { status } : { status, busy: false }),
@@ -78,8 +90,29 @@ export function receive(code: string, m: ServerMessage) {
       forgetToken(code, usedToken);
       set({ notice: 'You are no longer in this game. You can join again.' });
     }
+    if (m.you !== null && usedPending) {
+      promotePending(code, usedPending);
+      [usedToken, usedPending] = [usedPending, null];
+    }
     set({ room: m, log: next, busy: false, ...(newDecision ? { draft: emptyDraft } : {}) });
     return;
+  }
+  if (m.type === 'rejoinAsked') {
+    savePending(code, m.token);
+    usedPending = m.token;
+    return;
+  }
+  if (m.type === 'rejoinEnded') {
+    forgetPending(code, usedPending);
+    usedPending = null;
+    const { room } = useRoom.getState();
+    if (room) set({ notice: rejoinEndText(playerName(room, m.playerId), m.why) });
+    return;
+  }
+  if (m.error === 'bad-token' && usedPending) {
+    forgetPending(code, usedPending);
+    set({ busy: false, notice: REJOIN_GONE });
+    return reconnect();
   }
   set({ busy: false, notice: errorText(m) });
   if (m.error === 'bad-token') {
@@ -111,4 +144,12 @@ export function gesture(g: Gesture) {
 
 export const dismissNotice = () => set({ notice: null });
 export const watch = () => set({ watching: true });
+export const stopWatching = () => set({ watching: false });
+
+export function askToRejoin(playerId: number) {
+  const { code } = useRoom.getState();
+  // Another tab of this browser is already a player, or has already asked. Show that instead.
+  if (code && (loadToken(code) || loadPending(code))) return reconnect();
+  send({ type: 'askToRejoin', playerId });
+}
 export const notify = (notice: string) => set({ notice });

@@ -56,6 +56,13 @@ describe('saying hello', () => {
     expect(statuses.at(-1)).toBe('live');
     expect(received).toEqual([state]);
   });
+  test('other messages are passed on without a new attempt', () => {
+    goLive();
+    const message = { type: 'rejoinAsked', token: 'x' };
+    FakeSocket.last.receive(message);
+    expect(received.at(-1)).toEqual(message);
+    expect(statuses.at(-1)).toBe('live');
+  });
   test('an error instead of the state means trying again', () => {
     FakeSocket.last.accept();
     FakeSocket.last.receive({ type: 'error', error: 'refused' });

@@ -69,5 +69,5 @@ export function playRandomly(
 
 export const lastEvents = (s: Session) => {
   const e = s.log.at(-1);
-  return e && e.type !== 'undo' ? e.events : [];
+  return e && 'events' in e ? e.events : [];
 };

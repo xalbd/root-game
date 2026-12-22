@@ -2,6 +2,7 @@ import {
   answerUndo,
   applyIntent,
   type LogEntry,
+  logRejoin,
   MAX_PLAYERS,
   MIN_PLAYERS,
   openRequest,
@@ -16,7 +17,14 @@ import {
   undoStatus,
   viewFor,
 } from '@root/engine';
-import type { ClientMessage, ErrorCode, ErrorReply, PublicLogEntry, RoomState } from '@root/protocol';
+import type {
+  ClientMessage,
+  ErrorCode,
+  ErrorReply,
+  PublicLogEntry,
+  RejoinEnd,
+  RoomState,
+} from '@root/protocol';
 import { randomSeed, shuffle } from './random.ts';
 
 /*
@@ -31,18 +39,54 @@ export interface Player {
   seat: Seat | null;
 }
 
+/** Someone without a token wants the place of a player who is away. */
+export interface Rejoin {
+  id: number;
+  playerId: number;
+  /** Becomes the player's when another player agrees. */
+  tokenHash: string;
+  /** Players who can't answer: the one it is about, and any who rejoined since, as they may be the one asking. */
+  barred: number[];
+  expiresAt: number;
+}
+
+/** Who is behind a socket. Both are null for an ordinary spectator. */
+export interface Viewer {
+  playerId: number | null;
+  /** The request to rejoin that they made. It gives them nothing but its status. */
+  rejoinId: number | null;
+}
+
+export const REJOIN_EXPIRY_MS = 24 * 60 * 60 * 1000;
+export const MAX_REJOINS = 4;
+
 export interface Room {
   code: string;
   players: Player[];
   /** Never reused, or the open tab of a player who left would speak for whoever joined next. */
   nextPlayerId: number;
+  /** Open requests, oldest first. */
+  rejoins: Rejoin[];
+  /** Never reused, so a late answer can't count towards a different request. */
+  nextRejoinId: number;
   session: Session | null;
   /** Saved under other rules than the ones running now: it can be looked at, but not played. */
   readOnly: boolean;
 }
 
-export type Outcome = { ok: true; room: Room } | { ok: false; error: ErrorReply };
-export type Action = Exclude<ClientMessage, { type: 'hello' }>;
+/** A request to rejoin that is no longer open, for the host to tell whoever made it. */
+export interface EndedRejoin {
+  id: number;
+  playerId: number;
+  how: 'approved' | RejoinEnd;
+}
+export interface Change {
+  room: Room;
+  ended?: EndedRejoin[];
+}
+export type Outcome = ({ ok: true } & Change) | { ok: false; error: ErrorReply };
+/** What only players can do. */
+export type Action = Exclude<ClientMessage, { type: 'hello' | 'askToRejoin' | 'cancelRejoin' }>;
 
 const refuse = (error: ErrorCode, detail?: string): Outcome & { ok: false } => ({
   ok: false,
@@ -54,6 +98,8 @@ export const newRoom = (code: string): Room => ({
   code,
   players: [],
   nextPlayerId: 1,
+  rejoins: [],
+  nextRejoinId: 1,
   session: null,
   readOnly: false,
 });
@@ -89,6 +135,9 @@ export function act(
   const { session } = room;
   const { seat } = player;
   if (!session || seat === null) return refuse('not-started');
+  if (action.type === 'answerRejoin') {
+    return answerRejoin(room, player, action.requestId, action.approve, connected, now);
+  }
 
   const change = (): SessionResult => {
     switch (action.type) {
@@ -127,17 +176,106 @@ function start(room: Room): Outcome {
   };
 }
 
+export function askToRejoin(
+  room: Room,
+  viewer: Viewer,
+  playerId: number,
+  tokenHash: string,
+  connected: ReadonlySet<number>,
+  now: number,
+): Outcome {
+  if (room.readOnly) return refuse('refused', OLD_RULES);
+  if (!room.session) return refuse('not-started');
+  if (viewer.playerId !== null) return refuse('refused', 'already-playing');
+  if (room.rejoins.some((r) => r.id === viewer.rejoinId)) return refuse('refused', 'already-asked');
+  if (!room.players.some((p) => p.id === playerId)) return refuse('refused', 'no-such-player');
+  if (room.rejoins.length >= MAX_REJOINS) return refuse('refused', 'too-many-rejoins');
+  const id = room.nextRejoinId;
+  const request = { id, playerId, tokenHash, barred: [playerId], expiresAt: now + REJOIN_EXPIRY_MS };
+  const pointless = whyPointless(room, request, connected, now);
+  if (pointless) return refuse('refused', pointless === 'returned' ? 'player-is-here' : pointless);
+  return { ok: true, room: { ...room, rejoins: [...room.rejoins, request], nextRejoinId: id + 1 } };
+}
+
+export function cancelRejoin(room: Room, { rejoinId }: Viewer): Outcome {
+  const request = room.rejoins.find((r) => r.id === rejoinId);
+  return request
+    ? { ok: true, ...endRejoins(room, [[request, 'cancelled']]) }
+    : refuse('refused', 'no-rejoin');
+}
+
+function answerRejoin(
+  room: Room,
+  by: Player,
+  id: number,
+  approve: boolean,
+  connected: ReadonlySet<number>,
+  now: number,
+): Outcome {
+  const request = room.rejoins.find((r) => r.id === id && !r.barred.includes(by.id));
+  const player = room.players.find((p) => p.id === request?.playerId);
+  if (!request || !player || whyPointless(room, request, connected, now))
+    return refuse('refused', 'no-rejoin');
+  if (!approve) return { ok: true, ...endRejoins(room, [[request, 'declined']]) };
+
+  const others = room.rejoins.filter((r) => r !== request && r.playerId === player.id);
+  const next = endRejoins(room, [[request, 'approved'], ...others.map((r) => [r, 'returned'] as const)]);
+  const { session, players, rejoins } = next.room;
+  return {
+    ok: true,
+    ended: next.ended,
+    room: {
+      ...next.room,
+      players: players.map((p) => (p === player ? { ...p, tokenHash: request.tokenHash } : p)),
+      rejoins: rejoins.map((r) => ({ ...r, barred: [...r.barred, player.id] })),
+      session:
+        session && player.seat !== null && by.seat !== null
+          ? logRejoin(session, player.seat, by.seat)
+          : session,
+    },
+  };
+}
+
+/** Why nobody can agree to this request any more, or null if they can. */
+function whyPointless(
+  room: Room,
+  request: Rejoin,
+  connected: ReadonlySet<number>,
+  now: number,
+): 'game-over' | 'returned' | 'expired' | null {
+  if (room.session?.state.winners.length) return 'game-over';
+  if (connected.has(request.playerId)) return 'returned';
+  return request.expiresAt <= now ? 'expired' : null;
+}
+
+export function endPointlessRejoins(room: Room, connected: ReadonlySet<number>, now: number) {
+  return endRejoins(
+    room,
+    room.rejoins.flatMap((r) => {
+      const why = whyPointless(room, r, connected, now);
+      return why ? [[r, why] as const] : [];
+    }),
+  );
+}
+
+function endRejoins(room: Room, ends: (readonly [Rejoin, EndedRejoin['how']])[]) {
+  return {
+    room: { ...room, rejoins: room.rejoins.filter((r) => !ends.some(([end]) => end === r)) },
+    ended: ends.map(([{ id, playerId }, how]) => ({ id, playerId, how })),
+  };
+}
+
 /** Everything one viewer may see. Player fields are listed one by one, so that token hashes stay here. */
 export function roomState(
   room: Room,
-  viewer: number | null,
+  viewer: Viewer,
   logFrom: number,
   connected: ReadonlySet<number>,
   now: number,
 ): RoomState {
   const { session } = room;
   // A player who was removed becomes a spectator.
-  const you = room.players.find((p) => p.id === viewer);
+  const you = room.players.find((p) => p.id === viewer.playerId);
   const seat = you?.seat ?? null;
   // The current rules may not be able to read an old game. Show what they can.
   const attempt = <T>(f: () => T, otherwise: T): T => {
@@ -150,6 +288,9 @@ export function roomState(
   };
   const view = session && attempt(() => viewFor(session.state, seat), null);
   const request = session && openRequest(session, now);
+  const mine = room.rejoins.find((r) => r.id === viewer.rejoinId);
+  const toAnswer = you ? room.rejoins.filter((r) => !r.barred.includes(you.id)) : [];
+  const publicRejoin = ({ id, playerId }: Rejoin) => ({ id, playerId });
   return {
     type: 'state',
     code: room.code,
@@ -174,10 +315,11 @@ export function roomState(
       mode: session && seat !== null && !room.readOnly ? undoStatus(session, seat).mode : 'none',
       request: request && { id: request.id, by: request.by, approvals: request.approvals },
     },
+    rejoin: { mine: mine ? publicRejoin(mine) : null, toAnswer: toAnswer.map(publicRejoin) },
   };
 }
 
 function redactEntry(entry: LogEntry, viewer: Seat | null): PublicLogEntry {
-  if (entry.type === 'undo') return entry;
+  if (!('events' in entry)) return entry;
   return { ...entry, events: entry.events.map((e) => redactEvent(e, viewer)) };
 }

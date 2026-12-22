@@ -1,5 +1,5 @@
 import { type CardId, type ClearingId, type FactionId, getCard, getMap, type Seat } from '@root/engine';
-import type { PlayerInfo } from '@root/protocol';
+import type { PlayerInfo, RoomState } from '@root/protocol';
 
 export type Shape = 'circle' | 'square' | 'triangle' | 'diamond';
 export interface FactionLook {
@@ -52,6 +52,14 @@ export function makeNames(players: PlayerInfo[], factions: FactionId[], mapId: s
     },
     card: (id) => getCard(id).name,
   };
+}
+
+/** What a player is called in this game, also by someone who only knows their id. */
+export function playerName({ players, view }: RoomState, id: number): string {
+  const player = players.find((p) => p.id === id);
+  if (!player || player.seat === null || !view) return player?.name ?? 'that player';
+  const factions = view.seats.map((s) => s.faction);
+  return makeNames(players, factions, view.mapId).seat(player.seat);
 }
 
 export const count = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;

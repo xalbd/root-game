@@ -7,7 +7,18 @@ import {
   type ServerMessage,
 } from '@root/protocol';
 import { newToken, sha256 } from './random.ts';
-import { act, join, newRoom, type Room, roomState } from './room.ts';
+import {
+  act,
+  askToRejoin,
+  type Change,
+  cancelRejoin,
+  endPointlessRejoins,
+  join,
+  newRoom,
+  type Room,
+  roomState,
+  type Viewer,
+} from './room.ts';
 import { lastChanged, loadRoom, saveRoom } from './store.ts';
 
 const KEEP_ROOM_MS = 90 * 24 * 60 * 60 * 1000;
@@ -16,8 +27,7 @@ const MAX_SOCKETS_PER_PLAYER = 5;
 const MAX_MESSAGE_LENGTH = 4096;
 const FLOOD = { messages: 50, perMs: 5000 };
 
-interface Viewer {
-  playerId: number | null;
+interface Audience extends Viewer {
   /** How many log entries it has been sent. */
   logSent: number;
 }
@@ -26,11 +36,11 @@ interface Attachment {
   /** Rises with each socket, so the lowest is the oldest. */
   order: number;
   /** Null until it says hello. */
-  viewer: Viewer | null;
+  viewer: Audience | null;
 }
 const attached = (ws: WebSocket) => ws.deserializeAttachment() as Attachment;
 const viewerOf = (ws: WebSocket) => attached(ws).viewer;
-const setViewer = (ws: WebSocket, viewer: Viewer) =>
+const setViewer = (ws: WebSocket, viewer: Audience) =>
   ws.serializeAttachment({ ...attached(ws), viewer } satisfies Attachment);
 
 /** Adapts one room to Cloudflare: storage, sockets and clean-up. The rules of a room are in room.ts. */
@@ -63,7 +73,7 @@ export class GameRoom extends DurableObject<Env> {
     // Others may have joined during the await, so nothing read before it may be used after it.
     const outcome = join(this.#room, name, tokenHash);
     if (!outcome.ok) return outcome.error;
-    this.#commit(outcome.room);
+    this.#commit(outcome);
     return { playerId: outcome.playerId, token };
   }
 
@@ -104,11 +114,18 @@ export class GameRoom extends DurableObject<Env> {
     this.#disconnected(ws);
   }
 
-  /** Set once, when the room is created. If it was used since, wait again, so that moves needn't touch it. */
+  /**
+   * Set when the room is created. If it was used since, wait again, so that moves needn't touch it. Requests to
+   * rejoin bring it forward, so that whoever is waiting hears when time is up.
+   */
   override async alarm() {
     if (!this.#room) return;
+    this.#tidyRejoins();
     const expires = lastChanged(this.ctx.storage.sql) + KEEP_ROOM_MS;
-    if (expires > Date.now()) return this.ctx.storage.setAlarm(expires);
+    if (expires > Date.now()) {
+      const next = Math.min(expires, ...this.#room.rejoins.map((r) => r.expiresAt));
+      return this.ctx.storage.setAlarm(next);
+    }
     // First, because an alarm that fails runs again, and must then still find the room.
     await this.ctx.storage.deleteAll();
     this.#room = null;
@@ -123,38 +140,93 @@ export class GameRoom extends DurableObject<Env> {
 
     if (message.type === 'hello') {
       const { token } = message;
-      let playerId: number | null = null;
+      const viewer: Viewer = { playerId: null, rejoinId: null };
       if (token !== undefined) {
         // Holds back the messages behind this one, which rely on knowing who is speaking.
         const hash = await this.ctx.blockConcurrencyWhile(() => sha256(token));
         const player = this.#room.players.find((p) => p.tokenHash === hash);
-        if (!player) return fail({ error: 'bad-token' });
-        playerId = player.id;
+        const request = this.#room.rejoins.find((r) => r.tokenHash === hash);
+        if (player) viewer.playerId = player.id;
+        else if (request) viewer.rejoinId = request.id;
+        else return fail({ error: 'bad-token' });
       }
       const before = this.#connected();
-      setViewer(ws, { playerId, logSent: 0 });
-      if (playerId !== null) this.#closeExtras(ws, playerId);
+      setViewer(ws, { ...viewer, logSent: 0 });
+      if (viewer.playerId !== null) this.#closeExtras(ws, viewer.playerId);
+      if (this.#tidyRejoins()) return;
       const after = this.#connected();
       return after.symmetricDifference(before).size > 0 ? this.#broadcast() : this.#show(ws, after);
     }
 
     const viewer = viewerOf(ws);
     if (!viewer) return fail({ error: 'bad-message', detail: 'Say hello first.' });
-    const connected = this.#connected();
-    const outcome = act(this.#room, viewer.playerId, message, connected, Date.now());
-    if (!outcome.ok) {
-      // The player acted on something that isn't so. The error comes last, so that it stays on screen.
-      this.#show(ws, connected);
-      return fail(outcome.error);
-    }
-    this.#commit(outcome.room);
+    if (message.type === 'askToRejoin') return this.#askToRejoin(ws, message.playerId);
+    const outcome =
+      message.type === 'cancelRejoin'
+        ? cancelRejoin(this.#room, viewer)
+        : act(this.#room, viewer.playerId, message, this.#connected(), Date.now());
+    if (outcome.ok) this.#commit(outcome);
+    this.#tidyRejoins();
+    if (!outcome.ok) this.#refuse(ws, outcome.error);
+  }
+
+  async #askToRejoin(ws: WebSocket, playerId: number) {
+    const token = newToken();
+    const tokenHash = await this.ctx.blockConcurrencyWhile(() => sha256(token));
+    const viewer = viewerOf(ws);
+    if (!this.#room || !viewer) return;
+    const now = Date.now();
+    const outcome = askToRejoin(this.#room, viewer, playerId, tokenHash, this.#connected(), now);
+    if (!outcome.ok) return this.#refuse(ws, outcome.error);
+    this.#save(outcome.room);
+    const request = outcome.room.rejoins.at(-1);
+    if (!request) return;
+    setViewer(ws, { ...viewer, rejoinId: request.id });
+    send(ws, { type: 'rejoinAsked', token });
+    this.#broadcast();
+    const alarm = await this.ctx.storage.getAlarm();
+    if (alarm === null || alarm > request.expiresAt) await this.ctx.storage.setAlarm(request.expiresAt);
+  }
+
+  /** They acted on something that isn't so. The error comes last, so that it stays on screen. */
+  #refuse(ws: WebSocket, error: ErrorReply) {
+    this.#show(ws, this.#connected());
+    send(ws, { type: 'error', ...error });
   }
 
   /** Saved first, so nobody ever sees a move that a crash could take back. */
-  #commit(next: Room) {
+  #commit({ room, ended = [] }: Change) {
+    this.#save(room);
+    const afterwards: (() => void)[] = [];
+    for (const ws of this.#sockets()) {
+      const viewer = viewerOf(ws);
+      const end = ended.find((e) => e.id === viewer?.rejoinId);
+      if (!viewer || !end) continue;
+      const { playerId, how } = end;
+      if (how === 'approved') {
+        // The log they have is a spectator's, so they need all of it again.
+        setViewer(ws, { playerId, rejoinId: null, logSent: 0 });
+        this.#closeExtras(ws, playerId);
+      } else {
+        setViewer(ws, { ...viewer, rejoinId: null });
+        afterwards.push(() => send(ws, { type: 'rejoinEnded', playerId, why: how }));
+      }
+    }
+    this.#broadcast();
+    for (const tell of afterwards) tell();
+  }
+
+  #save(next: Room) {
     saveRoom(this.ctx.storage, this.#room, next, Date.now());
     this.#room = next;
-    this.#broadcast();
+  }
+
+  /** Ends the requests that nobody can agree to any more. True if there were any, and then everyone is told. */
+  #tidyRejoins(): boolean {
+    if (!this.#room) return false;
+    const tidied = endPointlessRejoins(this.#room, this.#connected(), Date.now());
+    if (tidied.ended.length > 0) this.#commit(tidied);
+    return tidied.ended.length > 0;
   }
 
   #broadcast() {
@@ -166,7 +238,7 @@ export class GameRoom extends DurableObject<Env> {
   #show(ws: WebSocket, connected: Set<number>) {
     const viewer = viewerOf(ws);
     if (!this.#room || !viewer) return;
-    const state = roomState(this.#room, viewer.playerId, viewer.logSent, connected, Date.now());
+    const state = roomState(this.#room, viewer, viewer.logSent, connected, Date.now());
     if (!send(ws, state)) return;
     const logSent = state.log.from + state.log.entries.length;
     if (logSent !== viewer.logSent) setViewer(ws, { ...viewer, logSent });

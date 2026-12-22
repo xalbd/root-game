@@ -5,6 +5,7 @@ import { joinRoom } from '../lib/api.ts';
 import { notify, reconnect, send, useRoom, watch } from '../lib/store.ts';
 import { saveToken } from '../lib/token.ts';
 import { PersonalLink, RoomLink } from './Links.tsx';
+import { canRejoin, RejoinChoices, RejoinWaiting } from './Rejoin.tsx';
 import { ConnectionStatus, Notice } from './Status.tsx';
 
 export function Lobby({ room }: { room: RoomState }) {
@@ -19,6 +20,7 @@ export function Lobby({ room }: { room: RoomState }) {
         <ConnectionStatus />
       </header>
       <Notice />
+      {room.rejoin.mine && <RejoinWaiting room={room} request={room.rejoin.mine} />}
       {!joined && (room.view || !room.readOnly) && <Welcome room={room} watching={watching} />}
       <Players room={room} />
       {joined && room.status === 'lobby' && !room.readOnly && <Start room={room} />}
@@ -37,14 +39,16 @@ function Welcome({ room, watching }: { room: RoomState; watching: boolean }) {
   if (room.status !== 'lobby') {
     return (
       <section className="panel grid gap-3 p-4">
-        <h2 className="text-lg font-semibold">This game has already started</h2>
-        <p className="text-sm text-muted">
-          You can watch it. If you are one of the players, open your personal link on this device to get your
-          seat back.
+        <h2 className="text-lg font-semibold">
+          {room.status === 'finished' ? 'This game is over' : 'This game has already started'}
+        </h2>
+        {canRejoin(room) && <RejoinChoices room={room} />}
+        <p className="flex flex-wrap items-center gap-2 text-sm text-muted">
+          {room.rejoin.mine ? 'You can watch in the meantime.' : 'Not one of the players?'}
+          <button type="button" className="btn" onClick={watch}>
+            Just watch
+          </button>
         </p>
-        <button type="button" className="btn btn-main w-fit" onClick={watch}>
-          Watch
-        </button>
       </section>
     );
   }

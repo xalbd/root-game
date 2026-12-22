@@ -2,6 +2,7 @@ import { expect, test } from 'vitest';
 import {
   answerUndo,
   applyIntent,
+  logRejoin,
   type RngState,
   requestUndo,
   type Session,
@@ -96,6 +97,12 @@ test('a refused, withdrawn, expired or overtaken request does nothing', () => {
   // A late yes to the first request can't approve a second one.
   const again = ok(requestUndo(ok(answerUndo(asked, 1, id, false, 1, fresh)), 0, 2, fresh));
   expect(answerUndo(again, 1, id, true, 3, fresh)).toEqual({ ok: false, error: 'no-request' });
+});
+
+test('a line about rejoining changes nothing but the log', () => {
+  const s = ok(requestUndo(act(newSession(), 0, 'draw'), 0, 0, fresh));
+  const after = logRejoin(s, 1, 0);
+  expect(after).toEqual({ ...s, log: [...s.log, { type: 'rejoin', version: s.version, seat: 1, by: 0 }] });
 });
 
 test('there is nothing to undo at the start', () => {

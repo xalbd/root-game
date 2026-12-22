@@ -279,6 +279,7 @@ describe('arriving', () => {
     view: null,
     log: { from: 0, entries: [] },
     undo: { mode: 'none', request: null },
+    rejoin: { mine: null, toAnswer: [] },
   };
   test('a room link offers to join or watch, and does neither by itself', () => {
     const fetch = vi.fn();
@@ -292,8 +293,107 @@ describe('arriving', () => {
   test('a spectator has to choose to watch a game that has started', () => {
     show(roomFor(newGame(2), null));
     expect(screen.queryByRole('region', { name: 'Whose turn it is' })).toBeNull();
-    click('Watch');
+    click('Just watch');
     expect(banner()).toContain('Waiting on Ana');
     expect(screen.queryByRole('button', { name: /undo/i })).toBeNull();
+  });
+  test('a finished or read-only game offers nobody to rejoin as', () => {
+    const won = { ...gone(roomFor(newGame(2), null), 'Ana'), status: 'finished' as const };
+    show(won);
+    expect(screen.getByRole('heading', { name: 'This game is over' })).toBeTruthy();
+    expect(screen.queryByRole('button', { name: /Rejoin/ })).toBeNull();
+    serve({ ...won, status: 'playing', readOnly: true });
+    expect(screen.queryByRole('button', { name: /Rejoin/ })).toBeNull();
+    click('Just watch');
+    expect(screen.queryByRole('button', { name: /Rejoin/ })).toBeNull();
+  });
+});
+
+const gone = (room: RoomState, ...names: string[]): RoomState => ({
+  ...room,
+  players: room.players.map((p) => ({ ...p, connected: !names.includes(p.name) })),
+});
+
+describe('rejoining', () => {
+  const watcher = roomFor(newGame(3), null);
+  const asking: RoomState = {
+    ...gone(watcher, 'Ben'),
+    rejoin: { mine: { id: 7, playerId: 2 }, toAnswer: [] },
+  };
+  const seated = (...toAnswer: RoomState['rejoin']['toAnswer']): RoomState => ({
+    ...gone(roomFor(newGame(3), 0), 'Ben', 'Cat'),
+    rejoin: { mine: null, toAnswer },
+  });
+  const prompt = () => screen.getByRole('region', { name: 'Request to rejoin' }).textContent;
+
+  test('offers only players who are away', () => {
+    show(gone(watcher, 'Ben'));
+    expect(screen.getByRole('heading', { name: 'This game has already started' })).toBeTruthy();
+    expect(screen.getByRole('heading', { name: 'Rejoin as' })).toBeTruthy();
+    expect(button('Just watch')).toBeTruthy();
+    expect(screen.getAllByRole('button', { name: /^Rejoin as/ }).map((b) => b.textContent)).toEqual([
+      'BLBen',
+    ]);
+    click('Rejoin as Ben');
+    expect(sent()).toEqual([{ type: 'askToRejoin', playerId: 2 }]);
+  });
+  test('says so when nobody is away, and points to the personal link', () => {
+    show(watcher);
+    expect(
+      screen.getByText(/Every player is connected, so there is nobody to rejoin as.*personal link/),
+    ).toBeTruthy();
+    expect(screen.queryByRole('button', { name: /^Rejoin as/ })).toBeNull();
+  });
+  test('players with the same name can be told apart', () => {
+    show({
+      ...gone(watcher, 'Ben', 'Cat'),
+      players: watcher.players.map((p) => ({ ...p, name: 'Ben', connected: false })),
+    });
+    expect(button('Rejoin as Ben (Blue)')).toBeTruthy();
+    expect(button('Rejoin as Ben (Green)')).toBeTruthy();
+  });
+  test('someone who is watching can go back to the choice', () => {
+    show(gone(watcher, 'Ben'));
+    click('Just watch');
+    click('Rejoin as a player');
+    expect(button('Rejoin as Ben')).toBeTruthy();
+  });
+  test('waiting can be cancelled, on both screens', () => {
+    show(asking);
+    const waiting = () => screen.getByRole('region', { name: 'Your request to rejoin' }).textContent;
+    expect(waiting()).toContain('Waiting for another player to confirm');
+    expect(waiting()).toContain(
+      'You asked to rejoin as Ben. If they want to check, your request is number 7',
+    );
+    expect(screen.queryByRole('button', { name: 'Rejoin as Ben' })).toBeNull();
+    click('Just watch');
+    expect(banner()).toContain('Waiting on Ana');
+    expect(waiting()).toContain('Waiting for another player to confirm');
+    expect(screen.queryByRole('button', { name: 'Rejoin as a player' })).toBeNull();
+    click('Cancel request');
+    expect(sent()).toEqual([{ type: 'cancelRejoin' }]);
+  });
+  test('the others are warned before they say yes, and can play on', () => {
+    show(seated({ id: 7, playerId: 2 }));
+    expect(prompt()).toContain(
+      "Someone wants to rejoin as Ben.Only agree if you know it's Ben: they will see Ben's hand.",
+    );
+    expect(prompt()).not.toContain('This is request');
+    expect(button('End turn').matches(':disabled')).toBe(false);
+    click("Yes, that's Ben");
+    serve(seated({ id: 7, playerId: 2 }));
+    click('No');
+    expect(sent()).toEqual([
+      { type: 'answerRejoin', requestId: 7, approve: true },
+      { type: 'answerRejoin', requestId: 7, approve: false },
+    ]);
+  });
+  test('several requests are answered one by one, by number', () => {
+    show(seated({ id: 7, playerId: 2 }, { id: 8, playerId: 2 }, { id: 9, playerId: 3 }));
+    expect(prompt()).toContain(
+      'This is request 7, and 2 more are waiting. Ask Ben for the number of theirs.',
+    );
+    serve(seated({ id: 9, playerId: 3 }));
+    expect(prompt()).toContain('Someone wants to rejoin as Cat.');
   });
 });

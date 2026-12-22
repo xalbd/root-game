@@ -2,10 +2,14 @@ import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import { parsePath, readCode } from './router.ts';
 import {
   captureToken,
+  forgetPending,
   forgetToken,
+  loadPending,
   loadToken,
   personalLink,
+  promotePending,
   rejectToken,
+  savePending,
   saveToken,
   tokenInFragment,
 } from './token.ts';
@@ -13,6 +17,7 @@ import {
 const CODE = 'BCDFGH';
 beforeEach(() => {
   rejectToken(CODE, loadToken(CODE));
+  forgetPending(CODE, loadPending(CODE));
   history.replaceState(null, '', '/');
 });
 afterEach(() => vi.restoreAllMocks());
@@ -71,6 +76,23 @@ describe('stored tokens', () => {
     });
     saveToken(CODE, 'kept');
     expect(loadToken(CODE)).toBe('kept');
+  });
+});
+
+describe('pending tokens', () => {
+  test('are kept apart, and become the token once somebody agrees', () => {
+    savePending(CODE, 'new');
+    expect(loadToken(CODE)).toBeNull();
+    promotePending(CODE, 'new');
+    expect([loadToken(CODE), loadPending(CODE)]).toEqual(['new', null]);
+    promotePending(CODE, 'new'); // another tab hears of it too
+    expect(loadToken(CODE)).toBe('new');
+  });
+  test('never replace a token that may still work', () => {
+    saveToken(CODE, 'mine');
+    savePending(CODE, 'new');
+    promotePending(CODE, 'new');
+    expect([loadToken(CODE), loadPending(CODE)]).toEqual(['mine', 'new']);
   });
 });
 

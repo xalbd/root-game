@@ -37,7 +37,7 @@ export function act(s: Session, optionId: string, param?: Json): Session {
 }
 
 export const publicLog = (s: Session, viewer: Seat | null): PublicLogEntry[] =>
-  s.log.map((e) => (e.type === 'undo' ? e : { ...e, events: e.events.map((x) => redactEvent(x, viewer)) }));
+  s.log.map((e) => ('events' in e ? { ...e, events: e.events.map((x) => redactEvent(x, viewer)) } : e));
 
 export function roomFor(s: Session, viewer: Seat | null): RoomState {
   const view = viewFor(s.state, viewer);
@@ -57,6 +57,7 @@ export function roomFor(s: Session, viewer: Seat | null): RoomState {
     view,
     log: { from: 0, entries: publicLog(s, viewer) },
     undo: { mode: viewer === null ? 'none' : undoStatus(s, viewer).mode, request: null },
+    rejoin: { mine: null, toAnswer: [] },
   };
 }
 

@@ -16,7 +16,9 @@ export type LogEntry =
   | { type: 'start'; version: number; events: GameEvent[] }
   | { type: 'step'; version: number; seat: Seat; events: GameEvent[] }
   /** Actions after `toVersion` were taken back. They stay in the log, marked by this entry. */
-  | { type: 'undo'; version: number; seat: Seat; toVersion: number; agreed: boolean };
+  | { type: 'undo'; version: number; seat: Seat; toVersion: number; agreed: boolean }
+  /** `seat` is played from a new device, as `by` confirmed. Not part of the game: the version stays the same. */
+  | { type: 'rejoin'; version: number; seat: Seat; by: Seat };
 
 export interface UndoRequest {
   id: number;
@@ -83,6 +85,11 @@ export function applyIntent(s: Session, seat: Seat, intent: Intent): SessionResu
     },
   };
 }
+
+export const logRejoin = (s: Session, seat: Seat, by: Seat): Session => ({
+  ...s,
+  log: [...s.log, { type: 'rejoin', version: s.version, seat, by }],
+});
 
 export type UndoStatus = { mode: 'none' } | { mode: 'free' | 'ask'; toVersion: number };
 

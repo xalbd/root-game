@@ -1,8 +1,8 @@
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import { FakeSocket } from '../test/fakeSocket.ts';
 import { newGame, roomFor } from '../test/fixtures.ts';
-import { enterRoom, leaveRoom, useRoom } from './store.ts';
-import { loadToken, saveToken } from './token.ts';
+import { askToRejoin, enterRoom, leaveRoom, useRoom } from './store.ts';
+import { forgetPending, forgetToken, loadPending, loadToken, savePending, saveToken } from './token.ts';
 
 const CODE = 'BCDFGH';
 const player = roomFor(newGame(2), 0);
@@ -50,6 +50,92 @@ describe('losing your place', () => {
     expect(hello().token).toBe('second');
     FakeSocket.last.receive({ type: 'error', error: 'bad-token' });
     expect(loadToken(CODE)).toBeNull();
+  });
+});
+
+describe('asking to rejoin', () => {
+  const asking = { ...outsider, rejoin: { mine: { id: 1, playerId: 1 }, toAnswer: [] } };
+  const receive = (m: unknown) => FakeSocket.last.receive(m);
+  const tokens = () => [loadToken(CODE), loadPending(CODE)];
+  /** Everything ever sent, by any socket. */
+  const sent = () => FakeSocket.all.flatMap((s) => s.sent.map((text) => JSON.parse(text)));
+
+  beforeEach(() => {
+    forgetToken(CODE, loadToken(CODE));
+    forgetPending(CODE, loadPending(CODE));
+    enterRoom(CODE);
+    FakeSocket.last.accept();
+    receive(outsider);
+  });
+  const ask = () => {
+    askToRejoin(1);
+    receive({ type: 'rejoinAsked', token: 'pending' });
+    receive(asking);
+  };
+
+  test('keeps the new token apart until somebody agrees, and then uses it', () => {
+    ask();
+    expect(sent().at(-1)).toEqual({ type: 'askToRejoin', playerId: 1 });
+    expect(tokens()).toEqual([null, 'pending']);
+    expect(useRoom.getState().busy).toBe(false);
+    const sockets = FakeSocket.all.length;
+    receive(player);
+    expect(tokens()).toEqual(['pending', null]);
+    expect(FakeSocket.all).toHaveLength(sockets); // without starting again
+  });
+  test('goes on after a reload, also when it was agreed to in the meantime', () => {
+    ask();
+    enterRoom(CODE);
+    FakeSocket.last.accept();
+    expect(hello()).toEqual({ type: 'hello', token: 'pending' });
+    receive(asking);
+    expect(tokens()).toEqual([null, 'pending']);
+    enterRoom(CODE);
+    FakeSocket.last.accept();
+    receive(player);
+    expect(tokens()).toEqual(['pending', null]);
+  });
+  test.each([
+    ['declined', "Another player answered that you aren't Ana"],
+    ['returned', 'Ana is back in the game'],
+    ['expired', 'within 24 hours'],
+    ['cancelled', 'You cancelled your request to rejoin as Ana'],
+    ['game-over', 'The game is over'],
+  ])('%s: the token is cleared and the reason is shown', (why, text) => {
+    ask();
+    receive(outsider);
+    receive({ type: 'rejoinEnded', playerId: 1, why });
+    expect(tokens()).toEqual([null, null]);
+    expect(useRoom.getState().notice).toContain(text);
+  });
+  test('a request that ended while you were away is explained, and no link is blamed', () => {
+    ask();
+    enterRoom(CODE);
+    FakeSocket.last.accept();
+    receive({ type: 'error', error: 'bad-token' });
+    expect(tokens()).toEqual([null, null]);
+    expect(useRoom.getState().notice).toContain('Your request to rejoin is no longer open');
+    FakeSocket.last.accept();
+    expect(hello()).toEqual({ type: 'hello' });
+  });
+  test('a token that works comes before a pending one, and is not replaced by it', () => {
+    ask();
+    storeElsewhere('mine');
+    receive(player);
+    expect(tokens()).toEqual(['mine', 'pending']);
+    enterRoom(CODE);
+    FakeSocket.last.accept();
+    expect(hello().token).toBe('mine');
+    receive({ type: 'error', error: 'bad-token' });
+    FakeSocket.last.accept();
+    expect(hello().token).toBe('pending');
+  });
+  test('a second tab shows the request that is already open', () => {
+    savePending(CODE, 'pending');
+    askToRejoin(2);
+    FakeSocket.last.accept();
+    expect(hello().token).toBe('pending');
+    expect(sent().some((m) => m.type === 'askToRejoin')).toBe(false);
   });
 });
 

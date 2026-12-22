@@ -1,12 +1,12 @@
 import { expect } from '@playwright/test';
-import type { PublicLogEntry } from '@root/protocol';
+import type { PublicLogEntry, ServerMessage } from '@root/protocol';
 import type { Person } from './person.ts';
 
 const CARD_ID = /\b(?:ambush|plain)-(?:fox|rabbit|mouse|bird)-\d+\b/g;
 
 /** Playing an ambush is the only way a card becomes public in this game. */
 const played = (entry: PublicLogEntry): string[] =>
-  entry.type === 'undo' ? [] : entry.events.flatMap((e) => (e.type === 'ambushPlayed' ? [e.card] : []));
+  'events' in entry ? entry.events.flatMap((e) => (e.type === 'ambushPlayed' ? [e.card] : [])) : [];
 
 /**
  * Looks at every message each person was sent. It may name a card only if that card had been in the person's own
@@ -50,14 +50,18 @@ export function expectSecretsKept(people: Person[]): number {
   return looked;
 }
 
-/** A token may travel only in the first message of a socket, and in the reply to joining. */
+/** A token may travel only in the first message of a socket, and in the reply to whoever joins or asks to rejoin. */
 export function expectTokensPrivate(people: Person[]) {
   const tokens = people.flatMap((p) => [...p.tokens]);
   const leaks = people.flatMap((p) =>
     tokens.flatMap((token) => [
       ...p.urls.filter((url) => url.includes(token)).map((url) => `${p.name} requested ${url}`),
-      ...p.received.filter((text) => text.includes(token)).map(() => `${p.name} was sent a token`),
+      ...p.received
+        .filter((text) => text.includes(token) && !(p.tokens.has(token) && isReplyToAsking(text)))
+        .map(() => `${p.name} was sent a token`),
     ]),
   );
   expect(leaks).toEqual([]);
 }
+
+const isReplyToAsking = (text: string) => (JSON.parse(text) as ServerMessage).type === 'rejoinAsked';

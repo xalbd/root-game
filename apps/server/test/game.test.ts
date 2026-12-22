@@ -62,7 +62,7 @@ test('hidden cards never reach the wire', async () => {
   await play(game, defender, `play:${card}`);
   await play(game, attacker, 'decline');
   // Go through the deck, because a reshuffle records the new order.
-  const events = () => game.spectator.log.flatMap((e) => (e.type === 'undo' ? [] : e.events));
+  const events = () => game.spectator.log.flatMap((e) => ('events' in e ? e.events : []));
   while (!events().some((e) => e.type === 'deckShuffled')) {
     const now = game.seats.findIndex((t) => t.latest.view?.decisions.length);
     await play(game, now, seat(game, now).decision.options.some((o) => o.id === 'draw') ? 'draw' : 'end');
@@ -71,7 +71,7 @@ test('hidden cards never reach the wire', async () => {
   const log = await query<{ json: string }>(game.code, 'SELECT json FROM log ORDER BY idx');
   const moves = log
     .map((r) => JSON.parse(r.json) as LogEntry)
-    .flatMap((e) => (e.type === 'undo' ? [] : e.events))
+    .flatMap((e) => ('events' in e ? e.events : []))
     .filter((e) => e.type === 'cardMoved');
   const viewers: [Seat | null, Tab][] = [
     [0, seat(game, 0)],

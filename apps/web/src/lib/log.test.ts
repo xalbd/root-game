@@ -1,4 +1,4 @@
-import { answerUndo, type PublicEvent, requestUndo, type Session } from '@root/engine';
+import { answerUndo, logRejoin, type PublicEvent, requestUndo, type Session } from '@root/engine';
 import type { PublicLogEntry } from '@root/protocol';
 import { describe, expect, test } from 'vitest';
 import { act, namesFor, newGame, publicLog } from '../test/fixtures.ts';
@@ -81,6 +81,15 @@ describe('grouping', () => {
   });
   test('turns get a heading', () => {
     expect(texts(act(newGame(2), 'end'))).toEqual([['The game starts. Ana goes first'], ['Turn 2: Ben']]);
+  });
+  test('rejoining during a battle gets a line of its own, and the battle goes on below it', () => {
+    const s = act(logRejoin(act(ambush, 'battle:mid:1'), 1, 0), 'play:ambush-mouse-1');
+    expect(texts(s).slice(-3)).toEqual([
+      ['Ana attacked Ben in Middle (mouse).'],
+      ['Ben rejoined on a new device, confirmed by Ana.'],
+      ['Ben ambushed with Ambush! (Mouse).'],
+    ]);
+    expect(activeBattle(publicLog(s, null))).not.toBeNull();
   });
   test('undone actions stay, marked', () => {
     const s = undo(act(act(newGame(2), 'recruit'), 'draw'), 0, [1]);

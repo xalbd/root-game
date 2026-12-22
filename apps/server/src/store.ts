@@ -2,7 +2,7 @@ import { type LogEntry, RULES_VERSION, SCHEMA, type Session, type Snapshot } fro
 import type { Room } from './room.ts';
 
 /** Raise this when the tables or `Meta` change shape. */
-const FORMAT = 1;
+const FORMAT = 2;
 
 /** The part of a room that is rewritten on every change. History and log only gain or lose rows. */
 interface Meta {
@@ -10,6 +10,8 @@ interface Meta {
   code: string;
   players: Room['players'];
   nextPlayerId: number;
+  rejoins: Room['rejoins'];
+  nextRejoinId: number;
   game: Omit<Session, 'history' | 'log'> | null;
 }
 
@@ -21,19 +23,22 @@ export function loadRoom(sql: SqlStorage): Room | null {
     Array.from(sql.exec<{ json: string }>(query), (r) => JSON.parse(r.json) as T);
   const [meta] = read<Meta>('SELECT json FROM meta');
   if (!meta) return null;
-  const { format, code, players, nextPlayerId, game } = meta;
+  const { format, code, players, nextPlayerId, rejoins, nextRejoinId, game } = meta;
+  const readOnly =
+    format !== FORMAT ||
+    (game !== null && (game.state.schema !== SCHEMA || game.state.rulesVersion !== RULES_VERSION));
   return {
     code,
     players,
     nextPlayerId,
+    rejoins: readOnly ? [] : rejoins,
+    nextRejoinId,
     session: game && {
       ...game,
       history: read<Snapshot>('SELECT json FROM snapshots ORDER BY version'),
       log: read<LogEntry>('SELECT json FROM log ORDER BY idx'),
     },
-    readOnly:
-      format !== FORMAT ||
-      (game !== null && (game.state.schema !== SCHEMA || game.state.rulesVersion !== RULES_VERSION)),
+    readOnly,
   };
 }
 
@@ -56,6 +61,8 @@ export function saveRoom(storage: DurableObjectStorage, prev: Room | null, next:
       code: next.code,
       players: next.players,
       nextPlayerId: next.nextPlayerId,
+      rejoins: next.rejoins,
+      nextRejoinId: next.nextRejoinId,
       game: next.session && (game as Meta['game']),
     };
     sql.exec('INSERT OR REPLACE INTO meta VALUES (1, ?, ?)', now, JSON.stringify(meta));

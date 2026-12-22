@@ -27,7 +27,7 @@ export async function createRoom(host: Person, home = '/'): Promise<string> {
 
 export async function watch(person: Person, link: string) {
   await person.open(link);
-  await person.button('Watch').click();
+  await person.button('Just watch').click();
   await expect(person.banner).toBeVisible();
 }
 

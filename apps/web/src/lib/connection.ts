@@ -74,7 +74,7 @@ export function connect(options: ConnectionOptions) {
       if (message.type === 'state') {
         attempt = 0;
         if (status !== 'live') setStatus('live');
-      } else if (status !== 'live') {
+      } else if (message.type === 'error' && status !== 'live') {
         // Our hello was refused, so no state is coming on this socket.
         scheduleRetry();
       }
@@ -152,7 +152,7 @@ export function connect(options: ConnectionOptions) {
 function parse(data: unknown): ServerMessage | null {
   try {
     const m = JSON.parse(String(data));
-    return m?.type === 'state' || m?.type === 'error' ? m : null;
+    return typeof m?.type === 'string' ? m : null;
   } catch {
     return null;
   }

@@ -25,7 +25,7 @@ export function activeBattle(log: PublicLogEntry[]): Battle | null {
   const undone = undoneVersions(log);
   let battle: Battle | null = null;
   for (const entry of log) {
-    if (entry.type === 'undo' || undone.has(entry.version)) continue;
+    if (!('events' in entry) || undone.has(entry.version)) continue;
     for (const e of entry.events) {
       if (e.type === 'battleStarted') battle = { attacker: e.attacker, defender: e.defender, at: e.at };
       if (e.type === 'battleEnded' || e.type === 'gameWon') battle = null;
@@ -43,7 +43,7 @@ export interface LogGroup {
   key: number;
   /** Whose action it was, or null for the game itself. */
   seat: Seat | null;
-  kind: 'turn' | 'action' | 'undo';
+  kind: 'turn' | 'action' | 'undo' | 'rejoin';
   lines: LogLine[];
 }
 
@@ -59,6 +59,11 @@ export function groupLog(log: PublicLogEntry[], names: Names): LogGroup[] {
     if (entry.type === 'undo') {
       add(entry.seat, 'undo', undoText(names.seat(entry.seat), entry.agreed), false);
       inBattle = false;
+      continue;
+    }
+    if (entry.type === 'rejoin') {
+      add(entry.seat, 'rejoin', rejoinText(names.seat(entry.seat), names.seat(entry.by)), false);
+      inBattle = false; // what follows goes below this line
       continue;
     }
     const isUndone = entry.type === 'step' && undone.has(entry.version);
@@ -91,6 +96,8 @@ const undoText = (name: string, agreed: boolean) =>
   agreed
     ? `${name} took back an action, and everyone agreed. The deck was reshuffled.`
     : `${name} took back an action.`;
+
+const rejoinText = (name: string, by: string) => `${name} rejoined on a new device, confirmed by ${by}.`;
 
 /** A sentence for the log, or null when another line already says it. */
 export function sentence(e: PublicEvent, names: Names, previous?: PublicEvent): string | null {

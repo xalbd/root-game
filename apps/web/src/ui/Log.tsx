@@ -45,7 +45,7 @@ function Group({ group: { kind, lines }, faction }: { group: LogGroup; faction: 
       }
     >
       {!turn && faction && <PlayerMark faction={faction} className="size-6" />}
-      <div className={`grid gap-0.5 ${kind === 'undo' ? 'italic' : ''}`}>
+      <div className={`grid gap-0.5 ${kind === 'undo' || kind === 'rejoin' ? 'italic' : ''}`}>
         {lines.map(({ text, undone }, i) => (
           // Lines are only ever added at the end.
           // biome-ignore lint/suspicious/noArrayIndexKey: the position is the identity

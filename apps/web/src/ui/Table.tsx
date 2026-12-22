@@ -4,7 +4,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { type Marks, marksFor, noMarks } from '../lib/choose.ts';
 import { activeBattle, groupLog } from '../lib/log.ts';
 import { makeNames, type Names } from '../lib/names.ts';
-import { gesture, useRoom } from '../lib/store.ts';
+import { gesture, stopWatching, useRoom } from '../lib/store.ts';
 import { headline } from '../lib/waiting.ts';
 import { Actions } from './Actions.tsx';
 import { Banner } from './Banner.tsx';
@@ -15,6 +15,7 @@ import { Hand } from './Hand.tsx';
 import { PersonalLink, RoomLink } from './Links.tsx';
 import { Log } from './Log.tsx';
 import { MapTable } from './MapTable.tsx';
+import { canRejoin, RejoinPrompt, RejoinWaiting } from './Rejoin.tsx';
 import { SeatCard } from './SeatCard.tsx';
 import { ConnectionStatus, Notice } from './Status.tsx';
 import { UndoButton, UndoHelp, UndoRequest } from './Undo.tsx';
@@ -54,6 +55,8 @@ export function Table({ room, view }: { room: RoomState; view: PlayerView }) {
       <TopBar room={room} />
       <div className="grid gap-2 [grid-area:banner] max-lg:sticky max-lg:top-0 max-lg:z-10">
         <Banner headline={head} />
+        {room.rejoin.mine && <RejoinWaiting room={room} request={room.rejoin.mine} />}
+        <RejoinPrompt room={room} disabled={disabled} />
         {room.undo.request && (
           <UndoRequest
             request={room.undo.request}
@@ -120,7 +123,7 @@ export function Table({ room, view }: { room: RoomState; view: PlayerView }) {
           )}
         </section>
         {view.you === null ? (
-          <Watching view={view} />
+          <Watching room={room} view={view} />
         ) : (
           <Hand cards={view.hand} {...{ decision, disabled }} onGesture={gesture} />
         )}
@@ -196,13 +199,18 @@ function MapPanel({ view, names, marks, battleAt, active }: MapPanelProps) {
   );
 }
 
-function Watching({ view }: { view: PlayerView }) {
+function Watching({ room, view }: { room: RoomState; view: PlayerView }) {
   return (
     <section className="panel p-3 text-sm text-muted">
       <p>Hands are hidden from you, and players can't tell what you are looking at.</p>
       <p className="mt-1">
         Deck: {view.deckCount}. Discard pile: {view.discard.length}.
       </p>
+      {canRejoin(room) && (
+        <button type="button" className="btn mt-2" onClick={stopWatching}>
+          Rejoin as a player
+        </button>
+      )}
     </section>
   );
 }

@@ -62,7 +62,7 @@
 
 /* 44 px for fingers, smaller where there is a mouse. */
 @utility btn {
-  @apply inline-flex min-h-11 items-center justify-center gap-1.5 rounded-md border border-edge bg-panel px-3 text-sm font-medium transition-colors pointer-fine:min-h-9;
+  @apply inline-flex min-h-11 items-center justify-center gap-1.5 rounded-md border border-edge bg-panel px-3 text-sm font-medium text-ink transition-colors pointer-fine:min-h-9;
   &:not(:disabled) {
     @apply cursor-pointer hover:bg-paper;
   }

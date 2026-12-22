@@ -12,6 +12,10 @@ import { z } from 'zod';
  *
  * A player's token is their only credential. It is sent in the first WebSocket message, never in a URL, and
  * lives after the # in a personal link, which browsers don't send to servers.
+ *
+ * Someone who has lost their token asks to rejoin. They get a new token at once, but until another player confirms
+ * who they are, it only shows them their own request. Then it becomes the player's token, and the old one stops
+ * working.
  */
 
 /** No vowels or lookalikes, so codes are easy to read out and don't spell anything. */
@@ -35,7 +39,7 @@ export const intent = z.object({
 });
 
 export const clientMessage = z.discriminatedUnion('type', [
-  /** Always first. Without a token you watch as a spectator. */
+  /** Always first. Without a token, or with one that nobody has confirmed yet, you watch as a spectator. */
   z.object({ type: z.literal('hello'), token: z.string().max(100).optional() }),
   z.object({ type: z.literal('start') }),
   /** Before the start only: yourself, or a player who isn't connected. */
@@ -44,6 +48,10 @@ export const clientMessage = z.discriminatedUnion('type', [
   /** Says what the player saw, so that an undo never takes back something else or asks unexpectedly. */
   z.object({ type: z.literal('undo'), expectedVersion: z.number().int(), mode: z.enum(['free', 'ask']) }),
   z.object({ type: z.literal('answerUndo'), requestId: z.number().int(), approve: z.boolean() }),
+  /** For a spectator, once the game has started: take the place of a player who is away. */
+  z.object({ type: z.literal('askToRejoin'), playerId: z.number().int() }),
+  z.object({ type: z.literal('cancelRejoin') }),
+  z.object({ type: z.literal('answerRejoin'), requestId: z.number().int(), approve: z.boolean() }),
 ]);
 export type ClientMessage = z.infer<typeof clientMessage>;
 
@@ -61,7 +69,8 @@ export interface PlayerInfo {
 export type PublicLogEntry =
   | { type: 'start'; version: number; events: PublicEvent[] }
   | { type: 'step'; version: number; seat: Seat; events: PublicEvent[] }
-  | { type: 'undo'; version: number; seat: Seat; toVersion: number; agreed: boolean };
+  | { type: 'undo'; version: number; seat: Seat; toVersion: number; agreed: boolean }
+  | { type: 'rejoin'; version: number; seat: Seat; by: Seat };
 
 /** Everything the client shows. Sent whole on every change; only the log is sent in parts. */
 export interface RoomState {
@@ -82,7 +91,21 @@ export interface RoomState {
     mode: 'none' | 'free' | 'ask';
     request: { id: number; by: Seat; approvals: Seat[] } | null;
   };
+  rejoin: {
+    /** Your own open request. */
+    mine: RejoinRequest | null;
+    /** Open requests that you may answer, oldest first. */
+    toAnswer: RejoinRequest[];
+  };
 }
+
+/** Somebody asks for the place of this player. */
+export interface RejoinRequest {
+  id: number;
+  playerId: number;
+}
+/** `returned`: the player came back, on their old device or through another request. */
+export type RejoinEnd = 'declined' | 'returned' | 'expired' | 'cancelled' | 'game-over';
 
 export type ErrorCode =
   | 'bad-message'
@@ -99,4 +122,10 @@ export type ErrorCode =
   | 'refused';
 export type ErrorReply = { error: ErrorCode; detail?: string };
 /** An action that is refused gets the current state first, then the error. */
-export type ServerMessage = RoomState | ({ type: 'error' } & ErrorReply);
+export type ServerMessage =
+  | RoomState
+  | ({ type: 'error' } & ErrorReply)
+  /** Only to the socket that asked: the token that starts to work once another player agrees. */
+  | { type: 'rejoinAsked'; token: string }
+  /** Your request ended without success, and its token is worthless. Comes after the state. */
+  | { type: 'rejoinEnded'; playerId: number; why: RejoinEnd };

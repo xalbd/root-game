@@ -1,8 +1,9 @@
-import type { ErrorCode, ErrorReply } from '@root/protocol';
+import type { ErrorCode, ErrorReply, RejoinEnd } from '@root/protocol';
 
 const TEXT: Record<ErrorCode, string> = {
   'bad-message': "The server didn't understand that. Reload the page and try again.",
-  'bad-token': "That personal link doesn't work for this room. Check that you copied all of it.",
+  'bad-token':
+    "That personal link doesn't work for this room. It may be incomplete, or out of date because its player has left or rejoined on another device.",
   'no-such-room': 'There is no room with this code. Check the link, or create a new room.',
   'room-full': 'This room already has four players. You can still watch.',
   'already-started': 'This game has already started. You can still watch.',
@@ -22,6 +23,11 @@ const REFUSED: Record<string, string> = {
   'no-request': 'That request to undo is no longer open.',
   'nothing-to-undo': 'There is nothing to undo.',
   'game-over': 'The game is over.',
+  'no-rejoin': 'That request to rejoin is no longer open.',
+  'player-is-here': 'That player is connected, so nobody can rejoin as them right now.',
+  'already-asked': 'You have already asked to rejoin.',
+  'already-playing': 'You are already a player in this game.',
+  'too-many-rejoins': 'There are too many open requests to rejoin. Ask another player to answer them first.',
 };
 
 export function errorText({ error, detail }: ErrorReply): string {
@@ -29,3 +35,22 @@ export function errorText({ error, detail }: ErrorReply): string {
     (error === 'refused' && detail && REFUSED[detail]) || TEXT[error] || 'Something went wrong. Try again.'
   );
 }
+
+export function rejoinEndText(name: string, why: RejoinEnd): string {
+  switch (why) {
+    case 'declined':
+      return `Another player answered that you aren't ${name}. If you are, talk to them and ask again.`;
+    case 'returned':
+      return `${name} is back in the game, so your request to rejoin as ${name} was withdrawn.`;
+    case 'expired':
+      return `Nobody answered your request to rejoin as ${name} within 24 hours. You can ask again.`;
+    case 'cancelled':
+      return `You cancelled your request to rejoin as ${name}.`;
+    case 'game-over':
+      return `The game is over, so your request to rejoin as ${name} was withdrawn.`;
+  }
+}
+
+/** For someone who comes back later, when the server no longer knows what happened. */
+export const REJOIN_GONE =
+  'Your request to rejoin is no longer open. It was refused or withdrawn, or nobody answered in time. You can ask again.';

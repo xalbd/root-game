@@ -7,6 +7,7 @@ export class Person {
   readonly context: BrowserContext;
   /** Every message any of their tabs received, exactly as it came. */
   readonly received: string[] = [];
+  /** Every token this browser was given or used. */
   readonly tokens = new Set<string>();
   readonly urls: string[] = [];
   /** Console errors, failed requests and exceptions. */
@@ -35,7 +36,13 @@ export class Person {
   #record(ws: WebSocket) {
     this.urls.push(ws.url());
     ws.on('socketerror', (error) => this.problems.push(`socket: ${error}`));
-    ws.on('framereceived', ({ payload }) => this.received.push(String(payload)));
+    ws.on('framereceived', ({ payload }) => {
+      const text = String(payload);
+      this.received.push(text);
+      if (text === 'pong') return;
+      const message = JSON.parse(text) as ServerMessage;
+      if (message.type === 'rejoinAsked') this.tokens.add(message.token);
+    });
     ws.on('framesent', ({ payload }) => {
       if (payload === 'ping') return;
       const message = JSON.parse(String(payload)) as ClientMessage;
@@ -76,6 +83,17 @@ export class Person {
   }
   get banner() {
     return this.page.getByRole('region', { name: 'Whose turn it is' });
+  }
+  get alert() {
+    return this.page.getByRole('alert');
+  }
+  /** What someone who wants to rejoin sees while nobody has answered. */
+  get waiting() {
+    return this.page.getByRole('region', { name: 'Your request to rejoin' });
+  }
+  /** What the other players see meanwhile. */
+  get rejoinPrompt() {
+    return this.page.getByRole('region', { name: 'Request to rejoin' });
   }
   get actions() {
     return this.page.getByRole('region', { name: 'Your actions' });

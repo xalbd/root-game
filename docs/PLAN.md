@@ -211,6 +211,17 @@ Create a room, get a link. Pressing **Join** claims a seat (just opening the lin
 take seats) and gives a secret personal link that restores that seat on any device. No accounts. An optional Discord
 webhook can announce turns, worded the same for every kind of decision.
 
+A browser that has the player's token reconnects by itself. **If the token is gone**, open the room link and pick a player
+who is away. One other player has to confirm who it is, because whoever rejoins sees that hand. Then:
+
+- The new token replaces the old one, which stops working, and the log says who confirmed it. Until then the new token
+  shows no more than a spectator sees.
+- The request is withdrawn if the player comes back with their old token first, and expires after 24 hours. At most four
+  are open in a room.
+- Someone who rejoins can't answer requests that were already open, since those may be their own.
+- **Not prevented:** a player can open a second browser, ask to rejoin as an opponent who is away, and say yes themselves.
+  The log line gives them away. If every player has lost their token, nobody is left to confirm.
+
 Seating and first player are randomised at the start (5.1.1). The lobby warns when the chosen factions fall below the
 recommended reach (5.2.1). With two players, that means Marquise and Eyrie are the only recommended base pairing.
 
@@ -224,6 +235,14 @@ old address:
 ```json
 { "redirects": [{ "source": "/root", "destination": "https://<game address>", "permanent": false }] }
 ```
+
+Settings for the Cloudflare project, with the root directory left at the repository root:
+
+| Setting | Value |
+|---|---|
+| Production branch | `main` |
+| Build command | `bun install --frozen-lockfile && bun run build` |
+| Deploy command | `bun run --cwd apps/server deploy` |
 
 Room links show the `workers.dev` address. If that ever matters, the game can move to `root.albertd.com`, which means
 moving the domain's DNS to Cloudflare. Personal links and saved seats belong to one address and don't carry over.
