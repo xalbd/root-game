@@ -6,6 +6,7 @@ import {
   movePieces,
   openSlots,
   payPieces,
+  placeName,
   placePieces,
   placesOf,
   removeAllEnemies,
@@ -16,6 +17,7 @@ import {
   warriorsAt,
 } from '../src/kit.ts';
 import { deal, equip, loadDice, pull, put, Scene } from './scene.ts';
+import { autumnGame, realCardRules } from './stubs/index.ts';
 
 const nothing = () => {};
 
@@ -279,4 +281,9 @@ describe('moving', () => {
     const sees = [0, 1, 2, null].map((viewer) => s.sentTo(viewer).includes('make-tea-1'));
     expect(sees).toEqual([false, true, true, false]);
   });
+});
+
+test('clearings are named by suit and number, as on the board', () => {
+  const g = { s: autumnGame(['cats', 'birds']), rules: realCardRules };
+  expect([placeName(g, 'c5'), placeName(g, 'c12')]).toEqual(['Mouse 5', 'Rabbit 12']);
 });
