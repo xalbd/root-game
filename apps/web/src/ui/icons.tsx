@@ -14,6 +14,27 @@ export const suitPath = (suit: CardSuit) => SUITS[suit];
 /** Drawn around 0,0, about 20 wide. */
 export const CROWN = 'M-10-6l5 4.5 5-7.5 5 7.5 5-4.5-2 12h-16z';
 
+/** Stands for a number of cards. */
+export function CardIcon({ className = 'h-4' }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 16 20" className={`shrink-0 ${className}`} aria-hidden="true">
+      <g stroke="var(--color-ink)">
+        <rect x={1} y={1} width={14} height={18} rx={2.5} fill="var(--color-panel)" strokeWidth={1.8} />
+        <path d="M4.5 6.5h7M4.5 10.5h7" strokeWidth={1.6} />
+      </g>
+    </svg>
+  );
+}
+
+/** Stands for ruling, as on the map. */
+export function CrownIcon({ className = 'h-3.5' }: { className?: string }) {
+  return (
+    <svg viewBox="-11 -8.5 22 16" className={`shrink-0 ${className}`} aria-hidden="true">
+      <path d={CROWN} fill="var(--color-ink)" />
+    </svg>
+  );
+}
+
 export function SuitPill({ suit }: { suit: CardSuit }) {
   return (
     <span

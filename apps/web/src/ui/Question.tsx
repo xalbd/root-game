@@ -1,4 +1,4 @@
-import { type Decision, findCard, type PlayerView } from '@root/engine';
+import { type Decision, findCard, type Option, type PlayerView } from '@root/engine';
 import { describeOption, leftToChoose, thingName } from '../lib/choiceText.ts';
 import {
   type Draft,
@@ -44,14 +44,36 @@ export function Question(props: Props) {
   const isDeadEnd = isBesideThePoint(decision, draft);
   const hasNoChoice = isForced(decision);
   const hint = setupHint(decision, view) ?? howToBegin(decision, view);
+  const listed = listedFor(decision, view);
+  // A hint for the first turn has said it already.
+  const where =
+    isBegun || stage.at === 'spread' || (decision.kind === 'turn.action' && howToBegin(decision, view))
+      ? null
+      : listed.length === 0 && isOnlyNextStep(decision)
+        ? 'Click the black button on your board.'
+        : whereToClick(decision, view, names);
+  // The bar along the top asks it in large print, where there is room for that.
+  const next =
+    isBegun && isAnsweredOnTheTable(stage, view)
+      ? isDeadEnd
+        ? whereToClick(decision, view, names)
+        : whereToClickNext(stage, view)
+      : null;
+  const lead = where ?? next;
+  const isAskedAbove = lead !== null || (!isBegun && hint !== null);
+  const leadLine = lead && <p className="text-sm lg:text-base lg:leading-snug lg:font-semibold">{lead}</p>;
   const reasons = !isBegun && decision.kind !== 'turn.action' && (
     <Reasons unavailable={decision.unavailable} faction={names.faction(decision.seat)} />
   );
   return (
     <div className="grid content-start gap-2">
-      <h3 tabIndex={-1} className="text-base leading-snug font-semibold outline-none">
+      <h3
+        tabIndex={-1}
+        className={`text-base leading-snug font-semibold outline-none ${isAskedAbove ? 'lg:sr-only' : ''}`}
+      >
         {isBegun ? title(stage, names, names.faction(decision.seat)) : promptOf(decision)}
       </h3>
+      {!hasNoChoice && leadLine}
       {mistake && (
         <p role="status" className="text-sm font-medium">
           {!isDeadEnd && `${thingName(mistake.thing, names)} can't be chosen now. `}
@@ -63,9 +85,10 @@ export function Question(props: Props) {
       {!isBegun && hint && <p className="text-sm">{hint}</p>}
       {/* With nothing to choose, why comes first. */}
       {hasNoChoice && reasons}
+      {hasNoChoice && leadLine}
       <fieldset disabled={disabled} className="grid gap-2">
         <legend className="sr-only">Your choices</legend>
-        {isBegun ? <Rest {...props} stage={stage} /> : <Start {...props} stage={stage} />}
+        {isBegun ? <Rest {...props} stage={stage} /> : <Start {...props} {...{ stage, listed }} />}
         {isBegun && (
           <button type="button" className="btn w-fit" onClick={() => onGesture({ type: 'cancel' })}>
             Cancel
@@ -73,11 +96,6 @@ export function Question(props: Props) {
         )}
       </fieldset>
       {!hasNoChoice && reasons}
-      {isBegun && isAnsweredOnTheTable(stage, view) && (
-        <p className="text-sm text-muted">
-          {isDeadEnd ? whereToClick(decision, view, names) : whereToClickNext(stage, view)}
-        </p>
-      )}
     </div>
   );
 }
@@ -98,29 +116,22 @@ function Effects({ decision: { kind, options } }: Pick<Props, 'decision'>) {
   });
 }
 
-/** Before anything is chosen. */
-function Start({ stage, ...props }: Props & { stage: Stage }) {
-  const { decision, view, names, onGesture } = props;
-  if (stage.at === 'spread') return <Rest {...props} stage={stage} />;
+/** What has no place on the table. */
+function listedFor(decision: Decision, view: PlayerView): Option[] {
   // On your turn, these are on your board, always in the same place.
   const waysOut = decision.kind === 'turn.action' ? [] : decision.options.filter((o) => isWayOut(o.action));
-  const listed = [...offTable(decision, view), ...waysOut];
-  // A hint for the first turn has said it already.
-  const where =
-    decision.kind === 'turn.action' && howToBegin(decision, view)
-      ? null
-      : listed.length === 0 && isOnlyNextStep(decision)
-        ? 'Click the black button on your board.'
-        : whereToClick(decision, view, names);
+  return [...offTable(decision, view), ...waysOut];
+}
+
+/** Before anything is chosen. */
+function Start({ stage, listed, ...props }: Props & { stage: Stage; listed: Option[] }) {
+  const { names, onGesture } = props;
+  if (stage.at === 'spread') return <Rest {...props} stage={stage} />;
+  if (listed.length === 0) return null;
   return (
-    <>
-      {where && <p className="text-sm text-muted">{where}</p>}
-      {listed.length > 0 && (
-        <div className="flex flex-wrap gap-2">
-          <Others options={listed} names={names} onGesture={onGesture} />
-        </div>
-      )}
-    </>
+    <div className="flex flex-wrap gap-2">
+      <Others options={listed} names={names} onGesture={onGesture} />
+    </div>
   );
 }
 

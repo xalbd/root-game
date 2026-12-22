@@ -224,9 +224,10 @@ describe('the panel', () => {
     screen.getByRole('button', { name: /^Ana.*open everything/ }).closest('[data-seat]')?.textContent;
   test('shows where they stand', () => {
     show(roomFor(allianceGame(CARDS, sympathyInFox6), 1));
-    expect(card()).toContain('Fox base: No baseRabbit base: No baseMouse base: No base');
-    expect(card()).toContain('Sympathy1 of 10 placedNext 1 card, +1');
-    expect(card()).toContain('Supporters3 of 5Officers0Warriors left10');
+    expect(card()).toContain('Fox base: not builtRabbit base: not builtMouse base: not built');
+    expect(card()).toContain('Sympathy1 of 10 placedNext: 1 card, +1');
+    expect(card()).toContain('Warriors left10');
+    expect(card()).toMatch(/Supporters3 of 5.*Officers0/);
     expect(card()).not.toContain('Operations');
   });
   test('and with a base and officers, in their Evening', () => {
@@ -234,7 +235,8 @@ describe('the panel', () => {
     for (let i = 0; i < 2; i++) game = act(game, 'end');
     show(roomFor(game, 1));
     expect(card()).toContain('Fox base: Fox 6');
-    expect(card()).toContain('Operations2Supporters3Officers2Warriors left7');
+    expect(card()).toContain('Warriors left7');
+    expect(card()).toMatch(/Operations left2.*Supporters3.*Officers2/);
     show(roomFor(game, 0));
     click('End turn');
     expect(sent()).toBeUndefined();

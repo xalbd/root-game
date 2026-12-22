@@ -8,15 +8,28 @@
     <meta name="robots" content="noindex" />
     <title>Root</title>
     <script>
-      // While a new version goes live, its files can be missing for a moment. src/main.tsx clears the count.
+      // While a new version goes live, its files can be missing for a moment. src/main.tsx clears the count when all is there.
       addEventListener(
         'error',
         ({ target }) => {
-          if (!(target instanceof HTMLScriptElement || target instanceof HTMLLinkElement)) return;
+          if (!(target instanceof HTMLScriptElement || target instanceof HTMLLinkElement) || target.rel === 'icon') return;
+          const { dataset } = document.documentElement;
+          if ('stale' in dataset) return;
+          dataset.stale = '';
           const tries = Number(sessionStorage.getItem('root:reloads'));
           sessionStorage.setItem('root:reloads', tries + 1);
-          if (tries < 4) setTimeout(() => location.reload(), 1000 * 2 ** tries);
-          else document.getElementById('root').textContent = 'The game could not be loaded. Please reload the page.';
+          // Up to about a minute and a half.
+          const goesOn = tries < 13;
+          if (goesOn) setTimeout(() => location.reload(), Math.min(1000 * 2 ** tries, 8000));
+          const tell = () => {
+            document.body.innerHTML =
+              '<p role="status" style="margin:20vh auto;max-width:24rem;padding:1rem;font:1.25rem/1.4 sans-serif;text-align:center"></p>';
+            document.body.firstChild.textContent = goesOn
+              ? 'A new version of the game is going live. This page tries again by itself.'
+              : 'The game could not be loaded. Please reload the page.';
+          };
+          if (document.body) tell();
+          else addEventListener('DOMContentLoaded', tell);
         },
         true,
       );

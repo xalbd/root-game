@@ -58,6 +58,8 @@ export function Board({ map, view, names, marks, battleAt, active, onThing, log,
       aria-label="Map"
       // Only a pawn goes into forests, so for everybody else their letters step back.
       data-in-forests={(view.you !== null && view.pawns[view.you] !== undefined) || undefined}
+      // Then the places are marked, and not what stands there as well.
+      data-choosing={hasPlaces || undefined}
       className="size-full rounded-lg bg-meadow select-none"
     >
       <defs>

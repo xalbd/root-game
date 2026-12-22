@@ -9,8 +9,8 @@ import { gesture } from '../lib/store.ts';
 import { useAsked } from './board/useAsked.ts';
 import { boardColor } from './boardColor.ts';
 import { CardChip } from './CardChip.tsx';
-import { Fact, Facts } from './Facts.tsx';
-import { ItemIcon, SuitIcon } from './icons.tsx';
+import { Fact, Facts, SupplyFact } from './Facts.tsx';
+import { CardIcon, CrownIcon, ItemIcon, SuitIcon } from './icons.tsx';
 import { PlayerMark } from './PlayerMark.tsx';
 import { useDrop } from './useDrag.ts';
 
@@ -54,7 +54,7 @@ export function panelProps({
 export function SeatCard(props: SeatProps) {
   const { seat, view, names, onOpen } = props;
   const drop = useDrop(seatSpot(seat.seat));
-  const isAwaited = view.waitingOn.some((w) => w.seat === seat.seat);
+  const isTurn = hasTurn(props);
   const { name: faction, variant } = factionUi(seat.faction);
   const canChoose = useIsChoice(seat.seat);
   const name = [faction, variant?.(seat.summary)].filter(Boolean).join(', ');
@@ -62,7 +62,7 @@ export function SeatCard(props: SeatProps) {
     <li
       {...drop}
       data-seat={seat.seat}
-      className={`faction-board relative isolate grid grid-cols-[minmax(0,1fr)] content-start rounded-lg border-2 px-0.5 pb-0.5 ${isAwaited ? 'border-white' : 'border-[#0005]'}`}
+      className={`faction-board relative isolate grid grid-cols-[minmax(0,1fr)] content-start rounded-lg border-2 px-0.5 pb-0.5 ${isTurn ? 'seat-playing z-10' : 'border-[#0005]'}`}
       style={boardColor(seat)}
     >
       {/* Over everything but the crafted cards and items, which can still be read. */}
@@ -76,20 +76,17 @@ export function SeatCard(props: SeatProps) {
       )}
       {/* On one line, so that nothing below it moves when the turn passes, and four players fit. */}
       <div className="relative flex h-8 items-center gap-1.5 px-1 text-white lg:h-7 lg:gap-1">
-        <span className="rounded-full bg-parchment p-0.5">
-          <PlayerMark faction={seat.faction} className="size-5.5 lg:size-5" />
+        <span className={`rounded-full bg-parchment ${isTurn ? 'p-px' : 'p-0.5'}`}>
+          <PlayerMark faction={seat.faction} className={isTurn ? 'size-6.5' : 'size-5.5 lg:size-5'} />
         </span>
         <SeatName seat={seat} view={view} names={names} onOpen={onOpen} isWide={!canChoose} />
-        <span
-          className={`min-w-0 flex-1 truncate text-xs ${isAwaited ? 'lg:text-[0.6875rem] lg:tracking-tight' : ''}`}
-          title={name}
-        >
+        <span className="min-w-0 flex-1 truncate text-xs" title={name}>
           {name}
         </span>
         <Standing {...props} />
         <Score seat={seat} view={view} names={names} />
       </div>
-      <div className="grid grid-cols-[minmax(0,1fr)] gap-1 rounded-md bg-parchment px-1.5 py-1 lg:gap-0.5 lg:py-0.5">
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-1 overflow-clip rounded-md bg-parchment px-1.5 pb-1 lg:pb-0.75">
         <SeatFacts {...props} />
       </div>
     </li>
@@ -131,18 +128,20 @@ export function SeatName({
   );
 }
 
-/** Whether they have the turn, have to decide or are away. */
-export function Standing({ seat, view, settingUp, connected }: SeatProps) {
-  const isTurn = !settingUp && view.turn.seat === seat.seat && view.winners.length === 0;
+const hasTurn = ({ seat, view, settingUp }: Pick<SeatProps, 'seat' | 'view' | 'settingUp'>) =>
+  !settingUp && view.turn.seat === seat.seat && view.winners.length === 0;
+
+/** Whether they have to decide although it isn't their turn, or are away. */
+export function Standing(props: SeatProps) {
+  const { seat, view, connected } = props;
+  const isTurn = hasTurn(props);
   const isAwaited = view.waitingOn.some((w) => w.seat === seat.seat);
   return (
     <span className="flex shrink-0 gap-0.75 text-[0.6875rem] leading-4 tracking-tight whitespace-nowrap">
-      {isTurn && (
-        <span className="rounded bg-[#fffdf8] px-1 py-px font-semibold text-[#23201a]" title="Has the turn">
-          Turn
-        </span>
+      {isTurn && <span className="sr-only">Has the turn</span>}
+      {isAwaited && !isTurn && (
+        <span className="rounded bg-ink px-1 py-px font-semibold text-panel">Deciding</span>
       )}
-      {isAwaited && <span className="rounded bg-ink px-1 py-px font-semibold text-panel">Deciding</span>}
       {!connected && <span className="rounded border border-dashed border-current px-1">Away</span>}
     </span>
   );
@@ -158,26 +157,41 @@ export function SeatFacts({
   const { Strip } = factionUi(seat.faction);
   return (
     <>
-      {/* A few items fit on the same line. */}
-      <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 lg:gap-y-0.5">
+      {/* The same for everybody, so that players can be compared. */}
+      <div className="-mx-1.5 flex items-center gap-3 bg-track px-1.75 py-0.5">
         <Facts>
-          <Fact label="Hand" title="Cards in hand">
+          <Fact label="Hand" title="Cards in hand" icon={<CardIcon />}>
             {seat.handCount}
           </Fact>
-          <Fact label="Rules" title="Clearings ruled">
+          <Fact label="Rules" title="Clearings ruled" icon={<CrownIcon />}>
             {seat.clearingsRuled}
           </Fact>
-          <Fact label="Crafting" title="Crafting pieces that can still be used this turn, by suit">
-            <Power crafting={seat.crafting} />
-          </Fact>
+          {seat.supply.warrior !== undefined && (
+            <SupplyFact
+              seat={seat.seat}
+              piece="warrior"
+              label="Warriors left"
+              title="Warriors left in the supply"
+              icon={<PlayerMark faction={seat.faction} className="size-4.5" />}
+              unit="left"
+            >
+              {seat.supply.warrior}
+            </SupplyFact>
+          )}
         </Facts>
-        <Crafted seat={seat} onCard={onCard} />
+        <span className="ml-auto text-xs" title="Crafting pieces that can still be used this turn, by suit">
+          {SUITS.some((suit) => (seat.crafting[suit] ?? 0) > 0) ? (
+            <>
+              <span className="sr-only">Crafting </span>
+              <Power crafting={seat.crafting} />
+            </>
+          ) : (
+            <span className="text-muted">No crafting</span>
+          )}
+        </span>
       </div>
-      {Strip && (
-        <div className="border-t border-line pt-1 lg:pt-0.75">
-          <Strip {...panelProps({ seat, view, names, onCard })} />
-        </div>
-      )}
+      <Crafted seat={seat} onCard={onCard} />
+      {Strip && <Strip {...panelProps({ seat, view, names, onCard })} />}
     </>
   );
 }
@@ -228,7 +242,7 @@ export function Power({ crafting }: { crafting: SeatView['crafting'] }) {
         <span key={suit} className="inline-flex items-center gap-0.5">
           <SuitIcon suit={suit} className="size-4.5" />
           <span className="sr-only">{suitName(suit)} </span>
-          {crafting[suit]}
+          <span className="text-base leading-5 font-bold">{crafting[suit]}</span>
         </span>
       ))}
     </span>

@@ -273,7 +273,7 @@ export function Table({ room, view: current }: { room: RoomState; view: PlayerVi
       <ol
         aria-label={own ? 'The other players, in turn order after you' : 'Players in turn order'}
         data-part="players"
-        className="relative grid min-h-0 content-start gap-1.5 overflow-y-auto [grid-area:seats] lg:gap-0.5"
+        className="relative grid min-h-0 content-start gap-1.5 overflow-y-auto [grid-area:seats] lg:-m-0.5 lg:-mr-2 lg:gap-1 lg:p-0.5 lg:pr-2"
       >
         {others.map((s) => (
           <SeatCard key={s.seat} {...seatProps(s)} />
@@ -395,7 +395,8 @@ function JustNow({ group, view }: { group: LogGroup | undefined; view: PlayerVie
         <h3 className="text-xs font-semibold text-muted">Just now</h3>
         {/* A long battle has a tray of its own, and the log has the rest. */}
         {lines.slice(0, 3).map(({ text }, i) => (
-          <p key={text} className={i === 0 ? 'leading-snug font-semibold' : 'text-sm leading-snug'}>
+          // biome-ignore lint/suspicious/noArrayIndexKey: two lines can say the same
+          <p key={i} className={i === 0 ? 'leading-snug font-semibold' : 'truncate text-sm leading-snug'}>
             <WithCards text={text} />
           </p>
         ))}
