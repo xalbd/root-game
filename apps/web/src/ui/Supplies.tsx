@@ -13,6 +13,7 @@ export function Supplies({ view }: { view: PlayerView }) {
   const open = (pile: Extract<Detail, { type: 'pile' }>['pile'], label: string, n: number) => (
     <button
       type="button"
+      data-zone={pile}
       className="cursor-pointer underline underline-offset-2 disabled:cursor-default disabled:no-underline max-lg:min-h-9"
       disabled={n === 0}
       onClick={() => toggleDetail({ type: 'pile', pile })}
@@ -24,7 +25,7 @@ export function Supplies({ view }: { view: PlayerView }) {
   return (
     <section {...drop} aria-label="Shared supplies" className="panel grid gap-1.5 px-3 py-2 text-sm">
       <div className="flex flex-wrap gap-x-4 gap-y-1">
-        <span>
+        <span data-zone="deck">
           Deck <strong className="font-semibold tabular-nums">{view.deckCount}</strong>
         </span>
         {open('discard', 'Discard', view.discard.length)}

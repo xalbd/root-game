@@ -12,8 +12,8 @@ React, Tailwind and an SVG board. The server's `PlayerView` is the only source o
   faction boards open in `ui/Inspector.tsx`, beside the map and never over it. On a phone it is a sheet from below.
 - Official pictures are in `public/art`, and `lib/art.ts` finds them. Always have the same in words, for screen readers and in
   case a picture doesn't load.
-- `ui/Motions.tsx` draws pieces on their way over a map that already shows the result. `lib/motion.ts` gets them from the
-  log, and only from what everyone sees on the map.
+- `ui/Motions.tsx` draws pieces, and `ui/CardMotions.tsx` cards, on their way over a table that already shows the result. `lib/motion.ts` gets them from the
+  log, from which the server has taken what this viewer may not know. Never fill in a hidden card from anywhere else.
 - Factions and suits have a shape or icon as well as a colour. Everything works by keyboard.
 - `ui/OwnCards.tsx` shows the hand and a faction's `secretPiles`, one at a time. What is asked about comes up by itself.
 - A hand that was shown to you stays in sight until you close it (`ui/ShownHands.tsx`). It takes its room from the map,

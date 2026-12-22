@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest';
 import { act, newGame, publicLog, vagabondGame } from '../test/fixtures.ts';
-import { motionsSince } from './motion.ts';
+import { cardMotionsSince, motionsSince } from './motion.ts';
 
 test('pieces that moved, with where from and to', () => {
   const before = newGame(2, (s) => {
@@ -37,4 +37,15 @@ test('everyone sees the same, whatever they may know about cards', () => {
     return motionsSince(log, log.length - 2);
   });
   for (const motions of seen) expect(motions).toEqual(seen[0]);
+});
+
+test('a drawn card has a face only for whoever drew it', () => {
+  const before = newGame(2);
+  const after = act(before, 'draw');
+  const drawn = after.state.hands[0]?.at(-1);
+  const seenBy = (viewer: number | null) =>
+    cardMotionsSince(publicLog(after, viewer), publicLog(before, viewer).length);
+  const [from, to] = [{ zone: 'deck' }, { zone: 'hand', seat: 0 }];
+  expect(seenBy(0)).toEqual([{ card: drawn, from, to }]);
+  for (const other of [1, null]) expect(seenBy(other)).toEqual([{ card: null, from, to }]);
 });

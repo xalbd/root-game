@@ -1,6 +1,6 @@
 import type { Page } from '@playwright/test';
 import { expect, test } from './fixtures.ts';
-import { change, startGame, untilActing } from './play.ts';
+import { change, choose, startGame, untilActing, whoDecides } from './play.ts';
 
 /** Remembers every piece that is seen on its way, because each is gone again in a moment. */
 const watchMotions = (page: Page) =>
@@ -31,4 +31,28 @@ test('others see pieces on their way, but not who asked for less motion', async 
   expect(await motions(cats.page)).toEqual([]);
   // The picture underneath was right all along.
   await expect(birds.clearing('Rabbit 9')).toHaveAccessibleName(/Ann: 2 warriors/);
+});
+
+test('a card that someone draws shows the others only its back', async ({ meet }) => {
+  const { cats, birds, players } = await startGame(meet);
+  await untilActing(cats, players);
+  for (const { page } of players) {
+    await page.evaluate(() => {
+      const seen: string[] = [];
+      Object.assign(window, { seenMotions: seen });
+      new MutationObserver((changes) => {
+        for (const node of changes.flatMap((c) => [...c.addedNodes]))
+          if (node instanceof HTMLElement && node.dataset.flying) seen.push(node.dataset.flying);
+      }).observe(document.body, { childList: true, subtree: true });
+    });
+  }
+  const drawn = cats.log.getByText(/^You drew .*Only you see which|^Ann drew .*Only you see which/);
+  while ((await drawn.count()) === 0) {
+    const next = await whoDecides(players);
+    await change(players, () => choose(next));
+  }
+  await expect.poll(async () => (await motions(birds.page)).at(-1)).toBe('hidden');
+  const own = (await motions(cats.page)).at(-1) ?? '';
+  expect(own).not.toBe('hidden');
+  expect(await birds.page.content()).not.toContain(own);
 });
