@@ -245,8 +245,11 @@ describe('revolt', () => {
         sympathetic('a1')(x);
         support(x, 0, ...cards);
       });
-    expect(starting(at(fox1, rabbit1, mouse1), 'revolt')).toEqual([]);
+    const none = at(fox1, rabbit1, mouse1);
+    expect(starting(none, 'revolt')).toEqual([]);
+    expect(none.decision().prompt).toBe('Spread sympathy, as often as you can.');
     const only = at(fox1, rabbit1, bird1);
+    expect(only.decision().prompt).toContain('Revolt or spread sympathy');
     expect(option(only, 'revolt:a1')?.label).toBe('Revolt with Make boot and sappers-1');
     expect(choices(only, 'revolt:a1')).toBeUndefined();
     only.answer('revolt:a1');

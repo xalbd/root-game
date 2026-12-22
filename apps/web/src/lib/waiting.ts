@@ -2,6 +2,7 @@ import type { PlayerView } from '@root/engine';
 import type { RoomState } from '@root/protocol';
 import { decidingWords } from '../factions/index.ts';
 import { join, type Names } from './names.ts';
+import { promptOf } from './prompt.ts';
 
 /**
  * Decisions that any faction can face. Each faction brings words for its own. The kind of a decision is public, and
@@ -48,7 +49,7 @@ export function headline(
   if (mine) {
     const isTurn = myTurn && !mine.kind.startsWith('battle.');
     const title = settingUp ? 'Set up your side' : isTurn ? 'Your turn' : 'Your decision';
-    return { tone: 'you', title, detail: mine.prompt, lawRef: mine.lawRef, tab: `▶ ${title}` };
+    return { tone: 'you', title, detail: promptOf(mine), lawRef: mine.lawRef, tab: `▶ ${title}` };
   }
   const waiting = view.waitingOn.map((w) => `${names.seat(w.seat)}: ${deciding(w.kind)}`);
   return {

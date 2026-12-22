@@ -70,9 +70,24 @@ test('a whole game with all four factions', async ({ meet }) => {
   for (const p of players) expect(await p.actions.getByRole('listitem').allInnerTexts()).toEqual(result);
 
   // The result of all four is in sight, also on a laptop.
-  await cats.page.setViewportSize({ width: 1440, height: 789 });
   const cut = () => cats.actions.evaluate((x) => x.scrollHeight - x.clientHeight);
-  await expect.poll(cut, 'cut off').toBeLessThanOrEqual(1);
+  const expectAllInSight = async () => {
+    for (const [width, height] of [
+      [1440, 900],
+      [1440, 789],
+      [1280, 720],
+    ] as const) {
+      await cats.page.setViewportSize({ width, height });
+      await expect.poll(cut, `cut off at ${width} by ${height}`).toBeLessThanOrEqual(1);
+    }
+  };
+  await expectAllInSight();
+
+  // Also once somebody goes on to another game.
+  const other = players.find((p) => p !== cats) as Person;
+  await other.button('Play again').click();
+  await expect(cats.button('Join next game')).toBeVisible();
+  await expectAllInSight();
 });
 
 /** Someone who gave up points for dominance or a coalition shows that instead. */

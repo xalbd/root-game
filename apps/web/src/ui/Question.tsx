@@ -12,6 +12,7 @@ import {
 import { firstTurnHint, setupHint } from '../lib/firstTurn.ts';
 import type { Names } from '../lib/names.ts';
 import { isAnsweredOnTheTable, isThingOnTable, offTable } from '../lib/onTable.ts';
+import { isOnlyNextStep, promptOf } from '../lib/prompt.ts';
 import { whereToClick, whereToClickThem } from '../lib/whereToClick.ts';
 import { Others, StageBody, title } from './Actions.tsx';
 import { cardText } from './CardFace.tsx';
@@ -45,7 +46,7 @@ export function Question(props: Props) {
   return (
     <div className="grid content-start gap-2">
       <h3 tabIndex={-1} className="text-base leading-snug font-semibold outline-none">
-        {isBegun ? title(stage, names, names.faction(decision.seat)) : decision.prompt}
+        {isBegun ? title(stage, names, names.faction(decision.seat)) : promptOf(decision)}
       </h3>
       {!isBegun && <Effects decision={decision} />}
       {!isBegun && hint && <p className="text-sm">{hint}</p>}
@@ -92,7 +93,11 @@ function Start({ stage, ...props }: Props & { stage: Stage }) {
   const waysOut = decision.kind === 'turn.action' ? [] : decision.options.filter((o) => isWayOut(o.action));
   const listed = [...offTable(decision, view), ...waysOut];
   // A hint for the first turn has said it already.
-  const where = howToBegin(decision, view) ? null : whereToClick(decision, view, names);
+  const where = howToBegin(decision, view)
+    ? null
+    : listed.length === 0 && isOnlyNextStep(decision)
+      ? 'Click the black button on your board.'
+      : whereToClick(decision, view, names);
   return (
     <>
       {where && <p className="text-sm text-muted">{where}</p>}

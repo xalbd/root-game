@@ -42,7 +42,7 @@ export function FactionBoard({
           {name}
         </p>
         {Board && ability && (
-          <p className="min-w-0 truncate text-[0.6875rem]" title={ability.text}>
+          <p className="line-clamp-2 min-w-0 text-[0.6875rem] leading-3.25" title={ability.text}>
             <strong className="font-semibold">{ability.name}:</strong> {ability.text}
           </p>
         )}
