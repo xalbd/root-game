@@ -26,7 +26,11 @@ test('a player whose browser is gone rejoins from the room link, and plays on', 
   await expect(ann.rejoinPrompt).toContainText("Only agree if you know it's Bob: they will see Bob's hand.");
 
   // Play goes on meanwhile, and a reload doesn't lose the request.
-  while (await ann.mustDecide()) await change([ann], () => choose(ann));
+  // If it is Ann's turn, it just ends, because a battle could need Bob.
+  if (await ann.mustDecide()) {
+    await ann.button('End turn').click();
+    await change([ann], () => ann.button('End turn').click());
+  }
   await expect(ann.banner).toContainText("Bob's turn");
   await bobAgain.page.reload();
   await expect(bobAgain.waiting).toBeVisible();
