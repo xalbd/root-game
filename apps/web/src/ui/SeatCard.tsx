@@ -168,8 +168,8 @@ export function Score({ seat, view, names }: Pick<SeatProps, 'seat' | 'view' | '
   const goal = goalOf(seat, view, names);
   if (goal) {
     return (
-      <p data-score="" className="text-right leading-tight" title={goal.text}>
-        <strong className="block text-base leading-none">{goal.progress || 'Allied'}</strong>
+      <p data-score="" className="text-right leading-none whitespace-nowrap" title={goal.text}>
+        <strong className="text-base">{goal.progress || 'Allied'}</strong>{' '}
         <span className="text-xs">{goal.short}</span>
       </p>
     );

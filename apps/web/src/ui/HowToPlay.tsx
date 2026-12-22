@@ -76,13 +76,13 @@ function Faction({ id }: { id: FactionId }) {
   const { name, color, basics } = factionUi(id);
   return (
     <li
-      className="faction-board grid gap-2 rounded-lg p-2"
+      className="faction-board grid grid-rows-[auto_1fr] gap-2 rounded-lg p-2"
       style={{ backgroundColor: `var(--color-board-${color})` }}
     >
       <h4 className="text-center font-heading text-lg leading-none text-white">{name}</h4>
       <div className="parchment grid grid-cols-[auto_minmax(0,1fr)] gap-3 rounded-sm p-3">
         <PlayerMark faction={id} className="size-12" />
-        <dl className="grid gap-1.5">
+        <dl className="grid content-start gap-1.5">
           {basics?.map((rule) => (
             <Entry key={rule.title} {...rule} />
           ))}

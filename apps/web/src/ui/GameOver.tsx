@@ -31,8 +31,8 @@ export function GameOver({ room, view, names, log }: Props) {
       Number(view.winners.includes(b.seat)) - Number(view.winners.includes(a.seat)) || b.score - a.score,
   );
   return (
-    <div className="grid content-start gap-3">
-      <div>
+    <div className="grid content-start gap-3 lg:gap-2">
+      <div className="flex flex-wrap items-baseline gap-x-2">
         <h3 tabIndex={-1} className="font-heading text-2xl leading-tight outline-none">
           {join(view.winners.map(names.seat))} won the game
         </h3>
@@ -44,7 +44,7 @@ export function GameOver({ room, view, names, log }: Props) {
           another game.
         </p>
       )}
-      <div className="flex flex-wrap gap-2">
+      <div className="flex flex-wrap gap-2 lg:gap-1.5">
         {room.next ? (
           <button type="button" className="btn btn-main" disabled={going} onClick={go(goToNext)}>
             {room.you === null ? 'Go to the next game' : 'Join the next game'}
@@ -58,18 +58,18 @@ export function GameOver({ room, view, names, log }: Props) {
           )
         )}
         <button type="button" className="btn" onClick={() => lookBack(0, true)}>
-          Watch the whole game
+          Replay
         </button>
         <button type="button" className="btn" onClick={() => navigate('/')}>
           Start page
         </button>
       </div>
-      <ol className="grid gap-2.5">
+      <ol className="grid gap-2.5 lg:gap-1">
         {standings.map(({ seat, faction, score }) => (
           <li key={seat} className="flex items-start gap-2.5">
-            <PlayerMark faction={faction} className="size-9" />
+            <PlayerMark faction={faction} className="size-9 lg:size-8" />
             <div className="min-w-0">
-              <p>
+              <p className="lg:leading-tight">
                 {names.seat(seat)}: <strong className="tabular-nums">{score}</strong>
                 {view.winners.includes(seat) && ' (winner)'}
               </p>
@@ -89,5 +89,11 @@ function Sources({ sources }: { sources: ReturnType<typeof pointsBySource> }) {
     .map(({ source, points }) => `${source} ${points > 0 ? points : `−${-points}`}`)
     .join(', ');
   if (!parts) return null;
-  return <p className="text-xs leading-snug text-muted">{parts[0]?.toUpperCase() + parts.slice(1)}</p>;
+  const all = parts[0]?.toUpperCase() + parts.slice(1);
+  return (
+    // The most points come first. Everyone's score has to fit beside the map.
+    <p title={all} className="text-xs leading-snug text-muted lg:line-clamp-2">
+      {all}
+    </p>
+  );
 }
