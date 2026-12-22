@@ -1,6 +1,7 @@
 import type { CardId, PlayerView, SeatView, Suit } from '@root/engine';
 import { factionUi } from '../factions/index.ts';
 import type { PanelProps } from '../factions/types.ts';
+import { seatSpot } from '../lib/drop.ts';
 import { goalOf } from '../lib/goal.ts';
 import { itemName, type Names, suitName } from '../lib/names.ts';
 import { CardChip } from './CardChip.tsx';
@@ -8,6 +9,7 @@ import { Fact, Facts } from './Facts.tsx';
 import { HeldItems } from './HeldItems.tsx';
 import { ItemIcon, SuitIcon } from './icons.tsx';
 import { PlayerMark } from './PlayerMark.tsx';
+import { useDrop } from './useDrag.ts';
 
 interface Props {
   seat: SeatView;
@@ -48,9 +50,11 @@ export function SeatCard({ seat, view, names, connected, settingUp, onOpen, onCa
   const { name: factionName, Strip } = factionUi(seat.faction);
   const name = names.seat(seat.seat);
   const isTurn = !settingUp && view.turn.seat === seat.seat && view.winners.length === 0;
+  const drop = useDrop(seatSpot(seat.seat));
   const isAwaited = view.waitingOn.some((w) => w.seat === seat.seat);
   return (
     <li
+      {...drop}
       className={`grid grid-cols-[minmax(0,1fr)] content-start gap-1 rounded-lg border-2 bg-panel px-2 py-1 ${
         isAwaited ? 'border-ink' : 'border-line'
       }`}

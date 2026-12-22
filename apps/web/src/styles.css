@@ -108,6 +108,30 @@
   }
 }
 
+/* Whatever can be dragged. Fingers scroll the hand, so there only pieces can be dragged. */
+[data-grab]:not(:disabled) {
+  cursor: grab;
+}
+[data-grab]:not([data-grab^="card:"]) {
+  touch-action: none;
+}
+/* Where it can go. Places on the map draw this themselves. */
+[data-dropping]:not(svg *) {
+  outline: 3px dashed var(--color-ink);
+  outline-offset: -3px;
+}
+[data-dropping="over"]:not(svg *) {
+  outline-style: solid;
+}
+[data-dropping="over"]:not(svg, svg *) {
+  background: light-dark(#ffffff, #33404b);
+}
+body:has([data-held]) *,
+body:has([data-held]) [data-grab] {
+  cursor: grabbing;
+  user-select: none;
+}
+
 .phase-now {
   background: var(--color-ink);
   color: var(--color-panel);

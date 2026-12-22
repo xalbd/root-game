@@ -12,6 +12,7 @@ import { Actions } from './Actions.tsx';
 import { Banner } from './Banner.tsx';
 import { BattleSummary } from './BattleSummary.tsx';
 import { GameOver } from './GameOver.tsx';
+import { HeldThing } from './HeldThing.tsx';
 import { Inspector } from './Inspector.tsx';
 import { PersonalLink, RoomLink } from './Links.tsx';
 import { Log } from './Log.tsx';
@@ -150,6 +151,7 @@ export function Table({ room, view }: { room: RoomState; view: PlayerView }) {
         <Inspector view={view} names={names} />
         <Log groups={groups} seats={view.seats} you={view.you} />
       </div>
+      <HeldThing view={view} />
     </div>
   );
 }

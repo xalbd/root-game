@@ -1,6 +1,8 @@
-import type { FactionId } from '@root/engine';
+import type { FactionId, Seat } from '@root/engine';
 import { factionUi } from '../factions/index.ts';
+import { thingOf } from '../lib/choose.ts';
 import { suitPath } from './icons.tsx';
+import { useGrab } from './useDrag.ts';
 
 /** For use within an SVG, around 0,0. Buildings are square and tokens round, as on a real table. */
 export function PieceShape({
@@ -69,5 +71,16 @@ export function PieceIcon({
     <svg viewBox="-13 -13 26 26" className={`shrink-0 ${className}`} aria-hidden="true">
       <PieceShape {...piece} size={24} />
     </svg>
+  );
+}
+
+/** A piece on a player's own board, from where it can be dragged onto the map. */
+export function SupplyPiece({ seat, ...piece }: { seat: Seat } & Parameters<typeof PieceIcon>[0]) {
+  const { kind, name } = piece;
+  const grab = useGrab(thingOf({ type: 'piece', seat, kind, name }), thingOf({ at: 'supply', seat }));
+  return (
+    <span {...grab} className="shrink-0">
+      <PieceIcon {...piece} />
+    </span>
   );
 }

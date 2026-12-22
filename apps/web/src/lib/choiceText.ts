@@ -127,6 +127,8 @@ export function question(
   };
   const [from, to] = [at('from'), at('to')];
   switch (facet) {
+    case 'action':
+      return 'What do you want to do?';
     case 'from':
       return `${label}${to ? ` to ${to}` : ''} from which clearing?`;
     case 'to': {

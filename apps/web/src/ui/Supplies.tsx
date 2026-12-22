@@ -1,7 +1,9 @@
 import type { Item, PlayerView } from '@root/engine';
 import { type Detail, toggleDetail } from '../lib/details.ts';
+import { DISCARD } from '../lib/drop.ts';
 import { count, itemName } from '../lib/names.ts';
 import { ItemIcon } from './icons.tsx';
+import { useDrop } from './useDrag.ts';
 
 /** In the order of the item supply, with how many there are at the start. */
 const ITEMS: Item[] = ['boot', 'bag', 'crossbow', 'hammer', 'sword', 'tea', 'coins'];
@@ -18,8 +20,9 @@ export function Supplies({ view }: { view: PlayerView }) {
       {label} <strong className="font-semibold tabular-nums">{n}</strong>
     </button>
   );
+  const drop = useDrop(DISCARD);
   return (
-    <section aria-label="Shared supplies" className="panel grid gap-1.5 px-3 py-2 text-sm">
+    <section {...drop} aria-label="Shared supplies" className="panel grid gap-1.5 px-3 py-2 text-sm">
       <div className="flex flex-wrap gap-x-4 gap-y-1">
         <span>
           Deck <strong className="font-semibold tabular-nums">{view.deckCount}</strong>

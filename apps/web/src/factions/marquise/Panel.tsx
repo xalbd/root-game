@@ -1,7 +1,7 @@
 import type { MarquiseSummary } from '@root/engine';
 import type { ReactNode } from 'react';
-import { Fact, Facts } from '../../ui/Facts.tsx';
-import { PieceIcon } from '../../ui/PieceIcon.tsx';
+import { Fact, Facts, SupplyFact } from '../../ui/Facts.tsx';
+import { SupplyPiece } from '../../ui/PieceIcon.tsx';
 import type { PanelProps } from '../types.ts';
 
 const BUILDINGS = ['sawmill', 'workshop', 'recruiter'] as const;
@@ -33,7 +33,7 @@ export function MarquiseStrip({ seat, places, clearing }: PanelProps) {
               <tr key={name}>
                 <th scope="row" className="w-24 py-px text-left font-medium">
                   <span className="flex items-center gap-1.5">
-                    <PieceIcon faction="marquise" kind="building" name={name} />
+                    <SupplyPiece seat={seat.seat} faction="marquise" kind="building" name={name} />
                     {NAMES[name]}
                   </span>
                 </th>
@@ -68,10 +68,12 @@ export function MarquiseStrip({ seat, places, clearing }: PanelProps) {
         <Fact label="Wood on map" title={`${seat.supply.wood ?? 0} left to place`}>
           {wood}
         </Fact>
-        <Fact label="Warriors left" title="Warriors not on the map">
+        <SupplyFact seat={seat.seat} piece="warrior" label="Warriors left" title="Warriors not on the map">
           {seat.supply.warrior ?? 0}
-        </Fact>
-        <Fact label="Keep">{keep ? clearing(keep) : 'Lost'}</Fact>
+        </SupplyFact>
+        <SupplyFact seat={seat.seat} piece={{ kind: 'token', name: 'keep' }} label="Keep">
+          {keep ? clearing(keep) : 'Lost'}
+        </SupplyFact>
       </Facts>
     </div>
   );

@@ -5,6 +5,7 @@ import { cardThing, type Marks, type Thing } from '../lib/choose.ts';
 import { suitName } from '../lib/names.ts';
 import { Cost, cardText } from './CardFace.tsx';
 import { SuitIcon } from './icons.tsx';
+import { useGrab } from './useDrag.ts';
 
 export interface HandProps {
   cards: CardId[];
@@ -54,6 +55,7 @@ function HandCard({
 }: Omit<HandProps, 'cards' | 'header' | 'isUseful'> & { card: CardId; useful: boolean }) {
   const card = getCard(id);
   const thing = cardThing(id);
+  const grab = useGrab(thing);
   const chosen = marks.chosen.has(thing) || (marks.amounts.get(thing)?.value ?? 0) > 0;
   const text = cardText(card);
   const face = (
@@ -82,6 +84,7 @@ function HandCard({
       {useful ? (
         <button
           type="button"
+          {...grab}
           disabled={disabled}
           aria-pressed={chosen}
           className={`${look} ring-ink disabled:cursor-not-allowed ${

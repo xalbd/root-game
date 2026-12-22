@@ -1,9 +1,12 @@
-import type { CardId, CardSuit, Column, EyrieSummary } from '@root/engine';
+import type { CardId, CardSuit, Column, EyrieSummary, Seat } from '@root/engine';
+import type { ReactNode } from 'react';
 import { cardArt } from '../../lib/art.ts';
+import { thingOf } from '../../lib/choose.ts';
 import { suitName } from '../../lib/names.ts';
 import { CardChip } from '../../ui/CardChip.tsx';
-import { Fact, Facts } from '../../ui/Facts.tsx';
+import { Fact, Facts, SupplyFact } from '../../ui/Facts.tsx';
 import { SuitIcon } from '../../ui/icons.tsx';
+import { useDrop } from '../../ui/useDrag.ts';
 import type { PanelProps } from '../types.ts';
 import { COLUMNS, LEADERS } from './words.ts';
 
@@ -16,7 +19,7 @@ export function EyrieStrip({ seat, onCard }: PanelProps) {
     <div className="grid gap-1">
       <section aria-label="Decree" className="grid grid-cols-4 gap-1">
         {columns.map((column) => (
-          <div key={column} className="rounded bg-paper p-1">
+          <DecreeColumn key={column} seat={seat.seat} column={column}>
             <h4 className="text-center text-[0.6875rem] leading-tight font-semibold">{COLUMNS[column]}</h4>
             <ul className="mt-0.5 flex min-h-5.5 flex-wrap justify-center gap-0.5">
               {decree[column].map((order, i) => (
@@ -26,29 +29,44 @@ export function EyrieStrip({ seat, onCard }: PanelProps) {
                 </li>
               ))}
             </ul>
-          </div>
+          </DecreeColumn>
         ))}
       </section>
       <Facts>
         <Fact label="Leader" title={leader ? LEADERS[leader].ability : undefined}>
           {leader ? LEADERS[leader].name : 'None yet'}
         </Fact>
-        <Fact label="Roosts" title={`${roostsLeft} left to build`}>
+        <SupplyFact
+          seat={seat.seat}
+          piece={{ kind: 'building', name: 'roost' }}
+          label="Roosts"
+          title={`${roostsLeft} left to build`}
+        >
           {7 - roostsLeft} of 7
-        </Fact>
+        </SupplyFact>
         <Fact label="Evening" title="Points scored each Evening for roosts on the map">
           +{points}
         </Fact>
         <Fact label="Turmoil" title="Points lost if the Decree fails: one for each bird card in it">
           −{turmoilCost}
         </Fact>
-        <Fact label="Warriors left" title="Warriors not on the map">
+        <SupplyFact seat={seat.seat} piece="warrior" label="Warriors left" title="Warriors not on the map">
           {seat.supply.warrior ?? 0}
-        </Fact>
+        </SupplyFact>
         <Fact label="Leaders left" title={leadersLeft.map((x) => LEADERS[x].name).join(', ')}>
           {leadersLeft.length}
         </Fact>
       </Facts>
+    </div>
+  );
+}
+
+/** Cards can be dropped on it. */
+function DecreeColumn({ seat, column, children }: { seat: Seat; column: Column; children: ReactNode }) {
+  const drop = useDrop(thingOf({ at: 'pile', seat, pile: column }));
+  return (
+    <div {...drop} className="rounded bg-paper p-1">
+      {children}
     </div>
   );
 }
