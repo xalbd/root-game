@@ -51,6 +51,7 @@ export function Log({ groups, seats, you, shown: isShown, hidden, onLookBack, on
       </p>
       <section
         aria-labelledby="log-title"
+        data-log=""
         className={`panel min-h-0 flex-1 flex-col max-lg:min-h-48 lg:@container-size lg:min-h-10.5 lg:overflow-hidden ${hidden ? 'hidden' : 'flex'}`}
       >
         <div className="flex min-h-10 items-center justify-between gap-2 border-b border-line px-3 py-0.5">

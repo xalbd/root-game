@@ -86,7 +86,7 @@ export function SeatCard(props: SeatProps) {
         <Standing {...props} />
         <Score seat={seat} view={view} names={names} />
       </div>
-      <div className="grid grid-cols-[minmax(0,1fr)] gap-1 overflow-clip rounded-md bg-parchment px-1.5 pb-1 lg:pb-0.75">
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-1 overflow-clip rounded-md bg-parchment px-1.5 pb-1 lg:gap-0.75 lg:pb-0.5">
         <SeatFacts {...props} />
       </div>
     </li>
@@ -262,12 +262,15 @@ function Crafted({ seat: { faction, items: held, play }, onCard }: Pick<SeatProp
 /** From this many items on, they are drawn smaller. */
 const MANY = 7;
 
-/** On one line, however many there are, so that four players fit. The same items lie on each other. Names give way first. */
+/** The same items lie on each other. Names are always whole, because they say what a player can do. */
 function CraftedList({ items, play, onCard }: Pick<SeatView, 'items' | 'play'> & Pick<SeatProps, 'onCard'>) {
   const sorted = items.toSorted((a, b) => a.item.localeCompare(b.item));
   const size = items.length < MANY ? 'size-5.5' : 'size-5';
   return (
-    <ul aria-label="Crafted" className="relative z-20 flex max-w-full items-center gap-1">
+    <ul
+      aria-label="Crafted"
+      className="relative z-20 flex max-w-full flex-wrap items-center gap-x-1 gap-y-0.5"
+    >
       {sorted.map(({ id, item }, i) => (
         <li
           key={id}

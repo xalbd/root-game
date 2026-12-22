@@ -50,7 +50,7 @@ export function Question(props: Props) {
     isBegun || stage.at === 'spread' || (decision.kind === 'turn.action' && howToBegin(decision, view))
       ? null
       : listed.length === 0 && isOnlyNextStep(decision)
-        ? 'Click the black button on your board.'
+        ? `Click “${decision.options[0]?.label}” on your board.`
         : whereToClick(decision, view, names);
   // The bar along the top asks it in large print, where there is room for that.
   const next =

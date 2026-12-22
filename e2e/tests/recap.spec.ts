@@ -45,6 +45,12 @@ test('when your turn comes, you see what the others did, and are told if you wer
     await change(players, () => choose(next));
   }
   await expect(recap).toContainText(/Bob, (no points|[+−]\d+ points?)/);
+  // A line about places lights them on the map.
+  const place = recap.getByText(/^(Moved to|Placed .* in|Attacked .* in) /).first();
+  if (await place.isVisible()) {
+    await place.hover();
+    await expect(cats.page.locator('[data-deed]').first()).toBeAttached();
+  }
   expect(await cats.page.evaluate(() => (window as unknown as { told: string[] }).told)).toContain(
     'Your turn',
   );

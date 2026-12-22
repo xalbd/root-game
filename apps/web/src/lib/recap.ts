@@ -6,14 +6,19 @@ import { count, join, type Names, warriors } from './names.ts';
 
 /* What the others did since your last turn, short enough to read in one look. The log has the details. */
 
+/** `places` are the clearings that the text names. */
+export interface Told {
+  text: string;
+  places: ClearingId[];
+}
 export interface Recap {
   /** The number of the turn that it leads up to. */
   turn: number;
   /** You haven't had a turn before it. */
   isFirst: boolean;
   /** What you lost, or null. */
-  losses: string | null;
-  others: { seat: Seat; points: number; did: string[] }[];
+  losses: Told | null;
+  others: { seat: Seat; points: number; did: Told[] }[];
 }
 
 /** Everything between your last turn and the one that has just begun. Null outside your turn, or with nothing to tell. */
@@ -103,7 +108,9 @@ export function recapFor(log: PublicLogEntry[], you: Seat, seats: Seat[], names:
   };
 }
 
-function lossesOf(events: PublicEvent[], you: Seat, names: Names): string | null {
+const unique = <T>(all: T[]): T[] => [...new Set(all)];
+
+function lossesOf(events: PublicEvent[], you: Seat, names: Names): Told | null {
   const lost = events
     .flatMap((e) => (e.type === 'piecesRemoved' && e.cause !== 'cost' ? e.pieces : []))
     .filter((p) => p.seat === you);
@@ -115,22 +122,31 @@ function lossesOf(events: PublicEvent[], you: Seat, names: Names): string | null
     });
     return `${join(kinds)} in ${names.shortClearing(at)}`;
   });
-  return `You lost ${join(places)}.`;
+  return { text: `You lost ${join(places)}.`, places: unique(lost.map((p) => p.at)) };
 }
 
-function deedsOf(events: PublicEvent[], seat: Seat, you: Seat, names: Names): string[] {
-  const where = (places: ClearingId[]) => join([...new Set(places)].map(names.shortClearing));
-  const deeds: string[] = [];
+function deedsOf(events: PublicEvent[], seat: Seat, you: Seat, names: Names): Told[] {
+  const deeds: Told[] = [];
+  const tell = (text: string, places: ClearingId[] = []) => {
+    const all = unique(places);
+    deeds.push({
+      text: all.length > 0 ? `${text} ${join(all.map(names.shortClearing))}` : text,
+      places: all,
+    });
+  };
 
   for (const e of events) {
     const notable = e.type === 'faction' && e.seat === seat && factionUi(e.faction).notable?.(e.event);
-    if (notable) deeds.push(notable);
+    if (notable) tell(notable);
   }
 
   const battles = events.flatMap((e) => (e.type === 'battleStarted' && e.attacker === seat ? [e] : []));
   for (const [defender, fought] of Map.groupBy(battles, (b) => b.defender)) {
     const whom = defender === you ? 'you' : names.seat(defender);
-    deeds.push(`Attacked ${whom} in ${where(fought.map((b) => b.at))}`);
+    tell(
+      `Attacked ${whom} in`,
+      fought.map((b) => b.at),
+    );
   }
 
   const placed = events.flatMap((e) => (e.type === 'piecesPlaced' && e.seat === seat ? [e] : []));
@@ -140,21 +156,25 @@ function deedsOf(events: PublicEvent[], seat: Seat, you: Seat, names: Names): st
   ).values()) {
     const [first] = same as [(typeof same)[number]];
     const all = names.pieces({ ...first, count: same.reduce((n, p) => n + p.count, 0) });
-    deeds.push(`Placed ${all} in ${where(same.map((p) => p.at))}`);
+    tell(
+      `Placed ${all} in`,
+      same.map((p) => p.at),
+    );
   }
   const recruits = placed.filter((p) => p.kind === 'warrior');
   if (recruits.length > 0)
-    deeds.push(
-      `Placed ${warriors(recruits.reduce((n, p) => n + p.count, 0))} in ${where(recruits.map((p) => p.at))}`,
+    tell(
+      `Placed ${warriors(recruits.reduce((n, p) => n + p.count, 0))} in`,
+      recruits.map((p) => p.at),
     );
 
   const reached = events.flatMap((e) =>
     e.type === 'piecesMoved' && e.actor === seat && e.to.at === 'clearing' ? [e.to.clearing] : [],
   );
-  if (reached.length > 0) deeds.push(`Moved to ${where(reached)}`);
+  if (reached.length > 0) tell('Moved to', reached);
 
   const crafted = events.flatMap((e) => (e.type === 'cardCrafted' && e.seat === seat ? [e.card] : []));
-  if (crafted.length > 0) deeds.push(`Crafted ${join(crafted.map(names.card))}`);
+  if (crafted.length > 0) tell(`Crafted ${join(crafted.map(names.card))}`);
   return deeds;
 }
 

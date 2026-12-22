@@ -71,7 +71,7 @@ export function VagabondBoard(props: PanelProps) {
         <ScrollList aria-label="Crafted" className="relative flex flex-col gap-1.5 p-1">
           {[...usable, ...rest].map((card) => (
             <li key={card} className="flex">
-              <PlayedCard card={card} onOpen={onCard} />
+              <PlayedCard card={card} onOpen={onCard} isLow={seat.play.length > 1} />
             </li>
           ))}
         </ScrollList>
@@ -281,7 +281,12 @@ function Relationships({ seat, others }: PanelProps) {
             </h4>
             <ul className="flex min-h-8 justify-center gap-0.5">
               {here.map((x) => (
-                <Other key={x.seat} {...x} {...relationships[x.seat]} />
+                <Other
+                  key={x.seat}
+                  {...x}
+                  {...relationships[x.seat]}
+                  isNarrow={here.length > 1 && status !== 'indifferent'}
+                />
               ))}
               {here.length === 0 && aids && (
                 <li className="self-center text-[0.6875rem] whitespace-nowrap">{aids}</li>
@@ -301,16 +306,22 @@ function Other({
   name,
   aided = 0,
   needed = null,
-}: PanelProps['others'][number] & { aided?: number; needed?: number | null }) {
+  isNarrow,
+}: PanelProps['others'][number] & {
+  aided?: number;
+  needed?: number | null;
+  /** Shares a narrow column with others. */
+  isNarrow: boolean;
+}) {
   const drop = useDrop(seatSpot(seat));
   const isUnderWay = aided > 0 && needed !== null;
   return (
     <li
       {...drop}
       title={isUnderWay ? `${name}: aided ${aided} of ${needed} times this turn` : name}
-      className="flex min-w-0 items-center rounded text-[0.625rem] font-semibold"
+      className={`flex min-w-0 items-center rounded text-[0.625rem] font-semibold ${isNarrow ? 'flex-col justify-center leading-2.5 nth-3:-ml-2' : ''}`}
     >
-      <PlayerMark faction={faction} className={`min-w-0 shrink ${isUnderWay ? 'size-6' : 'size-7'}`} />
+      <PlayerMark faction={faction} className={isNarrow ? 'size-4.5' : isUnderWay ? 'size-6' : 'size-7'} />
       <span className="sr-only">{name}</span>
       {isUnderWay && (
         <span>

@@ -11,7 +11,7 @@ import { between, type Layout, layoutFor } from './boardGeometry.ts';
 import { Clearing } from './Clearing.tsx';
 import { Forest } from './Forest.tsx';
 import { HitPieces } from './HitPieces.tsx';
-import { ChangeTags, DeedMoves, DeedPlaces } from './LastDeed.tsx';
+import { ChangeTags, DeedMoves, DeedPlaces, PointedPlaces } from './LastDeed.tsx';
 import { Motions } from './Motions.tsx';
 import { Paths, Scenery } from './Scenery.tsx';
 import { useDrop } from './useDrag.ts';
@@ -82,6 +82,7 @@ export function Board({ map, view, names, marks, battleAt, active, onThing, log,
       {hasPlaces && <rect x={-900} y={-900} width="3000" height="2600" fill="#141a14" opacity={0.35} />}
       {hasPlaces && <OpenPaths map={map} layout={layout} isOpen={isOpen} />}
       {deed && <DeedPlaces {...{ deed, layout }} />}
+      <PointedPlaces layout={layout} />
       {map.clearings.map((place) => {
         const clearing = view.clearings.find((c) => c.id === place.id);
         return (

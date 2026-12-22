@@ -71,6 +71,9 @@ test('no known accessibility problem on any screen', async ({ meet }) => {
   await cats.button('Options').click();
   await expectAccessible(cats, 'options');
   await cats.page.keyboard.press('Escape');
+  // At the start of a turn, the summary of what the others did is there instead of the log.
+  const recap = cats.page.getByRole('region', { name: 'Since your last turn' });
+  if (await recap.isVisible()) await recap.getByRole('button', { name: 'Close' }).click();
   await cats.log.getByRole('button', { name: 'Look back' }).click();
   await expectAccessible(cats, 'looking back');
 });

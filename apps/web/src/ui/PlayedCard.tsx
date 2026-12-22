@@ -9,6 +9,8 @@ import { SuitIcon } from './icons.tsx';
 interface Props {
   card: CardId;
   onOpen: (card: CardId) => void;
+  /** Half as high, where there are many. */
+  isLow?: boolean;
 }
 
 /** Your crafted cards, with those that can be used now on top: on a small board the rest may be out of sight. */
@@ -19,7 +21,7 @@ export function usePlayed(play: CardId[]): { usable: CardId[]; rest: CardId[] } 
 }
 
 /** A card you crafted, small. While its effect can be used, pressing it does that. Otherwise it opens the card. */
-export function PlayedCard({ card, onOpen }: Props) {
+export function PlayedCard({ card, onOpen, isLow }: Props) {
   const { decision, draft } = useAsked();
   // How the engine names the effects of crafted cards: `ownOptions` in rules/abilities.ts.
   const action = `use:${card}`;
@@ -37,7 +39,7 @@ export function PlayedCard({ card, onOpen }: Props) {
       type="button"
       {...reads(card)}
       aria-pressed={canUse ? isChosen : undefined}
-      className={`flex h-7.5 w-full cursor-pointer items-stretch overflow-hidden rounded-sm border border-edge text-left ${look}`}
+      className={`flex ${isLow ? 'h-5' : 'h-7.5'} w-full cursor-pointer items-stretch overflow-hidden rounded-sm border border-edge text-left ${look}`}
       onClick={() => (canUse ? gesture({ type: 'pick', picks: { action }, isBrief: true }) : onOpen(card))}
     >
       <span className="relative w-5 shrink-0">
@@ -49,7 +51,9 @@ export function PlayedCard({ card, onOpen }: Props) {
         />
         <SuitIcon suit={suit} className="absolute bottom-0 left-0 size-3.5" />
       </span>
-      <span className="min-w-0 flex-1 self-center pl-0.75 text-[0.65625rem] leading-3 font-semibold tracking-tight">
+      <span
+        className={`min-w-0 flex-1 self-center pl-0.75 text-[0.65625rem] leading-3 font-semibold tracking-tight ${isLow ? 'truncate' : ''}`}
+      >
         {name}
       </span>
       <span className="sr-only">
