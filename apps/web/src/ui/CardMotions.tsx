@@ -75,9 +75,11 @@ const CardBack = () => (
   </div>
 );
 
-/** The part of the table that stands for this place, if it is on the screen. */
+/** The part of the table that stands for this place. A phone shows only one of several. */
 function placeOf(zone: Zone, you: Seat | null): Element | null {
-  const find = (attribute: string, value: string) => document.querySelector(`[${attribute}="${value}"]`);
+  const find = (attribute: string, value: string) =>
+    [...document.querySelectorAll(`[${attribute}="${value}"]`)].find((x) => x.getClientRects().length > 0) ??
+    null;
   switch (zone.zone) {
     case 'deck':
     case 'available':

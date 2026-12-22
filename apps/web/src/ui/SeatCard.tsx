@@ -6,7 +6,6 @@ import { goalOf } from '../lib/goal.ts';
 import { itemName, type Names, suitName } from '../lib/names.ts';
 import { CardChip } from './CardChip.tsx';
 import { Fact, Facts } from './Facts.tsx';
-import { HeldItems } from './HeldItems.tsx';
 import { ItemIcon, SuitIcon } from './icons.tsx';
 import { PlayerMark } from './PlayerMark.tsx';
 import { useDrop } from './useDrag.ts';
@@ -107,7 +106,7 @@ export function SeatCard({ seat, view, names, connected, settingUp, onOpen, onCa
       </Facts>
       <Crafted seat={seat} onCard={onCard} />
       {Strip && (
-        <div className="border-t border-line pt-1 max-lg:hidden">
+        <div className="border-t border-line pt-1">
           <Strip {...panelProps({ seat, view, names, onCard })} />
         </div>
       )}
@@ -158,15 +157,7 @@ function Crafted({ seat: { faction, items: held, play }, onCard }: Pick<Props, '
   const { usesItems } = factionUi(faction);
   const items = usesItems ? [] : held;
   if (usesItems && held.length > 0) {
-    return (
-      <>
-        {/* From this width on, the faction's own strip has them. */}
-        <div className="lg:hidden">
-          <HeldItems items={held} />
-        </div>
-        {play.length > 0 && <CraftedList items={[]} play={play} onCard={onCard} />}
-      </>
-    );
+    return <>{play.length > 0 && <CraftedList items={[]} play={play} onCard={onCard} />}</>;
   }
   if (items.length + play.length === 0) return null;
   return <CraftedList {...{ items, play, onCard }} />;

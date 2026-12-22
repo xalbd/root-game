@@ -14,7 +14,7 @@ Last updated 2026-12-22.
 | 3. Alliance | **Done**: rules and screens. Two or three players can play a whole game |
 | 4. Vagabond | **Done**: rules and screens, with the Thief, Tinker and Ranger. **The full base game, for two to four players** |
 | 5. Table feel | **Done**: official artwork, dragging, and pieces and cards that visibly move |
-| 6. Polish | Recap and notifications done. Replay, phone layout and accessibility to do |
+| 6. Polish | Recap, notifications and phone layout done. Replay and accessibility to do |
 
 The lobby offers all four factions, one seat for each. Next is milestone 6.
 
@@ -249,7 +249,8 @@ crafted effects, plus a strip designed for each faction:
 | Vagabond | Items ready / exhausted / damaged, relationships, location | Each item, quests, aid progress |
 
 - Panels never collapse on desktop. With 2 players, the opponent's whole board stays open. Details open beside the
-  map, never over it. Phones get a strip of all players above the map.
+  map, never over it. On a phone the scores, the map and one of the other parts share the screen,
+  chosen with tabs. The map scrolls by itself, to what can be chosen. Pressing the open tab again folds it away.
 - Alerts state facts, not advice: "Eyrie: no legal target for Move (Fox)", "rules 2 of 3 Fox clearings".
 - Pick an action to see legal pieces, or a piece to see legal actions. Disabled actions say why, with the rule number.
 - When your turn begins, a recap says what you lost, and what each of the others scored and did. The log can also be cut

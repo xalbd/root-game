@@ -36,6 +36,7 @@ export function Inspector({ view, names }: { view: PlayerView; names: Names }) {
   return (
     <section
       aria-labelledby="detail-title"
+      data-inspector=""
       className="panel flex min-h-0 flex-col border-2 border-ink max-lg:fixed max-lg:inset-x-0 max-lg:bottom-0 max-lg:z-30 max-lg:max-h-[80dvh] max-lg:rounded-b-none max-lg:shadow-2xl lg:max-h-[65%] lg:shrink-0"
     >
       <header className="flex items-center justify-between gap-2 border-b border-line py-1.5 pr-1.5 pl-3">

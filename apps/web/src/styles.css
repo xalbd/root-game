@@ -198,18 +198,51 @@ body:has([data-held]) [data-grab] {
 }
 
 /*
- * One column on a phone, in reading order: a flex box, because in a grid nothing could stick beyond its own row. From
- * 1024 px everything fits on one screen, and only the log and panels that are too long scroll.
+ * On a phone, the scores stay above the map, and what is below it changes with the tabs. From 1024 px everything fits
+ * on one screen, and only the log and panels that are too long scroll.
  */
 .table-grid {
-  display: flex;
-  flex-direction: column;
-  min-height: 100dvh;
+  display: grid;
+  height: 100dvh;
+}
+@media (width < 64rem) {
+  .table-grid {
+    grid-template:
+      "banner" auto
+      "scores" auto
+      "shown" auto
+      "map" minmax(0, 1fr)
+      "sheet" auto
+      "tabs" auto / minmax(0, 1fr);
+  }
+  /* A phone on its side. */
+  @media (orientation: landscape) and (height < 34rem) {
+    .table-grid {
+      grid-template:
+        "map banner" auto
+        "map scores" auto
+        "map shown" auto
+        "map sheet" minmax(0, 1fr)
+        "map tabs" auto / minmax(0, 1fr) 21rem;
+    }
+    .table-grid [data-part] {
+      max-height: none;
+    }
+  }
+  .table-grid [data-part] {
+    grid-area: sheet;
+    max-height: 42dvh;
+  }
+  .table-grid:not([data-tab="actions"]) [data-part="actions"],
+  .table-grid:not([data-tab="cards"]) [data-part="cards"],
+  .table-grid:not([data-tab="players"]) [data-part="players"],
+  .table-grid:not([data-tab="log"]) [data-part="log"] > :not([data-inspector]),
+  .table-grid:not([data-tab="room"]) [data-part="room"] {
+    display: none;
+  }
 }
 @media (width >= 64rem) {
   .table-grid {
-    display: grid;
-    height: 100dvh;
     grid-template:
       "banner banner top" auto
       "seats map log" minmax(0, 1fr)
