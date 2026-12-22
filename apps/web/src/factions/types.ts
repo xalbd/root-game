@@ -8,6 +8,15 @@ export interface Shape {
   labelShift: number;
 }
 
+/** A picture in public/art, by its size in pixels, and where a number goes on it, from -1 to 1. */
+export interface Figure {
+  width: number;
+  height: number;
+  label: { x: number; y: number };
+  /** The figure is too light for the faction's usual text colour. */
+  darkLabel?: true;
+}
+
 export interface PieceLook {
   one: string;
   many: string;
@@ -43,9 +52,8 @@ export interface FactionUi {
   name: string;
   /** Matches the --color-player-* tokens. */
   color: 'orange' | 'blue' | 'green' | 'grey';
-  shape: Shape;
-  /** Drawn on the shape. Like `PieceLook.icon`. */
-  emblem: string;
+  /** Its official figure, or a shape for a faction without one. */
+  figure: Figure | Shape;
   /** For the lobby. */
   intro?: { style: string; difficulty: string };
   /** Buildings and tokens, by the names that the engine uses. */

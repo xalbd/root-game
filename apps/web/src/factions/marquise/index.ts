@@ -1,15 +1,13 @@
 import type { MarquiseSummary } from '@root/engine';
-import { SHAPES } from '../shapes.ts';
 import type { FactionUi } from '../types.ts';
-import { ANVIL, CAT_FACE, FLAG, LOG, SAW, TOWER } from './icons.ts';
+import { ANVIL, FLAG, LOG, SAW, TOWER } from './icons.ts';
 import { MarquiseDetails, MarquiseStrip } from './Panel.tsx';
 
 export const marquise: FactionUi = {
   id: 'marquise',
   name: 'Marquise de Cat',
   color: 'orange',
-  shape: SHAPES.cat,
-  emblem: CAT_FACE,
+  figure: { width: 238, height: 218, label: { x: 0, y: 0.12 } },
   intro: {
     style:
       'You start with warriors almost everywhere. Turn wood into buildings for points, and keep the paths between them safe.',

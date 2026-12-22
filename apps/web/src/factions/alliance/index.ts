@@ -1,8 +1,7 @@
 import type { AllianceSummary } from '@root/engine';
-import { SHAPES } from '../shapes.ts';
 import type { FactionUi } from '../types.ts';
 import { AllianceDetails } from './Details.tsx';
-import { HOUSE, PAW, VEINS } from './icons.ts';
+import { HOUSE, PAW } from './icons.ts';
 import { AllianceStrip } from './Strip.tsx';
 import { sentence } from './words.ts';
 
@@ -13,8 +12,7 @@ export const alliance: FactionUi = {
   id: 'alliance',
   name: 'Woodland Alliance',
   color: 'green',
-  shape: SHAPES.leaf,
-  emblem: VEINS,
+  figure: { width: 207, height: 251, label: { x: 0, y: 0.32 }, darkLabel: true },
   intro: {
     style:
       'You start with nothing on the map. Collect supporters, spread sympathy from clearing to clearing, then rise up in revolt and take them over.',

@@ -66,6 +66,10 @@ export function Home() {
       <p role="alert" className="min-h-6 font-medium">
         {error}
       </p>
+      <p className="text-xs text-muted">
+        An unofficial fan project, not made or endorsed by Leder Games. Root is a game by Leder Games, with
+        art by Kyle Ferrin. The card, item and faction artwork is theirs.
+      </p>
     </main>
   );
 }

@@ -1,9 +1,7 @@
 import type { VagabondSummary } from '@root/engine';
 import { count } from '../../lib/names.ts';
-import { SHAPES } from '../shapes.ts';
 import type { FactionUi } from '../types.ts';
 import { VagabondDetails } from './Details.tsx';
-import { MASK } from './icons.ts';
 import { VagabondStrip } from './Strip.tsx';
 import { sentence } from './words.ts';
 
@@ -14,8 +12,7 @@ export const vagabond: FactionUi = {
   id: 'vagabond',
   name: 'Vagabond',
   color: 'grey',
-  shape: SHAPES.raccoon,
-  emblem: MASK,
+  figure: { width: 224, height: 252, label: { x: 0, y: -0.12 } },
   intro: {
     style:
       'You wander alone with a bag of items, and every action uses one up for a while. Explore ruins, complete quests, and help the others or rob them.',

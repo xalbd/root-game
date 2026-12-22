@@ -4,8 +4,12 @@ import { ItemIcon } from './icons.tsx';
 
 const GROUPS: { title: string; has: (i: HeldItem) => boolean; look: string }[] = [
   { title: 'Face up', has: (i) => !i.damaged && !i.exhausted, look: 'border-ink' },
-  { title: 'Face down', has: (i) => !i.damaged && i.exhausted, look: 'border-dashed border-edge text-muted' },
-  { title: 'Damaged', has: (i) => i.damaged, look: 'border-edge text-muted' },
+  {
+    title: 'Face down',
+    has: (i) => !i.damaged && i.exhausted,
+    look: 'border-dashed border-edge *:[img]:opacity-45 *:[img]:grayscale',
+  },
+  { title: 'Damaged', has: (i) => i.damaged, look: 'border-edge *:[img]:opacity-60' },
 ];
 
 /** Items by what can be done with them. The same ones are next to each other. */
@@ -27,7 +31,7 @@ export function HeldItems({ items }: { items: HeldItem[] }) {
                     damaged && exhausted ? 'border-dashed' : ''
                   }`}
                 >
-                  <ItemIcon item={item} className="size-4.5" />
+                  <ItemIcon item={item} className="size-5" />
                   <span className="sr-only">
                     {itemName(item)}
                     {damaged && exhausted && ' (face down too)'},{' '}

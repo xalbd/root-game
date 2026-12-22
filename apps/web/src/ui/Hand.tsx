@@ -1,5 +1,6 @@
 import { type CardId, getCard } from '@root/engine';
 import type { ReactNode } from 'react';
+import { cardArt } from '../lib/art.ts';
 import { cardThing, type Marks, type Thing } from '../lib/choose.ts';
 import { suitName } from '../lib/names.ts';
 import { Cost, cardText } from './CardFace.tsx';
@@ -57,8 +58,13 @@ function HandCard({
   const text = cardText(card);
   const face = (
     <>
-      <SuitIcon suit={card.suit} className="size-5" />
-      <span className="min-w-0 flex-1">
+      <span
+        className="relative w-10 shrink-0 rounded-l-xs bg-size-[165%] bg-position-[50%_36%]"
+        style={{ backgroundImage: `url(${cardArt(id)})` }}
+      >
+        <SuitIcon suit={card.suit} className="absolute bottom-0.5 left-0.5 size-4.5" />
+      </span>
+      <span className="min-w-0 flex-1 py-1.5 pr-1.5">
         <span className="flex items-center justify-between gap-1">
           <strong className="truncate text-xs leading-tight font-semibold">
             <span className="sr-only">{suitName(card.suit)}: </span>
@@ -70,7 +76,7 @@ function HandCard({
       </span>
     </>
   );
-  const look = 'flex size-full gap-1.5 overflow-hidden rounded-md border-l-6 p-1.5 text-left cursor-pointer';
+  const look = 'flex size-full gap-1.5 overflow-hidden rounded-md border-l-6 text-left cursor-pointer';
   return (
     <li className="min-w-0" title={`${card.name}: ${text}`}>
       {useful ? (
