@@ -186,6 +186,16 @@ test('a player counts as away while their socket is still closing', async () => 
   });
 });
 
+test('the server answers when a browser closes its socket', async () => {
+  const { code } = await startGame();
+  await runInDurableObject(stubOf(code), (room, ctx) => {
+    const [ws] = ctx.getWebSockets() as [WebSocket];
+    const close = vi.spyOn(ws, 'close');
+    room.webSocketClose(ws);
+    expect(close).toHaveBeenCalledOnce();
+  });
+});
+
 test('two tabs of one player both stay up to date, and get only new log entries', async () => {
   const game = await startGame();
   const second = await Tab.enter(game.code, token(game, 0));

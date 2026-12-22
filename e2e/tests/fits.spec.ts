@@ -2,6 +2,7 @@ import { expect, test } from './fixtures.ts';
 import { change, choose, startGameOfFour, whoDecides } from './play.ts';
 
 test('everyone is in sight on a laptop, and in a battle everything beside the map is', async ({ meet }) => {
+  test.setTimeout(120_000); // four players, until the dice and cards bring an ambush question
   const { players } = await startGameOfFour(meet);
   /** How far this part of the page can be scrolled further down. */
   const below = (page: (typeof players)[number]['page'], selector: string) =>
