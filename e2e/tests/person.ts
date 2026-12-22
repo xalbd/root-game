@@ -1,0 +1,133 @@
+import { type BrowserContext, expect, type Locator, type Page, type WebSocket } from '@playwright/test';
+import type { ClientMessage, RoomState, ServerMessage } from '@root/protocol';
+
+/** Someone with a browser of their own. Tests act and look through the page; what the network saw is kept too. */
+export class Person {
+  readonly name: string;
+  readonly context: BrowserContext;
+  /** Every message any of their tabs received, exactly as it came. */
+  readonly received: string[] = [];
+  /** Every token this browser was given or used. */
+  readonly tokens = new Set<string>();
+  readonly urls: string[] = [];
+  /** Console errors, failed requests and exceptions. */
+  problems: string[] = [];
+  #page: Page | null = null;
+
+  constructor(name: string, context: BrowserContext) {
+    this.name = name;
+    this.context = context;
+    context.on('page', (page) => this.#listen(page));
+  }
+
+  #listen(page: Page) {
+    page.on('console', (m) => {
+      if (m.type() === 'error' || m.type() === 'warning') this.problems.push(`console: ${m.text()}`);
+    });
+    page.on('pageerror', (e) => this.problems.push(`exception: ${e.message}`));
+    page.on('request', (r) => this.urls.push(r.url()));
+    page.on('requestfailed', (r) => this.problems.push(`failed: ${r.url()} ${r.failure()?.errorText}`));
+    page.on('response', (r) => {
+      if (r.status() >= 400) this.problems.push(`status ${r.status()}: ${r.url()}`);
+    });
+    page.on('websocket', (ws) => this.#record(ws));
+  }
+
+  #record(ws: WebSocket) {
+    this.urls.push(ws.url());
+    ws.on('socketerror', (error) => this.problems.push(`socket: ${error}`));
+    ws.on('framereceived', ({ payload }) => {
+      const text = String(payload);
+      this.received.push(text);
+      if (text === 'pong') return;
+      const message = JSON.parse(text) as ServerMessage;
+      if (message.type === 'rejoinAsked') this.tokens.add(message.token);
+    });
+    ws.on('framesent', ({ payload }) => {
+      if (payload === 'ping') return;
+      const message = JSON.parse(String(payload)) as ClientMessage;
+      if (message.type === 'hello' && message.token) this.tokens.add(message.token);
+    });
+  }
+
+  get states(): RoomState[] {
+    return this.received
+      .filter((text) => text !== 'pong')
+      .map((text) => JSON.parse(text) as ServerMessage)
+      .filter((m) => m.type === 'state');
+  }
+
+  get page(): Page {
+    if (!this.#page) throw new Error(`${this.name} has no tab open`);
+    return this.#page;
+  }
+
+  async open(url: string) {
+    this.#page = await this.context.newPage();
+    await this.page.goto(url);
+  }
+
+  async closeTab() {
+    await this.page.close();
+    this.#page = null;
+  }
+
+  async join() {
+    await this.page.getByLabel('Your name').fill(this.name);
+    await this.button('Join').click();
+    await expect(this.page.getByText(`${this.name} (you)`)).toBeVisible();
+  }
+
+  button(name: string | RegExp): Locator {
+    return this.page.getByRole('button', { name, exact: true });
+  }
+  get banner() {
+    return this.page.getByRole('region', { name: 'Whose turn it is' });
+  }
+  get alert() {
+    return this.page.getByRole('alert');
+  }
+  /** What someone who wants to rejoin sees while nobody has answered. */
+  get waiting() {
+    return this.page.getByRole('region', { name: 'Your request to rejoin' });
+  }
+  /** What the other players see meanwhile. */
+  get rejoinPrompt() {
+    return this.page.getByRole('region', { name: 'Request to rejoin' });
+  }
+  get actions() {
+    return this.page.getByRole('region', { name: 'Your actions' });
+  }
+  get hand() {
+    return this.page.getByRole('region', { name: 'Your hand' });
+  }
+  get log() {
+    return this.page.getByRole('region', { name: 'Log' });
+  }
+  clearing(place: string) {
+    return this.page
+      .getByRole('group', { name: 'Map' })
+      .getByRole('button', { name: new RegExp(`^${place} `) });
+  }
+  /** The public summary of one player. */
+  seat(name: string) {
+    return this.page
+      .getByRole('list', { name: 'Players in turn order' })
+      .getByRole('listitem')
+      .filter({ has: this.page.getByRole('heading', { name, exact: true }) });
+  }
+
+  turnOrder = () =>
+    this.page.getByRole('list', { name: 'Players in turn order' }).getByRole('heading').allInnerTexts();
+  cards = () => this.hand.getByRole('listitem').locator('strong').allInnerTexts();
+  mustDecide = () => this.banner.getByRole('heading', { name: /^Your (turn|decision)$/ }).isVisible();
+  /** Every change to the game adds at least one line to the log. */
+  logLines = () => this.log.getByRole('listitem').getByRole('paragraph').count();
+
+  async score(name: string): Promise<number> {
+    const text = await this.seat(name)
+      .getByText(/^\d+ points of/)
+      .innerText();
+    return Number.parseInt(text, 10);
+  }
+}

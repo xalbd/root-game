@@ -1,0 +1,75 @@
+import {
+  applyIntent,
+  type GameState,
+  type Json,
+  redactEvent,
+  type Seat,
+  type Session,
+  setUp,
+  startSession,
+  TOY_FACTIONS,
+  undoStatus,
+  viewFor,
+} from '@root/engine';
+import type { PublicLogEntry, RoomState } from '@root/protocol';
+import { makeNames } from '../lib/names.ts';
+
+/* Real games made with the engine, so that the client is tested against what the server would send. */
+
+const NAMES = ['Ana', 'Ben', 'Cat', 'Dov'];
+
+export function newGame(players = 2, change?: (s: GameState) => void): Session {
+  const s = setUp(TOY_FACTIONS.slice(0, players), [1, 2, 3, 4]);
+  change?.(s);
+  return startSession(s);
+}
+
+export function act(s: Session, optionId: string, param?: Json): Session {
+  const d = s.state.pending[0];
+  if (!d) throw new Error('nobody has anything to decide');
+  const r = applyIntent(s, d.seat, {
+    decisionId: d.id,
+    optionId,
+    ...(param === undefined ? {} : { param }),
+  });
+  if (!r.ok) throw new Error(r.error);
+  return r.session;
+}
+
+export const publicLog = (s: Session, viewer: Seat | null): PublicLogEntry[] =>
+  s.log.map((e) => ('events' in e ? { ...e, events: e.events.map((x) => redactEvent(x, viewer)) } : e));
+
+export function roomFor(s: Session, viewer: Seat | null): RoomState {
+  const view = viewFor(s.state, viewer);
+  return {
+    type: 'state',
+    code: 'BCDFGH',
+    status: view.winners.length ? 'finished' : 'playing',
+    readOnly: false,
+    players: view.seats.map(({ seat }) => ({
+      id: seat + 1,
+      name: NAMES[seat] ?? '',
+      seat,
+      connected: true,
+    })),
+    you: viewer === null ? null : viewer + 1,
+    version: s.version,
+    view,
+    log: { from: 0, entries: publicLog(s, viewer) },
+    undo: { mode: viewer === null ? 'none' : undoStatus(s, viewer).mode, request: null },
+    rejoin: { mine: null, toAnswer: [] },
+  };
+}
+
+export const namesFor = (s: Session) =>
+  makeNames(
+    roomFor(s, null).players,
+    s.state.seats.map((x) => x.faction),
+    s.state.setup.map,
+  );
+
+export const decisionOf = (s: Session) => {
+  const d = s.state.pending[0];
+  if (!d) throw new Error('nobody has anything to decide');
+  return d;
+};

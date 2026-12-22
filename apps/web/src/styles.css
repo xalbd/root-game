@@ -1,0 +1,116 @@
+@import "tailwindcss";
+
+/*
+ * Player and suit colours mean something, so nothing else uses them: buttons, banners and highlights are ink on
+ * paper. Players are solid shapes and suits are labelled pills, in hues kept apart from each other.
+ *
+ * Static, because components build these names from data, where Tailwind can't see that they are used.
+ */
+@theme static {
+  --font-sans: ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji";
+
+  --color-paper: light-dark(#efece4, #14171a);
+  --color-panel: light-dark(#fffdf8, #1f2429);
+  --color-line: light-dark(#d5cebf, #3b434c);
+  --color-edge: light-dark(#867d6b, #7d8791);
+  --color-ink: light-dark(#23201a, #efebe2);
+  --color-muted: light-dark(#5c564a, #b1b7bd);
+
+  --color-player-orange: #ef8a1d;
+  --color-player-blue: #1f5fbf;
+  --color-player-green: #1f7a3d;
+  --color-player-grey: #5d6470;
+  --color-on-orange: #201300;
+  --color-on-blue: #ffffff;
+  --color-on-green: #ffffff;
+  --color-on-grey: #ffffff;
+
+  --color-suit-fox: #a3163f;
+  --color-suit-rabbit: #f6e056;
+  --color-suit-mouse: #6232b0;
+  --color-suit-bird: #bfe3e0;
+  --color-on-fox: #ffffff;
+  --color-on-rabbit: #2b2600;
+  --color-on-mouse: #ffffff;
+  --color-on-bird: #1c1c1c;
+
+  --color-forest: light-dark(#cddabd, #26332a);
+  --color-tree: light-dark(#a9bf97, #37493b);
+  --color-path: light-dark(#f3ead2, #5d5a4b);
+  --color-path-edge: light-dark(#b9ab87, #3a382e);
+  --color-ground-fox: light-dark(#f8e3e8, #3f1f2a);
+  --color-ground-rabbit: light-dark(#fbf5cf, #3d3817);
+  --color-ground-mouse: light-dark(#ebe3f9, #2f2546);
+}
+
+@layer base {
+  :root {
+    color-scheme: light dark;
+  }
+  body {
+    @apply bg-paper text-ink font-sans antialiased;
+  }
+  :focus-visible {
+    outline: 3px solid var(--color-ink);
+    outline-offset: 2px;
+  }
+}
+
+@utility panel {
+  @apply rounded-lg border border-line bg-panel;
+}
+
+/* 44 px for fingers, smaller where there is a mouse. */
+@utility btn {
+  @apply inline-flex min-h-11 items-center justify-center gap-1.5 rounded-md border border-edge bg-panel px-3 text-sm font-medium text-ink transition-colors pointer-fine:min-h-9;
+  &:not(:disabled) {
+    @apply cursor-pointer hover:bg-paper;
+  }
+  &:disabled {
+    @apply cursor-not-allowed border-line text-muted;
+  }
+}
+
+@utility btn-main {
+  &:not(:disabled) {
+    @apply border-ink bg-ink text-panel hover:bg-ink/85;
+  }
+}
+
+@utility field {
+  @apply min-h-11 w-full rounded-md border border-edge bg-panel px-3 text-base;
+}
+
+.piece {
+  transition: opacity 200ms;
+}
+.legal-ring {
+  animation: breathe 1.6s ease-in-out infinite;
+}
+@keyframes breathe {
+  50% {
+    opacity: 0.55;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .legal-ring,
+  .piece {
+    animation: none;
+    transition: none;
+  }
+}
+
+/* One column on a phone, in reading order. From 1024 px everything fits on one screen and only the log scrolls. */
+.table-grid {
+  grid-template: "top" "banner" "seats" "map" "dock" "log" / minmax(0, 1fr);
+}
+@media (width >= 64rem) {
+  .table-grid {
+    height: 100dvh;
+    grid-template:
+      "top top top" auto
+      "banner banner banner" auto
+      "seats map log" minmax(0, 1fr)
+      "seats dock dock" minmax(13rem, auto) / 17.5rem minmax(0, 1fr) 20rem;
+  }
+}
