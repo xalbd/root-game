@@ -5,6 +5,15 @@ import { PORT, stateDir, urlOf, wranglerDev } from './server.ts';
 /** Some containers come with a browser of their own. Elsewhere, `playwright install chromium` provides one. */
 const PREINSTALLED = '/opt/pw-browsers/chromium';
 
+/** WebKit is what Safari is made of. */
+const BROWSERS = {
+  chromium: devices['Desktop Chrome'],
+  firefox: devices['Desktop Firefox'],
+  webkit: devices['Desktop Safari'],
+};
+const browser = (process.env.E2E_BROWSER ?? 'chromium') as keyof typeof BROWSERS;
+if (!BROWSERS[browser]) throw new Error(`E2E_BROWSER must be one of ${Object.keys(BROWSERS).join(', ')}`);
+
 export default defineConfig({
   testDir: 'tests',
   fullyParallel: true,
@@ -15,13 +24,15 @@ export default defineConfig({
   expect: { timeout: 10_000 },
   reporter: process.env.CI ? [['list'], ['html', { open: 'never' }]] : 'list',
   use: {
-    ...devices['Desktop Chrome'],
+    ...BROWSERS[browser],
+    browserName: browser,
     baseURL: urlOf(PORT),
     viewport: { width: 1440, height: 900 },
+    deviceScaleFactor: 1,
     actionTimeout: 15_000,
     trace: 'off',
     screenshot: 'only-on-failure',
-    launchOptions: existsSync(PREINSTALLED) ? { executablePath: PREINSTALLED } : {},
+    launchOptions: browser === 'chromium' && existsSync(PREINSTALLED) ? { executablePath: PREINSTALLED } : {},
   },
   // The real thing: the built client, served by the Worker itself.
   webServer: {

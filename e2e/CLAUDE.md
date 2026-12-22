@@ -5,6 +5,7 @@ Playwright, against the built client served by the real Worker.
 ```sh
 bun run test:e2e                                # from the repository root
 cd e2e && bun run e2e tests/undo.spec.ts        # one file
+E2E_BROWSER=firefox bun run test:e2e board       # or webkit, for Safari. CI runs some of the tests in both
 E2E_PORT=8897 bun run test:e2e                  # beside another run; the next port has to be free too
 ```
 
