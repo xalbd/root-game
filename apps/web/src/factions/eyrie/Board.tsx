@@ -19,6 +19,7 @@ import { PickCard } from '../../ui/board/PickCard.tsx';
 import { ScrollList } from '../../ui/board/ScrollList.tsx';
 import { spaceState, TrackSpace } from '../../ui/board/TrackSpace.tsx';
 import { useAction } from '../../ui/board/useAsked.ts';
+import { reads } from '../../ui/CardZoom.tsx';
 import { SuitIcon } from '../../ui/icons.tsx';
 import { useDrop } from '../../ui/useDrag.ts';
 import type { PanelProps } from '../types.ts';
@@ -186,7 +187,7 @@ function Order({ card, suit, done, hasNames, onCard }: OrderProps) {
     );
   }
   return (
-    <button type="button" className={`${look} cursor-pointer`} title={words} onClick={() => onCard(card)}>
+    <button type="button" {...reads(card)} className={`${look} cursor-pointer`} onClick={() => onCard(card)}>
       {edge}
     </button>
   );

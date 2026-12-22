@@ -5,6 +5,7 @@ import { type Detail, toggleDetail } from '../lib/details.ts';
 import { DISCARD } from '../lib/drop.ts';
 import { count, itemName } from '../lib/names.ts';
 import { CardBack } from './CardBack.tsx';
+import { reads } from './CardZoom.tsx';
 import { ItemIcon } from './icons.tsx';
 import { useDrop } from './useDrag.ts';
 
@@ -67,6 +68,7 @@ function Pile({
   return (
     <button
       type="button"
+      {...(top ? reads(top) : {})}
       data-zone={pile}
       className="grid cursor-pointer justify-items-center gap-1.5 disabled:cursor-default"
       disabled={!top}

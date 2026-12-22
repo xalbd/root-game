@@ -4,6 +4,7 @@ import { cardArt } from '../../lib/art.ts';
 import { thingOf } from '../../lib/choose.ts';
 import { suitName } from '../../lib/names.ts';
 import { CardChip } from '../../ui/CardChip.tsx';
+import { reads } from '../../ui/CardZoom.tsx';
 import { Fact, Facts, SupplyFact } from '../../ui/Facts.tsx';
 import { SuitIcon } from '../../ui/icons.tsx';
 import { useDrop } from '../../ui/useDrag.ts';
@@ -133,7 +134,7 @@ function Order({
   return (
     <button
       type="button"
-      title={label}
+      {...reads(card)}
       className="block cursor-pointer rounded-full"
       onClick={() => onCard(card)}
     >

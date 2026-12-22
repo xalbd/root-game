@@ -17,6 +17,7 @@ import { Actions, title } from './Actions.tsx';
 import { Banner, useTabTitle } from './Banner.tsx';
 import { BattleTray } from './BattleTray.tsx';
 import { CardMotions } from './CardMotions.tsx';
+import { CardZoom } from './CardZoom.tsx';
 import { GameOver } from './GameOver.tsx';
 import { HeldThing } from './HeldThing.tsx';
 import { HowToPlay, HowToPlayButton } from './HowToPlay.tsx';
@@ -315,6 +316,7 @@ export function Table({ room, view: current }: { room: RoomState; view: PlayerVi
       {!isPhone && <OnTheSpot {...{ decision, draft, view, names, warning, disabled }} onGesture={gesture} />}
       <HowToPlay factions={(own ? [own, ...others] : others).map((s) => s.faction)} />
       <HeldThing view={view} names={names} />
+      <CardZoom view={view} />
     </main>
   );
 }

@@ -1,11 +1,4 @@
-import {
-  type CardId,
-  findCard,
-  type HeldItem,
-  type PlayerView,
-  type SeatView,
-  type Suit,
-} from '@root/engine';
+import type { CardId, HeldItem, PlayerView, SeatView, Suit } from '@root/engine';
 import { factionUi } from '../factions/index.ts';
 import type { PanelProps } from '../factions/types.ts';
 import { thingOf } from '../lib/choose.ts';
@@ -250,7 +243,7 @@ function CraftedList({ items, play, onCard }: Pick<SeatView, 'items' | 'play'> &
         </li>
       ))}
       {play.map((card) => (
-        <li key={card} className="min-w-7" title={findCard(card)?.name}>
+        <li key={card} className="min-w-7">
           <CardChip card={card} onOpen={onCard} />
         </li>
       ))}
