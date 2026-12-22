@@ -1,4 +1,4 @@
-import type { ClearingView, MapInfo, PlayerView, Seat } from '@root/engine';
+import type { ClearingId, ClearingView, MapInfo, PlayerView, Seat } from '@root/engine';
 import type { KeyboardEvent, SVGProps } from 'react';
 import { factionUi } from '../factions/index.ts';
 import { clearingThing, thingOf } from '../lib/choose.ts';
@@ -6,6 +6,7 @@ import { actionSpot } from '../lib/drop.ts';
 import { clearingNumber, count, type Names, suitName, warriors } from '../lib/names.ts';
 import {
   CLEARING,
+  clearingRim,
   LABEL_HEIGHT,
   type Point,
   SLOT,
@@ -96,12 +97,13 @@ export function Clearing({
       onKeyDown={onKeyDown}
     >
       <Ground
+        id={clearing.id}
         fill={`var(--color-ground-${clearing.suit})`}
         stroke={rulerLook ? `var(--color-player-${rulerLook.color})` : 'var(--color-path-edge)'}
         strokeWidth={rulerLook ? 7 : 4}
       />
       {(legal || chosen || battle || dropping) && (
-        <Highlight pulsing={dropping ? dropping === 'legal' : legal} />
+        <Highlight id={clearing.id} pulsing={dropping ? dropping === 'legal' : legal} />
       )}
       <Slots clearing={clearing} view={view} />
       {view.seats.map(({ seat, faction }) => {
@@ -123,6 +125,7 @@ export function Clearing({
       {battle && <BattleMarker />}
       {amount && <Amount {...amount} />}
       <Ground
+        id={clearing.id}
         grow={8}
         className="opacity-0 group-focus-visible:opacity-100"
         fill="none"
@@ -165,27 +168,18 @@ export function slotText({ slots, buildings, ruin }: ClearingView): string {
   return `${count(slots, 'building slot')}, ${free} free${ruin ? ', 1 under a ruin' : ''}`;
 }
 
-/** The outline of a clearing. When it grows, it makes room for the label on top as well. */
-function Ground({ grow = 0, ...props }: { grow?: number } & SVGProps<SVGRectElement>) {
-  const label = grow ? LABEL_HEIGHT / 2 - 4 : 0;
-  return (
-    <rect
-      x={LEFT - grow}
-      y={TOP - grow - label}
-      width={CLEARING.width + 2 * grow}
-      height={CLEARING.height + 2 * grow + label}
-      rx={CLEARING.corner + grow / 2}
-      {...props}
-    />
-  );
+/** The outline of a clearing. */
+function Ground({ id, grow = 0, ...props }: { id: ClearingId; grow?: number } & SVGProps<SVGPathElement>) {
+  return <path d={clearingRim(id, grow)} {...props} />;
 }
 
 /** Ink around white, so that it shows on every ground in light and dark. */
-function Highlight({ pulsing }: { pulsing: boolean }) {
+function Highlight({ id, pulsing }: { id: ClearingId; pulsing: boolean }) {
   return (
     <g fill="none" className={pulsing ? 'legal-ring' : ''}>
-      <Ground fill="none" stroke="#1c1c1c" strokeWidth={13} />
+      <Ground id={id} fill="none" stroke="#1c1c1c" strokeWidth={13} />
       <Ground
+        id={id}
         fill="none"
         stroke="#ffffff"
         strokeWidth={7}

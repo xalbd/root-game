@@ -4,11 +4,12 @@ import {
   type Layout,
   PATH_WIDTH,
   type Point,
+  pines,
   RIVER_WIDTH,
+  rimTrees,
   ripples,
   riverPoints,
   type Tree,
-  trees,
 } from './boardGeometry.ts';
 
 const line = (points: Point[]) => `M${points.map((p) => `${p.x.toFixed(1)} ${p.y.toFixed(1)}`).join('L')}`;
@@ -43,11 +44,33 @@ export function Scenery({ map, layout }: { map: MapInfo; layout: Layout }) {
       {paths.map(({ key, d }) => (
         <path key={key} d={d} stroke="var(--color-path)" strokeWidth={PATH_WIDTH - 6} />
       ))}
-      {trees(map, layout).map((t) => (
-        <TreeShape key={`${t.x},${t.y}`} tree={t} />
+      {paths.map(({ key, d }) => (
+        <path key={key} d={d} stroke="var(--color-path-stone)" strokeWidth={5} strokeDasharray="4 11" />
+      ))}
+      {pines(map, layout).map((row, i) => (
+        // biome-ignore lint/suspicious/noArrayIndexKey: rows never change
+        <Pines key={i} trees={row} dark={i % 2 === 0} />
+      ))}
+      {rimTrees(map, layout).map((t) => (
+        <g
+          key={`${t.x},${t.y}`}
+          transform={`translate(${t.x.toFixed(1)} ${t.y.toFixed(1)}) scale(${t.size.toFixed(2)})`}
+        >
+          <path
+            d="M-11 5a6.5 6.5 0 0 1 1-11a7.5 7.5 0 0 1 12-4a7 7 0 0 1 9 8a6 6 0 0 1-3 10a8 8 0 0 1-10 2a7.5 7.5 0 0 1-9-5z"
+            fill={`var(--color-leaves-${t.suit})`}
+            stroke="var(--color-leaves-edge)"
+            strokeWidth={1.5}
+          />
+          <path
+            d="M-6-3a4 4 0 0 1 5-3M1-1a4 4 0 0 1 5-1M-5 5a4 4 0 0 1 5-1"
+            stroke="#fff6"
+            strokeWidth={1.8}
+          />
+        </g>
       ))}
       <g
-        fill="var(--color-ink)"
+        fill="var(--color-on-forest)"
         textAnchor="middle"
         dominantBaseline="central"
         fontSize={24}
@@ -55,7 +78,7 @@ export function Scenery({ map, layout }: { map: MapInfo; layout: Layout }) {
       >
         {forests.map((f) => (
           // biome-ignore lint/a11y/noAriaHiddenOnFocusable: SVG text can't be focused, and the text version lists forests
-          <text key={f.id} x={f.at.x} y={f.at.y} opacity={0.75} aria-hidden="true">
+          <text key={f.id} x={f.at.x} y={f.at.y} aria-hidden="true">
             {f.id}
           </text>
         ))}
@@ -64,21 +87,22 @@ export function Scenery({ map, layout }: { map: MapInfo; layout: Layout }) {
   );
 }
 
-function TreeShape({ tree: { x, y, size, kind } }: { tree: Tree }) {
+/** A row of pines as two shapes, since there are many hundreds on the board. */
+function Pines({ trees, dark }: { trees: Tree[]; dark: boolean }) {
+  const shape = (draw: (s: (n: number) => string) => string) =>
+    trees
+      .map(({ x, y, size }) => {
+        const scaled = (n: number) => (n * size).toFixed(1);
+        return `M${x.toFixed(1)} ${y.toFixed(1)}m0 ${scaled(-16)}${draw(scaled)}`;
+      })
+      .join('');
   return (
-    <g transform={`translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(${size.toFixed(2)})`}>
-      <path d="M-1.6 5h3.2v7h-3.2z" fill="var(--color-trunk)" />
-      {kind === 'pine' ? (
-        <>
-          <path d="M0-15l8 13h-4l6 9h-20l6-9h-4z" fill="var(--color-tree)" />
-          <path d="M0-15l8 13h-4l6 9h-10z" fill="var(--color-tree-shade)" />
-        </>
-      ) : (
-        <>
-          <circle cy={-3} r={9.5} fill="var(--color-tree)" />
-          <path d="M0-12.5a9.5 9.5 0 0 1 0 19z" fill="var(--color-tree-shade)" />
-        </>
-      )}
-    </g>
+    <>
+      <path
+        d={shape((s) => `l${s(8)} ${s(23)}h${s(-16)}z`)}
+        fill={dark ? 'var(--color-pine-dark)' : 'var(--color-pine)'}
+      />
+      <path d={shape((s) => `l${s(8)} ${s(23)}h${s(-8)}z`)} fill="var(--color-pine-shade)" />
+    </>
   );
 }

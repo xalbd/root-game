@@ -40,30 +40,37 @@
   --color-on-green: #ffffff;
   --color-on-grey: #ffffff;
 
-  --color-suit-fox: #a3163f;
+  --color-suit-fox: #c0301f;
   --color-suit-rabbit: #f6e056;
-  --color-suit-mouse: #6232b0;
+  --color-suit-mouse: #f0a06a;
   --color-suit-bird: #bfe3e0;
   --color-on-fox: #ffffff;
   --color-on-rabbit: #2b2600;
-  --color-on-mouse: #ffffff;
+  --color-on-mouse: #2b1200;
   --color-on-bird: #1c1c1c;
 
-  --color-meadow: light-dark(#dfe6cd, #20291f);
-  --color-forest: light-dark(#bdd1a8, #1c3024);
-  --color-tree: light-dark(#7fa371, #3a5f47);
-  --color-tree-shade: light-dark(#6a8f60, #2f5039);
-  --color-trunk: light-dark(#8a6f4d, #6b5a43);
+  /* As on the printed Autumn map: dark pines on brown earth, and clearings among trees in the colour of their suit. */
+  --color-meadow: light-dark(#a89468, #3a3324);
+  --color-forest: light-dark(#3f5a41, #1b2a20);
+  --color-on-forest: #fff8ea;
+  --color-pine: light-dark(#5b7a5c, #2a4232);
+  --color-pine-dark: light-dark(#4c6a50, #24392c);
+  --color-pine-shade: light-dark(#324b3c, #1b2d22);
+  --color-leaves-fox: light-dark(#d2493a, #9c3329);
+  --color-leaves-rabbit: light-dark(#ecc23c, #b08d22);
+  --color-leaves-mouse: light-dark(#ee9455, #b0622c);
+  --color-leaves-edge: light-dark(#0003, #0005);
   --color-river: light-dark(#8fc3dc, #2f5f7c);
   --color-river-edge: light-dark(#6ca5c1, #24475d);
   --color-river-light: light-dark(#d8eef6, #5a8ba8);
   --color-slot: light-dark(#fffdf8, #14171a);
   --color-ruin: light-dark(#7d776b, #9a958a);
-  --color-path: light-dark(#f3ead2, #5d5a4b);
-  --color-path-edge: light-dark(#b9ab87, #3a382e);
-  --color-ground-fox: light-dark(#f8e3e8, #3f1f2a);
-  --color-ground-rabbit: light-dark(#fbf5cf, #3d3817);
-  --color-ground-mouse: light-dark(#ebe3f9, #2f2546);
+  --color-path: light-dark(#d9c698, #5d5340);
+  --color-path-edge: light-dark(#85724a, #29241a);
+  --color-path-stone: light-dark(#fff6dd, #8d8064);
+  --color-ground-fox: light-dark(#f2dccb, #46291f);
+  --color-ground-rabbit: light-dark(#f7ebbd, #40391a);
+  --color-ground-mouse: light-dark(#fae1c4, #48321f);
 }
 
 @layer base {
