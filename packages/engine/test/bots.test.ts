@@ -42,6 +42,16 @@ const ALLIANCE_TABLES: FactionId[][] = [
   ['alliance', 'orange'],
   ['marquise', 'eyrie', 'alliance'],
 ];
+/** With a single Vagabond, so never next to the rogue, who is one too. */
+const VAGABOND_TABLES: FactionId[][] = [
+  ['vagabond', 'marquise'],
+  ['alliance', 'vagabond'],
+  ['vagabond', 'birds'],
+  ['mice', 'vagabond', 'cats'],
+  ['orange', 'vagabond', 'marquise'],
+  ['eyrie', 'vagabond', 'alliance'],
+  ['marquise', 'eyrie', 'alliance', 'vagabond'],
+];
 const GAMES = 10;
 const MAX_STEPS = 4000;
 
@@ -207,6 +217,29 @@ test('so do they with the Woodland Alliance', () => {
   for (const x of ['base-fox', 'base-rabbit', 'base-mouse'])
     expect([...seen]).toEqual(expect.arrayContaining([x, `${x} lost`]));
   for (const x of ['sympathy lost', 'spreading sympathy', 'organizing']) expect(seen).toContain(x);
+}, 60_000);
+
+test('so do they with the Vagabond', () => {
+  const kinds = new Set<string>();
+  const events = new Set<string>();
+  for (const factions of VAGABOND_TABLES) {
+    for (let seed = 1; seed <= 4; seed++) {
+      const game = playBots(realCardRules, autumnGame(factions, seed), seed, MAX_STEPS);
+      for (const k of game.kinds) kinds.add(k);
+      for (const e of game.events) events.add(e);
+    }
+  }
+  // Fighting next to an ally takes too much luck to count on here.
+  expect([...kinds].filter((k) => k.startsWith('vagabond.') && k !== 'vagabond.ally').toSorted()).toEqual([
+    'vagabond.aid',
+    'vagabond.capacity',
+    'vagabond.character',
+    'vagabond.damage',
+    'vagabond.forest',
+    'vagabond.refresh',
+    'vagabond.slip',
+  ]);
+  for (const e of ['ruinRemoved', 'victoryChanged', 'itemsChanged']) expect(events).toContain(e);
 }, 60_000);
 
 test('so do players of the practice game', () => {
