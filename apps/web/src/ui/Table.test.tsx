@@ -577,6 +577,20 @@ describe('a real game', () => {
     expect(actions.textContent).toMatch(/Sappers: In battle as defender, may discard this/);
   });
 
+  test('names the player that a button is about', () => {
+    showAllChoices(false);
+    const room = roomFor(realGame(), 0);
+    const [decision] = room.view?.decisions ?? [];
+    if (!decision) throw new Error('nothing to decide');
+    decision.kind = 'vagabond.ally';
+    decision.options = [
+      { id: 'with:1', action: 'ally', label: 'Fight together with', target: 1 },
+      { id: 'alone', action: 'alone', label: 'Fight alone' },
+    ];
+    show(room);
+    expect(button('Fight together with Ben')).toBeTruthy();
+  });
+
   test('warns of turmoil, and says what it costs', () => {
     let game = play(realGame(), 'end');
     const add = decisionOf(game).options.find((o) => o.action === 'addToDecree');

@@ -41,3 +41,22 @@ test('a column of the Decree that was clicked first is named', () => {
   );
   expect(question('subject', {}, choices, label, names)).toBe('Add a card to the Decree: which card?');
 });
+
+test('a building asks for its clearing too, unless that was clicked first', () => {
+  const choices = ['c1', 'c5'].map((clearing): Choice => {
+    const option = {
+      id: clearing,
+      action: 'revolt',
+      label: 'Revolt',
+      subject: { type: 'piece', seat: 0, kind: 'building', name: `base-${clearing}` },
+      to: { at: 'clearing', clearing },
+    } as Option;
+    return { picks: { subject: `piece:${clearing}` }, options: [option] };
+  });
+  expect(question('subject', {}, choices, 'Revolt', names)).toBe(
+    'Revolt: which building, and in which clearing?',
+  );
+  const known = { to: 'clearing:c1' };
+  const named = { ...names, clearing: () => 'Fox 1' } as unknown as Names;
+  expect(question('subject', known, choices, 'Revolt', named)).toBe('Revolt in Fox 1: which one?');
+});
