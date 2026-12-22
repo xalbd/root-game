@@ -27,9 +27,11 @@ export function PutDownQuestion({ decision, draft, view, names, warning, disable
       className="fixed z-40 grid w-max max-w-72 gap-2 rounded-lg border-2 border-ink bg-panel p-2.5 shadow-lg"
       style={besidePoint(putAt, 14)}
     >
-      <p className="text-sm font-semibold">{title(stage, names, faction)}</p>
-      {stage.at === 'confirm' && (
+      {/* The button of a confirmation already says all of it. */}
+      {stage.at === 'confirm' ? (
         <Sides option={stage.option} you={decision.seat} view={view} names={names} />
+      ) : (
+        <p className="text-sm font-semibold">{title(stage, names, faction)}</p>
       )}
       <fieldset disabled={disabled} className="grid gap-2">
         <legend className="sr-only">Your choices</legend>
