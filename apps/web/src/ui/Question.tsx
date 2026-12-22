@@ -32,12 +32,18 @@ export function Question(props: Props) {
   const stage = stageOf(decision, draft);
   const isBegun = draft.decisionId === decision.id && (draft.steps.length > 0 || draft.look !== null);
   const hint = firstTurnHint(decision, view);
+  const hasNoChoice = decision.options.every((o) => isWayOut(o.action));
+  const reasons = !isBegun && decision.kind !== 'turn.action' && (
+    <Reasons unavailable={decision.unavailable} faction={names.faction(decision.seat)} />
+  );
   return (
     <div className="grid content-start gap-2">
       <h3 tabIndex={-1} className="text-base leading-snug font-semibold outline-none">
         {isBegun ? title(stage, names, names.faction(decision.seat)) : decision.prompt}
       </h3>
       {!isBegun && hint && <p className="text-sm">{hint}</p>}
+      {/* With nothing to choose, why comes first. */}
+      {hasNoChoice && reasons}
       <fieldset disabled={disabled} className="grid gap-2">
         <legend className="sr-only">Your choices</legend>
         {isBegun ? <Rest {...props} stage={stage} /> : <Start {...props} stage={stage} />}
@@ -47,9 +53,7 @@ export function Question(props: Props) {
           </button>
         )}
       </fieldset>
-      {!isBegun && decision.kind !== 'turn.action' && (
-        <Reasons unavailable={decision.unavailable} faction={names.faction(decision.seat)} />
-      )}
+      {!hasNoChoice && reasons}
       {isBegun && isAnsweredOnTheTable(stage, view) && (
         <p className="text-sm text-muted">What you can choose is lit up on the table.</p>
       )}

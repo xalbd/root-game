@@ -214,7 +214,11 @@ describe('field hospitals', () => {
     expect(without.asked).toEqual(['1 marquise.hospitals']);
     expect(without.options()).toEqual(['decline']);
     expect(without.decision().unavailable).toEqual([
-      { action: 'heal', reason: 'You have no rabbit or bird card.', lawRef: '6.2.3' },
+      {
+        action: 'heal',
+        reason: 'You have no rabbit or bird card. You are asked anyway, so that nobody can tell.',
+        lawRef: '6.2.3',
+      },
     ]);
     for (const viewer of [null, 0]) expect(without.sentTo(viewer)).toBe(having.sentTo(viewer));
     // An empty hand is public.

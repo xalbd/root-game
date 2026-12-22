@@ -3,7 +3,7 @@ import type { Option } from '../core/decisions.ts';
 import type { Battle, Ctx, FrameHandler, SideName } from '../core/module.ts';
 import type { Frame, Seat } from '../core/types.ts';
 import { answerBattleAction, askForBattleAction } from './battleActions.ts';
-import { askForCard, discard, subjectCard } from './cards.ts';
+import { ASKED_ANYWAY, askForCard, discard, subjectCard } from './cards.ts';
 import { absorbers, assign, losses } from './hits.ts';
 import { allSources, first, some, sourcesOf } from './hooks.ts';
 import { attackersRemain, fightersFor, maxRolled, totalHits } from './inBattle.ts';
@@ -86,7 +86,7 @@ function askForAmbush(c: Ctx, b: Battle, seat: Seat, foil: boolean): boolean {
     to: { zone: 'discard' },
     fits: (card) => getCard(card).kind === 'ambush' && matchesClearing(c, card, b.at),
     decline: foil ? 'Take the hits' : 'No ambush',
-    none: "You have no ambush card matching this clearing's suit.",
+    none: `You have no ambush card matching this clearing's suit. ${ASKED_ANYWAY}`,
   });
 }
 

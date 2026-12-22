@@ -73,6 +73,9 @@ export function subjectCard(o: Option): CardId {
   return o.subject.card;
 }
 
+/** For a question that comes even without a card that fits. Not if the answer shows the hand. */
+export const ASKED_ANYWAY = 'You are asked anyway, so that nobody can tell.';
+
 interface CardRequest {
   seat: Seat;
   kind: string;

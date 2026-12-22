@@ -74,3 +74,17 @@ test('how a battle went stays in sight until something else happens', () => {
   expect(tray.getAllByText(/^Deals \d hits?$/)).toHaveLength(2);
   expect(tray.getByText('Lost the fox base')).toBeTruthy();
 });
+
+test('without an ambush card, the defender reads first why they are asked', () => {
+  const start = structuredClone(realGame());
+  const place = start.state.board.c1;
+  if (!place) throw new Error('no such clearing');
+  place.warriors[1] = 2;
+  start.state.hands[1] = ['armorers-bird-1'];
+  const s = play(play(start, 'recruit'), 'battle:c1:1');
+  expect(s.state.pending[0]?.options.map((o) => o.action)).toEqual(['decline']);
+  show(roomFor(s, 1));
+  const asked = screen.getByRole('region', { name: 'Your actions' }).textContent ?? '';
+  expect(asked).toContain('so that nobody can tell');
+  expect(asked.indexOf('so that nobody can tell')).toBeLessThan(asked.indexOf('No ambush'));
+});

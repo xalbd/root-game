@@ -1,6 +1,6 @@
 import type { FrameHandler, Game, Removal, Trigger } from '../../core/module.ts';
 import type { ClearingId, Seat } from '../../core/types.ts';
-import { askForCard, discard, subjectCard } from '../../rules/cards.ts';
+import { ASKED_ANYWAY, askForCard, discard, subjectCard } from '../../rules/cards.ts';
 import { placePieces } from '../../rules/pieces.ts';
 import { handOf, matchesClearing, placeName, suitsOf } from '../../rules/queries.ts';
 import { keepOf } from './board.ts';
@@ -44,7 +44,7 @@ export const hospitals: FrameHandler = {
       to: { zone: 'discard' },
       fits: (card) => matchesClearing(c, card, now.at),
       decline: "Don't use Field Hospitals",
-      none: `You have no ${suits} or bird card.`,
+      none: `You have no ${suits} or bird card. ${ASKED_ANYWAY}`,
     });
     if (!asked) c.pop();
   },
