@@ -144,19 +144,44 @@ export type PublicEvent =
   | { type: 'cardMoved'; card: CardId | null; from: Zone; to: Zone }
   | { type: 'deckShuffled' };
 
-export interface CardInfo {
-  id: CardId;
+export type Item = 'boot' | 'bag' | 'crossbow' | 'hammer' | 'sword' | 'tea' | 'coins' | 'torch';
+/** One entry per crafting piece needed. */
+export type CraftCost = (Suit | 'any')[];
+
+export type CardInfo = { id: CardId; name: string; suit: CardSuit; text: string } & (
+  | { kind: 'ambush' }
+  | { kind: 'dominance' }
+  | { kind: 'item'; cost: CraftCost; item: Item; points: number }
+  /** `effect` is the same for identical copies. Lasting effects stay in the play area (Law 4.1.3). */
+  | { kind: 'effect'; cost: CraftCost; effect: string; lasting: boolean }
+);
+
+export interface QuestInfo {
+  id: string;
   name: string;
-  suit: CardSuit;
-  ambush: boolean;
-  text: string;
+  suit: Suit;
+  /** What the Vagabond must exhaust. Both may be the same. */
+  items: [Item, Item];
 }
 
 export interface MapInfo {
   id: string;
   name: string;
-  clearings: { id: ClearingId; suit: Suit; x: number; y: number }[];
+  clearings: {
+    id: ClearingId;
+    suit: Suit;
+    x: number;
+    y: number;
+    /** Building slots, including one that starts under a ruin. */
+    slots: number;
+    ruin: boolean;
+  }[];
   paths: [ClearingId, ClearingId][];
+  rivers: [ClearingId, ClearingId][];
+  /** Two forests are adjacent when they share both ends of one path (Law 2.4.1). */
+  forests: { id: string; x: number; y: number; clearings: ClearingId[] }[];
+  /** Diagonally opposite corner clearings. */
+  opposites: [ClearingId, ClearingId][];
 }
 
 export interface ClearingView {

@@ -1,8 +1,9 @@
 import type { CardId, CardInfo, ClearingId, MapInfo } from '../core/types.ts';
-import { toyDeck, toyMap } from './toy.ts';
+import { autumn } from './autumn.ts';
+import { baseDeck } from './baseDeck.ts';
 
-const maps: Record<string, MapInfo> = { [toyMap.id]: toyMap };
-export const decks: Record<string, CardInfo[]> = { toy: toyDeck };
+const maps: Record<string, MapInfo> = { [autumn.id]: autumn };
+const decks: Record<string, CardInfo[]> = { base: baseDeck };
 const cards = new Map(
   Object.values(decks)
     .flat()
@@ -13,6 +14,11 @@ export function getMap(id: string): MapInfo {
   const m = maps[id];
   if (!m) throw new Error(`unknown map ${id}`);
   return m;
+}
+export function getDeck(id: string): CardInfo[] {
+  const d = decks[id];
+  if (!d) throw new Error(`unknown deck ${id}`);
+  return d;
 }
 export function getCard(id: CardId): CardInfo {
   const c = cards.get(id);

@@ -1,6 +1,6 @@
 import { type CardId, type Decision, getCard } from '@root/engine';
 import type { Gesture } from '../lib/choose.ts';
-import { SuitPill } from './icons.tsx';
+import { CardFace } from './CardFace.tsx';
 
 interface Props {
   cards: CardId[];
@@ -15,9 +15,13 @@ export function Hand({ cards, decision, disabled, onGesture }: Props) {
   );
   return (
     <section aria-label="Your hand" className="panel flex min-w-0 flex-col gap-2 p-3">
-      <h2 className="text-sm font-semibold">Your hand ({cards.length})</h2>
+      <div className="flex flex-wrap items-baseline justify-between gap-x-3">
+        <h2 className="text-sm font-semibold">Your hand ({cards.length})</h2>
+        <p className="text-xs text-muted">In this practice game, only ambushes have an effect.</p>
+      </div>
       {cards.length === 0 && <p className="text-sm text-muted">You have no cards.</p>}
-      <ul className="-m-1 flex gap-2.5 overflow-x-auto p-1">
+      {/* Relative, or the hidden text of cards that are scrolled out of view would widen the page. */}
+      <ul className="relative -m-1 flex gap-2.5 overflow-x-auto p-1">
         {cards.map((card) => (
           <li key={card} className="shrink-0">
             {playable.has(card) ? (
@@ -28,28 +32,14 @@ export function Hand({ cards, decision, disabled, onGesture }: Props) {
                 onClick={() => onGesture({ type: 'pick', picks: { subject: `card:${card}` } })}
               >
                 <span className="sr-only">Play </span>
-                <CardFace card={card} />
+                <CardFace card={getCard(card)} />
               </button>
             ) : (
-              <CardFace card={card} />
+              <CardFace card={getCard(card)} />
             )}
           </li>
         ))}
       </ul>
     </section>
-  );
-}
-
-function CardFace({ card }: { card: CardId }) {
-  const { name, suit, text } = getCard(card);
-  return (
-    <span
-      className="grid h-36 w-32 content-start gap-1 rounded-lg border border-edge border-t-8 bg-panel p-2"
-      style={{ borderTopColor: `var(--color-suit-${suit})` }}
-    >
-      <SuitPill suit={suit} />
-      <strong className="text-sm leading-tight font-semibold">{name}</strong>
-      <span className="text-[0.6875rem] leading-tight text-muted">{text}</span>
-    </span>
   );
 }

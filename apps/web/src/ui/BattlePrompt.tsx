@@ -36,7 +36,7 @@ export function BattlePrompt({ decision, battle, view, names, disabled, onGestur
             className={`btn ${o.subject ? 'btn-main' : ''}`}
             onClick={() => onGesture({ type: 'pick', picks: { id: o.id } })}
           >
-            {o.label}
+            {o.subject?.type === 'card' ? `Play ${names.card(o.subject.card)}` : o.label}
           </button>
         ))}
       </fieldset>

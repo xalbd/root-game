@@ -1,0 +1,89 @@
+import { getMap } from '@root/engine';
+import { describe, expect, test } from 'vitest';
+import {
+  between,
+  CLEARING,
+  distanceToClearing,
+  distanceToLine,
+  FOREST_SPOT,
+  LABEL_HEIGHT,
+  layoutFor,
+  PATH_WIDTH,
+  type Point,
+  riverPoints,
+  trees,
+} from './boardGeometry.ts';
+
+const map = getMap('autumn');
+const along = (a: Point, b: Point): Point[] =>
+  Array.from({ length: 101 }, (_, i) => ({
+    x: a.x + ((b.x - a.x) * i) / 100,
+    y: a.y + ((b.y - a.y) * i) / 100,
+  }));
+
+describe.each([
+  ['wide', false],
+  ['narrow', true],
+] as const)('the %s Autumn board', (_, narrow) => {
+  const layout = layoutFor(map, narrow);
+  const clearings = map.clearings.map((c) => ({ id: c.id, ...layout.at(c.id) }));
+  const paths = map.paths.map(([a, b]) => ({ a, b, points: along(layout.at(a), layout.at(b)) }));
+
+  test('has the shape of its screen', () => {
+    expect(layout.width / layout.height).toBeCloseTo(narrow ? 0.68 : 1.47, 1);
+  });
+  test('keeps every clearing on the board and apart from the others', () => {
+    for (const c of clearings) {
+      expect(c.x - CLEARING.width / 2).toBeGreaterThan(0);
+      expect(c.x + CLEARING.width / 2).toBeLessThan(layout.width);
+      expect(c.y - (CLEARING.height + LABEL_HEIGHT) / 2).toBeGreaterThan(0);
+      expect(c.y + CLEARING.height / 2).toBeLessThan(layout.height);
+      for (const other of clearings) {
+        if (other === c) continue;
+        const gapX = Math.abs(c.x - other.x) - CLEARING.width;
+        const gapY = Math.abs(c.y - other.y) - CLEARING.height - LABEL_HEIGHT / 2;
+        expect(Math.max(gapX, gapY), `${c.id} and ${other.id}`).toBeGreaterThan(5);
+      }
+    }
+  });
+  test('leads no path or river past the corner of another clearing', () => {
+    for (const { a, b, points } of paths) {
+      for (const c of clearings) {
+        if (c.id === a || c.id === b) continue;
+        const gap = Math.min(...points.map((p) => distanceToClearing(p, c)));
+        expect(gap, `${a}-${b} past ${c.id}`).toBeGreaterThan(PATH_WIDTH / 2 + 2);
+      }
+    }
+    const river = riverPoints(map, layout);
+    const onRiver = new Set(map.rivers.flat());
+    for (const c of clearings.filter((x) => !onRiver.has(x.id))) {
+      river.slice(1).forEach((p, i) => {
+        const gap = Math.min(...along(river[i] as Point, p).map((x) => distanceToClearing(x, c)));
+        expect(gap, `river past ${c.id}`).toBeGreaterThan(15);
+      });
+    }
+  });
+  test('has room for an arrow along every path, pointing the right way', () => {
+    for (const [from, to] of map.paths) {
+      const [p, q] = [layout.at(from), layout.at(to)];
+      const [a, b] = between(p, q);
+      const along =
+        ((b.x - a.x) * (q.x - p.x) + (b.y - a.y) * (q.y - p.y)) / Math.hypot(q.x - p.x, q.y - p.y);
+      expect(along, `${from}-${to}`).toBeGreaterThan(30);
+    }
+  });
+  test('leaves room for a pawn in every forest', () => {
+    for (const f of map.forests) {
+      const p = layout.place(f);
+      const gaps = [
+        ...clearings.map((c) => distanceToClearing(p, c)),
+        ...map.paths.map(([a, b]) => distanceToLine(p, layout.at(a), layout.at(b)) - PATH_WIDTH / 2),
+      ];
+      expect(Math.min(...gaps), f.id).toBeGreaterThan(FOREST_SPOT - 4);
+    }
+  });
+  test('grows trees, and the same ones every time', () => {
+    expect(trees(map, layout).length).toBeGreaterThan(80);
+    expect(trees(map, layout)).toEqual(trees(map, layoutFor(map, narrow)));
+  });
+});

@@ -1,4 +1,5 @@
 /// <reference path="./globals.d.ts" />
+export { adjacentForests, forestOutline } from './content/forests.ts';
 export { getCard, getMap } from './content/index.ts';
 export { evolve } from './core/evolve.ts';
 export { validParam } from './core/runtime.ts';

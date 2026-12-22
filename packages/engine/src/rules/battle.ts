@@ -61,7 +61,7 @@ function askForAmbush(c: Ctx, b: Battle, seat: Seat, foil: boolean): boolean {
   const hand = c.s.hands[seat] ?? [];
   if (hand.length === 0) return false;
   const playable: Option[] = hand
-    .filter((id) => getCard(id).ambush && cardMatches(c.s, id, b.at))
+    .filter((id) => getCard(id).kind === 'ambush' && cardMatches(c.s, id, b.at))
     .map((id) => ({
       id: `play:${id}`,
       action: 'ambush',

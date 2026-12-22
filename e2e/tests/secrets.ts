@@ -2,7 +2,7 @@ import { expect } from '@playwright/test';
 import type { PublicLogEntry, ServerMessage } from '@root/protocol';
 import type { Person } from './person.ts';
 
-const CARD_ID = /\b(?:ambush|plain)-(?:fox|rabbit|mouse|bird)-\d+\b/g;
+const CARD_ID = /\b[a-z]+(?:-[a-z]+)*-(?:fox|rabbit|mouse|bird)-\d+\b/g;
 
 /** Playing an ambush is the only way a card becomes public in this game. */
 const played = (entry: PublicLogEntry): string[] =>

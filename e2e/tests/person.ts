@@ -119,7 +119,14 @@ export class Person {
 
   turnOrder = () =>
     this.page.getByRole('list', { name: 'Players in turn order' }).getByRole('heading').allInnerTexts();
-  cards = () => this.hand.getByRole('listitem').locator('strong').allInnerTexts();
+  /** By name and suit, as in "Ambush! (Mouse)". */
+  cards = () =>
+    this.hand
+      .getByRole('listitem')
+      .locator('strong')
+      .evaluateAll((names) =>
+        names.map((n) => `${n.textContent} (${n.previousElementSibling?.textContent})`),
+      );
   mustDecide = () => this.banner.getByRole('heading', { name: /^Your (turn|decision)$/ }).isVisible();
   /** Every change to the game adds at least one line to the log. */
   logLines = () => this.log.getByRole('listitem').getByRole('paragraph').count();

@@ -1,20 +1,19 @@
-import { type ClearingId, getMap, type PlayerView } from '@root/engine';
+import type { PlayerView } from '@root/engine';
 import type { RoomState } from '@root/protocol';
-import { useEffect, useMemo, useRef, useState } from 'react';
-import { type Marks, marksFor, noMarks } from '../lib/choose.ts';
+import { useEffect, useMemo, useRef } from 'react';
+import { marksFor, noMarks } from '../lib/choose.ts';
 import { activeBattle, groupLog } from '../lib/log.ts';
-import { makeNames, type Names } from '../lib/names.ts';
+import { makeNames } from '../lib/names.ts';
 import { gesture, stopWatching, useRoom } from '../lib/store.ts';
 import { headline } from '../lib/waiting.ts';
 import { Actions } from './Actions.tsx';
 import { Banner } from './Banner.tsx';
 import { BattlePrompt } from './BattlePrompt.tsx';
-import { Board } from './Board.tsx';
 import { GameOver } from './GameOver.tsx';
 import { Hand } from './Hand.tsx';
 import { PersonalLink, RoomLink } from './Links.tsx';
 import { Log } from './Log.tsx';
-import { MapTable } from './MapTable.tsx';
+import { MapPanel } from './MapPanel.tsx';
 import { canRejoin, RejoinPrompt, RejoinWaiting } from './Rejoin.tsx';
 import { SeatCard } from './SeatCard.tsx';
 import { ConnectionStatus, Notice } from './Status.tsx';
@@ -97,7 +96,7 @@ export function Table({ room, view }: { room: RoomState; view: PlayerView }) {
         battleAt={battle?.at ?? null}
         active={!!decision && !inBattle && !room.readOnly}
       />
-      <div ref={dock} className="grid gap-3 [grid-area:dock] lg:grid-cols-[3fr_2fr]">
+      <div ref={dock} className="grid gap-3 [grid-area:dock] lg:grid-cols-2">
         <section
           aria-label="Your actions"
           className="panel flex min-w-0 flex-col justify-between gap-3 p-3 lg:flex-row"
@@ -159,43 +158,6 @@ function TopBar({ room }: { room: RoomState }) {
         </div>
       </div>
     </header>
-  );
-}
-
-interface MapPanelProps {
-  view: PlayerView;
-  names: Names;
-  marks: Marks;
-  battleAt: ClearingId | null;
-  active: boolean;
-}
-
-function MapPanel({ view, names, marks, battleAt, active }: MapPanelProps) {
-  const [asText, setAsText] = useState(false);
-  return (
-    <section
-      aria-label="Map"
-      className="panel relative grid min-h-0 content-start overflow-hidden [grid-area:map]"
-    >
-      {asText ? (
-        <MapTable view={view} names={names} />
-      ) : (
-        <div className="lg:absolute lg:inset-0">
-          <Board
-            map={getMap(view.mapId)}
-            onClearing={(clearing) => gesture({ type: 'clearing', clearing })}
-            {...{ view, names, marks, battleAt, active }}
-          />
-        </div>
-      )}
-      <button
-        type="button"
-        className={`btn m-1.5 ${asText ? 'w-fit' : 'absolute bottom-0 max-lg:left-1/2 max-lg:-translate-x-1/2 max-lg:m-0.5 lg:right-0'}`}
-        onClick={() => setAsText(!asText)}
-      >
-        {asText ? 'As map' : 'As text'}
-      </button>
-    </section>
   );
 }
 

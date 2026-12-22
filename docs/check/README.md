@@ -107,4 +107,4 @@ Other cards:
 | Mouse | Codebreakers | 2 | mouse |
 | Mouse | Favor of the Mice | 1 | 3 mouse |
 
-Plus 5 ambush cards (2 bird, 1 of each other suit) and 4 dominance cards. That makes 54.
+Plus 5 ambush cards (2 bird, 1 of each other suit) and 4 dominance cards. That makes 54. By suit: 14 bird, 14 fox, 13 rabbit, 13 mouse.

@@ -171,16 +171,16 @@ export async function play(game: Game, seat: number, optionId: string, param?: J
   await sync(game.all, version);
 }
 
-/** Play until the seat to act could win an ambush on the other in the middle clearing, then attack there. */
+/** Play until the seat to act could win an ambush on the other in the clearing they share, then attack there. */
 export async function attackIntoAmbush(game: Game) {
   for (;;) {
     const seat = game.seats.findIndex((t) => (t.latest.view?.decisions.length ?? 0) > 0);
     const attacker = game.seats[seat] as Tab;
     const defender = game.seats[1 - seat] as Tab;
-    const card = defender.latest.view?.hand.find((c) => /^ambush-(mouse|bird)/.test(c));
+    const card = defender.latest.view?.hand.find((c) => /^ambush-(fox|bird)-/.test(c));
     const canAct = attacker.decision.options.length > 1;
     if (card && canAct) {
-      await play(game, seat, `battle:mid:${1 - seat}`);
+      await play(game, seat, `battle:c6:${1 - seat}`);
       return { attacker: seat, defender: 1 - seat, card };
     }
     await play(game, seat, canAct ? 'draw' : 'end');

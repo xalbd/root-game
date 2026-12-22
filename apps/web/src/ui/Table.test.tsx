@@ -1,5 +1,5 @@
 import { CLOSE_REPLACED, type RoomState } from '@root/protocol';
-import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import { FakeSocket } from '../test/fakeSocket.ts';
 import { newGame, act as play, roomFor } from '../test/fixtures.ts';
@@ -29,7 +29,12 @@ const banner = () => screen.getByRole('region', { name: 'Whose turn it is' }).te
 const button = (name: string | RegExp) => screen.getByRole<HTMLButtonElement>('button', { name });
 const click = (name: string | RegExp) => fireEvent.click(button(name));
 
-const attacked = play(newGame(2), 'battle:mid:1');
+/** Ana can move from two places, so that she is asked which. */
+const spread = () =>
+  newGame(2, (s) => {
+    s.warriors.c5 = { 0: 1 };
+  });
+const attacked = play(newGame(2), 'battle:c6:1');
 
 describe('the banner', () => {
   test('on your turn', () => {
@@ -54,9 +59,9 @@ describe('the banner', () => {
         newGame(2, (s) => {
           s.hands[1] = hand;
         }),
-        'battle:mid:1',
+        'battle:c6:1',
       );
-    const texts = [['ambush-mouse-1'], ['plain-fox-1']].map((hand) => {
+    const texts = [['ambush-fox-1'], ['anvil-fox-1']].map((hand) => {
       show(roomFor(holding(hand), 0));
       const text = document.querySelector('main, .table-grid')?.textContent;
       cleanup();
@@ -69,14 +74,14 @@ describe('the banner', () => {
 
 describe('choosing', () => {
   test('move by clicking the board, then send one intent and wait', () => {
-    const game = newGame(2);
+    const game = spread();
     show(roomFor(game, 0));
     click('Move');
-    click(/^North-west \(fox\)\. .*you can choose this/);
-    click(/^South-west \(rabbit\)\. .*you can choose this/);
+    click(/^Fox 1 \(top left\)\. .*you can choose this/);
+    click(/^Rabbit 4 \(upper middle\)\. .*you can choose this/);
     click('More');
-    click('Move 2 warriors from North-west (fox) to South-west (rabbit)');
-    const intent = { decisionId: '0.0', optionId: 'move:nw:sw', param: 2 };
+    click('Move 2 warriors from Fox 1 (top left) to Rabbit 4 (upper middle)');
+    const intent = { decisionId: '0.0', optionId: 'move:c1:c4', param: 2 };
     expect(sent()).toEqual([{ type: 'intent', intent }]);
 
     expect(button('End turn').matches(':disabled')).toBe(true);
@@ -90,17 +95,17 @@ describe('choosing', () => {
   });
 
   test('move without the board', () => {
-    show(roomFor(newGame(2), 0));
+    show(roomFor(spread(), 0));
     click('Move');
-    click('North-west (fox)');
-    click('Middle (mouse)');
+    click('Fox 1 (top left)');
+    click('Mouse 5 (left)');
     click(/^Move 1 warrior from/);
-    expect(sent()[0].intent).toMatchObject({ optionId: 'move:nw:mid', param: 1 });
+    expect(sent()[0].intent).toMatchObject({ optionId: 'move:c1:c5', param: 1 });
   });
 
   test('impossible actions are shown, disabled, with the reason', () => {
     const alone = newGame(2, (s) => {
-      s.warriors.mid = { 0: 2 };
+      s.warriors.c6 = { 0: 2 };
     });
     show(roomFor(alone, 0));
     expect(button('Battle').disabled).toBe(true);
@@ -120,9 +125,27 @@ describe('choosing', () => {
     expect(labels()).toEqual(before);
   });
 
+  test('a card shows everything printed on it, and which ones do nothing yet', () => {
+    const hand = ['stand-and-deliver-fox-1', 'root-tea-mouse-1', 'royal-claim-bird-1', 'ambush-bird-1'];
+    const game = newGame(2, (s) => {
+      s.hands[0] = hand;
+    });
+    show(roomFor(game, 0));
+    const mine = screen.getByRole('region', { name: 'Your hand' });
+    expect(mine.textContent).toContain('In this practice game, only ambushes have an effect.');
+    const cards = [...mine.querySelectorAll('li')].map((li) => li.textContent);
+    expect(cards).toEqual([
+      'FoxStand and Deliver!Once in Birdsong, you may take a random card from an enemy. If you do, they score one point.CostCost: 3 mouse',
+      'MouseRoot TeaTea, 2 pointsCostCost: mouse',
+      'BirdRoyal ClaimIn Birdsong, may discard this to score one point per clearing you rule.CostCost: 4 of any suit',
+      'BirdAmbush!At start of battle, defender may play to deal two immediate hits, then discard. Cancel if attacker plays matching ambush.',
+    ]);
+    expect(mine.querySelectorAll('button')).toHaveLength(0);
+  });
+
   test('the defender sees the place, both sides and a way to decline', () => {
     show(roomFor(attacked, 1));
-    expect(screen.getByRole('heading', { name: 'Battle in Middle (mouse)' })).toBeTruthy();
+    expect(screen.getByRole('heading', { name: 'Battle in Fox 6 (centre left)' })).toBeTruthy();
     expect(screen.getByText('Attacker').nextSibling?.textContent).toBe('Ana: 2 warriors');
     expect(screen.getByText('Defender').nextSibling?.textContent).toBe('Ben (you): 2 warriors');
     click('No ambush');
@@ -130,10 +153,10 @@ describe('choosing', () => {
   });
 
   test('a change that leaves your question open keeps what you were doing', () => {
-    const game = newGame(2);
+    const game = spread();
     show(roomFor(game, 0));
     click('Move');
-    click('North-west (fox)');
+    click('Fox 1 (top left)');
     serve({ ...roomFor(game, 0), version: 1 });
     expect(screen.getByRole('heading', { name: 'Move to which clearing?' })).toBeTruthy();
     serve(roomFor(play(game, 'recruit'), 0));
@@ -145,8 +168,8 @@ describe('choosing', () => {
     show({ ...roomFor(game, 0), readOnly: true });
     expect(screen.getByRole('alert').textContent).toContain('saved by a different version of the rules');
     for (const name of ['End turn', 'Move', 'Undo']) expect(button(name).matches(':disabled')).toBe(true);
-    click(/^North-west \(fox\)\./);
-    expect(screen.queryByRole('heading', { name: /North-west/ })).toBeNull();
+    click(/^Fox 1 \(top left\)\./);
+    expect(screen.queryByRole('heading', { name: /Fox 1/ })).toBeNull();
   });
 
   test('a tab that had to make room says so, and comes back only when asked', () => {
@@ -182,7 +205,7 @@ describe('keyboard focus', () => {
   const focused = () => document.activeElement?.textContent;
 
   test('moves to the next question after a completed choice', () => {
-    let game = newGame(2);
+    let game = spread();
     show(roomFor(game, 0));
     press(/^Recruit/);
     game = play(game, 'recruit');
@@ -191,10 +214,10 @@ describe('keyboard focus', () => {
 
     press('Move');
     expect(focused()).toBe('Move from which clearing?');
-    press('North-west (fox)');
-    press('South-west (rabbit)');
+    press('Fox 1 (top left)');
+    press('Rabbit 4 (upper middle)');
     press(/^Move 1 warrior/);
-    game = play(game, 'move:nw:sw', 1);
+    game = play(game, 'move:c1:c4', 1);
     serve(roomFor(game, 0));
     expect(focused()).toBe('Choose an action (1 left)');
   });
@@ -219,7 +242,7 @@ describe('keyboard focus', () => {
   test('is never taken from elsewhere', () => {
     const game = newGame(2);
     show(roomFor(game, 1));
-    const next = play(game, 'battle:mid:1');
+    const next = play(game, 'battle:c6:1');
     serve(roomFor(next, 1));
     expect(document.activeElement).toBe(document.body);
 
@@ -234,6 +257,38 @@ describe('keyboard focus', () => {
     button('No ambush').blur();
     serve(roomFor(play(next, 'decline'), 1));
     expect(document.activeElement).toBe(document.body);
+  });
+});
+
+describe('the map', () => {
+  test('names every clearing, who is there and its slots', () => {
+    show(roomFor(attacked, 1));
+    const board = screen.getByRole('group', { name: 'Map' });
+    const labels = [...board.querySelectorAll('[role=button]')].map((b) => b.getAttribute('aria-label'));
+    expect(labels).toHaveLength(12);
+    expect(labels[0]).toBe('Fox 1 (top left). Ana: 4 warriors. Ana rules. 1 building slot');
+    expect(labels[5]).toBe(
+      'Fox 6 (centre left). Ana: 2 warriors, Ben: 2 warriors. no one rules. 2 building slots, 1 under a ruin. battle here now',
+    );
+    // In the order of the numbers, so that tabbing through them is predictable.
+    expect(labels.map((l) => l?.match(/ (\d+) /)?.[1])).toEqual(
+      Array.from({ length: 12 }, (_, i) => String(i + 1)),
+    );
+  });
+  test('says all of it in words too', () => {
+    show(roomFor(newGame(3), 0));
+    click('As text');
+    const row = (table: string, name: string | RegExp) =>
+      within(within(screen.getByRole('table', { name: table })).getByRole('row', { name }))
+        .getAllByRole('cell')
+        .map((c) => c.textContent);
+    expect(row('Warriors in each clearing', /^Fox 6 /)).toEqual(['2', '2', '2', 'No one']);
+    expect(row('Warriors in each clearing', /^Rabbit 12 /)).toEqual(['0', '4', '0', 'Ben']);
+    expect(row('What is where', /^Mouse 7 /)).toEqual(['3, 1 under a ruin', '6, 8, 12', '4, 11']);
+    expect(row('What is where', /^Fox 1 /)).toEqual(['1', '2, 4, 5', 'none']);
+    expect(row('Forests', /^D /)).toEqual(['5, 6, 9']);
+    click('As map');
+    expect(screen.getByRole('group', { name: 'Map' })).toBeTruthy();
   });
 });
 
