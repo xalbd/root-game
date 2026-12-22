@@ -62,7 +62,7 @@ test('no known accessibility problem on any screen', async ({ meet }) => {
   }
   // A hand that was shown to them has a "Close" too.
   await cats.page.getByRole('button', { name: "Close Eve's board" }).click();
-  await cats.button('As text').click();
+  await cats.button('As text').press('Enter');
   await expectAccessible(cats, 'map as text');
   await cats.button('As map').click();
   await cats.button('How to play').first().click();

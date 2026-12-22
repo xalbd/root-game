@@ -23,6 +23,7 @@ import { Inspector } from './Inspector.tsx';
 import { PersonalLink, RoomLink } from './Links.tsx';
 import { Log } from './Log.tsx';
 import { MapPanel } from './MapPanel.tsx';
+import { MapSetting } from './MapSetting.tsx';
 import { NoAmbush } from './NoAmbush.tsx';
 import { NotifySetting } from './NotifySetting.tsx';
 import { OnTheSpot } from './OnTheSpot.tsx';
@@ -315,13 +316,14 @@ function TopBar({ room, undo }: { room: RoomState; undo: ReactNode }) {
         <div
           id="links"
           popover="auto"
-          className="panel fixed inset-auto top-14 right-3 w-80 lg:top-auto lg:bottom-77 max-w-[90vw] p-4 text-ink shadow-lg"
+          className="panel fixed inset-auto top-14 right-3 w-80 max-h-[80dvh] max-w-[90vw] overflow-y-auto p-4 lg:top-auto lg:bottom-77 lg:max-h-[calc(100dvh-20rem)] text-ink shadow-lg"
         >
           <div className="grid gap-4">
-            <HowToPlayButton className="btn w-fit" />
+            <HowToPlayButton className="btn w-fit lg:hidden" />
             <RoomLink code={room.code} />
             {room.you !== null && <PersonalLink code={room.code} />}
             {room.you !== null && <NotifySetting />}
+            <MapSetting />
           </div>
         </div>
       </div>
