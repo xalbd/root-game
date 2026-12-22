@@ -653,3 +653,40 @@ body:has([data-held]) [data-grab] {
 .faction-board[data-dropping]:has([data-dropping]) {
   outline: none;
 }
+
+/* Beside an action on a faction board: what it does, and why it can't be done. */
+.board-tip {
+  position: absolute;
+  bottom: 100%;
+  left: 0;
+  z-index: 40;
+  display: grid;
+  gap: 0.25rem;
+  width: max-content;
+  max-width: 17rem;
+  margin-bottom: 0.25rem;
+  padding: 0.25rem 0.5rem;
+  border: 2px solid var(--color-ink);
+  border-radius: 0.375rem;
+  background: var(--color-panel);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  font-size: 0.75rem;
+  font-weight: 500;
+  line-height: 1.35;
+  text-align: left;
+  white-space: normal;
+  pointer-events: none;
+  visibility: hidden;
+  box-shadow: 0 4px 12px rgb(0 0 0 / 0.35);
+}
+:is(.group\/tip:hover, .group\/tip:focus-within) > .board-tip {
+  visibility: visible;
+}
+:is(.group\/tip:hover, .group\/tip:focus-within) > .board-tip-late {
+  transition: visibility 0s 500ms;
+}
+/* A click has answered the question. */
+.group\/tip:has([aria-pressed="true"]) > .board-tip-late {
+  visibility: hidden;
+}

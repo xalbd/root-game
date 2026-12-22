@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { factionUi } from '../factions/index.ts';
+import { BoardFaction } from './board/boardFaction.ts';
 import { Power, panelProps, Score, type SeatProps, Standing } from './SeatCard.tsx';
 
 /** What is printed along the top of a faction board, and the board below it, if this faction has one. */
@@ -49,7 +50,9 @@ export function FactionBoard({
       </div>
       {Board ? (
         <div data-board="" className="contents">
-          <Board {...panelProps(props)} />
+          <BoardFaction value={seat.faction}>
+            <Board {...panelProps(props)} />
+          </BoardFaction>
         </div>
       ) : (
         instead

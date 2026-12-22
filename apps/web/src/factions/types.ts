@@ -51,6 +51,12 @@ export interface PanelProps {
   others: { seat: Seat; faction: FactionId; name: string }[];
 }
 
+/** What an action does, and where the Law of Root says so. */
+export interface Explained {
+  text: string;
+  law: string;
+}
+
 /** Everything the client knows about one faction. Shared code asks for it here and never names a faction. */
 export interface FactionUi {
   id: FactionId;
@@ -91,6 +97,8 @@ export interface FactionUi {
   notable?: (e: FactionEvent) => string | null;
   /** The player's own board, which is what they play with. The others see the `Strip`, and this when they open it. */
   Board?: ComponentType<PanelProps>;
+  /** What the actions printed on it do. */
+  explains?: Record<string, Explained>;
   /** Actions that this board has a place for, besides whatever is about a card, an item or a place on the map. */
   onBoard?: string[];
   /** What to know about it before a first game, for the rules sheet. */

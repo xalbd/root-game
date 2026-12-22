@@ -1,10 +1,12 @@
 import type { Unavailable } from '@root/engine';
 import { type ReactNode, useId } from 'react';
+import type { Explained } from '../../factions/types.ts';
 import { isNextStep, type Thing, thingOf } from '../../lib/choose.ts';
 import { actionSpot } from '../../lib/drop.ts';
 import { gesture } from '../../lib/store.ts';
 import { useLookingOnly } from '../lookingOnly.ts';
 import { useDrop } from '../useDrag.ts';
+import { useExplained } from './boardFaction.ts';
 import { useAction, useAsked } from './useAsked.ts';
 
 const pick = (picks: { action: string } | { id: string }) => {
@@ -14,7 +16,7 @@ const pick = (picks: { action: string } | { id: string }) => {
 
 /**
  * An action printed on a faction board. Black on white can be used now, solid black is being done, and faded can't be
- * done: pointing at it says why. A card for it can be put on it.
+ * done. Pointing at it says what it does, and why it can't be done. A card for it can be put on it.
  */
 export function BoardAction({
   action,
@@ -32,14 +34,17 @@ export function BoardAction({
   const { decision, draft } = useAsked();
   const drop = useDrop(actionSpot(action));
   const tip = useId();
+  const explained = useExplained(action);
   const looking = useLookingOnly();
   const isPlace = place !== undefined && !!decision?.options.some((o) => o.to && thingOf(o.to) === place);
   const isChosen = isPlace ? draft.steps.some((s) => s.to === place) : isActionChosen;
   const can = options.length > 0 || isPlace;
+  const reason = can ? undefined : why;
   if (looking) {
     return (
-      <span className={`flex ${className}`}>
+      <span className={`group/tip relative flex ${className}`}>
         <span className="board-action board-action-printed flex-1">{children}</span>
+        {explained && <Tip id={tip} explained={explained} />}
       </span>
     );
   }
@@ -50,7 +55,7 @@ export function BoardAction({
         {...(place === undefined ? drop : {})}
         aria-disabled={!can}
         aria-pressed={isChosen}
-        aria-describedby={why && !can ? tip : undefined}
+        aria-describedby={reason || explained ? tip : undefined}
         className={`board-action flex-1 ${isChosen ? 'board-action-on' : can ? 'board-action-can' : ''}`}
         onClick={() => {
           if (isChosen) gesture({ type: 'cancel' });
@@ -60,19 +65,28 @@ export function BoardAction({
       >
         {children}
       </button>
-      {why && !can && <Tip id={tip} why={why} />}
+      {(reason || explained) && <Tip {...{ id: tip, reason, explained }} />}
     </span>
   );
 }
 
-const Tip = ({ id, why }: { id: string; why: Unavailable }) => (
-  <span
-    id={id}
-    role="tooltip"
-    className="pointer-events-none invisible absolute bottom-full left-0 z-40 mb-1 w-max max-w-60 rounded-md border-2 border-ink bg-panel px-2 py-1 text-left text-xs font-medium text-ink shadow-lg group-focus-within/tip:visible group-hover/tip:visible"
-  >
-    {why.reason}
-    {/^\d/.test(why.lawRef) && <span className="whitespace-nowrap opacity-80"> (Law {why.lawRef})</span>}
+/** Why it can't be done comes at once. What it does waits a moment, so as not to be in the way of who knows. */
+function Tip({ id, reason, explained }: { id: string; reason?: Unavailable; explained?: Explained }) {
+  return (
+    <span id={id} role="tooltip" className={`board-tip ${reason ? '' : 'board-tip-late'}`}>
+      {reason && <TipLine text={reason.reason} law={reason.lawRef} />}
+      {explained && (
+        <span className={reason ? 'font-normal text-muted' : ''}>
+          <TipLine {...explained} />
+        </span>
+      )}
+    </span>
+  );
+}
+
+const TipLine = ({ text, law }: Explained) => (
+  <span className="block">
+    {text} {/^\d/.test(law) && <span className="whitespace-nowrap opacity-80">(Law {law})</span>}
   </span>
 );
 

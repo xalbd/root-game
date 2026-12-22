@@ -3,6 +3,7 @@ import { count } from '../../lib/names.ts';
 import type { FactionUi } from '../types.ts';
 import { VagabondBoard } from './Board.tsx';
 import { VagabondDetails } from './Details.tsx';
+import { explains } from './explains.ts';
 import { VagabondStrip } from './Strip.tsx';
 import { SPECIAL, sentence } from './words.ts';
 
@@ -88,6 +89,7 @@ export const vagabond: FactionUi = {
     const { character } = summary as VagabondSummary;
     return character && SPECIAL[character];
   },
+  explains,
   basics: [
     {
       title: 'Points',
