@@ -163,7 +163,7 @@ function Order({ card, suit, done, hasNames, onCard }: OrderProps) {
       <span className="sr-only">{words}</span>
     </>
   );
-  const look = `relative flex h-5.5 w-full items-center gap-1 rounded-t-md border border-b-0 border-[#23201a] px-1 text-[0.6875rem] font-semibold text-[#23201a] ${done ? 'bg-[#9fb4cf]' : 'bg-[#fffdf8]'}`;
+  const look = `relative flex h-6 w-full items-center gap-1 rounded-t-md border border-b-0 border-[#23201a] px-1 text-[0.6875rem] font-semibold text-[#23201a] ${done ? 'bg-[#9fb4cf]' : 'bg-[#fffdf8]'}`;
   if (!card) {
     return (
       <span className={look} title={words}>
@@ -210,7 +210,7 @@ function Turmoil({ seat }: Pick<PanelProps, 'seat'>) {
   const { turmoilCost } = seat.summary as EyrieSummary;
   const { options } = useAction('turmoil');
   return (
-    <div className="board-box flex min-h-7 items-center px-1.5 py-0.5 text-xs">
+    <div className="board-box flex min-h-6 items-center px-1.5 text-xs">
       {options.length > 0 ? (
         <BoardAction action="turmoil" className="flex-1">
           Fall into turmoil: −{turmoilCost}
