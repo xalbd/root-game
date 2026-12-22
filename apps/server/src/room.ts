@@ -1,10 +1,12 @@
 import {
   answerUndo,
   applyIntent,
+  type FactionId,
   type LogEntry,
   logRejoin,
   MAX_PLAYERS,
   MIN_PLAYERS,
+  OFFERED_FACTIONS,
   openRequest,
   redactEvent,
   requestUndo,
@@ -13,7 +15,6 @@ import {
   type SessionResult,
   setUp,
   startSession,
-  TOY_FACTIONS,
   undoStatus,
   viewFor,
 } from '@root/engine';
@@ -37,6 +38,7 @@ export interface Player {
   name: string;
   tokenHash: string;
   seat: Seat | null;
+  faction: FactionId | null;
 }
 
 /** Someone without a token wants the place of a player who is away. */
@@ -104,6 +106,9 @@ export const newRoom = (code: string): Room => ({
   readOnly: false,
 });
 
+/** Everybody needs a faction of their own. */
+const seatsIn = () => Math.min(MAX_PLAYERS, OFFERED_FACTIONS.length);
+
 export function join(
   room: Room,
   name: string,
@@ -111,8 +116,8 @@ export function join(
 ): (Outcome & { ok: false }) | { ok: true; room: Room; playerId: number } {
   if (room.session) return refuse('already-started');
   if (room.readOnly) return refuse('refused', OLD_RULES);
-  if (room.players.length >= MAX_PLAYERS) return refuse('room-full');
-  const player: Player = { id: room.nextPlayerId, name, tokenHash, seat: null };
+  if (room.players.length >= seatsIn()) return refuse('room-full');
+  const player: Player = { id: room.nextPlayerId, name, tokenHash, seat: null, faction: null };
   return {
     ok: true,
     room: { ...room, players: [...room.players, player], nextPlayerId: player.id + 1 },
@@ -131,6 +136,7 @@ export function act(
   if (!player) return refuse('not-a-player');
   if (room.readOnly) return refuse('refused', OLD_RULES);
   if (action.type === 'start') return start(room);
+  if (action.type === 'chooseFaction') return chooseFaction(room, player, action.faction);
   if (action.type === 'removePlayer') return remove(room, player.id, action.playerId, connected);
   const { session } = room;
   const { seat } = player;
@@ -165,14 +171,28 @@ function remove(room: Room, by: number, id: number, connected: ReadonlySet<numbe
   return { ok: true, room: { ...room, players: room.players.filter((p) => p.id !== id) } };
 }
 
+function chooseFaction(room: Room, player: Player, faction: FactionId | null): Outcome {
+  if (room.session) return refuse('already-started');
+  if (faction !== null && !OFFERED_FACTIONS.includes(faction)) return refuse('refused', 'no-such-faction');
+  if (faction !== null && room.players.some((p) => p !== player && p.faction === faction)) {
+    return refuse('refused', 'faction-taken');
+  }
+  return {
+    ok: true,
+    room: { ...room, players: room.players.map((p) => (p === player ? { ...p, faction } : p)) },
+  };
+}
+
 function start(room: Room): Outcome {
   if (room.session) return refuse('already-started');
   if (room.players.length < MIN_PLAYERS) return refuse('not-enough-players');
-  const order = shuffle(room.players.map((p) => p.id)); // Law 5.1.1
-  const session = startSession(setUp(TOY_FACTIONS.slice(0, order.length), randomSeed()));
+  const seated = shuffle(room.players); // Law 5.1.1
+  const factions = seated.flatMap((p) => p.faction ?? []);
+  if (factions.length < seated.length) return refuse('refused', 'faction-missing');
+  const session = startSession(setUp(factions, randomSeed()));
   return {
     ok: true,
-    room: { ...room, session, players: room.players.map((p) => ({ ...p, seat: order.indexOf(p.id) })) },
+    room: { ...room, session, players: room.players.map((p) => ({ ...p, seat: seated.indexOf(p) })) },
   };
 }
 
@@ -300,6 +320,7 @@ export function roomState(
       id: p.id,
       name: p.name,
       seat: p.seat,
+      faction: p.faction ?? null, // rooms from before factions have none
       connected: connected.has(p.id),
     })),
     you: you?.id ?? null,

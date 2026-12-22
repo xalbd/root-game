@@ -184,7 +184,7 @@ describe('cards and winning', () => {
     let s = duel(2, 3, [[], ['ambush-mouse-1']]);
     s = {
       ...s,
-      state: { ...s.state, seats: s.state.seats.map((p, i) => ({ ...p, score: i === 1 ? 9 : 0 })) },
+      state: { ...s.state, seats: s.state.seats.map((p, i) => ({ ...p, score: i === 1 ? 29 : 0 })) },
     };
     s = act(act(s, 0, 'battle:c7:1'), 1, 'ambush:ambush-mouse-1');
     expect(s.state).toMatchObject({ winners: [1], pending: [], stack: [] });
@@ -193,7 +193,7 @@ describe('cards and winning', () => {
   test('law 3.1.1: on a simultaneous finish the current player comes first', () => {
     for (let seed = 1; seed <= 200; seed++) {
       let s = duel(3, 3, [[], []], seed);
-      s = { ...s, state: { ...s.state, seats: s.state.seats.map((p) => ({ ...p, score: 9 })) } };
+      s = { ...s, state: { ...s.state, seats: s.state.seats.map((p) => ({ ...p, score: 29 })) } };
       s = act(s, 0, 'battle:c7:1');
       const { hits } = roll(lastEvents(s));
       if (hits.attacker.capped && hits.defender.capped) return expect(s.state.winners).toEqual([0]);

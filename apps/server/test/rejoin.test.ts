@@ -1,4 +1,5 @@
 import { evictDurableObject, runDurableObjectAlarm, runInDurableObject } from 'cloudflare:test';
+import { TOY_FACTIONS } from '@root/engine';
 import type { RoomState, ServerMessage } from '@root/protocol';
 import { expect, test } from 'vitest';
 import { act, askToRejoin, join, newRoom, type Outcome, type Room } from '../src/room.ts';
@@ -407,7 +408,7 @@ test('rejoining is no move: version and undo stay as they were', async () => {
 test('when the game is won, open requests end and no new ones are taken', async () => {
   const game = await startGame(three);
   await lose(game, 2);
-  await setMeta(game.code, '$.game.state.seats[1].score', 9);
+  await setMeta(game.code, '$.game.state.seats[1].score', 29);
   await setMeta(game.code, '$.game.state.hands[1]', ['ambush-fox-1']);
   const { tab, token } = await ask(game, 2);
   game.all.push(tab);
@@ -448,7 +449,11 @@ test('a yes counts only while the player is away, whatever the host did before',
     const joined = join(room, name, `hash of ${name}`);
     room = joined.ok ? joined.room : expect.fail();
   }
-  room = ok(act(room, 1, { type: 'start' }, new Set([1, 2, 3]), now));
+  const everyone = new Set([1, 2, 3]);
+  for (const id of everyone) {
+    room = ok(act(room, id, { type: 'chooseFaction', faction: TOY_FACTIONS[id] as string }, everyone, now));
+  }
+  room = ok(act(room, 1, { type: 'start' }, everyone, now));
   const nobody = { playerId: null, rejoinId: null };
   room = ok(askToRejoin(room, nobody, 2, 'new hash', new Set([1, 3]), now));
   const yes = { type: 'answerRejoin', requestId: 1, approve: true } as const;

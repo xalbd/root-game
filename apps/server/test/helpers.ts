@@ -1,5 +1,5 @@
 import { env, exports } from 'cloudflare:workers';
-import type { Json } from '@root/engine';
+import { type FactionId, type Json, OFFERED_FACTIONS, TOY_FACTIONS } from '@root/engine';
 import type {
   ClientMessage,
   CreateRoomReply,
@@ -9,6 +9,9 @@ import type {
   ServerMessage,
 } from '@root/protocol';
 import { vi } from 'vitest';
+
+/** The simplest rules there are, so that these tests are about the server and not about a faction. */
+OFFERED_FACTIONS.push(...TOY_FACTIONS);
 
 const SITE = 'https://root.test';
 /** Each request comes from a new address, so that tests do not use up a shared allowance. */
@@ -73,6 +76,10 @@ export class Tab {
   send(message: ClientMessage | string | ArrayBuffer) {
     const isRaw = typeof message === 'string' || message instanceof ArrayBuffer;
     this.#ws.send(isRaw ? message : JSON.stringify(message));
+  }
+
+  chooseFaction(faction: FactionId | null) {
+    this.send({ type: 'chooseFaction', faction });
   }
 
   close() {
@@ -144,6 +151,8 @@ export async function startGame(names = ['Ann', 'Bob']) {
   for (const name of names) joined.push(await joinRoom(code, name));
   const tabs = await Promise.all(joined.map((j) => Tab.enter(code, j.token)));
   const spectator = await Tab.enter(code);
+  for (const [i, tab] of tabs.entries()) tab.chooseFaction(TOY_FACTIONS[i] ?? null);
+  await until(() => tabs[0]?.latest.players.every((p) => p.faction) ?? false);
   tabs[0]?.send({ type: 'start' });
   await sync([...tabs, spectator], 0, 'playing');
   const seatOf = (id: number) => tabs[0]?.latest.players.find((p) => p.id === id)?.seat ?? -1;

@@ -2,7 +2,7 @@ import { type LogEntry, RULES_VERSION, SCHEMA, type Session, type Snapshot } fro
 import type { Room } from './room.ts';
 
 /** Raise this when the tables or `Meta` change shape. */
-const FORMAT = 2;
+const FORMAT = 3;
 
 /** The part of a room that is rewritten on every change. History and log only gain or lose rows. */
 interface Meta {

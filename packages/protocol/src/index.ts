@@ -1,4 +1,4 @@
-import type { Json, PlayerView, PublicEvent, Seat } from '@root/engine';
+import type { FactionId, Json, PlayerView, PublicEvent, Seat } from '@root/engine';
 import { z } from 'zod';
 
 /*
@@ -42,6 +42,8 @@ export const clientMessage = z.discriminatedUnion('type', [
   /** Always first. Without a token, or with one that nobody has confirmed yet, you watch as a spectator. */
   z.object({ type: z.literal('hello'), token: z.string().max(100).optional() }),
   z.object({ type: z.literal('start') }),
+  /** Before the start only. Null gives it up. */
+  z.object({ type: z.literal('chooseFaction'), faction: z.string().max(40).nullable() }),
   /** Before the start only: yourself, or a player who isn't connected. */
   z.object({ type: z.literal('removePlayer'), playerId: z.number().int() }),
   z.object({ type: z.literal('intent'), intent }),
@@ -63,6 +65,8 @@ export interface PlayerInfo {
   name: string;
   /** Assigned at random when the game starts (Law 5.1.1). */
   seat: Seat | null;
+  /** Chosen in the lobby. No two players have the same. */
+  faction: FactionId | null;
   connected: boolean;
 }
 

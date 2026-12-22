@@ -200,13 +200,13 @@ test('nothing is accepted before hello, but it can follow right behind', async (
   using _slow = slowHashing();
   const code = await createRoom();
   const { token } = await joinRoom(code, 'Ann');
-  await joinRoom(code, 'Bob');
   const tab = await Tab.open(code);
-  tab.send({ type: 'start' });
+  tab.chooseFaction('orange');
   expect(await tab.next()).toMatchObject({ type: 'error', error: 'bad-message' });
   tab.send({ type: 'hello', token });
-  tab.send({ type: 'start' });
-  expect(await tab.state((s) => s.status === 'playing')).toMatchObject({ you: 1 });
+  tab.chooseFaction('blue');
+  const { you, players } = await tab.state((s) => s.players[0]?.faction === 'blue');
+  expect(players[0]?.id).toBe(you);
   expect(tab.messages.filter((m) => m.type === 'error')).toHaveLength(1);
 });
 

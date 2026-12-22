@@ -48,10 +48,11 @@ export function roomFor(s: Session, viewer: Seat | null): RoomState {
     code: 'BCDFGH',
     status: view.winners.length ? 'finished' : 'playing',
     readOnly: false,
-    players: view.seats.map(({ seat }) => ({
+    players: view.seats.map(({ seat, faction }) => ({
       id: seat + 1,
       name: NAMES[seat] ?? '',
       seat,
+      faction,
       connected: true,
     })),
     you: viewer === null ? null : viewer + 1,

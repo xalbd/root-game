@@ -4,7 +4,10 @@ import { eyrie } from './eyrie/index.ts';
 import { marquise } from './marquise/index.ts';
 import { practiceFaction } from './practice/index.ts';
 
-/** Placeholder colours until the real factions arrive. */
+/** What players can choose from. A faction that is added here appears in the lobby. */
+export const OFFERED_FACTIONS: FactionId[] = ['marquise', 'eyrie'];
+
+/** For tests only. */
 export const TOY_FACTIONS: FactionId[] = ['orange', 'blue', 'green', 'grey'];
 
 /** Every faction that can be played. */

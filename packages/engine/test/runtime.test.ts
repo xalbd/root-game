@@ -9,7 +9,7 @@ import {
   TOY_FACTIONS,
 } from '../src/index.ts';
 
-/* Two seats decide at the same time, which no rule of the practice game does. */
+/* Two seats decide at the same time, which no rule of the practice faction does. */
 
 const PASS = [{ id: 'pass', action: 'pass', label: 'Pass' }];
 const question = (seat: number, kind: string) => ({
