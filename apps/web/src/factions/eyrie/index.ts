@@ -49,6 +49,13 @@ export const eyrie: FactionUi = {
     const { leader } = summary as EyrieSummary;
     return leader && { name: LEADERS[leader].name, text: LEADERS[leader].ability };
   },
+  firstTurn: {
+    'eyrie.add':
+      'Click a card in your hand, then a column of the Decree. It stays there, and you must do everything in the Decree every turn, so choose what you can keep doing.',
+    'eyrie.craft': 'Your roosts craft cards from your hand. After that, resolve the Decree on your board.',
+    'eyrie.decree':
+      'Work through the Decree from left to right. Every card is one action in a clearing of its suit, and bird cards fit any suit.',
+  },
   Board: EyrieBoard,
   onBoard: ['turmoil', 'chooseLeader'],
   Strip: EyrieStrip,

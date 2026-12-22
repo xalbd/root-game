@@ -302,7 +302,7 @@ steps, each playable by itself:
    Hospitals goes on the keep, and an item taken for an Aid is clicked in the other player's panel.
 6. **Done.** The list of buttons, "All choices", is closed until you ask for it, and stays as you leave it. The panel then says
    what is asked, with buttons only for what has no place on the table, such as the order of effects. Random games check
-   that every kind of choice can be made without the list, by keyboard.
+   that every kind of choice can be made without the list, by keyboard. In a player's first turn, the panel also says how to begin with their faction.
 
 ## 6. Joining
 

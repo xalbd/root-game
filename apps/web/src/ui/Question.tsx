@@ -9,6 +9,7 @@ import {
   totalOf,
   type Warning,
 } from '../lib/choose.ts';
+import { firstTurnHint } from '../lib/firstTurn.ts';
 import type { Names } from '../lib/names.ts';
 import { isAnsweredOnTheTable, isThingOnTable, offTable } from '../lib/onTable.ts';
 import { Others, StageBody, title } from './Actions.tsx';
@@ -30,11 +31,13 @@ export function Question(props: Props) {
   const { decision, draft, view, names, disabled, onGesture } = props;
   const stage = stageOf(decision, draft);
   const isBegun = draft.decisionId === decision.id && (draft.steps.length > 0 || draft.look !== null);
+  const hint = firstTurnHint(decision, view);
   return (
     <div className="grid content-start gap-2">
       <h3 tabIndex={-1} className="text-base leading-snug font-semibold outline-none">
         {isBegun ? title(stage, names, names.faction(decision.seat)) : decision.prompt}
       </h3>
+      {!isBegun && hint && <p className="text-sm">{hint}</p>}
       <fieldset disabled={disabled} className="grid gap-2">
         <legend className="sr-only">Your choices</legend>
         {isBegun ? <Rest {...props} stage={stage} /> : <Start {...props} stage={stage} />}
@@ -61,6 +64,7 @@ function Start({ stage, ...props }: Props & { stage: Stage }) {
   // On your turn, these are on your board, always in the same place.
   const waysOut = decision.kind === 'turn.action' ? [] : decision.options.filter((o) => isWayOut(o.action));
   const listed = [...offTable(decision, view), ...waysOut];
+  if (listed.length === 0 && firstTurnHint(decision, view)) return null;
   if (listed.length === 0)
     return <p className="text-sm text-muted">Use your board, the map and your cards.</p>;
   return (

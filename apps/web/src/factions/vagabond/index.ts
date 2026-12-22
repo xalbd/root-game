@@ -84,6 +84,12 @@ export const vagabond: FactionUi = {
     const { character } = summary as VagabondSummary;
     return character && SPECIAL[character];
   },
+  firstTurn: {
+    'vagabond.slip':
+      'You have only one piece, and you act where it stands. Click a lit clearing to go there.',
+    daylight:
+      'Every action uses up items from your satchel. Boots move you, a torch finds an item in a ruin, and giving someone a card as aid improves how they see you.',
+  },
   Board: VagabondBoard,
   onBoard: ['chooseCharacter'],
   Strip: VagabondStrip,
