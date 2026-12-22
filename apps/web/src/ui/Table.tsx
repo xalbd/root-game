@@ -406,7 +406,7 @@ function JustNow({ group, view }: { group: LogGroup | undefined; view: PlayerVie
         {/* A long battle has a tray of its own, and the log has the rest. */}
         {lines.slice(0, 3).map(({ text }, i) => (
           // biome-ignore lint/suspicious/noArrayIndexKey: two lines can say the same
-          <p key={i} className={i === 0 ? 'leading-snug font-semibold' : 'truncate text-sm leading-snug'}>
+          <p key={i} className={i === 0 ? 'leading-snug font-semibold' : 'line-clamp-2 text-sm leading-snug'}>
             <WithCards text={text} />
           </p>
         ))}

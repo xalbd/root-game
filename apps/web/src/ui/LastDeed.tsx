@@ -45,9 +45,8 @@ export function ChangeTags({ changes, view, layout }: { changes: Changes } & Pic
   const factionAt = (seat: Seat) => view.seats.find((s) => s.seat === seat)?.faction ?? '';
   return [...changes].map(([id, all]) => {
     const { x, y } = layout.at(id);
-    const shown = all.slice(0, all.length > 3 ? 2 : 3);
-    const isCut = all.length > shown.length;
-    const width = shown.length * 56 + (isCut ? 20 : 4);
+    const perRow = all.length > 3 ? Math.ceil(all.length / 2) : all.length;
+    const rows = Math.ceil(all.length / perRow);
     return (
       <g
         key={id}
@@ -55,9 +54,20 @@ export function ChangeTags({ changes, view, layout }: { changes: Changes } & Pic
         transform={`translate(${x - CLEARING.width / 2} ${y + CLEARING.height / 2 + 4})`}
         pointerEvents="none"
       >
-        <rect y={-14} width={width} height={28} rx={14} fill="#1c1c1c" stroke="#fff" strokeWidth={2} />
-        {shown.map(({ seat, kind, name, count }, i) => (
-          <g key={`${seat}:${name}`} transform={`translate(${i * 56 + 4} 0)`}>
+        <rect
+          y={-14}
+          width={perRow * 56 + 4}
+          height={rows * 26 + 2}
+          rx={14}
+          fill="#1c1c1c"
+          stroke="#fff"
+          strokeWidth={2}
+        />
+        {all.map(({ seat, kind, name, count }, i) => (
+          <g
+            key={`${seat}:${name}`}
+            transform={`translate(${(i % perRow) * 56 + 4} ${Math.floor(i / perRow) * 26})`}
+          >
             <text x={5} dominantBaseline="central" fontSize={19} fontWeight={700} fill="#fff">
               {count < 0 ? '−' : '+'}
               {Math.abs(count)}
@@ -76,11 +86,6 @@ export function ChangeTags({ changes, view, layout }: { changes: Changes } & Pic
             </g>
           </g>
         ))}
-        {isCut && (
-          <text x={width - 18} dominantBaseline="central" fontSize={19} fontWeight={700} fill="#fff">
-            …
-          </text>
-        )}
       </g>
     );
   });

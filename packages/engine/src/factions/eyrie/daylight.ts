@@ -1,5 +1,5 @@
 import type { Ctx, FrameHandler } from '../../core/module.ts';
-import type { Seat } from '../../core/types.ts';
+import type { CardSuit, Seat } from '../../core/types.ts';
 import { craftCard, craftOptions } from '../../rules/craft.ts';
 import { sharedActions, takeShared } from '../../rules/phaseActions.ts';
 import { handOf } from '../../rules/queries.ts';
@@ -84,6 +84,15 @@ function craft(c: Ctx, seat: Seat) {
   });
 }
 
+/** Each suit is told, because a bird card could take the last clearing that another card needs. */
+function cardsLeft(left: { suit: CardSuit }[]): string {
+  const suits = [...new Set(left.map((o) => o.suit))];
+  if (left.length === 1) return '';
+  if (suits.length === 1) return ` (${left.length} cards left)`;
+  const counts = suits.map((suit) => `${left.filter((o) => o.suit === suit).length} ${suit}`);
+  return `. Cards left: ${counts.join(', ')}`;
+}
+
 /** Law 7.5.2. Always asked, even before certain turmoil: a shared action may still save them. */
 function resolve(c: Ctx, seat: Seat) {
   const column = currentColumn(c, seat);
@@ -100,7 +109,7 @@ function resolve(c: Ctx, seat: Seat) {
     lawRef: LAW[column],
     prompt: isHopeless
       ? `Decree: you can't ${order}, so you fall into turmoil`
-      : `Decree: ${order}${left.length > 1 ? ` (${left.length} cards left)` : ''}`,
+      : `Decree: ${order}${cardsLeft(left)}`,
     options: [...orders.options, ...shared.options],
     unavailable: [...orders.unavailable, ...shared.unavailable],
     refused: refusedOrders(c, seat, column),
