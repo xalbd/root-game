@@ -104,6 +104,8 @@ export interface FactionUi {
   firstTurn?: Record<string, string>;
   /** What it can do that no other faction can, in a few words for its own board. */
   ability?: (summary: unknown) => { name: string; text: string } | null;
+  /** Which one of its kind they play, to go with the faction's name. */
+  variant?: (summary: unknown) => string | null;
   /** Always visible in the player's panel. */
   Strip?: ComponentType<PanelProps>;
   /** One click away. */

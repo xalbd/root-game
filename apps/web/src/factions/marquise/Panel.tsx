@@ -17,7 +17,7 @@ const DOES: Record<Building, string> = {
   recruiter: 'Each gets 1 warrior when you recruit. More of them also mean more cards.',
 };
 
-export function MarquiseStrip({ seat, places, clearing }: PanelProps) {
+export function MarquiseStrip({ seat, places }: PanelProps) {
   const { tracks, turn } = seat.summary as MarquiseSummary;
   const keep = places.find((p) => p.name === 'keep')?.at;
   const wood = places.filter((p) => p.name === 'wood').length;
@@ -61,19 +61,22 @@ export function MarquiseStrip({ seat, places, clearing }: PanelProps) {
       </table>
       <Facts>
         {turn && (
-          <Fact label="Actions left" title="Bird cards can be spent for more">
+          <Fact label="Actions" title="Actions left. Bird cards can be spent for more">
             <span className="rounded bg-ink px-1.5 text-panel">{turn.actionsLeft}</span>
           </Fact>
         )}
-        <Fact label="Wood on map" title={`${seat.supply.wood ?? 0} left to place`}>
+        <Fact label="Wood" title={`On the map, with ${seat.supply.wood ?? 0} left to place`}>
           {wood}
         </Fact>
         <SupplyFact seat={seat.seat} piece="warrior" label="Warriors left" title="Warriors not on the map">
           {seat.supply.warrior ?? 0}
         </SupplyFact>
-        <SupplyFact seat={seat.seat} piece={{ kind: 'token', name: 'keep' }} label="Keep">
-          {keep ? clearing(keep) : 'Lost'}
-        </SupplyFact>
+        {/* While it stands, the map shows where. */}
+        {!keep && (
+          <SupplyFact seat={seat.seat} piece={{ kind: 'token', name: 'keep' }} label="Keep">
+            Lost
+          </SupplyFact>
+        )}
       </Facts>
     </div>
   );

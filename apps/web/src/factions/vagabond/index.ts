@@ -1,4 +1,4 @@
-import type { VagabondSummary } from '@root/engine';
+import { CHARACTERS, type VagabondSummary } from '@root/engine';
 import { count } from '../../lib/names.ts';
 import type { FactionUi } from '../types.ts';
 import { VagabondBoard } from './Board.tsx';
@@ -80,6 +80,10 @@ export const vagabond: FactionUi = {
     }
   },
   sentence,
+  variant(summary) {
+    const { character } = summary as VagabondSummary;
+    return character && CHARACTERS[character].name;
+  },
   ability(summary) {
     const { character } = summary as VagabondSummary;
     return character && SPECIAL[character];

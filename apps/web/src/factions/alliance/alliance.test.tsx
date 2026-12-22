@@ -232,7 +232,7 @@ describe('the panel', () => {
     for (let i = 0; i < 2; i++) game = act(game, 'end');
     show(roomFor(game, 1));
     expect(card()).toContain('Fox base: Fox 6');
-    expect(card()).toContain('Operations left2Supporters3Officers2Warriors left7');
+    expect(card()).toContain('Operations2Supporters3Officers2Warriors left7');
     show(roomFor(game, 0));
     click('End turn');
     expect(sent()).toBeUndefined();

@@ -61,17 +61,18 @@ export function SeatCard(props: SeatProps) {
   const { seat, view, names, onOpen } = props;
   const drop = useDrop(seatSpot(seat.seat));
   const isAwaited = view.waitingOn.some((w) => w.seat === seat.seat);
-  const { name } = factionUi(seat.faction);
+  const { name: faction, variant } = factionUi(seat.faction);
+  const name = [faction, variant?.(seat.summary)].filter(Boolean).join(', ');
   return (
     <li
       {...drop}
       data-seat={seat.seat}
-      className={`grid grid-cols-[minmax(0,1fr)] content-start gap-1 rounded-lg border-2 bg-panel px-2 py-1 ${
+      className={`grid grid-cols-[minmax(0,1fr)] content-start gap-1 rounded-lg border-2 bg-panel px-2 py-1 lg:gap-0.5 lg:py-0.5 ${
         isAwaited ? 'border-ink' : 'border-line'
       }`}
     >
       {/* On one line, so that nothing below it moves when the turn passes, and four players fit. */}
-      <div className="relative flex h-8 items-center gap-1.5">
+      <div className="relative flex h-8 items-center lg:h-7.5 gap-1.5">
         <PlayerMark faction={seat.faction} className="size-7.5" />
         <SeatName seat={seat} view={view} names={names} onOpen={onOpen} isWide />
         <span className="min-w-0 flex-1 truncate text-xs text-muted" title={name}>
@@ -140,7 +141,7 @@ export function SeatFacts({
   return (
     <>
       {/* A few items fit on the same line. */}
-      <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
+      <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 lg:gap-y-0.5">
         <Facts>
           <Fact label="Hand" title="Cards in hand">
             {seat.handCount}
@@ -155,7 +156,7 @@ export function SeatFacts({
         <Crafted seat={seat} onCard={onCard} />
       </div>
       {Strip && (
-        <div className="border-t border-line pt-1">
+        <div className="border-t border-line pt-1 lg:pt-0.75">
           <Strip {...panelProps({ seat, view, names, onCard })} />
         </div>
       )}
