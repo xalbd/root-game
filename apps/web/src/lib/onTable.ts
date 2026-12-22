@@ -1,0 +1,74 @@
+import type { Decision, Option, PlayerView, SeatView } from '@root/engine';
+import { factionUi } from '../factions/index.ts';
+import {
+  cardOfThing,
+  cardThing,
+  isSpread,
+  isWayOut,
+  type Stage,
+  spreadOf,
+  type Thing,
+  thingOf,
+} from './choose.ts';
+
+/*
+ * What can be answered by touching the table itself. Whatever can't gets a button, so nothing is ever out of reach.
+ * `ui/reach.test.tsx` plays random games to check that this is true.
+ */
+
+const ownSeat = (view: PlayerView): SeatView | undefined => view.seats.find((s) => s.seat === view.you);
+const hasBoard = (seat: SeatView | undefined) =>
+  seat !== undefined && factionUi(seat.faction).Board !== undefined;
+
+/** The hand, and cards that only their owner may look at. */
+function ownsCard(view: PlayerView, card: string): boolean {
+  const own = ownSeat(view);
+  const secret = (own && factionUi(own.faction).secretPiles) ?? [];
+  return view.hand.includes(card) || secret.some((pile) => own?.piles[pile]?.cards?.includes(card));
+}
+
+export function isThingOnTable(thing: Thing, view: PlayerView): boolean {
+  if (/^(clearing|forest):/.test(thing)) return true;
+  const card = cardOfThing(thing);
+  if (card) return ownsCard(view, card);
+  const own = ownSeat(view);
+  if (!own || !hasBoard(own)) return false;
+  if (thing.startsWith('item:'))
+    return own.items.some((i) => thingOf({ type: 'item', id: i.id, item: i.item }) === thing);
+  // On the map in a battle, or else beside the player's board.
+  return /^(piece|warrior):/.test(thing);
+}
+
+/** Whether there is something on the table to click for this. */
+export function isOnTable(o: Option, view: PlayerView): boolean {
+  const own = ownSeat(view);
+  if (!own || !hasBoard(own)) return false;
+  if (factionUi(own.faction).onBoard?.includes(o.action)) return true;
+  if (own.play.some((card) => o.action === `use:${card}`) || o.action === 'takeItem') return true;
+  const cards = [o.card, ...(o.spends ?? [])].flatMap((card) => (card ? [cardThing(card)] : []));
+  const places = [o.from, o.to].flatMap((p) =>
+    p?.at === 'clearing' || p?.at === 'forest' ? [thingOf(p)] : [],
+  );
+  const used = (o.costs ?? []).flatMap((c) => (c.subject.type === 'item' ? [thingOf(c.subject)] : []));
+  const subject = o.subject && o.subject.type !== 'warrior' ? [thingOf(o.subject)] : [];
+  const spread = isSpread(o.param) ? spreadOf(o.param, {}).map((s) => s.thing) : [];
+  return [...subject, ...cards, ...places, ...used, ...spread].some((thing) => isThingOnTable(thing, view));
+}
+
+/** What needs a button of its own while the list of all choices is closed. */
+export const offTable = (d: Decision, view: PlayerView): Option[] =>
+  d.options.filter((o) => !isWayOut(o.action) && !isOnTable(o, view));
+
+/** Whether the next click belongs on the map, a card or the board, where whatever will do is lit. */
+export function isAnsweredOnTheTable(stage: Stage, view: PlayerView): boolean {
+  if (stage.at === 'start') return true;
+  if (stage.at === 'look') return stage.choices.length === 0;
+  if (stage.at !== 'choose') return false;
+  const { facet, choices } = stage;
+  return choices.every(({ picks }) => {
+    const thing = picks[facet] ?? '';
+    if (facet === 'from' || facet === 'to') return /^(clearing|forest):/.test(thing);
+    if (facet !== 'subject' && facet !== 'card') return false;
+    return !thing.startsWith('warrior:') && isThingOnTable(thing, view);
+  });
+}

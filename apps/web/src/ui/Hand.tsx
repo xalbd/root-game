@@ -90,6 +90,7 @@ function HandCard({
     <li className="group relative min-w-0">
       <button
         type="button"
+        data-card={thing}
         {...(useful ? grab : {})}
         disabled={useful && disabled}
         aria-pressed={useful ? chosen : undefined}

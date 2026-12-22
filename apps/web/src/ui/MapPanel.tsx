@@ -49,6 +49,7 @@ export function MapPanel({ view, names, marks, battleAt, active, onThing, log }:
     <section
       ref={panel}
       aria-label="Map"
+      data-map=""
       className={`panel relative grid min-h-0 overflow-hidden [grid-area:map] max-lg:content-start max-lg:overflow-y-auto ${asText ? 'lg:grid-rows-[auto_minmax(0,1fr)_auto]' : 'lg:grid-rows-[minmax(0,1fr)_auto]'}`}
     >
       <div

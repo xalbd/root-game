@@ -1,10 +1,11 @@
 import type { Decision, Option, PlayerView } from '@root/engine';
-import { factionUi } from '../factions/index.ts';
-import { cardOfThing, type Draft, type Gesture, type Stage, stageOf, type Warning } from '../lib/choose.ts';
+import { type Draft, type Gesture, stageOf, type Warning } from '../lib/choose.ts';
 import { useHeld } from '../lib/drag.ts';
 import { type Names, warriors } from '../lib/names.ts';
+import { isAnsweredOnTheTable } from '../lib/onTable.ts';
 import { StageBody, title } from './Actions.tsx';
 import { besidePoint } from './besidePoint.ts';
+import { useIsPhone } from './useIsPhone.ts';
 
 interface Props {
   decision: Decision | undefined;
@@ -16,13 +17,21 @@ interface Props {
   onGesture: (g: Gesture) => void;
 }
 
+/** Whether something is still open that this asks. Then nothing else needs to. */
+export function useIsAskedOnTheSpot(decision: Decision | undefined, draft: Draft, view: PlayerView): boolean {
+  const { putAt, held } = useHeld();
+  const isPhone = useIsPhone();
+  if (isPhone || !putAt || held || !decision || draft.decisionId !== decision.id) return false;
+  if (draft.steps.length === 0 && !draft.look) return false;
+  return !isAnsweredOnTheTable(stageOf(decision, draft), view);
+}
+
 /** What is still open after a click or after something was put down, such as whether to battle, right where it was. */
 export function OnTheSpot({ decision, draft, view, names, warning, disabled, onGesture }: Props) {
-  const { putAt, held } = useHeld();
-  if (!putAt || held || !decision || draft.decisionId !== decision.id) return null;
-  if (draft.steps.length === 0 && !draft.look) return null;
+  const { putAt } = useHeld();
+  const isOpen = useIsAskedOnTheSpot(decision, draft, view);
+  if (!isOpen || !putAt || !decision) return null;
   const stage = stageOf(decision, draft);
-  if (isAnsweredOnTheTable(stage, view)) return null;
   const faction = names.faction(decision.seat);
   return (
     <section
@@ -47,23 +56,6 @@ export function OnTheSpot({ decision, draft, view, names, warning, disabled, onG
       </fieldset>
     </section>
   );
-}
-
-/** Whether the next click belongs on the map, a card or the board, where whatever will do is lit. */
-function isAnsweredOnTheTable(stage: Stage, view: PlayerView): boolean {
-  if (stage.at === 'start') return true;
-  if (stage.at === 'look') return stage.choices.length === 0;
-  if (stage.at !== 'choose') return false;
-  const { facet, choices } = stage;
-  const own = view.seats.find((s) => s.seat === view.you);
-  const hasBoard = own !== undefined && factionUi(own.faction).Board !== undefined;
-  return choices.every(({ picks }) => {
-    const thing = picks[facet] ?? '';
-    if (facet === 'from' || facet === 'to') return /^(clearing|forest):/.test(thing);
-    if (facet !== 'subject' && facet !== 'card') return false;
-    const card = cardOfThing(thing);
-    return card ? view.hand.includes(card) : hasBoard && /^(piece|item):/.test(thing);
-  });
 }
 
 /** Who would fight whom. */

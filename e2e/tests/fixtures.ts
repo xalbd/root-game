@@ -25,7 +25,14 @@ export const test = base.extend<Fixtures>({
   },
   meet: async ({ browser, people }, use) => {
     await use(async (name, options) => {
-      const person = new Person(name, await browser.newContext(options));
+      const context = await browser.newContext(options);
+      // Most tests play through the list of buttons, which is closed for a new player.
+      await context.addInitScript(() => {
+        // A tab that is still empty has no storage.
+        if (location.origin === 'null' || localStorage.getItem('root:all-choices')) return;
+        localStorage.setItem('root:all-choices', 'open');
+      });
+      const person = new Person(name, context);
       people.push(person);
       return person;
     });

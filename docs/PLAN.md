@@ -14,7 +14,7 @@ Last updated 2026-12-22.
 | 3. Alliance | **Done**: rules and screens. Two or three players can play a whole game |
 | 4. Vagabond | **Done**: rules and screens, with the Thief, Tinker and Ranger. **The full base game, for two to four players** |
 | 5. Table feel | **Done**: official artwork, dragging, and pieces and cards that visibly move |
-| 6. Polish | Recap, notifications, replay and an accessibility check done. The look and controls of the real game: steps 1 to 5 of 6 below |
+| 6. Polish | Recap, notifications, replay and an accessibility check done. The look and controls of the real game: all 6 steps below |
 
 The lobby offers all four factions, one seat for each. Next is milestone 6, **for desktops only**. Phones have
 a working layout, and any more work on it comes last (milestone 7).
@@ -279,7 +279,7 @@ drag-and-drop are two ways to pick the **same option**, without touching the rul
   player.
 - You lift a whole stack of warriors, and take fewer with the mouse wheel, the + and - keys or the buttons beside it.
 - If something is still open, such as what a drop means, or whether to battle, the question appears where you put it
-  down. The list of buttons always works too, for keyboards and accessibility.
+  down. The list of all choices always works too, for keyboards, screen readers and anyone stuck.
 - Not by dragging: what a click on one button does (ending a turn, using a crafted card), quests. On a touch screen, cards can't be dragged, because fingers scroll the hand.
 - Cards, and pieces that move, arrive or are removed, are shown on their way, from the events in the log. The table below
   already shows the result, so nobody waits for it. There is none of it for people who ask their device for less motion,
@@ -300,7 +300,9 @@ steps, each playable by itself:
    and the four steps, and what was lost until something else happens. You answer on the table: an ambush goes into the
    tray, hits are taken by clicking your pieces or items, a crafted card is used by clicking it, a card for Field
    Hospitals goes on the keep, and an item taken for an Aid is clicked in the other player's panel.
-6. The list of buttons, "All choices", closed until you ask for it.
+6. **Done.** The list of buttons, "All choices", is closed until you ask for it, and stays as you leave it. The panel then says
+   what is asked, with buttons only for what has no place on the table, such as the order of effects. Random games check
+   that every kind of choice can be made without the list, by keyboard.
 
 ## 6. Joining
 

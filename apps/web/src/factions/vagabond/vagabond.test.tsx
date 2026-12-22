@@ -2,6 +2,7 @@ import type { GameState, Item, Relationship, Session } from '@root/engine';
 import type { RoomState } from '@root/protocol';
 import { act as change, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
+import { showAllChoices } from '../../lib/allChoices.ts';
 import { groupLog } from '../../lib/log.ts';
 import { deciding } from '../../lib/waiting.ts';
 import { FakeSocket } from '../../test/fakeSocket.ts';
@@ -23,6 +24,7 @@ beforeEach(() => {
   Element.prototype.scrollTo = () => {};
   localStorage.clear();
   FakeSocket.all = [];
+  showAllChoices(true);
 });
 afterEach(() => {
   cleanup();

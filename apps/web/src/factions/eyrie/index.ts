@@ -50,6 +50,7 @@ export const eyrie: FactionUi = {
     return leader && { name: LEADERS[leader].name, text: LEADERS[leader].ability };
   },
   Board: EyrieBoard,
+  onBoard: ['turmoil', 'chooseLeader'],
   Strip: EyrieStrip,
   Details: EyrieDetails,
 };

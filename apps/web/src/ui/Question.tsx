@@ -1,0 +1,102 @@
+import type { Decision, PlayerView } from '@root/engine';
+import { describeOption, leftToChoose } from '../lib/choiceText.ts';
+import {
+  type Draft,
+  type Gesture,
+  isWayOut,
+  type Stage,
+  stageOf,
+  totalOf,
+  type Warning,
+} from '../lib/choose.ts';
+import type { Names } from '../lib/names.ts';
+import { isAnsweredOnTheTable, isThingOnTable, offTable } from '../lib/onTable.ts';
+import { Others, StageBody, title } from './Actions.tsx';
+import { useIsAskedOnTheSpot } from './OnTheSpot.tsx';
+import { Reasons } from './Reasons.tsx';
+
+interface Props {
+  decision: Decision;
+  draft: Draft;
+  view: PlayerView;
+  names: Names;
+  warning: Warning;
+  disabled: boolean;
+  onGesture: (g: Gesture) => void;
+}
+
+/** What is asked, with buttons only for what has no place on the table: the answer is there, not here. */
+export function Question(props: Props) {
+  const { decision, draft, view, names, disabled, onGesture } = props;
+  const stage = stageOf(decision, draft);
+  const isBegun = draft.decisionId === decision.id && (draft.steps.length > 0 || draft.look !== null);
+  return (
+    <div className="grid content-start gap-2">
+      <h3 tabIndex={-1} className="text-base leading-snug font-semibold outline-none">
+        {isBegun ? title(stage, names, names.faction(decision.seat)) : decision.prompt}
+      </h3>
+      <fieldset disabled={disabled} className="grid gap-2">
+        <legend className="sr-only">Your choices</legend>
+        {isBegun ? <Rest {...props} stage={stage} /> : <Start {...props} stage={stage} />}
+        {isBegun && (
+          <button type="button" className="btn w-fit" onClick={() => onGesture({ type: 'cancel' })}>
+            Cancel
+          </button>
+        )}
+      </fieldset>
+      {!isBegun && decision.kind !== 'turn.action' && (
+        <Reasons unavailable={decision.unavailable} faction={names.faction(decision.seat)} />
+      )}
+      {isBegun && isAnsweredOnTheTable(stage, view) && (
+        <p className="text-sm text-muted">What you can choose is lit up on the table.</p>
+      )}
+    </div>
+  );
+}
+
+/** Before anything is chosen. */
+function Start({ stage, ...props }: Props & { stage: Stage }) {
+  const { decision, view, onGesture } = props;
+  if (stage.at === 'spread') return <Rest {...props} stage={stage} />;
+  // On your turn, these are on your board, always in the same place.
+  const waysOut = decision.kind === 'turn.action' ? [] : decision.options.filter((o) => isWayOut(o.action));
+  const listed = [...offTable(decision, view), ...waysOut];
+  if (listed.length === 0)
+    return <p className="text-sm text-muted">Use your board, the map and your cards.</p>;
+  return (
+    <div className="flex flex-wrap gap-2">
+      <Others options={listed} onGesture={onGesture} />
+    </div>
+  );
+}
+
+function Rest({ stage, ...props }: Props & { stage: Stage }) {
+  const { decision, draft, view, names, warning, onGesture } = props;
+  const isAskedThere = useIsAskedOnTheSpot(decision, draft, view);
+  if (isAskedThere || isAnsweredOnTheTable(stage, view)) return null;
+  if (stage.at !== 'spread' || !stage.spread.every((s) => isThingOnTable(s.thing, view)))
+    return (
+      <StageBody {...{ stage, decision, names, warning, onGesture }} faction={names.faction(decision.seat)} />
+    );
+  const { option, left, param, others } = stage;
+  return (
+    <>
+      {warning(option) && <p className="text-sm">{warning(option)}</p>}
+      <div className="flex flex-wrap items-center gap-2">
+        <button
+          type="button"
+          className="btn btn-main"
+          disabled={left > 0}
+          onClick={() => onGesture({ type: 'confirm' })}
+        >
+          {describeOption(option, names)}
+        </button>
+        <Others options={others} onGesture={onGesture} />
+        <p aria-live="polite" className="text-sm">
+          {leftToChoose(left, totalOf(param))}
+        </p>
+      </div>
+      {left > 0 && <p className="text-sm text-muted">Click them on the table.</p>}
+    </>
+  );
+}

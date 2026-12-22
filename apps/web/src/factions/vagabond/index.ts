@@ -85,6 +85,7 @@ export const vagabond: FactionUi = {
     return character && SPECIAL[character];
   },
   Board: VagabondBoard,
+  onBoard: ['chooseCharacter'],
   Strip: VagabondStrip,
   Details: VagabondDetails,
 };

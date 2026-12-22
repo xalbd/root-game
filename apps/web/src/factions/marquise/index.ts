@@ -58,6 +58,7 @@ export const marquise: FactionUi = {
     text: 'Spend a matching card to bring removed warriors to the keep',
   }),
   Board: MarquiseBoard,
+  onBoard: ['recruit'],
   Strip: MarquiseStrip,
   Details: MarquiseDetails,
 };
