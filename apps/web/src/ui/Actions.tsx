@@ -179,7 +179,7 @@ const Others = ({ options, onGesture }: Send & { options: Option[] }) =>
     <button
       key={o.id}
       type="button"
-      className="btn btn-main"
+      className={`btn ${o.causesTurmoil ? '' : 'btn-main'}`}
       onClick={() => onGesture({ type: 'pick', picks: { id: o.id } })}
     >
       {o.label}
@@ -251,9 +251,13 @@ function SpreadChoice({
   names: Names;
 }) {
   const add = (key: string, by: 1 | -1) => onGesture({ type: 'add', key, by });
+  // A long list, such as a hand of cards, goes in two columns, so that little of it is out of sight.
+  const isLong = spread.length > 4 && spread.every((s) => s.max === 1);
   return (
     <>
-      <Row>
+      <div
+        className={`relative -m-1 gap-2 overflow-y-auto p-1 ${isLong ? 'grid grid-cols-2 max-lg:max-h-52' : 'flex max-h-44 flex-wrap'}`}
+      >
         {spread.map((s) => {
           const label = spreadLabel(s, names);
           const card = cardOfThing(s.thing);
@@ -264,13 +268,14 @@ function SpreadChoice({
               <button
                 key={s.key}
                 type="button"
-                className={`btn ${s.value ? 'btn-main' : ''}`}
+                title={isLong ? label : undefined}
+                className={`btn ${s.value ? 'btn-main' : ''} ${isLong ? 'justify-start' : ''}`}
                 aria-pressed={s.value === 1}
                 disabled={!s.value && left === 0}
                 onClick={() => add(s.key, s.value ? -1 : 1)}
               >
                 {icon}
-                {label}
+                <span className="truncate">{label}</span>
               </button>
             );
           }
@@ -308,8 +313,9 @@ function SpreadChoice({
             </div>
           );
         })}
-      </Row>
-      <Row>
+      </div>
+      {/* Stays in sight below a long list. */}
+      <div className="sticky bottom-0 -my-1 flex flex-wrap gap-2 bg-panel py-1">
         <button
           type="button"
           className="btn btn-main"
@@ -322,7 +328,7 @@ function SpreadChoice({
         <p aria-live="polite" className="self-center text-sm">
           {leftToChoose(left, totalOf(param))}
         </p>
-      </Row>
+      </div>
     </>
   );
 }

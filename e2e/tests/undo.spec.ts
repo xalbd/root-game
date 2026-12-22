@@ -14,7 +14,9 @@ test('undo is free after recruiting, but after the dice were rolled everyone mus
   expect(await supply.textContent()).not.toBe(before);
   await change(players, () => cats.button('Undo').click());
   await expect(supply).toHaveText(before ?? '');
-  await expect(cats.button('Undo')).toBeDisabled();
+  // Before that, Bob set up their side. Taking back anything from then on needs Bob's agreement.
+  await expect(cats.button('Undo')).toHaveCount(0);
+  await expect(cats.button('Ask to undo')).toBeEnabled();
 
   await attack(cats, birds, players);
   // Asked about an ambush or not, everyone's answers lead to a roll.
