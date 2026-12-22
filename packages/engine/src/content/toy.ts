@@ -5,11 +5,11 @@ export const toyMap: MapInfo = {
   id: 'toy',
   name: 'Practice clearing',
   clearings: [
-    { id: 'nw', suit: 'fox', x: 160, y: 130 },
-    { id: 'ne', suit: 'rabbit', x: 640, y: 130 },
-    { id: 'mid', suit: 'mouse', x: 400, y: 300 },
-    { id: 'sw', suit: 'rabbit', x: 160, y: 470 },
-    { id: 'se', suit: 'fox', x: 640, y: 470 },
+    { id: 'nw', suit: 'fox', x: 160, y: 130, slots: 1, ruin: false },
+    { id: 'ne', suit: 'rabbit', x: 640, y: 130, slots: 1, ruin: false },
+    { id: 'mid', suit: 'mouse', x: 400, y: 300, slots: 1, ruin: false },
+    { id: 'sw', suit: 'rabbit', x: 160, y: 470, slots: 1, ruin: false },
+    { id: 'se', suit: 'fox', x: 640, y: 470, slots: 1, ruin: false },
   ],
   paths: [
     ['nw', 'ne'],
@@ -21,6 +21,12 @@ export const toyMap: MapInfo = {
     ['mid', 'se'],
     ['sw', 'se'],
   ],
+  rivers: [],
+  forests: [],
+  opposites: [
+    ['nw', 'se'],
+    ['ne', 'sw'],
+  ],
 };
 
 const suits: CardSuit[] = ['fox', 'rabbit', 'mouse', 'bird'];
@@ -31,14 +37,14 @@ export const toyDeck: CardInfo[] = suits.flatMap((suit) => [
     id: `ambush-${suit}-${i + 1}`,
     name: `Ambush! (${title(suit)})`,
     suit,
-    ambush: true,
+    kind: 'ambush' as const,
     text: 'At start of battle, defender may play to deal two immediate hits, unless foiled.',
   })),
   ...Array.from({ length: 4 }, (_, i) => ({
     id: `plain-${suit}-${i + 1}`,
     name: `${title(suit)} card`,
     suit,
-    ambush: false,
+    kind: 'plain' as const,
     text: 'No effect in this practice game.',
   })),
 ]);
