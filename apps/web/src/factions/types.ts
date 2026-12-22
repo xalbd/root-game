@@ -88,7 +88,7 @@ export interface FactionUi {
   sentence: (e: FactionEvent, words: Words) => string | null;
   /** An event of its own that everybody should know about, for the summary at the start of their turn. */
   notable?: (e: FactionEvent) => string | null;
-  /** The player's own board, which is what they play with. The others see the `Strip`. */
+  /** The player's own board, which is what they play with. The others see the `Strip`, and this when they open it. */
   Board?: ComponentType<PanelProps>;
   /** Actions that this board has a place for, besides whatever is about a card, an item or a place on the map. */
   onBoard?: string[];

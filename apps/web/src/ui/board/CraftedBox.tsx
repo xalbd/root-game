@@ -5,12 +5,13 @@ import { ItemIcon } from '../icons.tsx';
 import { PlayedCard } from '../PlayedCard.tsx';
 import { Power } from '../SeatCard.tsx';
 import { useDrop } from '../useDrag.ts';
+import { BoardPart } from './BoardPart.tsx';
 
 /** Crafted items and lasting effects, and what is left to craft with. Putting a card here crafts it. */
 export function CraftedBox({ seat, onCard }: { seat: SeatView; onCard: (card: CardId) => void }) {
   const drop = useDrop(actionSpot('craft'));
   return (
-    <section
+    <BoardPart
       {...drop}
       aria-label="Crafted"
       className="board-box flex min-h-0 flex-1 flex-col items-center gap-1 px-1.5 pb-1.5"
@@ -35,6 +36,6 @@ export function CraftedBox({ seat, onCard }: { seat: SeatView; onCard: (card: Ca
           </li>
         ))}
       </ul>
-    </section>
+    </BoardPart>
   );
 }

@@ -1,6 +1,7 @@
 import type { PlayerView } from '@root/engine';
 import type { ReactNode } from 'react';
 import { PHASES } from '../Banner.tsx';
+import { BoardPart } from './BoardPart.tsx';
 
 type PhaseId = PlayerView['turn']['phase'];
 const ORDER = Object.keys(PHASES);
@@ -22,7 +23,7 @@ export function Phase({
   const isNow = phase === now;
   const isDone = now !== null && ORDER.indexOf(phase) < ORDER.indexOf(now);
   return (
-    <section
+    <BoardPart
       aria-label={PHASES[phase]}
       aria-current={isNow ? 'step' : undefined}
       className={`board-box ${isNow ? 'board-now' : ''}`}
@@ -36,6 +37,6 @@ export function Phase({
         </span>
       </div>
       <div className="flex flex-wrap items-center gap-1 px-1.5 py-0.5 text-xs">{children}</div>
-    </section>
+    </BoardPart>
   );
 }

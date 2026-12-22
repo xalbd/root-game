@@ -82,7 +82,7 @@ test('the Eyrie play a turn on their board and the map', async ({ meet }) => {
   const { page } = birds;
   const board = page.getByRole('region', { name: 'Your board' });
   const button = (name: string | RegExp) => board.getByRole('button', { name });
-  const decree = board.getByRole('region', { name: 'Decree' });
+  const decree = board.getByRole('group', { name: 'Decree' });
 
   await test.step('a card goes into the Decree', async () => {
     await birds.hand.locator('[data-grab^="card:"]').first().click();
@@ -111,7 +111,7 @@ test('the Eyrie play a turn on their board and the map', async ({ meet }) => {
     const question = page.getByRole('region', { name: 'Your choice, here' });
     await expect(question).toContainText('a new leader takes over');
     await change(players, () => question.getByRole('button', { name: /turmoil/ }).click());
-    const leaders = board.getByRole('region', { name: 'Choose your leader' });
+    const leaders = board.getByRole('group', { name: 'Choose your leader' });
     await expect(leaders.getByRole('button')).toHaveCount(3);
     await change(players, () => leaders.getByRole('button', { name: /^Commander/ }).click());
     for (const p of players) await expect(p.log).toContainText('Bob chose the Commander as their leader.');
@@ -127,7 +127,7 @@ test('the Alliance play a turn on their board and the map', async ({ meet }) => 
   const inHand = rebels.hand.locator('[data-grab^="card:"]');
 
   await test.step('sympathy leaves its track, and supporters pay', async () => {
-    await expect(board.getByRole('region', { name: 'Supporters' })).toContainText('3 of 5');
+    await expect(board.getByRole('group', { name: 'Supporters' })).toContainText('3 of 5');
     await button(/^Sympathy: costs 1 supporter, scores 0/).click();
     const { choices } = rebels;
     await page.locator('[data-dropping][data-drop^="clearing:"]').first().click();
@@ -142,7 +142,7 @@ test('the Alliance play a turn on their board and the map', async ({ meet }) => 
       await pay.getByRole('button', { name: /^Spread sympathy/ }).click();
     }
     await expect(button(/^Sympathy: costs 1 supporter, scores 1/)).toBeVisible();
-    await expect(board.getByRole('region', { name: 'Supporters' })).toContainText('2 of 5');
+    await expect(board.getByRole('group', { name: 'Supporters' })).toContainText('2 of 5');
   });
 
   await test.step('a card on the stack mobilizes it', async () => {
@@ -152,7 +152,7 @@ test('the Alliance play a turn on their board and the map', async ({ meet }) => 
     await rebels.button(/^Hand/).click();
     await inHand.first().click();
     await change(players, () => button('Look at your supporters').click());
-    await expect(board.getByRole('region', { name: 'Supporters' })).toContainText('3 of 5');
+    await expect(board.getByRole('group', { name: 'Supporters' })).toContainText('3 of 5');
   });
 
   await test.step('a click on the stack shows it, and the turn moves on in the same place', async () => {

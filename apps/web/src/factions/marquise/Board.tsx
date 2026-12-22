@@ -1,6 +1,7 @@
 import { MARQUISE_TRACKS, type MarquiseSummary } from '@root/engine';
 import { count } from '../../lib/names.ts';
 import { BoardAction, MoveOn } from '../../ui/board/BoardAction.tsx';
+import { BoardPart } from '../../ui/board/BoardPart.tsx';
 import { BoardPiece } from '../../ui/board/BoardPiece.tsx';
 import { CraftedBox } from '../../ui/board/CraftedBox.tsx';
 import { Phase } from '../../ui/board/Phase.tsx';
@@ -47,7 +48,7 @@ export function MarquiseBoard({ seat, phase, onCard }: PanelProps) {
       <BuildingTracks seat={seat} />
       <div className="flex min-h-0 flex-col gap-1.5">
         <CraftedBox seat={seat} onCard={onCard} />
-        <section aria-label="Supply" className="board-box flex flex-col items-center gap-1 px-1.5 pb-2">
+        <BoardPart aria-label="Supply" className="board-box flex flex-col items-center gap-1 px-1.5 pb-2">
           <h3 className="font-heading text-sm leading-5">Supply</h3>
           <div className="flex items-center gap-1.5">
             <BoardPiece
@@ -72,7 +73,7 @@ export function MarquiseBoard({ seat, phase, onCard }: PanelProps) {
               />
             )}
           </div>
-        </section>
+        </BoardPart>
       </div>
     </div>
   );

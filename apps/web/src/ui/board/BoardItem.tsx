@@ -4,6 +4,7 @@ import { useHeld } from '../../lib/drag.ts';
 import { itemName } from '../../lib/names.ts';
 import { gesture } from '../../lib/store.ts';
 import { ItemIcon } from '../icons.tsx';
+import { useLookingOnly } from '../lookingOnly.ts';
 import { useIsCost } from '../useCosts.ts';
 import { useDrop, useGrab } from '../useDrag.ts';
 import { useAsked } from './useAsked.ts';
@@ -24,6 +25,7 @@ export function BoardItem({
   const from = thingOf({ at: 'items', seat });
   const { decision, draft } = useAsked();
   const marks = decision ? marksFor(decision, draft) : noMarks;
+  const looking = useLookingOnly();
   const grab = useGrab(thing, from);
   const drop = useDrop(thing);
   const isHeld = useHeld(({ held: h }) => h?.grab.thing === thing && h.grab.from === from);
@@ -38,6 +40,7 @@ export function BoardItem({
       type="button"
       {...(isReady ? grab : {})}
       {...drop}
+      disabled={looking}
       aria-label={label}
       aria-disabled={!can && !isChosen}
       aria-pressed={can || isChosen ? isChosen : undefined}

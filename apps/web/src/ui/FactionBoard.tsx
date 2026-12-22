@@ -1,0 +1,55 @@
+import type { ReactNode } from 'react';
+import { factionUi } from '../factions/index.ts';
+import { panelProps, Score, type SeatProps, Standing } from './SeatCard.tsx';
+
+/** What is printed along the top of a faction board, and the board below it, if this faction has one. */
+export function FactionBoard({
+  who,
+  end,
+  instead,
+  ...props
+}: SeatProps & {
+  who: ReactNode;
+  /** At the far right. */
+  end?: ReactNode;
+  /** For a faction without a board. */
+  instead?: ReactNode;
+}) {
+  const { seat } = props;
+  const { name, ability: abilityOf, Board } = factionUi(seat.faction);
+  const ability = abilityOf?.(seat.summary);
+  return (
+    <>
+      <div className="flex h-7 items-center gap-2 text-white">
+        {who}
+        {Board && (
+          <span className="text-xs whitespace-nowrap" title="Clearings ruled">
+            Rules <strong className="font-semibold">{seat.clearingsRuled}</strong>
+          </span>
+        )}
+        <p className="flex-auto shrink-0 text-center font-heading text-[1.1875rem] leading-none whitespace-nowrap">
+          {name}
+        </p>
+        {Board && ability && (
+          <p className="min-w-0 truncate text-[0.6875rem]" title={ability.text}>
+            <strong className="font-semibold">{ability.name}:</strong> {ability.text}
+          </p>
+        )}
+        <Standing {...props} />
+        <Score {...props} />
+        {end}
+      </div>
+      {Board ? (
+        <div data-board="" className="contents">
+          <Board {...panelProps(props)} />
+        </div>
+      ) : (
+        instead
+      )}
+    </>
+  );
+}
+
+export const boardColor = (seat: SeatProps['seat']) => ({
+  backgroundColor: `var(--color-board-${factionUi(seat.faction).color})`,
+});

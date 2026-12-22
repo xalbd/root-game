@@ -37,6 +37,7 @@ import { SeatCard } from './SeatCard.tsx';
 import { ShownHands } from './ShownHands.tsx';
 import { ConnectionStatus, Notice } from './Status.tsx';
 import { Supplies } from './Supplies.tsx';
+import { TheirBoard } from './TheirBoard.tsx';
 import { UndoButton, UndoRequest } from './Undo.tsx';
 import { useIsPhone } from './useIsPhone.ts';
 import { useKeepFocus } from './useKeepFocus.ts';
@@ -80,6 +81,7 @@ export function Table({ room, view: current }: { room: RoomState; view: PlayerVi
   const settingUp = useMemo(() => isSettingUp(log), [log]);
   const seats = useMemo(() => view.seats.map((s) => s.seat), [view.seats]);
   const isReading = useDetails((s) => s.open.length > 0);
+  const openSeat = useDetails((s) => s.open.findLast((d) => d.type === 'seat')?.seat);
   const decision = view.decisions[0];
   const marks = decision ? marksFor(decision, draft) : noMarks;
   const [tab, setTab] = useState<Tab>('actions');
@@ -116,6 +118,7 @@ export function Table({ room, view: current }: { room: RoomState; view: PlayerVi
   const fought = useMemo(() => justFought(played), [played]);
   const isPhone = useIsPhone();
   const own = isPhone ? undefined : view.seats.find((s) => s.seat === view.you);
+  const read = isPhone ? undefined : view.seats.find((s) => s.seat === openSeat && s !== own);
   // As at a real table: from the player after you on, in turn order.
   const others = own ? [...view.seats.slice(own.seat + 1), ...view.seats.slice(0, own.seat)] : view.seats;
   const seatProps = (s: SeatView) => ({
@@ -243,6 +246,7 @@ export function Table({ room, view: current }: { room: RoomState; view: PlayerVi
         battleAt={view.battle?.at ?? null}
         active={!!decision && !room.readOnly}
       />
+      {read && <TheirBoard {...seatProps(read)} />}
       {isPhone && actions}
       {view.you !== null && (
         <div data-asks="" className="max-lg:contents lg:flex lg:min-h-0 lg:gap-2.5 lg:[grid-area:dock]">

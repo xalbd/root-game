@@ -11,6 +11,7 @@ import { cardArt } from '../../lib/art.ts';
 import { thingOf } from '../../lib/choose.ts';
 import { count, suitName } from '../../lib/names.ts';
 import { BoardAction, MoveOn } from '../../ui/board/BoardAction.tsx';
+import { BoardPart } from '../../ui/board/BoardPart.tsx';
 import { BoardPiece } from '../../ui/board/BoardPiece.tsx';
 import { CraftedBox } from '../../ui/board/CraftedBox.tsx';
 import { Phase } from '../../ui/board/Phase.tsx';
@@ -48,12 +49,12 @@ export function EyrieBoard({ seat, phase, onCard }: PanelProps) {
         />
       </div>
       {options.length > 0 ? (
-        <section aria-label="Choose your leader" className="flex min-h-0 items-center justify-evenly">
+        <BoardPart aria-label="Choose your leader" className="flex min-h-0 items-center justify-evenly">
           {options.map((o) => {
             const id = o.id.replace('leader:', '') as Leader;
             return <PickCard key={o.id} option={o} art={cardArt(id)} text={LEADERS[id].ability} />;
           })}
-        </section>
+        </BoardPart>
       ) : (
         <div className="grid min-h-0 grid-rows-[minmax(0,1fr)_auto] gap-1.5">
           <Decree {...{ seat, onCard }} />
@@ -103,11 +104,11 @@ function LeaderCard({ leader }: { leader: Leader | null }) {
 function Decree({ seat, onCard }: Pick<PanelProps, 'seat' | 'onCard'>) {
   const { current } = seat.summary as EyrieSummary;
   return (
-    <section aria-label="Decree" className="grid min-h-0 grid-cols-4 gap-1.5">
+    <BoardPart aria-label="Decree" className="grid min-h-0 grid-cols-4 gap-1.5">
       {columns.map((column) => (
         <DecreeColumn key={column} {...{ seat, column, onCard }} isCurrent={column === current} />
       ))}
-    </section>
+    </BoardPart>
   );
 }
 
@@ -181,7 +182,7 @@ function Order({ card, suit, done, hasNames, onCard }: OrderProps) {
 function RoostsTrack({ seat }: Pick<PanelProps, 'seat'>) {
   const placed = ROOSTS_TRACK.points.length - (seat.supply.roost ?? 0);
   return (
-    <section aria-label="Roosts" className="board-box flex items-center py-1 pr-1 pl-2">
+    <BoardPart aria-label="Roosts" className="board-box flex items-center py-1 pr-1 pl-2">
       <h3 className="w-13 font-heading text-sm">Roosts</h3>
       <ol className="flex flex-1">
         {ROOSTS_TRACK.points.map((points, i) => {
@@ -201,7 +202,7 @@ function RoostsTrack({ seat }: Pick<PanelProps, 'seat'>) {
           );
         })}
       </ol>
-    </section>
+    </BoardPart>
   );
 }
 
