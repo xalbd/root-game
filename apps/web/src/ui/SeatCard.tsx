@@ -10,7 +10,7 @@ import { factionUi } from '../factions/index.ts';
 import type { PanelProps } from '../factions/types.ts';
 import { thingOf } from '../lib/choose.ts';
 import { seatSpot } from '../lib/drop.ts';
-import { goalOf } from '../lib/goal.ts';
+import { alliesOf, goalOf } from '../lib/goal.ts';
 import { itemName, type Names, suitName } from '../lib/names.ts';
 import { gesture } from '../lib/store.ts';
 import { useAsked } from './board/useAsked.ts';
@@ -168,14 +168,28 @@ export function Score({ seat, view, names }: Pick<SeatProps, 'seat' | 'view' | '
   const goal = goalOf(seat, view, names);
   if (goal) {
     return (
-      <p data-score="" className="text-right leading-none whitespace-nowrap" title={goal.text}>
-        <strong className="text-base">{goal.progress || 'Allied'}</strong>{' '}
-        <span className="text-xs">{goal.short}</span>
+      <p data-score="" className="max-w-24 shrink-0 text-right leading-none" title={goal.text}>
+        {goal.progress && <strong className="block text-base leading-none">{goal.progress} </strong>}
+        <span
+          className={`block truncate ${goal.progress ? 'text-xs leading-none' : 'text-sm font-semibold'}`}
+        >
+          {goal.short}
+        </span>
       </p>
     );
   }
   return (
-    <p data-score="" className="text-right leading-none whitespace-nowrap">
+    <p data-score="" className="flex shrink-0 items-baseline text-right leading-none whitespace-nowrap">
+      {alliesOf(seat, view).map((ally) => {
+        const words = `${names.seat(ally.seat)} wins too if ${names.seat(seat.seat)} wins`;
+        return (
+          <span key={ally.seat} title={words} className="mr-1 flex items-center self-center text-xs">
+            <span aria-hidden="true">+</span>
+            <PlayerMark faction={ally.faction} className="size-5" />
+            <span className="sr-only">{words}. </span>
+          </span>
+        );
+      })}
       <strong className="text-2xl tabular-nums">{seat.score}</strong>
       <span className="text-sm opacity-80">
         <span className="sr-only"> points of </span>

@@ -6,7 +6,8 @@ export function goalOf(seat: SeatView, view: PlayerView, names: Names) {
   const { victory } = seat;
   if (victory.type === 'points') return null;
   if (victory.type === 'coalition') {
-    return { short: 'Coalition', progress: '', text: `Wins together with ${names.seat(victory.with)}` };
+    const ally = names.seat(victory.with);
+    return { short: `With ${ally}`, progress: '', text: `Wins if ${ally} wins` };
   }
   const rules = (id: string) => view.clearings.find((c) => c.id === id)?.ruler === seat.seat;
   if (victory.suit === 'bird') {
@@ -25,3 +26,7 @@ export function goalOf(seat: SeatView, view: PlayerView, names: Names) {
     text: `Wins by ruling three ${suit} clearings at the start of their Birdsong`,
   };
 }
+
+/** Who wins along with this player (Law 9.2.8). */
+export const alliesOf = (seat: SeatView, view: PlayerView): SeatView[] =>
+  view.seats.filter(({ victory }) => victory.type === 'coalition' && victory.with === seat.seat);
