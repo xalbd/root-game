@@ -1,4 +1,5 @@
 import type { FactionId, Seat } from '@root/engine';
+import type { SVGProps } from 'react';
 import { factionUi } from '../factions/index.ts';
 import { thingOf } from '../lib/choose.ts';
 import { suitPath } from './icons.tsx';
@@ -21,22 +22,22 @@ export function PieceShape({
   const scale = size / (kind === 'building' ? 30 : 35);
   const half = size / 2;
   const fill = `var(--color-player-${color})`;
+  const outline = (props: SVGProps<SVGRectElement>) => (
+    <rect
+      x={-half}
+      y={-half}
+      width={size}
+      height={size}
+      rx={kind === 'building' ? size / 7 : half}
+      {...props}
+    />
+  );
   return (
     <>
-      {kind === 'building' ? (
-        <rect
-          x={-half}
-          y={-half}
-          width={size}
-          height={size}
-          rx={size / 7}
-          fill={fill}
-          stroke="white"
-          strokeWidth={size / 17}
-        />
-      ) : (
-        <circle r={half} fill={fill} stroke="white" strokeWidth={size / 14} />
-      )}
+      {/* The edge of a thick piece of cardboard. */}
+      {outline({ transform: `translate(0 ${size / 11})`, fill })}
+      {outline({ transform: `translate(0 ${size / 11})`, fill: '#0009' })}
+      {outline({ fill, stroke: 'white', strokeWidth: size / (kind === 'building' ? 17 : 14) })}
       <path
         d={icon}
         transform={`scale(${scale}) translate(-12 -12)`}

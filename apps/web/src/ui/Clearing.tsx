@@ -16,9 +16,9 @@ import {
   tokenSpots,
 } from './boardGeometry.ts';
 import { CROWN, suitPath } from './icons.tsx';
-import { Foe, MovablePawn, MovableWarriors } from './Movable.tsx';
+import { Foe, MovablePawn, MovableWarriors, Stack } from './Movable.tsx';
 import { PieceShape } from './PieceIcon.tsx';
-import { FigureShape, labelColor, labelSpot } from './PlayerMark.tsx';
+import { FigureShape } from './PlayerMark.tsx';
 import { useIsCost } from './useCosts.ts';
 import { useDrop } from './useDrag.ts';
 
@@ -242,12 +242,15 @@ function Tokens({ clearing, pawns, view }: { clearing: ClearingView; pawns: Seat
       <g key={token ? `${token.seat}:${token.name}` : `pawn ${pawn}`} transform={`translate(${x} ${y})`}>
         {token && (
           <Foe seat={token.seat} at={clearingThing(clearing.id)}>
+            <Stack count={token.count}>
+              <PieceShape kind="token" name={token.name} faction={factionAt(view, token.seat)} size={TOKEN} />
+            </Stack>
             <PieceShape kind="token" name={token.name} faction={factionAt(view, token.seat)} size={TOKEN} />
             <CardSpot {...token} faction={factionAt(view, token.seat)} />
             <CostRing {...token} at={clearingThing(clearing.id)} />
             {token.count > 1 && (
               <text
-                x={TOKEN / 2 + 2}
+                x={TOKEN / 2 + 2 + (token.count > 2 ? 7 : 3.5)}
                 dominantBaseline="central"
                 fontSize={20}
                 fontWeight={700}
@@ -369,15 +372,16 @@ function SuitLabel({ place: { id, suit } }: { place: Place }) {
   );
 }
 
-/** A crown on the ruler's own figure. */
+/** A shield with the ruler's figure under a crown, which nobody can take for one of their warriors. */
 function Ruler({ faction }: { faction: string }) {
-  const { x, y } = labelSpot(faction);
+  const color = `var(--color-player-${factionUi(faction).color})`;
   return (
-    <g transform={`translate(${-LEFT - 14} ${TOP})`}>
-      <g transform="scale(18)">
+    <g transform={`translate(${-LEFT - 16} ${TOP - 1})`} strokeLinejoin="round">
+      <path d="M-14-11h28v15q0 9-14 15q-14-6-14-15z" fill="#fff8ea" stroke={color} strokeWidth={3.5} />
+      <g transform="translate(0 2) scale(10)">
         <FigureShape faction={faction} />
       </g>
-      <path d={CROWN} transform={`translate(${x * 18} ${y * 18 + 1}) scale(.8)`} fill={labelColor(faction)} />
+      <path d={CROWN} transform="translate(0 -14)" fill={color} stroke="#fff8ea" strokeWidth={1.5} />
     </g>
   );
 }
