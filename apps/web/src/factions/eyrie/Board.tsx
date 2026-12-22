@@ -16,6 +16,7 @@ import { BoardPiece } from '../../ui/board/BoardPiece.tsx';
 import { CraftedBox } from '../../ui/board/CraftedBox.tsx';
 import { Phase } from '../../ui/board/Phase.tsx';
 import { PickCard } from '../../ui/board/PickCard.tsx';
+import { ScrollList } from '../../ui/board/ScrollList.tsx';
 import { spaceState, TrackSpace } from '../../ui/board/TrackSpace.tsx';
 import { useAction } from '../../ui/board/useAsked.ts';
 import { SuitIcon } from '../../ui/icons.tsx';
@@ -125,8 +126,8 @@ function DecreeColumn({
   const hasNames = orders.length <= ROOM_FOR_NAMES;
   return (
     <div {...drop} className="flex min-h-0 flex-col justify-end rounded-md">
-      <ul
-        className={`min-h-0 overflow-y-auto px-1 ${hasNames ? 'flex flex-col-reverse' : 'relative flex flex-wrap-reverse gap-0.5 pb-0.5'}`}
+      <ScrollList
+        className={`px-1 ${hasNames ? 'flex flex-col-reverse' : 'relative flex flex-wrap-reverse gap-0.5 pb-0.5'}`}
       >
         {orders.map((order, i) => (
           // biome-ignore lint/suspicious/noArrayIndexKey: a column only grows, or is emptied
@@ -134,7 +135,7 @@ function DecreeColumn({
             <Order {...order} {...{ hasNames, onCard }} />
           </li>
         ))}
-      </ul>
+      </ScrollList>
       <BoardAction action={column} place={place} className={`decree-column ${isCurrent ? 'decree-now' : ''}`}>
         <span className="grid flex-1 text-center leading-tight">
           <span className="font-heading text-sm">{COLUMNS[column]}</span>
