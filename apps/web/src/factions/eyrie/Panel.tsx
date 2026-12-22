@@ -123,7 +123,7 @@ export function EyrieDetails({ seat, places, clearing, onCard }: PanelProps) {
   return (
     <>
       <section className="grid gap-1.5">
-        <h4 className="font-semibold">Decree</h4>
+        <h3 className="font-semibold">Decree</h3>
         <p className="text-muted">
           Every card is one order, in a clearing of its suit. Birds fit any suit. All of them must be carried
           out each turn, from left to right.
@@ -158,7 +158,7 @@ export function EyrieDetails({ seat, places, clearing, onCard }: PanelProps) {
         </p>
       </section>
       <section className="grid gap-1">
-        <h4 className="font-semibold">Leaders</h4>
+        <h3 className="font-semibold">Leaders</h3>
         {leader && <img src={cardArt(leader)} alt="" className="mx-auto w-48 rounded-lg" />}
         <ul className="grid gap-1">
           {Object.entries(LEADERS).map(([id, { name, ability, viziers }]) => (
@@ -174,13 +174,13 @@ export function EyrieDetails({ seat, places, clearing, onCard }: PanelProps) {
         </ul>
       </section>
       <section>
-        <h4 className="font-semibold">Every Evening</h4>
+        <h3 className="font-semibold">Every Evening</h3>
         <p>
           Scores {points} and draws {draw} {draw === 1 ? 'card' : 'cards'}, then discards down to 5.
         </p>
       </section>
       <section>
-        <h4 className="font-semibold">Roosts</h4>
+        <h3 className="font-semibold">Roosts</h3>
         <p>{roosts.length > 0 ? `In ${roosts.join(', ')}.` : 'None on the map.'}</p>
       </section>
     </>

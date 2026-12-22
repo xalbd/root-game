@@ -14,7 +14,7 @@ Last updated 2026-12-22.
 | 3. Alliance | **Done**: rules and screens. Two or three players can play a whole game |
 | 4. Vagabond | **Done**: rules and screens, with the Thief, Tinker and Ranger. **The full base game, for two to four players** |
 | 5. Table feel | **Done**: official artwork, dragging, and pieces and cards that visibly move |
-| 6. Polish | Recap, notifications and replay done. Accessibility to do |
+| 6. Polish | Recap, notifications, replay and an accessibility check done. Pre-set declines (section 9) and the look of the real game to do |
 
 The lobby offers all four factions, one seat for each. Next is milestone 6, **for desktops only**. Phones have
 a working layout, and any more work on it comes last (milestone 7).
@@ -24,6 +24,8 @@ a working layout, and any more work on it comes last (milestone 7).
 - Processor time per move on Cloudflare. On a development machine, a move with three players and a
   spectator took 1.2 ms (slowest 1 in 100: 3.6 ms). If the room had been asleep, it took 3.7 ms (8.0 ms), and about 1 in
   1,000 of those took 13 ms. This leaves out saving. Cloudflare's own figures are in its dashboard.
+- A real screen reader. A browser test runs [axe](https://github.com/dequelabs/axe-core) on every screen, which finds
+  missing names, bad contrast and the like, but not whether a turn makes sense by ear.
 - Dragging with a finger on a real device.
 - Safari, Firefox and real phones. The browser tests play in Chromium at 1440 by 900, and one of them at the
   size of an iPhone 13.

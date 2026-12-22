@@ -5,7 +5,7 @@ export function NotifySetting() {
   if (state === 'unsupported') return null;
   return (
     <div className="grid gap-1.5">
-      <h3 className="font-semibold">Tell me when it's my turn</h3>
+      <h2 className="font-semibold">Tell me when it's my turn</h2>
       <p className="text-sm text-muted">
         {state === 'blocked'
           ? 'Your browser blocks notifications from this site. You can allow them in its settings.'

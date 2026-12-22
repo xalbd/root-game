@@ -100,7 +100,7 @@ export function Table({ room, view: current }: { room: RoomState; view: PlayerVi
   );
 
   return (
-    <div
+    <main
       data-version={room.version}
       data-tab={folded ? undefined : tab}
       className="table-grid mx-auto max-w-[120rem] gap-2 p-2 max-lg:gap-1.5 max-lg:p-1.5 lg:p-2.5"
@@ -170,6 +170,8 @@ export function Table({ room, view: current }: { room: RoomState; view: PlayerVi
           aria-label="Your actions"
           className="panel relative grid min-h-0 min-w-0 content-start gap-2 overflow-y-auto p-2.5 max-lg:border-ink"
           data-part="actions"
+          // What happened on a long turn needs scrolling, and has nothing else in it to focus.
+          tabIndex={past ? 0 : undefined}
         >
           {view.battle && <BattleSummary battle={view.battle} view={view} names={names} />}
           {past ? (
@@ -220,7 +222,7 @@ export function Table({ room, view: current }: { room: RoomState; view: PlayerVi
       </div>
       <CardMotions key={past ? 'past' : 'now'} log={log} you={view.you} />
       <HeldThing view={view} />
-    </div>
+    </main>
   );
 }
 

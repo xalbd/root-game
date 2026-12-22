@@ -36,7 +36,7 @@ function CopyButton({ text, label }: { text: () => string; label: string }) {
 export function RoomLink({ code }: { code: string }) {
   return (
     <div className="grid gap-1.5">
-      <h3 className="font-semibold">Room link, for sharing</h3>
+      <h2 className="font-semibold">Room link, for sharing</h2>
       <p className="text-sm text-muted">Send it to friends. They choose whether to join or watch.</p>
       <CopyButton label="Copy room link" text={() => roomLink(code)} />
     </div>
@@ -48,7 +48,7 @@ export function PersonalLink({ code }: { code: string }) {
   if (!loadToken(code)) return null;
   return (
     <div className="grid gap-1.5">
-      <h3 className="font-semibold">Your personal link, keep it private</h3>
+      <h2 className="font-semibold">Your personal link, keep it private</h2>
       <p className="text-sm text-muted">
         It brings you back to your seat on any device. Anyone who has it can see your hand and play as you.
       </p>

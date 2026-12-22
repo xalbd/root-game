@@ -47,7 +47,8 @@ export function Inspector({ view, names }: { view: PlayerView; names: Names }) {
           {open.length > 1 ? 'Back' : 'Close'}
         </button>
       </header>
-      <div className="grid min-h-0 content-start gap-3 overflow-y-auto p-3 text-sm">
+      {/* biome-ignore lint/a11y/noNoninteractiveTabindex: to scroll it with the keyboard */}
+      <div tabIndex={0} className="grid min-h-0 content-start gap-3 overflow-y-auto p-3 text-sm">
         <Content detail={detail} view={view} names={names} />
       </div>
     </section>
@@ -117,7 +118,7 @@ function SeatDetails({ seat, view, names }: { seat: SeatView; view: PlayerView; 
       </div>
       {intro && <p className="text-muted">{intro.style}</p>}
       <section className="grid gap-1">
-        <h4 className="font-semibold">{usesItems ? 'Items and crafted cards' : 'Crafted'}</h4>
+        <h3 className="font-semibold">{usesItems ? 'Items and crafted cards' : 'Crafted'}</h3>
         {seat.items.length + seat.play.length === 0 && <p className="text-muted">Nothing yet.</p>}
         {seat.items.length > 0 && (
           <ul className="flex flex-wrap gap-x-3 gap-y-1">
@@ -136,9 +137,9 @@ function SeatDetails({ seat, view, names }: { seat: SeatView; view: PlayerView; 
       ) : (
         Object.entries(seat.piles).map(([pile, { count: n, cards }]) => (
           <section key={pile}>
-            <h4 className="font-semibold">
+            <h3 className="font-semibold">
               {piles[pile] ?? pile}: {n}
-            </h4>
+            </h3>
             {cards && <Cards cards={cards} />}
           </section>
         ))

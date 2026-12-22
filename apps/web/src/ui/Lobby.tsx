@@ -210,7 +210,7 @@ function Factions({ room }: { room: RoomState }) {
                     disabled={busy || status !== 'live'}
                     onClick={() => choose(isMine ? null : id)}
                   >
-                    {isMine ? 'Give up' : 'Play this'}
+                    {isMine ? 'Give up' : 'Play'}
                   </button>
                 ) : (
                   owner && <p className="text-sm font-medium">{owner.name} plays this</p>
