@@ -59,6 +59,8 @@ export const vagabond: FactionUi = {
   undoable: ['move', 'slip', 'ally'],
   usesItems: true,
   strength: ({ items }) => count(items.filter((i) => i.item === 'sword' && !i.damaged).length, 'sword'),
+  unarmed: 'No undamaged swords', // Law 9.2.6
+  craftsWith: (icons) => `Exhausts ${count(icons, 'hammer')}`, // Law 9.5.8
   warning(option, { summary, items }) {
     const { relationships } = summary as VagabondSummary;
     const isPeaceful = option.target !== undefined && relationships[option.target]?.status !== 'hostile';

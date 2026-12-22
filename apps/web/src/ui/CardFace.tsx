@@ -1,5 +1,6 @@
 import type { CardInfo, CraftCost, QuestInfo } from '@root/engine';
 import { type ReactNode, useState } from 'react';
+import { factionUi } from '../factions/index.ts';
 import { cardArt } from '../lib/art.ts';
 import { count, itemName } from '../lib/names.ts';
 import { ItemIcon, SuitIcon, SuitPill } from './icons.tsx';
@@ -109,8 +110,10 @@ export function costText(cost: CraftCost): string {
 export const cardText = (card: CardInfo): string =>
   card.kind === 'item' ? `${itemName(card.item)}, ${count(card.points, 'point')}` : card.text;
 
-/** What crafting it gives, and which crafting pieces can't be used again this turn (Law 4.1.1). */
-export const craftText = (card: CardInfo): string =>
-  'cost' in card
-    ? `${cardText(card).replace(/\.$/, '')}. Uses up crafting this turn: ${costText(card.cost)}.`
-    : cardText(card);
+/** What crafting it gives, and what it takes: mostly crafting pieces that can't be used again this turn (Law 4.1.1). */
+export function craftText(card: CardInfo, faction: string): string {
+  if (!('cost' in card)) return cardText(card);
+  const price =
+    factionUi(faction).craftsWith?.(card.cost.length) ?? `Uses up crafting this turn: ${costText(card.cost)}`;
+  return `${cardText(card).replace(/\.$/, '')}. ${price}.`;
+}
