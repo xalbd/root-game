@@ -2,6 +2,7 @@ import { type ClearingId, getMap, type PlayerView } from '@root/engine';
 import type { PublicLogEntry } from '@root/protocol';
 import { useEffect, useRef } from 'react';
 import type { Marks, Thing } from '../lib/choose.ts';
+import type { Deed } from '../lib/lastDeed.ts';
 import { showMapAsText, useMapAsText } from '../lib/mapAsText.ts';
 import type { Names } from '../lib/names.ts';
 import { Board } from './Board.tsx';
@@ -16,10 +17,11 @@ interface Props {
   active: boolean;
   onThing: (thing: Thing) => void;
   log: PublicLogEntry[];
+  deed: Deed | null;
 }
 
 /** The map, drawn or as text. */
-export function MapPanel({ view, names, marks, battleAt, active, onThing, log }: Props) {
+export function MapPanel({ view, names, marks, battleAt, active, onThing, log, deed }: Props) {
   const asText = useMapAsText((s) => s.on);
   const map = getMap(view.mapId);
   const panel = useRef<HTMLElement>(null);
@@ -59,7 +61,7 @@ export function MapPanel({ view, names, marks, battleAt, active, onThing, log }:
         {asText ? (
           <MapTable map={map} view={view} names={names} />
         ) : (
-          <Board map={map} {...{ view, names, marks, battleAt, active, onThing, log }} />
+          <Board map={map} {...{ view, names, marks, battleAt, active, onThing, log, deed }} />
         )}
       </div>
       <ScoreTrack view={view} names={names} />

@@ -79,13 +79,24 @@ export function layoutFor(map: MapInfo, narrow: boolean): Layout {
 /** From the rim of one clearing to the rim of the other, or a short arrow between two that nearly touch. */
 export function between(a: Point, b: Point): [Point, Point] {
   const [dx, dy] = [b.x - a.x, b.y - a.y];
-  const [halfWidth, halfHeight] = [CLEARING.width / 2 + 10, (CLEARING.height + LABEL_HEIGHT) / 2 + 8];
-  const rim = Math.min(halfWidth / Math.abs(dx), halfHeight / Math.abs(dy));
-  const t = Math.min(rim, 0.5 - ARROW / 2 / Math.hypot(dx, dy));
+  const t = Math.min(rimOn(dx, dy), 0.5 - ARROW / 2 / Math.hypot(dx, dy));
   return [
     { x: a.x + dx * t, y: a.y + dy * t },
     { x: b.x - dx * t, y: b.y - dy * t },
   ];
+}
+
+/** The same from or to a forest, which has no rim. Its end is on the spot of the pawn. */
+export function besideForest(forest: Point, clearing: Point): [Point, Point] {
+  const [dx, dy] = [clearing.x - forest.x, clearing.y - forest.y];
+  const t = Math.max(0, 1 - rimOn(dx, dy));
+  return [forest, { x: forest.x + dx * t, y: forest.y + dy * t }];
+}
+
+/** How far along this line from the middle of a clearing its rim is, as a part of the whole. */
+function rimOn(dx: number, dy: number): number {
+  const [halfWidth, halfHeight] = [CLEARING.width / 2 + 10, (CLEARING.height + LABEL_HEIGHT) / 2 + 8];
+  return Math.min(halfWidth / Math.abs(dx), halfHeight / Math.abs(dy));
 }
 
 export function distanceToLine(p: Point, a: Point, b: Point): number {

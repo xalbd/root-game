@@ -1,6 +1,7 @@
 import { getMap } from '@root/engine';
 import { describe, expect, test } from 'vitest';
 import {
+  besideForest,
   between,
   CLEARING,
   distanceToClearing,
@@ -89,4 +90,12 @@ describe.each([
     const around = Map.groupBy(rimTrees(map, layout), (t) => t.suit);
     expect([...around.keys()].sort()).toEqual(['fox', 'mouse', 'rabbit']);
   });
+});
+
+test('an arrow from a forest starts at the pawn and stops at the rim', () => {
+  const [from, to] = besideForest({ x: 0, y: 0 }, { x: 300, y: 0 });
+  expect(from).toEqual({ x: 0, y: 0 });
+  expect(to.x).toBeCloseTo(300 - CLEARING.width / 2 - 10);
+  // In a clearing that nearly touches it, there is no room for one.
+  expect(besideForest({ x: 0, y: 0 }, { x: 40, y: 0 })[1]).toEqual({ x: 0, y: 0 });
 });

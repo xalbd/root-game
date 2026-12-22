@@ -3,12 +3,14 @@ import type { PublicLogEntry } from '@root/protocol';
 import { useMemo, useRef } from 'react';
 import { clearingOfThing, clearingThing, type Marks, type Thing } from '../lib/choose.ts';
 import { MAP } from '../lib/drop.ts';
+import type { Deed } from '../lib/lastDeed.ts';
 import type { Names } from '../lib/names.ts';
 import { useRoom } from '../lib/store.ts';
 import { between, type Layout, layoutFor } from './boardGeometry.ts';
 import { Clearing } from './Clearing.tsx';
 import { Forest } from './Forest.tsx';
 import { HitPieces } from './HitPieces.tsx';
+import { DeedMoves, DeedPlaces } from './LastDeed.tsx';
 import { Motions } from './Motions.tsx';
 import { Scenery } from './Scenery.tsx';
 import { useDrop } from './useDrag.ts';
@@ -24,12 +26,14 @@ interface Props {
   active: boolean;
   onThing: (thing: Thing) => void;
   log: PublicLogEntry[];
+  /** What to point out, or null. */
+  deed: Deed | null;
 }
 
 /** Below this width in pixels, text on the landscape board would be too small to read. */
 const NARROW = 600;
 
-export function Board({ map, view, names, marks, battleAt, active, onThing, log }: Props) {
+export function Board({ map, view, names, marks, battleAt, active, onThing, log, deed }: Props) {
   const ref = useRef<SVGSVGElement>(null);
   const narrow = useIsNarrow(ref, NARROW);
   const layout = useMemo(() => layoutFor(map, narrow), [map, narrow]);
@@ -49,6 +53,7 @@ export function Board({ map, view, names, marks, battleAt, active, onThing, log 
       className="size-full rounded-lg bg-meadow select-none"
     >
       {scenery}
+      {deed && <DeedPlaces {...{ deed, layout }} />}
       {map.clearings.map((place) => {
         const clearing = view.clearings.find((c) => c.id === place.id);
         return (
@@ -74,6 +79,7 @@ export function Board({ map, view, names, marks, battleAt, active, onThing, log 
           {...{ view, names, marks, onThing }}
         />
       ))}
+      {deed && <DeedMoves {...{ deed, map, view, layout }} />}
       <Motions key={time} {...{ map, view, layout, log }} />
       {battleAt && <HitPieces {...{ view, names }} id={battleAt} at={layout.at(battleAt)} />}
       {from && to && <Arrow layout={layout} from={from} to={to} />}

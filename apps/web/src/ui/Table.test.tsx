@@ -272,7 +272,7 @@ describe('keyboard focus', () => {
     press('No ambush');
     let game = play(attacked, 'decline');
     serve(roomFor(game, 1));
-    expect(focused()).toBe('Nothing for you to do right now.');
+    expect(focused()).toBe('Nothing for you to do right now. Your turn comes after Ana.');
     while (game.state.turn.seat === 0) {
       game = play(game, game.state.pending[0]?.kind === 'turn.action' ? 'end' : 'decline');
     }

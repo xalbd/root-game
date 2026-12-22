@@ -1,0 +1,42 @@
+import { viewFor } from '@root/engine';
+import { expect, test } from 'vitest';
+import { act, newGame, publicLog, vagabondGame } from '../test/fixtures.ts';
+import { lastDeed } from './lastDeed.ts';
+
+const at = (clearing: string) => ({ at: 'clearing', clearing });
+const start = newGame(2, (s) => {
+  s.board.c5 = { warriors: { 0: 2 }, buildings: [], tokens: [], ruin: null };
+});
+
+test('a move, until something else happens on the map', () => {
+  expect(lastDeed(publicLog(start, 1))).toBeNull();
+  const moved = act(start, 'move:c5:c1', 1);
+  const deed = { seat: 0, places: [], moves: [{ from: at('c5'), to: at('c1') }] };
+  expect(lastDeed(publicLog(moved, 1))).toEqual(deed);
+  expect(lastDeed(publicLog(act(moved, 'end'), 1))).toEqual(deed);
+});
+
+test('not an action that was taken back', () => {
+  const log = publicLog(act(start, 'move:c5:c1', 1), 1);
+  const version = log.at(-1)?.version ?? 0;
+  const undo = {
+    type: 'undo' as const,
+    version: version + 1,
+    seat: 0,
+    toVersion: version - 1,
+    agreed: false,
+  };
+  expect(lastDeed([...log, undo])).toBeNull();
+});
+
+test('a battle belongs to whoever attacked, also after others have answered', () => {
+  let game = act(newGame(2), 'battle:c6:1');
+  while (viewFor(game.state, null).battle) game = act(game, game.state.pending[0]?.options[0]?.id ?? '');
+  expect(lastDeed(publicLog(game, null))).toMatchObject({ seat: 0, places: ['c6'] });
+});
+
+test('everyone sees the same, whatever they may know about cards', () => {
+  const game = vagabondGame();
+  const seen = [0, 1, 2, null].map((viewer) => lastDeed(publicLog(game, viewer)));
+  for (const deed of seen) expect(deed).toEqual(seen[0]);
+});

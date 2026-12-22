@@ -59,3 +59,12 @@ export function headline(
     tab: `Waiting on ${join(view.waitingOn.map((w) => names.seat(w.seat)))}`,
   };
 }
+
+/** Who still plays before you do. Empty for a spectator, and on your own turn. */
+export function untilYourTurn(view: PlayerView, names: Names): string {
+  const { you, turn, seats } = view;
+  if (you === null || turn.seat === you || view.winners.length > 0) return '';
+  const count = (you - turn.seat + seats.length) % seats.length;
+  const before = Array.from({ length: count }, (_, i) => names.seat((turn.seat + i) % seats.length));
+  return ` Your turn comes after ${join(before)}.`;
+}
