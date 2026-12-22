@@ -29,7 +29,7 @@ export function Recap({ log, you, seats, names, onWatch }: Props) {
     >
       <header className="flex items-center justify-between gap-2 border-b border-line py-1 pr-1 pl-3">
         <h2 id="recap-title" className="text-sm font-semibold">
-          Since your last turn
+          {recap.isFirst ? 'Before your first turn' : 'Since your last turn'}
         </h2>
         <div className="flex gap-1">
           {onWatch && (

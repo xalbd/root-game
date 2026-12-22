@@ -101,6 +101,11 @@ export const vagabond: FactionUi = {
       law: '9.2.7',
     },
   ],
+  setup: {
+    'vagabond.character': 'You use items for almost everything you do, and find or craft more as you play.',
+    'vagabond.forest':
+      'In your first turn you can slip into any clearing next to it. Ruins hide items for you to find.',
+  },
   firstTurn: {
     'vagabond.slip':
       'You have only one piece, and you act where it stands. Click a lit clearing to go there.',

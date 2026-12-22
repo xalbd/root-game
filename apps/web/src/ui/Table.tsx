@@ -209,7 +209,7 @@ export function Table({ room, view: current }: { room: RoomState; view: PlayerVi
           setTab(next);
         }}
       />
-      <div className="grid gap-2 [grid-area:banner] max-lg:max-h-[40dvh] max-lg:overflow-y-auto">
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-2 [grid-area:banner] max-lg:max-h-[40dvh] max-lg:overflow-y-auto">
         {past ? (
           <ReplayBar {...{ past, played, names, settingUp, now }} />
         ) : (

@@ -19,6 +19,7 @@ export const eyrie: FactionUi = {
   deciding: {
     'eyrie.corner': 'choosing where to start',
     'eyrie.leader': 'choosing a leader',
+    'eyrie.turmoil': 'choosing a new leader after turmoil',
     'eyrie.add': 'adding to the Decree',
     'eyrie.roost': 'placing a new roost',
     'eyrie.craft': 'crafting cards',
@@ -67,6 +68,12 @@ export const eyrie: FactionUi = {
     },
     { title: 'Ruling', text: 'You rule a clearing in a tie too, if you have a piece there.', law: '7.2.2' },
   ],
+  setup: {
+    'eyrie.corner':
+      'You spread out from here. Every turn you score for the roosts on the map, so you need room to build.',
+    'eyrie.leader':
+      'Each leader puts a Loyal Vizier in two columns of your Decree. Those are orders that you must carry out every turn.',
+  },
   firstTurn: {
     'eyrie.add':
       'Click a card in your hand, then a column of the Decree. It stays there, and you must do everything in the Decree every turn, so choose what you can keep doing.',

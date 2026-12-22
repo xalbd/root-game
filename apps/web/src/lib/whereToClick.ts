@@ -1,0 +1,46 @@
+import type { Decision, Option, PlayerView } from '@root/engine';
+import { factionUi } from '../factions/index.ts';
+import { cardOfThing, isWayOut, type Thing } from './choose.ts';
+import { join } from './names.ts';
+import { isOnTable } from './onTable.ts';
+
+/* Says in words which part of the table answers a question, for someone who doesn't know yet where to look. */
+
+const ownCards = (card: string, view: PlayerView) =>
+  view.hand.includes(card) ? 'in your hand' : 'beside your hand';
+
+function placeOf(o: Option, view: PlayerView): string {
+  const own = view.seats.find((s) => s.seat === view.you);
+  const card = o.subject?.type === 'card' ? o.subject.card : (o.card ?? o.spends?.[0]);
+  if (own?.play.some((x) => o.action === `use:${x}`)) return 'a framed card under Crafted on your board';
+  if (o.action === 'takeItem') return 'a framed item beside their name';
+  if (own && factionUi(own.faction).onBoard?.includes(o.action)) return 'what is framed on your board';
+  if (card && isOnTable({ id: o.id, action: '', label: '', card }, view))
+    return `a framed card ${ownCards(card, view)}`;
+  if (o.subject?.type === 'item' || o.costs?.some((c) => c.subject.type === 'item'))
+    return 'a framed item on your board';
+  const at = [o.from?.at, o.to?.at];
+  if (at.includes('clearing')) return 'a lit clearing';
+  if (at.includes('forest')) return 'a lit forest';
+  return 'what is lit on the table';
+}
+
+/** Null when only buttons will do. */
+export function whereToClick(d: Decision, view: PlayerView): string | null {
+  const options = d.options.filter((o) => !isWayOut(o.action) && isOnTable(o, view));
+  const places = [...new Set(options.map((o) => placeOf(o, view)))];
+  if (places.length === 0) return null;
+  // On your turn almost anything may do.
+  if (d.kind === 'turn.action' || places.length > 2) return 'Use your board, the map and your cards.';
+  return `Click ${places.join(' or ')}.`;
+}
+
+/** For as many of these things as are asked for, all of them on the table. */
+export function whereToClickThem(things: { thing: Thing }[], view: PlayerView, total: number): string {
+  const places = things.map(({ thing }) => {
+    const card = cardOfThing(thing);
+    if (card) return ownCards(card, view);
+    return thing.startsWith('item:') ? 'on your board' : 'on the map';
+  });
+  return `Click ${total === 1 ? 'it' : 'them'} ${join([...new Set(places)])}.`;
+}

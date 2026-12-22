@@ -95,6 +95,8 @@ export interface FactionUi {
   onBoard?: string[];
   /** What to know about it before a first game, for the rules sheet. */
   basics?: Rule[];
+  /** What the choices before the first turn are about, by kind of decision. */
+  setup?: Record<string, string>;
   /**
    * How to begin, for the player's first turn. By kind of decision, or by phase for `turn.action`, which every phase
    * may use.

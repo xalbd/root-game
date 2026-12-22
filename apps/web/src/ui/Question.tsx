@@ -9,9 +9,10 @@ import {
   totalOf,
   type Warning,
 } from '../lib/choose.ts';
-import { firstTurnHint } from '../lib/firstTurn.ts';
+import { firstTurnHint, setupHint } from '../lib/firstTurn.ts';
 import type { Names } from '../lib/names.ts';
 import { isAnsweredOnTheTable, isThingOnTable, offTable } from '../lib/onTable.ts';
+import { whereToClick, whereToClickThem } from '../lib/whereToClick.ts';
 import { Others, StageBody, title } from './Actions.tsx';
 import { useIsAskedOnTheSpot } from './OnTheSpot.tsx';
 import { Reasons } from './Reasons.tsx';
@@ -31,7 +32,7 @@ export function Question(props: Props) {
   const { decision, draft, view, names, disabled, onGesture } = props;
   const stage = stageOf(decision, draft);
   const isBegun = draft.decisionId === decision.id && (draft.steps.length > 0 || draft.look !== null);
-  const hint = firstTurnHint(decision, view);
+  const hint = setupHint(decision, view) ?? firstTurnHint(decision, view);
   const hasNoChoice = decision.options.every((o) => isWayOut(o.action));
   const reasons = !isBegun && decision.kind !== 'turn.action' && (
     <Reasons unavailable={decision.unavailable} faction={names.faction(decision.seat)} />
@@ -68,13 +69,17 @@ function Start({ stage, ...props }: Props & { stage: Stage }) {
   // On your turn, these are on your board, always in the same place.
   const waysOut = decision.kind === 'turn.action' ? [] : decision.options.filter((o) => isWayOut(o.action));
   const listed = [...offTable(decision, view), ...waysOut];
-  if (listed.length === 0 && firstTurnHint(decision, view)) return null;
-  if (listed.length === 0)
-    return <p className="text-sm text-muted">Use your board, the map and your cards.</p>;
+  // A hint for the first turn has said it already.
+  const where = firstTurnHint(decision, view) ? null : whereToClick(decision, view);
   return (
-    <div className="flex flex-wrap gap-2">
-      <Others options={listed} onGesture={onGesture} />
-    </div>
+    <>
+      {where && <p className="text-sm text-muted">{where}</p>}
+      {listed.length > 0 && (
+        <div className="flex flex-wrap gap-2">
+          <Others options={listed} onGesture={onGesture} />
+        </div>
+      )}
+    </>
   );
 }
 
@@ -104,7 +109,9 @@ function Rest({ stage, ...props }: Props & { stage: Stage }) {
           {leftToChoose(left, totalOf(param))}
         </p>
       </div>
-      {left > 0 && <p className="text-sm text-muted">Click them on the table.</p>}
+      {left > 0 && (
+        <p className="text-sm text-muted">{whereToClickThem(stage.spread, view, totalOf(param))}</p>
+      )}
     </>
   );
 }

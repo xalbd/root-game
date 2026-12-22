@@ -49,6 +49,7 @@ test('what was lost is added up by place, and paying a cost is no loss', () => {
   ];
   expect(recapFor(log, 0, [0, 1], names)).toEqual({
     turn: 2,
+    isFirst: true,
     losses: 'You lost 3 warriors in Fox 1.',
     others: [{ seat: 1, points: 2, did: ['Attacked you in Fox 1'] }],
   });

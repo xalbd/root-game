@@ -22,7 +22,8 @@ function settle(c: Ctx, seat: Seat, at: ClearingId) {
 export const setup: FrameHandler = {
   enter(c, f) {
     const { seat } = f.data as { seat: Seat };
-    if (f.step === 'leader') return askForLeader(c, seat, '7.3.3');
+    if (f.step === 'leader')
+      return askForLeader(c, seat, { kind: 'eyrie.leader', lawRef: '7.3.3', prompt: 'Choose your leader' });
     const corners = startingCorners(c);
     const [only] = corners;
     if (only !== undefined && corners.length === 1) return settle(c, seat, only);

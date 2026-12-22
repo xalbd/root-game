@@ -22,7 +22,7 @@ import { PickCard } from '../../ui/board/PickCard.tsx';
 import { ScrollList } from '../../ui/board/ScrollList.tsx';
 import { useAction } from '../../ui/board/useAsked.ts';
 import { ItemIcon, SuitIcon } from '../../ui/icons.tsx';
-import { PlayedCard } from '../../ui/PlayedCard.tsx';
+import { PlayedCard, usePlayed } from '../../ui/PlayedCard.tsx';
 import { PlayerMark } from '../../ui/PlayerMark.tsx';
 import { useDrop } from '../../ui/useDrag.ts';
 import type { PanelProps } from '../types.ts';
@@ -33,6 +33,7 @@ export function VagabondBoard(props: PanelProps) {
   const { seat, onCard } = props;
   const { character } = seat.summary as VagabondSummary;
   const { options } = useAction('chooseCharacter');
+  const { usable, rest } = usePlayed(seat.play);
   if (options.length > 0) {
     return (
       <BoardPart
@@ -56,8 +57,8 @@ export function VagabondBoard(props: PanelProps) {
             className="w-full rounded-md shadow"
           />
         )}
-        <ScrollList aria-label="Crafted" className="relative flex flex-col gap-0.5">
-          {seat.play.map((card) => (
+        <ScrollList aria-label="Crafted" className="relative flex flex-col gap-1 p-1">
+          {[...usable, ...rest].map((card) => (
             <li key={card} className="flex">
               <PlayedCard card={card} onOpen={onCard} />
             </li>

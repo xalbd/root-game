@@ -22,12 +22,14 @@ export function leadersLeft(g: Game, seat: Seat): Leader[] {
 /** Law 7.8.2. */
 export const warriorsPerRecruit = (g: Game, seat: Seat): number => (leads(g, seat, 'charismatic') ? 2 : 1);
 
-export function askForLeader(c: Ctx, seat: Seat, lawRef: string) {
+export function askForLeader(
+  c: Ctx,
+  seat: Seat,
+  asked: { kind: 'eyrie.leader' | 'eyrie.turmoil'; lawRef: string; prompt: string },
+) {
   c.ask({
+    ...asked,
     seat,
-    kind: 'eyrie.leader',
-    lawRef,
-    prompt: 'Choose your leader',
     options: leadersLeft(c, seat).map(
       (leader): Option => ({
         id: `leader:${leader}`,
