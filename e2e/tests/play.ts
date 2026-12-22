@@ -44,10 +44,16 @@ export async function change(everyone: Person[], action: () => Promise<void>) {
     .toBe(true);
 }
 
+/** Where both players have warriors from the start. */
+export const SHARED = 'Fox 6';
+/** The corner where someone starts and recruits. */
+export const homeOf = async (player: Person) =>
+  (await player.turnOrder())[0] === player.name ? 'Fox 1' : 'Rabbit 12';
+
 export async function attackInTheMiddle(attacker: Person, defender: Person) {
-  await attacker.clearing('Middle').click();
+  await attacker.clearing(SHARED).click();
   await attacker.button('Battle here').click();
-  await attacker.button(`Battle ${defender.name} in Middle (mouse)`).click();
+  await attacker.button(`Battle ${defender.name} in Fox 6 (centre left)`).click();
 }
 
 /** Both players know whose turn it is only from what they see. */

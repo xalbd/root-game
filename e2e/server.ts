@@ -3,6 +3,9 @@ import { once } from 'node:events';
 import { rm } from 'node:fs/promises';
 import { join } from 'node:path';
 
+/** Two servers run at once: this port and the next. Set it to run the tests in two checkouts side by side. */
+export const PORT = Number(process.env.E2E_PORT ?? 8797);
+
 const cwd = join(import.meta.dirname, '../apps/server');
 const env = {
   CLOUDFLARE_CF_FETCH_ENABLED: 'false',

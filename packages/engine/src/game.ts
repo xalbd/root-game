@@ -1,12 +1,12 @@
-import { decks, getMap } from './content/index.ts';
+import { getDeck, getMap } from './content/index.ts';
 import { seedRng, shuffled } from './core/rng.ts';
 import type { Rules } from './core/runtime.ts';
 import type { FactionId, GameState, RngState } from './core/types.ts';
 import { battle } from './rules/battle.ts';
-import { homeOf, toyTurn } from './rules/toyTurn.ts';
+import { homeOf, MEETING_PLACE, toyTurn } from './rules/toyTurn.ts';
 
 export const SCHEMA = 2;
-export const RULES_VERSION = 'm0';
+export const RULES_VERSION = 'm1-practice';
 export const MIN_PLAYERS = 2;
 export const MAX_PLAYERS = 4;
 /** Placeholder colours until the real factions arrive. */
@@ -18,14 +18,19 @@ export function setUp(factions: FactionId[], seed: RngState): GameState {
   if (factions.length < MIN_PLAYERS || factions.length > MAX_PLAYERS) {
     throw new Error('this game is for 2 to 4 players');
   }
-  const deckId = 'toy';
-  const [deck, rng] = shuffled(seedRng(seed), decks[deckId]?.map((c) => c.id) ?? []);
+  const setup = { map: 'autumn', deck: 'base', factions };
+  const dominance = factions.length > 2; // Law 5.1.3: two players play without these cards
+  const cards = getDeck(setup.deck).filter((c) => dominance || c.kind !== 'dominance');
+  const [deck, rng] = shuffled(
+    seedRng(seed),
+    cards.map((c) => c.id),
+  );
   const state: GameState = {
     schema: SCHEMA,
     rulesVersion: RULES_VERSION,
-    setup: { map: 'toy', deck: deckId, factions },
+    setup,
     seats: factions.map((faction) => ({ faction, score: 0, supply: 8 })),
-    warriors: Object.fromEntries(getMap('toy').clearings.map((c) => [c.id, {}])),
+    warriors: Object.fromEntries(getMap(setup.map).clearings.map((c) => [c.id, {}])),
     deck,
     discard: [],
     hands: factions.map(() => deck.splice(-3)), // Law 5.1.3: three cards each
@@ -38,8 +43,7 @@ export function setUp(factions: FactionId[], seed: RngState): GameState {
   };
   factions.forEach((_, seat) => {
     state.warriors[homeOf(state, seat)] = { [seat]: 4 };
-    const mid = state.warriors.mid;
-    if (mid) mid[seat] = 2;
+    state.warriors[MEETING_PLACE] = { ...state.warriors[MEETING_PLACE], [seat]: 2 };
   });
   return state;
 }

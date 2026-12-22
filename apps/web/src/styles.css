@@ -34,8 +34,16 @@
   --color-on-mouse: #ffffff;
   --color-on-bird: #1c1c1c;
 
-  --color-forest: light-dark(#cddabd, #26332a);
-  --color-tree: light-dark(#a9bf97, #37493b);
+  --color-meadow: light-dark(#dfe6cd, #20291f);
+  --color-forest: light-dark(#bdd1a8, #1c3024);
+  --color-tree: light-dark(#7fa371, #3a5f47);
+  --color-tree-shade: light-dark(#6a8f60, #2f5039);
+  --color-trunk: light-dark(#8a6f4d, #6b5a43);
+  --color-river: light-dark(#8fc3dc, #2f5f7c);
+  --color-river-edge: light-dark(#6ca5c1, #24475d);
+  --color-river-light: light-dark(#d8eef6, #5a8ba8);
+  --color-slot: light-dark(#fffdf8, #14171a);
+  --color-ruin: light-dark(#7d776b, #9a958a);
   --color-path: light-dark(#f3ead2, #5d5a4b);
   --color-path-edge: light-dark(#b9ab87, #3a382e);
   --color-ground-fox: light-dark(#f8e3e8, #3f1f2a);

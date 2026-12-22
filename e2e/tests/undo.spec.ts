@@ -6,7 +6,7 @@ const versionOf = (p: Person) => p.states.at(-1)?.version;
 
 test('undo is free after recruiting, but after a draw everyone must agree', async ({ meet }) => {
   const { first, second, players } = await startGame(meet);
-  const home = first.clearing('North-west');
+  const home = first.clearing('Fox 1');
   const cards = await first.cards();
 
   await change(players, () => first.button(/^Recruit/).click());

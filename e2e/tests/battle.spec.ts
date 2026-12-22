@@ -1,10 +1,10 @@
 import { expect, test } from './fixtures.ts';
 import type { Person } from './person.ts';
-import { attackInTheMiddle, change, startGame, whoDecides } from './play.ts';
+import { attackInTheMiddle, change, SHARED, startGame, whoDecides } from './play.ts';
 
-const FITS_THE_MIDDLE = /^Ambush! \((Mouse|Bird)\)$/;
+const FITS_THE_MIDDLE = /^Ambush! \((Fox|Bird)\)$/;
 
-/** Draw and end turns until the player to act faces someone who can ambush them in the middle clearing. */
+/** Draw and end turns until the player to act faces someone who can ambush them in the clearing they share. */
 async function untilAmbushIsPossible(players: Person[]) {
   for (;;) {
     const attacker = await whoDecides(players);
@@ -30,7 +30,7 @@ test('the defender is asked about an ambush while the attacker only sees that th
   await expect(attacker.page.getByText(/Play Ambush|No ambush/)).toHaveCount(0);
 
   await expect(defender.banner).toContainText('Your decision');
-  await expect(defender.actions.getByRole('heading')).toHaveText('Battle in Middle (mouse)');
+  await expect(defender.actions.getByRole('heading')).toHaveText('Battle in Fox 6 (centre left)');
   await change(players, () =>
     defender.actions
       .getByRole('button', { name: `Play ${card}` })
@@ -45,8 +45,8 @@ test('the defender is asked about an ambush while the attacker only sees that th
   await change(players, () => attacker.button('Take the hits').click());
   for (const p of players) {
     await expect(p.log).toContainText(`${defender.name} ambushed with ${card}.`);
-    await expect(p.clearing('Middle')).toHaveAccessibleName(
-      new RegExp(`^Middle .mouse.\\. ${defender.name}: 2`),
+    await expect(p.clearing(SHARED)).toHaveAccessibleName(
+      new RegExp(`^Fox 6 .centre left.\\. ${defender.name}: 2`),
     );
     expect(await p.score(defender.name)).toBe(2);
     expect(await p.score(attacker.name)).toBe(0);

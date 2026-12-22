@@ -13,9 +13,9 @@ const pick = (picks: Record<string, string>): Gesture => ({ type: 'pick', picks 
 const at = (clearing: string): Gesture => ({ type: 'clearing', clearing });
 const confirm: Gesture = { type: 'confirm' };
 
-/** Ana rules two clearings next to each other, and shares the middle with both others. */
+/** Ana rules two clearings next to each other, and shares a third with both others. */
 const threePlayers = newGame(3, (s) => {
-  s.warriors = { nw: { 0: 3 }, ne: { 0: 2 }, mid: { 0: 1, 1: 1, 2: 1 }, sw: {}, se: { 1: 2 } };
+  s.warriors = { c1: { 0: 3 }, c2: { 0: 2 }, c4: { 0: 1, 1: 1, 2: 1 }, c12: { 1: 2 } };
 });
 const turn = decisionOf(threePlayers);
 
@@ -23,25 +23,25 @@ describe('moving', () => {
   test('pick from, to and a number', () => {
     const start = play(turn, pick({ action: 'move' }));
     expect(start.stage).toMatchObject({ at: 'choose', facet: 'from' });
-    expect([...marksFor(turn, start.draft).legal].sort()).toEqual(['mid', 'ne', 'nw']);
+    expect([...marksFor(turn, start.draft).legal].sort()).toEqual(['c1', 'c2', 'c4']);
 
-    const from = play(turn, pick({ action: 'move' }), at('nw'));
+    const from = play(turn, pick({ action: 'move' }), at('c1'));
     expect(from.stage).toMatchObject({ at: 'choose', facet: 'to' });
-    expect(marksFor(turn, from.draft)).toMatchObject({ from: 'nw', legal: new Set(['ne', 'mid', 'sw']) });
+    expect(marksFor(turn, from.draft)).toMatchObject({ from: 'c1', legal: new Set(['c2', 'c4', 'c5']) });
 
-    const to = play(turn, pick({ action: 'move' }), at('nw'), at('sw'));
+    const to = play(turn, pick({ action: 'move' }), at('c1'), at('c5'));
     expect(to.stage).toMatchObject({ at: 'amount', value: 1, param: { min: 1, max: 3 } });
-    expect(marksFor(turn, to.draft)).toMatchObject({ from: 'nw', to: 'sw' });
+    expect(marksFor(turn, to.draft)).toMatchObject({ from: 'c1', to: 'c5' });
 
     const { chosen, draft } = play(
       turn,
       pick({ action: 'move' }),
-      at('nw'),
-      at('sw'),
+      at('c1'),
+      at('c5'),
       { type: 'amount', value: 2 },
       confirm,
     );
-    expect(chosen).toEqual({ optionId: 'move:nw:sw', param: 2 });
+    expect(chosen).toEqual({ optionId: 'move:c1:c5', param: 2 });
     expect(draft).toEqual(emptyDraft);
   });
 
@@ -52,23 +52,23 @@ describe('moving', () => {
   ])('an amount of %d is kept within the limits', (value, expected) => {
     const r = play(
       turn,
-      pick({ from: 'clearing:nw', to: 'clearing:sw' }),
+      pick({ from: 'clearing:c1', to: 'clearing:c5' }),
       { type: 'amount', value },
       confirm,
     );
     expect(r.chosen?.param).toBe(expected);
-    const option = turn.options.find((o) => o.id === 'move:nw:sw');
+    const option = turn.options.find((o) => o.id === 'move:c1:c5');
     expect(validParam(option?.param, r.chosen?.param)).toBe(true);
   });
 
   test('a clearing that is not a legal place changes nothing', () => {
-    const before = play(turn, pick({ action: 'move' }), at('nw'));
-    expect(perform(turn, before.draft, at('se'))).toEqual({ draft: before.draft });
+    const before = play(turn, pick({ action: 'move' }), at('c1'));
+    expect(perform(turn, before.draft, at('c12'))).toEqual({ draft: before.draft });
   });
 
   test('one gesture can fix everything, as dropping a piece will', () => {
-    const drop = pick({ subject: 'warrior:0', from: 'clearing:nw', to: 'clearing:mid' });
-    expect(play(turn, drop).stage).toMatchObject({ at: 'amount', option: { id: 'move:nw:mid' } });
+    const drop = pick({ subject: 'warrior:0', from: 'clearing:c1', to: 'clearing:c4' });
+    expect(play(turn, drop).stage).toMatchObject({ at: 'amount', option: { id: 'move:c1:c4' } });
   });
 });
 
@@ -77,7 +77,7 @@ describe('battling', () => {
     const { stage } = play(turn, pick({ action: 'battle' }));
     expect(stage).toMatchObject({ at: 'choose', facet: 'target' });
     expect(play(turn, pick({ action: 'battle' }), pick({ target: '2' }), confirm).chosen).toEqual({
-      optionId: 'battle:mid:2',
+      optionId: 'battle:c4:2',
     });
   });
 
@@ -85,39 +85,39 @@ describe('battling', () => {
     const d = decisionOf(newGame(2));
     const { stage, chosen } = play(d, pick({ action: 'battle' }));
     expect(chosen).toBeUndefined();
-    expect(stage).toMatchObject({ at: 'confirm', option: { id: 'battle:mid:1' } });
+    expect(stage).toMatchObject({ at: 'confirm', option: { id: 'battle:c6:1' } });
   });
 });
 
 describe('starting from the board', () => {
   test('a clearing shows what can be done there', () => {
-    const { stage } = play(turn, at('nw'));
-    expect(stage).toMatchObject({ at: 'look', clearing: 'nw' });
+    const { stage } = play(turn, at('c1'));
+    expect(stage).toMatchObject({ at: 'look', clearing: 'c1' });
     expect(stage.at === 'look' && stage.choices.map((c) => c.picks)).toEqual([
-      { action: 'move', from: 'clearing:nw' },
-      { action: 'move', to: 'clearing:nw' },
-      { action: 'recruit', to: 'clearing:nw' },
+      { action: 'move', from: 'clearing:c1' },
+      { action: 'move', to: 'clearing:c1' },
+      { action: 'recruit', to: 'clearing:c1' },
     ]);
   });
   test('clicking it again closes it', () => {
-    expect(play(turn, at('nw'), at('nw')).stage).toEqual({ at: 'start' });
+    expect(play(turn, at('c1'), at('c1')).stage).toEqual({ at: 'start' });
   });
   test('carries on from there', () => {
-    const { stage } = play(turn, at('nw'), pick({ action: 'move', from: 'clearing:nw' }), at('mid'));
-    expect(stage).toMatchObject({ at: 'amount', option: { id: 'move:nw:mid' } });
+    const { stage } = play(turn, at('c1'), pick({ action: 'move', from: 'clearing:c1' }), at('c4'));
+    expect(stage).toMatchObject({ at: 'amount', option: { id: 'move:c1:c4' } });
   });
 });
 
 describe('changing your mind', () => {
   test('cancel forgets everything', () => {
-    expect(play(turn, pick({ action: 'move' }), at('nw'), { type: 'cancel' }).stage).toEqual({ at: 'start' });
+    expect(play(turn, pick({ action: 'move' }), at('c1'), { type: 'cancel' }).stage).toEqual({ at: 'start' });
   });
   test('back takes off one step', () => {
-    const { stage } = play(turn, pick({ action: 'move' }), at('nw'), { type: 'back' });
+    const { stage } = play(turn, pick({ action: 'move' }), at('c1'), { type: 'back' });
     expect(stage).toMatchObject({ at: 'choose', facet: 'from' });
   });
   test('a draft for an earlier decision is ignored', () => {
-    const { draft } = play(turn, pick({ action: 'move' }), at('nw'), at('sw'));
+    const { draft } = play(turn, pick({ action: 'move' }), at('c1'), at('c5'));
     const later = decisionOf(act(threePlayers, 'recruit'));
     expect(stageOf(later, draft)).toEqual({ at: 'start' });
     expect(perform(later, draft, confirm).chosen).toBeUndefined();

@@ -1,8 +1,8 @@
-import { OwnServer } from '../server.ts';
+import { OwnServer, PORT } from '../server.ts';
 import { expect, test } from './fixtures.ts';
 import { attackInTheMiddle, change, startGame } from './play.ts';
 
-const server = new OwnServer(8798, 'restart');
+const server = new OwnServer(PORT + 1, 'restart');
 test.beforeAll(() => server.start());
 test.afterAll(() => server.remove());
 

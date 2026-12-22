@@ -1,8 +1,7 @@
 import { existsSync } from 'node:fs';
 import { defineConfig, devices } from '@playwright/test';
-import { stateDir, urlOf, wranglerDev } from './server.ts';
+import { PORT, stateDir, urlOf, wranglerDev } from './server.ts';
 
-const PORT = 8797;
 /** Some containers come with a browser of their own. Elsewhere, `playwright install chromium` provides one. */
 const PREINSTALLED = '/opt/pw-browsers/chromium';
 

@@ -11,3 +11,10 @@ bun run check   # lint, format and types
 bun run test
 bun run test:e2e  # whole games in real browsers. Once: cd e2e && bunx playwright install chromium
 ```
+
+## Credits
+
+- Map, card costs, card copies and quest items: transcribed from
+  [haunt-roll-fail](https://github.com/haunt-roll-fail/haunt-roll-fail) (MIT License).
+- Card names and text: [LederCards/cards](https://github.com/LederCards/cards).
+- Root is a game by Leder Games. The graphics here are our own.

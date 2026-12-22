@@ -1,12 +1,15 @@
 import { expect, test } from './fixtures.ts';
 import type { Person } from './person.ts';
-import { attackInTheMiddle, change, startGame, watch, whoDecides } from './play.ts';
+import { attackInTheMiddle, change, homeOf, SHARED, startGame, watch, whoDecides } from './play.ts';
 import { expectSecretsKept } from './secrets.ts';
 
-/** Simulated games with this policy took 56 choices on average, and never more than 100 in 20,000. */
+/** Simulated games with this policy took 86 choices on average, and never more than 115 in 20,000. */
 const MAX_CHOICES = 300;
 
-/** Draw once a turn, then send everyone to the middle and fight there. */
+/** The clearing between each corner and the one that both players start in. */
+const ON_THE_WAY: Record<string, string> = { 'Fox 1': 'Rabbit 4', 'Rabbit 12': 'Mouse 11' };
+
+/** Draw once a turn, then send everyone to the shared clearing and fight there. */
 async function choose(player: Person, opponent: Person) {
   const { actions } = player;
   if (await actions.getByRole('heading', { name: /^Battle in/ }).isVisible()) {
@@ -21,25 +24,26 @@ async function choose(player: Person, opponent: Person) {
   const end = player.button('End turn');
   if (await actions.getByRole('heading', { name: 'No actions left' }).isVisible()) return end.click();
 
-  const middle = await player.clearing('Middle').getAttribute('aria-label');
-  if ([player, opponent].every((p) => middle?.includes(`${p.name}: `))) {
+  const isIn = async (p: Person, place: string) =>
+    (await player.clearing(place).getAttribute('aria-label'))?.includes(`${p.name}: `);
+  if ((await isIn(player, SHARED)) && (await isIn(opponent, SHARED))) {
     return attackInTheMiddle(player, opponent);
   }
-  const home = (await player.turnOrder())[0] === player.name ? 'North-west' : 'South-east';
-  if ((await player.clearing(home).getAttribute('aria-label'))?.includes(`${player.name}: `)) {
-    return moveAll(player, home);
-  }
+  const home = await homeOf(player);
+  const between = ON_THE_WAY[home] as string;
+  if (await isIn(player, between)) return moveAll(player, between, SHARED);
+  if (await isIn(player, home)) return moveAll(player, home, between);
   const recruit = player.button(/^Recruit/);
   return (await recruit.isEnabled()) ? recruit.click() : end.click();
 }
 
-async function moveAll(player: Person, from: string) {
+async function moveAll(player: Person, from: string, to: string) {
   await player.clearing(from).click();
   await player.button('Move from here').click();
-  await player.clearing('Middle').click();
+  await player.clearing(to).click();
   const all = player.button(/^All \d$/);
   if (await all.isEnabled()) await all.click();
-  await player.button(/^Move \d warriors? from .+ to Middle/).click();
+  await player.button(new RegExp(`^Move \\d warriors? from .+ to ${to} `)).click();
 }
 
 test('a whole game, with the same scores and result for everyone', async ({ meet, people }) => {

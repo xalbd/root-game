@@ -30,11 +30,11 @@ describe('sentences', () => {
   test('your own card is named', () => {
     const e = {
       type: 'cardMoved',
-      card: 'plain-fox-1',
+      card: 'anvil-fox-1',
       from: { zone: 'deck' },
       to: { zone: 'hand', seat: 0 },
     };
-    expect(say(e as PublicEvent)).toBe('Ana drew Fox card. Only you see which.');
+    expect(say(e as PublicEvent)).toBe('Ana drew Anvil (Fox). Only you see which.');
   });
   test('dice explain limits and extra hits', () => {
     expect(
@@ -50,8 +50,8 @@ describe('sentences', () => {
     );
   });
   test('moving someone else’s warriors says whose they are', () => {
-    expect(say({ type: 'warriorsMoved', seat: 1, actor: 0, from: 'nw', to: 'mid', count: 1 })).toBe(
-      "Ana moved 1 of Ben's warriors from North-west (fox) to Middle (mouse).",
+    expect(say({ type: 'warriorsMoved', seat: 1, actor: 0, from: 'c1', to: 'c4', count: 1 })).toBe(
+      "Ana moved 1 of Ben's warriors from Fox 1 (top left) to Rabbit 4 (upper middle).",
     );
   });
   test('winners are joined', () => {
@@ -61,33 +61,33 @@ describe('sentences', () => {
 
 describe('grouping', () => {
   const ambush = newGame(2, (s) => {
-    s.hands = [['plain-fox-1'], ['ambush-mouse-1']];
-    s.warriors.mid = { 0: 4, 1: 4 };
+    s.hands = [['anvil-fox-1'], ['ambush-fox-1']];
+    s.warriors.c6 = { 0: 4, 1: 4 };
   });
 
   test('a battle and its answers make one group', () => {
-    const s = act(act(act(ambush, 'battle:mid:1'), 'play:ambush-mouse-1'), 'decline');
+    const s = act(act(act(ambush, 'battle:c6:1'), 'play:ambush-fox-1'), 'decline');
     const battle = texts(s).at(-1);
     expect(battle?.slice(0, 4)).toEqual([
-      'Ana attacked Ben in Middle (mouse).',
-      'Ben ambushed with Ambush! (Mouse).',
+      'Ana attacked Ben in Fox 6 (centre left).',
+      'Ben ambushed with Ambush! (Fox).',
       'Ana did not foil the ambush.',
-      'Ana lost 2 warriors in Middle (mouse).',
+      'Ana lost 2 warriors in Fox 6 (centre left).',
     ]);
   });
   test('what follows a battle starts a new group', () => {
-    const s = act(act(act(ambush, 'battle:mid:1'), 'decline'), 'recruit');
-    expect(texts(s).at(-1)).toEqual(['Ana placed 1 warrior in North-west (fox).']);
+    const s = act(act(act(ambush, 'battle:c6:1'), 'decline'), 'recruit');
+    expect(texts(s).at(-1)).toEqual(['Ana placed 1 warrior in Fox 1 (top left).']);
   });
   test('turns get a heading', () => {
     expect(texts(act(newGame(2), 'end'))).toEqual([['The game starts. Ana goes first'], ['Turn 2: Ben']]);
   });
   test('rejoining during a battle gets a line of its own, and the battle goes on below it', () => {
-    const s = act(logRejoin(act(ambush, 'battle:mid:1'), 1, 0), 'play:ambush-mouse-1');
+    const s = act(logRejoin(act(ambush, 'battle:c6:1'), 1, 0), 'play:ambush-fox-1');
     expect(texts(s).slice(-3)).toEqual([
-      ['Ana attacked Ben in Middle (mouse).'],
+      ['Ana attacked Ben in Fox 6 (centre left).'],
       ['Ben rejoined on a new device, confirmed by Ana.'],
-      ['Ben ambushed with Ambush! (Mouse).'],
+      ['Ben ambushed with Ambush! (Fox).'],
     ]);
     expect(activeBattle(publicLog(s, null))).not.toBeNull();
   });
@@ -108,9 +108,9 @@ describe('grouping', () => {
 });
 
 describe('the battle in progress', () => {
-  const started = act(newGame(2), 'battle:mid:1');
+  const started = act(newGame(2), 'battle:c6:1');
   test('is found while someone is answering', () => {
-    expect(activeBattle(publicLog(started, 1))).toEqual({ attacker: 0, defender: 1, at: 'mid' });
+    expect(activeBattle(publicLog(started, 1))).toEqual({ attacker: 0, defender: 1, at: 'c6' });
   });
   test('is over after the dice', () => {
     expect(activeBattle(publicLog(act(started, 'decline'), 1))).toBeNull();

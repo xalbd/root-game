@@ -40,7 +40,7 @@ test('a battle with an off-turn ambush, seen by everyone', async () => {
   await play(game, defender, `play:${card}`);
   await play(game, attacker, 'decline');
   for (const tab of game.all) {
-    expect(tab.latest.view?.clearings.find((c) => c.id === 'mid')?.warriors).toEqual({ [defender]: 2 });
+    expect(tab.latest.view?.clearings.find((c) => c.id === 'c6')?.warriors).toEqual({ [defender]: 2 });
     expect(tab.latest.view?.seats[defender]?.score).toBe(2);
     expect(tab.latest.view?.discard).toEqual([card]);
     expect(tab.log).toHaveLength(tab.latest.version + 1);
@@ -91,7 +91,7 @@ test('hidden cards never reach the wire', async () => {
       if (seen) mayKnow.add(m.card);
     }
     const wire = tab.raw.join('\n');
-    const sent = new Set(wire.match(/(ambush|plain)-(fox|rabbit|mouse|bird)-\d/g));
+    const sent = new Set(wire.match(/[a-z-]+-(fox|rabbit|mouse|bird)-\d/g));
     expect([...sent].filter((c) => !mayKnow.has(c))).toEqual([]);
     expect(sent.size).toBeGreaterThan(0);
     expect(wire.match(/"(deck|rng|hands|stack|order|before|tokenHash)":/)).toBeNull();

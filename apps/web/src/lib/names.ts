@@ -1,5 +1,15 @@
-import { type CardId, type ClearingId, type FactionId, getCard, getMap, type Seat } from '@root/engine';
+import {
+  type CardId,
+  type CardSuit,
+  type ClearingId,
+  type FactionId,
+  getCard,
+  getMap,
+  type Seat,
+} from '@root/engine';
 import type { PlayerInfo, RoomState } from '@root/protocol';
+
+export const suitName = (suit: CardSuit) => suit.charAt(0).toUpperCase() + suit.slice(1);
 
 export type Shape = 'circle' | 'square' | 'triangle' | 'diamond';
 export interface FactionLook {
@@ -20,16 +30,33 @@ const FACTIONS: Record<FactionId, FactionLook> = {
 export const factionLook = (id: FactionId): FactionLook =>
   FACTIONS[id] ?? { name: id, code: id.slice(0, 2).toUpperCase(), shape: 'circle', color: 'grey' };
 
-const CLEARINGS: Record<string, Record<ClearingId, string>> = {
-  toy: { nw: 'North-west', ne: 'North-east', mid: 'Middle', sw: 'South-west', se: 'South-east' },
+/** Where each clearing is, so that its name can be found on the board. */
+const PLACES: Record<string, Record<ClearingId, string>> = {
+  autumn: {
+    c1: 'top left',
+    c2: 'top',
+    c3: 'top right',
+    c4: 'upper middle',
+    c5: 'left',
+    c6: 'centre left',
+    c7: 'centre right',
+    c8: 'right',
+    c9: 'bottom left',
+    c10: 'bottom',
+    c11: 'lower middle',
+    c12: 'bottom right',
+  },
 };
+/** As shown on the board. */
+export const clearingNumber = (id: ClearingId) => id.replace(/^c/, '');
 
 /** Turns ids into the words shown on screen. */
 export interface Names {
   seat: (seat: Seat) => string;
   faction: (seat: Seat) => FactionId;
-  /** "North-west (fox)" */
+  /** "Fox 1 (top left)" */
   clearing: (id: ClearingId) => string;
+  /** "Root Tea (Mouse)", because several cards share a name. */
   card: (id: CardId) => string;
 }
 
@@ -47,10 +74,13 @@ export function makeNames(players: PlayerInfo[], factions: FactionId[], mapId: s
     },
     clearing(id) {
       const suit = map.clearings.find((c) => c.id === id)?.suit;
-      const place = CLEARINGS[mapId]?.[id] ?? `Clearing ${id}`;
-      return suit ? `${place} (${suit})` : place;
+      const place = PLACES[mapId]?.[id];
+      return `${suit ? suitName(suit) : 'Clearing'} ${clearingNumber(id)}${place ? ` (${place})` : ''}`;
     },
-    card: (id) => getCard(id).name,
+    card(id) {
+      const { name, suit } = getCard(id);
+      return `${name} (${suitName(suit)})`;
+    },
   };
 }
 

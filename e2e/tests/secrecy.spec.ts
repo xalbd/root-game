@@ -14,7 +14,7 @@ test('a spectator sees the board but no hands, and nobody is sent a hidden card'
   await expect(cat.hand).toHaveCount(0);
   await expect(cat.actions).toHaveText('You are watching this game.');
   await expect(cat.button(/^Undo|Ask to undo/)).toHaveCount(0);
-  await expect(cat.clearing('North-west')).toHaveAccessibleName(new RegExp(`${first.name}: 4 warriors`));
+  await expect(cat.clearing('Fox 1')).toHaveAccessibleName(new RegExp(`${first.name}: 4 warriors`));
 
   for (const player of [first, second]) {
     for (let i = 0; i < 3; i++) await change(everyone, () => player.button('Draw a card').click());

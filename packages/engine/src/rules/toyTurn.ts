@@ -5,7 +5,7 @@ import { adjacentTo, isEnemy, mayMove, warriorsAt } from './queries.ts';
 const ACTIONS_PER_TURN = 3;
 type Turn = { actionsLeft: number };
 
-/** A stand-in turn for milestone 0: three actions from move, battle, recruit and draw. */
+/** A stand-in turn until the factions arrive: three actions from move, battle, recruit and draw. */
 export const toyTurn: FrameHandler = {
   enter(c, f) {
     const { seat } = c.s.turn;
@@ -129,7 +129,10 @@ function turnActions(s: GameState, seat: Seat) {
   return { options, unavailable };
 }
 
-const HOMES = ['nw', 'se', 'ne', 'sw'];
+/** The corners. The first two are opposite each other. */
+const HOMES = ['c1', 'c12', 'c3', 'c9'];
+/** Everybody starts with warriors here too, so that there is something to fight over at once. */
+export const MEETING_PLACE = 'c6';
 export function homeOf(_s: GameState, seat: Seat): string {
   const home = HOMES[seat];
   if (!home) throw new Error(`no home for seat ${seat}`);

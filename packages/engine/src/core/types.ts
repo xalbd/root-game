@@ -154,9 +154,15 @@ export type CardInfo = { id: CardId; name: string; suit: CardSuit; text: string 
   | { kind: 'item'; cost: CraftCost; item: Item; points: number }
   /** `effect` is the same for identical copies. Lasting effects stay in the play area (Law 4.1.3). */
   | { kind: 'effect'; cost: CraftCost; effect: string; lasting: boolean }
-  /** Practice game only. */
-  | { kind: 'plain' }
 );
+
+export interface QuestInfo {
+  id: string;
+  name: string;
+  suit: Suit;
+  /** What the Vagabond must exhaust. Both may be the same. */
+  items: [Item, Item];
+}
 
 export interface MapInfo {
   id: string;

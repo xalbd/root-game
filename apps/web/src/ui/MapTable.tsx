@@ -1,43 +1,77 @@
-import type { PlayerView } from '@root/engine';
-import type { Names } from '../lib/names.ts';
+import type { ClearingId, MapInfo, PlayerView } from '@root/engine';
+import type { ReactNode } from 'react';
+import { clearingNumber, type Names } from '../lib/names.ts';
+import { slotText } from './Clearing.tsx';
+
+const numeric = new Intl.Collator('en', { numeric: true });
+/** The numbers of the clearings at the other end, for a list of paths or rivers. */
+function leadingFrom(links: [ClearingId, ClearingId][], id: ClearingId): string {
+  const ends = links.flatMap(([a, b]) => (a === id ? [b] : b === id ? [a] : []));
+  return ends.map(clearingNumber).sort(numeric.compare).join(', ') || 'none';
+}
 
 /** Everything the map shows, as text. */
-export function MapTable({ view, names }: { view: PlayerView; names: Names }) {
+export function MapTable({ map, view, names }: { map: MapInfo; view: PlayerView; names: Names }) {
   return (
-    <div className="overflow-auto p-3 pb-1">
-      <table className="w-full text-left text-sm">
-        <caption className="pb-2 text-left font-semibold">Warriors in each clearing</caption>
-        <thead>
-          <tr className="border-b border-edge">
-            <th scope="col" className="py-2 pr-2">
-              Clearing
-            </th>
-            {view.seats.map(({ seat }) => (
-              <th key={seat} scope="col" className="px-2 py-2">
-                {names.seat(seat)}
-              </th>
-            ))}
-            <th scope="col" className="py-2 pl-2">
-              Ruled by
-            </th>
-          </tr>
-        </thead>
-        <tbody>
-          {view.clearings.map((c) => (
-            <tr key={c.id} className="border-b border-line">
-              <th scope="row" className="py-2 pr-2 font-medium">
-                {names.clearing(c.id)}
-              </th>
-              {view.seats.map(({ seat }) => (
-                <td key={seat} className="px-2 py-2 tabular-nums">
-                  {c.warriors[seat] ?? 0}
-                </td>
-              ))}
-              <td className="py-2 pl-2">{c.ruler === null ? 'No one' : names.seat(c.ruler)}</td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
+    <div className="grid gap-6 p-3 pt-1">
+      <TextTable
+        caption="Warriors in each clearing"
+        columns={['Clearing', ...view.seats.map(({ seat }) => names.seat(seat)), 'Ruled by']}
+        rows={view.clearings.map((c) => [
+          names.clearing(c.id),
+          ...view.seats.map(({ seat }) => c.warriors[seat] ?? 0),
+          c.ruler === null ? 'No one' : names.seat(c.ruler),
+        ])}
+      />
+      <TextTable
+        caption="What is where"
+        columns={['Clearing', 'Building slots', 'Paths to', 'River to']}
+        rows={map.clearings.map((c) => [
+          names.clearing(c.id),
+          slotText(c).replace(/ building slots?/, ''),
+          leadingFrom(map.paths, c.id),
+          leadingFrom(map.rivers, c.id),
+        ])}
+      />
+      <TextTable
+        caption="Forests"
+        columns={['Forest', 'Between clearings']}
+        rows={map.forests.map((f) => [f.id, f.clearings.map(clearingNumber).join(', ')])}
+      />
     </div>
+  );
+}
+
+/** The first column names the row. */
+function TextTable({ caption, columns, rows }: { caption: string; columns: string[]; rows: ReactNode[][] }) {
+  return (
+    <table className="w-full text-left text-sm">
+      <caption className="pb-1 text-left font-semibold">{caption}</caption>
+      <thead>
+        <tr className="border-b border-edge">
+          {columns.map((name, i) => (
+            // biome-ignore lint/suspicious/noArrayIndexKey: columns never move
+            <th key={i} scope="col" className="py-2 pr-3">
+              {name}
+            </th>
+          ))}
+        </tr>
+      </thead>
+      <tbody>
+        {rows.map(([name, ...cells]) => (
+          <tr key={String(name)} className="border-b border-line align-top">
+            <th scope="row" className="py-2 pr-3 font-medium">
+              {name}
+            </th>
+            {cells.map((cell, i) => (
+              // biome-ignore lint/suspicious/noArrayIndexKey: columns never move
+              <td key={i} className="py-2 pr-3 tabular-nums">
+                {cell}
+              </td>
+            ))}
+          </tr>
+        ))}
+      </tbody>
+    </table>
   );
 }

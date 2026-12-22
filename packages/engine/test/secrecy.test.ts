@@ -47,26 +47,26 @@ test('nobody is ever sent a card they may not see, or any random state', async (
 test('others cannot tell whether the defender holds an ambush', () => {
   const seenBy = (hand: string[], viewer: Seat | null) => {
     const s = custom((x) => {
-      x.warriors = { mid: { 0: 3, 1: 3 }, nw: {}, ne: {}, sw: {}, se: {} };
+      x.warriors = { c7: { 0: 3, 1: 3 } };
       x.hands = [[], hand, []];
     }, 3);
-    return JSON.stringify(sent(act(s, 0, 'battle:mid:1'), viewer));
+    return JSON.stringify(sent(act(s, 0, 'battle:c7:1'), viewer));
   };
   for (const viewer of [null, 0, 2]) {
-    expect(seenBy(['ambush-mouse-1'], viewer)).toBe(seenBy(['plain-fox-1'], viewer));
+    expect(seenBy(['ambush-mouse-1'], viewer)).toBe(seenBy(['anvil-fox-1'], viewer));
   }
 });
 
 test('others cannot tell whether the attacker could foil an ambush', () => {
   const seenBy = (hand: string[], viewer: Seat | null) => {
     const s = custom((x) => {
-      x.warriors = { mid: { 0: 3, 1: 3 }, nw: {}, ne: {}, sw: {}, se: {} };
+      x.warriors = { c7: { 0: 3, 1: 3 } };
       x.hands = [hand, ['ambush-bird-1'], []];
     }, 3);
-    return JSON.stringify(sent(act(act(s, 0, 'battle:mid:1'), 1, 'play:ambush-bird-1'), viewer));
+    return JSON.stringify(sent(act(act(s, 0, 'battle:c7:1'), 1, 'play:ambush-bird-1'), viewer));
   };
   for (const viewer of [null, 1, 2]) {
-    expect(seenBy(['ambush-mouse-1'], viewer)).toBe(seenBy(['plain-fox-1'], viewer));
+    expect(seenBy(['ambush-mouse-1'], viewer)).toBe(seenBy(['anvil-fox-1'], viewer));
   }
 });
 
