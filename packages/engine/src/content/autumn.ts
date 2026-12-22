@@ -3,7 +3,7 @@ import type { MapInfo } from '../core/types.ts';
 /*
  * The Autumn map. Clearings, slots, ruins, paths, rivers and forests are transcribed from haunt-roll-fail
  * (https://github.com/haunt-roll-fail/haunt-roll-fail, MIT License), root/maps.scala. Suits are those printed on the map.
- * docs/check shows the same facts for comparing with a physical copy, and a test keeps the two in step.
+ * Checked against a physical copy.
  *
  * Positions are our own: spread out to fill a landscape screen, but with everything on the same side of everything
  * else as on the printed map.

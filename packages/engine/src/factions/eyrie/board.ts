@@ -2,7 +2,7 @@ import type { Game } from '../../core/module.ts';
 import type { ClearingId, Seat } from '../../core/types.ts';
 import { placesOf } from '../../rules/queries.ts';
 
-/** Printed on the Roosts track. docs/check lists the same for comparing with a real board. */
+/** Printed on the Roosts track. Checked against a physical copy. */
 export const ROOSTS_TRACK = {
   /** Points each Evening with one roost on the map, with two, and so on. */
   points: [0, 1, 2, 3, 4, 4, 5],

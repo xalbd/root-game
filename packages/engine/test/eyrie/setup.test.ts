@@ -1,6 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import readme from '../../../../docs/check/README.md?raw';
-import { drawCount, eveningPoints, ROOSTS_TRACK } from '../../src/factions/eyrie/board.ts';
+import { drawCount, eveningPoints } from '../../src/factions/eyrie/board.ts';
 import { eyrie } from '../../src/factions/eyrie/index.ts';
 import type { FactionId, GameState } from '../../src/index.ts';
 import { put, Scene } from '../scene.ts';
@@ -76,13 +75,6 @@ describe('setup', () => {
 });
 
 describe('the Roosts track', () => {
-  const board = readme.slice(readme.indexOf('**Eyrie Dynasties**'), readme.indexOf('**Woodland Alliance**'));
-  test('docs/check lists the same numbers', () => {
-    const cells = board.match(/\| Points each Evening \|(.*)\|/)?.[1]?.split('|');
-    expect(cells?.map(Number)).toEqual(ROOSTS_TRACK.points);
-    const draws = board.match(/at (\d+) roosts, and again at (\d+)/)?.slice(1);
-    expect(draws?.map(Number)).toEqual(ROOSTS_TRACK.extraDraws);
-  });
   test('law 7.6.1 and 7.6.2: points and cards by roosts on the map', () => {
     const places = ['a1', 'c1', 'a3', 'c3', 'b2', 'c2', 'b3'];
     const track = [0, 1, 2, 3, 4, 5, 6, 7].map((n) => {

@@ -8,7 +8,7 @@ Last updated 2026-12-22.
 
 | Milestone | State |
 |---|---|
-| 0. Skeleton | **Done**, except running on the real host: waiting for the Cloudflare project to be connected |
+| 0. Skeleton | **Done**, and live at <https://root-game.albertd.workers.dev/>. Processor time there is still to be measured |
 | 1. Core | **Done** |
 | 2. Marquise + Eyrie | **Done**: rules, card effects, lobby and screens |
 | 3. Alliance | **Done**: rules and screens. Two or three players can play a whole game |
@@ -19,8 +19,9 @@ The lobby offers all four factions, one seat for each. Next is milestone 5.
 
 **Not checked yet**
 
-- The printed numbers, against a physical copy ([docs/check](check/README.md)).
-- Processor time per move on Cloudflare. On a development machine, the engine takes about 0.1 ms per step.
+- Processor time per move on Cloudflare. On a development machine, a move with three players and a
+  spectator took 1.2 ms (slowest 1 in 100: 3.6 ms). If the room had been asleep, it took 3.7 ms (8.0 ms), and about 1 in
+  1,000 of those took 13 ms. This leaves out saving. Cloudflare's own figures are in its dashboard.
 - Safari, Firefox and real phones. The browser tests play in Chromium at 1440 by 900. The phone layout was only looked at
   in Chromium at 390 by 844.
 - Four players on a screen lower than 900 pixels: the list of players scrolls there. It can also scroll late in a game,
@@ -73,7 +74,8 @@ Only `apps/server` knows about Cloudflare. The fallback is Node + `ws` + SQLite 
 | Card names and text | [LederCards/cards](https://github.com/LederCards/cards) | Official wording. It has no costs or copy counts, and a few typos to fix |
 
 Spot checks of the deck (5 cards) and quests (9 of 15) matched Leder's card images. Map paths agree across three
-independent projects. **Forest layout and faction tracks rest on one source**, so check them against a physical copy.
+independent projects. On 2026-12-22 the owner compared the boards, characters, map, quests and card costs with a physical
+copy. **Everything matched.**
 
 **Cards use the official text. All graphics are our own**: board, pieces, icons and card art.
 
@@ -279,14 +281,8 @@ recommended reach (5.2.1). With two players, that means Marquise and Eyrie are t
 
 ### Deployment
 
-Cloudflare builds and publishes the app from GitHub on every push, so no access key is stored anywhere. The game lives on
-its `workers.dev` address, and **`albertd.com/root` redirects there**. DNS stays at Porkbun. `albertd.com` is
-hosted on Vercel, so the redirect goes in that site's `vercel.json`. It's temporary, so that browsers don't remember an
-old address:
-
-```json
-{ "redirects": [{ "source": "/root", "destination": "https://<game address>", "permanent": false }] }
-```
+Cloudflare builds and publishes `main` from GitHub on every push, so no access key is stored anywhere. The game lives at
+<https://root-game.albertd.workers.dev/>. Nothing on `albertd.com` points to it.
 
 Settings for the Cloudflare project, with the root directory left at the repository root:
 
@@ -340,13 +336,13 @@ tester that writes tests from the Law without reading the implementation.
 |---|---|
 | Rule interactions take far longer than the UI | One pull request per faction; tests by Law number; random bots with every faction |
 | 10 ms CPU limit on Cloudflare's free plan | Measure on the first deploy; the paid plan is $5/month |
-| Wrong board or card values | Compare with a physical copy using [docs/check](check/README.md). **Not done yet** |
+| Wrong board or card values | Compared with a physical copy: all correct. Do the same for new content |
 | Always asking about ambushes slows long games | Players can pre-set "decline ambushes until my next turn". **Not built yet** |
 
 ## 10. Open questions
 
 1. ~~Is Cloudflare fine?~~ Yes.
-2. ~~Does someone own the physical game?~~ Yes. The values to compare are in [docs/check](check/README.md).
+2. ~~Does someone own the physical game?~~ Yes, and the printed values match it.
 3. **Show the Alliance's supporter count to everyone?** The Law hides the cards but never mentions the count. Built as yes, unless you object.
 
 Existing alternatives: [Root Digital](https://ledergames.com/products/root-digital) and the free, open-source

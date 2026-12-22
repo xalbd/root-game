@@ -6,7 +6,7 @@ export const BUILDINGS = ['sawmill', 'workshop', 'recruiter'] as const;
 export type Building = (typeof BUILDINGS)[number];
 export const BUILDING_COUNT = 6;
 
-/** Printed on the faction board, from left to right. docs/check lists the same for comparing with a real board. */
+/** Printed on the faction board, from left to right. Checked against a physical copy. */
 export const TRACKS = {
   cost: [0, 1, 2, 3, 3, 4],
   points: {

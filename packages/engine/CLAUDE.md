@@ -19,8 +19,8 @@ before writing a faction, card effect or trigger. It has a table of which rule u
   view-only.
 - A pawn can be in a forest, so a seat may have no clearing. It is no warrior: it never rules, and is never removed.
 - `actor` is who moves pieces and `seat` is whose they are. They differ when the Vagabond moves an ally's warriors.
-- Printed numbers live in one table per faction (`board.ts`). `test/check.test.ts` compares them with
-  `docs/check/README.md`, so change both.
+- Printed numbers live in one table per faction (`board.ts`). They, and `content/`, were checked against a
+  physical copy, so change one only with a copy at hand.
 
 ## Tests
 

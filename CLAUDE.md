@@ -5,7 +5,6 @@ expansions can be added.
 
 - [docs/PLAN.md](docs/PLAN.md): goals, progress, architecture, our rulings, milestones. Read "Where we are" first.
 - [docs/ENGINE.md](docs/ENGINE.md): how to write a faction or card effect.
-- [docs/check/README.md](docs/check/README.md): printed numbers to compare with a physical copy.
 
 ## Commands
 
