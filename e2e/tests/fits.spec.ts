@@ -1,40 +1,43 @@
 import { expect, test } from './fixtures.ts';
-import { change, choose, startGameOfFour, whoDecides } from './play.ts';
+import type { Person } from './person.ts';
+import { attack, change, choose, startGame, startGameOfFour, untilActing } from './play.ts';
 
-test('everyone is in sight on a laptop, and in a battle everything beside the map is', async ({ meet }) => {
+/** How far this part of the page can be scrolled further down. */
+const below = ({ page }: Person, selector: string) =>
+  page.locator(selector).evaluate((x) => x.scrollHeight - x.clientHeight - x.scrollTop);
+
+test('everyone is in sight on a laptop', async ({ meet }) => {
   const { players } = await startGameOfFour(meet);
-  /** How far this part of the page can be scrolled further down. */
-  const below = (page: (typeof players)[number]['page'], selector: string) =>
-    page.locator(selector).evaluate((x) => x.scrollHeight - x.clientHeight - x.scrollTop);
-
   // What a browser's own bars leave of a small laptop. Late in a game, the list may scroll there.
-  for (const { page } of players) {
-    const usual = page.viewportSize();
-    await page.setViewportSize({ width: 1280, height: 720 });
-    await expect.poll(() => below(page, '[data-part="players"]'), 'players cut off').toBeLessThanOrEqual(1);
-    if (usual) await page.setViewportSize(usual);
+  for (const player of players) {
+    await player.page.setViewportSize({ width: 1280, height: 720 });
+    await expect.poll(() => below(player, '[data-part="players"]'), 'players cut off').toBeLessThanOrEqual(1);
   }
+});
 
+test('in a battle, everything beside the map is in sight', async ({ meet }) => {
+  const { cats, birds, players } = await startGame(meet);
+  // The Eyrie are asked about an ambush only while they hold a card.
   for (;;) {
-    const asked = await whoDecides(players);
-    const isAmbush = await asked.actions.getByText('You are being attacked').isVisible();
-    if (isAmbush) {
-      await asked.button('Hide the list of choices').click();
-      expect(await below(asked.page, '[data-part="log"]'), 'cut off in the battle').toBeLessThanOrEqual(1);
-      await expect(asked.log).toBeHidden();
-      await asked.button('All choices').click();
-    }
-    await change(players, () => choose(asked));
-    if (!isAmbush) continue;
-    for (const { log, page } of players) {
-      if (!(await log.isVisible())) continue;
-      await expect
-        .poll(() => below(page, '[aria-labelledby="log-title"] ol'), 'the newest line of the log is in sight')
-        .toBeLessThanOrEqual(1);
-      if (await page.locator('[data-part="actions"]').getByRole('button').count()) continue;
-      const { height = 0 } = (await log.boundingBox()) ?? {};
-      expect(height, 'height of the log beside a battle').toBeGreaterThan(110);
-    }
-    return;
+    await untilActing(cats, players);
+    await attack(cats, birds, players);
+    if (await birds.actions.getByText('You are being attacked').isVisible()) break;
+    while (await cats.mustDecide()) await change(players, () => choose(cats));
+  }
+  await birds.button('Hide the list of choices').click();
+  expect(await below(birds, '[data-part="log"]'), 'cut off in the battle').toBeLessThanOrEqual(1);
+  await expect(birds.log).toBeHidden();
+  await birds.button('All choices').click();
+  await change(players, () => choose(birds));
+
+  for (const player of players) {
+    const { log, page } = player;
+    if (!(await log.isVisible())) continue;
+    await expect
+      .poll(() => below(player, '[aria-labelledby="log-title"] ol'), 'the newest line of the log is in sight')
+      .toBeLessThanOrEqual(1);
+    if (await page.locator('[data-part="actions"]').getByRole('button').count()) continue;
+    const { height = 0 } = (await log.boundingBox()) ?? {};
+    expect(height, 'height of the log beside a battle').toBeGreaterThan(110);
   }
 });

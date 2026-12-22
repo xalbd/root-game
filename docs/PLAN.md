@@ -27,7 +27,8 @@ a working layout, and any more work on it comes last (milestone 7).
 - A real screen reader. A browser test runs [axe](https://github.com/dequelabs/axe-core) on every screen, which finds
   missing names, bad contrast and the like, but not whether a turn makes sense by ear.
 - Dragging with a finger on a real device.
-- Safari, Firefox and real phones. The browser tests play in Chromium at 1440 by 900, and one of them at the
+- Safari itself and real phones. CI plays part of the browser tests in Firefox and in WebKit, which Safari is made of,
+  but not on a Mac. All browser tests play in Chromium at 1440 by 900, and one of them at the
   size of an iPhone 13.
 - Four players late in a game in a window lower than 900 pixels: the list of players may scroll there. Early in a game it
   fits down to 1280 by 720 (`e2e/tests/fits.spec.ts`). At 900 it always fits, also when everyone has

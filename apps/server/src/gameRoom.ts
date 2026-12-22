@@ -109,6 +109,8 @@ export class GameRoom extends DurableObject<Env> {
   }
 
   override webSocketClose(ws: WebSocket) {
+    // Without an answer the browser waits for one, 20 seconds in Firefox, and then reports a broken connection.
+    ws.close();
     this.#disconnected(ws);
   }
 
