@@ -1,0 +1,79 @@
+import type { FactionEvent } from '../../core/events.ts';
+import { type Ctx, clearingAt, type Game } from '../../core/module.ts';
+import type { ClearingId, Seat } from '../../core/types.ts';
+import { seatOf } from '../../rules/hooks.ts';
+import { pawnAt, warriorsAt } from '../../rules/queries.ts';
+import type { Character, Relationship } from './board.ts';
+
+/** `aided` counts Aids this turn that haven't improved the relationship yet (Law 9.2.9.1.1). */
+export type Relation = { status: Relationship; aided: number };
+export type Own = {
+  character: Character | null;
+  /** Indifferent if missing (Law 9.3.6). */
+  relations: Record<Seat, Relation>;
+};
+export type OwnEvent =
+  | { type: 'characterChosen'; character: Character }
+  | { type: 'aided'; seat: Seat; count: number }
+  | { type: 'relationshipChanged'; seat: Seat; status: Relationship }
+  /** Aids only add up within a turn. */
+  | { type: 'aidsExpired' };
+
+export function evolve(own: Own, e: OwnEvent): void {
+  switch (e.type) {
+    case 'characterChosen':
+      own.character = e.character;
+      return;
+    case 'aided':
+      own.relations[e.seat] = { status: own.relations[e.seat]?.status ?? 'indifferent', aided: e.count };
+      return;
+    case 'relationshipChanged':
+      own.relations[e.seat] = { status: e.status, aided: 0 };
+      return;
+    case 'aidsExpired':
+      for (const relation of Object.values(own.relations)) relation.aided = 0;
+      return;
+    default:
+      e satisfies never;
+      throw new Error('unknown event');
+  }
+}
+/** The faction board lies open. */
+export function redact(e: OwnEvent): FactionEvent {
+  switch (e.type) {
+    case 'characterChosen':
+    case 'aided':
+    case 'relationshipChanged':
+    case 'aidsExpired':
+      return e;
+    default:
+      e satisfies never;
+      throw new Error('this event has no visibility rule');
+  }
+}
+export const record = (c: Ctx, seat: Seat, event: OwnEvent) => c.emit({ type: 'faction', seat, event });
+
+const ownOf = (g: Game, seat: Seat) => seatOf(g, seat).own as Own;
+export const characterOf = (g: Game, seat: Seat): Character | null => ownOf(g, seat).character;
+export const relationOf = (g: Game, seat: Seat, to: Seat): Relation =>
+  ownOf(g, seat).relations[to] ?? { status: 'indifferent', aided: 0 };
+export const isHostile = (g: Game, seat: Seat, to: Seat): boolean =>
+  relationOf(g, seat, to).status === 'hostile';
+
+/** Everybody else. A coalition partner keeps their relationship. */
+export const othersOf = (g: Game, seat: Seat): Seat[] => [...g.s.seats.keys()].filter((x) => x !== seat);
+/** Allied factions with warriors here (Law 9.2.9.2). */
+export const alliesAt = (g: Game, seat: Seat, at: ClearingId): Seat[] =>
+  othersOf(g, seat).filter((x) => relationOf(g, seat, x).status === 'allied' && warriorsAt(g, at, x) > 0);
+
+/** Null in a forest, or during setup. */
+export function clearingOf(g: Game, seat: Seat): ClearingId | null {
+  const pawn = pawnAt(g, seat);
+  return pawn && clearingAt(pawn);
+}
+/** For what can only happen in a clearing. */
+export function hereOf(g: Game, seat: Seat): ClearingId {
+  const here = clearingOf(g, seat);
+  if (here === null) throw new Error('the Vagabond is not in a clearing');
+  return here;
+}

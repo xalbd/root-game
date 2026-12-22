@@ -5,8 +5,12 @@ import { autumn as map } from '../src/content/autumn.ts';
 import { baseDeck } from '../src/content/baseDeck.ts';
 import { forestOutline } from '../src/content/forests.ts';
 import { quests } from '../src/content/quests.ts';
+import { drawCount, SYMPATHY_TRACK } from '../src/factions/alliance/board.ts';
 import { TRACKS } from '../src/factions/marquise/board.ts';
+import { CHARACTERS, STEPS } from '../src/factions/vagabond/board.ts';
+import { SPECIAL } from '../src/factions/vagabond/special.ts';
 import type { CardInfo } from '../src/index.ts';
+import { put, Scene } from './scene.ts';
 
 /* docs/check is what people compare with their own copy of the game. These tests keep it equal to the data. */
 
@@ -55,6 +59,31 @@ describe('the checklist lists the same', () => {
       /Extra card draws: with the (\d)rd recruiter built, and again with the (\d)th\./,
     );
     expect(draws?.slice(1).map(Number)).toEqual(TRACKS.extraDraws);
+  });
+  test('the sympathy track of the Alliance', () => {
+    const { cost, points } = SYMPATHY_TRACK;
+    expect(table('| | 1st | 2nd | 3rd | 4th | 5th | 6th | 7th | 8th | 9th | 10th |')).toEqual([
+      ['Supporters to spend', ...cost.map(String)],
+      ['Points', ...points.map(String)],
+    ]);
+    expect(readme).toContain('Extra card draws: one for each base on the map.');
+    const s = new Scene(['alliance', 'birds'], (x) => put(x, 0, 'base-fox', 'a1'));
+    expect(drawCount(s.g, 0)).toBe(2);
+  });
+  test('the relationships of the Vagabond', () => {
+    const ours = Object.values(STEPS).map(({ aids, points }) => [String(aids), String(points)]);
+    expect(table('| Moving to | Cards aided that turn | Points |').map((row) => row.slice(1))).toEqual(ours);
+  });
+  test('the characters of the Vagabond', () => {
+    const names = { steal: 'Steal', dayLabor: 'Day Labor', hideout: 'Hideout' };
+    expect(table('| Character | Starting items | Special action | Exhausts |')).toEqual(
+      Object.values(CHARACTERS).map(({ name, items, action }) => [
+        name,
+        items.join(', '),
+        names[action],
+        SPECIAL[action].pays,
+      ]),
+    );
   });
   test('forests', () => {
     expect(table('| Forest | Clearings |')).toEqual(

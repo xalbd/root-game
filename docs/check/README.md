@@ -42,6 +42,18 @@ Extra card draws: one for each base on the map.
 | 3rd space | 2 | 2 |
 | Allied | 3 | 2 |
 
+**Vagabond characters**. The special action exhausts the item in the last column.
+
+| Character | Starting items | Special action | Exhausts |
+|---|---|---|---|
+| Thief | boot, torch, tea, sword | Steal | torch |
+| Tinker | boot, torch, bag, hammer | Day Labor | torch |
+| Ranger | boot, torch, crossbow, sword | Hideout | torch |
+
+- **Steal**: take a random card from a player with faction pieces in your clearing.
+- **Day Labor**: take a card matching your clearing from the discard pile.
+- **Hideout**: repair three items, then immediately end Daylight.
+
 Also: what letter is on the setup side of each faction board (A, B, C, D)?
 
 ## 2. Autumn map

@@ -32,6 +32,12 @@ export function suitsOf(g: Game, clearing: ClearingId): Suit[] {
   return [getClearing(mapOf(g), clearing).suit];
 }
 
+/** What a player calls a clearing: "Mouse 5", as on the board. */
+export function placeName(g: Game, clearing: ClearingId): string {
+  const suit = suitsOf(g, clearing)[0] ?? 'clearing';
+  return `${suit.charAt(0).toUpperCase()}${suit.slice(1)} ${clearing.replace(/^c/, '')}`;
+}
+
 export function adjacentTo(g: Game, clearing: ClearingId): ClearingId[] {
   return mapOf(g).paths.flatMap(([a, b]) => (a === clearing ? [b] : b === clearing ? [a] : []));
 }

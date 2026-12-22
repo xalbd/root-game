@@ -1,0 +1,102 @@
+import type { Option } from '../../core/decisions.ts';
+import type { Ctx, Game, Hooks } from '../../core/module.ts';
+import { clearingAt } from '../../core/module.ts';
+import type { ClearingId, Json, Location, Seat } from '../../core/types.ts';
+import { inClearing, movePieces } from '../../rules/pieces.ts';
+import {
+  adjacentForests,
+  adjacentTo,
+  clearingsAround,
+  forestsAt,
+  mayMove,
+  pawnAt,
+  warriorsAt,
+} from '../../rules/queries.ts';
+import { pay, readyItems } from './items.ts';
+import { alliesAt, isHostile, othersOf } from './state.ts';
+
+const inForest = (forest: string): Location => ({ at: 'forest', forest });
+
+function clearingsNextTo(g: Game, place: Location): Location[] {
+  const next = place.at === 'forest' ? clearingsAround(g, place.forest) : adjacentTo(g, place.clearing);
+  return next.map(inClearing);
+}
+function forestsNextTo(g: Game, place: Location): Location[] {
+  const next = place.at === 'forest' ? adjacentForests(g, place.forest) : forestsAt(g, place.clearing);
+  return next.map(inForest);
+}
+
+/**
+ * Every way to go to one of these places: alone, or with warriors of one Allied faction (Law 9.2.9.2.2). They are
+ * forced, so their own faction must be allowed to make this move (1.5.5).
+ */
+function waysTo(g: Game, seat: Seat, places: Location[], action: string, label: string): Option[] {
+  const from = pawnAt(g, seat);
+  if (!from) return [];
+  return places.flatMap((to) => {
+    const name = to.at === 'forest' ? to.forest : to.clearing;
+    const alone: Option = {
+      id: `${action}:${name}`,
+      action,
+      label: to.at === 'forest' ? `${label} into forest ${name}` : label,
+      subject: { type: 'pawn', seat },
+      from,
+      to,
+    };
+    if (from.at === 'forest' || to.at === 'forest') return [alone];
+    const together = alliesAt(g, seat, from.clearing)
+      .filter((ally) => mayMove(g, ally, from.clearing, to.clearing))
+      .map(
+        (ally): Option => ({
+          ...alone,
+          id: `${alone.id}:with:${ally}`,
+          label: `${label} along with`,
+          target: ally,
+          param: { type: 'count', min: 1, max: warriorsAt(g, from.clearing, ally) },
+        }),
+      );
+    return [alone, ...together];
+  });
+}
+
+/** Carry out a choice from `waysTo`. */
+function go(c: Ctx, seat: Seat, o: Option, param: Json | undefined) {
+  const from = pawnAt(c, seat);
+  const to = o.to;
+  if (!from || (to?.at !== 'clearing' && to?.at !== 'forest')) throw new Error(`${o.id} is not a move`);
+  const along =
+    o.target === undefined ? [] : [{ seat: o.target, kind: 'warrior' as const, count: Number(param) }];
+  movePieces(c, { actor: seat, from, to, pieces: [{ seat, kind: 'pawn', count: 1 }, ...along] });
+}
+
+/** Law 9.4.2. Free, into hostile clearings too. */
+export function slipOptions(g: Game, seat: Seat): Option[] {
+  const pawn = pawnAt(g, seat);
+  if (!pawn) return [];
+  return waysTo(g, seat, [...clearingsNextTo(g, pawn), ...forestsNextTo(g, pawn)], 'slip', 'Slip');
+}
+export const takeSlip = go;
+
+/** Law 9.2.9.3.2. */
+export const extraBoots = (g: Game, seat: Seat, to: ClearingId): number =>
+  othersOf(g, seat).some((x) => isHostile(g, seat, x) && warriorsAt(g, to, x) > 0) ? 1 : 0;
+
+/** Any move but a Slip. The boot that the Move action itself takes (9.5.1) isn't counted here. */
+export const ownMoves: NonNullable<Hooks['ownMoves']> = {
+  options(g, { seat }, from) {
+    const pawn = pawnAt(g, seat);
+    if (!pawn || (from && (pawn.at !== 'clearing' || !from(pawn.clearing)))) return [];
+    const boots = readyItems(g, seat, 'boot').length;
+    const places = clearingsNextTo(g, pawn).filter((to) => {
+      const at = clearingAt(to);
+      return at !== null && extraBoots(g, seat, at) <= boots;
+    });
+    return waysTo(g, seat, places, 'move', 'Move');
+  },
+  take(c, { seat }, o, param) {
+    if (o.to?.at !== 'clearing') throw new Error(`${o.id} is not a move`);
+    const extra = extraBoots(c, seat, o.to.clearing);
+    if (extra > 0) pay(c, seat, 'boot', extra);
+    go(c, seat, o, param);
+  },
+};
