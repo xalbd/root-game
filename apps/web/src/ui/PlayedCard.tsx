@@ -32,7 +32,7 @@ export function PlayedCard({ card, onOpen }: Props) {
       aria-pressed={isChosen}
       title={options.length === 1 ? options[0]?.label : `Use ${name}`}
       className={`board-action board-action-can ${isChosen ? 'board-action-on' : 'board-piece-can'} max-w-full gap-1 rounded-full! py-0.5 pr-2 pl-0.5`}
-      onClick={() => gesture({ type: 'pick', picks: { action } })}
+      onClick={() => gesture({ type: 'pick', picks: { action }, isBrief: true })}
     >
       <SuitIcon suit={suit} className="size-4.5" />
       <span className="truncate">{name}</span>

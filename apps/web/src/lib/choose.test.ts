@@ -276,3 +276,16 @@ test('the board goes on with the turn, but gives no answers', () => {
   expect(isNextStep(d, 'takeNothing')).toBe(false);
   expect(isNextStep({ ...d, kind: 'battle.effect' }, 'done')).toBe(false);
 });
+
+test('a button that names only the action does not spend a card unseen', () => {
+  const d = ask([
+    { action: 'overwork', subject: held('anvil-fox-1'), from: { at: 'hand', seat: 0 }, to: place('c1') },
+    { action: 'recruit' },
+  ]);
+  const brief = (action: string): Gesture => ({ type: 'pick', picks: { action }, isBrief: true });
+  expect(play(d, brief('overwork'))).toMatchObject({ chosen: undefined, stage: { at: 'confirm' } });
+  expect(play(d, brief('overwork'), confirm).chosen).toEqual({ optionId: 'o0' });
+  expect(play(d, brief('recruit')).chosen).toEqual({ optionId: 'o1' });
+  // In the list of choices the button says all of it.
+  expect(play(d, pick({ action: 'overwork' })).chosen).toEqual({ optionId: 'o0' });
+});

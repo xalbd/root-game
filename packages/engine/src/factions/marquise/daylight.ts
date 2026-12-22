@@ -171,7 +171,7 @@ function overworkOptions(g: Game, seat: Seat): Option[] {
       .map((card) => ({
         id: `overwork:${at}:${card}`,
         action: 'overwork',
-        label: `Overwork with ${getCard(card).name}`,
+        label: `Overwork: ${getCard(card).name} for 1 wood`,
         subject: { type: 'card', card },
         from: { at: 'hand', seat },
         to: inClearing(at),
