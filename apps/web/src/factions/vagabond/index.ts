@@ -1,0 +1,87 @@
+import type { VagabondSummary } from '@root/engine';
+import { count } from '../../lib/names.ts';
+import { SHAPES } from '../shapes.ts';
+import type { FactionUi } from '../types.ts';
+import { VagabondDetails } from './Details.tsx';
+import { MASK } from './icons.ts';
+import { VagabondStrip } from './Strip.tsx';
+import { sentence } from './words.ts';
+
+/** Used up by actions. Tea, coins and bags are worth more face up. */
+const FOR_ACTIONS = ['boot', 'sword', 'torch', 'crossbow', 'hammer'];
+
+export const vagabond: FactionUi = {
+  id: 'vagabond',
+  name: 'Vagabond',
+  color: 'grey',
+  shape: SHAPES.raccoon,
+  emblem: MASK,
+  intro: {
+    style:
+      'You wander alone with a bag of items, and every action uses one up for a while. Explore ruins, complete quests, and help the others or rob them.',
+    difficulty: 'Medium: no army to run, but many choices',
+  },
+  pieces: {},
+  deciding: {
+    'vagabond.character': 'choosing a character',
+    'vagabond.forest': 'choosing where to start',
+    'vagabond.refresh': 'refreshing items',
+    'vagabond.slip': 'deciding whether to slip away',
+    'vagabond.aid': 'choosing what to take for their aid',
+    'vagabond.ally': 'deciding whether to fight with an ally',
+    'vagabond.damage': 'choosing which items are damaged',
+    'vagabond.capacity': 'choosing which items to leave behind',
+  },
+  actions: {
+    move: 'Move',
+    explore: 'Explore the ruin',
+    quest: 'Complete a quest',
+    aid: 'Aid',
+    battle: 'Battle',
+    strike: 'Strike',
+    steal: 'Steal',
+    dayLabor: 'Day Labor',
+    craft: 'Craft a card',
+    repair: 'Repair an item',
+    hideout: 'Hideout',
+    slip: 'Slip',
+    takeItem: 'Take an item',
+    placePawn: 'Start',
+    chooseCharacter: 'Choose a character',
+  },
+  spreads: {
+    refresh: (n) => `choose which ${count(n, 'item')} to turn face up`,
+    aid: () => 'choose which item to turn face down for it',
+    hideout: (n) => `choose which ${count(n, 'item')} to repair`,
+    damage: (n) => `choose which ${count(n, 'item')} to damage`,
+    removeItems: (n) => `choose which ${count(n, 'item')} to lose for good`,
+  },
+  piles: { questDeck: 'quest deck', quests: 'open quests', questsDone: 'completed quests' },
+  undoable: ['move', 'slip', 'ally'],
+  usesItems: true,
+  strength: ({ items }) => count(items.filter((i) => i.item === 'sword' && !i.damaged).length, 'sword'),
+  warning(option, { summary, items }) {
+    const { relationships } = summary as VagabondSummary;
+    const isPeaceful = option.target !== undefined && relationships[option.target]?.status !== 'hostile';
+    switch (option.action) {
+      case 'strike':
+        return isPeaceful && option.subject?.type === 'warrior'
+          ? 'Removing a warrior turns this player hostile.'
+          : null;
+      case 'battle':
+        return isPeaceful
+          ? "Dice decide it, so you can't simply take it back. If you remove any warriors, this player turns hostile."
+          : null;
+      case 'end': {
+        const left = items.filter((i) => !i.exhausted && !i.damaged && FOR_ACTIONS.includes(i.item)).length;
+        if (left === 0) return null;
+        return `You have ${count(left, 'item')} left to act with. Ending your turn draws cards, so it can't simply be undone.`;
+      }
+      default:
+        return null;
+    }
+  },
+  sentence,
+  Strip: VagabondStrip,
+  Details: VagabondDetails,
+};

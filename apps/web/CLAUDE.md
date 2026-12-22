@@ -23,8 +23,9 @@ Shared code never names a faction. It asks `factions/index.ts`, which lists one 
 1. Make `factions/<id>/` with a `FactionUi` (see `factions/types.ts`): name, colour, shape, emblem, pieces, words for its
    decisions and actions, and `sentence` for its own log events. The order of `actions` is the order of the buttons.
 2. Add a `Strip` for the panel that is always open, and `Details` for the rest. Both read the summary type that the
-   engine exports. Delete its stand-in from `factions/practice.ts`.
-3. Add its id to `OFFERED_FACTIONS` in the engine. The lobby and the server follow, and there is a seat more.
+   engine exports. A faction whose items are more than crafted ones sets `usesItems` and shows them with
+   `ui/HeldItems.tsx`.
+3. Add its id to `OFFERED_FACTIONS` in the engine. The lobby and the server follow.
 
 ## Easy to get wrong
 
@@ -32,8 +33,11 @@ Shared code never names a faction. It asks `factions/index.ts`, which lists one 
   `causesTurmoil`, a card given to another player, or whatever the faction's own `warning` finds, such as ending a turn
   with actions left.
 - A click on a thing before an action is chosen never acts at once, because nobody has said what they want to do.
+- An option about another player asks for confirmation too, unless the faction lists its action as `undoable`.
+- Four players only just fit beside the map at 1440 by 900, so a line more in a `Strip` needs one less elsewhere.
+- Anything with `sr-only` inside a list that scrolls needs a `relative` parent there, or the whole page grows.
 - If all options are about one thing, `mainQuestion` skips the list of actions and asks directly. Ways out sit beside it.
 - During setup the engine already says that the first seat has the turn. Use `isSettingUp`.
 - The row below the map has a fixed height, so that the map never moves. Long content scrolls inside it.
-- `test/fixtures.ts` has `realGame` (Marquise and Eyrie, set up), `allianceGame` (all three, Alliance first) and
-  `newGame` (simple factions that nobody is offered).
+- `test/fixtures.ts` has `realGame` (Marquise and Eyrie, set up), `allianceGame` (those two and the
+  Alliance, which goes first), `vagabondGame` (the same with the Vagabond) and `newGame` (simple factions that nobody is offered).

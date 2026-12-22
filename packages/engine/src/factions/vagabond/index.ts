@@ -25,7 +25,8 @@ import {
 } from './state.ts';
 import { ownMoves } from './travel.ts';
 
-export type { Relationship } from './board.ts';
+export type { Character, Relationship } from './board.ts';
+export type { OwnEvent as VagabondEvent } from './state.ts';
 export type VagabondSummary = {
   character: Character | null;
   relationships: Record<

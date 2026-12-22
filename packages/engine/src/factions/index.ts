@@ -7,7 +7,7 @@ import { practiceFaction } from './practice/index.ts';
 import { vagabond } from './vagabond/index.ts';
 
 /** What players can choose from. A faction that is added here appears in the lobby. */
-export const OFFERED_FACTIONS: FactionId[] = ['marquise', 'eyrie', 'alliance'];
+export const OFFERED_FACTIONS: FactionId[] = ['marquise', 'eyrie', 'alliance', 'vagabond'];
 
 /** For tests only. */
 export const TOY_FACTIONS: FactionId[] = ['orange', 'blue', 'green', 'grey'];

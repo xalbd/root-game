@@ -63,17 +63,6 @@ const ITEMS: Record<Item, string> = {
     'M3 8a6 2.5 0 1 0 12 0a6 2.5 0 1 0-12 0v8q0 2.5 6 2.5M3 12q0 2.5 6 2.5M9.5 16.5a5.5 2.5 0 1 0 11 0a5.5 2.5 0 1 0-11 0v2q0 2.5 5.5 2.5t5.5-2.5v-2M15 8v5',
   torch: 'M9 12h6l-1.5 9h-3zM12 2q5 4.5 3 10h-6q-2-4.5 3-10z',
 };
-const ITEM_NAMES: Record<Item, string> = {
-  boot: 'Boot',
-  bag: 'Bag',
-  crossbow: 'Crossbow',
-  hammer: 'Hammer',
-  sword: 'Sword',
-  tea: 'Tea',
-  coins: 'Coins',
-  torch: 'Torch',
-};
-export const itemName = (item: Item) => ITEM_NAMES[item];
 
 /** Say which item it is in text beside it. */
 export function ItemIcon({ item, className = 'size-8' }: { item: Item; className?: string }) {

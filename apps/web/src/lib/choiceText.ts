@@ -1,6 +1,5 @@
 import { type CardId, findCard, type Option, type Place, type Subject } from '@root/engine';
 import { factionUi } from '../factions/index.ts';
-import { itemName } from '../ui/icons.tsx';
 import {
   type Choice,
   cardOfThing,
@@ -43,6 +42,10 @@ export function groupName(options: readonly Option[], faction: string): string {
   return options.every((o) => o.label === first.label) ? first.label : actionName(first.action, faction);
 }
 
+/** For a button that stands alone, where a label such as "Steal a random card from" would lack its end. */
+export const startName = (options: readonly Option[], faction: string): string =>
+  options[0]?.target === undefined ? groupName(options, faction) : actionName(options[0].action, faction);
+
 const clearingOf = (p: Place | undefined) => (p?.at === 'clearing' ? p.clearing : null);
 
 export function placeName(p: Place, names: Names): string {
@@ -74,7 +77,7 @@ export function subjectName(s: Subject, names: Names): string {
     case 'card':
       return names.card(s.card);
     case 'item':
-      return itemName(s.item);
+      return names.item(s);
     case 'warrior':
       return `${names.seat(s.seat)}'s warriors`;
     case 'pawn':
@@ -90,21 +93,36 @@ const isOnMap = (p: Place | undefined): p is Place => p?.at === 'clearing' || p?
 export function describeOption(o: Option, names: Names, amount?: number): string {
   const from = isOnMap(o.from) && placeName(o.from, names);
   const to = isOnMap(o.to) && placeName(o.to, names);
+  // Someone else's warriors who come along with a pawn.
+  const along = o.target !== undefined && o.subject?.type === 'pawn' && amount !== undefined;
   return [
     o.label,
-    o.target !== undefined && names.seat(o.target),
-    amount !== undefined && (o.subject?.type === 'warrior' ? warriors(amount) : amount),
+    along
+      ? `${amount} of ${names.seat(o.target as number)}'s warriors`
+      : o.target !== undefined && names.seat(o.target),
+    amount !== undefined && !along && (o.subject?.type === 'warrior' ? warriors(amount) : amount),
     from && `from ${from}`,
     to && `${from ? 'to' : 'in'} ${to}`,
+    o.note && `(${o.note})`,
   ]
     .filter(Boolean)
     .join(' ');
 }
 
 /** Asks for one facet, and says what is known already. */
-export function question(facet: Facet, known: Picks, example: Option, label: string, names: Names): string {
+export function question(
+  facet: Facet,
+  known: Picks,
+  choices: readonly Choice[],
+  label: string,
+  names: Names,
+): string {
+  const options = choices.flatMap((c) => c.options);
+  const example = options[0] as Option;
   const at = (f: 'from' | 'to') => {
-    const id = clearingOfThing(known[f] ?? '');
+    const thing = known[f] ?? '';
+    if (thing.startsWith('forest:')) return `forest ${thing.slice('forest:'.length)}`;
+    const id = clearingOfThing(thing);
     return id === null ? null : names.clearing(id);
   };
   const [from, to] = [at('from'), at('to')];
@@ -114,10 +132,13 @@ export function question(facet: Facet, known: Picks, example: Option, label: str
     case 'to': {
       const card =
         example.subject?.type === 'card' && known.subject ? ` ${names.card(example.subject.card)}` : '';
-      if (example.to?.at !== 'clearing') return `${label}:${card} to where?`;
-      return from ? `${label} from ${from} to which clearing?` : `${label} in which clearing?`;
+      if (!isOnMap(example.to)) return `${label}:${card} to where?`;
+      const kind = example.to.at;
+      const where = options.every((o) => o.to?.at === kind) ? `which ${kind}` : 'which clearing or forest';
+      return from ? `${label} from ${from} to ${where}?` : `${label} in ${where}?`;
     }
     case 'target':
+      if (options.some((o) => o.target === undefined)) return `${label}${to ? ` to ${to}` : ''}: with whom?`;
       return `${label} whom${to ? ` in ${to}` : ''}?`;
     case 'subject':
     case 'card': {
@@ -129,6 +150,10 @@ export function question(facet: Facet, known: Picks, example: Option, label: str
   }
 }
 
+/** Only if it is true of all of them. */
+const noteOf = ([first, ...rest]: readonly Option[]) =>
+  first?.note && rest.every((o) => o.note === first.note) ? ` (${first.note})` : '';
+
 export function choiceLabel(facet: Facet, { options }: Choice, names: Names, faction: string): string {
   const [example] = options;
   switch (facet) {
@@ -137,10 +162,10 @@ export function choiceLabel(facet: Facet, { options }: Choice, names: Names, fac
     case 'from':
     case 'to': {
       const place = example[facet];
-      return place ? upper(placeName(place, names)) : example.label;
+      return place ? upper(placeName(place, names)) + noteOf(options) : example.label;
     }
     case 'target':
-      return example.target === undefined ? 'Nobody' : names.seat(example.target);
+      return example.target === undefined ? 'Alone' : names.seat(example.target);
     case 'subject':
       return example.subject ? subjectName(example.subject, names) : example.label;
     case 'card':
@@ -152,9 +177,9 @@ export function choiceLabel(facet: Facet, { options }: Choice, names: Names, fac
 
 /** For the list you get by clicking a clearing or a card first. */
 export function lookLabel({ picks, options }: Choice, names: Names, faction: string): string {
-  const label = groupName(options, faction);
-  if (picks.from) return `${label} from here`;
-  if (picks.to) return clearingOf(options[0].from) ? `${label} to here` : `${label} here`;
+  const label = startName(options, faction);
+  if (picks.from) return clearingOf(options[0].to) ? `${label} from here` : `${label} here`;
+  if (picks.to) return `${label} ${isOnMap(options[0].from) ? 'to here' : 'here'}${noteOf(options)}`;
   return options.length === 1 ? describeOption(options[0], names) : label;
 }
 

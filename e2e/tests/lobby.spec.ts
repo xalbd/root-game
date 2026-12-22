@@ -11,24 +11,27 @@ test('friends join by link, someone who joined twice is removed, and with factio
 
   const bob = await meet('Bob');
   await bob.open(link);
-  await expect(bob.page.getByRole('heading', { name: 'Players (1 of 3)' })).toBeVisible();
+  await expect(bob.page.getByRole('heading', { name: 'Players (1 of 4)' })).toBeVisible();
   await expect(bob.page.getByRole('heading', { name: 'Join this game' })).toBeVisible();
   await expect(bob.button('Start the game')).toHaveCount(0);
-  await expect(ann.page.getByRole('heading', { name: 'Players (1 of 3)' })).toBeVisible();
+  await expect(ann.page.getByRole('heading', { name: 'Players (1 of 4)' })).toBeVisible();
   const dot = await meet('Dot');
   await dot.open(link);
   await dot.join();
+  const eve = await meet('Eve');
+  await eve.open(link);
+  await eve.join();
   // Bob joins on his phone first, and then sits down at his computer.
   const phone = await meet('Bobby');
   await phone.open(link);
   await phone.join();
-  await expect(ann.page.getByRole('heading', { name: 'Players (3 of 3)' })).toBeVisible();
+  await expect(ann.page.getByRole('heading', { name: 'Players (4 of 4)' })).toBeVisible();
   await expect(bob.page.getByRole('heading', { name: 'All seats are taken' })).toBeVisible();
   await expect(ann.button('Remove Bobby')).toHaveCount(0);
   await phone.closeTab();
   await ann.button('Remove Bobby').click();
   for (const p of [ann, bob]) {
-    await expect(p.page.getByRole('heading', { name: 'Players (2 of 3)' })).toBeVisible();
+    await expect(p.page.getByRole('heading', { name: 'Players (3 of 4)' })).toBeVisible();
     await expect(p.page.getByText('Bobby')).toHaveCount(0);
   }
   await bob.join();
@@ -40,15 +43,16 @@ test('friends join by link, someone who joined twice is removed, and with factio
   await ann.button('Play Eyrie Dynasties').click();
   await expect(bob.button('Play Eyrie Dynasties')).toHaveCount(0);
   await dot.button('Play Woodland Alliance').click();
-  await expect(ann.page.getByText('Waiting for Bob to choose a faction.')).toBeVisible();
+  await expect(ann.page.getByText('Waiting for Eve and Bob to choose a faction.')).toBeVisible();
   await expect(ann.button('Start the game')).toBeDisabled();
   await ann.button('Play Marquise de Cat').click();
+  await eve.button('Play Vagabond').click();
   await bob.button('Play Eyrie Dynasties').click();
   await expect(ann.button('Start the game')).toBeEnabled();
   await expect(ann.page.getByText(/may not meet often enough/)).toHaveCount(0);
   await ann.button('Start the game').click();
-  for (const p of [ann, bob, dot]) {
-    await expect.poll(async () => (await p.turnOrder()).toSorted()).toEqual(['Ann', 'Bob', 'Dot']);
+  for (const p of [ann, bob, dot, eve]) {
+    await expect.poll(async () => (await p.turnOrder()).toSorted()).toEqual(['Ann', 'Bob', 'Dot', 'Eve']);
     await expect.poll(async () => (await p.cards()).length).toBe(3);
   }
   await expect(phone.page.getByRole('heading', { name: 'This game has already started' })).toBeVisible();

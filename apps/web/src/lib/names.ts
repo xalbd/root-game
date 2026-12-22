@@ -4,11 +4,40 @@ import {
   type ClearingId,
   type FactionId,
   findCard,
+  findQuest,
   getMap,
+  type HeldItem,
+  type Item,
   type Seat,
 } from '@root/engine';
 import type { PlayerInfo, RoomState } from '@root/protocol';
 import { factionUi } from '../factions/index.ts';
+
+const ITEM_NAMES: Record<Item, string> = {
+  boot: 'Boot',
+  bag: 'Bag',
+  crossbow: 'Crossbow',
+  hammer: 'Hammer',
+  sword: 'Sword',
+  tea: 'Tea',
+  coins: 'Coins',
+  torch: 'Torch',
+};
+/** In the middle of a sentence. */
+export const ITEMS_IN_TEXT: Record<Item, string> = {
+  boot: 'boots',
+  bag: 'a bag',
+  crossbow: 'a crossbow',
+  hammer: 'a hammer',
+  sword: 'a sword',
+  tea: 'tea',
+  coins: 'coins',
+  torch: 'a torch',
+};
+export const itemName = (item: Item) => ITEM_NAMES[item];
+/** Empty for an item that is face up and undamaged. Other factions' crafted items always are. */
+export const itemState = (item: Pick<HeldItem, 'exhausted' | 'damaged'> | undefined) =>
+  [item?.damaged && 'damaged', item?.exhausted && 'face down'].filter(Boolean).join(', ');
 
 export const suitName = (suit: CardSuit) => suit.charAt(0).toUpperCase() + suit.slice(1);
 
@@ -42,11 +71,18 @@ export interface Names {
   shortClearing: (id: ClearingId) => string;
   /** "Root Tea (Mouse)", because several cards share a name. */
   card: (id: CardId) => string;
+  /** "Sword", or "Sword (damaged, face down)", because which of them is chosen matters. */
+  item: (piece: { id: string; item: Item }) => string;
   /** "a sawmill", "3 wood" */
   pieces: (piece: { seat: Seat; kind: string; name: string; count: number }) => string;
 }
 
-export function makeNames(players: PlayerInfo[], factions: FactionId[], mapId: string): Names {
+export function makeNames(
+  players: PlayerInfo[],
+  factions: FactionId[],
+  mapId: string,
+  held: HeldItem[] = [],
+): Names {
   const map = getMap(mapId);
   const shortClearing = (id: ClearingId) => {
     const suit = map.clearings.find((c) => c.id === id)?.suit;
@@ -68,9 +104,12 @@ export function makeNames(players: PlayerInfo[], factions: FactionId[], mapId: s
       return `${shortClearing(id)}${place ? ` (${place})` : ''}`;
     },
     card(id) {
-      const card = findCard(id);
-      // Quests and the like have no card data of their own.
+      const card = findCard(id) ?? findQuest(id);
       return card ? `${card.name} (${suitName(card.suit)})` : id;
+    },
+    item({ id, item }) {
+      const state = itemState(held.find((i) => i.id === id));
+      return `${itemName(item)}${state ? ` (${state})` : ''}`;
     },
     pieces({ seat, kind, name, count: n }) {
       if (kind === 'warrior') return warriors(n);

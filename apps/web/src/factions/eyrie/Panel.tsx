@@ -12,7 +12,7 @@ export function EyrieStrip({ seat, onCard }: PanelProps) {
   const { decree, leader, leadersLeft, points, turmoilCost } = seat.summary as EyrieSummary;
   const roostsLeft = seat.supply.roost ?? 0;
   return (
-    <div className="grid gap-1.5">
+    <div className="grid gap-1">
       <section aria-label="Decree" className="grid grid-cols-4 gap-1">
         {columns.map((column) => (
           <div key={column} className="rounded bg-paper p-1">

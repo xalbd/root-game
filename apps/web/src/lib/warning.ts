@@ -10,6 +10,7 @@ export const warningFor =
     if (own) return own;
     if (option.causesTurmoil) return 'This makes you fall into turmoil.';
     if (option.action === 'battle') return "Dice decide it, so you can't simply take it back.";
+    if (seat && factionUi(seat.faction).undoable?.includes(option.action)) return null;
     const { from, to } = option;
     const isGift = from?.at === 'hand' && to && 'seat' in to && to.seat !== from.seat;
     if (option.target !== undefined || isGift) return "You can't simply take this back.";

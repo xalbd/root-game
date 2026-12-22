@@ -33,6 +33,8 @@ export interface PanelProps {
   clearing: (id: string) => string;
   /** Where each of the seat's buildings and tokens is. */
   places: { name: string; at: string }[];
+  /** Everybody else, in turn order. */
+  others: { seat: Seat; faction: FactionId; name: string }[];
 }
 
 /** Everything the client knows about one faction. Shared code asks for it here and never names a faction. */
@@ -63,6 +65,12 @@ export interface FactionUi {
   secretPiles?: string[];
   /** Warriors kept on the faction board, such as officers. */
   boxed?: { one: string; many: string };
+  /** Actions that are about another player and can still be taken back, so they need no second look. */
+  undoable?: string[];
+  /** The panel shows this faction's items, because they are more than crafted ones. */
+  usesItems?: true;
+  /** What it fights with, if it has no warriors. */
+  strength?: (seat: SeatView) => string;
   /** Why an option needs a second look before it is taken, or null. */
   warning?: (option: Option, seat: SeatView) => string | null;
   sentence: (e: FactionEvent, words: Words) => string | null;

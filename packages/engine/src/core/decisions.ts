@@ -20,6 +20,8 @@ export interface Option {
   from?: Place;
   to?: Place;
   target?: Seat;
+  /** What sets it apart from others that look the same, such as "costs an extra boot". */
+  note?: string;
   /** A card this spends or gives, when that isn't the subject. */
   card?: CardId;
   /** Cards this costs when there is no choice between them. With a choice, they are in `param`. */

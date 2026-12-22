@@ -38,7 +38,7 @@ function waysTo(g: Game, seat: Seat, places: Location[], action: string, label: 
     const alone: Option = {
       id: `${action}:${name}`,
       action,
-      label: to.at === 'forest' ? `${label} into forest ${name}` : label,
+      label,
       subject: { type: 'pawn', seat },
       from,
       to,
@@ -91,7 +91,11 @@ export const ownMoves: NonNullable<Hooks['ownMoves']> = {
       const at = clearingAt(to);
       return at !== null && extraBoots(g, seat, at) <= boots;
     });
-    return waysTo(g, seat, places, 'move', 'Move');
+    return waysTo(g, seat, places, 'move', 'Move').map((o) =>
+      o.to?.at === 'clearing' && extraBoots(g, seat, o.to.clearing) > 0
+        ? { ...o, note: 'costs an extra boot' }
+        : o,
+    );
   },
   take(c, { seat }, o, param) {
     if (o.to?.at !== 'clearing') throw new Error(`${o.id} is not a move`);
