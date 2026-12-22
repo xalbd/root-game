@@ -82,3 +82,9 @@ test('the reasons are only sent to whoever decides', () => {
   expect(viewFor(game.state, seat).decisions[0]?.refused?.length).toBeGreaterThan(0);
   expect(JSON.stringify(viewFor(game.state, seat + 1))).not.toContain('refused');
 });
+
+test('the clearing that a move sets out from needs no reason', () => {
+  let draft: Draft = emptyDraft;
+  for (const g of [pick('move'), at('c1')]) ({ draft } = perform(d, draft, g, () => null));
+  expect(lastMistake(d, draft)).toEqual({ thing: clearingThing('c1'), why: null, isStart: true });
+});

@@ -75,8 +75,8 @@ test('names whose item can be taken', () => {
 test('several things at once', () => {
   const view = viewFor(realGame().state, 0);
   const [card] = view.hand;
-  expect(whereToClickThem([{ thing: `card:${card}` }], view, 2)).toBe('Click them in your hand.');
-  expect(whereToClickThem([{ thing: 'item:x:boot' }], view, 1)).toBe('Click it on your board.');
+  expect(whereToClickThem([{ thing: `card:${card}` }], view, 2)).toBe('Click 2 cards in your hand.');
+  expect(whereToClickThem([{ thing: 'item:x:boot' }], view, 1)).toBe('Click 1 item on your board.');
 });
 
 test('a question about players is answered on their faction boards', () => {

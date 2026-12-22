@@ -26,8 +26,15 @@ function find(d: Decision, { action, piece, from, at }: Tried): Refused | null {
   return fits.toSorted((a, b) => exactness(b) - exactness(a))[0] ?? null;
 }
 
+interface Mistake {
+  thing: Thing;
+  why: Refused | null;
+  /** It is where the move that was begun sets out from. */
+  isStart?: boolean;
+}
+
 /** What was clicked last without any use, and why, if that is known. */
-export function lastMistake(d: Decision, draft: Draft): { thing: Thing; why: Refused | null } | null {
+export function lastMistake(d: Decision, draft: Draft): Mistake | null {
   if (draft.decisionId !== d.id) return null;
   const isBeside = isBesideThePoint(d, draft);
   const thing = isBeside ? draft.look : draft.wrong;
@@ -38,6 +45,8 @@ export function lastMistake(d: Decision, draft: Draft): { thing: Thing; why: Ref
   if (stage.at === 'look') return { thing, why: whyNotThere(d, stage.thing, stage.thing, clearing) };
   if (stage.at !== 'choose') return { thing, why: null };
   const { known, facet, example } = stage;
+  if (facet === 'to' && example.subject?.type === 'warrior' && clearingOfThing(known.from ?? '') === clearing)
+    return { thing, why: null, isStart: true };
   const about = { action: example.action, piece: pieceOf(known.subject) };
   const where =
     facet === 'from'

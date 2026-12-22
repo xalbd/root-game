@@ -31,7 +31,7 @@ a working layout, and any more work on it comes last (milestone 7).
   but not on a Mac. All browser tests play in Chromium at 1440 by 900, and one of them at the
   size of an iPhone 13.
 - Windows smaller than 1280 by 720. There, and at 1440 by 900, all small boards fit late in a game too, when everyone has
-  crafted a lot (`e2e/tests/players.spec.ts`). Names of crafted cards are cut short first, then everything gets smaller.
+  crafted a lot (`e2e/tests/players.spec.ts`). Names of crafted cards are cut short first, then everything gets smaller. WebKit is not measured here.
 - Larger screens than 1920 by 1080. The table is laid out for 1440 by 900. It grows with the screen, up to half as large
   again, and shrinks by up to a tenth.
 

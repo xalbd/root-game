@@ -9,6 +9,7 @@ import { asksWhom, isOnTable } from './onTable.ts';
 const ownCards = (card: string, view: PlayerView) =>
   view.hand.includes(card) ? 'in your hand' : 'beside your hand';
 
+const ON_BOARD = 'what has a violet edge on your board';
 const PLACE = /^a (clearing|forest) with/;
 
 function placeOf(o: Option, view: PlayerView, names: Names): string {
@@ -18,8 +19,7 @@ function placeOf(o: Option, view: PlayerView, names: Names): string {
     return 'a card with a violet edge under Crafted on your board';
   if (o.action === 'takeItem' && o.from?.at === 'items')
     return `an item with a violet edge beside ${names.seat(o.from.seat)}'s name`;
-  if (own && factionUi(own.faction).onBoard?.includes(o.action))
-    return 'what has a violet edge on your board';
+  if (own && factionUi(own.faction).onBoard?.includes(o.action)) return ON_BOARD;
   if (card && isOnTable({ id: o.id, action: '', label: '', card }, view))
     return `a card with a violet edge ${ownCards(card, view)}`;
   if (o.subject?.type === 'item' || o.costs?.some((c) => c.subject.type === 'item'))
@@ -63,6 +63,7 @@ export function whereToClick(d: Decision, view: PlayerView, names: Names): strin
   if (places.length === 0) return null;
   // On your turn almost anything may do.
   if (d.kind === 'turn.action' || places.length > 2) return 'Click anything with a violet edge.';
+  if (places.length === 1 && places[0] === ON_BOARD) return 'Click one with a violet edge on your board.';
   return `Click ${places.join(' or ')}.`;
 }
 
@@ -73,5 +74,8 @@ export function whereToClickThem(things: { thing: Thing }[], view: PlayerView, t
     if (card) return ownCards(card, view);
     return thing.startsWith('item:') ? 'on your board' : 'on the map';
   });
-  return `Click ${total === 1 ? 'it' : 'them'} ${join([...new Set(places)])}.`;
+  const kinds = new Set(things.map(({ thing }) => thing.split(':')[0]));
+  const noun = ['card', 'item', 'clearing'].find((kind) => kinds.size === 1 && kinds.has(kind));
+  const what = noun ? ` ${noun}${total === 1 ? '' : 's'}` : '';
+  return `Click ${total}${what} ${join([...new Set(places)])}.`;
 }

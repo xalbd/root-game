@@ -310,6 +310,7 @@ export function Table({ room, view: current }: { room: RoomState; view: PlayerVi
         // Once you have done something, a hand you were shown matters more than what came before.
         data-acted={news === null || log.at(-1)?.type === 'rejoin' || undefined}
         data-fighting={isFighting || undefined}
+        data-tray={hasTray || undefined}
         className="flex min-h-0 flex-col gap-2 overflow-y-auto [grid-area:log]"
       >
         {/* Everyone's result has to fit below them. */}
