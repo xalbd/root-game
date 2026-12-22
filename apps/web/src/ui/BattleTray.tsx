@@ -42,18 +42,25 @@ export function BattleTray({ view, names, fought }: Props) {
       className="panel grid shrink-0 gap-1.5 px-2.5 py-2"
     >
       <h3 className="text-center font-heading text-base leading-tight">
-        Battle in {names.clearing(at)}
-        {!battle && ', over'}
+        {names.seat(attacker)} {battle ? 'attacks' : 'attacked'} {names.seat(defender)} in{' '}
+        {names.shortClearing(at)}
       </h3>
       <div className="grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-start gap-1.5 text-center">
         {side('attacker', attacker)}
         {battle || rolls ? (
-          <p className="flex gap-1.5 pt-1">
-            <span className="sr-only">{rolls ? 'Dice: ' : 'The dice are not rolled yet: '}</span>
-            <Die value={rolls?.attacker.rolled} />
-            <span className="sr-only"> and </span>
-            <Die value={rolls?.defender.rolled} />
-          </p>
+          <div className="grid justify-items-center gap-0.5 pt-1">
+            <p className="flex gap-1.5">
+              <span className="sr-only">{rolls ? 'Dice: ' : 'The dice are not rolled yet: '}</span>
+              <Die value={rolls?.attacker.rolled} />
+              <span className="sr-only"> and </span>
+              <Die value={rolls?.defender.rolled} />
+            </p>
+            {rolls && rolls.attacker.rolled !== rolls.defender.rolled && (
+              <p className="after-roll max-w-24 text-xs leading-tight text-muted">
+                {rolls.attacker.rolled > rolls.defender.rolled ? 'Attacker' : 'Defender'} gets the higher roll
+              </p>
+            )}
+          </div>
         ) : (
           <p className="max-w-20 pt-2 text-xs text-muted">The ambush ended it before the roll</p>
         )}
@@ -150,7 +157,7 @@ const sum = (groups: { count: number }[]) => groups.reduce((n, g) => n + g.count
 /** Why it isn't simply what was rolled. */
 function reasonFor({ rolled, capped, extra, ignored }: SideRoll): string | null {
   const parts = [
-    capped < rolled && `${capped} of ${rolled} rolled`,
+    capped < rolled && `Rolled ${rolled}, only ${capped} can hit`,
     extra > 0 && `+${extra} extra`,
     ignored > 0 && `−${ignored} ignored`,
   ].filter(Boolean);

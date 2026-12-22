@@ -58,7 +58,9 @@ test('a card that someone draws shows the others only its back', async ({ meet }
     .toLowerCase()
     .replace(/[^a-z -]/g, '')
     .replaceAll(' ', '-');
-  await expect.poll(async () => (await motions(cats.page)).at(-1)).toContain(slug);
-  const own = (await motions(cats.page)).at(-1) ?? '';
+  // The one in their hand: there are several of most cards, and another could have been played openly.
+  const own = cats.states.at(-1)?.view?.hand.findLast((card) => card.startsWith(slug)) ?? '';
+  expect(own).not.toBe('');
+  await expect.poll(() => motions(cats.page)).toContain(own);
   expect(await birds.page.content()).not.toContain(own);
 });

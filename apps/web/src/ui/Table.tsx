@@ -219,7 +219,10 @@ export function Table({ room, view: current }: { room: RoomState; view: PlayerVi
           </p>
           {isPhone && undo}
           {view.you !== null && view.turn.seat !== view.you && !settingUp && (
-            <NoAmbush short on={room.declinesAmbushes} disabled={disabled} />
+            // The one thing to do here stays in sight, whatever happened just now.
+            <div className="sticky -bottom-2.5 -mx-2.5 -mb-2.5 basis-[calc(100%+1.25rem)] bg-parchment px-2.5 pt-1 pb-2.5">
+              <NoAmbush short on={room.declinesAmbushes} disabled={disabled} />
+            </div>
           )}
         </div>
       )}

@@ -70,7 +70,7 @@ test('how a battle went stays in sight until something else happens', () => {
   );
   show(roomFor(s, 0));
   const tray = within(screen.getByRole('region', { name: 'Battle that just ended' }));
-  expect(tray.getByRole('heading').textContent).toBe('Battle in Fox 1 (top left), over');
+  expect(tray.getByRole('heading').textContent).toBe('Ana attacked Cat in Fox 1');
   expect(tray.getAllByText(/^Deals \d hits?$/)).toHaveLength(2);
   expect(tray.getByText('Lost the fox base')).toBeTruthy();
 });

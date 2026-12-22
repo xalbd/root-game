@@ -108,3 +108,9 @@ export function costText(cost: CraftCost): string {
 /** What a card does, in one line. */
 export const cardText = (card: CardInfo): string =>
   card.kind === 'item' ? `${itemName(card.item)}, ${count(card.points, 'point')}` : card.text;
+
+/** What crafting it gives, and which crafting pieces can't be used again this turn (Law 4.1.1). */
+export const craftText = (card: CardInfo): string =>
+  'cost' in card
+    ? `${cardText(card).replace(/\.$/, '')}. Uses up crafting this turn: ${costText(card.cost)}.`
+    : cardText(card);

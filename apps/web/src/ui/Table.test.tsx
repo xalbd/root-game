@@ -194,7 +194,7 @@ describe('choosing', () => {
 
   test('the defender sees the place, both sides and a way to decline', () => {
     show(roomFor(attacked, 1));
-    expect(screen.getByRole('heading', { name: 'Battle in Fox 6 (centre left)' })).toBeTruthy();
+    expect(screen.getByRole('heading', { name: /^Ana attacks \S+ in Fox 6$/ })).toBeTruthy();
     const tray = within(screen.getByRole('region', { name: 'Battle' }));
     expect(tray.getByText('Ana').parentElement?.textContent).toBe('Anaattacks: 2 warriorsRolls up to 2 hits');
     expect(tray.getByText('Ben (you)').parentElement?.textContent).toBe(

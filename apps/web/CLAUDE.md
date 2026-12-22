@@ -16,7 +16,7 @@ React, Tailwind and an SVG board. The server's `PlayerView` is the only source o
   its own has to ask `useLookingOnly` too.
 - Nothing but the board lies on the map. The map as a table (`ui/MapTable.tsx`) is in the options, and a button for it comes up
   when the keyboard gets to the map.
-- `ui/BattleTray.tsx` shows a battle, and how it went until the next thing happens (`lib/battle.ts`, from the log).
+- `ui/BattleTray.tsx` shows a battle, who gets the higher roll, and how it went until the next thing happens (`lib/battle.ts`, from the log).
   `ui/Die.tsx` draws and rolls the dice.
   In a battle that asks you something, `Table` lowers the piles and hides the log, so that nothing beside the map scrolls.
   `ui/HitPieces.tsx` makes the pieces that can take hits clickable. A crafted card shown as a `PlayedCard` is pressed to
