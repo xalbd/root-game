@@ -1,6 +1,7 @@
 import type { MarquiseSummary } from '@root/engine';
 import type { FactionUi } from '../types.ts';
 import { MarquiseBoard } from './Board.tsx';
+import { explains } from './explains.ts';
 import { ANVIL, FLAG, LOG, SAW, TOWER } from './icons.ts';
 import { MarquiseDetails, MarquiseStrip } from './Panel.tsx';
 
@@ -57,6 +58,7 @@ export const marquise: FactionUi = {
     name: 'Field Hospitals',
     text: 'Spend a matching card to bring removed warriors to the keep',
   }),
+  explains,
   basics: [
     {
       title: 'Points',

@@ -14,3 +14,12 @@ test.each(OFFERED_FACTIONS)('the rules sheet says how the %s score, from their o
 test('every rule on the sheet can be looked up', () => {
   for (const { law } of BASICS) expect(law).toMatch(/^[1-4]\.\d/);
 });
+
+test.each(OFFERED_FACTIONS)('what the actions of the %s do is explained, from their own chapter', (id) => {
+  const { explains = {}, actions } = factionUi(id);
+  expect(Object.keys(explains).length).toBeGreaterThan(4);
+  for (const [action, { law }] of Object.entries(explains)) {
+    expect(actions).toHaveProperty(action);
+    expect(law.split('.')[0]).toBe(LAW_CHAPTER[id]);
+  }
+});
