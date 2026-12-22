@@ -22,6 +22,7 @@ const ACTIONS: Record<string, string> = {
   formCoalition: 'Form a coalition',
   move: 'Move',
   battle: 'Battle',
+  give: 'Give a card',
 };
 /** Crafted cards that can be used have an action of their own, such as "use:tax-collector-fox-1". */
 export const usedCard = (action: string): CardId | null => {
