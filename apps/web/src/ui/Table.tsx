@@ -121,8 +121,10 @@ export function Table({ room, view: current }: { room: RoomState; view: PlayerVi
   const deed = useMemo(() => lastDeed(log), [log]);
   const fought = useMemo(() => justFought(played), [played]);
   const isPhone = useIsPhone();
+  // Then the result is what matters, and the last battle makes way for it.
+  const isOver = view.winners.length > 0 && !past;
   // The piles stay low for as long as the battle is shown, so that what is below them keeps its room.
-  const hasTray = !isPhone && (view.battle !== null || fought !== null);
+  const hasTray = !isPhone && !isOver && (view.battle !== null || fought !== null);
   // The battle and the question then fill the column. The tray says what the log would.
   const isFighting = hasTray && view.battle !== null && decision !== undefined;
   const own = isPhone ? undefined : view.seats.find((s) => s.seat === view.you);
@@ -149,7 +151,7 @@ export function Table({ room, view: current }: { room: RoomState; view: PlayerVi
   // The list is there for keyboards, for screen readers and for anyone stuck. A phone has no board to use instead.
   const canClose = own !== undefined && factionUi(own.faction).Board !== undefined;
   const isListed = useAllChoices((s) => s.open) || !canClose;
-  const tray = <BattleTray view={view} names={names} fought={fought} />;
+  const tray = !isOver && <BattleTray view={view} names={names} fought={fought} />;
   const actions = (
     <section
       ref={dock}
@@ -249,7 +251,9 @@ export function Table({ room, view: current }: { room: RoomState; view: PlayerVi
         )}
         <Notice />
       </div>
-      <ShownHands code={room.code} log={everything} you={view.you} names={names} />
+      {view.winners.length === 0 && (
+        <ShownHands code={room.code} log={everything} you={view.you} names={names} />
+      )}
       <ol
         aria-label={own ? 'The other players, in turn order after you' : 'Players in turn order'}
         data-part="players"
@@ -281,7 +285,8 @@ export function Table({ room, view: current }: { room: RoomState; view: PlayerVi
         </div>
       )}
       <div data-part="log" className="flex min-h-0 flex-col gap-2 overflow-y-auto [grid-area:log]">
-        <Supplies view={view} low={hasTray} />
+        {/* Everyone's result has to fit below them. */}
+        <Supplies view={view} low={hasTray || isOver} />
         {!isPhone && tray}
         {!isPhone && actions}
         {view.you === null && <Watching room={room} />}

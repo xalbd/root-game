@@ -43,7 +43,7 @@ test('a whole game, with the same scores and result for everyone', async ({ meet
   await birds.button('Play again').click();
   await expect(birds.page).not.toHaveURL(link);
   await expect(cats.actions).toContainText('Bob has opened a room for another game.');
-  await cats.button('Join the next game').click();
+  await cats.button('Join next game').click();
   await cat.button('Go to the next game').click();
   for (const p of [cats, birds, cat]) {
     await expect(p.page).toHaveURL(birds.page.url());
