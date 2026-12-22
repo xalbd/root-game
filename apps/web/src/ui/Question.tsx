@@ -3,6 +3,7 @@ import { describeOption, leftToChoose } from '../lib/choiceText.ts';
 import {
   type Draft,
   type Gesture,
+  isBesideThePoint,
   isWayOut,
   type Stage,
   stageOf,
@@ -13,7 +14,7 @@ import { firstTurnHint, setupHint } from '../lib/firstTurn.ts';
 import type { Names } from '../lib/names.ts';
 import { isAnsweredOnTheTable, isThingOnTable, offTable } from '../lib/onTable.ts';
 import { isOnlyNextStep, promptOf } from '../lib/prompt.ts';
-import { whereToClick, whereToClickThem } from '../lib/whereToClick.ts';
+import { whereToClick, whereToClickNext, whereToClickThem } from '../lib/whereToClick.ts';
 import { Others, StageBody, title } from './Actions.tsx';
 import { cardText } from './CardFace.tsx';
 import { useIsAskedOnTheSpot } from './OnTheSpot.tsx';
@@ -38,6 +39,7 @@ export function Question(props: Props) {
   const { decision, draft, view, names, disabled, onGesture } = props;
   const stage = stageOf(decision, draft);
   const isBegun = draft.decisionId === decision.id && (draft.steps.length > 0 || draft.look !== null);
+  const isDeadEnd = isBesideThePoint(decision, draft);
   const hasNoChoice = isForced(decision);
   const hint = setupHint(decision, view) ?? howToBegin(decision, view);
   const reasons = !isBegun && decision.kind !== 'turn.action' && (
@@ -48,6 +50,7 @@ export function Question(props: Props) {
       <h3 tabIndex={-1} className="text-base leading-snug font-semibold outline-none">
         {isBegun ? title(stage, names, names.faction(decision.seat)) : promptOf(decision)}
       </h3>
+      {isDeadEnd && <p className="text-sm">{promptOf(decision)}</p>}
       {!isBegun && <Effects decision={decision} />}
       {!isBegun && hint && <p className="text-sm">{hint}</p>}
       {/* With nothing to choose, why comes first. */}
@@ -63,7 +66,9 @@ export function Question(props: Props) {
       </fieldset>
       {!hasNoChoice && reasons}
       {isBegun && isAnsweredOnTheTable(stage, view) && (
-        <p className="text-sm text-muted">What you can choose is lit up on the table.</p>
+        <p className="text-sm text-muted">
+          {isDeadEnd ? whereToClick(decision, view, names) : whereToClickNext(stage, view)}
+        </p>
       )}
     </div>
   );
@@ -93,11 +98,12 @@ function Start({ stage, ...props }: Props & { stage: Stage }) {
   const waysOut = decision.kind === 'turn.action' ? [] : decision.options.filter((o) => isWayOut(o.action));
   const listed = [...offTable(decision, view), ...waysOut];
   // A hint for the first turn has said it already.
-  const where = howToBegin(decision, view)
-    ? null
-    : listed.length === 0 && isOnlyNextStep(decision)
-      ? 'Click the black button on your board.'
-      : whereToClick(decision, view, names);
+  const where =
+    decision.kind === 'turn.action' && howToBegin(decision, view)
+      ? null
+      : listed.length === 0 && isOnlyNextStep(decision)
+        ? 'Click the black button on your board.'
+        : whereToClick(decision, view, names);
   return (
     <>
       {where && <p className="text-sm text-muted">{where}</p>}

@@ -23,10 +23,11 @@ export const daylight: FrameHandler = {
     if (f.step === 'start') return c.goto('act', DAWN);
     const { seat } = c.s.turn;
     const { actionsLeft, recruited, mayCraft } = f.data as Day;
+    const craft = mayCraft ? craftOptions(c, seat) : { options: [], unavailable: [tooLateToCraft] };
     const parts = [
       actionsLeft > 0 ? turnActions(c, seat, recruited) : { options: [], unavailable: noneLeft },
       extraActions(c, seat),
-      mayCraft ? craftOptions(c, seat) : { options: [], unavailable: [tooLateToCraft] },
+      craft,
       sharedActions(c, seat),
     ];
     const act = actionsLeft > 0 ? `Choose an action (${actionsLeft} left).` : 'You have no actions left.';
@@ -34,7 +35,7 @@ export const daylight: FrameHandler = {
       seat,
       kind: 'turn.action',
       lawRef: '6.5',
-      prompt: mayCraft ? `${act} Craft before your first action.` : act,
+      prompt: craft.options.length > 0 ? `${act} Craft before your first action.` : act,
       options: [...parts.flatMap((p) => p.options), { id: 'end', action: 'end', label: 'End turn' }],
       unavailable: parts.flatMap((p) => p.unavailable),
     });

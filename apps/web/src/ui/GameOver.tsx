@@ -1,7 +1,7 @@
 import type { PlayerView } from '@root/engine';
 import type { PublicLogEntry, RoomState } from '@root/protocol';
 import { useState } from 'react';
-import { pointsBySource, wonBy } from '../lib/ending.ts';
+import { pointsBySource, resultOf, wonBy } from '../lib/ending.ts';
 import { join, type Names, playerName } from '../lib/names.ts';
 import { goToNext, playAgain } from '../lib/nextGame.ts';
 import { lookBack } from '../lib/replay.ts';
@@ -65,15 +65,15 @@ export function GameOver({ room, view, names, log }: Props) {
         </button>
       </div>
       <ol className="grid gap-2.5 lg:gap-1 lg:[@media(max-height:50rem)]:gap-0.5">
-        {standings.map(({ seat, faction, score }) => (
-          <li key={seat} className="flex items-start gap-2.5">
-            <PlayerMark faction={faction} className="size-9 lg:size-8" />
+        {standings.map((s) => (
+          <li key={s.seat} className="flex items-start gap-2.5">
+            <PlayerMark faction={s.faction} className="size-9 lg:size-8" />
             <div className="min-w-0">
               <p className="lg:leading-tight">
-                {names.seat(seat)}: <strong className="tabular-nums">{score}</strong>
-                {view.winners.includes(seat) && ' (winner)'}
+                {names.seat(s.seat)}: <strong className="tabular-nums">{resultOf(s, view, names)}</strong>
+                {view.winners.includes(s.seat) && ' (winner)'}
               </p>
-              <Sources sources={pointsBySource(log, seat)} short={!!room.next} />
+              <Sources sources={pointsBySource(log, s.seat)} short={!!room.next} />
             </div>
           </li>
         ))}

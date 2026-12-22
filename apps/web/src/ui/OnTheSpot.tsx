@@ -39,7 +39,7 @@ export function OnTheSpot({ decision, draft, view, names, warning, disabled, onG
       aria-label="Your choice, here"
       data-asks=""
       data-on-the-spot=""
-      className="fixed z-40 grid w-max max-w-72 gap-2 rounded-lg border-2 border-ink bg-panel p-2.5 shadow-lg"
+      className="fixed z-40 grid w-max max-w-72 gap-2 rounded-lg border-2 border-ink bg-parchment p-2.5 shadow-lg"
       style={usesItems ? aboveBoard(putAt, 4) : besideClearing(putAt, 4)}
     >
       {/* The button of a confirmation already says all of it. */}

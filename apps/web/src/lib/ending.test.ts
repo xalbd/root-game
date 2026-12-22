@@ -1,7 +1,7 @@
 import type { PlayerView, Victory } from '@root/engine';
 import type { PublicLogEntry } from '@root/protocol';
 import { expect, test } from 'vitest';
-import { pointsBySource, wonBy } from './ending.ts';
+import { pointsBySource, resultOf, wonBy } from './ending.ts';
 import type { Names } from './names.ts';
 
 const scored = (version: number, seat: number, points: number, reason: string) =>
@@ -61,4 +61,21 @@ test('says how the game was won', () => {
     [0, 1],
   );
   expect(wonBy(together, names)).toBe('With 30 points');
+});
+
+test('someone who played for dominance has no score', () => {
+  const names = { seat: () => 'Bob' } as unknown as Names;
+  const fox = { type: 'dominance', card: 'dominance-fox', suit: 'fox' } as const;
+  const allied = { type: 'coalition', card: 'dominance-fox', with: 1 } as const;
+  const seats = [
+    { score: 20, victory: fox },
+    { score: 30, victory: { type: 'points' } as const },
+    { score: 9, victory: allied },
+  ];
+  const view = ended(seats, [1]);
+  expect(view.seats.map((s) => resultOf(s, view, names))).toEqual([
+    'Dominance, 0 of 3 Fox',
+    '30',
+    'With Bob',
+  ]);
 });

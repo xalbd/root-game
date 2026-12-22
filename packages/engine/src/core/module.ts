@@ -177,6 +177,12 @@ export interface Hooks {
   /** Points on top of one per enemy building and token (Law 7.8.4, 9.2.9.3.1). */
   removalPoints?(g: Game, self: Self, r: Removal): { points: number; reason: string } | null;
 
+  /**
+   * What someone else should know before they choose this option, because of the owner. One whole sentence, or null.
+   * May only depend on what everyone knows. Only asked of factions.
+   */
+  foretells?(g: Game, self: Self, who: Seat, o: Option): string | null;
+
   /* The owner's turn */
   /** Something the player may choose to do, once per turn, at the start of a phase or at any time in it. */
   phaseAction?: {

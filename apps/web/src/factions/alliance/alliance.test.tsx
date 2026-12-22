@@ -176,7 +176,7 @@ describe('outrage', () => {
     expect(choices.map((b) => b.textContent)).toEqual(['Root Tea (Fox)', 'Crossbow (Bird)']);
     click('Crossbow (Bird)');
     expect(sent()).toBeUndefined();
-    click('Give Crossbow');
+    click(/^Give Crossbow to /);
     expect(sent()).toMatchObject({ optionId: 'give:crossbow-bird-1' });
   });
   test('without such a card they show their hand', () => {

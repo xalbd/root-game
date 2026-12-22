@@ -109,11 +109,11 @@ export function orderOptions(
   const unavailable: Unavailable[] = [];
   for (const order of orders) {
     const { options: ways, failure } = WAYS[column](g, seat, order);
-    const suffix = orders.length > 1 ? ` (${nameOf(order)}, ${order.suit})` : '';
+    const note = orders.length > 1 ? { note: `${nameOf(order)}, ${order.suit}` } : {};
     const own = (o: Option): Option => ({
       ...o,
       id: `order:${order.key}:${o.id}`,
-      label: `${o.label}${suffix}`,
+      ...note,
       ...(order.card ? { card: order.card } : {}),
       ...(failure ? { causesTurmoil: true } : {}),
     });

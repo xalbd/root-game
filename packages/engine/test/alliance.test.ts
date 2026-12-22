@@ -1,6 +1,15 @@
 import { describe, expect, test } from 'vitest';
 import { factions } from '../src/factions/index.ts';
-import type { AllianceSummary, CardId, ClearingId, FactionId, GameState, Phase, Seat } from '../src/index.ts';
+import type {
+  AllianceSummary,
+  CardId,
+  ClearingId,
+  FactionId,
+  GameState,
+  Option,
+  Phase,
+  Seat,
+} from '../src/index.ts';
 import {
   inClearing,
   inSupply,
@@ -740,6 +749,28 @@ describe('outrage', () => {
     s.answer(`give:${bird1}`);
     expect([supporters(s, 1), s.state.hands[0]]).toEqual([[bird1], [fox1, rabbit1]]);
     expect(s.asked).toEqual(['0 idle']);
+  });
+  test('law 8.2.6: whoever would owe a card is told before they move or battle', () => {
+    const { g } = visiting(sympathyAt('a1'));
+    const told = (o: Partial<Option>) =>
+      g.rules.factions.alliance?.hooks?.foretells?.(g, { seat: 1, card: null }, 0, {
+        id: 'x',
+        action: 'move',
+        label: '',
+        ...o,
+      });
+    const [a1, b1] = (['a1', 'b1'] as const).map((clearing) => ({ at: 'clearing', clearing }) as const);
+    const warrior = { type: 'warrior', seat: 0 } as const;
+    expect(told({ subject: warrior, from: b1, to: a1 })).toBe(
+      'There is sympathy there, so you will owe the Alliance a fox or bird card for Outrage.',
+    );
+    expect(told({ subject: warrior, from: a1, to: b1 })).toBeNull();
+    expect(told({ subject: warrior, from: { at: 'supply', seat: 0 }, to: a1 })).toBeNull();
+    expect(told({ action: 'battle', to: a1, target: 1 })).toBe(
+      'If you remove the sympathy, you will owe the Alliance a fox or bird card for Outrage.',
+    );
+    expect(told({ action: 'battle', to: a1, target: 2 })).toBeNull();
+    expect(told({ action: 'battle', to: b1, target: 1 })).toBeNull();
   });
   test('law 8.2.6: moving out, or placing warriors, costs nothing', () => {
     const out = visiting(

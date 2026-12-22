@@ -1,6 +1,6 @@
 import type { Decision, Option, PlayerView } from '@root/engine';
 import { factionUi } from '../factions/index.ts';
-import { cardOfThing, isWayOut, type Thing } from './choose.ts';
+import { cardOfThing, isWayOut, type Stage, type Thing } from './choose.ts';
 import { join, type Names } from './names.ts';
 import { asksWhom, isOnTable } from './onTable.ts';
 
@@ -25,6 +25,18 @@ function placeOf(o: Option, view: PlayerView, names: Names): string {
   if (at.includes('clearing')) return 'a lit clearing';
   if (at.includes('forest')) return 'a lit forest';
   return 'what is lit on the table';
+}
+
+/** For the next part of a choice that was begun, when it is on the table. */
+export function whereToClickNext(stage: Stage, view: PlayerView): string {
+  if (stage.at !== 'choose') return 'What you can choose is lit up on the table.';
+  const options = stage.choices.map((c) => c.options[0]);
+  const isIn = (kind: string) => options.every((o) => o[stage.facet === 'to' ? 'to' : 'from']?.at === kind);
+  if (stage.facet === 'from' || stage.facet === 'to') {
+    return `Click a lit ${isIn('clearing') ? 'clearing' : isIn('forest') ? 'forest' : 'clearing or forest'}.`;
+  }
+  const [card] = options.map((o) => (o.subject?.type === 'card' ? o.subject.card : o.card));
+  return card ? `Click a framed card ${ownCards(card, view)}.` : 'Click what is framed on your board.';
 }
 
 /** Null when only buttons will do. */

@@ -93,6 +93,8 @@ const isOnMap = (p: Place | undefined): p is Place => p?.at === 'clearing' || p?
 export function describeOption(o: Option, names: Names, amount?: number): string {
   const from = isOnMap(o.from) && placeName(o.from, names);
   const to = isOnMap(o.to) && placeName(o.to, names);
+  const isGift = o.from?.at === 'hand' && o.to && 'seat' in o.to && o.to.seat !== o.from.seat;
+  const receiver = isGift && o.target === undefined && o.to && 'seat' in o.to ? o.to.seat : null;
   // Someone else's warriors who come along with a pawn.
   const along = o.target !== undefined && o.subject?.type === 'pawn' && amount !== undefined;
   return [
@@ -103,10 +105,35 @@ export function describeOption(o: Option, names: Names, amount?: number): string
     amount !== undefined && !along && (o.subject?.type === 'warrior' ? warriors(amount) : amount),
     from && `from ${from}`,
     to && `${from ? 'to' : 'in'} ${to}`,
+    receiver !== null && `to ${names.seat(receiver)}`,
     o.note && `(${o.note})`,
   ]
     .filter(Boolean)
     .join(' ');
+}
+
+/**
+ * All that these could mean, in few words: what differs between them otherwise is still asked. `amount` is how many are
+ * held.
+ */
+export function meaningsOf(
+  options: readonly Option[],
+  names: Names,
+  faction: string,
+  held?: number,
+): string[] {
+  const alike = Map.groupBy(options, ({ action, from, to, target }) =>
+    JSON.stringify([action, isOnMap(from) && from, isOnMap(to) && to, target]),
+  );
+  const texts = [...alike.values()].map((group) => {
+    const [first] = group as [Option, ...Option[]];
+    const { note: _, ...rest } = first;
+    const o = group.length === 1 ? first : { ...rest, label: groupName(group, faction) };
+    if (o.param?.type !== 'count') return describeOption(o, names);
+    const { min, max } = o.param;
+    return describeOption(o, names, Math.min(max, Math.max(min, held ?? min)));
+  });
+  return [...new Set(texts)];
 }
 
 /** Asks for one facet, and says what is known already. */
@@ -153,7 +180,7 @@ export function question(
         return `${label}: which building, and in which clearing?`;
       }
       const pile = known.to && example.to?.at === 'pile' ? ` (${placeName(example.to, names)})` : '';
-      return `${label}${to ? ` in ${to}` : pile}: ${isCard ? 'which card' : 'which one'}?`;
+      return `${label}${to ? ` ${from ? 'to' : 'in'} ${to}` : pile}: ${isCard ? 'which card' : 'which one'}?`;
     }
     default:
       return `${label}: which way?`;
@@ -180,7 +207,7 @@ export function choiceLabel(facet: Facet, { options }: Choice, names: Names, fac
     case 'subject':
       return example.subject ? subjectName(example.subject, names) : example.label;
     case 'card':
-      return example.card === undefined ? example.label : names.card(example.card);
+      return example.note ?? (example.card === undefined ? example.label : names.card(example.card));
     default:
       return example.label;
   }

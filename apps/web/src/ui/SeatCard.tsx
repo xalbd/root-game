@@ -80,7 +80,10 @@ export function SeatCard(props: SeatProps) {
           <PlayerMark faction={seat.faction} className="size-5.5 lg:size-5" />
         </span>
         <SeatName seat={seat} view={view} names={names} onOpen={onOpen} isWide={!canChoose} />
-        <span className="min-w-0 flex-1 truncate text-xs" title={name}>
+        <span
+          className={`min-w-0 flex-1 truncate text-xs ${isAwaited ? 'lg:text-[0.6875rem] lg:tracking-tight' : ''}`}
+          title={name}
+        >
           {name}
         </span>
         <Standing {...props} />
