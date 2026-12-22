@@ -1,7 +1,7 @@
 import type { Decision, Option, PlayerView } from '@root/engine';
 import { factionUi } from '../factions/index.ts';
 import { cardOfThing, isWayOut, type Thing } from './choose.ts';
-import { join } from './names.ts';
+import { join, type Names } from './names.ts';
 import { isOnTable } from './onTable.ts';
 
 /* Says in words which part of the table answers a question, for someone who doesn't know yet where to look. */
@@ -9,11 +9,12 @@ import { isOnTable } from './onTable.ts';
 const ownCards = (card: string, view: PlayerView) =>
   view.hand.includes(card) ? 'in your hand' : 'beside your hand';
 
-function placeOf(o: Option, view: PlayerView): string {
+function placeOf(o: Option, view: PlayerView, names: Names): string {
   const own = view.seats.find((s) => s.seat === view.you);
   const card = o.subject?.type === 'card' ? o.subject.card : (o.card ?? o.spends?.[0]);
   if (own?.play.some((x) => o.action === `use:${x}`)) return 'a framed card under Crafted on your board';
-  if (o.action === 'takeItem') return 'a framed item beside their name';
+  if (o.action === 'takeItem' && o.from?.at === 'items')
+    return `a framed item beside ${names.seat(o.from.seat)}'s name`;
   if (own && factionUi(own.faction).onBoard?.includes(o.action)) return 'what is framed on your board';
   if (card && isOnTable({ id: o.id, action: '', label: '', card }, view))
     return `a framed card ${ownCards(card, view)}`;
@@ -26,9 +27,9 @@ function placeOf(o: Option, view: PlayerView): string {
 }
 
 /** Null when only buttons will do. */
-export function whereToClick(d: Decision, view: PlayerView): string | null {
+export function whereToClick(d: Decision, view: PlayerView, names: Names): string | null {
   const options = d.options.filter((o) => !isWayOut(o.action) && isOnTable(o, view));
-  const places = [...new Set(options.map((o) => placeOf(o, view)))];
+  const places = [...new Set(options.map((o) => placeOf(o, view, names)))];
   if (places.length === 0) return null;
   // On your turn almost anything may do.
   if (d.kind === 'turn.action' || places.length > 2) return 'Use your board, the map and your cards.';

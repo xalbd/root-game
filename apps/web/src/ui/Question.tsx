@@ -64,13 +64,13 @@ export function Question(props: Props) {
 
 /** Before anything is chosen. */
 function Start({ stage, ...props }: Props & { stage: Stage }) {
-  const { decision, view, onGesture } = props;
+  const { decision, view, names, onGesture } = props;
   if (stage.at === 'spread') return <Rest {...props} stage={stage} />;
   // On your turn, these are on your board, always in the same place.
   const waysOut = decision.kind === 'turn.action' ? [] : decision.options.filter((o) => isWayOut(o.action));
   const listed = [...offTable(decision, view), ...waysOut];
   // A hint for the first turn has said it already.
-  const where = firstTurnHint(decision, view) ? null : whereToClick(decision, view);
+  const where = firstTurnHint(decision, view) ? null : whereToClick(decision, view, names);
   return (
     <>
       {where && <p className="text-sm text-muted">{where}</p>}
