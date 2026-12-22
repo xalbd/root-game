@@ -112,6 +112,8 @@ describe('setup', () => {
     expect(summaryOf(s, 1)).toEqual({
       sympathy: { placed: 0, cost: 1, points: 0 },
       bases: { fox: false, rabbit: false, mouse: false },
+      capacity: 5,
+      revolts: [],
       draw: 1,
       operationsLeft: null,
     });
@@ -222,6 +224,7 @@ describe('revolt', () => {
     });
     // The mouse base is placed already (FAQ on 8.4.1), and c2 has no sympathy.
     expect(starting(s, 'revolt')).toEqual(['revolt:a1', 'revolt:b2']);
+    expect(summaryOf(s).revolts).toEqual(['a1', 'b2']);
     expect(option(s, 'revolt:a1')).toMatchObject({
       subject: { type: 'piece', seat: 0, kind: 'building', name: 'base-fox' },
       from: { at: 'supply', seat: 0 },
@@ -273,7 +276,13 @@ describe('revolt', () => {
     });
     expect(warriors(s, 'b2', 1)).toBe(1);
     expect([boxed(s), inSupply(s.g, 0, 'warrior'), score(s)]).toEqual([1, 6, 1]);
-    expect(summaryOf(s)).toMatchObject({ bases: { fox: true, rabbit: false, mouse: false }, draw: 2 });
+    expect(summaryOf(s)).toMatchObject({
+      bases: { fox: true, rabbit: false, mouse: false },
+      capacity: null,
+      revolts: ['b1'],
+      draw: 2,
+    });
+    expect(s.find('faction').map((e) => e.event)).toEqual([{ type: 'revolt', at: 'a1' }]);
     expect(s.order('piecesRemoved', 'scored', 'piecesPlaced', 'warriorsBoxed')).toEqual([
       'piecesRemoved',
       'scored',
@@ -724,6 +733,7 @@ describe('outrage', () => {
       'Outrage! You moved warriors into Fox a1. Give the Alliance a fox or bird card.',
     );
     expect(option(s, `give:${fox1}`)?.to).toEqual({ at: 'pile', seat: 1, pile: 'supporters' });
+    expect(s.find('faction').map((e) => e.event)).toEqual([{ type: 'outrage', payer: 0, at: 'a1' }]);
     s.answer(`give:${bird1}`);
     expect([supporters(s, 1), s.state.hands[0]]).toEqual([[bird1], [fox1, rabbit1]]);
     expect(s.asked).toEqual(['0 idle']);
@@ -762,6 +772,7 @@ describe('outrage', () => {
     const top = s.state.deck.at(-1) ?? '';
     expect(s.options()).toEqual(['decline']);
     expect(reason(s, 'give')).toBe('You have no fox or bird card.');
+    expect(s.decision().prompt).toContain('You have no fox or bird card, so you show the Alliance your hand');
     s.answer('decline');
     expect(s.find('handShown')).toEqual([{ type: 'handShown', seat: 0, to: 1, cards: [rabbit1, mouse1] }]);
     expect(s.state.hands[0]).toEqual([rabbit1, mouse1]);

@@ -53,22 +53,27 @@ export const outrage: FrameHandler = {
     const { seat, payer, clearings, why } = f.data as Outrage;
     const [at] = clearings;
     if (at === undefined) return c.pop();
+    c.emit({ type: 'faction', seat, event: { type: 'outrage', payer, at } });
     const suits = suitsOf(c, at).join(' or ');
     const fits = (card: string) => matchesClearing(c, card, at);
     const did = why === 'moved' ? 'moved warriors into' : 'removed sympathy from';
+    const canPay = handOf(c, payer).some(fits);
+    const pay = canPay
+      ? `Give the Alliance a ${suits} or bird card.`
+      : `You have no ${suits} or bird card, so you show the Alliance your hand, and they take a card from the deck instead.`;
     const asked = askForCard(c, {
       seat: payer,
       kind: 'alliance.outrage',
       lawRef: '8.2.6',
       prompt:
-        `Outrage! You ${did} ${placeName(c, at)}. Give the Alliance a ${suits} or bird card.` +
+        `Outrage! You ${did} ${placeName(c, at)}. ${pay}` +
         (isFull(c, seat) ? ' Their stack is full, so it will be discarded.' : ''),
       action: 'give',
       verb: 'Give',
       to: gainZone(c, seat),
       fits,
       // Whoever has a card must give it. Everyone else is asked too, so that others can't tell before the answer.
-      ...(handOf(c, payer).some(fits)
+      ...(canPay
         ? {}
         : { decline: 'Show your hand to the Alliance', none: `You have no ${suits} or bird card.` }),
     });
