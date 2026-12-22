@@ -72,7 +72,7 @@ export const from = (phase: Phase, start: Start, world?: World) =>
     undefined,
     world,
   );
-export const daylight = (start: Start) => from('daylight', start);
+export const daylight = (start: Start, world?: World) => from('daylight', start, world);
 /** One rule in the turn of the Vagabond. */
 export const during = (start: Start, run: (c: Ctx) => void) =>
   new Scene(['vagabond', ...(start.others ?? ['marquise'])], arranged(start, 0), run);
