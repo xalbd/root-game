@@ -21,9 +21,6 @@ export function Scenery({ map, layout }: { map: MapInfo; layout: Layout }) {
   const forests = forestShapes(map, layout);
   const river = riverPoints(map, layout);
   const water = line(river);
-  const paths = map.paths.map(([a, b]) => {
-    return { key: `${a}-${b}`, d: line([layout.at(a), layout.at(b)]) };
-  });
   return (
     <g strokeLinecap="round" strokeLinejoin="round" fill="none">
       <g fill="var(--color-forest)">
@@ -48,15 +45,7 @@ export function Scenery({ map, layout }: { map: MapInfo; layout: Layout }) {
         stroke="var(--color-river-light)"
         strokeWidth={2}
       />
-      {paths.map(({ key, d }) => (
-        <path key={key} d={d} stroke="var(--color-path-edge)" strokeWidth={PATH_WIDTH} />
-      ))}
-      {paths.map(({ key, d }) => (
-        <path key={key} d={d} stroke="var(--color-path)" strokeWidth={PATH_WIDTH - 6} />
-      ))}
-      {paths.map(({ key, d }) => (
-        <path key={key} d={d} stroke="var(--color-path-stone)" strokeWidth={5} strokeDasharray="4 11" />
-      ))}
+      <Paths paths={map.paths} layout={layout} />
       {pines(map, layout).map((row, i) => (
         // biome-ignore lint/suspicious/noArrayIndexKey: rows never change
         <Pines key={i} trees={row} dark={i % 2 === 0} />
@@ -80,6 +69,7 @@ export function Scenery({ map, layout }: { map: MapInfo; layout: Layout }) {
         </g>
       ))}
       <g
+        className="forest-names"
         fill="var(--color-on-forest)"
         textAnchor="middle"
         dominantBaseline="central"
@@ -94,6 +84,23 @@ export function Scenery({ map, layout }: { map: MapInfo; layout: Layout }) {
         ))}
       </g>
     </g>
+  );
+}
+
+export function Paths({ paths, layout }: { paths: MapInfo['paths']; layout: Layout }) {
+  const lines = paths.map(([a, b]) => ({ key: `${a}-${b}`, d: line([layout.at(a), layout.at(b)]) }));
+  return (
+    <>
+      {lines.map(({ key, d }) => (
+        <path key={key} d={d} stroke="var(--color-path-edge)" strokeWidth={PATH_WIDTH} />
+      ))}
+      {lines.map(({ key, d }) => (
+        <path key={key} d={d} stroke="var(--color-path)" strokeWidth={PATH_WIDTH - 6} />
+      ))}
+      {lines.map(({ key, d }) => (
+        <path key={key} d={d} stroke="var(--color-path-stone)" strokeWidth={5} strokeDasharray="4 11" />
+      ))}
+    </>
   );
 }
 

@@ -114,7 +114,7 @@ export const vagabond: FactionUi = {
   },
   firstTurn: {
     'vagabond.slip':
-      'You have only one piece, and you act where it stands. Click a lit clearing or forest to go there.',
+      'You have only one piece, and you act where it stands. Click a clearing or forest with a violet edge to go there.',
     daylight:
       'Every action uses up items from your satchel. Boots move you, a torch finds an item in a ruin, and giving someone a card as aid improves how they see you.',
   },

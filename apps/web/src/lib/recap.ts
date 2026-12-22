@@ -34,6 +34,41 @@ function eventsBefore(
     : null;
 }
 
+/** How many pieces of each player there are more or fewer in a clearing than at the end of your last turn. */
+export type Changes = ReadonlyMap<ClearingId, { seat: Seat; count: number }[]>;
+
+/** What to mark on the map at the start of your turn, your own pieces first. Null as soon as you have done something. */
+export function changesFor(log: PublicLogEntry[], you: Seat): Changes | null {
+  const found = eventsBefore(log, you);
+  if (!found) return null;
+  const undone = undoneVersions(log);
+  const began = log.findLastIndex((e) => 'events' in e && e.events.some((x) => x.type === 'turnStarted'));
+  if (log.slice(began + 1).some((e) => e.type === 'step' && e.seat === you && !undone.has(e.version)))
+    return null;
+  const net = new Map<ClearingId, Map<Seat, number>>();
+  const add = (at: ClearingId, seat: Seat, count: number) => {
+    const here = net.get(at) ?? new Map<Seat, number>();
+    net.set(at, here.set(seat, (here.get(seat) ?? 0) + count));
+  };
+  for (const e of found.events) {
+    if (e.type === 'piecesPlaced') add(e.at, e.seat, e.count);
+    if (e.type === 'piecesRemoved') for (const p of e.pieces) add(p.at, p.seat, -p.count);
+    if (e.type !== 'piecesMoved') continue;
+    for (const { seat, count, kind } of e.pieces) {
+      if (kind === 'pawn') continue; // it says where it is by itself
+      if (e.from.at === 'clearing') add(e.from.clearing, seat, -count);
+      if (e.to.at === 'clearing') add(e.to.clearing, seat, count);
+    }
+  }
+  return new Map(
+    [...net].flatMap(([at, here]) => {
+      const changed = [...here].flatMap(([seat, count]) => (count === 0 ? [] : [{ seat, count }]));
+      changed.sort((a, b) => Number(b.seat === you) - Number(a.seat === you));
+      return changed.length > 0 ? [[at, changed] as const] : [];
+    }),
+  );
+}
+
 export function recapFor(log: PublicLogEntry[], you: Seat, seats: Seat[], names: Names): Recap | null {
   const found = eventsBefore(log, you);
   if (!found) return null;

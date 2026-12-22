@@ -58,8 +58,8 @@ export function Forest({ id, at, view, names, marks, onThing }: Props) {
     >
       <circle r={FOREST_SPOT} fill="var(--color-forest)" />
       <g fill="none" className="legal-ring">
-        <circle r={FOREST_SPOT} stroke="#1c1c1c" strokeWidth={11} />
-        <circle r={FOREST_SPOT} stroke="#ffffff" strokeWidth={6} pathLength={100} strokeDasharray="4 1" />
+        <circle r={FOREST_SPOT} stroke="var(--color-can)" strokeWidth={14} />
+        <circle r={FOREST_SPOT} stroke="#ffffff" strokeWidth={4} />
       </g>
       {pieces}
     </g>

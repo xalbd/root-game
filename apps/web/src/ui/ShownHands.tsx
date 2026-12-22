@@ -37,7 +37,7 @@ export function ShownHands({ code, log, you, names }: Props) {
     >
       <ul className="flex min-w-0 flex-1 flex-wrap gap-x-5 gap-y-1.5">
         {shown.map(({ seat, cards }) => (
-          <li key={seat} className="flex flex-wrap items-center gap-x-2 gap-y-1.5">
+          <li key={seat} className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1.5 lg:w-full">
             <PlayerMark faction={names.faction(seat)} className="size-7" />
             {isShort ? (
               <p className="text-sm font-semibold" title="Only you see these cards">
@@ -45,8 +45,11 @@ export function ShownHands({ code, log, you, names }: Props) {
               </p>
             ) : (
               <p className="text-sm max-lg:basis-[calc(100%-2.5rem)] lg:mr-16 lg:flex-1">
-                <strong className="font-semibold">{names.seat(seat)} showed you their hand.</strong> Nobody
-                else saw {cards.length === 1 ? 'this card' : 'these cards'}:
+                <strong className="font-semibold">{names.seat(seat)} showed you their hand.</strong>
+                <span className="lg:sr-only">
+                  {' '}
+                  Nobody else saw {cards.length === 1 ? 'this card' : 'these cards'}:
+                </span>
               </p>
             )}
             {cards.length === 0 && <p className="text-sm">no cards</p>}

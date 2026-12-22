@@ -51,7 +51,7 @@ export function Log({ groups, seats, you, shown: isShown, hidden, onLookBack, on
       </p>
       <section
         aria-labelledby="log-title"
-        className={`panel min-h-0 flex-1 flex-col max-lg:min-h-48 lg:min-h-10.5 lg:overflow-hidden ${hidden ? 'hidden' : 'flex'}`}
+        className={`panel min-h-0 flex-1 flex-col max-lg:min-h-48 lg:@container-size lg:min-h-10.5 lg:overflow-hidden ${hidden ? 'hidden' : 'flex'}`}
       >
         <div className="flex min-h-10 items-center justify-between gap-2 border-b border-line px-3 py-0.5">
           <h2 id="log-title" className="text-sm font-semibold lg:font-heading lg:text-base">
@@ -85,7 +85,7 @@ export function Log({ groups, seats, you, shown: isShown, hidden, onLookBack, on
             else if (el.scrollTop < lastTop.current) isAtEnd.current = false;
             lastTop.current = el.scrollTop;
           }}
-          className="relative grid min-h-0 flex-1 content-start gap-2 overflow-y-auto p-3 text-sm"
+          className="relative grid min-h-0 flex-1 content-start gap-2 overflow-y-auto p-3 text-sm lg:@max-h-18:hidden"
         >
           {shown.map((g) => (
             <Group

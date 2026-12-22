@@ -51,7 +51,7 @@ export const BASICS: Rule[] = [
 
 /** How this table works, which no rulebook says. */
 export const AT_THIS_TABLE = [
-  'Click a piece or a card, or drag it. The places where it can go light up.',
+  'Click a piece or a card, or drag it. The places where it can go get a violet edge.',
   'Click an action on your board. If it is faded, point at it to read why.',
   'Click another player’s name to lay their board on the map.',
   'Stuck? “All choices”, on the right, lists everything you can do.',

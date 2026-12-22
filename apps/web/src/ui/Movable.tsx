@@ -2,7 +2,7 @@ import type { FactionId, Seat } from '@root/engine';
 import type { ReactNode } from 'react';
 import { type Thing, thingOf } from '../lib/choose.ts';
 import { foeSpot } from '../lib/drop.ts';
-import { FigureShape, Pawn, Piece } from './PlayerMark.tsx';
+import { FigureShape, Pawn } from './PlayerMark.tsx';
 import { useDrop, useGrab } from './useDrag.ts';
 
 /* Pieces on the map that can be dragged, or that others can be dragged onto. For use within an SVG, around 0,0. */
@@ -15,22 +15,71 @@ interface Owned {
   size: number;
 }
 
-export function MovableWarriors({ seat, faction, at, size, count }: Owned & { count: number }) {
+export function MovableWarriors({
+  seat,
+  faction,
+  at,
+  size,
+  count,
+  lean,
+}: Owned & {
+  count: number;
+  /** To which side the others stand behind the first: 1 is right. */
+  lean: 1 | -1;
+}) {
   const grab = useGrab(thingOf({ type: 'warrior', seat }), at);
+  const behind = CROWD.filter((from) => count >= from).length;
+  const figure = (
+    <g transform={`scale(${size})`}>
+      <FigureShape faction={faction} />
+    </g>
+  );
   return (
     <g {...grab}>
-      <Stack count={count}>
-        <g transform={`scale(${size})`}>
-          <FigureShape faction={faction} />
-        </g>
-      </Stack>
-      <Piece faction={faction} label={count > 0 ? String(count) : ''} size={size} />
+      <ellipse cx={lean * behind * 2} cy={size} rx={size + behind * 3} ry={size / 4} fill="#0005" />
+      <g className={'data-grab' in grab ? 'can-rim' : undefined}>
+        {CROWD.map((_, i) => behind - i)
+          .filter((n) => n > 0)
+          .map((n) => (
+            <g
+              key={n}
+              transform={`translate(${lean * n * 5} ${-n * 4})`}
+              style={{ filter: `brightness(${1 - n * 0.2})` }}
+            >
+              {figure}
+            </g>
+          ))}
+        {figure}
+      </g>
+      {count > 1 && <Count n={count} size={size} />}
     </g>
   );
 }
 
+/** From how many warriors on another one stands behind, so that a few, several and many can be told apart at a glance. */
+const CROWD = [2, 4, 7];
+
+/** At the lower right, as on the supply. One warrior has none, so that every number says something. */
+export const Count = ({ n, size }: { n: number; size: number }) => (
+  <g transform={`translate(${size * 0.63} ${size * 0.74})`}>
+    <rect
+      x={n > 9 ? -14 : -11}
+      y={-10.5}
+      width={n > 9 ? 28 : 22}
+      height={21}
+      rx={10.5}
+      fill="#1c1c1c"
+      stroke="#fff"
+      strokeWidth={1.5}
+    />
+    <text textAnchor="middle" dominantBaseline="central" fontSize={18} fontWeight={700} fill="#fff">
+      {n}
+    </text>
+  </g>
+);
+
 /** How far each piece of a stack shows behind the one before it. */
-const STACK_STEP = 4;
+const STACK_STEP = 4.5;
 
 /** The pieces behind the first, up to two of them, so that one can be told from many at a glance. */
 export function Stack({ count, children }: { count: number; children: ReactNode }) {
@@ -51,7 +100,10 @@ export function MovablePawn({ seat, faction, at, size }: Owned) {
   const grab = useGrab(thingOf({ type: 'pawn', seat }), at);
   return (
     <g {...grab}>
-      <Pawn faction={faction} size={size} />
+      <circle cy={size * 0.25} r={size * 1.42} fill="#0005" />
+      <g className={'data-grab' in grab ? 'can-rim' : undefined}>
+        <Pawn faction={faction} size={size} />
+      </g>
     </g>
   );
 }

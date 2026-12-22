@@ -1,8 +1,8 @@
 @import "tailwindcss";
 
 /*
- * Player and suit colours mean something, so nothing else uses them: buttons, banners and highlights are ink on
- * paper. Players are solid shapes and suits are labelled pills, in hues kept apart from each other.
+ * Player and suit colours mean something, so nothing else uses them: buttons are ink on paper, and what can be used
+ * on the table has a violet edge. Players are solid shapes and suits are labelled pills, in hues kept apart from each other.
  *
  * Static, because components build these names from data, where Tailwind can't see that they are used.
  */
@@ -45,6 +45,9 @@
   --color-die-side: #d8c59b;
   --color-die-edge: #6b4a24;
 
+  /* Whatever can be used now, and nothing else. No player, suit or phase has it. */
+  --color-can: #6d28d9;
+
   --color-player-orange: #ef8a1d;
   --color-player-blue: #1f5fbf;
   --color-player-green: #1f7a3d;
@@ -70,14 +73,14 @@
   --color-pine: light-dark(#5b7a5c, #2a4232);
   --color-pine-dark: light-dark(#4c6a50, #24392c);
   --color-pine-shade: light-dark(#324b3c, #1b2d22);
-  --color-leaves-fox: light-dark(#d2493a, #9c3329);
-  --color-leaves-rabbit: light-dark(#ecc23c, #b08d22);
-  --color-leaves-mouse: light-dark(#ee9455, #b0622c);
+  --color-leaves-fox: light-dark(#a8493c, #7d3229);
+  --color-leaves-rabbit: light-dark(#b59a43, #86712c);
+  --color-leaves-mouse: light-dark(#b27c50, #82552f);
   --color-leaves-edge: light-dark(#0003, #0005);
   --color-river: light-dark(#8fc3dc, #2f5f7c);
   --color-river-edge: light-dark(#6ca5c1, #24475d);
   --color-river-light: light-dark(#d8eef6, #5a8ba8);
-  --color-slot: light-dark(#fffdf8, #14171a);
+  --color-slot: light-dark(#5c451f, #e9d9b4);
   --color-ruin: light-dark(#7d776b, #9a958a);
   --color-path: light-dark(#d9c698, #5d5340);
   --color-path-edge: light-dark(#85724a, #29241a);
@@ -115,7 +118,7 @@
 
 /* A sheet of paper that lies on the table, like the insides of the faction boards. */
 @utility panel {
-  @apply rounded-lg border border-track-edge bg-parchment shadow-[0_2px_5px_#0006];
+  @apply rounded-lg border border-track-edge bg-parchment shadow-[0_1px_0_#fff8_inset,0_3px_0_#0004,0_6px_12px_#0006];
 }
 
 /* 44 px for fingers, smaller where there is a mouse. */
@@ -130,7 +133,9 @@
 }
 
 @utility bare-table {
-  background: var(--color-wood) repeating-linear-gradient(91deg, #0000 0 118px, #0002 118px 120px);
+  background:
+    radial-gradient(ellipse at 50% 45%, #0000 45%, #0006) fixed,
+    var(--color-wood) repeating-linear-gradient(91deg, #0000 0 118px, #0002 118px 120px);
 }
 @utility btn-main {
   &:not(:disabled) {
@@ -203,8 +208,15 @@
 }
 @keyframes breathe {
   50% {
-    opacity: 0.55;
+    opacity: 0.7;
   }
+}
+svg:not([data-in-forests]) > g > .forest-names {
+  opacity: 0.45;
+}
+/* Can be picked up now (ui/Board.tsx has the filter). */
+.can-rim {
+  filter: url(#can-rim);
 }
 /* Where the last action was. */
 .deed-place {
@@ -258,7 +270,7 @@
 }
 /* Where it can go. Places on the map draw this themselves. */
 [data-dropping]:not(svg *) {
-  outline: 3px dashed var(--color-ink);
+  outline: 3px dashed var(--color-can);
   outline-offset: -3px;
 }
 [data-dropping="over"]:not(svg *) {
@@ -280,6 +292,10 @@ body:has([data-held]) [data-grab] {
 .phases-on-ink .phase-now {
   background: var(--color-panel);
   color: var(--color-ink);
+}
+.phases-on-board .phase-now {
+  background: #fffdf8;
+  color: #23201a;
 }
 
 /*
@@ -350,6 +366,10 @@ body:has([data-held]) [data-grab] {
 
 .faction-board {
   background-image: repeating-radial-gradient(circle at 0 0, #fff1 0 6px, #0000 6px 14px);
+  box-shadow:
+    inset 0 1px 0 #fff5,
+    0 3px 0 #0005,
+    0 6px 12px #0006;
 }
 .parchment {
   background: var(--color-parchment);
@@ -390,8 +410,9 @@ body:has([data-held]) [data-grab] {
 .hand-card-useful {
   box-shadow:
     0 0 0 2px white,
-    0 0 0 5px #111,
-    0 4px 8px #0008;
+    0 0 0 5.5px var(--color-can),
+    0 0 16px 6px #b98cffb0,
+    0 6px 10px #0008;
 }
 .hand-card-chosen {
   translate: 0 -0.6rem;
@@ -493,9 +514,14 @@ body:has([data-held]) [data-grab] {
 }
 .board-action-can {
   cursor: pointer;
-  border-color: var(--color-ink);
+  border-color: var(--color-can);
   background: var(--color-panel);
+  box-shadow: 0 2px 0 var(--color-can);
   color: var(--color-ink);
+}
+.board-action-can:hover {
+  background: #efe4ff;
+  color: #23201a;
 }
 .board-action-on {
   cursor: pointer;
@@ -532,7 +558,7 @@ body:has([data-held]) [data-grab] {
   border-color: #a68a56;
 }
 .board-space .board-action-can {
-  border-color: var(--color-ink);
+  border-color: var(--color-can);
 }
 .board-slot {
   border: 1.5px solid #b79256;
@@ -552,9 +578,10 @@ body:has([data-held]) [data-grab] {
 }
 .board-piece-can {
   cursor: pointer;
-  outline: 2.5px solid #111;
+  outline: 2.5px solid var(--color-can);
   box-shadow:
     0 0 0 4.5px #fff,
+    0 0 8px 5px #b98cff,
     0 4px 8px #0008;
 }
 /* Inside its edge, because the list of players cuts off what is outside. */
@@ -562,13 +589,13 @@ body:has([data-held]) [data-grab] {
   outline: none;
   box-shadow:
     inset 0 0 0 3px #fff,
-    inset 0 0 0 5px #111;
+    inset 0 0 0 7px var(--color-can);
 }
 .seat-choice:is(:hover, :focus-visible) {
   background: #fff4;
   box-shadow:
     inset 0 0 0 3px #fff,
-    inset 0 0 0 6px #111;
+    inset 0 0 0 8px var(--color-can);
 }
 /* The space for a card says more than the whole board around it. */
 .faction-board[data-dropping]:has([data-dropping]) {

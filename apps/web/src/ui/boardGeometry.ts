@@ -1,4 +1,11 @@
-import { type ClearingId, forestOutline, type MapInfo, type Seat, type Suit } from '@root/engine';
+import {
+  type ClearingId,
+  forestOutline,
+  type MapInfo,
+  type PlayerView,
+  type Seat,
+  type Suit,
+} from '@root/engine';
 
 /** Where everything on the board goes, in SVG units. A clearing is the same size in both layouts. */
 export interface Point {
@@ -15,14 +22,20 @@ export const FOREST_SPOT = 26;
 /** The shortest arrow that still looks like one. */
 const ARROW = 32;
 
-/** Distance between neighbouring spots, for up to four players side by side. */
-const SPOT = 36;
+/** Distance between neighbouring spots and the size of a figure, for up to three armies side by side, and for four. */
+const ARMIES = { few: { spot: 47, size: 19 }, many: { spot: 36, size: 16.5 } };
+const armies = (count: number) => (count > 3 ? ARMIES.many : ARMIES.few);
+/** Of a figure that stands for warriors. The number on it grows along. */
+export const warriorSize = (count: number) => armies(count).size;
 /** From top to bottom: warriors, a row for tokens and pawns, and building slots. */
-export const ROWS = { warriors: -28, tokens: 9, slots: 44 };
+export const ROWS = { warriors: -24, tokens: 10, slots: 41 };
 
-/** Each seat has a fixed spot in every clearing, so pieces never shuffle around when others come and go. */
-export const spotFor = (seat: Seat, seats: number): Point => ({
-  x: (seat - (seats - 1) / 2) * SPOT,
+/** Whoever has warriors. A faction with only a pawn needs no spot for them. */
+export const armiesOf = (view: PlayerView): Seat[] =>
+  view.seats.filter((s) => s.supply.warrior !== undefined).map((s) => s.seat);
+/** Each army has a fixed spot in every clearing, so pieces never shuffle around when others come and go. */
+export const spotFor = (seat: Seat, all: Seat[]): Point => ({
+  x: (all.indexOf(seat) - (all.length - 1) / 2) * armies(all.length).spot,
   y: ROWS.warriors,
 });
 export const SLOT = 34;

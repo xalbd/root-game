@@ -1,9 +1,11 @@
-import type { PlayerView } from '@root/engine';
+import type { PlayerView, SeatView } from '@root/engine';
 import { useEffect } from 'react';
 import { clearTurn, tellTurn } from '../lib/notify.ts';
 import type { Headline } from '../lib/waiting.ts';
+import { boardColor } from './boardColor.ts';
 import { HowToPlayButton } from './HowToPlay.tsx';
 import { LawRef } from './LawRef.tsx';
+import { PlayerMark } from './PlayerMark.tsx';
 
 /** Says how things stand on the browser's tab, and in a notification. */
 export function useTabTitle({ tone, title, tab }: Headline, isAnswered = false) {
@@ -22,7 +24,16 @@ export function useTabTitle({ tone, title, tab }: Headline, isAnswered = false) 
 /** So many characters fit beside the phases on a laptop. */
 const ONE_LINE = 52;
 
-export function Banner({ headline, turn }: { headline: Headline; turn: PlayerView['turn'] | null }) {
+export function Banner({
+  headline,
+  turn,
+  who,
+}: {
+  headline: Headline;
+  turn: PlayerView['turn'] | null;
+  /** Whose turn it is, unless it is over or hasn't begun. */
+  who: SeatView | null;
+}) {
   const { tone, title, detail, lawRef } = headline;
   const isLong = (detail?.length ?? 0) > ONE_LINE;
   const loud = tone === 'you' || tone === 'over';
@@ -31,9 +42,19 @@ export function Banner({ headline, turn }: { headline: Headline; turn: PlayerVie
       aria-label="Whose turn it is"
       aria-live="polite"
       className={`flex min-h-12 flex-wrap items-center gap-x-4 gap-y-0.5 rounded-lg border-2 px-4 py-1.5 lg:min-h-10 lg:flex-nowrap lg:py-0 ${
-        loud ? 'phases-on-ink border-ink bg-ink text-panel' : 'border-track-edge bg-parchment'
+        loud
+          ? 'phases-on-ink border-ink bg-ink text-panel'
+          : who
+            ? 'faction-board phases-on-board border-[#0005] text-white'
+            : 'border-track-edge bg-parchment'
       }`}
+      style={who && !loud ? boardColor(who) : undefined}
     >
+      {who && (
+        <span className="-mr-1.5 shrink-0 rounded-full bg-[#f8eed6] p-0.5">
+          <PlayerMark faction={who.faction} className="size-6.5" />
+        </span>
+      )}
       <h2 className="shrink-0 text-xl font-bold lg:font-heading lg:text-2xl lg:leading-none">
         {tone === 'you' && <span aria-hidden="true">▶ </span>}
         {title}

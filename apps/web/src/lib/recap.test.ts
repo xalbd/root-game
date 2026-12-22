@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest';
 import { act, decisionOf, namesFor, newGame, publicLog } from '../test/fixtures.ts';
-import { pointsText, recapFor } from './recap.ts';
+import { changesFor, pointsText, recapFor } from './recap.ts';
 
 /** Ana ends their turn, and Ben moves next to them and ends theirs. */
 function twoTurns() {
@@ -21,6 +21,18 @@ test('tells what the others did, only on your own turn', () => {
   const { recap } = twoTurns();
   expect(recap(0)).toMatchObject({ losses: null, others: [{ seat: 1, did: ['Moved to Fox 1'] }] });
   expect(recap(1)).toBeNull();
+});
+
+test('the map marks what changed, until you do something', () => {
+  const { game } = twoTurns();
+  const changes = (g: typeof game, you: number) => changesFor(publicLog(g, you), you);
+  expect([...(changes(game, 0) ?? [])]).toEqual([
+    ['c5', [{ seat: 1, count: -2 }]],
+    ['c1', [{ seat: 1, count: 2 }]],
+  ]);
+  expect(changes(game, 1)).toBeNull();
+  const mine = decisionOf(game).options.find((o) => o.action !== 'end');
+  expect(changes(act(game, mine?.id ?? '', 1), 0)).toBeNull();
 });
 
 test('what was lost is added up by place, and paying a cost is no loss', () => {

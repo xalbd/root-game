@@ -1,5 +1,5 @@
 import { create } from 'zustand';
-import { cardOfThing, stageOf } from './choose.ts';
+import { cardOfThing, stageOf, type Thing } from './choose.ts';
 import { amountsOf, droppedOn, type Grab, type Spot, spotsFor } from './drop.ts';
 import { gesture, openDecision, useRoom } from './store.ts';
 
@@ -155,6 +155,12 @@ export function listenForDrags(): () => void {
         const target = e.target as Element;
         if (target.closest('[data-holding]')) return;
         if (target.closest('button, a, input, summary')) return letGo();
+        // It can't go there, so it stays in hand, and the question says why.
+        const clearing = target.closest('[data-drop^="clearing:"]')?.getAttribute('data-drop')?.split('/')[0];
+        if (clearing) {
+          skipNextClick();
+          return useRoom.setState(({ draft }) => ({ draft: { ...draft, wrong: clearing as Thing } }));
+        }
         skipNextClick();
         return putBack();
       }

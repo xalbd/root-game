@@ -5,6 +5,7 @@ import { clearingThing, thingOf } from '../lib/choose.ts';
 import { actionSpot } from '../lib/drop.ts';
 import { clearingNumber, count, type Names, suitName, warriors } from '../lib/names.ts';
 import {
+  armiesOf,
   CLEARING,
   clearingRim,
   LABEL_HEIGHT,
@@ -14,6 +15,7 @@ import {
   spotFor,
   TOKEN,
   tokenSpots,
+  warriorSize,
 } from './boardGeometry.ts';
 import { CROWN, suitPath } from './icons.tsx';
 import { Foe, MovablePawn, MovableWarriors, Stack } from './Movable.tsx';
@@ -30,6 +32,8 @@ interface Props {
   view: PlayerView;
   names: Names;
   legal: boolean;
+  /** Others can be chosen, but this one can't. */
+  aside: boolean;
   chosen: boolean;
   battle: boolean;
   /** How much of what is being chosen comes from here. */
@@ -47,6 +51,7 @@ export function Clearing({
   view,
   names,
   legal,
+  aside,
   chosen,
   battle,
   amount,
@@ -56,6 +61,8 @@ export function Clearing({
   const thing = clearingThing(clearing.id);
   const drop = useDrop(thing);
   const dropping = drop['data-dropping'];
+  const armies = armiesOf(view);
+  const size = warriorSize(armies.length);
   const pawns = pawnsAt(view, clearing.id);
   const present = view.seats.flatMap(({ seat }) => {
     const pieces = piecesOf(clearing, seat, names);
@@ -96,30 +103,41 @@ export function Clearing({
       onClick={onChoose}
       onKeyDown={onKeyDown}
     >
-      <Ground
-        id={clearing.id}
-        fill={`var(--color-ground-${clearing.suit})`}
-        stroke={rulerLook ? `var(--color-player-${rulerLook.color})` : 'var(--color-path-edge)'}
-        strokeWidth={rulerLook ? 7 : 4}
-      />
       {(legal || chosen || battle || dropping) && (
         <Highlight id={clearing.id} pulsing={dropping ? dropping === 'legal' : legal} />
       )}
+      {/* The edge of the ground, which lies a little above the woods. */}
+      <Ground id={clearing.id} grow={2} transform="translate(0 7)" fill="#0006" />
+      {/* Dark on both sides, because a ruler's colour can be close to that of the ground or the trees. */}
+      <Ground id={clearing.id} grow={2} fill="#1c1c1c" />
+      <Ground
+        id={clearing.id}
+        fill={rulerLook ? `var(--color-player-${rulerLook.color})` : 'var(--color-path-edge)'}
+      />
+      {rulerLook && <Ground id={clearing.id} grow={-8} fill="#1c1c1c" />}
+      <Ground id={clearing.id} grow={rulerLook ? -9.5 : -4} fill={`var(--color-ground-${clearing.suit})`} />
       <Slots clearing={clearing} view={view} />
       {view.seats.map(({ seat, faction }) => {
         const n = clearing.warriors[seat] ?? 0;
-        const { x, y } = spotFor(seat, view.seats.length);
+        const { x, y } = spotFor(seat, armies);
         return (
-          <g key={seat} className="piece" transform={`translate(${x} ${y})`} fontSize={21}>
+          <g key={seat} className="piece" transform={`translate(${x} ${y})`}>
             {n > 0 && (
               <Foe seat={seat} at={thing}>
-                <MovableWarriors {...{ seat, faction }} at={thing} count={n} size={16.5} />
+                <MovableWarriors
+                  {...{ seat, faction }}
+                  at={thing}
+                  count={n}
+                  size={size}
+                  lean={x > 0 ? -1 : 1}
+                />
               </Foe>
             )}
           </g>
         );
       })}
       <Tokens clearing={clearing} pawns={pawns} view={view} />
+      {aside && <Ground id={clearing.id} grow={3} fill="#141a14" opacity={0.35} pointerEvents="none" />}
       <SuitLabel place={place} />
       {ruler && <Ruler faction={ruler.faction} />}
       {battle && <BattleMarker />}
@@ -173,19 +191,12 @@ function Ground({ id, grow = 0, ...props }: { id: ClearingId; grow?: number } & 
   return <path d={clearingRim(id, grow)} {...props} />;
 }
 
-/** Ink around white, so that it shows on every ground in light and dark. */
+/** The colour of what can be used, or ink for what was chosen, around white: it shows on every ground. */
 function Highlight({ id, pulsing }: { id: ClearingId; pulsing: boolean }) {
   return (
-    <g fill="none" className={pulsing ? 'legal-ring' : ''}>
-      <Ground id={id} fill="none" stroke="#1c1c1c" strokeWidth={13} />
-      <Ground
-        id={id}
-        fill="none"
-        stroke="#ffffff"
-        strokeWidth={7}
-        pathLength={100}
-        strokeDasharray={pulsing ? '4 1' : undefined}
-      />
+    <g className={pulsing ? 'legal-ring' : ''}>
+      <Ground id={id} grow={12} fill={pulsing ? 'var(--color-can)' : '#1c1c1c'} />
+      <Ground id={id} grow={7} fill="#ffffff" />
     </g>
   );
 }
@@ -212,9 +223,11 @@ function Slots({
           height={SLOT}
           rx={5}
           fill="var(--color-slot)"
-          stroke="var(--color-edge)"
-          strokeWidth={2.5}
-          strokeDasharray={isRuin ? undefined : '6 4'}
+          fillOpacity={0.16}
+          stroke={isRuin ? 'none' : 'var(--color-slot)'}
+          strokeOpacity={0.6}
+          strokeWidth={2}
+          strokeDasharray="6 4"
         />
         {isRuin && <Ruin />}
         {building && (
@@ -372,16 +385,18 @@ function SuitLabel({ place: { id, suit } }: { place: Place }) {
   );
 }
 
+const SHIELD = 'M-14-11h28v15q0 9-14 15q-14-6-14-15z';
 /** A shield with the ruler's figure under a crown, which nobody can take for one of their warriors. */
 function Ruler({ faction }: { faction: string }) {
   const color = `var(--color-player-${factionUi(faction).color})`;
   return (
-    <g transform={`translate(${-LEFT - 16} ${TOP - 1})`} strokeLinejoin="round">
-      <path d="M-14-11h28v15q0 9-14 15q-14-6-14-15z" fill="#fff8ea" stroke={color} strokeWidth={3.5} />
+    <g transform={`translate(${-LEFT - 14} ${TOP + 1}) scale(1.18)`} strokeLinejoin="round">
+      <path d={SHIELD} fill="#1c1c1c" stroke="#1c1c1c" strokeWidth={6.5} />
+      <path d={SHIELD} fill="#fff8ea" stroke={color} strokeWidth={3.5} />
       <g transform="translate(0 2) scale(10)">
         <FigureShape faction={faction} />
       </g>
-      <path d={CROWN} transform="translate(0 -14)" fill={color} stroke="#fff8ea" strokeWidth={1.5} />
+      <path d={CROWN} transform="translate(0 -14)" fill={color} stroke="#1c1c1c" strokeWidth={1.2} />
     </g>
   );
 }

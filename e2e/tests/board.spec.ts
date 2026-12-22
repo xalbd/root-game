@@ -102,7 +102,7 @@ test('the Eyrie play a turn on their board and the map', async ({ meet }) => {
     await birds.clearing('Mouse 7').click();
     const which = page
       .getByRole('region', { name: 'Your choice, here' })
-      .getByRole('button', { name: /^Build/ });
+      .getByRole('button', { name: /^(Build|Loyal Vizier)/ });
     await expect(which.or(button(/^Roost 3/)).first()).toBeVisible();
     if (await which.first().isVisible()) await change(players, () => which.first().click());
     await expect(button(/^Roost 3/)).toBeVisible();

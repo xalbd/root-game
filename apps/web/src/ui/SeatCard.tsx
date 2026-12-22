@@ -138,7 +138,7 @@ export function Standing({ seat, view, settingUp, connected }: SeatProps) {
   return (
     <span className="flex shrink-0 gap-0.75 text-[0.6875rem] leading-4 tracking-tight whitespace-nowrap">
       {isTurn && (
-        <span className="rounded border border-current px-1 font-semibold" title="Has the turn">
+        <span className="rounded bg-[#fffdf8] px-1 py-px font-semibold text-[#23201a]" title="Has the turn">
           Turn
         </span>
       )}

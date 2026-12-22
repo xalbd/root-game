@@ -13,10 +13,12 @@ interface Props {
   names: Names;
   /** Shows it on the table, if it can. */
   onWatch: (() => void) | null;
+  /** Whether the map shows where. */
+  isMarked: boolean;
 }
 
 /** What happened while you waited. It comes up when your turn begins, and stays until you close it or the turn ends. */
-export function Recap({ log, you, seats, names, onWatch }: Props) {
+export function Recap({ log, you, seats, names, onWatch, isMarked }: Props) {
   const [closed, setClosed] = useState(0);
   const recap = useMemo(
     () => (you === null ? null : recapFor(log, you, seats, names)),
@@ -45,6 +47,7 @@ export function Recap({ log, you, seats, names, onWatch }: Props) {
       </header>
       {/* biome-ignore lint/a11y/noNoninteractiveTabindex: to scroll it with the keyboard */}
       <div tabIndex={0} className="relative grid min-h-0 content-start gap-2.5 overflow-y-auto p-3 text-sm">
+        {isMarked && <p className="text-xs text-muted">Black tags on the map show what changed.</p>}
         {recap.losses && <p className="font-semibold">{recap.losses}</p>}
         <ul className="grid gap-2.5">
           {recap.others.map(({ seat, points, did }) => (

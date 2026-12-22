@@ -12,9 +12,9 @@ const asked = (game: Session) => {
 test('names the part of the table that answers a question', () => {
   const daylight = realGame();
   expect(asked(daylight)).toBe('Use your board, the map and your cards.');
-  expect(asked(vagabondGame())).toBe('Click a lit clearing or a lit forest.');
+  expect(asked(vagabondGame())).toBe('Click a clearing or forest with a violet edge.');
   const move = decisionOf(daylight).options.find((o) => o.action === 'move');
-  expect(asked(act(daylight, move?.id ?? '', 1))).toBe('Click a lit clearing.');
+  expect(asked(act(daylight, move?.id ?? '', 1))).toBe('Click a clearing with a violet edge.');
 });
 
 test('a pawn in a clearing can go to a forest', () => {
@@ -30,7 +30,7 @@ test('a pawn in a clearing can go to a forest', () => {
   const options = [slip({ at: 'clearing', clearing: 'c5' }), slip({ at: 'forest', forest: 'A' })];
   const d = { ...decisionOf(game), kind: 'vagabond.slip', options };
   expect(whereToClick(d, viewFor(game.state, 0), namesFor(game))).toBe(
-    'Click a lit clearing or a lit forest.',
+    'Click a clearing or forest with a violet edge.',
   );
 });
 
@@ -55,7 +55,7 @@ test('names whose item can be taken', () => {
   const d = { ...decisionOf(game), kind: 'vagabond.aid', options: [take] };
   const names = namesFor(game);
   expect(whereToClick(d, { ...view, seats } as typeof view, names)).toBe(
-    `Click a framed item beside ${names.seat(1)}'s name.`,
+    `Click an item with a violet edge beside ${names.seat(1)}'s name.`,
   );
 });
 
@@ -76,6 +76,6 @@ test('a question about players is answered on their faction boards', () => {
   }));
   const d = { ...decisionOf(game), kind: 'effect', options, unavailable: [] };
   const view = viewFor(game.state, 0);
-  expect(whereToClick(d, view, namesFor(game))).toBe("Click a framed player's faction board.");
+  expect(whereToClick(d, view, namesFor(game))).toBe('Click a faction board with a violet edge.');
   expect(offTable(d, view)).toEqual([]);
 });
