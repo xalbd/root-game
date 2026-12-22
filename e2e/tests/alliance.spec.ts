@@ -47,13 +47,16 @@ test('three players, with sympathy, new supporters and an Outrage that each sees
   const isFull = (await birds.seat('Dot').textContent())?.includes('5 of 5');
   const show = cats.button('Show your hand to the Alliance');
   if (await show.isVisible()) {
+    // Not always empty: a hand seen with Codebreakers stays until it is closed.
+    const seenBy = () => Promise.all(others.map((p) => p.secrets('Shown to you').allTextContents()));
+    const seenBefore = await seenBy();
     await change(players, () => show.click());
     const shown = rebels.secrets('Shown to you');
     await expect(shown).toContainText('Ann showed you their hand.');
     for (const name of hand) {
       await expect(shown.getByRole('button', { name: `${name}, read the card` }).first()).toBeVisible();
     }
-    for (const p of others) await expect(p.secrets('Shown to you')).toHaveCount(0);
+    expect(await seenBy()).toEqual(seenBefore);
     await expect(birds.log).toContainText('Ann showed Dot their hand.');
     await shown.getByRole('button', { name: 'Close' }).click();
     await expect(shown).toHaveCount(0);
