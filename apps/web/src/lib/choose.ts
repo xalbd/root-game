@@ -42,8 +42,8 @@ export const emptyDraft: Draft = { decisionId: null, look: null, steps: [], amou
 export type Gesture =
   | { type: 'pick'; picks: Picks }
   | { type: 'thing'; thing: Thing }
-  /** Something was dragged to a place, which can mean any of these options. */
-  | { type: 'drop'; ids: readonly string[] }
+  /** Something was put down in a place, which can mean any of these options. `amount` is how many were held. */
+  | { type: 'drop'; ids: readonly string[]; amount?: number }
   | { type: 'amount'; value: number }
   /** One more or fewer of this key of a subset or an allocation. */
   | { type: 'add'; key: string; by: 1 | -1 }
@@ -306,6 +306,12 @@ export function perform(
       const [option, another] = wanted.length > 0 ? wanted : all;
       if (!option) return { draft };
       if (!another && isImmediate(option, warning)) return send(option, onlyValue(option.param));
+      if (!another && option.param?.type === 'count' && g.amount !== undefined) {
+        const { min, max } = option.param;
+        const amount = Math.min(max, Math.max(min, g.amount));
+        if (warning(option) === null) return send(option, amount);
+        return { draft: { ...emptyDraft, decisionId: d.id, steps: [{ among: [option.id] }], amount } };
+      }
       const among = (wanted.length > 0 ? wanted : all).map((o) => o.id);
       return { draft: { ...emptyDraft, decisionId: d.id, steps: [{ among }] } };
     }

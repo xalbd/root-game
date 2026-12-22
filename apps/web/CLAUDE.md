@@ -23,8 +23,9 @@ React, Tailwind and an SVG board. The server's `PlayerView` is the only source o
 - `lib/recap.ts` sums up what the others did for the start of your turn. A faction's `notable` adds events of its own.
 - A hand that was shown to you stays in sight until you close it (`ui/ShownHands.tsx`). It takes its room from the map,
   so that every player's numbers still fit.
-- Dragging picks the same options as clicking, so don't tie a choice to a button. `lib/drop.ts` says where something can go,
-  from the options alone, and `lib/drag.ts` follows the pointer. To make something draggable or a place to drop, spread
+- Holding something, by dragging or by a click, picks the same options as the buttons, so don't tie a choice to a button.
+  `lib/drop.ts` says where something can go, from the options alone, `lib/drag.ts` follows the pointer, and
+  `ui/PutDownQuestion.tsx` asks what is still open. To make something draggable or a place to drop, spread
   `useGrab` or `useDrop` (`ui/useDrag.ts`) onto its element.
 
 ## Adding a faction
@@ -44,7 +45,8 @@ Shared code never names a faction. It asks `factions/index.ts`, which lists one 
 - A click asks for confirmation only before a battle, or if `lib/warning.ts` has something to say: an option with
   `causesTurmoil`, a card given to another player, or whatever the faction's own `warning` finds, such as ending a turn
   with actions left.
-- A click on a thing before an action is chosen never acts at once, because nobody has said what they want to do.
+- A click on a thing before an action is chosen never acts at once, because nobody has said what they want to do. It only
+  lifts it. The next click puts it down where it may go, or back.
 - An option about another player asks for confirmation too, unless the faction lists its action as `undoable`.
 - Four players only just fit beside the map at 1440 by 900, so a line more in a `Strip` needs one less elsewhere.
 - Anything with `sr-only` inside a list that scrolls needs a `relative` parent there, or the whole page grows.

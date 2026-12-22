@@ -1,0 +1,77 @@
+import type { Locator } from '@playwright/test';
+import { expect, test } from './fixtures.ts';
+import { change, startGame, untilActing } from './play.ts';
+
+test('a march, a building and a battle take only clicks on the table', async ({ meet }) => {
+  const { cats, players } = await startGame(meet);
+  await untilActing(cats, players);
+  const { page } = cats;
+  const held = page.locator('[data-held]');
+  const tag = page.locator('[data-tag]');
+  const warriorsIn = (clearing: string) =>
+    page.locator(`[data-grab^="warrior:"][data-from="clearing:${clearing}"]`);
+  const amount = page.getByRole('group', { name: 'How many you hold' });
+  /** Where nothing of a player's stands in the way. */
+  const putIn = (clearing: string) => change(players, () => cats.clearing(clearing).click());
+  const pickUp = async (what: Locator) => {
+    await what.click();
+    await expect(held).toBeVisible();
+  };
+
+  await test.step('clicked again, clicked elsewhere or with Escape they go back', async () => {
+    const { choices } = cats;
+    await pickUp(warriorsIn('c5'));
+    await warriorsIn('c5').click();
+    await expect(held).toHaveCount(0);
+    await pickUp(warriorsIn('c5'));
+    await cats.clearing('Rabbit 12').click();
+    await expect(held).toHaveCount(0);
+    await pickUp(warriorsIn('c5'));
+    await page.keyboard.press('Escape');
+    await expect(held).toHaveCount(0);
+    await expect(cats.button('Cancel')).toHaveCount(0);
+    expect(cats.choices).toBe(choices);
+  });
+
+  await test.step('march', async () => {
+    await pickUp(warriorsIn('c5'));
+    await cats.clearing('Fox 6').hover();
+    await expect(tag).toContainText(/1 warrior from Mouse 5 .*to Fox 6/);
+    await putIn('Fox 6');
+    // Now there are two, and either number can go.
+    await pickUp(warriorsIn('c6'));
+    await expect(amount).toContainText('2 of 2');
+    await page.mouse.wheel(0, 100);
+    await expect(amount).toContainText('1 of 2');
+    await amount.getByRole('button', { name: 'Hold one more' }).click();
+    await expect(amount).toContainText('2 of 2');
+    await page.keyboard.press('Escape');
+    await expect(cats.button('Cancel')).toHaveCount(0);
+    // Whoever rules neither end can't move (Law 4.2.1), and Bob may have had a turn already.
+    const ruled = page.getByRole('button', { name: /^(Mouse 7|Fox 8|Mouse 11) .*Ann rules/ }).first();
+    await pickUp(ruled.locator('[data-grab^="warrior:"]'));
+    await putIn('Rabbit 12');
+    for (const p of players) await expect(p.log).toContainText(/Ann moved 1 warrior from .* to Rabbit 12/);
+  });
+
+  await test.step('build', async () => {
+    await pickUp(page.locator('[data-grab^="piece:building:sawmill:"]').first());
+    const lit = page.locator('[data-dropping][data-drop^="clearing:"]').first();
+    await lit.hover();
+    await expect(tag).toContainText(/sawmill/i);
+    await change(players, () => lit.click());
+    for (const p of players) await expect(p.log).toContainText(/for building a sawmill/);
+  });
+
+  await test.step('battle, which asks first because dice decide it', async () => {
+    await pickUp(warriorsIn('c12'));
+    const { choices } = cats;
+    await page.locator('[data-dropping][data-drop^="clearing:c12/"]').first().click();
+    const question = page.getByRole('region', { name: 'What you put down' });
+    await expect(question).toContainText('Ann: 1 warrior');
+    await expect(question).toContainText(/Bob: \d warriors?/);
+    expect(cats.choices).toBe(choices);
+    await change(players, () => question.getByRole('button', { name: /^Battle/ }).click());
+    for (const p of players) await expect(p.log).toContainText('Ann attacked Bob in');
+  });
+});

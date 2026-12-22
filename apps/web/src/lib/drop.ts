@@ -2,7 +2,7 @@ import type { Decision, Option, Seat } from '@root/engine';
 import { type Thing, thingOf } from './choose.ts';
 
 /*
- * What dragging something to a place means, as options the engine offered. It only compares what an option says it
+ * What putting something down in a place means, as options the engine offered. It only compares what an option says it
  * moves, from where and to where, so a place that no option names never lights up.
  */
 
@@ -36,6 +36,16 @@ function spotsOf(o: Option, { thing, from }: Grab, holder: Seat): Spot[] {
   if (isOwnPiece && !o.subject && o.target !== undefined && o.to && thingOf(o.to) === from)
     return [foeSpot(from, o.target), seatSpot(o.target)];
   return [];
+}
+
+/** How many can be picked up at once, if that is a choice. */
+export function amountsOf(d: Decision, grab: Grab): { min: number; max: number } | null {
+  const counts = d.options.flatMap((o) =>
+    o.param?.type === 'count' && spotsOf(o, grab, d.seat).length > 0 ? [o.param] : [],
+  );
+  if (counts.length === 0) return null;
+  const [min, max] = [Math.min(...counts.map((c) => c.min)), Math.max(...counts.map((c) => c.max))];
+  return max > min ? { min, max } : null;
 }
 
 /** Everywhere this can be dropped now. */

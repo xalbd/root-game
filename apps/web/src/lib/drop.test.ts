@@ -2,11 +2,13 @@ import type { Decision, Option } from '@root/engine';
 import { describe, expect, test } from 'vitest';
 import { act, allianceGame, decisionOf, newGame, realGame, vagabondGame } from '../test/fixtures.ts';
 import { emptyDraft, perform, stageOf, thingOf } from './choose.ts';
-import { DISCARD, droppedOn, type Grab, MAP, type Spot, spotsFor } from './drop.ts';
+import { amountsOf, DISCARD, droppedOn, type Grab, MAP, type Spot, spotsFor } from './drop.ts';
 import { warningFor } from './warning.ts';
 
-const drop = (d: Decision, grab: Grab, spot: Spot, draft = emptyDraft) => {
-  const r = perform(d, draft, { type: 'drop', ids: droppedOn(d, grab, spot) }, warningFor(undefined));
+const drop = (d: Decision, grab: Grab, spot: Spot, draft = emptyDraft, amount?: number) => {
+  const ids = droppedOn(d, grab, spot);
+  const g = amount === undefined ? { ids } : { ids, amount };
+  const r = perform(d, draft, { type: 'drop', ...g }, warningFor(undefined));
   return { ...r, stage: stageOf(d, r.draft) };
 };
 const spots = (d: Decision, grab: Grab) => [...spotsFor(d, grab)].sort();
@@ -28,6 +30,15 @@ describe('warriors', () => {
     const { stage, chosen } = drop(turn, warriors(0, 'clearing:c1'), 'clearing:c5');
     expect(chosen).toBeUndefined();
     expect(stage).toMatchObject({ at: 'amount', option: { id: 'move:c1:c5' } });
+  });
+  test('with a number chosen while holding them, that many go at once', () => {
+    const own = warriors(0, 'clearing:c1');
+    expect(amountsOf(turn, own)).toEqual({ min: 1, max: 3 });
+    expect(amountsOf(turn, warriors(0, 'clearing:c4'))).toBeNull();
+    const sent = (amount: number) => drop(turn, own, 'clearing:c5', emptyDraft, amount).chosen;
+    expect(sent(2)).toEqual({ optionId: 'move:c1:c5', param: 2 });
+    // Never more than the engine offered.
+    expect(sent(9)).toEqual({ optionId: 'move:c1:c5', param: 3 });
   });
   test('a single one goes at once', () => {
     expect(drop(turn, warriors(0, 'clearing:c4'), 'clearing:c1').chosen).toEqual({
