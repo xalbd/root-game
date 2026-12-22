@@ -2,7 +2,7 @@ import type { Decision, Option } from '@root/engine';
 import { describe, expect, test } from 'vitest';
 import { act, allianceGame, decisionOf, newGame, realGame, vagabondGame } from '../test/fixtures.ts';
 import { emptyDraft, perform, stageOf, thingOf } from './choose.ts';
-import { amountsOf, DISCARD, droppedOn, type Grab, MAP, type Spot, spotsFor } from './drop.ts';
+import { actionSpot, amountsOf, DISCARD, droppedOn, type Grab, MAP, type Spot, spotsFor } from './drop.ts';
 import { warningFor } from './warning.ts';
 
 const drop = (d: Decision, grab: Grab, spot: Spot, draft = emptyDraft, amount?: number) => {
@@ -118,7 +118,12 @@ describe('the Marquise', () => {
     expect(spots(craft, sawmill)).toEqual([...places].sort());
   });
   test('a bird card goes to the discard pile for an extra action, or to a sawmill to overwork', () => {
-    expect(spots(craft, card('ambush-bird-1'))).toEqual(['clearing:c1', DISCARD]);
+    expect(spots(craft, card('ambush-bird-1'))).toEqual([
+      actionSpot('extraAction'),
+      actionSpot('overwork'),
+      'clearing:c1',
+      DISCARD,
+    ]);
     const { chosen } = drop(craft, card('ambush-bird-1'), 'clearing:c1');
     expect(chosen).toEqual({ optionId: 'overwork:c1:ambush-bird-1' });
   });

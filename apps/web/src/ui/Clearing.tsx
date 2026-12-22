@@ -1,7 +1,7 @@
 import type { ClearingView, MapInfo, PlayerView, Seat } from '@root/engine';
 import type { KeyboardEvent, SVGProps } from 'react';
 import { factionUi } from '../factions/index.ts';
-import { clearingThing } from '../lib/choose.ts';
+import { clearingThing, thingOf } from '../lib/choose.ts';
 import { clearingNumber, count, type Names, suitName, warriors } from '../lib/names.ts';
 import {
   CLEARING,
@@ -17,6 +17,7 @@ import { CROWN, suitPath } from './icons.tsx';
 import { Foe, MovablePawn, MovableWarriors } from './Movable.tsx';
 import { PieceShape } from './PieceIcon.tsx';
 import { FigureShape, labelColor, labelSpot } from './PlayerMark.tsx';
+import { useIsCost } from './useCosts.ts';
 import { useDrop } from './useDrag.ts';
 
 type Place = MapInfo['clearings'][number];
@@ -246,6 +247,7 @@ function Tokens({ clearing, pawns, view }: { clearing: ClearingView; pawns: Seat
         {token && (
           <Foe seat={token.seat} at={clearingThing(clearing.id)}>
             <PieceShape kind="token" name={token.name} faction={factionAt(view, token.seat)} size={TOKEN} />
+            <CostRing {...token} at={clearingThing(clearing.id)} />
             {token.count > 1 && (
               <text
                 x={TOKEN / 2 + 2}
@@ -272,6 +274,17 @@ function Tokens({ clearing, pawns, view }: { clearing: ClearingView; pawns: Seat
       </g>
     );
   });
+}
+
+/** Around pieces that the choice in progress will use up. */
+function CostRing({ seat, name, at }: { seat: Seat; name: string; at: string }) {
+  const isCost = useIsCost(thingOf({ type: 'piece', seat, kind: 'token', name }), at);
+  return isCost ? (
+    <g fill="none" data-cost="">
+      <circle r={TOKEN / 2 + 5} stroke="#ffffff" strokeWidth={9} />
+      <circle r={TOKEN / 2 + 5} stroke="#1c1c1c" strokeWidth={5} />
+    </g>
+  ) : null;
 }
 
 /** How many of the pieces here are part of the choice in progress. */

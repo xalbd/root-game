@@ -27,7 +27,11 @@ function show(room: RoomState) {
 }
 const sent = () => FakeSocket.last.sent.map((s) => JSON.parse(s)).filter((m) => m.type !== 'hello');
 const banner = () => screen.getByRole('region', { name: 'Whose turn it is' }).textContent;
-const button = (name: string | RegExp) => screen.getByRole<HTMLButtonElement>('button', { name });
+/** In the list of buttons, not on the player's board, which has some of the same. */
+const button = (name: string | RegExp) =>
+  screen
+    .getAllByRole<HTMLButtonElement>('button', { name })
+    .find((b) => !b.closest('[data-board]')) as HTMLButtonElement;
 const click = (name: string | RegExp) => fireEvent.click(button(name));
 
 /** Ana can move from two places, so that she is asked which. */
@@ -497,11 +501,9 @@ describe('a real game', () => {
     show(roomFor(realGame(), 0));
     const marquise = panel(/^Ana.*open everything/);
     expect(marquise?.textContent).toContain('0 points of /30');
-    expect(marquise?.textContent).toContain('Actions left3');
-    expect(marquise?.textContent).toContain('KeepFox 1');
-    expect(within(marquise as HTMLElement).getByRole('row', { name: /Sawmills/ }).textContent).toBe(
-      'Sawmills1 of 6 builtNext 1 wood, +1',
-    );
+    expect(marquise?.textContent).toContain('Actions left: 3');
+    const next = within(marquise as HTMLElement).getByRole('button', { name: /^Sawmill/ });
+    expect(next.getAttribute('aria-label')).toBe('Sawmill: costs 1 wood, scores 1 point');
     const eyrie = panel(/^Ben, open everything/);
     expect(eyrie?.textContent).toContain('LeaderDespot');
     expect(eyrie?.textContent).toContain('Roosts1 of 7');

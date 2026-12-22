@@ -20,8 +20,15 @@ export const foeSpot = (place: Thing, seat: Seat): Spot => `${place}/${seat}`;
 /** For pieces that go to several places at once. */
 export const MAP: Spot = 'map';
 export const DISCARD: Spot = thingOf({ at: 'discard' });
+/** The space on a player's own board where a card for this action goes. */
+export const actionSpot = (action: string): Spot => `action:${action}`;
 
-function spotsOf(o: Option, { thing, from }: Grab, holder: Seat): Spot[] {
+function spotsOf(o: Option, grab: Grab, holder: Seat): Spot[] {
+  const spots = placesFor(o, grab, holder);
+  return o.subject?.type === 'card' && spots.length > 0 ? [actionSpot(o.action), ...spots] : spots;
+}
+
+function placesFor(o: Option, { thing, from }: Grab, holder: Seat): Spot[] {
   if (o.subject && thingOf(o.subject) === thing) {
     if (from && (!o.from || thingOf(o.from) !== from)) return [];
     // A crafted card may go to the discard pile, but its player gets something for it.

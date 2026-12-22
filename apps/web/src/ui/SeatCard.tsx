@@ -27,10 +27,12 @@ export function panelProps({
   view,
   names,
   onCard,
-}: Omit<SeatProps, 'connected' | 'settingUp' | 'onOpen'>): PanelProps {
+  settingUp = false,
+}: Pick<SeatProps, 'seat' | 'view' | 'names' | 'onCard'> & { settingUp?: boolean }): PanelProps {
   return {
     seat,
     isTurn: view.turn.seat === seat.seat,
+    phase: view.turn.seat === seat.seat && !settingUp && view.winners.length === 0 ? view.turn.phase : null,
     onCard,
     clearing: names.shortClearing,
     places: view.clearings.flatMap((c) =>
@@ -167,7 +169,7 @@ export function Score({ seat, view, names }: Pick<SeatProps, 'seat' | 'view' | '
 }
 
 const SUITS: Suit[] = ['fox', 'rabbit', 'mouse'];
-function Power({ crafting }: { crafting: SeatView['crafting'] }) {
+export function Power({ crafting }: { crafting: SeatView['crafting'] }) {
   const some = SUITS.filter((suit) => (crafting[suit] ?? 0) > 0);
   if (some.length === 0) return <>none</>;
   return (

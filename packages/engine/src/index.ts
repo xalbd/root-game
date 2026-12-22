@@ -14,6 +14,7 @@ export { SYMPATHY_TRACK } from './factions/alliance/board.ts';
 export type { AllianceEvent, AllianceSummary } from './factions/alliance/index.ts';
 export type { Column, EyrieEvent, EyrieSummary, Leader } from './factions/eyrie/state.ts';
 export { OFFERED_FACTIONS, TOY_FACTIONS } from './factions/index.ts';
+export { TRACKS as MARQUISE_TRACKS } from './factions/marquise/board.ts';
 export type { MarquiseSummary } from './factions/marquise/index.ts';
 export { CHARACTERS, POINTS_FOR_AIDING_ALLY, STEPS } from './factions/vagabond/board.ts';
 export type { Character, Relationship, VagabondEvent, VagabondSummary } from './factions/vagabond/index.ts';

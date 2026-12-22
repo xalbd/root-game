@@ -268,8 +268,7 @@ body:has([data-held]) [data-grab] {
     grid-template:
       "banner banner log" auto
       "seats map log" minmax(0, 1fr)
-      "seats dock log" 11.5rem
-      "seats dock top" auto / 19rem minmax(0, 1fr) 20rem;
+      "seats map top" auto / 19rem minmax(0, 1fr) 20rem;
   }
   .table-grid[data-seated] {
     grid-template:
@@ -375,4 +374,76 @@ body:has([data-held]) [data-grab] {
       opacity 120ms 250ms,
       visibility 0s 250ms;
   }
+}
+
+/* The parts of a faction board (ui/board). */
+.board-box {
+  position: relative;
+  border: 1.5px solid #6b4a24;
+  border-radius: 3px;
+  background: var(--color-parchment);
+}
+.board-now {
+  outline: 3px solid #fffdf8;
+}
+.board-phase-birdsong {
+  background: linear-gradient(90deg, #f0b55a, #f6dfae);
+}
+.board-phase-daylight {
+  background: linear-gradient(90deg, #8cc4e4, #d8ecf4);
+}
+.board-phase-evening {
+  background: linear-gradient(90deg, #a79dc4, #d3cbdf);
+}
+.board-action {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  min-height: 1.5rem;
+  padding: 0 0.4rem;
+  border: 1.5px solid transparent;
+  border-radius: 4px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  white-space: nowrap;
+  color: var(--color-muted);
+}
+.board-action-can {
+  cursor: pointer;
+  border-color: var(--color-ink);
+  background: var(--color-panel);
+  color: var(--color-ink);
+}
+.board-action-on {
+  cursor: pointer;
+  border-color: var(--color-ink);
+  background: var(--color-ink);
+  color: var(--color-panel);
+}
+.board-space .board-action:not(.board-action-on) {
+  border-style: dashed;
+  border-color: #a68a56;
+}
+.board-space .board-action-can {
+  border-color: var(--color-ink);
+}
+.board-slot {
+  border: 1.5px solid #b79256;
+  border-radius: 6px;
+  background: light-dark(#efdfb8, #3b3426);
+}
+.board-piece {
+  display: block;
+  border-radius: 6px;
+}
+.board-piece-can {
+  cursor: pointer;
+  outline: 2.5px solid #111;
+  box-shadow:
+    0 0 0 4.5px #fff,
+    0 4px 8px #0008;
+}
+/* The space for a card says more than the whole board around it. */
+.faction-board[data-dropping]:has([data-dropping]) {
+  outline: none;
 }

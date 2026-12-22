@@ -27,8 +27,17 @@ export interface Option {
   /** Cards this costs when there is no choice between them. With a choice, they are in `param`. */
   spends?: CardId[];
   param?: Param;
+  /** Pieces this uses up when there is no choice between them, so that a client can point at them. */
+  costs?: Cost[];
+  /** Victory points it is certain to score. */
+  points?: number;
   /** Choosing this makes the player fall into turmoil (Law 7.7), so a client should warn first. */
   causesTurmoil?: true;
+}
+export interface Cost {
+  subject: Subject;
+  from: Place;
+  count: number;
 }
 export type Subject =
   | { type: 'warrior'; seat: Seat }

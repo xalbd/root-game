@@ -1,0 +1,37 @@
+import type { Decision, Option, Unavailable } from '@root/engine';
+import { type Draft, emptyDraft, stageOf } from '../../lib/choose.ts';
+import { useRoom } from '../../lib/store.ts';
+
+interface Asked {
+  decision: Decision | null;
+  draft: Draft;
+}
+
+/** What this player is being asked, and what they have chosen so far. Nothing while they look back. */
+export function useAsked(): Asked {
+  const { room, draft, lookingAt } = useRoom();
+  const decision = room && !room.readOnly && lookingAt === null ? room.view?.decisions[0] : null;
+  if (!decision) return { decision: null, draft: emptyDraft };
+  return { decision, draft: draft.decisionId === decision.id ? draft : emptyDraft };
+}
+
+/** How things stand with one action. */
+export function useAction(action: string): {
+  options: Option[];
+  /** Why it can't be done, if it might have been expected. */
+  why: Unavailable | undefined;
+  /** It was picked, and something about it is still open. */
+  isChosen: boolean;
+} {
+  const { decision, draft } = useAsked();
+  if (!decision) return { options: [], why: undefined, isChosen: false };
+  const options = decision.options.filter((o) => o.action === action);
+  const stage = draft.steps.length > 0 ? stageOf(decision, draft) : null;
+  const doing =
+    stage?.at === 'choose' ? stage.known.action : stage && 'option' in stage ? stage.option.action : null;
+  return {
+    options,
+    why: decision.unavailable.find((u) => u.action === action),
+    isChosen: options.length > 0 && doing === action,
+  };
+}
