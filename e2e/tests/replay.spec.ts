@@ -8,9 +8,10 @@ test('anyone can look back at the game as they saw it, while the others play on'
     await change(players, () => choose(next));
   }
   // Not the drawing, where pieces may still be moving.
-  const places = () =>
-    cats.map.getByRole('button').evaluateAll((all) => all.map((x) => x.getAttribute('aria-label')));
+  const places = (who = cats) =>
+    who.map.getByRole('button').evaluateAll((all) => all.map((x) => x.getAttribute('aria-label')));
   const now = await places();
+  const othersNow = await places(birds);
   const bar = cats.page.getByRole('region', { name: 'Looking back' });
   const slider = bar.getByRole('slider');
   await cats.log.getByRole('button', { name: 'Look back' }).click();
@@ -22,7 +23,7 @@ test('anyone can look back at the game as they saw it, while the others play on'
   await expect(bar).toContainText('Setup');
   await expect(cats.clearing('Fox 1')).not.toHaveAccessibleName(/warrior/);
   await expect(birds.page.getByRole('region', { name: 'Looking back' })).toHaveCount(0);
-  await expect(birds.clearing('Rabbit 2')).toHaveAccessibleName(/warrior/);
+  expect(await places(birds)).toEqual(othersNow);
 
   await cats.log.getByRole('button').first().click();
   await bar.getByRole('button', { name: 'Play' }).click();
