@@ -29,6 +29,17 @@ export function Log({ groups, seats, you, shown: isShown, hidden, onLookBack, on
   useEffect(() => {
     list.current?.scrollTo({ top: list.current.scrollHeight });
   }, [lines, recent, isShown, hidden]);
+  // Still the newest line when a longer question takes some of the room, unless they are reading further up.
+  const isAtEnd = useRef(true);
+  useEffect(() => {
+    const el = list.current;
+    if (!el || typeof ResizeObserver === 'undefined') return; // jsdom
+    const observer = new ResizeObserver(() => {
+      if (isAtEnd.current) el.scrollTo({ top: el.scrollHeight });
+    });
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
 
   return (
     <>
@@ -66,6 +77,9 @@ export function Log({ groups, seats, you, shown: isShown, hidden, onLookBack, on
         </div>
         <ol
           ref={list}
+          onScroll={({ currentTarget: el }) => {
+            isAtEnd.current = el.scrollHeight - el.clientHeight - el.scrollTop <= 1;
+          }}
           className="relative grid min-h-0 flex-1 content-start gap-2 overflow-y-auto p-3 text-sm"
         >
           {shown.map((g) => (

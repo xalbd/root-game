@@ -18,10 +18,12 @@ test('in a battle, everything beside the map is in sight, and the log follows af
     }
     await change(players, () => choose(asked));
     if (!isAmbush) continue;
-    const waiting = players.filter((p) => p !== asked);
-    for (const { log, page } of waiting) {
-      if (await log.isVisible())
-        expect(await below(page, '[aria-labelledby="log-title"] ol')).toBeLessThanOrEqual(1);
+    for (const { log, page } of players) {
+      if (!(await log.isVisible())) continue;
+      expect(await below(page, '[aria-labelledby="log-title"] ol')).toBeLessThanOrEqual(1);
+      if (await page.locator('[data-part="actions"]').getByRole('button').count()) continue;
+      const { height = 0 } = (await log.boundingBox()) ?? {};
+      expect(height, 'height of the log beside a battle').toBeGreaterThan(110);
     }
     return;
   }
