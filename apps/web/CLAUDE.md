@@ -27,6 +27,7 @@ React, Tailwind and an SVG board. The server's `PlayerView` is the only source o
 - On a phone, `ui/PhoneTabs.tsx` chooses which `data-part` is under the map (`styles.css`). Desktops come first.
 - Official pictures are in `public/art`, and `lib/art.ts` finds them. Always have the same in words, for screen readers and in
   case a picture doesn't load.
+- `lib/lastDeed.ts` finds where the last action on the map was, and `ui/LastDeed.tsx` marks it for whoever is waiting.
 - `ui/Motions.tsx` draws pieces, and `ui/CardMotions.tsx` cards, on their way over a table that already shows the result. `lib/motion.ts` gets them from the
   log, from which the server has taken what this viewer may not know. Never fill in a hidden card from anywhere else.
 - Factions and suits have a shape or icon as well as a colour. Everything works by keyboard.

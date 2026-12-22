@@ -6,11 +6,12 @@ import { showAllChoices, useAllChoices } from '../lib/allChoices.ts';
 import { justFought } from '../lib/battle.ts';
 import { marksFor, mentions, noMarks, stageOf, type Thing } from '../lib/choose.ts';
 import { closeDetail, closeDetails, toggleDetail, useDetails } from '../lib/details.ts';
+import { lastDeed } from '../lib/lastDeed.ts';
 import { groupLog, isSettingUp, type LogGroup, sinceLastTurn } from '../lib/log.ts';
 import { makeNames } from '../lib/names.ts';
 import { backToNow, lookBack, playedLog, positionsIn } from '../lib/replay.ts';
 import { gesture, stopWatching, useRoom } from '../lib/store.ts';
-import { headline } from '../lib/waiting.ts';
+import { headline, untilYourTurn } from '../lib/waiting.ts';
 import { warningFor } from '../lib/warning.ts';
 import { Actions, title } from './Actions.tsx';
 import { Banner, useTabTitle } from './Banner.tsx';
@@ -117,6 +118,7 @@ export function Table({ room, view: current }: { room: RoomState; view: PlayerVi
   const previous = positionsIn(played).at(-2);
   const since = groups.find((g) => g.key === sinceLastTurn(groups, view.you));
 
+  const deed = useMemo(() => lastDeed(log), [log]);
   const fought = useMemo(() => justFought(played), [played]);
   const isPhone = useIsPhone();
   const own = isPhone ? undefined : view.seats.find((s) => s.seat === view.you);
@@ -181,7 +183,9 @@ export function Table({ room, view: current }: { room: RoomState; view: PlayerVi
       ) : (
         <div className="flex flex-wrap items-start justify-between gap-2">
           <p tabIndex={-1} className="text-muted outline-none">
-            {view.you === null ? 'You are watching this game.' : 'Nothing for you to do right now.'}
+            {view.you === null
+              ? 'You are watching this game.'
+              : `Nothing for you to do right now.${settingUp ? '' : untilYourTurn(view, names)}`}
           </p>
           {isPhone && undo}
           {view.you !== null && view.turn.seat !== view.you && !settingUp && (
@@ -245,6 +249,8 @@ export function Table({ room, view: current }: { room: RoomState; view: PlayerVi
       </ol>
       <MapPanel
         {...{ view, names, marks, onThing, log }}
+        // While you choose, only what you can choose is marked.
+        deed={decision || (!past && deed?.seat === view.you) ? null : deed}
         battleAt={view.battle?.at ?? null}
         active={!!decision && !room.readOnly}
       />
