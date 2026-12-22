@@ -1,5 +1,5 @@
 import { type Decision, findCard, type Option, type PlayerView } from '@root/engine';
-import { describeOption, leftToChoose, thingName } from '../lib/choiceText.ts';
+import { describeOption, leftToChoose } from '../lib/choiceText.ts';
 import {
   type Draft,
   type Gesture,
@@ -15,9 +15,9 @@ import type { Names } from '../lib/names.ts';
 import { isAnsweredOnTheTable, isThingOnTable, offTable } from '../lib/onTable.ts';
 import { isOnlyNextStep, promptOf } from '../lib/prompt.ts';
 import { whereToClick, whereToClickNext, whereToClickThem } from '../lib/whereToClick.ts';
-import { lastMistake } from '../lib/whyNot.ts';
 import { Others, StageBody, title } from './Actions.tsx';
 import { cardText } from './CardFace.tsx';
+import { Mistake } from './Mistake.tsx';
 import { useIsAskedOnTheSpot } from './OnTheSpot.tsx';
 import { Reasons } from './Reasons.tsx';
 
@@ -40,7 +40,6 @@ export function Question(props: Props) {
   const { decision, draft, view, names, disabled, onGesture } = props;
   const stage = stageOf(decision, draft);
   const isBegun = draft.decisionId === decision.id && (draft.steps.length > 0 || draft.look !== null);
-  const mistake = lastMistake(decision, draft);
   const isDeadEnd = isBesideThePoint(decision, draft);
   const hasNoChoice = isForced(decision);
   const hint = setupHint(decision, view) ?? howToBegin(decision, view);
@@ -58,7 +57,11 @@ export function Question(props: Props) {
         ? whereToClick(decision, view, names)
         : whereToClickNext(stage, view)
       : null;
-  const lead = where ?? next;
+  const them =
+    stage.at === 'spread' && stage.spread.every((s) => isThingOnTable(s.thing, view))
+      ? whereToClickThem(stage.spread, view, totalOf(stage.param))
+      : null;
+  const lead = where ?? next ?? them;
   const isAskedAbove = lead !== null || (!isBegun && hint !== null);
   const leadLine = lead && <p className="text-sm lg:text-base lg:leading-snug lg:font-semibold">{lead}</p>;
   const reasons = !isBegun && decision.kind !== 'turn.action' && (
@@ -73,12 +76,7 @@ export function Question(props: Props) {
         {isBegun ? title(stage, names, names.faction(decision.seat)) : promptOf(decision)}
       </h3>
       {!hasNoChoice && leadLine}
-      {mistake && (
-        <p role="status" className="text-sm font-medium">
-          {!isDeadEnd && `${thingName(mistake.thing, names)} can't be chosen now. `}
-          {mistake.why && `${mistake.why.reason} (Law ${mistake.why.lawRef})`}
-        </p>
-      )}
+      <Mistake {...{ decision, draft, names }} isElsewhere={isDeadEnd} />
       {isDeadEnd && <p className="text-sm">{promptOf(decision)}</p>}
       {(!isBegun || isDeadEnd) && <Effects decision={decision} />}
       {!isBegun && hint && <p className="text-sm">{hint}</p>}
@@ -160,9 +158,6 @@ function Rest({ stage, ...props }: Props & { stage: Stage }) {
           {leftToChoose(left, totalOf(param))}
         </p>
       </div>
-      {left > 0 && (
-        <p className="text-sm text-muted">{whereToClickThem(stage.spread, view, totalOf(param))}</p>
-      )}
     </>
   );
 }

@@ -4,7 +4,7 @@ import { craftCard, craftOptions } from '../../rules/craft.ts';
 import { sharedActions, takeShared } from '../../rules/phaseActions.ts';
 import { handOf } from '../../rules/queries.ts';
 import { endPhase } from '../../rules/turn.ts';
-import { COLUMNS, currentColumn, openOrders } from './decree.ts';
+import { currentColumn, openOrders } from './decree.ts';
 import { askForLeader, takeLeader } from './leaders.ts';
 import { orderOptions, refusedOrders, takeOrder } from './orders.ts';
 import type { Column } from './state.ts';
@@ -16,11 +16,11 @@ const LAW: Record<Column, string> = {
   battle: '7.5.2.3',
   build: '7.5.2.4',
 };
-const HOW: Record<Column, string> = {
-  recruit: 'place warriors at a roost',
-  move: 'move out of a clearing',
-  battle: 'battle in a clearing',
-  build: 'place a roost in a clearing you rule',
+const HOW: Record<Column, (where: string) => string> = {
+  recruit: (where) => `recruit at a roost in ${where}`,
+  move: (where) => `move from ${where}`,
+  battle: (where) => `battle in ${where}`,
+  build: (where) => `build a roost in ${where} you rule`,
 };
 
 /** Law 7.5. The Decree goes on by itself: each time this runs, it asks for one more card. */
@@ -89,7 +89,8 @@ function resolve(c: Ctx, seat: Seat) {
   const column = currentColumn(c, seat);
   if (!column) return c.goto('end');
   const left = openOrders(c, seat, column);
-  const suits = [...new Set(left.map((o) => (o.suit === 'bird' ? 'any suit' : o.suit)))].join(', ');
+  const suits = [...new Set(left.map((o) => o.suit))];
+  const order = HOW[column](suits.includes('bird') ? 'any clearing' : `a ${suits.join(' or ')} clearing`);
   const orders = orderOptions(c, seat, column);
   const shared = sharedActions(c, seat);
   const isHopeless = orders.options.every((o) => o.action === 'turmoil');
@@ -98,8 +99,8 @@ function resolve(c: Ctx, seat: Seat) {
     kind: 'eyrie.decree',
     lawRef: LAW[column],
     prompt: isHopeless
-      ? `${COLUMNS[column]} (${suits}): you can't do this, so you fall into turmoil`
-      : `${COLUMNS[column]}: ${HOW[column]} (${left.length} to do: ${suits})`,
+      ? `Decree: you can't ${order}, so you fall into turmoil`
+      : `Decree: ${order}${left.length > 1 ? ` (${left.length} cards left)` : ''}`,
     options: [...orders.options, ...shared.options],
     unavailable: [...orders.unavailable, ...shared.unavailable],
     refused: refusedOrders(c, seat, column),

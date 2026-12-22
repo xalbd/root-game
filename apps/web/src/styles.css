@@ -229,8 +229,13 @@ svg:not([data-in-forests]) > g > .forest-names {
   filter: drop-shadow(0 0 7px #fff) drop-shadow(0 0 12px #fff);
 }
 /* Where the small boards don't fit, the names of crafted cards give way, on one line. */
+/* Not by `zoom`, which leaves lengths in rem as they are in WebKit. */
 [data-tight] > * {
-  zoom: var(--tight-zoom, 1);
+  --spacing: calc(0.25rem * var(--tight, 1));
+  --text-xs: calc(0.75rem * var(--tight, 1));
+  --text-sm: calc(0.875rem * var(--tight, 1));
+  --text-base: calc(1rem * var(--tight, 1));
+  --text-2xl: calc(1.5rem * var(--tight, 1));
 }
 [data-tight] .crafted-list {
   flex-wrap: nowrap;
@@ -247,6 +252,12 @@ svg:not([data-in-forests]) > g > .forest-names {
   /* A battle leaves no room for either. */
   [data-part="log"][data-fighting] > :has([data-shown-hands]),
   [data-part="log"]:not([data-acted]) > [data-recap] ~ :is([data-log], :has([data-shown-hands])) {
+    display: none;
+  }
+}
+/* Nor does what is left of one in a low window. */
+@media (width >= 64rem) and (height < 50rem) {
+  [data-part="log"][data-tray] > :has([data-shown-hands]) {
     display: none;
   }
 }

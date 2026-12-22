@@ -173,7 +173,16 @@ function Order({ card, suit, done, hasNames, onCard }: OrderProps) {
   const edge = (
     <>
       <SuitIcon suit={suit} className="size-4.5 shrink-0" />
-      {hasNames && <span className="truncate">{card ? name : 'Vizier'}</span>}
+      {hasNames && (
+        // A long name goes on two lines.
+        <span
+          className={
+            name.length > 8 && card ? 'line-clamp-2 text-[0.625rem] leading-[0.6875rem]' : 'truncate'
+          }
+        >
+          {card ? name : 'Vizier'}
+        </span>
+      )}
       {done && <span className="ml-auto">✓</span>}
       <span className="sr-only">{words}</span>
     </>

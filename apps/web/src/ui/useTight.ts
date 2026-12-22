@@ -5,7 +5,7 @@ const SMALLEST = 0.8;
 
 /**
  * Marks an element with `data-tight` when what is in it doesn't fit, so that its parts can take less room. If that isn't
- * enough, `--tight-zoom` makes them smaller. After every change, because what lies in it is not known here.
+ * enough, `--tight` makes them smaller. After every change, because what lies in it is not known here.
  */
 export function useTight(ref: RefObject<HTMLElement | null>) {
   useLayoutEffect(() => {
@@ -14,11 +14,11 @@ export function useTight(ref: RefObject<HTMLElement | null>) {
     const measure = () => {
       const isCut = () => el.scrollHeight > el.clientHeight;
       delete el.dataset.tight;
-      el.style.removeProperty('--tight-zoom');
+      el.style.removeProperty('--tight');
       if (!isCut()) return;
       el.dataset.tight = '';
       for (let zoom = 0.97; isCut() && zoom >= SMALLEST; zoom -= 0.03)
-        el.style.setProperty('--tight-zoom', `${zoom}`);
+        el.style.setProperty('--tight', `${zoom}`);
     };
     measure();
     addEventListener('resize', measure);
