@@ -7,7 +7,10 @@ test('anyone can look back at the game as they saw it, while the others play on'
     const next = await whoDecides(players);
     await change(players, () => choose(next));
   }
-  const now = await cats.map.textContent();
+  // Not the drawing, where pieces may still be moving.
+  const places = () =>
+    cats.map.getByRole('button').evaluateAll((all) => all.map((x) => x.getAttribute('aria-label')));
+  const now = await places();
   const bar = cats.page.getByRole('region', { name: 'Looking back' });
   const slider = bar.getByRole('slider');
   await cats.log.getByRole('button', { name: 'Look back' }).click();
@@ -27,6 +30,6 @@ test('anyone can look back at the game as they saw it, while the others play on'
   await bar.getByRole('button', { name: 'Pause' }).click();
   await cats.page.keyboard.press('Escape');
   await expect(bar).toHaveCount(0);
-  expect(await cats.map.textContent()).toBe(now);
+  expect(await places()).toEqual(now);
   await change(players, async () => choose(await whoDecides(players)));
 });
