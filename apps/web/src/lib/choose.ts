@@ -325,6 +325,9 @@ export function perform(
       if (stage.at === 'spread') {
         const entry = stage.spread.find((s) => s.thing === thing);
         if (!entry) return { draft };
+        // Another one instead, if there is only one to choose.
+        if (totalOf(stage.param) === 1 && entry.value === 0)
+          return { draft: { ...draft, spread: { [entry.key]: 1 } } };
         const full = entry.value >= entry.max || stage.left === 0;
         return { draft: setSpread(draft, entry, full ? 0 : entry.value + 1) };
       }

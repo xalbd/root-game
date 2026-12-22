@@ -8,6 +8,7 @@ import { useRoom } from '../lib/store.ts';
 import { between, type Layout, layoutFor } from './boardGeometry.ts';
 import { Clearing } from './Clearing.tsx';
 import { Forest } from './Forest.tsx';
+import { HitPieces } from './HitPieces.tsx';
 import { Motions } from './Motions.tsx';
 import { Scenery } from './Scenery.tsx';
 import { useDrop } from './useDrag.ts';
@@ -74,6 +75,7 @@ export function Board({ map, view, names, marks, battleAt, active, onThing, log 
         />
       ))}
       <Motions key={time} {...{ map, view, layout, log }} />
+      {battleAt && <HitPieces {...{ view, names }} id={battleAt} at={layout.at(battleAt)} />}
       {from && to && <Arrow layout={layout} from={from} to={to} />}
     </svg>
   );

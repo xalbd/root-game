@@ -14,7 +14,7 @@ Last updated 2026-12-22.
 | 3. Alliance | **Done**: rules and screens. Two or three players can play a whole game |
 | 4. Vagabond | **Done**: rules and screens, with the Thief, Tinker and Ranger. **The full base game, for two to four players** |
 | 5. Table feel | **Done**: official artwork, dragging, and pieces and cards that visibly move |
-| 6. Polish | Recap, notifications, replay and an accessibility check done. The look and controls of the real game: steps 1 to 4 of 6 below |
+| 6. Polish | Recap, notifications, replay and an accessibility check done. The look and controls of the real game: steps 1 to 5 of 6 below |
 
 The lobby offers all four factions, one seat for each. Next is milestone 6, **for desktops only**. Phones have
 a working layout, and any more work on it comes last (milestone 7).
@@ -296,7 +296,10 @@ steps, each playable by itself:
    can't be done says why. While something is chosen or held, rings mark the wood it takes and the tag says what it scores.
 4. **Done.** The boards of the Eyrie, the Alliance and the Vagabond. The Vagabond lifts an item and puts it down where they
    use it: a boot on a clearing, a torch on a ruin, a hammer on a damaged item.
-5. Battles in a tray of their own, and every interruption where it belongs on the table.
+5. **Done.** A tray beside the map for battles: both sides, the most each can roll, the dice, why the hits are what they are
+   and the four steps, and what was lost until something else happens. You answer on the table: an ambush goes into the
+   tray, hits are taken by clicking your pieces or items, a crafted card is used by clicking it, a card for Field
+   Hospitals goes on the keep, and an item taken for an Aid is clicked in the other player's panel.
 6. The list of buttons, "All choices", closed until you ask for it.
 
 ## 6. Joining

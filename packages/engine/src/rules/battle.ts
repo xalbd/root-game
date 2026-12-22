@@ -6,7 +6,7 @@ import { answerBattleAction, askForBattleAction } from './battleActions.ts';
 import { askForCard, discard, subjectCard } from './cards.ts';
 import { absorbers, assign, losses } from './hits.ts';
 import { allSources, first, some, sourcesOf } from './hooks.ts';
-import { attackersRemain, fightersFor, totalHits } from './inBattle.ts';
+import { attackersRemain, fightersFor, maxRolled, totalHits } from './inBattle.ts';
 import { removePieces } from './pieces.ts';
 import { matchesClearing } from './queries.ts';
 import { runTriggers } from './triggers.ts';
@@ -112,9 +112,7 @@ function roll(c: Ctx, b: Battle) {
   for (const side of SIDES) {
     const own = b.sides[side];
     const seat = b[side];
-    // 4.3.3.1
-    const max = first(c, seat, (h, self) => h.maxRolledHits?.(c, self, b)) ?? fightersFor(c, b, side);
-    own.capped = Math.min(own.rolled, max);
+    own.capped = Math.min(own.rolled, maxRolled(c, b, side));
     for (const { hooks, self } of sourcesOf(c, seat)) own.extra += hooks.extraHits?.(c, self, b) ?? 0;
   }
   // 4.3.5.2

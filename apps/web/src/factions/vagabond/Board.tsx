@@ -19,8 +19,8 @@ import { BoardItem } from '../../ui/board/BoardItem.tsx';
 import { Phase } from '../../ui/board/Phase.tsx';
 import { PickCard } from '../../ui/board/PickCard.tsx';
 import { useAction } from '../../ui/board/useAsked.ts';
-import { CardChip } from '../../ui/CardChip.tsx';
 import { ItemIcon, SuitIcon } from '../../ui/icons.tsx';
+import { PlayedCard } from '../../ui/PlayedCard.tsx';
 import { PlayerMark } from '../../ui/PlayerMark.tsx';
 import { useDrop } from '../../ui/useDrag.ts';
 import type { PanelProps } from '../types.ts';
@@ -57,7 +57,7 @@ export function VagabondBoard(props: PanelProps) {
         <ul aria-label="Crafted" className="relative flex min-h-0 flex-col gap-0.5 overflow-y-auto">
           {seat.play.map((card) => (
             <li key={card} className="flex">
-              <CardChip card={card} onOpen={onCard} />
+              <PlayedCard card={card} onOpen={onCard} />
             </li>
           ))}
         </ul>

@@ -11,6 +11,9 @@ React, Tailwind and an SVG board. The server's `PlayerView` is the only source o
 - Every player's key numbers stay visible on a desktop without clicking (`ui/SeatCard.tsx`, and `ui/OwnBoard.tsx` for
   your own). Cards, piles and whole
   faction boards open in `ui/Inspector.tsx`, beside the map and never over it. On a phone it is a sheet from below.
+- `ui/BattleTray.tsx` shows a battle, and how it went until the next thing happens (`lib/battle.ts`, from the log).
+  `ui/HitPieces.tsx` makes the pieces that can take hits clickable. A crafted card shown as a `PlayedCard` is pressed to
+  use it. A piece on the map that takes a card says so with `takesCardFor` in its `PieceLook`.
 - On a phone, `ui/PhoneTabs.tsx` chooses which `data-part` is under the map (`styles.css`). Desktops come first.
 - Official pictures are in `public/art`, and `lib/art.ts` finds them. Always have the same in words, for screen readers and in
   case a picture doesn't load.

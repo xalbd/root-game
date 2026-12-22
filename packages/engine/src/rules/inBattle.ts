@@ -1,5 +1,6 @@
 import type { Battle, BattleSide, Ctx, Game, SideName } from '../core/module.ts';
 import type { ClearingId, GameState, Seat } from '../core/types.ts';
+import { first } from './hooks.ts';
 import { hasPawnAt, warriorsAt } from './queries.ts';
 
 /** The innermost battle in progress, live: changing it changes the battle. */
@@ -31,6 +32,9 @@ export function fightersFor(g: Game, b: Battle, side: SideName): number {
   const own = warriorsAt(g, b.at, b[side]);
   return own + (side === 'attacker' && b.ally !== null ? warriorsAt(g, b.at, b.ally) : 0);
 }
+/** The most hits that a side's die can deal (Law 4.3.3.1). */
+export const maxRolled = (g: Game, b: Battle, side: SideName): number =>
+  first(g, b[side], (h, self) => h.maxRolledHits?.(g, self, b)) ?? fightersFor(g, b, side);
 /** Law 4.3.1.2. */
 export const attackersRemain = (g: Game, b: Battle): boolean =>
   fightersFor(g, b, 'attacker') > 0 || hasPawnAt(g, b.at, b.attacker);

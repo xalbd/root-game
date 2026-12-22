@@ -15,7 +15,7 @@ export const marquise: FactionUi = {
     difficulty: 'Good for a first game',
   },
   pieces: {
-    keep: { one: 'the keep', many: 'keeps', icon: TOWER },
+    keep: { one: 'the keep', many: 'keeps', icon: TOWER, takesCardFor: 'heal' },
     wood: { one: '1 wood', many: 'wood', icon: LOG },
     sawmill: { one: 'a sawmill', many: 'sawmills', icon: SAW },
     workshop: { one: 'a workshop', many: 'workshops', icon: ANVIL },

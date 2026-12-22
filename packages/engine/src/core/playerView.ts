@@ -1,4 +1,5 @@
 import type { Decision } from './decisions.ts';
+import type { Hits } from './events.ts';
 import type {
   CardId,
   ClearingId,
@@ -46,6 +47,10 @@ export interface SeatView {
   summary: Json;
 }
 
+/** `ignored` are those the other side needn't take (Law 4.3.5.3). */
+export interface SideRoll extends Hits {
+  ignored: number;
+}
 export interface BattleView {
   attacker: Seat;
   defender: Seat;
@@ -53,7 +58,11 @@ export interface BattleView {
   ally: Seat | null;
   at: ClearingId;
   stage: string;
+  /** The most hits each side's die can deal, with the warriors and swords that are there now (Law 4.3.3.1). */
+  most: { attacker: number; defender: number };
   dice: [number, number] | null;
+  /** How each side comes to its hits, once the dice are rolled. */
+  rolls: { attacker: SideRoll; defender: SideRoll } | null;
   /** Hits each side will deal, once the dice are rolled. */
   hits: { attacker: number; defender: number } | null;
 }

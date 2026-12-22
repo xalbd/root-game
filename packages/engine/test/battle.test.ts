@@ -337,6 +337,8 @@ describe('who decides', () => {
       stage: 'ambush',
       dice: null,
       hits: null,
+      most: { attacker: 2, defender: 2 },
+      rolls: null,
     });
     expect(s.answer('decline').view(null).battle).toBeNull();
   });
