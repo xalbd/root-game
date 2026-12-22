@@ -1,12 +1,11 @@
 import { expect, test } from './fixtures.ts';
-import { attack, change, choose, startGame, untilActing } from './play.ts';
+import { attack, change, choose, startGame, untilActing, whoDecides } from './play.ts';
 
 test('undo is free after recruiting, but after the dice were rolled everyone must agree', async ({
   meet,
 }) => {
   const { cats, birds, players } = await startGame(meet);
   await untilActing(cats, players);
-  const title = cats.actions.getByRole('heading');
   const supply = cats.seat('Ann').getByTitle('Warriors not on the map');
   const before = await supply.textContent();
 
@@ -21,7 +20,7 @@ test('undo is free after recruiting, but after the dice were rolled everyone mus
   await attack(cats, birds, players);
   // Asked about an ambush or not, everyone's answers lead to a roll.
   while (!(await cats.log.getByText(/Dice: /).count())) {
-    const next = (await cats.mustDecide()) ? cats : birds;
+    const next = await whoDecides(players);
     await change(players, () => choose(next));
   }
   const version = cats.version;
@@ -43,5 +42,6 @@ test('undo is free after recruiting, but after the dice were rolled everyone mus
     // Versions never go back, so that an old message can't match.
     expect(p.version).toBe(version + 1);
   }
-  await expect(title).toBeFocused();
+  // The question that is open again, which comes after the battle if there is one.
+  await expect(cats.actions.getByRole('heading').last()).toBeFocused();
 });

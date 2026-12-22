@@ -50,11 +50,12 @@ export async function watch(person: Person, link: string) {
   await expect(person.banner).toBeVisible();
 }
 
-/** Do one thing that changes the game, and wait until everyone has been told. */
+/** Do one thing that changes the game, and wait until everyone sees it. */
 export async function change(everyone: Person[], action: () => Promise<void>) {
   const before = Math.max(...everyone.map((p) => p.version));
   await action();
-  await expect.poll(() => Math.min(...everyone.map((p) => p.version))).toBeGreaterThan(before);
+  const shown = async () => Math.min(...(await Promise.all(everyone.map((p) => p.shownVersion()))));
+  await expect.poll(shown).toBeGreaterThan(before);
 }
 
 /** Both players know whose turn it is only from what they see. */

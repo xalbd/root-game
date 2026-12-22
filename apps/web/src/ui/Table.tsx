@@ -65,7 +65,7 @@ export function Table({ room, view }: { room: RoomState; view: PlayerView }) {
   );
 
   return (
-    <div className="table-grid mx-auto max-w-[120rem] gap-2 p-2 lg:p-2.5">
+    <div data-version={room.version} className="table-grid mx-auto max-w-[120rem] gap-2 p-2 lg:p-2.5">
       <TopBar room={room} />
       <div className="grid gap-2 [grid-area:banner] max-lg:sticky max-lg:top-0 max-lg:z-10">
         <Banner

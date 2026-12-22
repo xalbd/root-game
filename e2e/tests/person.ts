@@ -60,7 +60,9 @@ export class Person {
       .filter((m) => m.type === 'state');
   }
 
-  /** Of the game as they last saw it. */
+  /** Of the game that their screen shows. That comes a moment after the message that brings it. */
+  shownVersion = async () => Number(await this.page.locator('[data-version]').getAttribute('data-version'));
+  /** Of the game as they were last told. */
   get version(): number {
     return this.states.at(-1)?.version ?? -1;
   }
