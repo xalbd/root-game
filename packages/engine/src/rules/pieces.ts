@@ -1,0 +1,90 @@
+import type { RemovalCause, RemovedGroup } from '../core/events.ts';
+import type { Ctx, Hooks, Movement, Removal, Self, Trigger } from '../core/module.ts';
+import type { ClearingId, Location, PieceGroup, Seat } from '../core/types.ts';
+import { allSources, seatsFromCurrent, sourcesOf } from './hooks.ts';
+import { battleIn } from './inBattle.ts';
+import { canPlace, inSupply, isEnemy, openSlots, pieceKind, piecesAt } from './queries.ts';
+import { score } from './score.ts';
+import { runTriggers } from './triggers.ts';
+
+/**
+ * Place pieces from the supply, as many as possible (Law 1.5.4). Returns how many were placed. When a player may
+ * only choose this if it can be done in full, check `canPlace` and `inSupply` first.
+ */
+export function placePieces(c: Ctx, seat: Seat, name: string, at: ClearingId, count = 1): number {
+  const kind = pieceKind(c, seat, name);
+  if (!canPlace(c, seat, name, at)) return 0;
+  const slots = kind === 'building' ? openSlots(c, at) : Infinity;
+  const n = Math.min(count, inSupply(c, seat, name), slots);
+  if (n > 0) c.emit({ type: 'piecesPlaced', seat, kind, name, at, count: n });
+  return Math.max(0, n);
+}
+
+/**
+ * Remove pieces as one batch: all of them first, then points (Law 3.2.1), then whatever they set off (1.5.4).
+ * What was set off runs after the current step, so go on in a new step if you depend on it.
+ */
+export function removePieces(
+  c: Ctx,
+  cause: RemovalCause,
+  pieces: RemovedGroup[],
+  wiped?: Removal['wiped'],
+): void {
+  const removed = pieces.filter((p) => p.count > 0);
+  if (removed.length > 0) c.emit({ type: 'piecesRemoved', cause, pieces: removed });
+  const removal: Removal = { cause, pieces: removed, ...(wiped ? { wiped } : {}) };
+  score(c, [...basePoints(c, removal), ...extraPoints(c, removal)]);
+  react(c, cause === 'battle' ? 'battle' : 'turn', (h, self) => h.onRemoved?.(c, self, removal));
+}
+
+/** Favor cards and revolts. A pawn stays, but its owner finds the clearing in `wiped` (Law 9.2.2.1). */
+export function removeAllEnemies(c: Ctx, by: Seat, clearings: ClearingId[]) {
+  const pieces = clearings.flatMap((at) =>
+    [...c.s.seats.keys()]
+      .filter((seat) => isEnemy(c, by, seat))
+      .flatMap((seat) => piecesAt(c, at, seat).map((p) => ({ ...p, at, by }))),
+  );
+  removePieces(c, 'effect', pieces, { by, clearings });
+}
+
+/** Pay with your own pieces, or give them up for an effect. */
+export function payPieces(c: Ctx, pieces: (PieceGroup & { at: ClearingId })[]) {
+  removePieces(
+    c,
+    'cost',
+    pieces.map((p) => ({ ...p, by: p.seat })),
+  );
+}
+
+/** Law 3.2.1. */
+function basePoints(c: Ctx, { pieces }: Removal) {
+  return seatsFromCurrent(c).map((seat) => ({
+    seat,
+    points: pieces
+      .filter((p) => p.by === seat && p.kind !== 'warrior' && isEnemy(c, seat, p.seat))
+      .reduce((n, p) => n + p.count, 0),
+    reason: 'removing buildings and tokens',
+  }));
+}
+function extraPoints(c: Ctx, removal: Removal) {
+  return seatsFromCurrent(c).flatMap((seat) =>
+    sourcesOf(c, seat).flatMap(({ hooks, self }) => {
+      const extra = hooks.removalPoints?.(c, self, removal);
+      return extra ? [{ seat, ...extra }] : [];
+    }),
+  );
+}
+
+/** Move pieces that are allowed to go. Whether the move is legal is for `moveOptions` to say. */
+export function movePieces(c: Ctx, m: Movement) {
+  const moved = { ...m, pieces: m.pieces.filter((p) => p.count > 0) };
+  c.emit({ type: 'piecesMoved', ...moved });
+  react(c, 'turn', (h, self) => h.onMoved?.(c, self, moved));
+}
+
+export const inClearing = (clearing: ClearingId): Location => ({ at: 'clearing', clearing });
+
+function react(c: Ctx, order: 'battle' | 'turn', ask: (hooks: Hooks, self: Self) => Trigger[] | undefined) {
+  const triggers = allSources(c).flatMap(({ hooks, self }) => ask(hooks, self) ?? []);
+  runTriggers(c, triggers, order === 'battle' ? battleIn(c) : null);
+}

@@ -2,7 +2,8 @@ import { answerUndo, logRejoin, type PublicEvent, requestUndo, type Session } fr
 import type { PublicLogEntry } from '@root/protocol';
 import { describe, expect, test } from 'vitest';
 import { act, namesFor, newGame, publicLog } from '../test/fixtures.ts';
-import { activeBattle, groupLog, sentence, spliceLog, undoneVersions } from './log.ts';
+import { activeBattle, groupLog, spliceLog, undoneVersions } from './log.ts';
+import { sentence } from './sentence.ts';
 
 const names = namesFor(newGame(3));
 const say = (e: PublicEvent) => sentence(e, names);
@@ -50,9 +51,15 @@ describe('sentences', () => {
     );
   });
   test('moving someone else’s warriors says whose they are', () => {
-    expect(say({ type: 'warriorsMoved', seat: 1, actor: 0, from: 'c1', to: 'c4', count: 1 })).toBe(
-      "Ana moved 1 of Ben's warriors from Fox 1 (top left) to Rabbit 4 (upper middle).",
-    );
+    expect(
+      say({
+        type: 'piecesMoved',
+        actor: 0,
+        from: { at: 'clearing', clearing: 'c1' },
+        to: { at: 'clearing', clearing: 'c4' },
+        pieces: [{ seat: 1, kind: 'warrior', count: 1 }],
+      }),
+    ).toBe("Ana moved 1 of Ben's warriors from Fox 1 (top left) to Rabbit 4 (upper middle).");
   });
   test('winners are joined', () => {
     expect(say({ type: 'gameWon', winners: [0, 2] })).toBe('Ana and Cat won the game!');
@@ -62,11 +69,11 @@ describe('sentences', () => {
 describe('grouping', () => {
   const ambush = newGame(2, (s) => {
     s.hands = [['anvil-fox-1'], ['ambush-fox-1']];
-    s.warriors.c6 = { 0: 4, 1: 4 };
+    s.board.c6 = { warriors: { 0: 4, 1: 4 }, buildings: [], tokens: [], ruin: null };
   });
 
   test('a battle and its answers make one group', () => {
-    const s = act(act(act(ambush, 'battle:c6:1'), 'play:ambush-fox-1'), 'decline');
+    const s = act(act(act(ambush, 'battle:c6:1'), 'ambush:ambush-fox-1'), 'decline');
     const battle = texts(s).at(-1);
     expect(battle?.slice(0, 4)).toEqual([
       'Ana attacked Ben in Fox 6 (centre left).',
@@ -83,7 +90,7 @@ describe('grouping', () => {
     expect(texts(act(newGame(2), 'end'))).toEqual([['The game starts. Ana goes first'], ['Turn 2: Ben']]);
   });
   test('rejoining during a battle gets a line of its own, and the battle goes on below it', () => {
-    const s = act(logRejoin(act(ambush, 'battle:c6:1'), 1, 0), 'play:ambush-fox-1');
+    const s = act(logRejoin(act(ambush, 'battle:c6:1'), 1, 0), 'ambush:ambush-fox-1');
     expect(texts(s).slice(-3)).toEqual([
       ['Ana attacked Ben in Fox 6 (centre left).'],
       ['Ben rejoined on a new device, confirmed by Ana.'],

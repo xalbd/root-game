@@ -37,7 +37,9 @@ export function act(s: Session, optionId: string, param?: Json): Session {
 }
 
 export const publicLog = (s: Session, viewer: Seat | null): PublicLogEntry[] =>
-  s.log.map((e) => ('events' in e ? { ...e, events: e.events.map((x) => redactEvent(x, viewer)) } : e));
+  s.log.map((e) =>
+    'events' in e ? { ...e, events: e.events.map((x) => redactEvent(s.state, x, viewer)) } : e,
+  );
 
 export function roomFor(s: Session, viewer: Seat | null): RoomState {
   const view = viewFor(s.state, viewer);

@@ -412,7 +412,7 @@ test('when the game is won, open requests end and no new ones are taken', async 
   const { tab, token } = await ask(game, 2);
   game.all.push(tab);
   await play(game, 0, 'battle:c6:1');
-  await play(game, 1, 'play:ambush-fox-1');
+  await play(game, 1, 'ambush:ambush-fox-1');
   await play(game, 0, 'decline');
   expect(tab.latest.status).toBe('finished');
   expect(await endOf(tab)).toBe('game-over');

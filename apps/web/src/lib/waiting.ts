@@ -7,6 +7,12 @@ const DECIDING: Record<string, string> = {
   'turn.action': 'choosing an action',
   'battle.ambush': 'deciding whether to ambush',
   'battle.foil': 'deciding whether to foil the ambush',
+  'battle.effect': 'choosing battle effects',
+  'battle.hits': 'choosing what takes the hits',
+  'hand.discard': 'discarding cards',
+  'triggers.order': 'choosing what is resolved first',
+  'triggers.side': 'choosing what is resolved first',
+  'turn.effect': 'deciding whether to use an effect',
 };
 
 export interface Headline {

@@ -40,6 +40,7 @@ export function choiceLabel(facet: Facet, { example }: Choice, names: Names): st
   if (place) return names.clearing(place);
   if (facet === 'target') return example.target === undefined ? 'Nobody' : names.seat(example.target);
   if (facet === 'subject' && example.subject?.type === 'card') return names.card(example.subject.card);
+  if (facet === 'card' && example.card !== undefined) return names.card(example.card);
   return example.label;
 }
 

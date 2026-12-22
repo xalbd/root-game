@@ -32,7 +32,7 @@ const click = (name: string | RegExp) => fireEvent.click(button(name));
 /** Ana can move from two places, so that she is asked which. */
 const spread = () =>
   newGame(2, (s) => {
-    s.warriors.c5 = { 0: 1 };
+    s.board.c5 = { warriors: { 0: 1 }, buildings: [], tokens: [], ruin: null };
   });
 const attacked = play(newGame(2), 'battle:c6:1');
 
@@ -105,7 +105,7 @@ describe('choosing', () => {
 
   test('impossible actions are shown, disabled, with the reason', () => {
     const alone = newGame(2, (s) => {
-      s.warriors.c6 = { 0: 2 };
+      s.board.c6 = { warriors: { 0: 2 }, buildings: [], tokens: [], ruin: null };
     });
     show(roomFor(alone, 0));
     expect(button('Battle').disabled).toBe(true);

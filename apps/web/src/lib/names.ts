@@ -3,7 +3,7 @@ import {
   type CardSuit,
   type ClearingId,
   type FactionId,
-  getCard,
+  findCard,
   getMap,
   type Seat,
 } from '@root/engine';
@@ -78,8 +78,9 @@ export function makeNames(players: PlayerInfo[], factions: FactionId[], mapId: s
       return `${suit ? suitName(suit) : 'Clearing'} ${clearingNumber(id)}${place ? ` (${place})` : ''}`;
     },
     card(id) {
-      const { name, suit } = getCard(id);
-      return `${name} (${suitName(suit)})`;
+      const card = findCard(id);
+      // Quests and the like have no card data of their own.
+      return card ? `${card.name} (${suitName(card.suit)})` : id;
     },
   };
 }

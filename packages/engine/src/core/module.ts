@@ -1,0 +1,244 @@
+import type { Decision, Option } from './decisions.ts';
+import type { FactionEvent, GameEvent, RemovalCause, RemovedGroup } from './events.ts';
+import type {
+  CardId,
+  ClearingId,
+  FactionId,
+  Frame,
+  GameState,
+  Item,
+  Json,
+  Location,
+  Phase,
+  PieceKind,
+  Seat,
+  Suit,
+} from './types.ts';
+
+/** A state together with the rules that apply to it. Every query takes one, and a `Ctx` is one. */
+export interface Game {
+  readonly s: GameState;
+  readonly rules: Rules;
+}
+
+/** The only way rules may change the game. Belongs to one frame, the one that is running or being answered. */
+export interface Ctx extends Game {
+  /** Rises with every answer. Decisions asked now belong to it. */
+  readonly version: number;
+  /** Apply an event and record it. Ignored once somebody has won, since winning is immediate (Law 3.1). */
+  emit(e: GameEvent): void;
+  /** Start a nested rule on top of everything else. This frame resumes when it pops. */
+  push(kind: string, step: string, data?: Json): void;
+  /** End this frame. */
+  pop(): void;
+  /** Change this frame's step, even if others are now above it. */
+  goto(step: string, data?: Json): void;
+  ask(d: Omit<Decision, 'id'>): void;
+  /** A whole number from 0 up to, but not including, `bound`. */
+  random(bound: number): number;
+  shuffle<T>(items: readonly T[]): T[];
+}
+
+export interface FrameHandler {
+  /** Run until something is asked, pushed, popped or moved to another step. */
+  enter(c: Ctx, f: Frame): void;
+  answer?(c: Ctx, f: Frame, d: Decision, o: Option, param: Json | undefined): void;
+}
+export type Handlers = Record<string, FrameHandler>;
+
+export interface Rules {
+  handlers: Handlers;
+  factions: Record<FactionId, FactionModule>;
+  effects: Record<string, EffectModule>;
+}
+
+/** `all` sees the cards, only the `owner` does, or `none`, as in a face-down deck. Everyone knows the count. */
+export type PileVisibility = 'all' | 'owner' | 'none';
+
+/** Everything the rest of the game needs to know about a faction. `S` is its own state, `E` its own events. */
+export interface FactionModule<S extends Json = Json, E extends FactionEvent = FactionEvent> {
+  id: FactionId;
+  /** The letter on the faction board (Law 5.1.7). */
+  setupOrder: string;
+  /** Faction pieces (Law 1.5.2). All but a pawn start in the supply. */
+  pieces: Record<string, { kind: PieceKind; count: number }>;
+  /** The faction's own piles of cards. They start empty. */
+  piles?: Record<string, PileVisibility>;
+  initial(): S;
+  /** The frame that sets the faction up, with `{ seat }` as its data. */
+  setup?: string;
+  /** The frame for each phase of the faction's turn. The turn's owner is `c.s.turn.seat`. */
+  phases: Partial<Record<Phase, string>>;
+  /**
+   * When the turn itself offers crafted effects that can be used at any time in a phase. Default `both`. Choose
+   * `start`, `end` or `none` if the phase ends or starts with a menu that includes `sharedActions`.
+   */
+  offers?: Partial<Record<Phase, 'both' | 'start' | 'end' | 'none'>>;
+  /** Handlers for every frame above and any that they push. Prefix the names with the faction's id. */
+  frames: Handlers;
+  /** Every piece that can be activated to craft (Law 4.1.1), including those already activated. */
+  crafters(g: Game, seat: Seat): Crafter[];
+  /** If activating a crafting piece takes more than remembering it for this turn (Law 9.2.1). */
+  activate?(c: Ctx, seat: Seat, ids: string[]): void;
+  /** Apply one of the faction's own events to its own state, in place. */
+  evolve(own: S, e: E): void;
+  /** What a viewer may know about an own event. List every type, and throw on others. */
+  redact(e: E, isOwner: boolean): FactionEvent;
+  /** What everyone may know about `own`. Name each field, and never copy the state across. */
+  summary(g: Game, seat: Seat): Json;
+  /** What only the owner may know. */
+  secrets?(g: Game, seat: Seat): Json;
+  hooks?: Hooks;
+}
+
+/** A piece to craft with. `suits` is empty if its place has none. */
+export interface Crafter {
+  /** Unique among the seat's crafters. */
+  id: string;
+  suits: Suit[];
+}
+
+/** A crafted card with an effect. Items need no module. */
+export interface EffectModule {
+  /** Matches `effect` in the card data. */
+  id: string;
+  /** For an immediate effect (Law 4.1.2). The card is discarded once everything this starts has ended. */
+  craft?(c: Ctx, self: Self): void;
+  /** For a lasting effect, in force while the card is in the play area (Law 4.1.3). */
+  hooks?: Hooks;
+  frames?: Handlers;
+}
+
+/** Whose hook is called. `card` is null for a faction's own hooks. */
+export interface Self {
+  seat: Seat;
+  card: CardId | null;
+}
+
+/**
+ * Where a faction or a crafted card changes the shared rules. Leave out what doesn't apply. Hooks that answer for the
+ * owner's side of a battle are only asked if the owner fights in it. The reactions are asked whoever is involved. Only
+ * those that take a `Ctx` may change the game.
+ */
+export interface Hooks {
+  /* The map */
+  /** Law 7.2.2. */
+  winsRuleTies?(g: Game, self: Self, at: ClearingId): boolean;
+  /** Stops another seat from placing any piece here (Law 6.2.2). */
+  forbidsPlacing?(g: Game, self: Self, who: Seat, at: ClearingId): boolean;
+  /** Law 9.2.3. */
+  movesWithoutRule?(g: Game, self: Self): boolean;
+  /** For a faction whose moves cost or carry something extra (Law 9.2.9.2.2, 9.2.9.3.2). */
+  ownMoves?: {
+    options(g: Game, self: Self, from: ((at: ClearingId) => boolean) | undefined): Option[];
+    take(c: Ctx, self: Self, o: Option, param: Json | undefined): void;
+  };
+
+  /* Cards and points */
+  /** What crafting an item scores, instead of the printed points (Law 7.2.3, 7.8.1). */
+  itemPoints?(g: Game, self: Self, printed: number): number;
+  /** A dominance card joins another player instead of setting a goal of its own (Law 9.2.8). */
+  formsCoalitions?: boolean;
+  /** Runs when the coalition has been formed (Law 9.2.9.3.4). */
+  onCoalition?(c: Ctx, self: Self, partner: Seat): void;
+
+  /* Battle */
+  /** Law 9.2.6, 9.2.9.2.3. Default: warriors there, including an ally's. */
+  maxRolledHits?(g: Game, self: Self, b: Battle): number;
+  /** Law 9.2.4. Default: no warriors there. */
+  isDefenseless?(g: Game, self: Self, b: Battle): boolean;
+  /** As defender (Law 8.2.2). */
+  takesHighRoll?(g: Game, self: Self, b: Battle): boolean;
+  /** Hits this always adds (Law 4.3.5.1, 7.8.3). Return 0 on the side it doesn't apply to. */
+  extraHits?(g: Game, self: Self, b: Battle): number;
+  /** As attacker. The defender is then not asked for an ambush. */
+  ignoresAmbush?(g: Game, self: Self, b: Battle): boolean;
+  /** What can absorb hits, in the order the groups must be used up (Law 9.2.7, 9.2.9.2.4). */
+  absorbs?(g: Game, self: Self, b: Battle): HitTarget[][];
+  /** Something the player may choose to do, once per battle (Law 4.3.2, 4.3.4). */
+  battleAction?: {
+    when: 'beforeRoll' | 'afterRoll';
+    /** Empty if it can't be used now. */
+    options(g: Game, self: Self, b: Battle): Option[];
+    /** Change `b.sides` with `addHits` and `ignoreHits`. */
+    use(c: Ctx, self: Self, b: Battle, o: Option): void;
+  };
+
+  /* Reactions. They are asked right after the event, and what they return is resolved one after another. */
+  onRemoved?(g: Game, self: Self, r: Removal): Trigger[];
+  onMoved?(g: Game, self: Self, m: Movement): Trigger[];
+  /** Before the defender may ambush (Law 9.2.9.2.3). */
+  onBattleStart?(g: Game, self: Self, b: Battle): Trigger[];
+  /** Law 9.2.9.2.4. */
+  onBattleEnd?(g: Game, self: Self, b: Battle): Trigger[];
+  /** Points on top of one per enemy building and token (Law 7.8.4, 9.2.9.3.1). */
+  removalPoints?(g: Game, self: Self, r: Removal): { points: number; reason: string } | null;
+
+  /* The owner's turn */
+  /** Something the player may choose to do, once per turn, at the start of a phase or at any time in it. */
+  phaseAction?: {
+    phase: Phase;
+    at: 'start' | 'any';
+    /** Empty if it can't be used now. May only depend on what everyone knows, so that being asked tells nothing. */
+    options(g: Game, self: Self): Option[];
+    use(c: Ctx, self: Self, o: Option, param: Json | undefined): void;
+  };
+}
+
+export type Removal = {
+  cause: RemovalCause;
+  /** Everything that was just removed. It is no longer on the map. */
+  pieces: RemovedGroup[];
+  /** Set if an effect removed all enemy pieces from these clearings, which also hurts a pawn (Law 9.2.2.1). */
+  wiped?: { by: Seat; clearings: ClearingId[] };
+};
+export type Movement = Omit<Extract<GameEvent, { type: 'piecesMoved' }>, 'type'>;
+
+/** An effect that something set off: a frame to run, and what its player needs to know to order it. */
+export type Trigger = {
+  /** Whose pieces were removed or moved. In a battle that side chooses the order (Law 4.3.6). */
+  because: Seat;
+  kind: string;
+  step: string;
+  data: Json;
+  label: string;
+  /** It asks nothing and its result can't depend on other triggers, so it runs first and is never put in order. */
+  independent?: boolean;
+};
+
+export type HitTarget =
+  | { type: 'piece'; seat: Seat; kind: 'warrior' | 'building' | 'token'; name: string; count: number }
+  | { type: 'item'; id: string; item: Item };
+
+export type SideName = 'attacker' | 'defender';
+/** The hits one side deals and has taken. */
+export type BattleSide = {
+  rolled: number;
+  capped: number;
+  extra: number;
+  /** Hits by this side that the other side ignores (Law 4.3.5.3). */
+  ignored: number;
+  /** Hits taken so far in this battle, by what took them: see `targetKey`. */
+  taken: Record<string, number>;
+};
+/** The battle in progress. It is the data of the `battle` frame. */
+export type Battle = {
+  attacker: Seat;
+  defender: Seat;
+  at: ClearingId;
+  /** A seat whose warriors the attacker treats as its own (Law 9.2.9.2.3). */
+  ally: Seat | null;
+  dice: [number, number] | null;
+  sides: Record<SideName, BattleSide>;
+  /** Battle actions already used, and who has finished with the current ones. */
+  used: string[];
+  passed: Seat[];
+  /** The attacker lets the defender use effects first. */
+  deferred: boolean;
+  /** Hits each side has to take now, and how the ones who had a choice take them. */
+  incoming: Record<SideName, number>;
+  chosen: Partial<Record<SideName, Record<string, number>>>;
+};
+
+/** Where `Location` is a clearing. */
+export const clearingAt = (l: Location): ClearingId | null => (l.at === 'clearing' ? l.clearing : null);

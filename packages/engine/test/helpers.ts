@@ -1,5 +1,6 @@
 import {
   applyIntent,
+  type ClearingId,
   type GameState,
   type Json,
   type Option,
@@ -19,6 +20,14 @@ export function custom(change: (s: GameState) => void, players = 2, seed = 1): S
   change(s);
   return startSession(s);
 }
+
+export type Warriors = Record<ClearingId, Record<Seat, number>>;
+/** Warriors by clearing, and none anywhere else. Supplies are not adjusted. */
+export function setWarriors(s: GameState, warriors: Warriors) {
+  for (const [at, clearing] of Object.entries(s.board)) clearing.warriors = { ...warriors[at] };
+}
+export const warriorsOf = (s: GameState): Warriors =>
+  Object.fromEntries(Object.entries(s.board).map(([at, { warriors }]) => [at, warriors]));
 
 export function decisionOf(s: Session, seat: Seat) {
   const d = s.state.pending.find((p) => p.seat === seat);
