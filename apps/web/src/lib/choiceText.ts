@@ -111,7 +111,8 @@ export function question(facet: Facet, known: Picks, example: Option, label: str
     case 'from':
       return `${label}${to ? ` to ${to}` : ''} from which clearing?`;
     case 'to': {
-      const card = example.subject?.type === 'card' && known.subject ? ` ${names.card(example.subject.card)}` : '';
+      const card =
+        example.subject?.type === 'card' && known.subject ? ` ${names.card(example.subject.card)}` : '';
       if (example.to?.at !== 'clearing') return `${label}:${card} to where?`;
       return from ? `${label} from ${from} to which clearing?` : `${label} in which clearing?`;
     }

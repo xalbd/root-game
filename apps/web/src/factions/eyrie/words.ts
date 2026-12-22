@@ -31,23 +31,21 @@ export const LEADERS: Record<Leader, { name: string; ability: string; viziers: [
     viziers: ['move', 'build'],
   },
 };
-export const leaderName = (id: unknown) => LEADERS[id as Leader]?.name ?? String(id);
 
-export function sentence(e: FactionEvent, { seat, card }: Words): string | null {
-  const column = COLUMNS[e.column as Column];
-  const order = e.card === null ? 'a Loyal Vizier' : card(e.card as string);
+export function sentence(event: FactionEvent, { seat, card }: Words): string {
+  const e = event as EyrieEvent;
   switch (e.type) {
     case 'leaderChosen':
-      return `${seat} chose the ${leaderName(e.leader)} as their leader.`;
+      return `${seat} chose the ${LEADERS[e.leader].name} as their leader.`;
     case 'leaderDeposed':
-      return `The ${leaderName(e.leader)} was deposed.`;
+      return `${seat}'s ${LEADERS[e.leader].name} was deposed.`;
     case 'newClutch':
-      return 'All four leaders can be chosen again.';
+      return `All four of ${seat}'s leaders can be chosen again.`;
     case 'orderCarriedOut':
-      return `Decree, ${column}: ${order}.`;
+      return `Decree, ${COLUMNS[e.column]}: ${e.card ? card(e.card) : 'Loyal Vizier'}.`;
     case 'turmoil':
-      return `${seat} could not ${column?.toLowerCase()} for ${order}, and fell into turmoil!`;
+      return `${seat} could not carry out ${e.card ? card(e.card) : 'a Loyal Vizier'} in the ${COLUMNS[e.column]} column, and fell into turmoil!`;
     default:
-      return null;
+      return e satisfies never;
   }
 }

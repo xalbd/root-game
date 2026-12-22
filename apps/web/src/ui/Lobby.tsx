@@ -1,12 +1,19 @@
-import { MAX_PLAYERS, MIN_PLAYERS } from '@root/engine';
+import { MAX_PLAYERS, MIN_PLAYERS, OFFERED_FACTIONS, reachCheck, reachOf } from '@root/engine';
 import type { RoomState } from '@root/protocol';
 import { type SubmitEvent, useState } from 'react';
+import { factionUi } from '../factions/index.ts';
 import { joinRoom } from '../lib/api.ts';
+import { join as list } from '../lib/names.ts';
 import { notify, reconnect, send, useRoom, watch } from '../lib/store.ts';
 import { saveToken } from '../lib/token.ts';
+import { LawRef } from './LawRef.tsx';
 import { PersonalLink, RoomLink } from './Links.tsx';
+import { PlayerMark } from './PlayerMark.tsx';
 import { canRejoin, RejoinChoices, RejoinWaiting } from './Rejoin.tsx';
 import { ConnectionStatus, Notice } from './Status.tsx';
+
+/** Everybody plays a different faction, so there are no more seats than factions to choose from. */
+const SEATS = Math.min(MAX_PLAYERS, OFFERED_FACTIONS.length);
 
 export function Lobby({ room }: { room: RoomState }) {
   const joined = room.you !== null;
@@ -23,7 +30,12 @@ export function Lobby({ room }: { room: RoomState }) {
       {room.rejoin.mine && <RejoinWaiting room={room} request={room.rejoin.mine} />}
       {!joined && (room.view || !room.readOnly) && <Welcome room={room} watching={watching} />}
       <Players room={room} />
-      {joined && room.status === 'lobby' && !room.readOnly && <Start room={room} />}
+      {room.status === 'lobby' && !room.readOnly && (
+        <>
+          <Factions room={room} />
+          {joined && <Start room={room} />}
+        </>
+      )}
       {room.status !== 'lobby' && !room.view && (
         <p className="panel p-4 font-medium">The board can't be shown either.</p>
       )}
@@ -52,7 +64,7 @@ function Welcome({ room, watching }: { room: RoomState; watching: boolean }) {
       </section>
     );
   }
-  const full = room.players.length >= MAX_PLAYERS;
+  const full = room.players.length >= SEATS;
   return (
     <section className="panel grid gap-3 p-4">
       <h2 className="text-lg font-semibold">
@@ -117,15 +129,28 @@ function Players({ room }: { room: RoomState }) {
   return (
     <section className="panel grid gap-2 p-4">
       <h2 className="text-lg font-semibold">
-        Players ({room.players.length} of {MAX_PLAYERS})
+        Players ({room.players.length} of {SEATS})
       </h2>
       {room.players.length === 0 && <p className="text-sm text-muted">Nobody has joined yet.</p>}
       <ul className="divide-y divide-line">
         {room.players.map((p) => (
           <li key={p.id} className="flex items-center justify-between py-2">
-            <span className="font-medium">
-              {p.name}
-              {p.id === room.you && ' (you)'}
+            <span className="flex items-center gap-2">
+              {p.faction ? (
+                <PlayerMark faction={p.faction} />
+              ) : (
+                <span aria-hidden="true" className="size-8 rounded-full border-2 border-dashed border-edge" />
+              )}
+              <span className="leading-tight">
+                <strong className="font-medium">
+                  {p.name}
+                  {p.id === room.you && ' (you)'}
+                </strong>
+                <br />
+                <span className="text-sm text-muted">
+                  {p.faction ? factionUi(p.faction).name : 'No faction yet'}
+                </span>
+              </span>
             </span>
             <span className="flex items-center gap-3 text-sm text-muted">
               {p.connected ? 'Here' : 'Away'}
@@ -148,24 +173,94 @@ function Players({ room }: { room: RoomState }) {
   );
 }
 
+/** Everyone can read about the factions. Players choose one, and can change their mind until the start. */
+function Factions({ room }: { room: RoomState }) {
+  const { status, busy } = useRoom();
+  const me = room.players.find((p) => p.id === room.you);
+  const choose = (faction: string | null) => send({ type: 'chooseFaction', faction });
+  return (
+    <section aria-labelledby="factions" className="panel grid gap-3 p-4">
+      <h2 id="factions" className="text-lg font-semibold">
+        {me && !me.faction ? 'Choose your faction' : 'Factions'}
+      </h2>
+      <ul className="grid gap-3">
+        {OFFERED_FACTIONS.map((id) => {
+          const { name, intro } = factionUi(id);
+          const owner = room.players.find((p) => p.faction === id);
+          const isMine = owner !== undefined && owner.id === room.you;
+          return (
+            <li
+              key={id}
+              className={`grid grid-cols-[auto_minmax(0,1fr)] items-start gap-x-3 gap-y-2 rounded-lg border-2 p-3 sm:grid-cols-[auto_minmax(0,1fr)_auto] ${
+                isMine ? 'border-ink' : 'border-line'
+              }`}
+            >
+              <PlayerMark faction={id} className="size-12" />
+              <div>
+                <h3 className="font-semibold">{name}</h3>
+                <p className="text-sm">{intro?.style}</p>
+                <p className="mt-1 text-sm text-muted">{intro?.difficulty}</p>
+              </div>
+              <div className="col-start-2 sm:col-start-3">
+                {me && (!owner || isMine) ? (
+                  <button
+                    type="button"
+                    className={`btn ${isMine ? '' : 'btn-main'}`}
+                    aria-label={isMine ? `Give up ${name}` : `Play ${name}`}
+                    disabled={busy || status !== 'live'}
+                    onClick={() => choose(isMine ? null : id)}
+                  >
+                    {isMine ? 'Give up' : 'Play this'}
+                  </button>
+                ) : (
+                  owner && <p className="text-sm font-medium">{owner.name} plays this</p>
+                )}
+              </div>
+            </li>
+          );
+        })}
+      </ul>
+    </section>
+  );
+}
+
 function Start({ room }: { room: RoomState }) {
   const { status, busy } = useRoom();
-  const missing = MIN_PLAYERS - room.players.length;
+  const undecided = room.players.filter((p) => !p.faction);
+  const chosen = room.players.flatMap((p) => p.faction ?? []);
+  const isReady = room.players.length >= MIN_PLAYERS && undecided.length === 0;
+  const text =
+    room.players.length < MIN_PLAYERS
+      ? `Waiting for at least ${MIN_PLAYERS} players.`
+      : undecided.length > 0
+        ? `Waiting for ${list(undecided.map((p) => p.name))} to choose a faction.`
+        : 'Nobody can join after the start. Turn order is random.';
   return (
     <section className="grid gap-1.5">
+      {isReady && <ReachWarning factions={chosen} />}
       <button
         type="button"
         className="btn btn-main min-h-12! text-base"
-        disabled={missing > 0 || busy || status !== 'live'}
+        disabled={!isReady || busy || status !== 'live'}
         onClick={() => send({ type: 'start' })}
       >
         Start the game
       </button>
-      <p className="text-center text-sm text-muted">
-        {missing > 0
-          ? `Waiting for at least ${MIN_PLAYERS} players.`
-          : 'Nobody can join after the start. Turn order is random.'}
-      </p>
+      <p className="text-center text-sm text-muted">{text}</p>
     </section>
+  );
+}
+
+/** Law 5.2 advises against some mixes of factions, but leaves it to the players. */
+function ReachWarning({ factions }: { factions: string[] }) {
+  const { total, needed, enough } = reachCheck(factions);
+  if (enough) return null;
+  return (
+    <p role="status" className="rounded-lg border-2 border-ink bg-panel px-4 py-2 text-sm">
+      <strong className="font-semibold">These factions may not meet often enough for a lively game.</strong>{' '}
+      Their reach adds up to {total} (
+      {factions.map((id) => `${factionUi(id).name} ${reachOf(id)}`).join(', ')}), and the rules advise at
+      least {needed} for {factions.length} players. You can still start. <LawRef rule="5.2" />
+    </p>
   );
 }

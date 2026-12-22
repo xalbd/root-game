@@ -25,7 +25,13 @@ export function sentence(e: PublicEvent, names: Names, previous?: PublicEvent): 
     case 'piecesMoved':
       return moveSentence(e, names);
     case 'piecesRemoved':
-      return e.pieces.map((p) => (e.cause === 'cost' ? spent(p, names) : `${seat(p.seat)} lost ${names.pieces(p)} in ${clearing(p.at)}.`)).join(' ');
+      return e.pieces
+        .map((p) =>
+          e.cause === 'cost'
+            ? spent(p, names)
+            : `${seat(p.seat)} lost ${names.pieces(p)} in ${clearing(p.at)}.`,
+        )
+        .join(' ');
     case 'pawnPlaced':
       return `${seat(e.seat)}'s pawn was placed in ${locationName(e.at, names)}.`;
     case 'warriorsBoxed':

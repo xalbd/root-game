@@ -108,17 +108,31 @@
   }
 }
 
-/* One column on a phone, in reading order. From 1024 px everything fits on one screen and only the log scrolls. */
+.phase-now {
+  background: var(--color-ink);
+  color: var(--color-panel);
+}
+.phases-on-ink .phase-now {
+  background: var(--color-panel);
+  color: var(--color-ink);
+}
+
+/*
+ * One column on a phone, in reading order: a flex box, because in a grid nothing could stick beyond its own row. From
+ * 1024 px everything fits on one screen, and only the log and panels that are too long scroll.
+ */
 .table-grid {
-  grid-template: "top" "banner" "seats" "map" "dock" "log" / minmax(0, 1fr);
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
 }
 @media (width >= 64rem) {
   .table-grid {
+    display: grid;
     height: 100dvh;
     grid-template:
-      "top top top" auto
-      "banner banner banner" auto
+      "banner banner top" auto
       "seats map log" minmax(0, 1fr)
-      "seats dock dock" minmax(13rem, auto) / 17.5rem minmax(0, 1fr) 20rem;
+      "seats dock log" minmax(12.5rem, auto) / 19rem minmax(0, 1fr) 20rem;
   }
 }

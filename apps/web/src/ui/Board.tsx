@@ -56,7 +56,12 @@ export function Board({ map, view, names, marks, battleAt, active, onThing }: Pr
         );
       })}
       {map.forests.map((forest) => (
-        <Forest key={forest.id} id={forest.id} at={layout.place(forest)} {...{ view, names, marks, onThing }} />
+        <Forest
+          key={forest.id}
+          id={forest.id}
+          at={layout.place(forest)}
+          {...{ view, names, marks, onThing }}
+        />
       ))}
       {from && to && <Arrow layout={layout} from={from} to={to} />}
     </svg>

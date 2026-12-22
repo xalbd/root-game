@@ -2,9 +2,9 @@ import type { CardId, PlayerView, SeatView, Suit } from '@root/engine';
 import { factionUi } from '../factions/index.ts';
 import type { PanelProps } from '../factions/types.ts';
 import { goalOf } from '../lib/goal.ts';
-import type { Names } from '../lib/names.ts';
-import { suitName } from '../lib/names.ts';
+import { type Names, suitName } from '../lib/names.ts';
 import { CardChip } from './CardChip.tsx';
+import { Fact, Facts } from './Facts.tsx';
 import { ItemIcon, itemName, SuitIcon } from './icons.tsx';
 import { PlayerMark } from './PlayerMark.tsx';
 
@@ -25,7 +25,9 @@ export function panelProps({ seat, view, names, onCard }: Omit<Props, 'connected
     onCard,
     clearing: names.clearing,
     places: view.clearings.flatMap((c) =>
-      [...c.buildings, ...c.tokens].flatMap((p) => (p.seat === seat.seat ? [{ name: p.name, at: c.id }] : [])),
+      [...c.buildings, ...c.tokens].flatMap((p) =>
+        p.seat === seat.seat ? [{ name: p.name, at: c.id }] : [],
+      ),
     ),
   };
 }
@@ -34,58 +36,63 @@ export function panelProps({ seat, view, names, onCard }: Omit<Props, 'connected
 export function SeatCard({ seat, view, names, connected, onOpen, onCard }: Props) {
   const { name: factionName, Strip } = factionUi(seat.faction);
   const name = names.seat(seat.seat);
-  const over = view.winners.length > 0;
-  const isTurn = view.turn.seat === seat.seat && !over;
+  const isTurn = view.turn.seat === seat.seat && view.winners.length === 0;
   const isAwaited = view.waitingOn.some((w) => w.seat === seat.seat);
   return (
     <li
-      className={`grid grid-cols-[minmax(0,1fr)] content-start gap-1.5 rounded-lg border-2 bg-panel p-2 lg:px-2.5 ${
+      className={`grid grid-cols-[minmax(0,1fr)] content-start gap-1.5 rounded-lg border-2 bg-panel p-2 ${
         isAwaited ? 'border-ink' : 'border-line'
       }`}
     >
       <div className="flex items-center gap-2">
         <PlayerMark faction={seat.faction} className="size-9 lg:size-10" />
         <div className="min-w-0 flex-1">
-          <div className="flex items-center gap-1.5">
-            <h3 className="truncate leading-tight font-semibold" title={name}>
+          <h3 className="leading-tight font-semibold">
+            <button
+              type="button"
+              className="max-w-full cursor-pointer truncate underline decoration-edge underline-offset-3 hover:decoration-ink max-lg:min-h-8"
+              title={`${name}: open everything`}
+              onClick={onOpen}
+            >
               {name}
-            </h3>
-            {seat.seat === view.you && <span className="text-xs text-muted">you</span>}
-          </div>
+              <span className="sr-only">, open everything</span>
+            </button>
+          </h3>
           <p className="truncate text-xs text-muted">
+            {seat.seat === view.you && <strong className="font-semibold text-ink">You · </strong>}
             {factionName}
-            {!connected && <strong className="font-semibold text-ink"> · Away</strong>}
           </p>
         </div>
         <Score seat={seat} view={view} names={names} />
       </div>
-      <dl className="grid grid-cols-[1fr_1fr_1.6fr] gap-1 text-center">
-        <Stat label="Hand" title="Cards in hand">
+      {(isTurn || isAwaited || !connected) && (
+        <p className="flex flex-wrap gap-1 text-xs">
+          {isTurn && (
+            <span className="rounded border border-ink px-1.5 py-px font-semibold">Has the turn</span>
+          )}
+          {isAwaited && (
+            <span className="rounded bg-ink px-1.5 py-0.5 font-semibold text-panel">Deciding</span>
+          )}
+          {!connected && <span className="rounded border border-dashed border-ink px-1.5 py-px">Away</span>}
+        </p>
+      )}
+      <Facts>
+        <Fact label="Hand" title="Cards in hand">
           {seat.handCount}
-        </Stat>
-        <Stat label="Rules" title="Clearings ruled">
+        </Fact>
+        <Fact label="Rules" title="Clearings ruled">
           {seat.clearingsRuled}
-        </Stat>
-        <Stat label="Crafting" title="Crafting power left this turn, by suit">
+        </Fact>
+        <Fact label="Crafting" title="Crafting pieces that can still be used this turn, by suit">
           <Power crafting={seat.crafting} />
-        </Stat>
-      </dl>
+        </Fact>
+      </Facts>
       <Crafted seat={seat} onCard={onCard} />
       {Strip && (
-        <div className="max-lg:hidden">
+        <div className="border-t border-line pt-1.5 max-lg:hidden">
           <Strip {...panelProps({ seat, view, names, onCard })} />
         </div>
       )}
-      <div className="flex min-h-6 items-center justify-between gap-2 text-xs">
-        <span className="flex gap-1">
-          {isTurn && <span className="rounded border border-ink px-1.5 py-px font-semibold">Their turn</span>}
-          {isAwaited && <span className="rounded bg-ink px-1.5 py-0.5 font-semibold text-panel">Deciding</span>}
-        </span>
-        <button type="button" className="cursor-pointer underline underline-offset-2 max-lg:min-h-9" onClick={onOpen}>
-          <span className="sr-only">{name}: </span>
-          {Strip ? 'Whole board' : 'Details'}
-        </button>
-      </div>
     </li>
   );
 }
@@ -112,21 +119,10 @@ function Score({ seat, view, names }: Pick<Props, 'seat' | 'view' | 'names'>) {
   );
 }
 
-function Stat({ label, title, children }: { label: string; title: string; children: React.ReactNode }) {
-  return (
-    <div title={title} className="flex flex-col-reverse justify-end rounded bg-paper py-0.5">
-      <dt className="text-xs leading-tight text-muted">{label}</dt>
-      <dd className="grid h-5.5 place-content-center text-base leading-tight font-semibold tabular-nums">
-        {children}
-      </dd>
-    </div>
-  );
-}
-
 const SUITS: Suit[] = ['fox', 'rabbit', 'mouse'];
 function Power({ crafting }: { crafting: SeatView['crafting'] }) {
   const some = SUITS.filter((suit) => (crafting[suit] ?? 0) > 0);
-  if (some.length === 0) return <>0</>;
+  if (some.length === 0) return <>none</>;
   return (
     <span className="flex gap-1.5">
       {some.map((suit) => (
@@ -141,7 +137,7 @@ function Power({ crafting }: { crafting: SeatView['crafting'] }) {
 }
 
 function Crafted({ seat: { items, play }, onCard }: Pick<Props, 'seat' | 'onCard'>) {
-  if (items.length + play.length === 0) return <p className="text-xs text-muted">Nothing crafted yet</p>;
+  if (items.length + play.length === 0) return null;
   return (
     <ul aria-label="Crafted" className="flex flex-wrap items-center gap-1">
       {items.map(({ id, item }) => (

@@ -1,8 +1,7 @@
 import { type ClearingId, getMap, type PlayerView } from '@root/engine';
 import { useState } from 'react';
-import type { Marks } from '../lib/choose.ts';
+import type { Marks, Thing } from '../lib/choose.ts';
 import type { Names } from '../lib/names.ts';
-import { gesture } from '../lib/store.ts';
 import { Board } from './Board.tsx';
 import { MapTable } from './MapTable.tsx';
 
@@ -12,10 +11,11 @@ interface Props {
   marks: Marks;
   battleAt: ClearingId | null;
   active: boolean;
+  onThing: (thing: Thing) => void;
 }
 
 /** The map, drawn or as text. */
-export function MapPanel({ view, names, marks, battleAt, active }: Props) {
+export function MapPanel({ view, names, marks, battleAt, active, onThing }: Props) {
   const [asText, setAsText] = useState(false);
   const map = getMap(view.mapId);
   return (
@@ -27,11 +27,7 @@ export function MapPanel({ view, names, marks, battleAt, active }: Props) {
         {asText ? (
           <MapTable map={map} view={view} names={names} />
         ) : (
-          <Board
-            map={map}
-            onClearing={(clearing) => gesture({ type: 'clearing', clearing })}
-            {...{ view, names, marks, battleAt, active }}
-          />
+          <Board map={map} {...{ view, names, marks, battleAt, active, onThing }} />
         )}
       </div>
       {/* Below the lower middle clearing, where the Autumn map leaves a gap in both of its layouts. */}

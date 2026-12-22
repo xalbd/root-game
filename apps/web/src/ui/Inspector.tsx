@@ -23,7 +23,8 @@ export function Inspector({ view, names }: { view: PlayerView; names: Names }) {
   // biome-ignore lint/correctness/useExhaustiveDependencies: whenever something else is opened
   useEffect(() => {
     if (!detail) {
-      if (opener.current instanceof HTMLElement && document.activeElement === document.body) opener.current.focus();
+      if (opener.current instanceof HTMLElement && document.activeElement === document.body)
+        opener.current.focus();
       opener.current = null;
       return;
     }
@@ -74,8 +75,8 @@ function Content({ detail, view, names }: { detail: Detail; view: PlayerView; na
         <>
           {detail.pile === 'available' && (
             <p className="text-muted">
-              In your Daylight you can take one by spending a card of the same suit. At 10 points or more you can
-              activate it to win in its way instead of by points.
+              In your Daylight you can take one by spending a card of the same suit. At 10 points or more you
+              can activate it to win in its way instead of by points.
             </p>
           )}
           <Cards cards={view[detail.pile].toReversed()} />

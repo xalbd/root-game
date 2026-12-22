@@ -1,24 +1,30 @@
-import type { PlayerView } from '@root/engine';
+import type { PlayerView, Seat } from '@root/engine';
 import type { RoomState } from '@root/protocol';
 import { useEffect, useMemo, useRef } from 'react';
-import { marksFor, noMarks } from '../lib/choose.ts';
-import { activeBattle, groupLog } from '../lib/log.ts';
+import { marksFor, mentions, noMarks, type Thing } from '../lib/choose.ts';
+import { closeDetail, closeDetails, toggleDetail, useDetails } from '../lib/details.ts';
+import { groupLog } from '../lib/log.ts';
 import { makeNames } from '../lib/names.ts';
 import { gesture, stopWatching, useRoom } from '../lib/store.ts';
 import { headline } from '../lib/waiting.ts';
+import { warningFor } from '../lib/warning.ts';
 import { Actions } from './Actions.tsx';
 import { Banner } from './Banner.tsx';
-import { BattlePrompt } from './BattlePrompt.tsx';
+import { BattleSummary } from './BattleSummary.tsx';
 import { GameOver } from './GameOver.tsx';
 import { Hand } from './Hand.tsx';
+import { Inspector } from './Inspector.tsx';
 import { PersonalLink, RoomLink } from './Links.tsx';
 import { Log } from './Log.tsx';
 import { MapPanel } from './MapPanel.tsx';
 import { canRejoin, RejoinPrompt, RejoinWaiting } from './Rejoin.tsx';
 import { SeatCard } from './SeatCard.tsx';
 import { ConnectionStatus, Notice } from './Status.tsx';
+import { Supplies } from './Supplies.tsx';
 import { UndoButton, UndoHelp, UndoRequest } from './Undo.tsx';
 import { useKeepFocus } from './useKeepFocus.ts';
+
+const onThing = (thing: Thing) => gesture({ type: 'thing', thing });
 
 export function Table({ room, view }: { room: RoomState; view: PlayerView }) {
   const { log, draft, status, busy } = useRoom();
@@ -34,26 +40,30 @@ export function Table({ room, view }: { room: RoomState; view: PlayerView }) {
   );
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') gesture({ type: 'cancel' });
+      if (e.key !== 'Escape') return;
+      if (useDetails.getState().open.length > 0) closeDetail();
+      else gesture({ type: 'cancel' });
     };
     addEventListener('keydown', onKey);
-    return () => removeEventListener('keydown', onKey);
+    return () => {
+      removeEventListener('keydown', onKey);
+      closeDetails();
+    };
   }, []);
 
   const groups = useMemo(() => groupLog(log, names), [log, names]);
-  const battle = useMemo(() => activeBattle(log), [log]);
   const decision = view.decisions[0];
-  const head = headline(view, room.status, names);
-  const inBattle = battle && decision?.kind.startsWith('battle.');
-  const marks = decision && !inBattle ? marksFor(decision, draft) : noMarks;
+  const marks = decision ? marksFor(decision, draft) : noMarks;
   const dock = useRef<HTMLDivElement>(null);
-  useKeepFocus(dock, `${decision?.id} ${draft.look} ${draft.steps.length}`);
+  useKeepFocus(dock, `${decision?.id} ${draft.look} ${draft.steps.length} ${draft.amount}`);
+  const isConnected = (seat: Seat) => room.players.find((p) => p.seat === seat)?.connected ?? false;
+  const warning = warningFor(view.seats.find((s) => s.seat === decision?.seat));
 
   return (
-    <div className="table-grid mx-auto grid min-h-dvh max-w-[120rem] content-start gap-3 p-2 lg:p-3">
+    <div className="table-grid mx-auto max-w-[120rem] gap-2 p-2 lg:p-2.5">
       <TopBar room={room} />
       <div className="grid gap-2 [grid-area:banner] max-lg:sticky max-lg:top-0 max-lg:z-10">
-        <Banner headline={head} />
+        <Banner headline={headline(view, room.status, names)} turn={view.turn} />
         {room.rejoin.mine && <RejoinWaiting room={room} request={room.rejoin.mine} />}
         <RejoinPrompt room={room} disabled={disabled} />
         {room.undo.request && (
@@ -74,40 +84,38 @@ export function Table({ room, view }: { room: RoomState; view: PlayerView }) {
       </div>
       <ol
         aria-label="Players in turn order"
-        className="grid grid-cols-2 content-start gap-2 [grid-area:seats] lg:grid-cols-1 lg:gap-3"
+        className="grid min-h-0 grid-cols-2 content-start gap-2 [grid-area:seats] lg:grid-cols-1 lg:overflow-y-auto"
       >
         {view.seats.map((s) => (
           <SeatCard
             key={s.seat}
             seat={s}
-            name={names.seat(s.seat)}
-            target={view.targetScore}
-            connected={room.players.find((p) => p.seat === s.seat)?.connected ?? false}
-            isYou={s.seat === view.you}
-            isTurn={s.seat === view.turn.seat && view.winners.length === 0}
-            isAwaited={view.waitingOn.some((w) => w.seat === s.seat)}
+            {...{ view, names }}
+            connected={isConnected(s.seat)}
+            onOpen={() => toggleDetail({ type: 'seat', seat: s.seat })}
+            onCard={(card) => toggleDetail({ type: 'card', card })}
           />
         ))}
       </ol>
       <MapPanel
-        view={view}
-        names={names}
-        marks={marks}
-        battleAt={battle?.at ?? null}
-        active={!!decision && !inBattle && !room.readOnly}
+        {...{ view, names, marks, onThing }}
+        battleAt={view.battle?.at ?? null}
+        active={!!decision && !room.readOnly}
       />
-      <div ref={dock} className="grid gap-3 [grid-area:dock] lg:grid-cols-2">
+      <div
+        ref={dock}
+        className="max-lg:contents lg:grid lg:min-h-0 lg:grid-cols-2 lg:gap-2 lg:[grid-area:dock]"
+      >
         <section
           aria-label="Your actions"
-          className="panel flex min-w-0 flex-col justify-between gap-3 p-3 lg:flex-row"
+          className="panel flex min-h-0 min-w-0 flex-col justify-between gap-2 overflow-y-auto p-2.5 max-lg:sticky max-lg:bottom-0 max-lg:z-10 max-lg:max-h-[45dvh] max-lg:border-ink lg:flex-row"
         >
-          <div className="min-w-0 flex-1">
+          <div className="grid min-w-0 flex-1 content-start gap-2">
+            {view.battle && <BattleSummary battle={view.battle} view={view} names={names} />}
             {view.winners.length > 0 ? (
               <GameOver view={view} names={names} />
-            ) : decision && inBattle ? (
-              <BattlePrompt {...{ decision, battle, view, names, disabled }} onGesture={gesture} />
             ) : decision ? (
-              <Actions {...{ decision, draft, names, disabled }} onGesture={gesture} />
+              <Actions {...{ decision, draft, names, warning, disabled }} onGesture={gesture} />
             ) : (
               <p tabIndex={-1} className="text-muted outline-none">
                 {view.you === null ? 'You are watching this game.' : 'Nothing for you to do right now.'}
@@ -115,20 +123,26 @@ export function Table({ room, view }: { room: RoomState; view: PlayerView }) {
             )}
           </div>
           {view.you !== null && view.winners.length === 0 && (
-            <div className="flex items-center gap-2 lg:max-w-40 lg:flex-col lg:items-end lg:text-right">
+            <div className="flex items-center gap-2 lg:max-w-36 lg:flex-col lg:items-end lg:text-right">
               <UndoButton undo={room.undo} version={room.version} disabled={disabled} />
               <UndoHelp undo={room.undo} />
             </div>
           )}
         </section>
         {view.you === null ? (
-          <Watching room={room} view={view} />
+          <Watching room={room} />
         ) : (
-          <Hand cards={view.hand} {...{ decision, disabled }} onGesture={gesture} />
+          <Hand
+            cards={view.hand}
+            {...{ marks, disabled, onThing }}
+            isUseful={(thing) => decision?.options.some((o) => mentions(o, thing)) ?? false}
+          />
         )}
       </div>
-      <div className="grid min-h-0 [grid-area:log]">
-        <Log groups={groups} seats={view.seats} />
+      <div className="flex min-h-0 flex-col gap-2 [grid-area:log]">
+        <Supplies view={view} />
+        <Inspector view={view} names={names} />
+        <Log groups={groups} seats={view.seats} you={view.you} />
       </div>
     </div>
   );
@@ -136,10 +150,9 @@ export function Table({ room, view }: { room: RoomState; view: PlayerView }) {
 
 function TopBar({ room }: { room: RoomState }) {
   return (
-    <header className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 px-1 [grid-area:top]">
+    <header className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 px-1 [grid-area:top]">
       <h1 className="text-sm">
-        <strong>Root</strong> <span className="max-sm:hidden">practice game, </span>room{' '}
-        <strong className="tracking-wider">{room.code}</strong>
+        Room <strong className="tracking-wider">{room.code}</strong>
       </h1>
       <div className="flex items-center gap-3">
         <ConnectionStatus />
@@ -161,13 +174,10 @@ function TopBar({ room }: { room: RoomState }) {
   );
 }
 
-function Watching({ room, view }: { room: RoomState; view: PlayerView }) {
+function Watching({ room }: { room: RoomState }) {
   return (
     <section className="panel p-3 text-sm text-muted">
       <p>Hands are hidden from you, and players can't tell what you are looking at.</p>
-      <p className="mt-1">
-        Deck: {view.deckCount}. Discard pile: {view.discard.length}.
-      </p>
       {canRejoin(room) && (
         <button type="button" className="btn mt-2" onClick={stopWatching}>
           Rejoin as a player

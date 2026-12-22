@@ -124,7 +124,7 @@ export function Clearing({
   );
 }
 
-const pawnsAt = (view: PlayerView, id: string): Seat[] =>
+export const pawnsAt = (view: PlayerView, id: string): Seat[] =>
   view.seats.flatMap(({ seat }) => {
     const at = view.pawns[seat];
     return at?.at === 'clearing' && at.clearing === id ? [seat] : [];
@@ -231,7 +231,13 @@ function Tokens({ clearing, pawns, view }: { clearing: ClearingView; pawns: Seat
           <>
             <PieceShape kind="token" name={token.name} faction={factionAt(view, token.seat)} size={TOKEN} />
             {token.count > 1 && (
-              <text x={TOKEN / 2 + 2} dominantBaseline="central" fontSize={20} fontWeight={700} fill="var(--color-ink)">
+              <text
+                x={TOKEN / 2 + 2}
+                dominantBaseline="central"
+                fontSize={20}
+                fontWeight={700}
+                fill="var(--color-ink)"
+              >
                 {token.count}
               </text>
             )}

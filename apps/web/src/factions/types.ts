@@ -18,7 +18,7 @@ export interface PieceLook {
 /** What a faction's own words need. `seat` is whoever plays it. */
 export interface Words {
   seat: string;
-  card: (id: CardId | null) => string;
+  card: (id: CardId) => string;
   clearing: (id: string) => string;
 }
 

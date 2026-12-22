@@ -18,10 +18,21 @@ import { makeNames } from '../lib/names.ts';
 
 const NAMES = ['Ana', 'Ben', 'Cat', 'Dov'];
 
+/** With the engine's stand-in factions, which start on the map and have simple turns. */
 export function newGame(players = 2, change?: (s: GameState) => void): Session {
   const s = setUp(TOY_FACTIONS.slice(0, players), [1, 2, 3, 4]);
   change?.(s);
   return startSession(s);
+}
+
+/** The Marquise in seat 0 against the Eyrie, set up and at the first question of the first turn. */
+export function realGame(change?: (s: GameState) => void): Session {
+  const s = setUp(['marquise', 'eyrie'], [1, 2, 3, 4]);
+  change?.(s);
+  let game = startSession(s);
+  for (const id of ['keep:c1', 'sawmill:c1', 'workshop:c5', 'recruiter:c4', 'leader:despot'])
+    game = act(game, id);
+  return game;
 }
 
 export function act(s: Session, optionId: string, param?: Json): Session {

@@ -1,4 +1,4 @@
-import type { CardSuit, CraftCost, Item } from '@root/engine';
+import type { CardSuit, Item } from '@root/engine';
 import { suitName } from '../lib/names.ts';
 
 const SUITS: Record<CardSuit, string> = {
@@ -28,7 +28,7 @@ export function SuitPill({ suit }: { suit: CardSuit }) {
 }
 
 /** A suit without its name. Say what it means in text beside it. */
-export function SuitIcon({ suit, className = 'size-5' }: { suit: CraftCost[number]; className?: string }) {
+export function SuitIcon({ suit, className = 'size-5' }: { suit: CardSuit | 'any'; className?: string }) {
   if (suit === 'any') {
     return (
       <svg viewBox="0 0 24 24" className={`shrink-0 ${className}`} aria-hidden="true">

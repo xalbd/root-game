@@ -19,7 +19,16 @@ export function PieceShape({
   return (
     <>
       {kind === 'building' ? (
-        <rect x={-half} y={-half} width={size} height={size} rx={size / 7} fill={fill} stroke="white" strokeWidth={size / 17} />
+        <rect
+          x={-half}
+          y={-half}
+          width={size}
+          height={size}
+          rx={size / 7}
+          fill={fill}
+          stroke="white"
+          strokeWidth={size / 17}
+        />
       ) : (
         <circle r={half} fill={fill} stroke="white" strokeWidth={size / 14} />
       )}

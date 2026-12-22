@@ -212,7 +212,8 @@ function ask(options: Option[], draft: Draft, others: Option[]): Stage | null {
     return { at: 'choose', facet, choices: choicesFor(left, facet), others, known: picks, example: option };
   }
   const { param } = option;
-  if (!param || (param.type === 'count' && draft.amount !== null)) return { at: 'confirm', option, amount: draft.amount };
+  if (!param || (param.type === 'count' && draft.amount !== null))
+    return { at: 'confirm', option, amount: draft.amount };
   if (param.type === 'count') return { at: 'amount', option, param };
   const spread = spreadOf(param, draft.spread);
   const used = spread.reduce((n, s) => n + s.value, 0);
@@ -316,9 +317,7 @@ export function perform(
       if (stage.at !== 'amount') return { draft };
       const { min, max } = stage.param;
       const amount = Math.min(max, Math.max(min, Math.round(g.value)));
-      return warning(stage.option) === null
-        ? send(stage.option, amount)
-        : { draft: { ...draft, amount } };
+      return warning(stage.option) === null ? send(stage.option, amount) : { draft: { ...draft, amount } };
     }
     case 'confirm':
       if (stage.at === 'confirm') return send(stage.option, draft.amount ?? onlyValue(stage.option.param));
@@ -358,7 +357,8 @@ export const noMarks: Marks = { legal: new Set(), chosen: new Set(), arrow: null
 export function marksFor(d: Decision, draft: Draft): Marks {
   const stage = stageOf(d, draft);
   const isPlace = (thing: Thing | undefined): thing is Thing => /^(clearing|forest):/.test(thing ?? '');
-  const real = (things: (Thing | undefined)[]) => new Set(things.filter((x) => x !== undefined && x !== ''));
+  const real = (things: (Thing | undefined)[]) =>
+    new Set(things.filter((x): x is Thing => x !== undefined && x !== ''));
   switch (stage.at) {
     case 'start':
       return noMarks;

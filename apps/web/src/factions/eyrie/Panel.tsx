@@ -4,7 +4,7 @@ import { CardChip } from '../../ui/CardChip.tsx';
 import { Fact, Facts } from '../../ui/Facts.tsx';
 import { SuitIcon } from '../../ui/icons.tsx';
 import type { PanelProps } from '../types.ts';
-import { COLUMNS, LEADERS, leaderName } from './words.ts';
+import { COLUMNS, LEADERS } from './words.ts';
 
 const columns = Object.keys(COLUMNS) as Column[];
 
@@ -30,7 +30,7 @@ export function EyrieStrip({ seat, onCard }: PanelProps) {
       </section>
       <Facts>
         <Fact label="Leader" title={leader ? LEADERS[leader].ability : undefined}>
-          {leader ? leaderName(leader) : 'None yet'}
+          {leader ? LEADERS[leader].name : 'None yet'}
         </Fact>
         <Fact label="Roosts" title={`${roostsLeft} left to build`}>
           {7 - roostsLeft} of 7
@@ -44,7 +44,7 @@ export function EyrieStrip({ seat, onCard }: PanelProps) {
         <Fact label="Warriors left" title="Warriors not on the map">
           {seat.supply.warrior ?? 0}
         </Fact>
-        <Fact label="Leaders left" title={leadersLeft.map(leaderName).join(', ')}>
+        <Fact label="Leaders left" title={leadersLeft.map((x) => LEADERS[x].name).join(', ')}>
           {leadersLeft.length}
         </Fact>
       </Facts>
@@ -80,7 +80,12 @@ function Order({
   );
   if (!card) return <span title={label}>{icon}</span>;
   return (
-    <button type="button" title={label} className="block cursor-pointer rounded-full" onClick={() => onCard(card)}>
+    <button
+      type="button"
+      title={label}
+      className="block cursor-pointer rounded-full"
+      onClick={() => onCard(card)}
+    >
       {icon}
     </button>
   );
@@ -94,8 +99,8 @@ export function EyrieDetails({ seat, places, clearing, onCard }: PanelProps) {
       <section className="grid gap-1.5">
         <h4 className="font-semibold">Decree</h4>
         <p className="text-muted">
-          Every card is one order, in a clearing of its suit. Birds fit any suit. All of them must be carried out each
-          turn, from left to right.
+          Every card is one order, in a clearing of its suit. Birds fit any suit. All of them must be carried
+          out each turn, from left to right.
         </p>
         <dl className="grid gap-1.5">
           {columns.map((column) => (
@@ -122,7 +127,8 @@ export function EyrieDetails({ seat, places, clearing, onCard }: PanelProps) {
         </dl>
         <p>
           If an order can't be carried out, turmoil follows: they lose {turmoilCost}{' '}
-          {turmoilCost === 1 ? 'point' : 'points'}, the Decree is emptied, a new leader takes over and Daylight ends.
+          {turmoilCost === 1 ? 'point' : 'points'}, the Decree is emptied, a new leader takes over and
+          Daylight ends.
         </p>
       </section>
       <section className="grid gap-1">
@@ -132,7 +138,7 @@ export function EyrieDetails({ seat, places, clearing, onCard }: PanelProps) {
             <li key={id} className={id === leader ? 'rounded border border-ink px-2 py-1' : 'px-2'}>
               <strong className="font-semibold">{name}</strong>{' '}
               <span className="text-xs text-muted">
-                {id === leader ? 'in charge' : leadersLeft.includes(id) ? 'available' : 'deposed'}
+                {id === leader ? 'in charge' : leadersLeft.some((x) => x === id) ? 'available' : 'deposed'}
               </span>
               <br />
               {ability} Viziers in {viziers.map((v) => COLUMNS[v]).join(' and ')}.

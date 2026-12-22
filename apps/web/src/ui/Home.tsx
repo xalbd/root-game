@@ -34,7 +34,7 @@ export function Home() {
     <main className="mx-auto grid min-h-dvh max-w-md content-center gap-6 p-4">
       <header>
         <h1 className="text-4xl font-bold">Root</h1>
-        <p className="mt-1 text-muted">Play with friends. For now this is a short practice game.</p>
+        <p className="mt-1 text-muted">Play the woodland board game online with your friends.</p>
       </header>
       <section className="panel grid gap-3 p-4">
         <h2 className="text-lg font-semibold">New game</h2>

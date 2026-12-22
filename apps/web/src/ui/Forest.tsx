@@ -30,7 +30,8 @@ export function Forest({ id, at, view, names, marks, onThing }: Props) {
   if (!marks.legal.has(thing)) {
     if (pawns.length === 0) return null;
     return (
-      <g transform={`translate(${at.x} ${at.y})`} role="img" aria-label={label}>
+      <g transform={`translate(${at.x} ${at.y})`}>
+        <title>{label}</title>
         {pieces}
       </g>
     );

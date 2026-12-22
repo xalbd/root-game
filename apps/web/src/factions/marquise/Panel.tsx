@@ -6,7 +6,11 @@ import type { PanelProps } from '../types.ts';
 
 const BUILDINGS = ['sawmill', 'workshop', 'recruiter'] as const;
 type Building = (typeof BUILDINGS)[number];
-const NAMES: Record<Building, string> = { sawmill: 'Sawmills', workshop: 'Workshops', recruiter: 'Recruiters' };
+const NAMES: Record<Building, string> = {
+  sawmill: 'Sawmills',
+  workshop: 'Workshops',
+  recruiter: 'Recruiters',
+};
 const DOES: Record<Building, string> = {
   sawmill: 'Each makes 1 wood in Birdsong.',
   workshop: 'Each gives 1 crafting power of its clearing’s suit.',
@@ -122,7 +126,9 @@ export function MarquiseDetails({ seat, places, clearing }: PanelProps) {
             ))}
           </ul>
         )}
-        <p className="text-muted">Wood pays for a building if clearings the Marquise rules connect the two.</p>
+        <p className="text-muted">
+          Wood pays for a building if clearings the Marquise rules connect the two.
+        </p>
       </Block>
       <Block title="Every Evening">
         <p>
@@ -131,8 +137,8 @@ export function MarquiseDetails({ seat, places, clearing }: PanelProps) {
       </Block>
       <Block title="Keep">
         <p className="text-muted">
-          Nobody else can place pieces in its clearing. While it stands, a matching card brings removed warriors back to
-          it (Field Hospitals).
+          Nobody else can place pieces in its clearing. While it stands, a matching card brings removed
+          warriors back to it (Field Hospitals).
         </p>
       </Block>
     </>

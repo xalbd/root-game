@@ -174,15 +174,7 @@ const Others = ({ options, onGesture }: Send & { options: Option[] }) =>
     </button>
   ));
 
-function ChoiceIcon({
-  choice: { options },
-  facet,
-  names,
-}: {
-  choice: Choice;
-  facet: string;
-  names: Names;
-}) {
+function ChoiceIcon({ choice: { options }, facet, names }: { choice: Choice; facet: string; names: Names }) {
   const [{ subject, target, card }] = options;
   if (facet === 'target' && target !== undefined) {
     return <PlayerMark faction={names.faction(target)} className="size-6" />;

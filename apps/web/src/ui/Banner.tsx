@@ -1,8 +1,9 @@
+import type { PlayerView } from '@root/engine';
 import { useEffect } from 'react';
 import type { Headline } from '../lib/waiting.ts';
 import { LawRef } from './LawRef.tsx';
 
-export function Banner({ headline }: { headline: Headline }) {
+export function Banner({ headline, turn }: { headline: Headline; turn: PlayerView['turn'] }) {
   const { tone, title, detail, lawRef, tab } = headline;
 
   useEffect(() => {
@@ -14,8 +15,8 @@ export function Banner({ headline }: { headline: Headline }) {
     <section
       aria-label="Whose turn it is"
       aria-live="polite"
-      className={`flex min-h-14 flex-wrap items-center gap-x-4 gap-y-0.5 rounded-lg border-2 px-4 py-2 ${
-        loud ? 'border-ink bg-ink text-panel' : 'border-line bg-panel'
+      className={`flex min-h-12 flex-wrap items-center gap-x-4 gap-y-0.5 rounded-lg border-2 px-4 py-1.5 ${
+        loud ? 'phases-on-ink border-ink bg-ink text-panel' : 'border-line bg-panel'
       }`}
     >
       <h2 className="text-xl font-bold">
@@ -24,6 +25,32 @@ export function Banner({ headline }: { headline: Headline }) {
       </h2>
       <p className="text-base">{detail}</p>
       {lawRef && <LawRef rule={lawRef} />}
+      {tone !== 'over' && <Phases turn={turn} />}
     </section>
+  );
+}
+
+const PHASES = { birdsong: 'Birdsong', daylight: 'Daylight', evening: 'Evening' };
+
+/** Where the turn is, in its three phases. */
+function Phases({ turn }: { turn: PlayerView['turn'] }) {
+  return (
+    <div className="ml-auto flex items-center gap-2 text-xs">
+      <span className="opacity-85">Turn {turn.number}</span>
+      <ol aria-label="Phases of the turn" className="flex overflow-hidden rounded-full border border-current">
+        {Object.entries(PHASES).map(([phase, name]) => {
+          const isNow = phase === turn.phase;
+          return (
+            <li
+              key={phase}
+              aria-current={isNow ? 'step' : undefined}
+              className={`px-2.5 py-0.5 ${isNow ? 'phase-now font-bold' : 'opacity-85'}`}
+            >
+              {name}
+            </li>
+          );
+        })}
+      </ol>
+    </div>
   );
 }

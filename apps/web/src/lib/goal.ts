@@ -11,7 +11,11 @@ export function goalOf(seat: SeatView, view: PlayerView, names: Names) {
   const rules = (id: string) => view.clearings.find((c) => c.id === id)?.ruler === seat.seat;
   if (victory.suit === 'bird') {
     const most = Math.max(...getMap(view.mapId).opposites.map((pair) => pair.filter(rules).length));
-    return { short: 'Corners', progress: `${most} of 2`, text: 'Wins by ruling two opposite corners at the start of their Birdsong' };
+    return {
+      short: 'Corners',
+      progress: `${most} of 2`,
+      text: 'Wins by ruling two opposite corners at the start of their Birdsong',
+    };
   }
   const suit: Suit = victory.suit;
   const ruled = view.clearings.filter((c) => c.suit === suit && c.ruler === seat.seat).length;
