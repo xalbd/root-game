@@ -14,6 +14,7 @@ import { alliesOf, goalOf } from '../lib/goal.ts';
 import { itemName, type Names, suitName } from '../lib/names.ts';
 import { gesture } from '../lib/store.ts';
 import { useAsked } from './board/useAsked.ts';
+import { boardColor } from './boardColor.ts';
 import { CardChip } from './CardChip.tsx';
 import { Fact, Facts } from './Facts.tsx';
 import { ItemIcon, SuitIcon } from './icons.tsx';
@@ -67,21 +68,24 @@ export function SeatCard(props: SeatProps) {
     <li
       {...drop}
       data-seat={seat.seat}
-      className={`grid grid-cols-[minmax(0,1fr)] content-start gap-1 rounded-lg border-2 bg-panel px-2 py-1 lg:gap-0.5 lg:py-0.5 ${
-        isAwaited ? 'border-ink' : 'border-line'
-      }`}
+      className={`faction-board grid grid-cols-[minmax(0,1fr)] content-start rounded-lg border-2 px-0.5 pb-0.5 ${isAwaited ? 'border-white' : 'border-[#0005]'}`}
+      style={boardColor(seat)}
     >
       {/* On one line, so that nothing below it moves when the turn passes, and four players fit. */}
-      <div className="relative flex h-8 items-center lg:h-7 gap-1.5">
-        <PlayerMark faction={seat.faction} className="size-7.5 lg:size-7" />
+      <div className="relative flex h-8 items-center gap-1.5 px-1 text-white lg:h-7">
+        <span className="rounded-full bg-parchment p-0.5">
+          <PlayerMark faction={seat.faction} className="size-5.5 lg:size-5" />
+        </span>
         <SeatName seat={seat} view={view} names={names} onOpen={onOpen} isWide />
-        <span className="min-w-0 flex-1 truncate text-xs text-muted" title={name}>
+        <span className="min-w-0 flex-1 truncate text-xs" title={name}>
           {name}
         </span>
         <Standing {...props} />
         <Score seat={seat} view={view} names={names} />
       </div>
-      <SeatFacts {...props} />
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-1 rounded-md bg-parchment px-1.5 py-1 lg:gap-0.5 lg:py-0.5">
+        <SeatFacts {...props} />
+      </div>
     </li>
   );
 }
