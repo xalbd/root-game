@@ -6,11 +6,14 @@ import { startGameOfFour } from './play.ts';
 function late(message: RoomState) {
   for (const seat of message.view?.seats ?? []) {
     seat.play = ['armorers-bird-1', 'tax-collector-fox-1'];
+    if (seat.faction === 'alliance') seat.play.push('cobbler-rabbit-1');
     seat.crafting = { fox: 2, rabbit: 1, mouse: 2 };
     const kinds =
       seat.faction === 'vagabond'
         ? (['boot', 'boot', 'sword', 'torch', 'tea', 'hammer', 'crossbow', 'bag'] as const)
-        : (['boot', 'coins'] as const);
+        : seat.faction === 'alliance'
+          ? (['boot', 'coins', 'boot', 'bag', 'crossbow', 'bag', 'hammer', 'tea', 'sword'] as const)
+          : (['boot', 'coins'] as const);
     if (seat.faction === 'vagabond') {
       Object.assign(seat.summary as object, {
         quests: { open: ['errand-fox', 'escort-mouse', 'guard-duty-rabbit'], done: ['errand-rabbit'] },
@@ -41,10 +44,15 @@ test('late in a game, the numbers of every other player are in sight', async ({ 
     await page.reload();
     await expect(banner).toBeVisible();
     const list = page.locator('[data-part="players"]');
-    await expect(list.getByText('Tax Collector').first()).toBeVisible();
+    await expect(list.getByRole('list', { name: 'Crafted' })).toHaveCount(3);
     await page.evaluate(() => document.fonts.ready);
     const over = await list.evaluate((x) => x.scrollHeight - x.clientHeight);
     expect(over, `cut off for ${name}`).toBe(0);
+    // Nor is anything beside its edge.
+    const wide = await list
+      .getByRole('list', { name: 'Crafted' })
+      .evaluateAll((all) => all.map((x) => x.scrollWidth - x.clientWidth));
+    expect(Math.max(...wide), `too wide for ${name}`).toBeLessThanOrEqual(1);
     if (name !== 'Bob') await expect(page.getByTitle('2 bird, 1 done')).toBeInViewport({ ratio: 1 });
     // On a player's own board, crafted cards are not under what else they crafted.
     const own = page.getByRole('region', { name: 'Your board' });

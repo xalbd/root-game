@@ -213,13 +213,22 @@ function Crafted({ seat: { faction, items: held, play }, onCard }: Pick<SeatProp
   return <CraftedList {...{ items, play, onCard }} />;
 }
 
-/** On one line, however many there are, so that four players fit. Names give way first. */
+/** From this many items on, they are drawn smaller. */
+const MANY = 7;
+
+/** On one line, however many there are, so that four players fit. The same items lie on each other. Names give way first. */
 function CraftedList({ items, play, onCard }: Pick<SeatView, 'items' | 'play'> & Pick<SeatProps, 'onCard'>) {
+  const sorted = items.toSorted((a, b) => a.item.localeCompare(b.item));
+  const size = items.length < MANY ? 'size-5.5' : 'size-5';
   return (
     <ul aria-label="Crafted" className="flex max-w-full items-center gap-1">
-      {items.map(({ id, item }) => (
-        <li key={id} title={itemName(item)} className="shrink-0">
-          <TakeableItem id={id} item={item} />
+      {sorted.map(({ id, item }, i) => (
+        <li
+          key={id}
+          title={itemName(item)}
+          className={`shrink-0 ${sorted[i - 1]?.item === item ? '-ml-3.5' : ''}`}
+        >
+          <TakeableItem id={id} item={item} size={size} />
         </li>
       ))}
       {play.map((card) => (
@@ -232,13 +241,13 @@ function CraftedList({ items, play, onCard }: Pick<SeatView, 'items' | 'play'> &
 }
 
 /** Another player's crafted item, which can sometimes be taken (Law 9.5.4). */
-function TakeableItem({ id, item }: Pick<HeldItem, 'id' | 'item'>) {
+function TakeableItem({ id, item, size }: Pick<HeldItem, 'id' | 'item'> & { size: string }) {
   const { decision } = useAsked();
   const thing = thingOf({ type: 'item', id, item });
   const option = decision?.options.find(
     (o) => o.action === 'takeItem' && o.subject && thingOf(o.subject) === thing,
   );
-  const icon = <ItemIcon item={item} className="size-5.5" />;
+  const icon = <ItemIcon item={item} className={size} />;
   if (!option)
     return (
       <>

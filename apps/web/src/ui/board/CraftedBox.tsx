@@ -7,7 +7,7 @@ import { useDrop } from '../useDrag.ts';
 import { BoardPart } from './BoardPart.tsx';
 import { ScrollList } from './ScrollList.tsx';
 
-/** Crafted items and lasting effects. Putting a card here crafts it. */
+/** Lasting effects first, because they can still be used, then crafted items. Putting a card here crafts it. */
 export function CraftedBox({ seat, onCard }: { seat: SeatView; onCard: (card: CardId) => void }) {
   const drop = useDrop(actionSpot('craft'));
   const { usable, rest } = usePlayed(seat.play);
@@ -17,6 +17,7 @@ export function CraftedBox({ seat, onCard }: { seat: SeatView; onCard: (card: Ca
         <PlayedCard card={card} onOpen={onCard} />
       </li>
     ));
+  const items = seat.items.toSorted((a, b) => a.item.localeCompare(b.item));
   return (
     <BoardPart
       {...drop}
@@ -26,13 +27,14 @@ export function CraftedBox({ seat, onCard }: { seat: SeatView; onCard: (card: Ca
       <h3 className="font-heading text-sm leading-5">Crafted</h3>
       <ScrollList className="relative flex w-full flex-wrap justify-center gap-x-1 gap-y-1.5 p-1">
         {cards(usable)}
-        {seat.items.map(({ id, item }) => (
-          <li key={id} title={itemName(item)}>
+        {cards(rest)}
+        {items.map(({ id, item }, i) => (
+          // The same ones lie on each other.
+          <li key={id} title={itemName(item)} className={items[i - 1]?.item === item ? '-ml-4' : ''}>
             <ItemIcon item={item} className="size-6" />
             <span className="sr-only">{itemName(item)}</span>
           </li>
         ))}
-        {cards(rest)}
       </ScrollList>
     </BoardPart>
   );
