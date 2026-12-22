@@ -9,7 +9,7 @@ import { useAction, useAsked } from './useAsked.ts';
 
 const pick = (picks: { action: string } | { id: string }) => {
   gesture({ type: 'cancel' });
-  gesture({ type: 'pick', picks });
+  gesture({ type: 'pick', picks, isBrief: 'action' in picks });
 };
 
 /**

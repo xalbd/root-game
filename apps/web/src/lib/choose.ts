@@ -40,7 +40,8 @@ export interface Draft {
 export const emptyDraft: Draft = { decisionId: null, look: null, steps: [], amount: null, spread: {} };
 
 export type Gesture =
-  | { type: 'pick'; picks: Picks }
+  /** `isBrief` if the button names only the action, and not which card it would spend. */
+  | { type: 'pick'; picks: Picks; isBrief?: boolean }
   | { type: 'thing'; thing: Thing }
   /** Something was put down in a place, which can mean any of these options. `amount` is how many were held. */
   | { type: 'drop'; ids: readonly string[]; amount?: number }
@@ -264,6 +265,12 @@ export type Warning = (o: Option) => string | null;
 export const isImmediate = (o: Option, warning: Warning) =>
   warning(o) === null && (o.param === undefined || onlyValue(o.param) !== undefined);
 
+/** Whether a card leaves the hand for it. */
+const usesCard = (o: Option) =>
+  o.card !== undefined ||
+  (o.spends?.length ?? 0) > 0 ||
+  (o.subject?.type === 'card' && o.from?.at === 'hand');
+
 /** Apply a gesture. When it completes a choice, `chosen` is what to send. */
 export function perform(
   d: Decision,
@@ -307,7 +314,8 @@ export function perform(
     case 'pick': {
       // A button for a whole option says all of it. The one that starts an action does so if it is the only one.
       const saysAll = g.picks.id !== undefined || Object.keys(g.picks).join() === 'action';
-      return pick([g.picks], saysAll ? () => true : isSeen([g.picks]));
+      if (saysAll) return pick([g.picks], (o) => !g.isBrief || !usesCard(o));
+      return pick([g.picks], isSeen([g.picks]));
     }
     case 'drop': {
       const all = d.options.filter((o) => g.ids.includes(o.id));
