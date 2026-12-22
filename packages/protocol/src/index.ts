@@ -54,6 +54,8 @@ export const clientMessage = z.discriminatedUnion('type', [
   z.object({ type: z.literal('askToRejoin'), playerId: z.number().int() }),
   z.object({ type: z.literal('cancelRejoin') }),
   z.object({ type: z.literal('answerRejoin'), requestId: z.number().int(), approve: z.boolean() }),
+  /** How the table looked at this version. Nobody else is told. */
+  z.object({ type: z.literal('lookBack'), version: z.number().int().min(0) }),
 ]);
 export type ClientMessage = z.infer<typeof clientMessage>;
 
@@ -103,6 +105,16 @@ export interface RoomState {
   };
 }
 
+/**
+ * The answer to `lookBack`: what the same seat could see then, with nothing to decide. It is the first position at or
+ * after the version asked for that still exists, because undo deletes the ones it takes back.
+ */
+export interface Past {
+  type: 'past';
+  version: number;
+  view: PlayerView;
+}
+
 /** Somebody asks for the place of this player. */
 export interface RejoinRequest {
   id: number;
@@ -129,6 +141,7 @@ export type ErrorReply = { error: ErrorCode; detail?: string };
 export type ServerMessage =
   | RoomState
   | ({ type: 'error' } & ErrorReply)
+  | Past
   /** Only to the socket that asked: the token that starts to work once another player agrees. */
   | { type: 'rejoinAsked'; token: string }
   /** Your request ended without success, and its token is worthless. Comes after the state. */

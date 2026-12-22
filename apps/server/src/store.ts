@@ -1,10 +1,21 @@
-import { type LogEntry, RULES_VERSION, SCHEMA, type Session, type Snapshot } from '@root/engine';
+import {
+  type GameState,
+  type LogEntry,
+  MAX_HISTORY,
+  RULES_VERSION,
+  SCHEMA,
+  type Session,
+  type Snapshot,
+} from '@root/engine';
 import type { Room } from './room.ts';
 
 /** Raise this when the tables or `Meta` change shape. */
 const FORMAT = 3;
 
-/** The part of a room that is rewritten on every change. History and log only gain or lose rows. */
+/**
+ * The part of a room that is rewritten on every change. History and log only gain or lose rows. Every position is kept,
+ * for looking back, but only the latest ones are loaded, for undo.
+ */
 interface Meta {
   format: number;
   code: string;
@@ -35,11 +46,24 @@ export function loadRoom(sql: SqlStorage): Room | null {
     nextRejoinId,
     session: game && {
       ...game,
-      history: read<Snapshot>('SELECT json FROM snapshots ORDER BY version'),
+      history: read<Snapshot>(
+        `SELECT json FROM (SELECT * FROM snapshots ORDER BY version DESC LIMIT ${MAX_HISTORY}) ORDER BY version`,
+      ),
       log: read<LogEntry>('SELECT json FROM log ORDER BY idx'),
     },
     readOnly,
   };
+}
+
+/** The first saved position at or after this version, or null if that is the current one. */
+export function positionAt(sql: SqlStorage, version: number): { version: number; state: GameState } | null {
+  const [row] = sql
+    .exec<{ version: number; state: string }>(
+      "SELECT version, json -> '$.before' AS state FROM snapshots WHERE version >= ? ORDER BY version LIMIT 1",
+      version,
+    )
+    .toArray();
+  return row ? { version: row.version, state: JSON.parse(row.state) } : null;
 }
 
 export function lastChanged(sql: SqlStorage): number {
@@ -72,7 +96,11 @@ export function saveRoom(storage: DurableObjectStorage, prev: Room | null, next:
       if (!before.delete(h.version))
         sql.exec('INSERT INTO snapshots VALUES (?, ?)', h.version, JSON.stringify(h));
     }
-    for (const version of before) sql.exec('DELETE FROM snapshots WHERE version = ?', version);
+    // Those that an undo took back. The others only became too old to undo.
+    const oldest = history[0]?.version ?? 0;
+    for (const version of before) {
+      if (version >= oldest) sql.exec('DELETE FROM snapshots WHERE version = ?', version);
+    }
 
     for (let i = prev?.session?.log.length ?? 0; i < log.length; i++) {
       sql.exec('INSERT INTO log VALUES (?, ?)', i, JSON.stringify(log[i]));

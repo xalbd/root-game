@@ -44,7 +44,7 @@ const shownTo = (entry: PublicLogEntry, seat: number | null): string[] =>
  * Returns how many times a card that someone else held was looked for.
  */
 export function expectSecretsKept(people: Person[]): number {
-  const seen = people.map(({ name, states }) => ({ name, states }));
+  const seen = people.map(({ name, states, pasts }) => ({ name, states, pasts }));
   const publicSince = new Map<string, number>();
   /** By version, then by player id: the cards their owner was shown. */
   const hands = new Map<number, Map<number, string[]>>();
@@ -61,8 +61,15 @@ export function expectSecretsKept(people: Person[]): number {
 
   const leaks = new Set<string>();
   let looked = 0;
-  for (const { name, states } of seen) {
+  for (const { name, states, pasts } of seen) {
     const owned = new Set<string>();
+    const you = states.at(-1)?.you ?? null;
+    for (const past of pasts) {
+      const others = [...(hands.get(past.version) ?? [])].flatMap(([id, cards]) => (id === you ? [] : cards));
+      looked += others.length;
+      for (const card of JSON.stringify(past.view).match(CARD_ID) ?? [])
+        if (others.includes(card)) leaks.add(`${name} was sent ${card} when looking back at ${past.version}`);
+    }
     for (const s of states) {
       const shown = s.view ? holds(s.view) : [];
       const others = [...(hands.get(s.version) ?? [])].flatMap(([id, cards]) => (id === s.you ? [] : cards));

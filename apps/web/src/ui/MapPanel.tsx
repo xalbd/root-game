@@ -1,4 +1,5 @@
 import { type ClearingId, getMap, type PlayerView } from '@root/engine';
+import type { PublicLogEntry } from '@root/protocol';
 import { useEffect, useRef, useState } from 'react';
 import type { Marks, Thing } from '../lib/choose.ts';
 import type { Names } from '../lib/names.ts';
@@ -12,10 +13,11 @@ interface Props {
   battleAt: ClearingId | null;
   active: boolean;
   onThing: (thing: Thing) => void;
+  log: PublicLogEntry[];
 }
 
 /** The map, drawn or as text. */
-export function MapPanel({ view, names, marks, battleAt, active, onThing }: Props) {
+export function MapPanel({ view, names, marks, battleAt, active, onThing, log }: Props) {
   const [asText, setAsText] = useState(false);
   const map = getMap(view.mapId);
   const panel = useRef<HTMLElement>(null);
@@ -52,7 +54,7 @@ export function MapPanel({ view, names, marks, battleAt, active, onThing }: Prop
         {asText ? (
           <MapTable map={map} view={view} names={names} />
         ) : (
-          <Board map={map} {...{ view, names, marks, battleAt, active, onThing }} />
+          <Board map={map} {...{ view, names, marks, battleAt, active, onThing, log }} />
         )}
         {/* Below the lower middle clearing, where the Autumn map leaves a gap in both of its layouts. */}
         {!asText && button}

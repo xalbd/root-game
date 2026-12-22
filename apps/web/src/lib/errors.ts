@@ -30,6 +30,7 @@ const REFUSED: Record<string, string> = {
   'player-is-here': 'That player is connected, so nobody can rejoin as them right now.',
   'already-asked': 'You have already asked to rejoin.',
   'already-playing': 'You are already a player in this game.',
+  'too-old': "That part of the game was played under older rules and can't be shown.",
   'too-many-rejoins': 'There are too many open requests to rejoin. Ask another player to answer them first.',
 };
 

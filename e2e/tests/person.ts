@@ -1,5 +1,5 @@
 import { type BrowserContext, expect, type Locator, type Page, type WebSocket } from '@playwright/test';
-import type { ClientMessage, RoomState, ServerMessage } from '@root/protocol';
+import type { ClientMessage, Past, RoomState, ServerMessage } from '@root/protocol';
 
 /** Someone with a browser of their own. Tests act and look through the page; what the network saw is kept too. */
 export class Person {
@@ -65,6 +65,14 @@ export class Person {
       .filter((text) => text !== 'pong')
       .map((text) => JSON.parse(text) as ServerMessage)
       .filter((m) => m.type === 'state');
+  }
+
+  /** Earlier positions they asked for. */
+  get pasts(): Past[] {
+    return this.received
+      .filter((text) => text !== 'pong')
+      .map((text) => JSON.parse(text) as ServerMessage)
+      .filter((m) => m.type === 'past');
   }
 
   /** Of the game that their screen shows. That comes a moment after the message that brings it. */
@@ -134,6 +142,9 @@ export class Person {
   }
   get log() {
     return this.page.getByRole('region', { name: 'Log' });
+  }
+  get map() {
+    return this.page.getByRole('group', { name: 'Map' });
   }
   clearing(place: string) {
     return this.page

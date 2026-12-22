@@ -3,13 +3,14 @@ import type { RoomState } from '@root/protocol';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { marksFor, mentions, noMarks, type Thing } from '../lib/choose.ts';
 import { closeDetail, closeDetails, toggleDetail, useDetails } from '../lib/details.ts';
-import { groupLog, isSettingUp } from '../lib/log.ts';
+import { groupLog, isSettingUp, type LogGroup, sinceLastTurn } from '../lib/log.ts';
 import { makeNames } from '../lib/names.ts';
+import { backToNow, lookBack, playedLog, positionsIn } from '../lib/replay.ts';
 import { gesture, stopWatching, useRoom } from '../lib/store.ts';
 import { headline } from '../lib/waiting.ts';
 import { warningFor } from '../lib/warning.ts';
 import { Actions } from './Actions.tsx';
-import { Banner } from './Banner.tsx';
+import { Banner, useTabTitle } from './Banner.tsx';
 import { BattleSummary } from './BattleSummary.tsx';
 import { CardMotions } from './CardMotions.tsx';
 import { GameOver } from './GameOver.tsx';
@@ -23,6 +24,7 @@ import { OwnCards } from './OwnCards.tsx';
 import { PhoneTabs, type Tab } from './PhoneTabs.tsx';
 import { Recap } from './Recap.tsx';
 import { canRejoin, RejoinPrompt, RejoinWaiting } from './Rejoin.tsx';
+import { ReplayBar } from './ReplayBar.tsx';
 import { ScoreStrip } from './ScoreStrip.tsx';
 import { SeatCard } from './SeatCard.tsx';
 import { ShownHands } from './ShownHands.tsx';
@@ -33,8 +35,14 @@ import { useKeepFocus } from './useKeepFocus.ts';
 
 const onThing = (thing: Thing) => gesture({ type: 'thing', thing });
 
-export function Table({ room, view }: { room: RoomState; view: PlayerView }) {
-  const { log, draft, status, busy } = useRoom();
+export function Table({ room, view: current }: { room: RoomState; view: PlayerView }) {
+  const { log: everything, draft, status, busy, past } = useRoom();
+  const view = past?.view ?? current;
+  const played = useMemo(() => playedLog(everything), [everything]);
+  const log = useMemo(
+    () => (past ? played.filter((e) => e.version <= past.version) : everything),
+    [past, played, everything],
+  );
   const disabled = busy || status !== 'live' || room.readOnly;
   const names = useMemo(
     () =>
@@ -50,6 +58,7 @@ export function Table({ room, view }: { room: RoomState; view: PlayerView }) {
     const onKey = (e: KeyboardEvent) => {
       if (e.key !== 'Escape') return;
       if (useDetails.getState().open.length > 0) closeDetail();
+      else if (useRoom.getState().lookingAt !== null) backToNow();
       else gesture({ type: 'cancel' });
     };
     addEventListener('keydown', onKey);
@@ -81,6 +90,11 @@ export function Table({ room, view }: { room: RoomState; view: PlayerView }) {
   const isConnected = (seat: Seat) => room.players.find((p) => p.seat === seat)?.connected ?? false;
   const warning = warningFor(view.seats.find((s) => s.seat === decision?.seat));
 
+  const now = headline(current, room.status, names, isSettingUp(everything));
+  useTabTitle(now);
+  const previous = positionsIn(played).at(-2);
+  const since = groups.find((g) => g.key === sinceLastTurn(groups, view.you));
+
   const undo = view.you !== null && (
     <UndoButton undo={room.undo} version={room.version} disabled={disabled} />
   );
@@ -103,10 +117,11 @@ export function Table({ room, view }: { room: RoomState; view: PlayerView }) {
         }}
       />
       <div className="grid gap-2 [grid-area:banner] max-lg:max-h-[40dvh] max-lg:overflow-y-auto">
-        <Banner
-          headline={headline(view, room.status, names, settingUp)}
-          turn={settingUp ? null : view.turn}
-        />
+        {past ? (
+          <ReplayBar {...{ past, played, names, settingUp, now }} />
+        ) : (
+          <Banner headline={now} turn={settingUp ? null : view.turn} />
+        )}
         {room.rejoin.mine && <RejoinWaiting room={room} request={room.rejoin.mine} />}
         <RejoinPrompt room={room} disabled={disabled} />
         {room.undo.request && (
@@ -125,7 +140,7 @@ export function Table({ room, view }: { room: RoomState; view: PlayerView }) {
         )}
         <Notice />
       </div>
-      <ShownHands code={room.code} log={log} you={view.you} names={names} />
+      <ShownHands code={room.code} log={everything} you={view.you} names={names} />
       <ol
         aria-label="Players in turn order"
         data-part="players"
@@ -143,7 +158,7 @@ export function Table({ room, view }: { room: RoomState; view: PlayerView }) {
         ))}
       </ol>
       <MapPanel
-        {...{ view, names, marks, onThing }}
+        {...{ view, names, marks, onThing, log }}
         battleAt={view.battle?.at ?? null}
         active={!!decision && !room.readOnly}
       />
@@ -157,7 +172,9 @@ export function Table({ room, view }: { room: RoomState; view: PlayerView }) {
           data-part="actions"
         >
           {view.battle && <BattleSummary battle={view.battle} view={view} names={names} />}
-          {view.winners.length > 0 ? (
+          {past ? (
+            <WhatHappened group={groups.at(-1)} />
+          ) : view.winners.length > 0 ? (
             <GameOver view={view} names={names} />
           ) : decision ? (
             <Actions {...{ decision, draft, names, warning, disabled, undo }} onGesture={gesture} />
@@ -185,10 +202,23 @@ export function Table({ room, view }: { room: RoomState; view: PlayerView }) {
       <div data-part="log" className="flex min-h-0 flex-col gap-2 [grid-area:log] max-lg:overflow-y-auto">
         <Supplies view={view} />
         <Inspector view={view} names={names} />
-        {!isReading && !settingUp && <Recap log={log} you={view.you} seats={seats} names={names} />}
-        <Log groups={groups} seats={view.seats} you={view.you} shown={tab === 'log' && !folded} />
+        {!isReading && !settingUp && !past && (
+          <Recap
+            {...{ log, seats, names }}
+            you={view.you}
+            onWatch={since ? () => lookBack(since.version, true) : null}
+          />
+        )}
+        <Log
+          {...{ groups }}
+          seats={view.seats}
+          you={view.you}
+          shown={tab === 'log' && !folded}
+          onLookBack={lookBack}
+          onLatest={previous === undefined || past ? null : () => lookBack(previous)}
+        />
       </div>
-      <CardMotions you={view.you} />
+      <CardMotions key={past ? 'past' : 'now'} log={log} you={view.you} />
       <HeldThing view={view} />
     </div>
   );
@@ -221,6 +251,23 @@ function TopBar({ room }: { room: RoomState }) {
         </div>
       </div>
     </header>
+  );
+}
+
+/** The latest thing in the log, where the question is while playing. */
+function WhatHappened({ group }: { group: LogGroup | undefined }) {
+  return (
+    <div className="grid gap-1">
+      {group?.lines.map(({ text }) => (
+        <p key={text} className="font-semibold">
+          {text}
+        </p>
+      ))}
+      <p className="text-sm text-muted">
+        This is how the table looked then. Go back to now to play on. Nobody else sees that you are looking
+        back.
+      </p>
+    </div>
   );
 }
 

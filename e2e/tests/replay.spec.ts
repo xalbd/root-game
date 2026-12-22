@@ -1,0 +1,32 @@
+import { expect, test } from './fixtures.ts';
+import { change, choose, startGame, whoDecides } from './play.ts';
+
+test('anyone can look back at the game as they saw it, while the others play on', async ({ meet }) => {
+  const { cats, birds, players } = await startGame(meet);
+  for (let i = 0; i < 25; i++) {
+    const next = await whoDecides(players);
+    await change(players, () => choose(next));
+  }
+  const now = await cats.map.textContent();
+  const bar = cats.page.getByRole('region', { name: 'Looking back' });
+  const slider = bar.getByRole('slider');
+  await cats.log.getByRole('button', { name: 'Look back' }).click();
+  await expect(bar).toBeVisible();
+  await expect(cats.button('End turn')).toHaveCount(0);
+
+  // The pieces on the map are those of the setup.
+  await slider.fill('0');
+  await expect(bar).toContainText('Setup');
+  await expect(cats.clearing('Fox 1')).not.toHaveAccessibleName(/warrior/);
+  await expect(birds.page.getByRole('region', { name: 'Looking back' })).toHaveCount(0);
+  await expect(birds.clearing('Rabbit 2')).toHaveAccessibleName(/warrior/);
+
+  await cats.log.getByRole('button').first().click();
+  await bar.getByRole('button', { name: 'Play' }).click();
+  await expect.poll(async () => Number(await slider.inputValue())).toBeGreaterThan(2);
+  await bar.getByRole('button', { name: 'Pause' }).click();
+  await cats.page.keyboard.press('Escape');
+  await expect(bar).toHaveCount(0);
+  expect(await cats.map.textContent()).toBe(now);
+  await change(players, async () => choose(await whoDecides(players)));
+});

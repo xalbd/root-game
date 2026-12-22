@@ -1,8 +1,8 @@
 import type { Location, MapInfo, PlayerView, Seat } from '@root/engine';
+import type { PublicLogEntry } from '@root/protocol';
 import { type CSSProperties, useEffect, useRef, useState } from 'react';
 import { wasDropped } from '../lib/drag.ts';
 import { type Motion, motionsSince } from '../lib/motion.ts';
-import { useRoom } from '../lib/store.ts';
 import { type Layout, type Point, ROWS, SLOT, slotSpots, spotFor, TOKEN } from './boardGeometry.ts';
 import { PieceShape } from './PieceIcon.tsx';
 import { Pawn, Piece } from './PlayerMark.tsx';
@@ -17,6 +17,7 @@ interface Props {
   map: MapInfo;
   view: PlayerView;
   layout: Layout;
+  log: PublicLogEntry[];
 }
 interface Batch {
   key: number;
@@ -27,8 +28,7 @@ interface Batch {
  * Pieces on their way, drawn over a map that already shows where everything ended up. So nobody has to wait for it, and
  * nothing is lost if it is cut short.
  */
-export function Motions({ map, view, layout }: Props) {
-  const log = useRoom((room) => room.log);
+export function Motions({ map, view, layout, log }: Props) {
   const seen = useRef(log.length);
   const [batch, setBatch] = useState<Batch | null>(null);
 

@@ -43,7 +43,8 @@ function spotAt({ x, y }: Point, spots: ReadonlySet<Spot>): Spot | null {
 
 let droppedAt = -1;
 /** Whether what followed the first `seen` entries of the log was done by dropping something. */
-export const wasDropped = (seen: number): boolean => seen === droppedAt;
+export const wasDropped = (seen: number): boolean =>
+  seen === droppedAt && useRoom.getState().lookingAt === null;
 
 /** Returns how to stop. */
 export function listenForDrags(): () => void {

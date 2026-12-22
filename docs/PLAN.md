@@ -14,7 +14,7 @@ Last updated 2026-12-22.
 | 3. Alliance | **Done**: rules and screens. Two or three players can play a whole game |
 | 4. Vagabond | **Done**: rules and screens, with the Thief, Tinker and Ranger. **The full base game, for two to four players** |
 | 5. Table feel | **Done**: official artwork, dragging, and pieces and cards that visibly move |
-| 6. Polish | Recap and notifications done. Replay and accessibility to do |
+| 6. Polish | Recap, notifications and replay done. Accessibility to do |
 
 The lobby offers all four factions, one seat for each. Next is milestone 6, **for desktops only**. Phones have
 a working layout, and any more work on it comes last (milestone 7).
@@ -203,7 +203,11 @@ Rules the engine core must get right from the start:
 - Past a barrier, the other players must agree, and the request expires if they don't answer. An agreed undo **reseeds**
   the dice and reshuffles any deck cards that were seen, so nobody can use what they learned. It is logged.
 - The version number keeps rising through an undo, and decision ids are never reused.
-- Snapshots are authoritative; events feed the log, recap and replay. Saves carry `schema` and `rulesVersion`. A game
+- Snapshots are authoritative; events feed the log and recap. Every position is kept as long as the room (at most 18 KB
+  each, 8 MB for a very long game), except those an undo took back. Only the latest 40 are loaded, for undo.
+- **Replay** sends one old position at a time, through the same `viewFor` as the present, for the seat that asks. So it
+  shows what that player could see then, and nothing that came out later. Nobody else is told. Games from before this was
+  added start at the oldest position that was still there. Saves carry `schema` and `rulesVersion`. A game
   that can't be migrated after a rules change becomes view-only.
 
 ### 4.4 Extending it

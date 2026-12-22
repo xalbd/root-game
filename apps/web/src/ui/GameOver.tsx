@@ -1,5 +1,6 @@
 import type { PlayerView } from '@root/engine';
 import { join, type Names } from '../lib/names.ts';
+import { lookBack } from '../lib/replay.ts';
 import { navigate } from '../lib/router.ts';
 import { PlayerMark } from './PlayerMark.tsx';
 
@@ -24,9 +25,14 @@ export function GameOver({ view, names }: { view: PlayerView; names: Names }) {
           </li>
         ))}
       </ol>
-      <button type="button" className="btn btn-main w-fit" onClick={() => navigate('/')}>
-        Back to the start page
-      </button>
+      <div className="flex flex-wrap gap-2">
+        <button type="button" className="btn btn-main" onClick={() => lookBack(0, true)}>
+          Watch the whole game
+        </button>
+        <button type="button" className="btn" onClick={() => navigate('/')}>
+          Back to the start page
+        </button>
+      </div>
     </div>
   );
 }
