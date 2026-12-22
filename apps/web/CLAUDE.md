@@ -12,8 +12,8 @@ React, Tailwind and an SVG board. The server's `PlayerView` is the only source o
   faction boards open in `ui/Inspector.tsx`, beside the map and never over it. On a phone it is a sheet from below.
 - Factions and suits have a shape or icon as well as a colour. Everything works by keyboard.
 - `ui/OwnCards.tsx` shows the hand and a faction's `secretPiles`, one at a time. What is asked about comes up by itself.
-- A hand that was shown to you stays in sight until you close it (`ui/ShownHands.tsx`). It takes its room from the map, so
-  that every player's numbers still fit.
+- A hand that was shown to you stays in sight until you close it (`ui/ShownHands.tsx`). It takes its room from the map,
+  so that every player's numbers still fit.
 - Later, dragging will pick the same options as clicking, so don't tie a choice to a button.
 
 ## Adding a faction
