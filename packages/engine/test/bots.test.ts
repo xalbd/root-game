@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { type FactionId, type GameEvent, rules, setUp, TOY_FACTIONS } from '../src/index.ts';
+import { type FactionId, type GameEvent, getCard, rules, setUp, TOY_FACTIONS } from '../src/index.ts';
 import { playBots } from './bot.ts';
 import { autumnGame, realCardRules, type StubFaction, stubGame, stubRules } from './stubs/index.ts';
 
@@ -94,13 +94,28 @@ const EVENTS = new Set(
 
 test('so do they on the Autumn map with the base deck', () => {
   const events = new Set<string>();
+  const used = new Set<string>();
+  const on = (_: unknown, happened: GameEvent[]) => {
+    for (const e of happened) if (e.type === 'abilityUsed' && e.card) used.add(getCard(e.card).name);
+  };
   for (const factions of TABLES) {
     for (let seed = 1; seed <= 6; seed++) {
-      const game = playBots(realCardRules, autumnGame(factions, seed), seed, MAX_STEPS);
+      const game = playBots(realCardRules, autumnGame(factions, seed), seed, MAX_STEPS, { on });
       for (const e of game.events) events.add(e);
     }
   }
   for (const e of ['cardCrafted', 'itemMoved', 'ruinRemoved', 'victoryChanged']) expect(events).toContain(e);
+  // The effects that turn up most. Each has its own tests in test/effects.
+  for (const name of [
+    'Armorers',
+    'Better Burrow Bank',
+    'Cobbler',
+    'Codebreakers',
+    'Sappers',
+    'Tax Collector',
+  ]) {
+    expect(used).toContain(name);
+  }
 }, 60_000);
 
 test('so do they with the Marquise', () => {

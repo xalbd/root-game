@@ -232,12 +232,13 @@ describe('Codebreakers', () => {
   const table = (arrange: Parameters<typeof playing>[1] = () => {}) =>
     playing(['cats', 'birds', 'mice', 'rogue'], (x) => {
       craftFor(x, 0, CARD);
+      deal(x, 0, 'bake-sale-rabbit-1');
       deal(x, 1, 'anvil-fox-1', 'root-tea-mouse-1');
       deal(x, 3, 'root-tea-fox-1');
       arrange(x);
     });
   test('law 21.29: once in Daylight, you alone see another player’s hand', () => {
-    const s = table().answer(`use:${CARD}:1`);
+    const s = table().answer('recruit').answer(`use:${CARD}:1`);
     for (const card of ['anvil-fox-1', 'root-tea-mouse-1']) expect(told(s, card)).toEqual([0, 1]);
     expect(told(s, 'root-tea-fox-1')).toEqual([3]);
     expect(s.state.hands[1]).toHaveLength(2);
@@ -322,6 +323,21 @@ describe('Cobbler', () => {
     s.answer('give:root-tea-mouse-1');
     // Only now the faction's own Evening, with its draw. And there is no second move.
     expect(s.state.hands[0]).toHaveLength(1);
+    expect(now(s)).toEqual([1, 'birdsong']);
+  });
+  test('law 1.4.1: declined at the start, it is gone, even if Evening goes on', () => {
+    const s = playing(['cats', 'mice'], (x) => {
+      craftFor(x, 0, CARD);
+      put(x, 0, 'warrior', 'c1');
+      deal(
+        x,
+        0,
+        ...['anvil-fox-1', 'root-tea-fox-1', 'root-tea-mouse-1', 'bake-sale-rabbit-1', 'sword-mouse-1'],
+      );
+    });
+    s.answer('end').answer('continue');
+    expect(s.asked).toEqual(['0 hand.discard']);
+    s.answer('discard', ['anvil-fox-1']);
     expect(now(s)).toEqual([1, 'birdsong']);
   });
   test('law 4.2.1: you must rule one end of it', () => {
