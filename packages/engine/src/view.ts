@@ -203,8 +203,17 @@ export function revealsNothing(
   events: GameEvent[],
   rules: Rules = appRules,
 ): boolean {
+  const visibilityOf = (seat: Seat, pile: string) =>
+    rules.factions[s.setup.factions[seat] ?? '']?.piles?.[pile];
+  const hidesCards = (seat: Seat) =>
+    Object.entries(s.seats[seat]?.piles ?? {}).some(
+      ([pile, cards]) => cards.length > 0 && visibilityOf(seat, pile) === 'owner',
+    );
   return !events.some((e) => {
     switch (e.type) {
+      // 8.2.4: which supporters go with a base tells something, even if none do.
+      case 'piecesRemoved':
+        return e.pieces.some((p) => p.kind === 'building' && p.seat !== by && hidesCards(p.seat));
       case 'diceRolled':
       case 'deckShuffled':
       case 'handShown':
@@ -218,7 +227,7 @@ export function revealsNothing(
         if (from.zone === 'deck') return true;
         if (from.zone !== 'hand' && from.zone !== 'pile') return false;
         if (from.zone === 'pile') {
-          const visibility = rules.factions[s.setup.factions[from.seat] ?? '']?.piles?.[from.pile];
+          const visibility = visibilityOf(from.seat, from.pile);
           if (visibility === 'all') return false;
           if (visibility === 'none') return true;
         }
