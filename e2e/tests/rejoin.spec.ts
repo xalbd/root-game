@@ -1,6 +1,6 @@
 import { expect, test } from './fixtures.ts';
 import type { Person } from './person.ts';
-import { change, startGame } from './play.ts';
+import { change, choose, startGame, whoDecides } from './play.ts';
 
 /** Someone without a token opens the room link and picks a player. */
 async function askToRejoin(person: Person, link: string, as: string) {
@@ -26,7 +26,7 @@ test('a player whose browser is gone rejoins from the room link, and plays on', 
   await expect(ann.rejoinPrompt).toContainText("Only agree if you know it's Bob: they will see Bob's hand.");
 
   // Play goes on meanwhile, and a reload doesn't lose the request.
-  if (await ann.mustDecide()) await ann.button('End turn').click();
+  while (await ann.mustDecide()) await change([ann], () => choose(ann));
   await expect(ann.banner).toContainText("Bob's turn");
   await bobAgain.page.reload();
   await expect(bobAgain.waiting).toBeVisible();
@@ -37,7 +37,7 @@ test('a player whose browser is gone rejoins from the room link, and plays on', 
   await expect(bobAgain.banner).toContainText('Your turn');
   expect(await bobAgain.cards()).toEqual(cards);
   await expect(ann.rejoinPrompt).toHaveCount(0);
-  await expect(ann.seat('Bob')).toContainText('Here');
+  await expect(ann.seat('Bob')).not.toContainText('Away');
   for (const p of [ann, bobAgain]) {
     await expect(p.log).toContainText('Bob rejoined on a new device, confirmed by Ann.');
   }
@@ -45,9 +45,7 @@ test('a player whose browser is gone rejoins from the room link, and plays on', 
   await bobAgain.page.reload();
   await expect(bobAgain.banner).toContainText('Your turn');
   const both = [ann, bobAgain];
-  await change(both, () => bobAgain.button('Draw a card').click());
-  expect(await bobAgain.cards()).toHaveLength(4);
-  await change(both, () => bobAgain.button('End turn').click());
+  while ((await whoDecides(both)) === bobAgain) await change(both, () => choose(bobAgain));
   await expect(ann.banner).toContainText('Your turn');
 });
 

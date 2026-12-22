@@ -1,8 +1,12 @@
 import type { PlayerView } from '@root/engine';
 import type { RoomState } from '@root/protocol';
+import { decidingWords } from '../factions/index.ts';
 import { join, type Names } from './names.ts';
 
-/** The kind of decision is public, and the words depend on nothing else, so they can't give anything away. */
+/**
+ * Decisions that any faction can face. Each faction brings words for its own. The kind of a decision is public, and
+ * the words depend on nothing else, so they can't give anything away.
+ */
 const DECIDING: Record<string, string> = {
   'turn.action': 'choosing an action',
   'battle.ambush': 'deciding whether to ambush',
@@ -13,7 +17,9 @@ const DECIDING: Record<string, string> = {
   'triggers.order': 'choosing what is resolved first',
   'triggers.side': 'choosing what is resolved first',
   'turn.effect': 'deciding whether to use an effect',
+  'better-burrow-bank': 'choosing who draws a card',
 };
+export const deciding = (kind: string) => DECIDING[kind] ?? decidingWords(kind) ?? 'making a decision';
 
 export interface Headline {
   tone: 'you' | 'other' | 'over';
@@ -24,7 +30,13 @@ export interface Headline {
   tab: string;
 }
 
-export function headline(view: PlayerView, status: RoomState['status'], names: Names): Headline {
+/** `settingUp` is true until the first turn begins. */
+export function headline(
+  view: PlayerView,
+  status: RoomState['status'],
+  names: Names,
+  settingUp: boolean,
+): Headline {
   if (view.winners.length > 0 || status === 'finished') {
     const who = join(view.winners.map(names.seat));
     const title =
@@ -34,15 +46,14 @@ export function headline(view: PlayerView, status: RoomState['status'], names: N
   const myTurn = view.turn.seat === view.you;
   const mine = view.decisions[0];
   if (mine) {
-    const title = myTurn && mine.kind === 'turn.action' ? 'Your turn' : 'Your decision';
+    const isTurn = myTurn && !mine.kind.startsWith('battle.');
+    const title = settingUp ? 'Set up your side' : isTurn ? 'Your turn' : 'Your decision';
     return { tone: 'you', title, detail: mine.prompt, lawRef: mine.lawRef, tab: `▶ ${title}` };
   }
-  const waiting = view.waitingOn.map(
-    (w) => `${names.seat(w.seat)}: ${DECIDING[w.kind] ?? 'making a decision'}`,
-  );
+  const waiting = view.waitingOn.map((w) => `${names.seat(w.seat)}: ${deciding(w.kind)}`);
   return {
     tone: 'other',
-    title: myTurn ? 'Your turn, on hold' : `${names.seat(view.turn.seat)}'s turn`,
+    title: settingUp ? 'Setting up' : myTurn ? 'Your turn, on hold' : `${names.seat(view.turn.seat)}'s turn`,
     detail: `Waiting on ${waiting.join('; ')}`,
     lawRef: view.waitingOn[0]?.lawRef ?? null,
     tab: `Waiting on ${join(view.waitingOn.map((w) => names.seat(w.seat)))}`,

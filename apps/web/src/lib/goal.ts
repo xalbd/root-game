@@ -1,0 +1,27 @@
+import { getMap, type PlayerView, type SeatView, type Suit } from '@root/engine';
+import { type Names, suitName } from './names.ts';
+
+/** How far a player is towards winning by dominance (Law 3.3.1), or null for someone who scores points. */
+export function goalOf(seat: SeatView, view: PlayerView, names: Names) {
+  const { victory } = seat;
+  if (victory.type === 'points') return null;
+  if (victory.type === 'coalition') {
+    return { short: 'Coalition', progress: '', text: `Wins together with ${names.seat(victory.with)}` };
+  }
+  const rules = (id: string) => view.clearings.find((c) => c.id === id)?.ruler === seat.seat;
+  if (victory.suit === 'bird') {
+    const most = Math.max(...getMap(view.mapId).opposites.map((pair) => pair.filter(rules).length));
+    return {
+      short: 'Corners',
+      progress: `${most} of 2`,
+      text: 'Wins by ruling two opposite corners at the start of their Birdsong',
+    };
+  }
+  const suit: Suit = victory.suit;
+  const ruled = view.clearings.filter((c) => c.suit === suit && c.ruler === seat.seat).length;
+  return {
+    short: suitName(suit),
+    progress: `${ruled} of 3`,
+    text: `Wins by ruling three ${suit} clearings at the start of their Birdsong`,
+  };
+}

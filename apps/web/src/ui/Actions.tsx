@@ -1,31 +1,67 @@
-import type { Decision, Unavailable } from '@root/engine';
+import { type Decision, findCard, type Option, type Subject } from '@root/engine';
 import type { ReactNode } from 'react';
-import { actionName, choiceLabel, describeOption, lookLabel, question } from '../lib/choiceText.ts';
-import { type Choice, type Draft, type Gesture, isPlain, type Stage, stageOf } from '../lib/choose.ts';
+import { factionUi } from '../factions/index.ts';
+import {
+  actionName,
+  choiceLabel,
+  describeOption,
+  groupName,
+  leftToChoose,
+  lookLabel,
+  question,
+  spreadLabel,
+  thingName,
+} from '../lib/choiceText.ts';
+import {
+  type Choice,
+  type CountParam,
+  cardOfThing,
+  type Draft,
+  type Gesture,
+  isImmediate,
+  isWayOut,
+  type Stage,
+  stageOf,
+  totalOf,
+  type Warning,
+} from '../lib/choose.ts';
 import type { Names } from '../lib/names.ts';
-import { LawRef } from './LawRef.tsx';
+import { cardText } from './CardFace.tsx';
+import { ItemIcon, SuitIcon } from './icons.tsx';
+import { PieceIcon } from './PieceIcon.tsx';
 import { PlayerMark } from './PlayerMark.tsx';
+import { Reasons } from './Reasons.tsx';
 
 interface Props {
   decision: Decision;
   draft: Draft;
   names: Names;
+  warning: Warning;
   disabled: boolean;
+  /** Beside the title. */
+  undo?: ReactNode;
   onGesture: (g: Gesture) => void;
 }
+type Body = Omit<Props, 'disabled' | 'draft' | 'undo'> & { faction: string };
 
-/** The current choice as a list of buttons. Everything the board offers can also be done from here. */
-export function Actions({ decision, draft, names, disabled, onGesture }: Props) {
+/** The current choice as a list of buttons. Everything the board and the hand offer can also be done from here. */
+export function Actions({ decision, draft, names, warning, disabled, undo, onGesture }: Props) {
   const stage = stageOf(decision, draft);
+  const faction = names.faction(decision.seat);
+  const started = draft.decisionId === decision.id && (draft.steps.length > 0 || draft.look !== null);
+  const isAsking = draft.steps.length === 0 && draft.look === null;
   return (
-    <div className="grid content-start gap-2.5">
-      <h3 tabIndex={-1} className="text-base font-semibold outline-none">
-        {title(stage, decision, names)}
-      </h3>
-      <fieldset disabled={disabled} className="grid gap-2.5">
+    <div className="grid content-start gap-2">
+      <div className="flex items-start justify-between gap-2">
+        <h3 tabIndex={-1} className="text-base leading-snug font-semibold outline-none">
+          {isAsking ? decision.prompt : title(stage, names, faction)}
+        </h3>
+        {undo}
+      </div>
+      <fieldset disabled={disabled} className="grid gap-2">
         <legend className="sr-only">Your choices</legend>
-        <StageBody stage={stage} decision={decision} names={names} onGesture={onGesture} />
-        {stage.at !== 'start' && (
+        <StageBody {...{ stage, decision, names, warning, faction, onGesture }} />
+        {started && (
           <Row>
             {draft.steps.length > 1 && (
               <button type="button" className="btn" onClick={() => onGesture({ type: 'back' })}>
@@ -42,174 +78,302 @@ export function Actions({ decision, draft, names, disabled, onGesture }: Props) 
   );
 }
 
-const Row = ({ children }: { children: ReactNode }) => <div className="flex flex-wrap gap-2">{children}</div>;
+const Row = ({ children }: { children: ReactNode }) => (
+  <div className="relative -m-1 flex max-h-44 flex-wrap gap-2 overflow-y-auto p-1">{children}</div>
+);
 
-function title(stage: Stage, decision: Decision, names: Names): string {
+function title(stage: Stage, names: Names, faction: string): string {
   switch (stage.at) {
     case 'start':
-      return decision.prompt;
-    case 'look':
-      return stage.choices.length
-        ? `${names.clearing(stage.clearing)}: what do you want to do?`
-        : `${names.clearing(stage.clearing)}: nothing you can do here now`;
-    case 'choose':
-      return stage.choices[0] ? question(stage.facet, stage.choices[0].example) : '';
+      return '';
+    case 'look': {
+      const thing = thingName(stage.thing, names);
+      return stage.choices.length ? `${thing}: what do you want to do?` : `${thing}: nothing you can do now`;
+    }
+    case 'choose': {
+      const same = stage.choices.flatMap((c) => c.options);
+      return question(stage.facet, stage.known, stage.example, groupName(same, faction), names);
+    }
     case 'amount':
-      return `${stage.option.label} how many?`;
+      return `${describeOption(stage.option, names)}: how many?`;
+    case 'spread': {
+      const total = totalOf(stage.param);
+      const what = factionUi(faction).spreads?.[stage.option.action]?.(total) ?? `choose ${total}`;
+      return `${describeOption(stage.option, names)}: ${what}`;
+    }
     case 'confirm':
       return `${describeOption(stage.option, names)}?`;
-    case 'unsupported':
-      return "This choice can't be made here yet.";
   }
 }
 
-function StageBody({
-  stage,
-  decision,
-  names,
-  onGesture,
-}: Omit<Props, 'draft' | 'disabled'> & { stage: Stage }) {
-  const pick = ({ picks }: Choice) => onGesture({ type: 'pick', picks });
+function StageBody({ stage, ...body }: Body & { stage: Stage }) {
+  const { names, faction, warning, onGesture } = body;
   switch (stage.at) {
     case 'start':
-      return <ActionList decision={decision} names={names} onGesture={onGesture} />;
-    case 'look':
+      return <ActionList {...body} />;
+    case 'look': {
+      const card = findCard(cardOfThing(stage.thing) ?? '');
+      return (
+        <>
+          {card && <p className="text-sm">{cardText(card)}</p>}
+          <Row>
+            {stage.choices.map((c) => (
+              <ChoiceButton key={JSON.stringify(c.picks)} choice={c} onGesture={onGesture}>
+                {lookLabel(c, names, faction)}
+              </ChoiceButton>
+            ))}
+          </Row>
+        </>
+      );
+    }
     case 'choose':
       return (
-        <Row>
-          {stage.choices.map((c) => (
-            <button key={JSON.stringify(c.picks)} type="button" className="btn" onClick={() => pick(c)}>
-              {stage.at === 'choose' && stage.facet === 'target' && c.example.target !== undefined && (
-                <PlayerMark faction={names.faction(c.example.target)} className="size-6" />
-              )}
-              {stage.at === 'look' ? lookLabel(c) : choiceLabel(stage.facet, c, names)}
-            </button>
-          ))}
-        </Row>
+        <>
+          <Row>
+            {stage.choices.map((c) => (
+              <ChoiceButton key={JSON.stringify(c.picks)} choice={c} onGesture={onGesture}>
+                <ChoiceIcon choice={c} facet={stage.facet} names={names} />
+                {choiceLabel(stage.facet, c, names, faction)}
+              </ChoiceButton>
+            ))}
+            <Others options={stage.others} onGesture={onGesture} />
+          </Row>
+          {body.decision.unavailable.length > 0 && stage.others.length > 0 && (
+            <Reasons unavailable={body.decision.unavailable} faction={faction} />
+          )}
+        </>
       );
     case 'amount':
-      return (
-        <Row>
-          <Stepper
-            {...stage.param}
-            value={stage.value}
-            onChange={(value) => onGesture({ type: 'amount', value })}
-          />
-          <button type="button" className="btn btn-main" onClick={() => onGesture({ type: 'confirm' })}>
-            {describeOption(stage.option, names, stage.value)}
-          </button>
-        </Row>
-      );
+      return <Amounts option={stage.option} param={stage.param} names={names} onGesture={onGesture} />;
+    case 'spread':
+      return <SpreadChoice stage={stage} names={names} onGesture={onGesture} />;
     case 'confirm':
       return (
-        <button type="button" className="btn btn-main w-fit" onClick={() => onGesture({ type: 'confirm' })}>
-          {describeOption(stage.option, names)}
-        </button>
+        <>
+          {warning(stage.option) && <p className="text-sm">{warning(stage.option)}</p>}
+          <button type="button" className="btn btn-main w-fit" onClick={() => onGesture({ type: 'confirm' })}>
+            {describeOption(stage.option, names, stage.amount ?? undefined)}
+          </button>
+        </>
       );
-    case 'unsupported':
+  }
+}
+
+type Send = Pick<Props, 'onGesture'>;
+const ChoiceButton = ({
+  choice,
+  children,
+  onGesture,
+}: Send & {
+  choice: Choice;
+  children: ReactNode;
+}) => (
+  <button type="button" className="btn" onClick={() => onGesture({ type: 'pick', picks: choice.picks })}>
+    {children}
+  </button>
+);
+
+/** Ways out, such as declining. */
+const Others = ({ options, onGesture }: Send & { options: Option[] }) =>
+  options.map((o) => (
+    <button
+      key={o.id}
+      type="button"
+      className={`btn ${o.causesTurmoil ? '' : 'btn-main'}`}
+      onClick={() => onGesture({ type: 'pick', picks: { id: o.id } })}
+    >
+      {o.label}
+    </button>
+  ));
+
+function ChoiceIcon({ choice: { options }, facet, names }: { choice: Choice; facet: string; names: Names }) {
+  const [{ subject, target, card }] = options;
+  if (facet === 'target' && target !== undefined) {
+    return <PlayerMark faction={names.faction(target)} className="size-6" />;
+  }
+  if (facet === 'card' && card) return <CardSuitIcon card={card} />;
+  return facet === 'subject' && subject ? <SubjectIcon subject={subject} names={names} /> : null;
+}
+function SubjectIcon({ subject, names }: { subject: Subject; names: Names }) {
+  switch (subject.type) {
+    case 'card':
+      return <CardSuitIcon card={subject.card} />;
+    case 'item':
+      return <ItemIcon item={subject.item} className="size-6" />;
+    case 'piece':
+      return subject.kind === 'building' || subject.kind === 'token' ? (
+        <PieceIcon faction={names.faction(subject.seat)} kind={subject.kind} name={subject.name} />
+      ) : null;
+    default:
       return null;
   }
 }
+const CardSuitIcon = ({ card }: { card: string }) => {
+  const suit = findCard(card)?.suit;
+  return suit ? <SuitIcon suit={suit} /> : null;
+};
 
-/** One button per action, always in the same order, with the actions that aren't possible and why. */
-function ActionList({ decision, names, onGesture }: Pick<Props, 'decision' | 'names' | 'onGesture'>) {
-  const { options, unavailable } = decision;
-  const byAction = Map.groupBy(options, (o) => o.action);
-  const actions = new Set([...byAction.keys(), ...unavailable.map((u) => u.action)]);
-  // Ending the turn stays last, so that it never moves to where another button just was.
-  const ordered = [...actions].sort((a, b) => rank(a) - rank(b));
+/** One button for every number, since there are never more than the warriors in one clearing. */
+function Amounts({
+  option,
+  param: { min, max },
+  names,
+  onGesture,
+}: Send & {
+  option: Option;
+  param: CountParam;
+  names: Names;
+}) {
+  const values = Array.from({ length: max - min + 1 }, (_, i) => min + i);
+  return (
+    <Row>
+      {values.map((n) => (
+        <button
+          key={n}
+          type="button"
+          className="btn min-w-12 text-base font-semibold"
+          aria-label={describeOption(option, names, n)}
+          onClick={() => onGesture({ type: 'amount', value: n })}
+        >
+          {n === max && max > 1 ? `All ${n}` : n}
+        </button>
+      ))}
+    </Row>
+  );
+}
+
+function SpreadChoice({
+  stage: { option, param, spread, left, others },
+  names,
+  onGesture,
+}: Send & {
+  stage: Extract<Stage, { at: 'spread' }>;
+  names: Names;
+}) {
+  const add = (key: string, by: 1 | -1) => onGesture({ type: 'add', key, by });
+  // A long list, such as a hand of cards, goes in two columns, so that little of it is out of sight.
+  const isLong = spread.length > 4 && spread.every((s) => s.max === 1);
   return (
     <>
-      <Row>
-        {ordered.map((action) => {
-          const [first, ...others] = byAction.get(action) ?? [];
-          if (!first) {
+      <div
+        className={`relative -m-1 gap-2 overflow-y-auto p-1 ${isLong ? 'grid grid-cols-2 max-lg:max-h-52' : 'flex max-h-44 flex-wrap'}`}
+      >
+        {spread.map((s) => {
+          const label = spreadLabel(s, names);
+          const card = cardOfThing(s.thing);
+          const subject: Subject | null = s.subject ?? (card ? { type: 'card', card } : null);
+          const icon = subject && <SubjectIcon subject={subject} names={names} />;
+          if (s.max === 1) {
             return (
-              <button key={action} type="button" className="btn" disabled>
-                {actionName(action)}
+              <button
+                key={s.key}
+                type="button"
+                title={isLong ? label : undefined}
+                className={`btn ${s.value ? 'btn-main' : ''} ${isLong ? 'justify-start' : ''}`}
+                aria-pressed={s.value === 1}
+                disabled={!s.value && left === 0}
+                onClick={() => add(s.key, s.value ? -1 : 1)}
+              >
+                {icon}
+                <span className="truncate">{label}</span>
               </button>
             );
           }
-          // Pressing it does it at once, so the button has to say everything.
-          const immediate = others.length === 0 && isPlain(first);
           return (
-            <button
-              key={action}
-              type="button"
-              className={`btn ${action === 'end' && byAction.size > 1 ? '' : 'btn-main'}`}
-              onClick={() => onGesture({ type: 'pick', picks: { action } })}
+            // biome-ignore lint/a11y/useSemanticElements: already inside the fieldset of choices
+            <div
+              key={s.key}
+              role="group"
+              aria-label={label}
+              className="flex items-center gap-1 rounded-md border border-line py-0.5 pr-0.5 pl-2.5 text-sm"
             >
-              {immediate ? describeOption(first, names) : first.label}
-            </button>
+              {icon}
+              <span className="mr-1">{label}</span>
+              <button
+                type="button"
+                className="btn w-9 px-0"
+                aria-label={`Fewer: ${label}`}
+                disabled={s.value === 0}
+                onClick={() => add(s.key, -1)}
+              >
+                −
+              </button>
+              <output className="w-12 text-center font-semibold tabular-nums">
+                {s.value} of {s.max}
+              </output>
+              <button
+                type="button"
+                className="btn w-9 px-0"
+                aria-label={`More: ${label}`}
+                disabled={left === 0 || s.value === s.max}
+                onClick={() => add(s.key, 1)}
+              >
+                +
+              </button>
+            </div>
           );
         })}
-      </Row>
-      <Reasons unavailable={unavailable} />
+      </div>
+      {/* Stays in sight below a long list. */}
+      <div className="sticky bottom-0 -my-1 flex flex-wrap gap-2 bg-panel py-1">
+        <button
+          type="button"
+          className="btn btn-main"
+          disabled={left > 0}
+          onClick={() => onGesture({ type: 'confirm' })}
+        >
+          {describeOption(option, names)}
+        </button>
+        <Others options={others} onGesture={onGesture} />
+        <p aria-live="polite" className="self-center text-sm">
+          {leftToChoose(left, totalOf(param))}
+        </p>
+      </div>
     </>
   );
 }
 
-const ORDER = ['move', 'battle', 'recruit', 'draw'];
-/** Actions not listed come after these, in the engine's order. */
-function rank(action: string): number {
-  if (action === 'end') return ORDER.length + 1;
-  return ORDER.includes(action) ? ORDER.indexOf(action) : ORDER.length;
-}
-
-export function Reasons({ unavailable }: { unavailable: Unavailable[] }) {
-  // One reason often covers several actions, such as having none left this turn.
-  const byReason = Map.groupBy(unavailable, (u) => `${u.lawRef} ${u.reason}`);
+/** One button per action, always in the same order, with the actions that aren't possible and why. */
+function ActionList({ decision, names, faction, warning, onGesture }: Body) {
+  const { options, unavailable } = decision;
+  const byAction = Map.groupBy(options, (o) => o.action);
+  const actions = new Set([...byAction.keys(), ...unavailable.map((u) => u.action)]);
+  const order = Object.keys(factionUi(faction).actions);
+  // Ending the turn stays last, so that it never moves to where another button just was.
+  const rank = (action: string) => {
+    if (isWayOut(action)) return order.length + 1;
+    return order.includes(action) ? order.indexOf(action) : order.length;
+  };
   return (
-    <ul className="grid gap-0.5 text-sm text-muted">
-      {[...byReason].map(([key, items]) => (
-        <li key={key} className="flex flex-wrap items-center gap-x-2">
-          <span>
-            <strong className="font-semibold">{items.map((u) => actionName(u.action)).join(', ')}:</strong>{' '}
-            {items[0]?.reason}
-          </span>
-          <LawRef rule={items[0]?.lawRef ?? ''} />
-        </li>
-      ))}
-    </ul>
-  );
-}
-
-function Stepper({
-  min,
-  max,
-  value,
-  onChange,
-}: {
-  min: number;
-  max: number;
-  value: number;
-  onChange: (n: number) => void;
-}) {
-  return (
-    // biome-ignore lint/a11y/useSemanticElements: already inside the fieldset of choices
-    <div role="group" aria-label={`Amount, from ${min} to ${max}`} className="flex items-center gap-1">
-      <button
-        type="button"
-        className="btn w-11"
-        aria-label="Fewer"
-        disabled={value <= min}
-        onClick={() => onChange(value - 1)}
-      >
-        −
-      </button>
-      <output className="w-9 text-center text-xl font-bold tabular-nums">{value}</output>
-      <button
-        type="button"
-        className="btn w-11"
-        aria-label="More"
-        disabled={value >= max}
-        onClick={() => onChange(value + 1)}
-      >
-        +
-      </button>
-      <button type="button" className="btn" disabled={value >= max} onClick={() => onChange(max)}>
-        All {max}
-      </button>
-    </div>
+    <>
+      <Row>
+        {[...actions]
+          .sort((a, b) => rank(a) - rank(b))
+          .map((action) => {
+            const group = byAction.get(action) ?? [];
+            const [first] = group;
+            if (!first) {
+              return (
+                <button key={action} type="button" className="btn" disabled>
+                  {actionName(action, faction)}
+                </button>
+              );
+            }
+            // Pressing it does it at once, so the button has to say everything.
+            const says = group.length === 1 && isImmediate(first, warning);
+            return (
+              <button
+                key={action}
+                type="button"
+                className={`btn ${isWayOut(action) && byAction.size > 1 ? '' : 'btn-main'}`}
+                onClick={() => onGesture({ type: 'pick', picks: { action } })}
+              >
+                {says ? describeOption(first, names) : groupName(group, faction)}
+              </button>
+            );
+          })}
+      </Row>
+      <Reasons unavailable={unavailable} faction={faction} />
+    </>
   );
 }

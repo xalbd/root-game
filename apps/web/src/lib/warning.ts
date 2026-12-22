@@ -1,0 +1,15 @@
+import type { SeatView } from '@root/engine';
+import { factionUi } from '../factions/index.ts';
+import type { Warning } from './choose.ts';
+
+/** Undoing is free as long as nothing new came out, so only what can't be taken back is worth a second look. */
+export const warningFor =
+  (seat: SeatView | undefined): Warning =>
+  (option) => {
+    const own = seat && factionUi(seat.faction).warning?.(option, seat);
+    if (own) return own;
+    if (option.causesTurmoil) return 'This makes you fall into turmoil.';
+    if (option.action === 'battle') return "Dice decide it, so you can't simply take it back.";
+    if (option.target !== undefined) return "You can't simply take this back.";
+    return null;
+  };

@@ -1,0 +1,168 @@
+import type { CardId, CardSuit, Column, EyrieSummary } from '@root/engine';
+import { suitName } from '../../lib/names.ts';
+import { CardChip } from '../../ui/CardChip.tsx';
+import { Fact, Facts } from '../../ui/Facts.tsx';
+import { SuitIcon } from '../../ui/icons.tsx';
+import type { PanelProps } from '../types.ts';
+import { COLUMNS, LEADERS } from './words.ts';
+
+const columns = Object.keys(COLUMNS) as Column[];
+
+export function EyrieStrip({ seat, onCard }: PanelProps) {
+  const { decree, leader, leadersLeft, points, turmoilCost } = seat.summary as EyrieSummary;
+  const roostsLeft = seat.supply.roost ?? 0;
+  return (
+    <div className="grid gap-1.5">
+      <section aria-label="Decree" className="grid grid-cols-4 gap-1">
+        {columns.map((column) => (
+          <div key={column} className="rounded bg-paper p-1">
+            <h4 className="text-center text-[0.6875rem] leading-tight font-semibold">{COLUMNS[column]}</h4>
+            <ul className="mt-0.5 flex min-h-5.5 flex-wrap justify-center gap-0.5">
+              {decree[column].map((order, i) => (
+                // biome-ignore lint/suspicious/noArrayIndexKey: a column only grows, or is emptied
+                <li key={i}>
+                  <Order {...order} column={column} onCard={onCard} />
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))}
+      </section>
+      <Facts>
+        <Fact label="Leader" title={leader ? LEADERS[leader].ability : undefined}>
+          {leader ? LEADERS[leader].name : 'None yet'}
+        </Fact>
+        <Fact label="Roosts" title={`${roostsLeft} left to build`}>
+          {7 - roostsLeft} of 7
+        </Fact>
+        <Fact label="Evening" title="Points scored each Evening for roosts on the map">
+          +{points}
+        </Fact>
+        <Fact label="Turmoil" title="Points lost if the Decree fails: one for each bird card in it">
+          −{turmoilCost}
+        </Fact>
+        <Fact label="Warriors left" title="Warriors not on the map">
+          {seat.supply.warrior ?? 0}
+        </Fact>
+        <Fact label="Leaders left" title={leadersLeft.map((x) => LEADERS[x].name).join(', ')}>
+          {leadersLeft.length}
+        </Fact>
+      </Facts>
+    </div>
+  );
+}
+
+function Order({
+  card,
+  suit,
+  done,
+  column,
+  onCard,
+}: {
+  card: CardId | null;
+  suit: CardSuit;
+  done: boolean;
+  column: Column;
+  onCard: (card: CardId) => void;
+}) {
+  const label = `${COLUMNS[column]}: ${card ? suitName(suit) : 'Loyal Vizier, a bird'}${done ? ', done' : ''}`;
+  const icon = (
+    <span className="relative block">
+      <SuitIcon suit={suit} className={`size-5.5 ${done ? 'opacity-50' : ''}`} />
+      {done && (
+        <svg viewBox="0 0 24 24" className="absolute -right-1 -bottom-1 size-4" aria-hidden="true">
+          <circle
+            cx={12}
+            cy={12}
+            r={11}
+            fill="var(--color-ink)"
+            stroke="var(--color-panel)"
+            strokeWidth={2}
+          />
+          <path d="M6.5 12.5l4 4 7-8" fill="none" stroke="var(--color-panel)" strokeWidth={3.5} />
+        </svg>
+      )}
+      <span className="sr-only">{label}</span>
+    </span>
+  );
+  if (!card) return <span title={label}>{icon}</span>;
+  return (
+    <button
+      type="button"
+      title={label}
+      className="block cursor-pointer rounded-full"
+      onClick={() => onCard(card)}
+    >
+      {icon}
+    </button>
+  );
+}
+
+export function EyrieDetails({ seat, places, clearing, onCard }: PanelProps) {
+  const { decree, leader, leadersLeft, points, draw, turmoilCost } = seat.summary as EyrieSummary;
+  const roosts = places.filter((p) => p.name === 'roost').map((p) => clearing(p.at));
+  return (
+    <>
+      <section className="grid gap-1.5">
+        <h4 className="font-semibold">Decree</h4>
+        <p className="text-muted">
+          Every card is one order, in a clearing of its suit. Birds fit any suit. All of them must be carried
+          out each turn, from left to right.
+        </p>
+        <dl className="grid gap-1.5">
+          {columns.map((column) => (
+            <div key={column} className="grid grid-cols-[4rem_minmax(0,1fr)] gap-x-2">
+              <dt className="font-medium">{COLUMNS[column]}</dt>
+              <dd className="flex flex-wrap gap-1">
+                {decree[column].map(({ card, done }, i) => (
+                  // biome-ignore lint/suspicious/noArrayIndexKey: a column only grows, or is emptied
+                  <span key={i} className="inline-flex max-w-full items-center gap-1">
+                    {card ? (
+                      <CardChip card={card} onOpen={onCard} />
+                    ) : (
+                      <span className="inline-flex items-center gap-1 text-xs">
+                        <SuitIcon suit="bird" className="size-4.5" /> Loyal Vizier
+                      </span>
+                    )}
+                    {done && <span className="text-xs text-muted">done</span>}
+                  </span>
+                ))}
+                {decree[column].length === 0 && <span className="text-muted">Empty</span>}
+              </dd>
+            </div>
+          ))}
+        </dl>
+        <p>
+          If an order can't be carried out, turmoil follows: they lose {turmoilCost}{' '}
+          {turmoilCost === 1 ? 'point' : 'points'}, the Decree is emptied, a new leader takes over and
+          Daylight ends.
+        </p>
+      </section>
+      <section className="grid gap-1">
+        <h4 className="font-semibold">Leaders</h4>
+        <ul className="grid gap-1">
+          {Object.entries(LEADERS).map(([id, { name, ability, viziers }]) => (
+            <li key={id} className={id === leader ? 'rounded border border-ink px-2 py-1' : 'px-2'}>
+              <strong className="font-semibold">{name}</strong>{' '}
+              <span className="text-xs text-muted">
+                {id === leader ? 'in charge' : leadersLeft.some((x) => x === id) ? 'available' : 'deposed'}
+              </span>
+              <br />
+              {ability} Viziers in {viziers.map((v) => COLUMNS[v]).join(' and ')}.
+            </li>
+          ))}
+        </ul>
+      </section>
+      <section>
+        <h4 className="font-semibold">Every Evening</h4>
+        <p>
+          Scores {points} and draws {draw} {draw === 1 ? 'card' : 'cards'}, then discards down to 5.
+        </p>
+      </section>
+      <section>
+        <h4 className="font-semibold">Roosts</h4>
+        <p>{roosts.length > 0 ? `In ${roosts.join(', ')}.` : 'None on the map.'}</p>
+      </section>
+    </>
+  );
+}

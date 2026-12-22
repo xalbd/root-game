@@ -1,0 +1,14 @@
+import type { FactionId } from './core/types.ts';
+
+/** Law 5.2.1: how much each faction adds to the conflict on the map. */
+const REACH: Record<FactionId, number> = { marquise: 10, eyrie: 7, vagabond: 5, alliance: 3 };
+/** The least recommended total, by number of players. */
+const NEEDED: Record<number, number> = { 2: 17, 3: 18, 4: 21 };
+
+export const reachOf = (faction: FactionId): number => REACH[faction] ?? 0;
+
+export function reachCheck(factions: FactionId[]): { total: number; needed: number; enough: boolean } {
+  const total = factions.reduce((n, f) => n + reachOf(f), 0);
+  const needed = NEEDED[factions.length] ?? 0;
+  return { total, needed, enough: total >= needed };
+}

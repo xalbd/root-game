@@ -1,7 +1,7 @@
 import type { ClearingId, MapInfo, PlayerView } from '@root/engine';
 import type { ReactNode } from 'react';
 import { clearingNumber, type Names } from '../lib/names.ts';
-import { slotText } from './Clearing.tsx';
+import { pawnsAt, piecesOf, slotText } from './Clearing.tsx';
 
 const numeric = new Intl.Collator('en', { numeric: true });
 /** The numbers of the clearings at the other end, for a list of paths or rivers. */
@@ -15,18 +15,21 @@ export function MapTable({ map, view, names }: { map: MapInfo; view: PlayerView;
   return (
     <div className="grid gap-6 p-3 pt-1">
       <TextTable
-        caption="Warriors in each clearing"
+        caption="Pieces in each clearing"
         columns={['Clearing', ...view.seats.map(({ seat }) => names.seat(seat)), 'Ruled by']}
         rows={view.clearings.map((c) => [
           names.clearing(c.id),
-          ...view.seats.map(({ seat }) => c.warriors[seat] ?? 0),
+          ...view.seats.map(({ seat }) => {
+            const pawn = pawnsAt(view, c.id).includes(seat) ? ['pawn'] : [];
+            return [...piecesOf(c, seat, names), ...pawn].join(', ') || '–';
+          }),
           c.ruler === null ? 'No one' : names.seat(c.ruler),
         ])}
       />
       <TextTable
         caption="What is where"
         columns={['Clearing', 'Building slots', 'Paths to', 'River to']}
-        rows={map.clearings.map((c) => [
+        rows={view.clearings.map((c) => [
           names.clearing(c.id),
           slotText(c).replace(/ building slots?/, ''),
           leadingFrom(map.paths, c.id),
@@ -35,8 +38,18 @@ export function MapTable({ map, view, names }: { map: MapInfo; view: PlayerView;
       />
       <TextTable
         caption="Forests"
-        columns={['Forest', 'Between clearings']}
-        rows={map.forests.map((f) => [f.id, f.clearings.map(clearingNumber).join(', ')])}
+        columns={['Forest', 'Between clearings', 'Pawns']}
+        rows={map.forests.map((f) => [
+          f.id,
+          f.clearings.map(clearingNumber).join(', '),
+          view.seats
+            .filter(({ seat }) => {
+              const at = view.pawns[seat];
+              return at?.at === 'forest' && at.forest === f.id;
+            })
+            .map(({ seat }) => names.seat(seat))
+            .join(', ') || '–',
+        ])}
       />
     </div>
   );

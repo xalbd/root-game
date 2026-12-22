@@ -1,5 +1,5 @@
 import { evictDurableObject, runDurableObjectAlarm, runInDurableObject } from 'cloudflare:test';
-import type { LogEntry, Seat } from '@root/engine';
+import type { Json, LogEntry, Param, Seat } from '@root/engine';
 import { CLOSE_REPLACED, type RoomState } from '@root/protocol';
 import { expect, test, vi } from 'vitest';
 import {
@@ -47,27 +47,17 @@ test('a battle with an off-turn ambush, seen by everyone', async () => {
   }
 });
 
-test('hidden cards never reach the wire', async () => {
-  const game = await startGame();
-  const [start] = await query<{ hands: string }>(
-    game.code,
-    `SELECT json -> '$.game.state.hands' AS hands FROM meta`,
-  );
-  const dealt = JSON.parse(start?.hands ?? '') as string[][];
-  for (const n of [0, 1]) {
-    await play(game, n, 'draw');
-    await play(game, n, 'end');
-  }
-  const { attacker, defender, card } = await attackIntoAmbush(game);
-  await play(game, defender, `ambush:${card}`);
-  await play(game, attacker, 'decline');
-  // Go through the deck, because a reshuffle records the new order.
-  const events = () => game.spectator.log.flatMap((e) => ('events' in e ? e.events : []));
-  while (!events().some((e) => e.type === 'deckShuffled')) {
-    const now = game.seats.findIndex((t) => t.latest.view?.decisions.length);
-    await play(game, now, seat(game, now).decision.options.some((o) => o.id === 'draw') ? 'draw' : 'end');
-  }
+async function handsIn(game: Game) {
+  const sql = `SELECT json -> '$.game.state.hands' AS hands FROM meta`;
+  const [saved] = await query<{ hands: string }>(game.code, sql);
+  return JSON.parse(saved?.hands ?? '') as string[][];
+}
 
+/** Where everybody can look at the cards. The only piles in these games are the columns of the Decree. */
+const OPEN = ['discard', 'available', 'play', 'pile'];
+
+/** Nobody was ever sent a card that they were not dealt, and that never passed through their hand or the open. */
+async function expectSecretsKept(game: Game, dealt: string[][]) {
   const log = await query<{ json: string }>(game.code, 'SELECT json FROM log ORDER BY idx');
   const moves = log
     .map((r) => JSON.parse(r.json) as LogEntry)
@@ -86,7 +76,7 @@ test('hidden cards never reach the wire', async () => {
     const mayKnow = new Set(viewer === null ? [] : dealt[viewer]);
     for (const m of moves) {
       const seen = [m.from, m.to].some(
-        (z) => z.zone === 'discard' || (z.zone === 'hand' && z.seat === viewer),
+        (z) => OPEN.includes(z.zone) || (z.zone === 'hand' && z.seat === viewer),
       );
       if (seen) mayKnow.add(m.card);
     }
@@ -98,7 +88,64 @@ test('hidden cards never reach the wire', async () => {
     expect(game.tokens.some((t) => wire.includes(t))).toBe(false);
     if (viewer === null) expect(wire.includes('"options"')).toBe(false);
   }
+}
+
+test('hidden cards never reach the wire', async () => {
+  const game = await startGame();
+  const dealt = await handsIn(game);
+  for (const n of [0, 1]) {
+    await play(game, n, 'draw');
+    await play(game, n, 'end');
+  }
+  const { attacker, defender, card } = await attackIntoAmbush(game);
+  await play(game, defender, `ambush:${card}`);
+  await play(game, attacker, 'decline');
+  // Go through the deck, because a reshuffle records the new order.
+  const events = () => game.spectator.log.flatMap((e) => ('events' in e ? e.events : []));
+  while (!events().some((e) => e.type === 'deckShuffled')) {
+    const now = game.seats.findIndex((t) => t.latest.view?.decisions.length);
+    await play(game, now, seat(game, now).decision.options.some((o) => o.id === 'draw') ? 'draw' : 'end');
+  }
+  await expectSecretsKept(game, dealt);
 });
+
+test('Marquise against Eyrie: saved after every choice, and hidden cards stay hidden', async () => {
+  const game = await startGame(['Ann', 'Bob'], ['marquise', 'eyrie']);
+  const dealt = await handsIn(game);
+  const { view } = game.spectator.latest;
+  expect(view?.seats.map((s) => s.faction).toSorted()).toEqual(['eyrie', 'marquise']);
+  expect(view?.targetScore).toBe(30);
+  for (let i = 0; i < 80; i++) {
+    const now = game.seats.findIndex((t) => t.latest.view?.decisions.length);
+    // The first option, except that a turn goes on for as long as it can.
+    const { options } = seat(game, now).decision;
+    const option = options.find((o) => o.action !== 'end' && !o.causesTurmoil) ?? options[0];
+    if (!option) throw new Error('nothing to choose');
+    await play(game, now, option.id, firstParam(option.param));
+    if (i === 40) await evictDurableObject(stubOf(game.code));
+  }
+  expect(game.spectator.latest.view?.turn.number).toBeGreaterThan(2);
+  await expectSecretsKept(game, dealt);
+});
+
+function firstParam(param: Param | undefined): Json | undefined {
+  switch (param?.type) {
+    case 'count':
+      return param.min;
+    case 'subset':
+      return param.of.slice(0, param.size);
+    case 'allocate': {
+      let left = param.total;
+      const chosen: Record<string, number> = {};
+      for (const [key, max] of Object.entries(param.max)) {
+        const n = Math.min(left, max);
+        if (n > 0) chosen[key] = n;
+        left -= n;
+      }
+      return chosen;
+    }
+  }
+}
 
 test('a token brings back the same seat and the whole log', async () => {
   const game = await startGame();
@@ -200,13 +247,13 @@ test('nothing is accepted before hello, but it can follow right behind', async (
   using _slow = slowHashing();
   const code = await createRoom();
   const { token } = await joinRoom(code, 'Ann');
-  await joinRoom(code, 'Bob');
   const tab = await Tab.open(code);
-  tab.send({ type: 'start' });
+  tab.chooseFaction('orange');
   expect(await tab.next()).toMatchObject({ type: 'error', error: 'bad-message' });
   tab.send({ type: 'hello', token });
-  tab.send({ type: 'start' });
-  expect(await tab.state((s) => s.status === 'playing')).toMatchObject({ you: 1 });
+  tab.chooseFaction('blue');
+  const { you, players } = await tab.state((s) => s.players[0]?.faction === 'blue');
+  expect(players[0]?.id).toBe(you);
   expect(tab.messages.filter((m) => m.type === 'error')).toHaveLength(1);
 });
 

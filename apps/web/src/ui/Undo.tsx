@@ -10,27 +10,27 @@ export function UndoButton({
   if (request) return null;
   const ask = mode === 'ask';
   return (
-    <button
-      type="button"
-      className="btn shrink-0"
-      disabled={disabled || mode === 'none'}
-      title={ask ? undefined : 'Take back your last action'}
-      aria-describedby={ask ? 'undo-help' : undefined}
-      onClick={() => mode !== 'none' && send({ type: 'undo', expectedVersion: version, mode })}
-    >
-      {ask ? 'Ask to undo' : 'Undo'}
-    </button>
+    <>
+      <button
+        type="button"
+        className="btn shrink-0"
+        disabled={disabled || mode === 'none'}
+        title={ask ? WHY_ASK : 'Take back your last action'}
+        aria-describedby={ask ? 'undo-help' : undefined}
+        onClick={() => mode !== 'none' && send({ type: 'undo', expectedVersion: version, mode })}
+      >
+        {ask ? 'Ask to undo' : 'Undo'}
+      </button>
+      {ask && (
+        <span id="undo-help" className="sr-only">
+          {WHY_ASK}
+        </span>
+      )}
+    </>
   );
 }
-
-export function UndoHelp({ undo }: { undo: RoomState['undo'] }) {
-  if (undo.mode !== 'ask' || undo.request) return null;
-  return (
-    <p id="undo-help" className="text-xs text-muted">
-      Dice, a new card or another player's choice came after your last action, so everyone must agree.
-    </p>
-  );
-}
+const WHY_ASK =
+  "Dice, a new card or another player's choice came after your last action, so everyone must agree.";
 
 interface RequestProps {
   request: NonNullable<RoomState['undo']['request']>;

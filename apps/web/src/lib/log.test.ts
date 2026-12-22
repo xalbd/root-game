@@ -1,8 +1,8 @@
 import { answerUndo, logRejoin, type PublicEvent, requestUndo, type Session } from '@root/engine';
 import type { PublicLogEntry } from '@root/protocol';
 import { describe, expect, test } from 'vitest';
-import { act, namesFor, newGame, publicLog } from '../test/fixtures.ts';
-import { activeBattle, groupLog, spliceLog, undoneVersions } from './log.ts';
+import { act, namesFor, newGame, publicLog, realGame } from '../test/fixtures.ts';
+import { groupLog, sinceLastTurn, spliceLog, undoneVersions } from './log.ts';
 import { sentence } from './sentence.ts';
 
 const names = namesFor(newGame(3));
@@ -66,6 +66,42 @@ describe('sentences', () => {
   });
 });
 
+describe('a real game', () => {
+  const game = realGame();
+  test('setup is told in a few sentences', () => {
+    expect(texts(game).slice(0, 4)).toEqual([
+      ['Setup'],
+      ['Ana placed the keep in Fox 1.', 'Ana placed 1 warrior in each of 11 clearings.'],
+      ['Ana placed a sawmill in Fox 1.'],
+      ['Ana placed a workshop in Mouse 5.'],
+    ]);
+  });
+  test('each faction has words for what only it does', () => {
+    expect(texts(game).flat()).toContain('Ben chose the Despot as their leader.');
+  });
+  test('losses at one moment are one sentence for each player', () => {
+    const piece = { seat: 0, by: 0, at: 'c1' };
+    const wood = { ...piece, kind: 'token', name: 'wood' } as const;
+    const names = namesFor(game);
+    const tell = (
+      cause: 'cost' | 'battle',
+      pieces: Extract<PublicEvent, { type: 'piecesRemoved' }>['pieces'],
+    ) => sentence({ type: 'piecesRemoved', cause, pieces }, names);
+    expect(
+      tell('cost', [
+        { ...wood, count: 2 },
+        { ...wood, count: 1, at: 'c5' },
+      ]),
+    ).toBe('Ana spent 2 wood from Fox 1 (top left) and 1 wood from Mouse 5 (left).');
+    expect(
+      tell('battle', [
+        { ...piece, kind: 'warrior', name: 'warrior', count: 1 },
+        { ...piece, kind: 'building', name: 'sawmill', count: 1 },
+      ]),
+    ).toBe('Ana lost 1 warrior and a sawmill in Fox 1 (top left).');
+  });
+});
+
 describe('grouping', () => {
   const ambush = newGame(2, (s) => {
     s.hands = [['anvil-fox-1'], ['ambush-fox-1']];
@@ -76,27 +112,26 @@ describe('grouping', () => {
     const s = act(act(act(ambush, 'battle:c6:1'), 'ambush:ambush-fox-1'), 'decline');
     const battle = texts(s).at(-1);
     expect(battle?.slice(0, 4)).toEqual([
-      'Ana attacked Ben in Fox 6 (centre left).',
+      'Ana attacked Ben in Fox 6.',
       'Ben ambushed with Ambush! (Fox).',
       'Ana did not foil the ambush.',
-      'Ana lost 2 warriors in Fox 6 (centre left).',
+      'Ana lost 2 warriors in Fox 6.',
     ]);
   });
   test('what follows a battle starts a new group', () => {
     const s = act(act(act(ambush, 'battle:c6:1'), 'decline'), 'recruit');
-    expect(texts(s).at(-1)).toEqual(['Ana placed 1 warrior in Fox 1 (top left).']);
+    expect(texts(s).at(-1)).toEqual(['Ana placed 1 warrior in Fox 1.']);
   });
   test('turns get a heading', () => {
-    expect(texts(act(newGame(2), 'end'))).toEqual([['The game starts. Ana goes first'], ['Turn 2: Ben']]);
+    expect(texts(act(newGame(2), 'end'))).toEqual([['Setup'], ['Turn 2: Ben']]);
   });
   test('rejoining during a battle gets a line of its own, and the battle goes on below it', () => {
     const s = act(logRejoin(act(ambush, 'battle:c6:1'), 1, 0), 'ambush:ambush-fox-1');
     expect(texts(s).slice(-3)).toEqual([
-      ['Ana attacked Ben in Fox 6 (centre left).'],
+      ['Ana attacked Ben in Fox 6.'],
       ['Ben rejoined on a new device, confirmed by Ana.'],
       ['Ben ambushed with Ambush! (Fox).'],
     ]);
-    expect(activeBattle(publicLog(s, null))).not.toBeNull();
   });
   test('undone actions stay, marked', () => {
     const s = undo(act(act(newGame(2), 'recruit'), 'draw'), 0, [1]);
@@ -114,16 +149,26 @@ describe('grouping', () => {
   });
 });
 
-describe('the battle in progress', () => {
-  const started = act(newGame(2), 'battle:c6:1');
-  test('is found while someone is answering', () => {
-    expect(activeBattle(publicLog(started, 1))).toEqual({ attacker: 0, defender: 1, at: 'c6' });
+describe('since your last turn', () => {
+  const groups = (s: Session) => groupLog(publicLog(s, null), namesFor(s));
+  const first = (s: Session, you: number | null) => {
+    const since = sinceLastTurn(groups(s), you);
+    return since === null ? null : groups(s)[since]?.lines[0]?.text;
+  };
+  test('starts with the turn after yours', () => {
+    const start = realGame();
+    expect(first(start, 0)).toBeNull();
+    const second = act(start, 'end');
+    expect(first(second, 0)).toBe('Turn 2: Ben');
+    expect(first(second, 1)).toBeNull();
+    let fifth = newGame(3);
+    for (let i = 0; i < 4; i++) fifth = act(fifth, 'end');
+    expect(first(fifth, 1)).toBe('Turn 3: Cat');
+    expect(first(fifth, 0)).toBe('Turn 5: Ben');
+    expect(first(fifth, 2)).toBe('Turn 4: Ana');
   });
-  test('is over after the dice', () => {
-    expect(activeBattle(publicLog(act(started, 'decline'), 1))).toBeNull();
-  });
-  test('is gone when it is undone', () => {
-    expect(activeBattle(publicLog(undo(started, 0, []), 1))).toBeNull();
+  test('is nothing for someone who watches', () => {
+    expect(first(act(newGame(2), 'end'), null)).toBeNull();
   });
 });
 

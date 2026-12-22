@@ -1,0 +1,60 @@
+import type { FactionId } from '@root/engine';
+import { factionUi } from '../factions/index.ts';
+
+/** For use within an SVG, around 0,0. Buildings are square and tokens round, as on a real table. */
+export function PieceShape({
+  faction,
+  name,
+  kind,
+  size,
+}: {
+  faction: FactionId;
+  name: string;
+  kind: 'building' | 'token';
+  size: number;
+}) {
+  const { color, pieces } = factionUi(faction);
+  const half = size / 2;
+  const fill = `var(--color-player-${color})`;
+  return (
+    <>
+      {kind === 'building' ? (
+        <rect
+          x={-half}
+          y={-half}
+          width={size}
+          height={size}
+          rx={size / 7}
+          fill={fill}
+          stroke="white"
+          strokeWidth={size / 17}
+        />
+      ) : (
+        <circle r={half} fill={fill} stroke="white" strokeWidth={size / 14} />
+      )}
+      <path
+        d={pieces[name]?.icon}
+        transform={`scale(${size / (kind === 'building' ? 30 : 35)}) translate(-12 -12)`}
+        fill={`var(--color-on-${color})`}
+        fillRule="evenodd"
+      />
+    </>
+  );
+}
+
+/** The same outside the map. Say what it is in text beside it. */
+export function PieceIcon({
+  className = 'size-5',
+  ...piece
+}: {
+  faction: FactionId;
+  name: string;
+  kind: 'building' | 'token';
+  className?: string;
+}) {
+  return (
+    <svg viewBox="-13 -13 26 26" className={`shrink-0 ${className}`} aria-hidden="true">
+      <PieceShape {...piece} size={24} />
+    </svg>
+  );
+}

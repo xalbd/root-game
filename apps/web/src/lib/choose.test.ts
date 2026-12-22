@@ -1,7 +1,19 @@
-import { type Decision, validParam } from '@root/engine';
+import { type Decision, type Option, validParam } from '@root/engine';
 import { describe, expect, test } from 'vitest';
 import { act, decisionOf, newGame } from '../test/fixtures.ts';
-import { type Draft, emptyDraft, type Gesture, marksFor, perform, stageOf, toIntent } from './choose.ts';
+import {
+  clearingThing,
+  type Draft,
+  emptyDraft,
+  type Gesture,
+  marksFor,
+  perform as performWith,
+  stageOf,
+  toIntent,
+} from './choose.ts';
+import { warningFor } from './warning.ts';
+
+const perform = (d: Decision, draft: Draft, g: Gesture) => performWith(d, draft, g, warningFor(undefined));
 
 function play(d: Decision, ...gestures: Gesture[]) {
   let draft: Draft = emptyDraft;
@@ -10,7 +22,9 @@ function play(d: Decision, ...gestures: Gesture[]) {
   return { draft, chosen, stage: stageOf(d, draft) };
 }
 const pick = (picks: Record<string, string>): Gesture => ({ type: 'pick', picks });
-const at = (clearing: string): Gesture => ({ type: 'clearing', clearing });
+const at = (clearing: string): Gesture => ({ type: 'thing', thing: clearingThing(clearing) });
+const card = (id: string): Gesture => ({ type: 'thing', thing: `card:${id}` });
+const things = (...ids: string[]) => new Set(ids.map(clearingThing));
 const confirm: Gesture = { type: 'confirm' };
 
 /** Ana rules two clearings next to each other, and shares a third with both others. */
@@ -26,26 +40,21 @@ describe('moving', () => {
   test('pick from, to and a number', () => {
     const start = play(turn, pick({ action: 'move' }));
     expect(start.stage).toMatchObject({ at: 'choose', facet: 'from' });
-    expect([...marksFor(turn, start.draft).legal].sort()).toEqual(['c1', 'c2', 'c4']);
+    expect(marksFor(turn, start.draft).legal).toEqual(things('c1', 'c2', 'c4'));
 
     const from = play(turn, pick({ action: 'move' }), at('c1'));
     expect(from.stage).toMatchObject({ at: 'choose', facet: 'to' });
-    expect(marksFor(turn, from.draft)).toMatchObject({ from: 'c1', legal: new Set(['c2', 'c4', 'c5']) });
+    const marks = marksFor(turn, from.draft);
+    expect(marks.chosen).toContain('clearing:c1');
+    expect(marks.legal).toEqual(things('c2', 'c4', 'c5'));
 
     const to = play(turn, pick({ action: 'move' }), at('c1'), at('c5'));
-    expect(to.stage).toMatchObject({ at: 'amount', value: 1, param: { min: 1, max: 3 } });
-    expect(marksFor(turn, to.draft)).toMatchObject({ from: 'c1', to: 'c5' });
+    expect(to.stage).toMatchObject({ at: 'amount', param: { min: 1, max: 3 } });
+    expect(marksFor(turn, to.draft).arrow).toEqual({ from: 'clearing:c1', to: 'clearing:c5' });
 
-    const { chosen, draft } = play(
-      turn,
-      pick({ action: 'move' }),
-      at('c1'),
-      at('c5'),
-      { type: 'amount', value: 2 },
-      confirm,
-    );
-    expect(chosen).toEqual({ optionId: 'move:c1:c5', param: 2 });
-    expect(draft).toEqual(emptyDraft);
+    const done = play(turn, pick({ action: 'move' }), at('c1'), at('c5'), { type: 'amount', value: 2 });
+    expect(done.chosen).toEqual({ optionId: 'move:c1:c5', param: 2 });
+    expect(done.draft).toEqual(emptyDraft);
   });
 
   test.each([
@@ -53,15 +62,23 @@ describe('moving', () => {
     [99, 3],
     [2.4, 2],
   ])('an amount of %d is kept within the limits', (value, expected) => {
-    const r = play(
-      turn,
-      pick({ from: 'clearing:c1', to: 'clearing:c5' }),
-      { type: 'amount', value },
-      confirm,
-    );
+    const r = play(turn, pick({ from: 'clearing:c1', to: 'clearing:c5' }), { type: 'amount', value });
     expect(r.chosen?.param).toBe(expected);
     const option = turn.options.find((o) => o.id === 'move:c1:c5');
     expect(validParam(option?.param, r.chosen?.param)).toBe(true);
+  });
+
+  test('two clicks on the map are enough, and a single warrior goes at once', () => {
+    const look = play(turn, at('c1'));
+    expect(marksFor(turn, look.draft)).toMatchObject({
+      chosen: things('c1'),
+      legal: things('c2', 'c4', 'c5'),
+    });
+    expect(play(turn, at('c1'), at('c5')).stage).toMatchObject({
+      at: 'amount',
+      option: { id: 'move:c1:c5' },
+    });
+    expect(play(turn, at('c4'), at('c1')).chosen).toEqual({ optionId: 'move:c4:c1', param: 1 });
   });
 
   test('a clearing that is not a legal place changes nothing', () => {
@@ -70,8 +87,8 @@ describe('moving', () => {
   });
 
   test('one gesture can fix everything, as dropping a piece will', () => {
-    const drop = pick({ subject: 'warrior:0', from: 'clearing:c1', to: 'clearing:c4' });
-    expect(play(turn, drop).stage).toMatchObject({ at: 'amount', option: { id: 'move:c1:c4' } });
+    const drop = pick({ subject: 'warrior:0', from: 'clearing:c1', to: 'clearing:c5' });
+    expect(play(turn, drop).stage).toMatchObject({ at: 'amount', option: { id: 'move:c1:c5' } });
   });
 });
 
@@ -95,7 +112,7 @@ describe('battling', () => {
 describe('starting from the board', () => {
   test('a clearing shows what can be done there', () => {
     const { stage } = play(turn, at('c1'));
-    expect(stage).toMatchObject({ at: 'look', clearing: 'c1' });
+    expect(stage).toMatchObject({ at: 'look', thing: 'clearing:c1' });
     expect(stage.at === 'look' && stage.choices.map((c) => c.picks)).toEqual([
       { action: 'move', from: 'clearing:c1' },
       { action: 'move', to: 'clearing:c1' },
@@ -106,8 +123,8 @@ describe('starting from the board', () => {
     expect(play(turn, at('c1'), at('c1')).stage).toEqual({ at: 'start' });
   });
   test('carries on from there', () => {
-    const { stage } = play(turn, at('c1'), pick({ action: 'move', from: 'clearing:c1' }), at('c4'));
-    expect(stage).toMatchObject({ at: 'amount', option: { id: 'move:c1:c4' } });
+    const { stage } = play(turn, at('c1'), pick({ action: 'move', from: 'clearing:c1' }), at('c5'));
+    expect(stage).toMatchObject({ at: 'amount', option: { id: 'move:c1:c5' } });
   });
 });
 
@@ -143,6 +160,104 @@ describe('at once', () => {
   test('confirming before anything is chosen does nothing', () => {
     expect(play(turn, confirm).chosen).toBeUndefined();
   });
+});
+
+/** A question made for the test, about options that the practice factions don't have. */
+const ask = (options: Partial<Option>[], unavailable: Decision['unavailable'] = []): Decision => ({
+  id: '9.0',
+  seat: 0,
+  kind: 'test',
+  lawRef: '1',
+  prompt: '',
+  options: options.map((o, i) => ({ id: `o${i}`, action: 'do', label: 'Do it', ...o })),
+  unavailable,
+});
+const place = (clearing: string) => ({ at: 'clearing', clearing }) as const;
+const held = (id: string) => ({ type: 'card', card: id }) as const;
+
+describe('questions about one thing', () => {
+  const march = ask([
+    { action: 'move', to: place('c1') },
+    { action: 'move', to: place('c2') },
+    { id: 'stop', action: 'stop', label: 'Stop' },
+  ]);
+  test('are asked at once, with the way out next to them', () => {
+    expect(stageOf(march, emptyDraft)).toMatchObject({ at: 'choose', facet: 'to', others: [{ id: 'stop' }] });
+    expect(marksFor(march, emptyDraft).legal).toEqual(things('c1', 'c2'));
+    expect(play(march, at('c2')).chosen).toEqual({ optionId: 'o1' });
+    expect(play(march, pick({ id: 'stop' })).chosen).toEqual({ optionId: 'stop' });
+  });
+  test('but not if that would hide an action that is unavailable', () => {
+    const d = ask(march.options, [{ action: 'battle', reason: 'No', lawRef: '4.3' }]);
+    expect(stageOf(d, emptyDraft)).toEqual({ at: 'start' });
+  });
+});
+
+describe('cards', () => {
+  const pile = (name: string) => ({ at: 'pile', seat: 0, pile: name }) as const;
+  const decree = ask([
+    { action: 'add', subject: held('anvil-fox-1'), to: pile('move') },
+    { action: 'add', subject: held('anvil-fox-1'), to: pile('battle') },
+    { action: 'add', subject: held('root-tea-mouse-1'), to: pile('move') },
+    { action: 'add', subject: held('root-tea-mouse-1'), to: pile('battle') },
+  ]);
+  test('can be clicked, and then ask for the rest', () => {
+    const { stage } = play(decree, card('anvil-fox-1'));
+    expect(stage).toMatchObject({ at: 'choose', facet: 'to' });
+    expect(play(decree, card('anvil-fox-1'), pick({ to: 'pile:battle:0' })).chosen).toEqual({
+      optionId: 'o1',
+    });
+  });
+  test('and a clearing can be clicked in either order', () => {
+    const d = ask([
+      { action: 'overwork', subject: held('anvil-fox-1'), to: place('c1') },
+      { action: 'overwork', subject: held('anvil-fox-1'), to: place('c6') },
+      { action: 'end' },
+      { action: 'craft', subject: held('anvil-fox-1') },
+    ]);
+    for (const clicks of [
+      [card('anvil-fox-1'), at('c6')],
+      [at('c6'), card('anvil-fox-1')],
+    ]) {
+      const { stage } = play(d, ...clicks);
+      // Nobody has said that they want to overwork, so it isn't done behind their back.
+      expect(stage).toMatchObject({ at: 'confirm', option: { id: 'o1' } });
+      expect(play(d, ...clicks, confirm).chosen).toEqual({ optionId: 'o1' });
+    }
+  });
+});
+
+describe('spreading an amount', () => {
+  const allocate = ask([{ param: { type: 'allocate', total: 3, max: { c1: 2, c4: 2 } } }]);
+  test('by clicking the map, never beyond what there is', () => {
+    const some = play(allocate, at('c1'), at('c1'));
+    expect(some.stage).toMatchObject({ at: 'spread', left: 1 });
+    expect(marksFor(allocate, some.draft).amounts.get('clearing:c1')).toEqual({ value: 2, max: 2 });
+    expect(play(allocate, at('c1'), confirm).chosen).toBeUndefined();
+    const { chosen } = play(allocate, at('c1'), at('c1'), at('c4'), confirm);
+    expect(chosen).toEqual({ optionId: 'o0', param: { c1: 2, c4: 1 } });
+    expect(validParam(allocate.options[0]?.param, chosen?.param)).toBe(true);
+  });
+  test('by buttons, both ways', () => {
+    const add = (key: string, by: 1 | -1): Gesture => ({ type: 'add', key, by });
+    const gestures = [add('c4', 1), add('c4', 1), add('c4', 1), add('c4', -1), add('c1', 1), add('c1', 1)];
+    expect(play(allocate, ...gestures, confirm).chosen?.param).toEqual({ c1: 2, c4: 1 });
+  });
+  test('a set of cards is a list', () => {
+    const d = ask([{ param: { type: 'subset', size: 1, of: ['anvil-fox-1', 'root-tea-mouse-1'] } }]);
+    const { chosen } = play(d, card('anvil-fox-1'), card('anvil-fox-1'), card('root-tea-mouse-1'), confirm);
+    expect(chosen).toEqual({ optionId: 'o0', param: ['root-tea-mouse-1'] });
+  });
+  test('without a choice there is nothing to ask', () => {
+    const d = ask([{ param: { type: 'allocate', total: 4, max: { c1: 2, c4: 2 } } }, { action: 'end' }]);
+    expect(play(d, pick({ action: 'do' })).chosen?.param).toEqual({ c1: 2, c4: 2 });
+  });
+});
+
+test('a choice that causes turmoil has to be confirmed', () => {
+  const d = ask([{ action: 'turmoil', causesTurmoil: true }, { action: 'move' }]);
+  expect(play(d, pick({ action: 'turmoil' }))).toMatchObject({ chosen: undefined, stage: { at: 'confirm' } });
+  expect(play(d, pick({ action: 'turmoil' }), confirm).chosen).toEqual({ optionId: 'o0' });
 });
 
 test('an intent names the decision it was made for', () => {

@@ -1,7 +1,7 @@
 const LAW = 'https://rules.ledergames.com/?product=root';
 
 export function LawRef({ rule }: { rule: string }) {
-  if (rule === 'practice') return <span className="text-xs whitespace-nowrap opacity-80">practice rule</span>;
+  if (!/^\d/.test(rule)) return null;
   return (
     <a
       href={LAW}

@@ -5,12 +5,12 @@ export interface Point {
   x: number;
   y: number;
 }
-export const CLEARING = { width: 160, height: 130, corner: 38 };
+export const CLEARING = { width: 160, height: 134, corner: 38 };
 /** The label with suit and number sits on the top edge, and sticks out by half of this. */
 export const LABEL_HEIGHT = 30;
 export const PATH_WIDTH = 18;
 export const RIVER_WIDTH = 26;
-/** Kept free of trees, for the letter now and for a pawn later. */
+/** Kept free of trees, for its letter or a pawn. */
 export const FOREST_SPOT = 26;
 /** The shortest arrow that still looks like one. */
 const ARROW = 32;
@@ -18,7 +18,7 @@ const ARROW = 32;
 /** Distance between neighbouring spots, for up to four players side by side. */
 const SPOT = 36;
 /** From top to bottom: warriors, a row for tokens and pawns, and building slots. */
-export const ROWS = { warriors: -26, tokens: 9, slots: 41 };
+export const ROWS = { warriors: -28, tokens: 9, slots: 44 };
 
 /** Each seat has a fixed spot in every clearing, so pieces never shuffle around when others come and go. */
 export const spotFor = (seat: Seat, seats: number): Point => ({
@@ -28,6 +28,19 @@ export const spotFor = (seat: Seat, seats: number): Point => ({
 export const SLOT = 34;
 export const slotSpots = (slots: number): Point[] =>
   Array.from({ length: slots }, (_, i) => ({ x: (i - (slots - 1) / 2) * (SLOT + 9), y: ROWS.slots }));
+
+export const TOKEN = 30;
+/** Extra width for the number beside several tokens of a kind. */
+const TOKEN_COUNT = 15;
+/** Side by side in the middle of their row. */
+export function tokenSpots(groups: { count: number }[]): Point[] {
+  const widths = groups.map(({ count }) => TOKEN + 3 + (count > 1 ? TOKEN_COUNT : 0));
+  let x = -widths.reduce((a, b) => a + b, 0) / 2;
+  return widths.map((width) => {
+    x += width;
+    return { x: x - width + TOKEN / 2 + 1.5, y: ROWS.tokens };
+  });
+}
 
 export interface Layout {
   width: number;
@@ -42,7 +55,7 @@ export interface Layout {
  * keeps every path and forest as it is while leaving text large enough to read.
  */
 export function layoutFor(map: MapInfo, narrow: boolean): Layout {
-  const stretch = narrow ? { x: 0.56, y: 1.45 } : { x: 1, y: 1 };
+  const stretch = narrow ? { x: 0.56, y: 1.47 } : { x: 1, y: 1 };
   const side = CLEARING.width / 2 + (narrow ? 6 : 12);
   const top = (CLEARING.height + LABEL_HEIGHT) / 2 + 8;
   const bottom = CLEARING.height / 2 + 10;

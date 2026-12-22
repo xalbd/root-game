@@ -242,9 +242,11 @@ test('so do they with the Vagabond', () => {
   for (const e of ['ruinRemoved', 'victoryChanged', 'itemsChanged']) expect(events).toContain(e);
 }, 60_000);
 
-test('so do players of the practice game', () => {
+test('so do players of the practice faction', () => {
   for (let seed = 1; seed <= 20; seed++) {
     const players = 2 + (seed % 3);
-    playBots(rules, setUp(TOY_FACTIONS.slice(0, players), [seed, 2, 3, 4]), seed, MAX_STEPS);
+    const start = setUp(TOY_FACTIONS.slice(0, players), [seed, 2, 3, 4]);
+    start.setup.targetScore = 10; // they score too slowly for more
+    playBots(rules, start, seed, MAX_STEPS);
   }
 });

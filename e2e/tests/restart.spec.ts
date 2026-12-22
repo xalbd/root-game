@@ -1,21 +1,21 @@
 import { OwnServer, PORT } from '../server.ts';
 import { expect, test } from './fixtures.ts';
-import { attackInTheMiddle, change, startGame } from './play.ts';
+import { change, startGame, untilActing } from './play.ts';
 
 const server = new OwnServer(PORT + 1, 'restart');
 test.beforeAll(() => server.start());
 test.afterAll(() => server.remove());
 
 test('a game survives a crash of the server', async ({ meet }) => {
-  const { first, second, players } = await startGame(meet, server.url);
-  await change(players, () => first.button('Draw a card').click());
-  await change(players, () => attackInTheMiddle(first, second));
+  const { cats, players } = await startGame(meet, server.url);
+  await untilActing(cats, players);
+  await change(players, () => cats.button(/^Recruit/).click());
   const hands = await Promise.all(players.map((p) => p.cards()));
 
   await server.crash();
   for (const p of players)
     await expect(p.page.getByText('Connection lost, so this may be out of date')).toBeVisible();
-  await expect(second.button('No ambush')).toBeDisabled();
+  await expect(cats.button('End turn')).toBeDisabled();
   await server.start();
   for (const p of players) {
     await expect(p.page.getByRole('status').filter({ hasText: 'Connected' })).toBeVisible({
@@ -26,7 +26,8 @@ test('a game survives a crash of the server', async ({ meet }) => {
   }
 
   expect(await Promise.all(players.map((p) => p.cards()))).toEqual(hands);
-  await change(players, () => second.button('No ambush').click());
-  await expect(first.log).toContainText(`${second.name} played no ambush.`);
-  await expect(first.actions.getByRole('heading')).toHaveText('Choose an action (1 left)');
+  await expect(cats.actions.getByRole('heading')).toContainText('2 left');
+  await cats.button('End turn').click();
+  await change(players, () => cats.button('End turn').click());
+  for (const p of players) await expect(p.log).toContainText('Ann drew');
 });

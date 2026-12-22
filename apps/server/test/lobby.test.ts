@@ -37,7 +37,7 @@ test('only an explicit join takes a place, and others see it at once', async () 
   const { playerId, token } = await joinRoom(code, '  Ann  ');
   expect(token).toMatch(/^[0-9a-f]{48}$/);
   const { players } = await watcher.state((s) => s.players.length > 0);
-  expect(players).toEqual([{ id: playerId, name: 'Ann', seat: null, connected: false }]);
+  expect(players).toEqual([{ id: playerId, name: 'Ann', seat: null, faction: null, connected: false }]);
 });
 
 test('only a hash of the token is stored', async () => {
@@ -90,20 +90,58 @@ test('nobody can join, or start again, after the start', async () => {
   expect(await seats[1]?.error()).toMatchObject({ error: 'already-started' });
 });
 
-test('starting takes two players, and one of them has to press the button', async () => {
+test('starting takes two players with a faction, and one of them has to press the button', async () => {
   const code = await createRoom();
   const ann = await Tab.enter(code, (await joinRoom(code, 'Ann')).token);
+  ann.chooseFaction('orange');
   ann.send({ type: 'start' });
   expect(await ann.error()).toMatchObject({ error: 'not-enough-players' });
   ann.send({ type: 'undo', expectedVersion: 0, mode: 'free' });
   expect(await ann.error()).toMatchObject({ error: 'not-started' });
-  await joinRoom(code, 'Bob');
+  const bob = await Tab.enter(code, (await joinRoom(code, 'Bob')).token);
+  ann.send({ type: 'start' });
+  expect(await ann.error()).toMatchObject({ error: 'refused', detail: 'faction-missing' });
+  bob.chooseFaction('blue');
+  await ann.state((s) => s.players.every((p) => p.faction !== null));
   const spectator = await Tab.enter(code);
   spectator.send({ type: 'start' });
   expect(await spectator.error()).toMatchObject({ error: 'not-a-player' });
   ann.send({ type: 'start' });
   const { players } = await ann.state((s) => s.status === 'playing');
   expect(players.map((p) => p.seat).sort()).toEqual([0, 1]);
+});
+
+test('each faction is played by one player, who can change it until the start', async () => {
+  const code = await createRoom();
+  const ann = await Tab.enter(code, (await joinRoom(code, 'Ann')).token);
+  const bob = await Tab.enter(code, (await joinRoom(code, 'Bob')).token);
+  const watcher = await Tab.enter(code);
+  const chosen = (...factions: (string | null)[]) =>
+    watcher.state((s) => s.players.map((p) => p.faction).join() === factions.join());
+
+  ann.chooseFaction('marquise');
+  await chosen('marquise', null);
+  bob.chooseFaction('marquise');
+  expect(await bob.error()).toMatchObject({ error: 'refused', detail: 'faction-taken' });
+  bob.chooseFaction('lizards');
+  expect(await bob.error()).toMatchObject({ error: 'refused', detail: 'no-such-faction' });
+  watcher.chooseFaction('eyrie');
+  expect(await watcher.error()).toMatchObject({ error: 'not-a-player' });
+
+  ann.chooseFaction('orange');
+  await chosen('orange', null);
+  bob.chooseFaction('marquise');
+  await chosen('orange', 'marquise');
+  bob.chooseFaction(null);
+  await chosen('orange', null);
+  bob.chooseFaction('blue');
+  await chosen('orange', 'blue');
+
+  ann.send({ type: 'start' });
+  const { players, view } = await bob.state((s) => s.status === 'playing');
+  for (const { faction, seat } of players) expect(view?.seats[seat ?? -1]?.faction).toBe(faction);
+  ann.chooseFaction('green');
+  expect(await ann.error()).toMatchObject({ error: 'already-started' });
 });
 
 test('law 5.1.1: seats are shuffled', async () => {
@@ -216,6 +254,10 @@ test('nobody can be removed once the game has started', async () => {
   const ann = await joinRoom(code, 'Ann');
   const bob = await joinRoom(code, 'Bob');
   const tab = await Tab.enter(code, ann.token);
+  const bobTab = await Tab.enter(code, bob.token);
+  tab.chooseFaction('orange');
+  bobTab.chooseFaction('blue');
+  await tab.state((s) => s.players.every((p) => p.faction !== null));
   tab.send({ type: 'start' });
   await tab.state((s) => s.status === 'playing');
   tab.send({ type: 'removePlayer', playerId: bob.playerId });

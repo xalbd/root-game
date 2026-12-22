@@ -1,6 +1,6 @@
 import type { Option, Unavailable } from '../../core/decisions.ts';
 import type { FactionModule, FrameHandler, Game } from '../../core/module.ts';
-import type { ClearingId, FactionId, Seat } from '../../core/types.ts';
+import type { ClearingId, FactionId, GameState, Seat } from '../../core/types.ts';
 import { battleOptions, moveOptions, takeBattle, takeMove } from '../../rules/actions.ts';
 import { drawCards } from '../../rules/cards.ts';
 import { inClearing, placePieces } from '../../rules/pieces.ts';
@@ -10,15 +10,15 @@ const ACTIONS_PER_TURN = 3;
 /** The corners. The first two are opposite each other. */
 const HOMES = ['c1', 'c12', 'c3', 'c9'];
 /** Everybody starts with warriors here too, so that there is something to fight over at once. */
-export const MEETING_PLACE = 'c6';
+const MEETING_PLACE = 'c6';
 
-export function homeOf(seat: Seat): ClearingId {
+function homeOf(seat: Seat): ClearingId {
   const home = HOMES[seat];
   if (!home) throw new Error(`no home for seat ${seat}`);
   return home;
 }
 
-/** A stand-in until the real factions arrive: three actions from move, battle, recruit and draw. */
+/** Only for tests of the server and the client: three actions from move, battle, recruit and draw. */
 const daylight: FrameHandler = {
   enter(c, f) {
     const { seat } = c.s.turn;
@@ -123,3 +123,15 @@ export const practiceFaction = (id: FactionId): FactionModule => ({
     }),
   },
 });
+
+/** Tests rearrange the board before the first decision, so this is done before the game begins. */
+export function arrangePractice(s: GameState, practising: readonly FactionId[]) {
+  s.seats.forEach(({ faction, supply }, seat) => {
+    if (!practising.includes(faction)) return;
+    supply.warrior = (supply.warrior ?? 0) - 6;
+    for (const [at, count] of [[homeOf(seat), 4] as const, [MEETING_PLACE, 2] as const]) {
+      const { warriors } = s.board[at] ?? {};
+      if (warriors) warriors[seat] = count;
+    }
+  });
+}

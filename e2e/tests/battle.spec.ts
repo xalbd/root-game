@@ -1,55 +1,37 @@
 import { expect, test } from './fixtures.ts';
-import type { Person } from './person.ts';
-import { attackInTheMiddle, change, SHARED, startGame, whoDecides } from './play.ts';
-
-const FITS_THE_MIDDLE = /^Ambush! \((Fox|Bird)\)$/;
-
-/** Draw and end turns until the player to act faces someone who can ambush them in the clearing they share. */
-async function untilAmbushIsPossible(players: Person[]) {
-  for (;;) {
-    const attacker = await whoDecides(players);
-    const defender = players.find((p) => p !== attacker) as Person;
-    const card = (await defender.cards()).find((name) => FITS_THE_MIDDLE.test(name));
-    const canAct = !(await attacker.actions.getByRole('heading', { name: 'No actions left' }).isVisible());
-    if (card && canAct) return { attacker, defender, card };
-    const draw = attacker.button('Draw a card');
-    await change(players, () => (canAct ? draw : attacker.button('End turn')).click());
-  }
-}
+import { attack, change, choose, startGame, untilActing, whoDecides } from './play.ts';
 
 test('the defender is asked about an ambush while the attacker only sees that they wait', async ({
   meet,
 }) => {
-  const { players } = await startGame(meet);
-  const { attacker, defender, card } = await untilAmbushIsPossible(players);
-  await change(players, () => attackInTheMiddle(attacker, defender));
-
-  await expect(attacker.banner).toContainText('Your turn, on hold');
-  await expect(attacker.banner).toContainText(`Waiting on ${defender.name}: deciding whether to ambush`);
-  await expect(attacker.actions).toContainText('Nothing for you to do right now.');
-  await expect(attacker.page.getByText(/Play Ambush|No ambush/)).toHaveCount(0);
-
-  await expect(defender.banner).toContainText('Your decision');
-  await expect(defender.actions.getByRole('heading')).toHaveText('Battle in Fox 6 (centre left)');
-  await change(players, () =>
-    defender.actions
-      .getByRole('button', { name: `Play ${card}` })
-      .first()
-      .click(),
-  );
-
-  // The attacker holds cards, so they are always asked to foil it.
-  await expect(defender.banner).toContainText(
-    `Waiting on ${attacker.name}: deciding whether to foil the ambush`,
-  );
-  await change(players, () => attacker.button('Take the hits').click());
-  for (const p of players) {
-    await expect(p.log).toContainText(`${defender.name} ambushed with ${card}.`);
-    await expect(p.clearing(SHARED)).toHaveAccessibleName(
-      new RegExp(`^Fox 6 .centre left.\\. ${defender.name}: 2`),
-    );
-    expect(await p.score(defender.name)).toBe(2);
-    expect(await p.score(attacker.name)).toBe(0);
+  const { cats, birds, players } = await startGame(meet);
+  // The Eyrie are asked only while they hold a card, so a turn without one goes by.
+  for (;;) {
+    await untilActing(cats, players);
+    await attack(cats, birds, players);
+    if (await birds.button('No ambush').isVisible()) break;
+    await expect(async () => {
+      expect(await birds.cards()).toHaveLength(0);
+    }).toPass();
+    while ((await whoDecides(players)) === cats) await change(players, () => choose(cats));
   }
-  await expect(attacker.banner.getByRole('heading')).toHaveText(/Your turn$/);
+
+  await expect(cats.banner).toContainText('Your turn, on hold');
+  await expect(cats.banner).toContainText('Waiting on Bob: deciding whether to ambush');
+  await expect(cats.actions).toContainText('Nothing for you to do right now.');
+  await expect(cats.page.getByText(/Play Ambush|No ambush/)).toHaveCount(0);
+
+  await expect(birds.banner).toContainText('Your decision');
+  for (const p of players) {
+    const battle = p.actions.getByRole('region', { name: 'Battle' });
+    await expect(battle).toContainText('Ann');
+    await expect(battle).toContainText('Bob');
+    await expect(p.page.getByRole('button', { name: /battle here now/ })).toHaveCount(1);
+  }
+  await change(players, () => birds.button('No ambush').click());
+  for (const p of players) {
+    await expect(p.log).toContainText('Ann attacked Bob in');
+    await expect(p.log).toContainText('Bob played no ambush.');
+    await expect(p.log).toContainText(/Dice: \d and \d\./);
+  }
 });

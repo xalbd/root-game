@@ -1,9 +1,10 @@
 import type { ClearingId, MapInfo, PlayerView } from '@root/engine';
 import { useMemo, useRef } from 'react';
-import type { Marks } from '../lib/choose.ts';
+import { clearingOfThing, clearingThing, type Marks, type Thing } from '../lib/choose.ts';
 import type { Names } from '../lib/names.ts';
 import { between, type Layout, layoutFor } from './boardGeometry.ts';
 import { Clearing } from './Clearing.tsx';
+import { Forest } from './Forest.tsx';
 import { Scenery } from './Scenery.tsx';
 import { useIsNarrow } from './useIsNarrow.ts';
 
@@ -15,17 +16,18 @@ interface Props {
   battleAt: ClearingId | null;
   /** False when there is nothing for this viewer to choose. */
   active: boolean;
-  onClearing: (id: ClearingId) => void;
+  onThing: (thing: Thing) => void;
 }
 
 /** Below this width in pixels, text on the landscape board would be too small to read. */
 const NARROW = 600;
 
-export function Board({ map, view, names, marks, battleAt, active, onClearing }: Props) {
+export function Board({ map, view, names, marks, battleAt, active, onThing }: Props) {
   const ref = useRef<SVGSVGElement>(null);
   const narrow = useIsNarrow(ref, NARROW);
   const layout = useMemo(() => layoutFor(map, narrow), [map, narrow]);
   const scenery = useMemo(() => <Scenery map={map} layout={layout} />, [map, layout]);
+  const [from, to] = [marks.arrow?.from, marks.arrow?.to].map((x) => (x ? clearingOfThing(x) : null));
   return (
     // biome-ignore lint/a11y/useSemanticElements: a fieldset can't hold SVG content
     <svg
@@ -44,15 +46,24 @@ export function Board({ map, view, names, marks, battleAt, active, onClearing }:
               key={place.id}
               {...{ clearing, place, view, names, active }}
               at={layout.at(place.id)}
-              legal={marks.legal.has(place.id)}
-              chosen={[marks.from, marks.to, marks.look].includes(place.id)}
+              legal={marks.legal.has(clearingThing(place.id))}
+              chosen={marks.chosen.has(clearingThing(place.id))}
+              amount={marks.amounts.get(clearingThing(place.id))}
               battle={place.id === battleAt}
-              onChoose={() => onClearing(place.id)}
+              onChoose={() => onThing(clearingThing(place.id))}
             />
           )
         );
       })}
-      {marks.from && marks.to && <Arrow layout={layout} from={marks.from} to={marks.to} />}
+      {map.forests.map((forest) => (
+        <Forest
+          key={forest.id}
+          id={forest.id}
+          at={layout.place(forest)}
+          {...{ view, names, marks, onThing }}
+        />
+      ))}
+      {from && to && <Arrow layout={layout} from={from} to={to} />}
     </svg>
   );
 }

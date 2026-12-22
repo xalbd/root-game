@@ -1,9 +1,18 @@
-import type { PlayerView } from '@root/engine';
-import { useEffect, useRef } from 'react';
-import type { LogGroup } from '../lib/log.ts';
+import type { PlayerView, Seat } from '@root/engine';
+import { useEffect, useRef, useState } from 'react';
+import { type LogGroup, sinceLastTurn } from '../lib/log.ts';
 import { PlayerMark } from './PlayerMark.tsx';
 
-export function Log({ groups, seats }: { groups: LogGroup[]; seats: PlayerView['seats'] }) {
+interface Props {
+  groups: LogGroup[];
+  seats: PlayerView['seats'];
+  you: Seat | null;
+}
+
+export function Log({ groups, seats, you }: Props) {
+  const [recent, setRecent] = useState(false);
+  const since = sinceLastTurn(groups, you);
+  const shown = recent && since !== null ? groups.filter((g) => g.key >= since) : groups;
   const list = useRef<HTMLOListElement>(null);
   const lines = groups.reduce((n, g) => n + g.lines.length, 0);
   const latest = groups.at(-1)?.lines.at(-1);
@@ -11,13 +20,25 @@ export function Log({ groups, seats }: { groups: LogGroup[]; seats: PlayerView['
   // biome-ignore lint/correctness/useExhaustiveDependencies: follow the newest line
   useEffect(() => {
     list.current?.scrollTo({ top: list.current.scrollHeight });
-  }, [lines]);
+  }, [lines, recent]);
 
   return (
-    <section aria-labelledby="log-title" className="panel flex min-h-0 flex-col">
-      <h2 id="log-title" className="border-b border-line px-3 py-2 text-sm font-semibold">
-        Log
-      </h2>
+    <section aria-labelledby="log-title" className="panel flex min-h-0 flex-1 flex-col">
+      <div className="flex min-h-10 items-center justify-between gap-2 border-b border-line px-3 py-0.5">
+        <h2 id="log-title" className="text-sm font-semibold">
+          Log
+        </h2>
+        {since !== null && (
+          <button
+            type="button"
+            className="cursor-pointer text-xs underline underline-offset-2 max-lg:min-h-9"
+            aria-pressed={recent}
+            onClick={() => setRecent(!recent)}
+          >
+            {recent ? 'Show the whole game' : 'Show since your last turn'}
+          </button>
+        )}
+      </div>
       {/* Only the newest line is announced. Reading out every change to a long list would never end. */}
       <p aria-live="polite" className="sr-only">
         {latest?.text}
@@ -26,7 +47,7 @@ export function Log({ groups, seats }: { groups: LogGroup[]; seats: PlayerView['
         ref={list}
         className="relative grid min-h-0 flex-1 content-start gap-2 overflow-y-auto p-3 text-sm max-lg:max-h-96"
       >
-        {groups.map((g) => (
+        {shown.map((g) => (
           <Group key={g.key} group={g} faction={seats.find((s) => s.seat === g.seat)?.faction} />
         ))}
       </ol>

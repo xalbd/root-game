@@ -1,12 +1,12 @@
-import type { ClearingId, Decision, Intent, Json, Option, Param, Place, Subject } from '@root/engine';
+import type { Decision, Intent, Json, Option, Param, Place, Subject } from '@root/engine';
 
 /*
  * The one place where what the player does with their hands becomes a choice the engine offered.
  *
  * Every option says what it moves, from where, to where and against whom. A gesture fixes some of those facets:
- * a button fixes the action, a click on the board fixes a place, and dropping a dragged piece will fix the subject
- * and both places at once. We narrow the options down until one is left. No rules live here: if an option
- * isn't in the list, it can't be chosen.
+ * a button fixes the action, a click on a clearing or a card fixes one of the others, and dropping a dragged piece
+ * will fix several at once. We narrow the options down until one is left, and then ask for its parameter. No rules
+ * live here: if an option isn't in the list, it can't be chosen.
  */
 
 /** In the order we ask for them. */
@@ -14,63 +14,83 @@ const FACETS = ['action', 'subject', 'from', 'to', 'target', 'card', 'id'] as co
 export type Facet = (typeof FACETS)[number];
 export type Picks = Partial<Record<Facet, string>>;
 
+/** Something on the table that can be clicked: `clearing:c1`, `forest:A`, `card:anvil-fox-1`, `item:sword-1:sword`. */
+export type Thing = string;
+export const clearingThing = (id: string): Thing => `clearing:${id}`;
+export const cardThing = (id: string): Thing => `card:${id}`;
+const parse = (kind: string, thing: Thing) =>
+  thing.startsWith(`${kind}:`) ? thing.slice(kind.length + 1) : null;
+export const clearingOfThing = (thing: Thing) => parse('clearing', thing);
+export const cardOfThing = (thing: Thing) => parse('card', thing);
+
 export interface Draft {
   /** A draft for any other decision is ignored, so an old one can never answer a new question. */
   decisionId: string | null;
-  /** The clearing being looked at, when no action has been picked yet. */
-  look: ClearingId | null;
+  /** What was clicked, when no action has been picked yet. */
+  look: Thing | null;
   /** One entry per gesture, so that Back can take off the last. */
   steps: Picks[];
   amount: number | null;
+  /** For a subset or an allocation: how many of each key. */
+  spread: Record<string, number>;
 }
-export const emptyDraft: Draft = { decisionId: null, look: null, steps: [], amount: null };
+export const emptyDraft: Draft = { decisionId: null, look: null, steps: [], amount: null, spread: {} };
 
 export type Gesture =
   | { type: 'pick'; picks: Picks }
-  | { type: 'clearing'; clearing: ClearingId }
+  | { type: 'thing'; thing: Thing }
   | { type: 'amount'; value: number }
+  /** One more or fewer of this key of a subset or an allocation. */
+  | { type: 'add'; key: string; by: 1 | -1 }
   | { type: 'confirm' }
   | { type: 'back' }
   | { type: 'cancel' };
 
 export interface Choice {
   picks: Picks;
-  /** One of the options this leads to, for labelling. */
-  example: Option;
+  /** The options this leads to. There is at least one. */
+  options: [Option, ...Option[]];
 }
 export type CountParam = Extract<Param, { type: 'count' }>;
+export type SpreadParam = Exclude<Param, { type: 'count' }>;
+export interface Spread {
+  key: string;
+  thing: Thing;
+  subject: Subject | null;
+  max: number;
+  value: number;
+}
+
 export type Stage =
   | { at: 'start' }
-  | { at: 'look'; clearing: ClearingId; choices: Choice[] }
-  | { at: 'choose'; facet: Facet; choices: Choice[] }
-  | { at: 'amount'; option: Option; param: CountParam; value: number }
-  | { at: 'confirm'; option: Option }
-  /** The option needs an input this version of the client can't ask for. */
-  | { at: 'unsupported'; option: Option };
+  | { at: 'look'; thing: Thing; choices: Choice[] }
+  /** `others` are the few options that do something else, such as declining. */
+  | { at: 'choose'; facet: Facet; choices: Choice[]; others: Option[]; known: Picks; example: Option }
+  | { at: 'amount'; option: Option; param: CountParam }
+  | { at: 'spread'; option: Option; param: SpreadParam; spread: Spread[]; left: number; others: Option[] }
+  | { at: 'confirm'; option: Option; amount: number | null };
 
-/** `clearing:nw`, `card:bake-sale-1`: what it is, then its other fields. */
-function keyOf(x: Place | Subject): string {
+/** `clearing:c1`, `card:anvil-fox-1`: what it is, then its other fields. */
+export function thingOf(x: Place | Subject): Thing {
   const kind = 'at' in x ? x.at : x.type;
   const rest = Object.entries(x).filter(([field]) => field !== 'at' && field !== 'type');
   return [kind, ...rest.sort(([a], [b]) => (a < b ? -1 : 1)).map(([, value]) => value)].join(':');
 }
-export const clearingOf = (p: Place | undefined): ClearingId | null =>
-  p?.at === 'clearing' ? p.clearing : null;
 
 function facetOf(o: Option, facet: Facet): string {
   switch (facet) {
     case 'action':
       return o.action;
     case 'subject':
-      return o.subject ? keyOf(o.subject) : '';
+      return o.subject ? thingOf(o.subject) : '';
     case 'from':
-      return o.from ? keyOf(o.from) : '';
+      return o.from ? thingOf(o.from) : '';
     case 'to':
-      return o.to ? keyOf(o.to) : '';
+      return o.to ? thingOf(o.to) : '';
     case 'target':
       return o.target === undefined ? '' : String(o.target);
     case 'card':
-      return o.card ?? '';
+      return o.card === undefined ? '' : cardThing(o.card);
     case 'id':
       return o.id;
   }
@@ -78,131 +98,307 @@ function facetOf(o: Option, facet: Facet): string {
 
 const fits = (o: Option, picks: Picks) =>
   FACETS.every((f) => picks[f] === undefined || picks[f] === facetOf(o, f));
-
-function matching(d: Decision, draft: Draft): Option[] {
-  return d.options.filter((o) => draft.steps.every((picks) => fits(o, picks)));
-}
+const narrow = (options: Option[], steps: Picks[]) =>
+  options.filter((o) => steps.every((picks) => fits(o, picks)));
+const known = (steps: Picks[]): Picks => Object.assign({}, ...steps);
 
 function choicesFor(options: Option[], facet: Facet): Choice[] {
-  const byValue = new Map<string, Option>();
-  for (const o of options) if (!byValue.has(facetOf(o, facet))) byValue.set(facetOf(o, facet), o);
-  return [...byValue].map(([value, example]) => ({ picks: { [facet]: value }, example }));
+  return [...Map.groupBy(options, (o) => facetOf(o, facet))].map(([value, group]) => ({
+    picks: { [facet]: value },
+    options: group as Choice['options'],
+  }));
 }
+const varies = (options: Option[], facet: Facet) =>
+  options.some((o) => facetOf(o, facet) !== facetOf(options[0] as Option, facet));
 
-/** What can be done with a clearing: leave it, enter it, or act in it. */
-function choicesAt(d: Decision, clearing: ClearingId): Choice[] {
+/* What the keys of a subset or an allocation are. Without a subject they are ids of clearings or cards. */
+function subjectOfKey(param: SpreadParam, key: string): Subject | null {
+  return param.keys?.[key] ?? null;
+}
+function thingOfKey(param: SpreadParam, key: string): Thing {
+  const subject = subjectOfKey(param, key);
+  if (subject) return thingOf(subject);
+  return param.type === 'subset' ? cardThing(key) : clearingThing(key);
+}
+export const totalOf = (p: SpreadParam) => (p.type === 'subset' ? p.size : p.total);
+
+function spreadOf(param: SpreadParam, values: Record<string, number>): Spread[] {
+  const limits: [string, number][] =
+    param.type === 'subset' ? param.of.map((key) => [key, 1]) : Object.entries(param.max);
+  return limits.map(([key, max]) => ({
+    key,
+    thing: thingOfKey(param, key),
+    subject: subjectOfKey(param, key),
+    max,
+    value: Math.min(max, values[key] ?? 0),
+  }));
+}
+const isSpread = (p: Param | undefined): p is SpreadParam => p !== undefined && p.type !== 'count';
+export const mentions = (o: Option, thing: Thing): boolean =>
+  FACETS.some((f) => facetOf(o, f) === thing) ||
+  (isSpread(o.param) && spreadOf(o.param, {}).some((s) => s.thing === thing));
+
+/** What can be done with something: leave it, enter it, spend it, or act in it. */
+export function choicesAt(d: Decision, thing: Thing): Choice[] {
   const found = new Map<string, Choice>();
-  for (const facet of ['from', 'to'] as const) {
-    for (const example of d.options) {
-      if (clearingOf(example[facet]) !== clearing) continue;
-      const picks = { action: example.action, [facet]: `clearing:${clearing}` };
-      const key = JSON.stringify(picks);
-      if (!found.has(key)) found.set(key, { picks, example });
-    }
+  const add = (o: Option, picks: Picks) => {
+    const key = JSON.stringify(picks);
+    const same = found.get(key);
+    if (same) same.options.push(o);
+    else found.set(key, { picks, options: [o] });
+  };
+  for (const facet of ['subject', 'from', 'to', 'card'] as const) {
+    for (const o of d.options) if (facetOf(o, facet) === thing) add(o, { action: o.action, [facet]: thing });
+  }
+  for (const o of d.options) {
+    if (isSpread(o.param) && facetOf(o, 'to') !== thing && mentions(o, thing)) add(o, { action: o.action });
   }
   return [...found.values()];
 }
 
-export function stageOf(d: Decision, draft: Draft): Stage {
-  if (draft.decisionId !== d.id) return { at: 'start' };
-  if (draft.steps.length === 0) {
-    return draft.look
-      ? { at: 'look', clearing: draft.look, choices: choicesAt(d, draft.look) }
-      : { at: 'start' };
+/** Two things clicked one after the other, such as a clearing to move from and one to move to. */
+function pair(d: Decision, first: Thing, second: Thing): Picks[] | null {
+  const ways: [Facet, Facet][] = [
+    ['from', 'to'],
+    ['subject', 'to'],
+    ['card', 'to'],
+    ['subject', 'from'],
+    ['card', 'from'],
+    ['card', 'subject'],
+    ['to', 'subject'],
+    ['to', 'card'],
+    ['from', 'card'],
+    ['from', 'subject'],
+    ['subject', 'card'],
+  ];
+  for (const [a, b] of ways) {
+    const steps = [{ [a]: first }, { [b]: second }];
+    if (narrow(d.options, steps).length > 0) return steps;
   }
-  const left = matching(d, draft);
-  const [option] = left;
-  if (!option) return { at: 'start' };
-  if (left.length > 1) {
-    for (const facet of FACETS) {
-      const choices = choicesFor(left, facet);
-      if (choices.length > 1) return { at: 'choose', facet, choices };
-    }
-  }
-  const { param } = option;
-  if (!param) return { at: 'confirm', option };
-  if (param.type !== 'count') return { at: 'unsupported', option };
-  return { at: 'amount', option, param, value: clamp(draft.amount ?? param.min, param) };
+  return null;
 }
 
-const clamp = (n: number, { min, max }: CountParam) => Math.min(max, Math.max(min, Math.round(n)));
+const WAYS_OUT = ['end', 'done', 'stop', 'decline', 'continue', 'resolve', 'defer'];
+/** Moves on without doing anything else, so it comes last. */
+export const isWayOut = (action: string) => WAYS_OUT.includes(action);
 
-/** Can be sent as soon as it's picked, because the control the player pressed already said all of it. */
-export const isPlain = (o: Option) =>
-  !o.param && o.target === undefined && !(clearingOf(o.from) && clearingOf(o.to));
+/**
+ * If the question is really about one thing, such as where to place the keep or whether to march on, it is asked at
+ * once instead of behind a button. The rest are the ways out.
+ */
+function mainQuestion(d: Decision): { main: Option[]; others: Option[] } | null {
+  const groups = [...Map.groupBy(d.options, (o) => o.action).values()];
+  const isQuestion = (group: Option[]) => group.length > 1 || isSpread(group[0]?.param);
+  const [main, another] = groups.filter(isQuestion);
+  if (!main || another) return null;
+  const action = main[0]?.action;
+  if (d.unavailable.some((u) => u.action !== action)) return null;
+  const others = groups.flatMap((group) => (group === main ? [] : group));
+  return others.every((o) => isWayOut(o.action) || o.causesTurmoil) ? { main, others } : null;
+}
+
+export function stageOf(d: Decision, before: Draft): Stage {
+  const draft = before.decisionId === d.id ? before : emptyDraft;
+  if (draft.steps.length > 0) return ask(d.options, draft, []) ?? { at: 'start' };
+  if (draft.look) return { at: 'look', thing: draft.look, choices: choicesAt(d, draft.look) };
+  const question = mainQuestion(d);
+  return (question && ask(question.main, draft, question.others)) ?? { at: 'start' };
+}
+
+function ask(options: Option[], draft: Draft, others: Option[]): Stage | null {
+  const left = narrow(options, draft.steps);
+  const [option] = left;
+  if (!option) return null;
+  if (left.length > 1) {
+    const facet = FACETS.find((f) => varies(left, f)) ?? 'id';
+    const picks = { ...known(draft.steps) };
+    // What all of them share needs no question, but belongs in the wording of the next one.
+    for (const f of FACETS) if (!varies(left, f)) picks[f] ??= facetOf(option, f);
+    return { at: 'choose', facet, choices: choicesFor(left, facet), others, known: picks, example: option };
+  }
+  const { param } = option;
+  if (!param || (param.type === 'count' && draft.amount !== null))
+    return { at: 'confirm', option, amount: draft.amount };
+  if (param.type === 'count') return { at: 'amount', option, param };
+  const spread = spreadOf(param, draft.spread);
+  const used = spread.reduce((n, s) => n + s.value, 0);
+  return { at: 'spread', option, param, spread, left: totalOf(param) - used, others };
+}
+
+/** The only value there is, if the player has no choice. */
+function onlyValue(p: Param | undefined): Json | undefined {
+  if (p?.type === 'count' && p.min === p.max) return p.min;
+  if (p?.type === 'subset' && p.size === p.of.length) return p.of;
+  if (p?.type === 'allocate') {
+    const all = Object.entries(p.max);
+    if (all.length === 1) return Object.fromEntries(all.map(([key]) => [key, p.total]));
+    if (all.reduce((n, [, max]) => n + max, 0) === p.total) return p.max;
+  }
+  return undefined;
+}
 
 export interface Chosen {
   optionId: string;
   param?: Json;
 }
+/** Why an option needs a second look before it is sent, or null. */
+export type Warning = (o: Option) => string | null;
+
+/** Whether pressing one button that shows all of this option may send it. */
+export const isImmediate = (o: Option, warning: Warning) =>
+  warning(o) === null && (o.param === undefined || onlyValue(o.param) !== undefined);
 
 /** Apply a gesture. When it completes a choice, `chosen` is what to send. */
-export function perform(d: Decision, before: Draft, g: Gesture): { draft: Draft; chosen?: Chosen } {
+export function perform(
+  d: Decision,
+  before: Draft,
+  g: Gesture,
+  warning: Warning,
+): { draft: Draft; chosen?: Chosen } {
   const draft = before.decisionId === d.id ? before : { ...emptyDraft, decisionId: d.id };
   const stage = stageOf(d, draft);
+  const send = (option: Option, param: Json | undefined) => ({
+    draft: emptyDraft,
+    chosen: { optionId: option.id, ...(param === undefined ? {} : { param }) },
+  });
+  const pick = (steps: Picks[], isComplete: (o: Option) => boolean) => {
+    const next: Draft = { ...draft, steps: [...draft.steps, ...steps], amount: null, spread: {} };
+    const [option, another] = narrow(d.options, next.steps);
+    if (!option) return { draft };
+    if (another || !isImmediate(option, warning) || !isComplete(option)) return { draft: next };
+    return send(option, onlyValue(option.param));
+  };
+  /** Nothing is sent before the player has seen all of it. What they had no choice in counts as seen. */
+  const isSeen = (steps: Picks[]) => (o: Option) => {
+    const all = known([...draft.steps, ...steps]);
+    const alike = d.options.filter((x) => x.action === o.action);
+    const isMove = o.from?.at === 'clearing' && o.to?.at === 'clearing' && all.from && all.to;
+    const isAsked = all.action !== undefined || alike.length === d.options.length;
+    if (!isAsked && !isMove && !mainQuestion(d)?.main.includes(o)) return false;
+    return FACETS.every((f) => f === 'action' || f === 'id' || all[f] !== undefined || !varies(alike, f));
+  };
+
   switch (g.type) {
     case 'cancel':
       return { draft: emptyDraft };
     case 'back':
+      if (draft.amount !== null) return { draft: { ...draft, amount: null } };
       return draft.steps.length === 0
         ? { draft: emptyDraft }
-        : { draft: { ...draft, steps: draft.steps.slice(0, -1), amount: null } };
-    case 'amount':
-      return stage.at === 'amount' ? { draft: { ...draft, amount: clamp(g.value, stage.param) } } : { draft };
+        : { draft: { ...draft, steps: draft.steps.slice(0, -1), spread: {} } };
     case 'pick': {
-      const next = { ...draft, steps: [...draft.steps, g.picks], amount: null };
-      const [option, another] = matching(d, next);
-      if (!option) return { draft };
-      return !another && isPlain(option)
-        ? { draft: emptyDraft, chosen: { optionId: option.id } }
-        : { draft: next };
+      // A button for a whole option says all of it. The one that starts an action does so if it is the only one.
+      const saysAll = g.picks.id !== undefined || Object.keys(g.picks).join() === 'action';
+      return pick([g.picks], saysAll ? () => true : isSeen([g.picks]));
     }
-    case 'clearing': {
-      if (stage.at === 'start' || stage.at === 'look') {
-        return { draft: { ...draft, look: draft.look === g.clearing ? null : g.clearing } };
+    case 'thing': {
+      const { thing } = g;
+      if (stage.at === 'spread') {
+        const entry = stage.spread.find((s) => s.thing === thing);
+        if (!entry) return { draft };
+        const full = entry.value >= entry.max || stage.left === 0;
+        return { draft: setSpread(draft, entry, full ? 0 : entry.value + 1) };
       }
-      if (stage.at !== 'choose' || (stage.facet !== 'from' && stage.facet !== 'to')) return { draft };
-      const { facet } = stage;
-      const choice = stage.choices.find((c) => clearingOf(c.example[facet]) === g.clearing);
-      return choice ? perform(d, draft, { type: 'pick', picks: choice.picks }) : { draft };
+      if (stage.at === 'choose') {
+        const left = narrow(d.options, draft.steps);
+        const order = [stage.facet, 'from', 'to', 'subject', 'card'] as const;
+        const facet = order.find((f) => varies(left, f) && left.some((o) => facetOf(o, f) === thing));
+        if (facet) return pick([{ [facet]: thing }], isSeen([{ [facet]: thing }]));
+        if (draft.steps.length > 0) return { draft };
+      }
+      if (stage.at !== 'start' && stage.at !== 'look' && stage.at !== 'choose') return { draft };
+      if (draft.look === thing) return { draft: emptyDraft };
+      const both = draft.look && pair(d, draft.look, thing);
+      if (both) return pick(both, isSeen(both));
+      return { draft: { ...draft, look: thing } };
+    }
+    case 'add': {
+      if (stage.at !== 'spread') return { draft };
+      const entry = stage.spread.find((s) => s.key === g.key);
+      if (!entry || (g.by > 0 && stage.left === 0)) return { draft };
+      return { draft: setSpread(draft, entry, entry.value + g.by) };
+    }
+    case 'amount': {
+      if (stage.at !== 'amount') return { draft };
+      const { min, max } = stage.param;
+      const amount = Math.min(max, Math.max(min, Math.round(g.value)));
+      return warning(stage.option) === null ? send(stage.option, amount) : { draft: { ...draft, amount } };
     }
     case 'confirm':
-      if (stage.at === 'confirm') return { draft: emptyDraft, chosen: { optionId: stage.option.id } };
-      if (stage.at === 'amount') {
-        return { draft: emptyDraft, chosen: { optionId: stage.option.id, param: stage.value } };
-      }
-      return { draft };
+      if (stage.at === 'confirm') return send(stage.option, draft.amount ?? onlyValue(stage.option.param));
+      if (stage.at !== 'spread' || stage.left > 0) return { draft };
+      return send(stage.option, spreadValue(stage.param, stage.spread));
   }
+}
+
+const setSpread = (draft: Draft, { key, max }: Spread, value: number): Draft => ({
+  ...draft,
+  spread: { ...draft.spread, [key]: Math.min(max, Math.max(0, value)) },
+});
+function spreadValue(param: SpreadParam, spread: Spread[]): Json {
+  const used = spread.filter((s) => s.value > 0);
+  return param.type === 'subset'
+    ? used.map((s) => s.key)
+    : Object.fromEntries(used.map((s) => [s.key, s.value]));
 }
 
 export function toIntent(d: Decision, chosen: Chosen): Intent {
   return { decisionId: d.id, ...chosen };
 }
 
-/** What the board should point out for the choice in progress. */
+/** What the table should point out for the choice in progress. */
 export interface Marks {
-  legal: ReadonlySet<ClearingId>;
-  from: ClearingId | null;
-  to: ClearingId | null;
-  look: ClearingId | null;
+  /** Can be chosen next. */
+  legal: ReadonlySet<Thing>;
+  /** Chosen already, or being looked at. */
+  chosen: ReadonlySet<Thing>;
+  /** Draw an arrow, once both are known. */
+  arrow: { from: Thing; to: Thing } | null;
+  /** How many of a subset or an allocation. */
+  amounts: ReadonlyMap<Thing, { value: number; max: number }>;
 }
-export const noMarks: Marks = { legal: new Set(), from: null, to: null, look: null };
+export const noMarks: Marks = { legal: new Set(), chosen: new Set(), arrow: null, amounts: new Map() };
 
 export function marksFor(d: Decision, draft: Draft): Marks {
   const stage = stageOf(d, draft);
-  if (stage.at === 'start') return noMarks;
-  if (stage.at === 'look') return { ...noMarks, look: stage.clearing };
-  if (stage.at !== 'choose') {
-    return { ...noMarks, from: clearingOf(stage.option.from), to: clearingOf(stage.option.to) };
+  const isPlace = (thing: Thing | undefined): thing is Thing => /^(clearing|forest):/.test(thing ?? '');
+  const real = (things: (Thing | undefined)[]) =>
+    new Set(things.filter((x): x is Thing => x !== undefined && x !== ''));
+  switch (stage.at) {
+    case 'start':
+      return noMarks;
+    case 'look': {
+      const next = d.options.flatMap((o) =>
+        [o.from, o.subject].some((x) => x && thingOf(x) === stage.thing) || facetOf(o, 'card') === stage.thing
+          ? facetOf(o, 'to')
+          : [],
+      );
+      return { ...noMarks, legal: real(next.filter(isPlace)), chosen: real([stage.thing]) };
+    }
+    case 'choose': {
+      const { facet, choices, known: k } = stage;
+      const left = narrow(d.options, draft.steps).filter((o) => o.action === stage.example.action);
+      const place = (['from', 'to'] as const).find((f) => varies(left, f));
+      const legal = [
+        ...(facet === 'subject' || facet === 'card' ? choices.map((c) => c.picks[facet]) : []),
+        ...(facet !== 'action' && place ? left.map((o) => facetOf(o, place)) : []),
+      ];
+      return { ...noMarks, legal: real(legal), chosen: real([k.from, k.to, k.subject, k.card]) };
+    }
+    case 'spread':
+      return {
+        ...noMarks,
+        chosen: real([facetOf(stage.option, 'to')]),
+        legal: real(stage.spread.map((s) => s.thing)),
+        amounts: new Map(stage.spread.map((s) => [s.thing, { value: s.value, max: s.max }])),
+      };
+    default: {
+      const [from, to] = [facetOf(stage.option, 'from'), facetOf(stage.option, 'to')];
+      return {
+        ...noMarks,
+        chosen: real([from, to, facetOf(stage.option, 'subject'), facetOf(stage.option, 'card')]),
+        arrow: isPlace(from) && isPlace(to) ? { from, to } : null,
+      };
+    }
   }
-  const { facet, choices } = stage;
-  const places = (f: 'from' | 'to') =>
-    choicesFor(matching(d, draft), f).flatMap((c) => clearingOf(c.example[f]) ?? []);
-  const only = (f: 'from' | 'to') => {
-    const [first, ...others] = places(f);
-    return first && others.length === 0 ? first : null;
-  };
-  const legal =
-    facet === 'from' || facet === 'to' ? choices.flatMap((c) => clearingOf(c.example[facet]) ?? []) : [];
-  return { legal: new Set(legal), from: only('from'), to: only('to'), look: null };
 }

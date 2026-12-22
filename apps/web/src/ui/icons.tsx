@@ -1,16 +1,5 @@
-import type { CardSuit, CraftCost, Item } from '@root/engine';
-import { type Shape, suitName } from '../lib/names.ts';
-
-/** Player shapes, drawn around 0,0 with a radius of about 1 and sized to look equally heavy. */
-const SHAPES: Record<Shape, string> = {
-  circle: 'M-1 0a1 1 0 1 0 2 0a1 1 0 1 0-2 0z',
-  square: 'M-.8-.9h1.6q.1 0 .1.1v1.6q0 .1-.1.1h-1.6q-.1 0-.1-.1v-1.6q0-.1.1-.1z',
-  triangle: 'M-.12-1.12q.12-.2.24 0l1.08 1.86q.1.2-.12.2h-2.16q-.22 0-.12-.2z',
-  diamond: 'M-.1-1.13q.1-.1.2 0l1.03 1.03q.1.1 0 .2l-1.03 1.03q-.1.1-.2 0l-1.03-1.03q-.1-.1 0-.2z',
-};
-/** The middle of a triangle is lower than the middle of its box. */
-export const labelShift = (shape: Shape) => (shape === 'triangle' ? 0.28 : 0);
-export const shapePath = (shape: Shape) => SHAPES[shape];
+import type { CardSuit, Item } from '@root/engine';
+import { suitName } from '../lib/names.ts';
 
 const SUITS: Record<CardSuit, string> = {
   fox: 'M3 3l5 4h8l5-4v9l-9 9-9-9z',
@@ -38,11 +27,11 @@ export function SuitPill({ suit }: { suit: CardSuit }) {
   );
 }
 
-/** A suit without its name, for a crafting cost. Say what it means in text beside it. */
-export function SuitIcon({ suit }: { suit: CraftCost[number] }) {
+/** A suit without its name. Say what it means in text beside it. */
+export function SuitIcon({ suit, className = 'size-5' }: { suit: CardSuit | 'any'; className?: string }) {
   if (suit === 'any') {
     return (
-      <svg viewBox="0 0 24 24" className="size-5" aria-hidden="true">
+      <svg viewBox="0 0 24 24" className={`shrink-0 ${className}`} aria-hidden="true">
         <circle cx={12} cy={12} r={11} fill="var(--color-panel)" stroke="var(--color-ink)" strokeWidth={2} />
         <path
           d="M8 9.5a4 4 0 1 1 5.5 3.7c-1.2.5-1.5 1-1.5 2.3M12 18v.5"
@@ -55,7 +44,7 @@ export function SuitIcon({ suit }: { suit: CraftCost[number] }) {
     );
   }
   return (
-    <svg viewBox="0 0 24 24" className="size-5" aria-hidden="true">
+    <svg viewBox="0 0 24 24" className={`shrink-0 ${className}`} aria-hidden="true">
       <circle cx={12} cy={12} r={11.5} fill={`var(--color-suit-${suit})`} stroke="#1c1c1c" strokeWidth={1} />
       <path d={SUITS[suit]} fill={`var(--color-on-${suit})`} transform="translate(4 4) scale(.67)" />
     </svg>

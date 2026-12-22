@@ -1,12 +1,12 @@
 import { expect, test } from './fixtures.ts';
-import { change, startGame, watch } from './play.ts';
+import { change, choose, startGame, watch, whoDecides } from './play.ts';
 import { expectSecretsKept } from './secrets.ts';
 
 test('a spectator sees the board but no hands, and nobody is sent a hidden card', async ({
   meet,
   people,
 }) => {
-  const { link, first, second, players } = await startGame(meet);
+  const { link, birds, players } = await startGame(meet);
   const cat = await meet('Cat');
   await watch(cat, link);
   const everyone = [...players, cat];
@@ -14,24 +14,25 @@ test('a spectator sees the board but no hands, and nobody is sent a hidden card'
   await expect(cat.hand).toHaveCount(0);
   await expect(cat.actions).toHaveText('You are watching this game.');
   await expect(cat.button(/^Undo|Ask to undo/)).toHaveCount(0);
-  await expect(cat.clearing('Fox 1')).toHaveAccessibleName(new RegExp(`${first.name}: 4 warriors`));
+  await expect(cat.clearing('Fox 1')).toHaveAccessibleName(/Ann: \d warrior/);
 
-  for (const player of [first, second]) {
-    for (let i = 0; i < 3; i++) await change(everyone, () => player.button('Draw a card').click());
-    await change(everyone, () => player.button('End turn').click());
+  for (let i = 0; i < 30; i++) {
+    const player = await whoDecides(players);
+    await change(everyone, () => choose(player));
   }
-  await expect(cat.log).toContainText(`${first.name} drew a card.`);
-  await expect(second.log).toContainText(`${first.name} drew a card.`);
-  await expect(first.log).toContainText('Only you see which.');
-  for (const player of players) {
-    await expect(cat.seat(player.name).getByTitle('Cards in hand')).toContainText('6');
+  // Only whoever drew is told what they drew.
+  for (const p of [birds, cat]) await expect(p.log).toContainText(/Ann drew (a card|\d cards)\./);
+  await expect(cat.log).not.toContainText('Only you see which.');
+  const inHand = await Promise.all(players.map(async (p) => (await p.cards()).length));
+  for (const [i, player] of players.entries()) {
+    await expect(cat.seat(player.name).getByTitle('Cards in hand')).toContainText(String(inHand[i]));
   }
 
   // Everything that happened is sent again to a tab that has just opened.
-  for (const person of [second, cat]) await person.closeTab();
-  await second.open(link);
+  for (const person of [birds, cat]) await person.closeTab();
+  await birds.open(link);
   await watch(cat, link);
-  await expect(second.hand.getByRole('heading')).toHaveText('Your hand (6)');
+  await expect(birds.hand.getByRole('heading')).toHaveText(`Your hand (${inHand[1]})`);
 
   expect(expectSecretsKept(people)).toBeGreaterThan(100);
 });
