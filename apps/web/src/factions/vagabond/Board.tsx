@@ -19,6 +19,7 @@ import { BoardItem } from '../../ui/board/BoardItem.tsx';
 import { BoardPart } from '../../ui/board/BoardPart.tsx';
 import { Phase } from '../../ui/board/Phase.tsx';
 import { PickCard } from '../../ui/board/PickCard.tsx';
+import { ScrollList } from '../../ui/board/ScrollList.tsx';
 import { useAction } from '../../ui/board/useAsked.ts';
 import { ItemIcon, SuitIcon } from '../../ui/icons.tsx';
 import { PlayedCard } from '../../ui/PlayedCard.tsx';
@@ -55,13 +56,13 @@ export function VagabondBoard(props: PanelProps) {
             className="w-full rounded-md shadow"
           />
         )}
-        <ul aria-label="Crafted" className="relative flex min-h-0 flex-col gap-0.5 overflow-y-auto">
+        <ScrollList aria-label="Crafted" className="relative flex flex-col gap-0.5">
           {seat.play.map((card) => (
             <li key={card} className="flex">
               <PlayedCard card={card} onOpen={onCard} />
             </li>
           ))}
-        </ul>
+        </ScrollList>
       </div>
       <Phases {...props} />
       <div className="flex min-h-0 flex-col gap-1.5">
@@ -186,7 +187,7 @@ function Items({ seat }: Pick<PanelProps, 'seat'>) {
     <div className="grid min-h-0 flex-1 grid-cols-[1.4fr_1fr] grid-rows-[minmax(0,1fr)_auto] gap-1.5">
       <BoardPart aria-label="Satchel" className="board-box flex min-h-0 flex-col px-2 pb-1">
         <h3 className="font-heading text-sm leading-5">Satchel</h3>
-        <ul className="relative flex min-h-0 flex-1 flex-wrap content-start gap-1.5 overflow-y-auto p-1">
+        <ScrollList className="relative flex flex-1 flex-wrap content-start gap-1.5 p-1">
           {satchel.map((held) => (
             <li key={held.id}>
               <BoardItem
@@ -196,17 +197,17 @@ function Items({ seat }: Pick<PanelProps, 'seat'>) {
               />
             </li>
           ))}
-        </ul>
+        </ScrollList>
       </BoardPart>
       <BoardPart aria-label="Damaged" className="board-box flex min-h-0 flex-col px-1.5 pb-1">
         <h3 className="font-heading text-sm leading-5">Damaged</h3>
-        <ul className="relative flex min-h-0 flex-wrap content-start gap-1.5 overflow-y-auto p-0.5">
+        <ScrollList className="relative flex flex-wrap content-start gap-1.5 p-0.5">
           {damaged.map((held) => (
             <li key={held.id}>
               <BoardItem seat={seat.seat} held={held} className="size-6.5" />
             </li>
           ))}
-        </ul>
+        </ScrollList>
       </BoardPart>
       <div className="board-box col-span-2 flex justify-between px-2 pb-1">
         {TRACKS.map(({ item, title, does }) => (
