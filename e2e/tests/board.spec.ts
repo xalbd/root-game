@@ -50,7 +50,9 @@ for (const by of ['mouse', 'keyboard'] as const) {
     await use(cats.clearing('Mouse 5'));
     await change(players, () => use(cats.clearing('Fox 6')));
     await logged(/Ann moved 1 warrior from Mouse 5 to Fox 6/);
-    await change(players, () => use(button('End the March')));
+    // The March is part of Daylight, so its end is too.
+    const daylight = board.getByRole('group', { name: 'Daylight' });
+    await change(players, () => use(daylight.getByRole('button', { name: 'End the March' })));
 
     await change(players, () => use(button('Recruit')));
     await logged(/Ann .*recruit/i);

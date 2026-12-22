@@ -2,6 +2,7 @@ import type { PlayerView, Seat } from '@root/engine';
 import { useEffect, useRef, useState } from 'react';
 import { type LogGroup, sinceLastTurn } from '../lib/log.ts';
 import { PlayerMark } from './PlayerMark.tsx';
+import { WithCards } from './WithCards.tsx';
 
 interface Props {
   groups: LogGroup[];
@@ -127,7 +128,9 @@ function Group({
             {undone ? (
               <>
                 <span className="sr-only">Taken back: </span>
-                <s>{text}</s>
+                <s>
+                  <WithCards text={text} />
+                </s>
               </>
             ) : turn && i === 0 ? (
               <button
@@ -139,7 +142,7 @@ function Group({
                 {text}
               </button>
             ) : (
-              text
+              <WithCards text={text} />
             )}
           </p>
         ))}

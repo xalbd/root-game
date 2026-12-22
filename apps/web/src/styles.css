@@ -113,8 +113,9 @@
   }
 }
 
+/* A sheet of paper that lies on the table, like the insides of the faction boards. */
 @utility panel {
-  @apply rounded-lg border border-line bg-panel;
+  @apply rounded-lg border border-track-edge bg-parchment shadow-[0_2px_5px_#0006];
 }
 
 /* 44 px for fingers, smaller where there is a mouse. */
@@ -332,17 +333,6 @@ body:has([data-held]) [data-grab] {
 @media (width >= 64rem) {
   body:has(.table-grid) {
     @apply bare-table;
-  }
-  /* What is said about the game is on sheets of paper that lie on the table, like the faction boards' insides. */
-  .table-grid :is(.panel, .lg\:panel, .on-paper) {
-    background: var(--color-parchment);
-  }
-  .table-grid :is(.panel, .lg\:panel) {
-    border-color: var(--color-track-edge);
-    box-shadow: 0 2px 5px #0006;
-  }
-  .table-grid .panel.border-ink {
-    border-color: var(--color-ink);
   }
   .table-grid {
     grid-template:

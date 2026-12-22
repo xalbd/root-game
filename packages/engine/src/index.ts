@@ -1,8 +1,8 @@
 /// <reference path="./globals.d.ts" />
 export { itemSupply } from './content/baseDeck.ts';
 export { adjacentForests, forestOutline } from './content/forests.ts';
-export { findCard, getCard, getMap } from './content/index.ts';
-export { findQuest } from './content/quests.ts';
+export { allCards, findCard, getCard, getMap } from './content/index.ts';
+export { findQuest, quests } from './content/quests.ts';
 export type * from './core/decisions.ts';
 export type * from './core/events.ts';
 export { evolve } from './core/evolve.ts';

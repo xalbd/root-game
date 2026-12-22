@@ -61,6 +61,9 @@ const PLACES: Record<string, Record<ClearingId, string>> = {
 /** As shown on the board. */
 export const clearingNumber = (id: ClearingId) => id.replace(/^c/, '');
 
+/** "Root Tea (Mouse)", because several cards share a name. */
+export const cardName = ({ name, suit }: { name: string; suit: CardSuit }) => `${name} (${suitName(suit)})`;
+
 /** Turns ids into the words shown on screen. */
 export interface Names {
   seat: (seat: Seat) => string;
@@ -69,7 +72,6 @@ export interface Names {
   clearing: (id: ClearingId) => string;
   /** "Fox 1", as on the board, where there are many of them. */
   shortClearing: (id: ClearingId) => string;
-  /** "Root Tea (Mouse)", because several cards share a name. */
   card: (id: CardId) => string;
   /** "Sword", or "Sword (damaged, face down)", because which of them is chosen matters. */
   item: (piece: { id: string; item: Item }) => string;
@@ -105,7 +107,7 @@ export function makeNames(
     },
     card(id) {
       const card = findCard(id) ?? findQuest(id);
-      return card ? `${card.name} (${suitName(card.suit)})` : id;
+      return card ? cardName(card) : id;
     },
     item({ id, item }) {
       const state = itemState(held.find((i) => i.id === id));
