@@ -1,20 +1,19 @@
 import { expect, test } from './fixtures.ts';
-import { attackInTheMiddle, change, startGame } from './play.ts';
+import { change, choose, openGame, startGame, untilActing } from './play.ts';
 
 test('a player who drops out gets their seat, hand and open question back', async ({ meet }) => {
-  const { link, first, second, players } = await startGame(meet);
-  await change(players, () => attackInTheMiddle(first, second));
-  await expect(second.banner).toContainText('Your decision');
+  const { link, cats: first, birds: second, players } = await openGame(meet);
+  while (!(await second.mustDecide())) await change(players, () => choose(first));
   const cards = await second.cards();
   expect(cards).toHaveLength(3);
 
   await second.closeTab();
   await expect(first.seat(second.name)).toContainText('Away');
   await second.open(link);
-  await expect(second.banner).toContainText('Your decision');
+  await expect(second.banner).toContainText('Set up your side');
   expect(await second.cards()).toEqual(cards);
   await expect(second.seat(second.name)).toContainText('You');
-  await expect(first.seat(second.name)).toContainText('Here');
+  await expect(first.seat(second.name)).not.toContainText('Away');
 
   await second.context.grantPermissions(['clipboard-read', 'clipboard-write']);
   await second.button('Links').click();
@@ -25,20 +24,20 @@ test('a player who drops out gets their seat, hand and open question back', asyn
 
   const phone = await meet(second.name);
   await phone.open(personalLink);
-  await expect(phone.banner).toContainText('Your decision');
+  await expect(phone.banner).toContainText('Set up your side');
   expect(phone.page.url()).toBe(link);
   expect(await phone.cards()).toEqual(cards);
   await expect(phone.seat(second.name)).toContainText('You');
 
   const everyone = [...players, phone];
-  await change(everyone, () => phone.button('No ambush').click());
-  await expect(first.banner).toContainText('Your turn');
-  await change(everyone, () => first.button('End turn').click());
-  await expect(second.banner).toContainText('Your turn');
+  await change(everyone, () => phone.button(/^Despot/).click());
+  for (const p of everyone) await expect(p.log).toContainText('Bob chose the Despot as their leader.');
+  await expect(second.banner.getByText('Set up your side')).toHaveCount(0);
 });
 
 test('with too many tabs open, the oldest stops and does not fight for its place', async ({ meet }) => {
-  const { link, first, players } = await startGame(meet);
+  const { link, cats: first, players } = await startGame(meet);
+  await untilActing(first, players);
   const oldest = first.page;
   for (let i = 0; i < 5; i++) {
     await first.open(link);
@@ -49,6 +48,6 @@ test('with too many tabs open, the oldest stops and does not fight for its place
   await change(players, () => first.button(/^Recruit/).click());
 
   await oldest.getByRole('button', { name: 'Reconnect' }).click();
-  await expect(oldest.getByRole('heading', { name: 'Choose an action (2 left)' })).toBeVisible();
+  await expect(oldest.getByRole('heading', { name: /2 left/ })).toBeVisible();
   await expect(oldest.getByRole('button', { name: 'Reconnect' })).toHaveCount(0);
 });

@@ -13,12 +13,19 @@ interface Props {
   view: PlayerView;
   names: Names;
   connected: boolean;
+  /** Nobody has the turn yet. */
+  settingUp: boolean;
   onOpen: () => void;
   onCard: (card: CardId) => void;
 }
 
 /** What a faction's panel needs to know, with everything on the map that belongs to this seat. */
-export function panelProps({ seat, view, names, onCard }: Omit<Props, 'connected' | 'onOpen'>): PanelProps {
+export function panelProps({
+  seat,
+  view,
+  names,
+  onCard,
+}: Omit<Props, 'connected' | 'settingUp' | 'onOpen'>): PanelProps {
   return {
     seat,
     isTurn: view.turn.seat === seat.seat,
@@ -33,10 +40,10 @@ export function panelProps({ seat, view, names, onCard }: Omit<Props, 'connected
 }
 
 /** Everything about one player that is worth knowing at a glance. It is always open. */
-export function SeatCard({ seat, view, names, connected, onOpen, onCard }: Props) {
+export function SeatCard({ seat, view, names, connected, settingUp, onOpen, onCard }: Props) {
   const { name: factionName, Strip } = factionUi(seat.faction);
   const name = names.seat(seat.seat);
-  const isTurn = view.turn.seat === seat.seat && view.winners.length === 0;
+  const isTurn = !settingUp && view.turn.seat === seat.seat && view.winners.length === 0;
   const isAwaited = view.waitingOn.some((w) => w.seat === seat.seat);
   return (
     <li

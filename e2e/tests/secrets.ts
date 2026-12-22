@@ -4,13 +4,28 @@ import type { Person } from './person.ts';
 
 const CARD_ID = /\b[a-z]+(?:-[a-z]+)*-(?:fox|rabbit|mouse|bird)-\d+\b/g;
 
-/** Playing an ambush is the only way a card becomes public in this game. */
-const played = (entry: PublicLogEntry): string[] =>
-  'events' in entry ? entry.events.flatMap((e) => (e.type === 'ambushPlayed' ? [e.card] : [])) : [];
+/** Everybody can look at the cards here, and at nothing in the deck or in a hand. The Decree is a pile. */
+const OPEN_ZONES = ['discard', 'available', 'play', 'pile'];
+/** Cards that everybody saw because they were played, or because they came to or from an open place. */
+const shownToAll = (entry: PublicLogEntry): string[] =>
+  'events' in entry
+    ? entry.events.flatMap((e) => {
+        if (e.type === 'ambushPlayed') return [e.card];
+        if (e.type !== 'cardMoved' || !e.card) return [];
+        return OPEN_ZONES.includes(e.from.zone) || OPEN_ZONES.includes(e.to.zone) ? [e.card] : [];
+      })
+    : [];
+/** Cards that an effect showed to this seat alone. */
+const shownTo = (entry: PublicLogEntry, seat: number | null): string[] =>
+  'events' in entry && seat !== null
+    ? entry.events.flatMap((e) => (e.type === 'handShown' && e.to === seat ? (e.cards ?? []) : []))
+    : [];
 
 /**
  * Looks at every message each person was sent. It may name a card only if that card had been in the person's own
- * hand, or had been played, by then. That covers the hands of others, the deck and the order of the draws.
+ * hand, or had been in the open, by then. That covers the hands of others, the deck and the order of the draws.
+ * What the message says about the present may never name a card that is in someone else's hand, even if everyone
+ * has seen that card before.
  * Returns how many times a card in someone else's hand was looked for.
  */
 export function expectSecretsKept(people: Person[]): number {
@@ -20,7 +35,7 @@ export function expectSecretsKept(people: Person[]): number {
   const hands = new Map<number, Map<number, string[]>>();
   for (const s of seen.flatMap((p) => p.states)) {
     for (const entry of s.log.entries) {
-      for (const card of played(entry)) {
+      for (const card of shownToAll(entry)) {
         publicSince.set(card, Math.min(entry.version, publicSince.get(card) ?? Infinity));
       }
     }
@@ -38,10 +53,12 @@ export function expectSecretsKept(people: Person[]): number {
       const others = [...(hands.get(s.version) ?? [])].flatMap(([id, cards]) => (id === s.you ? [] : cards));
       looked += others.length;
       if (s.you !== null) for (const card of shown) owned.add(card);
+      const seat = s.view?.you ?? null;
+      for (const card of s.log.entries.flatMap((entry) => shownTo(entry, seat))) owned.add(card);
       const named = JSON.stringify(s).match(CARD_ID) ?? [];
       const wrong = [
         ...named.filter((card) => !owned.has(card) && !((publicSince.get(card) ?? Infinity) <= s.version)),
-        ...shown.filter((card) => others.includes(card)),
+        ...(JSON.stringify(s.view).match(CARD_ID) ?? []).filter((card) => others.includes(card)),
       ];
       for (const card of wrong) leaks.add(`${name} was sent ${card} in version ${s.version}`);
     }

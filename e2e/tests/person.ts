@@ -10,6 +10,8 @@ export class Person {
   /** Every token this browser was given or used. */
   readonly tokens = new Set<string>();
   readonly urls: string[] = [];
+  /** How many choices they have sent. */
+  choices = 0;
   /** Console errors, failed requests and exceptions. */
   problems: string[] = [];
   #page: Page | null = null;
@@ -47,6 +49,7 @@ export class Person {
       if (payload === 'ping') return;
       const message = JSON.parse(String(payload)) as ClientMessage;
       if (message.type === 'hello' && message.token) this.tokens.add(message.token);
+      if (message.type === 'intent') this.choices++;
     });
   }
 
@@ -55,6 +58,11 @@ export class Person {
       .filter((text) => text !== 'pong')
       .map((text) => JSON.parse(text) as ServerMessage)
       .filter((m) => m.type === 'state');
+  }
+
+  /** Of the game as they last saw it. */
+  get version(): number {
+    return this.states.at(-1)?.version ?? -1;
   }
 
   get page(): Page {
@@ -114,23 +122,22 @@ export class Person {
     return this.page
       .getByRole('list', { name: 'Players in turn order' })
       .getByRole('listitem')
-      .filter({ has: this.page.getByRole('heading', { name, exact: true }) });
+      .filter({ has: this.page.getByRole('button', { name: new RegExp(`^${name} ?, open everything$`) }) });
   }
 
-  turnOrder = () =>
-    this.page.getByRole('list', { name: 'Players in turn order' }).getByRole('heading').allInnerTexts();
+  turnOrder = async () => {
+    const seats = this.page.getByRole('list', { name: 'Players in turn order' });
+    const names = await seats.getByRole('button', { name: /, open everything$/ }).allTextContents();
+    return names.map((name) => name.replace(', open everything', ''));
+  };
   /** By name and suit, as in "Ambush! (Mouse)". */
   cards = () =>
     this.hand
       .getByRole('listitem')
       .locator('strong')
-      .evaluateAll((names) =>
-        names.map((n) => `${n.textContent} (${n.previousElementSibling?.textContent})`),
-      );
-  mustDecide = () => this.banner.getByRole('heading', { name: /^Your (turn|decision)$/ }).isVisible();
-  /** Every change to the game adds at least one line to the log. */
-  logLines = () => this.log.getByRole('listitem').getByRole('paragraph').count();
-
+      .evaluateAll((names) => names.map((n) => (n.textContent ?? '').replace(/^(\w+): (.*)$/, '$2 ($1)')));
+  mustDecide = () =>
+    this.banner.getByRole('heading', { name: /^(Your (turn|decision)|Set up your side)$/ }).isVisible();
   async score(name: string): Promise<number> {
     const text = await this.seat(name)
       .getByText(/^\d+ points of/)

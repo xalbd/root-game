@@ -98,7 +98,7 @@ export function Table({ room, view }: { room: RoomState; view: PlayerView }) {
           <SeatCard
             key={s.seat}
             seat={s}
-            {...{ view, names }}
+            {...{ view, names, settingUp }}
             connected={isConnected(s.seat)}
             onOpen={() => toggleDetail({ type: 'seat', seat: s.seat })}
             onCard={(card) => toggleDetail({ type: 'card', card })}

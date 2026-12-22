@@ -18,6 +18,7 @@ export default defineConfig({
     ...devices['Desktop Chrome'],
     baseURL: urlOf(PORT),
     viewport: { width: 1440, height: 900 },
+    actionTimeout: 15_000,
     trace: 'off',
     screenshot: 'only-on-failure',
     launchOptions: existsSync(PREINSTALLED) ? { executablePath: PREINSTALLED } : {},
