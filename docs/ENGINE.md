@@ -63,6 +63,7 @@ Hooks return triggers. They never emit or ask.
   and `card` as far as they apply. The client uses these for clicking and dragging.
 - One option takes at most one parameter: `count`, `subset` or `allocate`. Ask anything else as a second decision.
 - Explain what can't be done in `unavailable`, with a Law number.
+- Set `causesTurmoil` on an option that makes the Eyrie fall into turmoil (Law 7.7), so that the client can warn.
 - `kind` and `lawRef` are public. Add words for a new `kind` to `apps/web/src/lib/waiting.ts`.
 
 **No tells.** Whether someone is asked, and what others see of it, may depend only on public facts. Use `askForCard`,

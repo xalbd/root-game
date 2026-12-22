@@ -92,9 +92,8 @@ const FLOCK = 3;
 /** Law 7.4.3: among the clearings with room for a roost where nobody stops them, those with the fewest warriors. */
 function newRoostSites(g: Game, seat: Seat): ClearingId[] {
   const crowd = (at: ClearingId) => [...g.s.seats.keys()].reduce((n, x) => n + warriorsAt(g, at, x), 0);
-  const sites = clearingsOf(g).filter((at) =>
-    ['roost', 'warrior'].every((name) => canPlace(g, seat, name, at)),
-  );
+  // Wherever a roost may go, so may warriors.
+  const sites = clearingsOf(g).filter((at) => canPlace(g, seat, 'roost', at));
   const fewest = Math.min(...sites.map(crowd));
   return sites.filter((at) => crowd(at) === fewest);
 }
