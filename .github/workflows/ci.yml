@@ -29,8 +29,9 @@ jobs:
       - run: bun run check
       - run: bun run test
       - run: bun run build
-      # Must run in e2e, which has the matching version of Playwright.
-      - run: bunx playwright install --with-deps chromium
+      # Must run in e2e, which has the matching version of Playwright. The runner has Chrome, and so all that Chromium
+      # needs. Installing that again with --with-deps can take many minutes when Ubuntu's servers are slow.
+      - run: bunx playwright install chromium
         working-directory: e2e
       - run: bun run test:e2e
       - uses: actions/upload-artifact@v7
