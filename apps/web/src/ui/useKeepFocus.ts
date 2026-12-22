@@ -3,7 +3,8 @@ import { type RefObject, useEffect, useRef } from 'react';
 /**
  * A button that was pressed is often gone or disabled afterwards, and the browser then sends keyboard users back
  * to the top of the page. If the focus was in the panel, move it to the panel's title: its first element with
- * tabindex -1. `step` changes whenever the panel asks something else.
+ * tabindex -1. The same goes for buttons elsewhere that answer or change the question, which have
+ * `data-asks` around them. `step` changes whenever the panel asks something else.
  */
 export function useKeepFocus(panel: RefObject<HTMLElement | null>, step: string) {
   const inside = useRef(false);
@@ -11,7 +12,9 @@ export function useKeepFocus(panel: RefObject<HTMLElement | null>, step: string)
 
   // A disappearing element sends no event, so this stays true until the user goes elsewhere.
   useEffect(() => {
-    const isInside = (e: Event) => panel.current?.contains(e.target as Node) ?? false;
+    const isInside = ({ target }: Event) =>
+      target instanceof Element &&
+      (panel.current?.contains(target) || target.closest('[data-asks]') !== null);
     const onFocus = (e: Event) => {
       inside.current = isInside(e);
     };

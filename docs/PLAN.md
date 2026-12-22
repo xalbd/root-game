@@ -14,7 +14,7 @@ Last updated 2026-12-22.
 | 3. Alliance | **Done**: rules and screens. Two or three players can play a whole game |
 | 4. Vagabond | **Done**: rules and screens, with the Thief, Tinker and Ranger. **The full base game, for two to four players** |
 | 5. Table feel | **Done**: official artwork, dragging, and pieces and cards that visibly move |
-| 6. Polish | Recap, notifications, replay and an accessibility check done. The look and controls of the real game: step 1 of 6 below |
+| 6. Polish | Recap, notifications, replay and an accessibility check done. The look and controls of the real game: steps 1 and 2 of 6 below |
 
 The lobby offers all four factions, one seat for each. Next is milestone 6, **for desktops only**. Phones have
 a working layout, and any more work on it comes last (milestone 7).
@@ -29,8 +29,7 @@ a working layout, and any more work on it comes last (milestone 7).
 - Dragging with a finger on a real device.
 - Safari, Firefox and real phones. The browser tests play in Chromium at 1440 by 900, and one of them at the
   size of an iPhone 13.
-- Four players on a screen lower than 900 pixels: the list of players scrolls there. It can also scroll late in a game,
-  when several players have many crafted cards.
+- Four players on a screen lower than 900 pixels: the list of players scrolls there.
 
 ## 1. Goal and scope
 
@@ -233,16 +232,16 @@ A common complaint about the official app is that you can't see everyone's facti
 do better.
 
 ```
-+--------------------------------------------------------------------+
-| EYRIE - Daylight - Decree: Battle 1 of 2           [Law 7.5.2.3]   |
-| WAITING ON: Marquise - play an ambush? (Law 4.3.1)                 |
-+----------------+---------------------------------+-----------------+
-| MARQUISE 14 VP |                                 | LOG | RECAP     |
-| EYRIE    11 VP |              MAP                | by turn; hover  |
-| ALLIANCE  9 VP |                                 | highlights map  |
-| VAGABOND 12 VP |                                 | items, discard  |
-+----------------+---------------------------------+-----------------+
-| MY HAND | MY BOARD | Move  Battle  Craft ...          Undo | End   |
++----------------------------------------------------+---------------+
+| Whose turn, what they can do now, the three phases | deck, discard,|
++--------------+-------------------------------------+ dominance     |
+| The others,  |                                     | items left    |
+| in turn      |                 MAP                 +---------------+
+| order after  |                                     | recap, log    |
+| you          |                                     |               |
+|              | 0 1 2 3 ...  score track  ...    30 | Undo  Options |
++--------------+---------+---------------------------+---------------+
+| YOUR FACTION BOARD     | actions (until step 6) | YOUR HAND        |
 +--------------------------------------------------------------------+
 ```
 
@@ -256,7 +255,7 @@ crafted effects, plus a strip designed for each faction:
 | Alliance | Supporter count, officers, bases, sympathy | Track costs, sympathetic clearings with an unbuilt base |
 | Vagabond | Items ready / exhausted / damaged, relationships, location | Each item, quests, aid progress |
 
-- Panels never collapse on desktop. With 2 players, the opponent's whole board stays open. Details open beside the
+- Panels never collapse on desktop. Details open beside the
   map, never over it. On a phone the scores, the map and one of the other parts share the screen,
   chosen with tabs. The map scrolls by itself, to what can be chosen. Pressing the open tab again folds it away.
 - Alerts state facts, not advice: "Eyrie: no legal target for Move (Fox)", "rules 2 of 3 Fox clearings".
@@ -292,8 +291,8 @@ drag-and-drop are two ways to pick the **same option**, without touching the rul
 steps, each playable by itself:
 
 1. **Done.** Clicking lifts things as dragging does, with the tag and the number held.
-2. The table: your own faction board and your hand of whole cards below the map, the other players as summaries on the left,
-   the score track along the map, real piles for the deck, the discards and dominance cards.
+2. **Done.** The table: your own faction board and your hand of whole cards below the map, the other players as summaries on
+   the left, the score track along the map, real piles for the deck, the discards and dominance cards.
 3. The Marquise's board, where the printed phases, tracks and spaces are what you click.
 4. The boards of the Eyrie, the Alliance and the Vagabond.
 5. Battles in a tray of their own, and every interruption where it belongs on the table.

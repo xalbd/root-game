@@ -8,7 +8,8 @@ React, Tailwind and an SVG board. The server's `PlayerView` is the only source o
   `deciding`, or in `lib/waiting.ts` if it isn't about one faction.
 - `lib/store.ts` holds the room and what is selected. `lib/details.ts` holds what is open to read. `lib/connection.ts`
   reconnects. `lib/token.ts` keeps the player's token in this browser.
-- Every player's key numbers stay visible on a desktop without clicking (`ui/SeatCard.tsx`). Cards, piles and whole
+- Every player's key numbers stay visible on a desktop without clicking (`ui/SeatCard.tsx`, and `ui/OwnBoard.tsx` for
+  your own). Cards, piles and whole
   faction boards open in `ui/Inspector.tsx`, beside the map and never over it. On a phone it is a sheet from below.
 - On a phone, `ui/PhoneTabs.tsx` chooses which `data-part` is under the map (`styles.css`). Desktops come first.
 - Official pictures are in `public/art`, and `lib/art.ts` finds them. Always have the same in words, for screen readers and in
@@ -48,10 +49,13 @@ Shared code never names a faction. It asks `factions/index.ts`, which lists one 
 - A click on a thing before an action is chosen never acts at once, because nobody has said what they want to do. It only
   lifts it. The next click puts it down where it may go, or back.
 - An option about another player asks for confirmation too, unless the faction lists its action as `undoable`.
-- Four players only just fit beside the map at 1440 by 900, so a line more in a `Strip` needs one less elsewhere.
+- Three other players only just fit beside the map at 1440 by 900, so a line more in a `Strip` needs one less elsewhere.
 - Anything with `sr-only` inside a list that scrolls needs a `relative` parent there, or the whole page grows.
 - If all options are about one thing, `mainQuestion` skips the list of actions and asks directly. Ways out sit beside it.
 - During setup the engine already says that the first seat has the turn. Use `isSettingUp`.
-- The row below the map has a fixed height, so that the map never moves. Long content scrolls inside it.
+- The strip along the bottom has a fixed height, so that the map never moves. Long content scrolls inside it.
+- The table is a grid in `styles.css`. Someone who only watches has no board or hand, so they get another one, without
+  `data-seated`. On a phone, your own summary is among the others (`ui/useIsPhone.ts`).
+- Buttons outside the actions panel that change the question need `data-asks` around them, or keyboard users lose their place.
 - `test/fixtures.ts` has `realGame` (Marquise and Eyrie, set up), `allianceGame` (those two and the
   Alliance, which goes first), `vagabondGame` (the same with the Vagabond) and `newGame` (simple factions that nobody is offered).

@@ -6,6 +6,7 @@ import { thingOf } from '../lib/choose.ts';
 import { wasDropped } from '../lib/drag.ts';
 import { DISCARD, seatSpot } from '../lib/drop.ts';
 import { cardMotionsSince } from '../lib/motion.ts';
+import { CardBack } from './CardBack.tsx';
 
 /** How long one card takes, as in styles.css, and how long after it the next one starts. */
 const LASTS = 600;
@@ -60,19 +61,17 @@ export function CardMotions({ log, you }: { log: PublicLogEntry[]; you: Seat | n
       style={{ '--from': middleOf(from), '--to': middleOf(to), animationDelay: `${wait}ms` } as CSSProperties}
     >
       <div className="-translate-1/2 drop-shadow-lg">
-        {card ? <img src={cardArt(card)} alt="" className="w-16 max-w-none rounded-md" /> : <CardBack />}
+        {card ? (
+          <img src={cardArt(card)} alt="" className="w-16 max-w-none rounded-md" />
+        ) : (
+          <CardBack className="h-22 w-16 rounded-md" />
+        )}
       </div>
     </div>
   ));
 }
 
 const middleOf = ({ x, y, width, height }: DOMRect) => `${x + width / 2}px, ${y + height / 2}px`;
-
-const CardBack = () => (
-  <div className="h-22 w-16 rounded-md border-2 border-panel bg-ink p-1">
-    <div className="size-full rounded-sm border border-panel/50" />
-  </div>
-);
 
 /** The part of the table that stands for this place. A phone shows only one of several. */
 function placeOf(zone: Zone, you: Seat | null): Element | null {

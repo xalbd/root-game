@@ -1,6 +1,6 @@
-import type { PlayerView, Seat } from '@root/engine';
+import type { CardId, PlayerView, Seat, SeatView } from '@root/engine';
 import type { RoomState } from '@root/protocol';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { type ReactNode, useEffect, useMemo, useRef, useState } from 'react';
 import { marksFor, mentions, noMarks, type Thing } from '../lib/choose.ts';
 import { closeDetail, closeDetails, toggleDetail, useDetails } from '../lib/details.ts';
 import { groupLog, isSettingUp, type LogGroup, sinceLastTurn } from '../lib/log.ts';
@@ -21,6 +21,7 @@ import { Log } from './Log.tsx';
 import { MapPanel } from './MapPanel.tsx';
 import { NoAmbush } from './NoAmbush.tsx';
 import { NotifySetting } from './NotifySetting.tsx';
+import { OwnBoard } from './OwnBoard.tsx';
 import { OwnCards } from './OwnCards.tsx';
 import { PhoneTabs, type Tab } from './PhoneTabs.tsx';
 import { PutDownQuestion } from './PutDownQuestion.tsx';
@@ -33,6 +34,7 @@ import { ShownHands } from './ShownHands.tsx';
 import { ConnectionStatus, Notice } from './Status.tsx';
 import { Supplies } from './Supplies.tsx';
 import { UndoButton, UndoRequest } from './Undo.tsx';
+import { useIsPhone } from './useIsPhone.ts';
 import { useKeepFocus } from './useKeepFocus.ts';
 
 const onThing = (thing: Thing) => gesture({ type: 'thing', thing });
@@ -99,6 +101,18 @@ export function Table({ room, view: current }: { room: RoomState; view: PlayerVi
   const previous = positionsIn(played).at(-2);
   const since = groups.find((g) => g.key === sinceLastTurn(groups, view.you));
 
+  const isPhone = useIsPhone();
+  const own = isPhone ? undefined : view.seats.find((s) => s.seat === view.you);
+  // As at a real table: from the player after you on, in turn order.
+  const others = own ? [...view.seats.slice(own.seat + 1), ...view.seats.slice(0, own.seat)] : view.seats;
+  const seatProps = (s: SeatView) => ({
+    seat: s,
+    ...{ view, names, settingUp },
+    connected: isConnected(s.seat),
+    onOpen: () => toggleDetail({ type: 'seat', seat: s.seat }),
+    onCard: (card: CardId) => toggleDetail({ type: 'card', card }),
+  });
+
   const undo = view.you !== null && (
     <UndoButton undo={room.undo} version={room.version} disabled={disabled} />
   );
@@ -107,9 +121,9 @@ export function Table({ room, view: current }: { room: RoomState; view: PlayerVi
     <main
       data-version={room.version}
       data-tab={folded ? undefined : tab}
+      data-seated={own !== undefined || undefined}
       className="table-grid mx-auto max-w-[120rem] gap-2 p-2 max-lg:gap-1.5 max-lg:p-1.5 lg:p-2.5"
     >
-      <TopBar room={room} />
       <ScoreStrip view={view} names={names} onOpen={(seat) => toggleDetail({ type: 'seat', seat })} />
       <PhoneTabs
         {...{ tab, folded }}
@@ -146,19 +160,12 @@ export function Table({ room, view: current }: { room: RoomState; view: PlayerVi
       </div>
       <ShownHands code={room.code} log={everything} you={view.you} names={names} />
       <ol
-        aria-label="Players in turn order"
+        aria-label={own ? 'The other players, in turn order after you' : 'Players in turn order'}
         data-part="players"
         className="relative grid min-h-0 content-start gap-1.5 overflow-y-auto [grid-area:seats]"
       >
-        {view.seats.map((s) => (
-          <SeatCard
-            key={s.seat}
-            seat={s}
-            {...{ view, names, settingUp }}
-            connected={isConnected(s.seat)}
-            onOpen={() => toggleDetail({ type: 'seat', seat: s.seat })}
-            onCard={(card) => toggleDetail({ type: 'card', card })}
-          />
+        {others.map((s) => (
+          <SeatCard key={s.seat} {...seatProps(s)} />
         ))}
       </ol>
       <MapPanel
@@ -168,8 +175,13 @@ export function Table({ room, view: current }: { room: RoomState; view: PlayerVi
       />
       <div
         ref={dock}
-        className="max-lg:contents lg:grid lg:min-h-0 lg:grid-cols-[minmax(0,7fr)_minmax(0,6fr)] lg:gap-2 lg:[grid-area:dock]"
+        className={`max-lg:contents lg:grid lg:min-h-0 lg:gap-2.5 lg:[grid-area:dock] ${
+          own
+            ? 'lg:grid-cols-[25rem_minmax(0,4fr)_minmax(0,5fr)]'
+            : 'lg:grid-cols-[minmax(0,7fr)_minmax(0,6fr)]'
+        }`}
       >
+        {own && <OwnBoard {...seatProps(own)} />}
         <section
           aria-label="Your actions"
           className="panel relative grid min-h-0 min-w-0 content-start gap-2 overflow-y-auto p-2.5 max-lg:border-ink"
@@ -182,7 +194,11 @@ export function Table({ room, view: current }: { room: RoomState; view: PlayerVi
             <GameOver view={view} names={names} />
           ) : decision ? (
             <>
-              <Actions {...{ decision, draft, names, warning, disabled, undo }} onGesture={gesture} />
+              <Actions
+                {...{ decision, draft, names, warning, disabled }}
+                undo={isPhone && undo}
+                onGesture={gesture}
+              />
               {decision.kind === 'battle.ambush' && (
                 <NoAmbush on={room.declinesAmbushes} disabled={disabled} />
               )}
@@ -192,7 +208,7 @@ export function Table({ room, view: current }: { room: RoomState; view: PlayerVi
               <p tabIndex={-1} className="text-muted outline-none">
                 {view.you === null ? 'You are watching this game.' : 'Nothing for you to do right now.'}
               </p>
-              {undo}
+              {isPhone && undo}
               {view.you !== null && view.turn.seat !== view.you && !settingUp && (
                 <NoAmbush on={room.declinesAmbushes} disabled={disabled} />
               )}
@@ -230,6 +246,7 @@ export function Table({ room, view: current }: { room: RoomState; view: PlayerVi
           onLatest={previous === undefined || past ? null : () => lookBack(previous)}
         />
       </div>
+      <TopBar room={room} undo={!isPhone && undo} />
       <CardMotions key={past ? 'past' : 'now'} log={log} you={view.you} />
       <PutDownQuestion {...{ decision, draft, view, names, warning, disabled }} onGesture={gesture} />
       <HeldThing view={view} names={names} />
@@ -237,24 +254,28 @@ export function Table({ room, view: current }: { room: RoomState; view: PlayerVi
   );
 }
 
-function TopBar({ room }: { room: RoomState }) {
+function TopBar({ room, undo }: { room: RoomState; undo: ReactNode }) {
   return (
     <header
       data-part="room"
-      className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 px-1 [grid-area:top]"
+      className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1 px-1 [grid-area:top] lg:panel lg:p-1 lg:pl-2.5"
     >
-      <h1 className="text-sm">
+      <h1 className="text-sm lg:sr-only">
         Room <strong className="tracking-wider">{room.code}</strong>
       </h1>
-      <div className="flex items-center gap-3">
+      <div className="flex items-center gap-2 lg:flex-1">
         <ConnectionStatus />
+        <span className="lg:flex-1" />
+        <span data-asks="" className="contents">
+          {undo}
+        </span>
         <button type="button" className="btn" popoverTarget="links">
           Options
         </button>
         <div
           id="links"
           popover="auto"
-          className="panel fixed inset-auto top-14 right-3 w-80 max-w-[90vw] p-4 text-ink shadow-lg"
+          className="panel fixed inset-auto top-14 right-3 w-80 lg:top-auto lg:bottom-77 max-w-[90vw] p-4 text-ink shadow-lg"
         >
           <div className="grid gap-4">
             <RoomLink code={room.code} />

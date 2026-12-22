@@ -30,7 +30,7 @@ test('no known accessibility problem on any screen', async ({ meet }) => {
   await host.join();
   await expectAccessible(host, 'lobby');
 
-  const { cats, birds, loner, players } = await startGameOfFour(meet);
+  const { cats, birds, rebels, loner, players } = await startGameOfFour(meet);
   for (let i = 0; i < 40; i++) {
     const next = await whoDecides(players);
     await change(players, () => choose(next));
@@ -40,6 +40,7 @@ test('no known accessibility problem on any screen', async ({ meet }) => {
   await expectAccessible(cats, 'table, your turn');
   await expectAccessible(birds, 'table, waiting');
   await expectAccessible(loner, 'table, Vagabond');
+  await expectAccessible(rebels, 'table, Alliance');
 
   for (const name of ['Ann', 'Bob', 'Dot', 'Eve']) {
     await cats
