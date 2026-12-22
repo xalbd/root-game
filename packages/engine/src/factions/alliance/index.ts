@@ -28,8 +28,7 @@ export type AllianceSummary = {
 /** For the log. Everybody can see both on the table. */
 export type AllianceEvent =
   /** Before the payer gives a card or shows their hand. */
-  | { type: 'outrage'; payer: Seat; at: ClearingId }
-  | { type: 'revolt'; at: ClearingId };
+  { type: 'outrage'; payer: Seat; at: ClearingId } | { type: 'revolt'; at: ClearingId };
 
 function summary(g: Game, seat: Seat): AllianceSummary {
   const next = nextSympathy(g, seat);

@@ -1,5 +1,6 @@
 import {
   applyIntent,
+  type CardId,
   type GameState,
   type Json,
   redactEvent,
@@ -26,14 +27,26 @@ export function newGame(players = 2, change?: (s: GameState) => void): Session {
 }
 
 /** The Marquise in seat 0 against the Eyrie, set up and at the first question of the first turn. */
-export function realGame(change?: (s: GameState) => void): Session {
-  const s = setUp(['marquise', 'eyrie'], [1, 2, 3, 4]);
+export function realGame(change?: (s: GameState) => void, factions = ['marquise', 'eyrie']): Session {
+  const s = setUp(factions, [1, 2, 3, 4]);
   change?.(s);
   let game = startSession(s);
   for (const id of ['keep:c1', 'sawmill:c1', 'workshop:c5', 'recruiter:c4', 'leader:despot'])
     game = act(game, id);
   return game;
 }
+
+/** The Alliance in seat 0 has the first turn, with these supporters. The Marquise and the Eyrie follow. */
+export const allianceGame = (supporters: CardId[], change?: (s: GameState) => void): Session =>
+  realGame(
+    (s) => {
+      const rest = (cards: CardId[]) => cards.filter((card) => !supporters.includes(card));
+      s.hands = s.hands.map(rest);
+      s.deck = [...rest(s.deck), ...supporters.toReversed()];
+      change?.(s);
+    },
+    ['alliance', 'marquise', 'eyrie'],
+  );
 
 export function act(s: Session, optionId: string, param?: Json): Session {
   const d = s.state.pending[0];
