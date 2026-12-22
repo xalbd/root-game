@@ -22,6 +22,8 @@ export interface Option {
   target?: Seat;
   /** A card this spends or gives, when that isn't the subject. */
   card?: CardId;
+  /** Cards this costs when there is no choice between them. With a choice, they are in `param`. */
+  spends?: CardId[];
   param?: Param;
   /** Choosing this makes the player fall into turmoil (Law 7.7), so a client should warn first. */
   causesTurmoil?: true;

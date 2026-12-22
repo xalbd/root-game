@@ -12,13 +12,14 @@ import { Actions } from './Actions.tsx';
 import { Banner } from './Banner.tsx';
 import { BattleSummary } from './BattleSummary.tsx';
 import { GameOver } from './GameOver.tsx';
-import { Hand } from './Hand.tsx';
 import { Inspector } from './Inspector.tsx';
 import { PersonalLink, RoomLink } from './Links.tsx';
 import { Log } from './Log.tsx';
 import { MapPanel } from './MapPanel.tsx';
+import { OwnCards } from './OwnCards.tsx';
 import { canRejoin, RejoinPrompt, RejoinWaiting } from './Rejoin.tsx';
 import { SeatCard } from './SeatCard.tsx';
+import { ShownHands } from './ShownHands.tsx';
 import { ConnectionStatus, Notice } from './Status.tsx';
 import { Supplies } from './Supplies.tsx';
 import { UndoButton, UndoRequest } from './Undo.tsx';
@@ -90,6 +91,7 @@ export function Table({ room, view }: { room: RoomState; view: PlayerView }) {
         )}
         <Notice />
       </div>
+      <ShownHands code={room.code} log={log} you={view.you} names={names} />
       <ol
         aria-label="Players in turn order"
         className="grid min-h-0 grid-cols-2 content-start gap-2 [grid-area:seats] lg:grid-cols-1 lg:overflow-y-auto"
@@ -135,9 +137,8 @@ export function Table({ room, view }: { room: RoomState; view: PlayerView }) {
         {view.you === null ? (
           <Watching room={room} />
         ) : (
-          <Hand
-            cards={view.hand}
-            {...{ marks, disabled, onThing }}
+          <OwnCards
+            {...{ view, marks, disabled, onThing }}
             onRead={(card) => toggleDetail({ type: 'card', card })}
             isUseful={(thing) => decision?.options.some((o) => mentions(o, thing)) ?? false}
           />

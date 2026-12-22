@@ -31,11 +31,11 @@ export function payment(
   seat: Seat,
   at: ClearingId,
   count: number,
-): { spending: string; param?: Param } | null {
+): { spending: string; spends?: CardId[]; param?: Param } | null {
   const cards = matchingSupporters(g, seat, at);
   if (cards.length < count) return null;
   if (cards.length > count) return { spending: '', param: { type: 'subset', size: count, of: cards } };
-  return { spending: ` with ${cards.map((card) => getCard(card).name).join(' and ')}` };
+  return { spending: ` with ${cards.map((card) => getCard(card).name).join(' and ')}`, spends: cards };
 }
 /** Carry out what `payment` offered. */
 export function spendSupporters(c: Ctx, seat: Seat, at: ClearingId, param: Json | undefined) {

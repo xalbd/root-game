@@ -3,20 +3,28 @@ import type { Person } from './person.ts';
 
 type Meet = (name: string) => Promise<Person>;
 
-/** Ann creates a room, Bob joins by its link, they choose their factions, and Ann starts the game. */
-export async function openGame(meet: Meet, home = '/') {
-  const cats = await meet('Ann');
-  const birds = await meet('Bob');
-  const link = await createRoom(cats, home);
-  await cats.join();
-  await birds.open(link);
-  await birds.join();
-  await cats.button('Play Marquise de Cat').click();
-  await expect(cats.button('Give up Marquise de Cat')).toBeEnabled();
-  await birds.button('Play Eyrie Dynasties').click();
-  await cats.button('Start the game').click();
-  const players = [cats, birds];
+/** Ann creates a room, the others join by its link, they choose their factions, and Ann starts the game. */
+async function openRoom(meet: Meet, home: string, factions: Record<string, string>) {
+  const players: Person[] = [];
+  let link = '';
+  for (const [name, faction] of Object.entries(factions)) {
+    const player = await meet(name);
+    if (players.length === 0) link = await createRoom(player, home);
+    else await player.open(link);
+    await player.join();
+    await player.button(`Play ${faction}`).click();
+    await expect(player.button(`Give up ${faction}`)).toBeEnabled();
+    players.push(player);
+  }
+  await (players[0] as Person).button('Start the game').click();
   for (const p of players) await expect(p.banner).toBeVisible();
+  return { link, players };
+}
+
+export async function openGame(meet: Meet, home = '/') {
+  const factions = { Ann: 'Marquise de Cat', Bob: 'Eyrie Dynasties' };
+  const { link, players } = await openRoom(meet, home, factions);
+  const [cats, birds] = players as [Person, Person];
   return { link, cats, birds, players };
 }
 
@@ -24,6 +32,21 @@ export async function openGame(meet: Meet, home = '/') {
 export async function startGame(meet: Meet, home = '/') {
   const game = await openGame(meet, home);
   const { cats, birds, players } = game;
+  await setUpSides(cats, birds, players);
+  const [first, second] = (await cats.turnOrder())[0] === 'Ann' ? [cats, birds] : [birds, cats];
+  return { ...game, first, second };
+}
+
+/** The same with Dot as the Alliance, who have nothing to set up. */
+export async function startGameOfThree(meet: Meet) {
+  const factions = { Ann: 'Marquise de Cat', Bob: 'Eyrie Dynasties', Dot: 'Woodland Alliance' };
+  const { players } = await openRoom(meet, '/', factions);
+  const [cats, birds, rebels] = players as [Person, Person, Person];
+  await setUpSides(cats, birds, players);
+  return { cats, birds, rebels, players };
+}
+
+async function setUpSides(cats: Person, birds: Person, players: Person[]) {
   // The keep, then a building at a time. The last one is the only one left, so nobody asks which.
   for (const [place, building] of [['Fox 1'], ['Fox 1', 'Sawmill'], ['Mouse 5', 'Workshop'], ['Rabbit 4']]) {
     await change(players, async () => {
@@ -32,8 +55,6 @@ export async function startGame(meet: Meet, home = '/') {
     });
   }
   await change(players, () => birds.button(/^Despot/).click());
-  const [first, second] = (await cats.turnOrder())[0] === 'Ann' ? [cats, birds] : [birds, cats];
-  return { ...game, first, second };
 }
 
 /** Returns the room's link. */
@@ -73,14 +94,18 @@ const TASTE: [RegExp, number][] = [
   [/^Play Ambush!/, 0],
   [/^(End the March|Add no more)$/, 1],
   [/^Sawmill$/, 2],
+  [/^Revolt/, 2],
+  [/^Spread sympathy/, 3],
   [/^Craft/, 3],
   [/^Build/, 4],
   [/extra action/i, 5],
   [/^Overwork/, 6],
+  [/^Train an officer/, 6],
+  [/^Mobilize/, 7],
   [/^Recruit/, 7],
   [/^Battle/, 8],
   [/^March$/, 9],
-  [/^(End turn|End Daylight|Resolve the Decree|Continue)$/, 20],
+  [/^(End turn|End Daylight|Go to \w+|Resolve the Decree|Continue)$/, 20],
   [/turmoil/, 30],
 ];
 const taste = (name: string) => TASTE.find(([words]) => words.test(name))?.[1] ?? 10;
@@ -108,11 +133,11 @@ export async function choose(player: Person) {
   }
 }
 
-/** Let them play on until it is this player's turn, in their Daylight. */
-export async function untilActing(player: Person, players: Person[]) {
+/** Let them play on until this player could end their turn, or their phase with another button. */
+export async function untilActing(player: Person, players: Person[], end = 'End turn') {
   for (;;) {
     const next = await whoDecides(players);
-    if (next === player && (await player.button('End turn').isVisible())) return;
+    if (next === player && (await player.button(end).isVisible())) return;
     await change(players, () => choose(next));
   }
 }

@@ -11,7 +11,7 @@ const REVOLT_COST = 2;
 type Site = { at: ClearingId; suit: Suit };
 
 /** Law 8.4.1.1. */
-function sites(g: Game, seat: Seat): Site[] {
+export function sites(g: Game, seat: Seat): Site[] {
   const taken = basesOf(g, seat);
   const left = SUITS.filter((suit) => inSupply(g, seat, baseName(suit)) > 0);
   return sympathetic(g, seat)
@@ -26,7 +26,7 @@ export function revoltChoices(g: Game, seat: Seat): Choices {
   const options = places.flatMap(({ at, suit }): Option[] => {
     const pay = payment(g, seat, at, REVOLT_COST);
     if (!pay) return [];
-    const { spending, ...param } = pay;
+    const { spending, ...cards } = pay;
     return [
       {
         id: `revolt:${at}`,
@@ -35,7 +35,7 @@ export function revoltChoices(g: Game, seat: Seat): Choices {
         subject: { type: 'piece', seat, kind: 'building', name: baseName(suit) },
         from: { at: 'supply', seat },
         to: inClearing(at),
-        ...param,
+        ...cards,
       },
     ];
   });
@@ -52,6 +52,7 @@ export function revoltChoices(g: Game, seat: Seat): Choices {
 export function takeRevolt(c: Ctx, seat: Seat, o: Option, param: Json | undefined) {
   const site = sites(c, seat).find(({ at }) => o.id === `revolt:${at}`);
   if (!site) throw new Error(`${o.id} is not a revolt`);
+  c.emit({ type: 'faction', seat, event: { type: 'revolt', at: site.at } });
   spendSupporters(c, seat, site.at, param);
   c.push('alliance.revolt', 'rise', { seat, ...site });
   removeAllEnemies(c, seat, [site.at]);

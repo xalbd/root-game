@@ -10,13 +10,13 @@ Last updated 2026-12-22.
 |---|---|
 | 0. Skeleton | **Done**, except running on the real host: waiting for the Cloudflare project to be connected |
 | 1. Core | **Done** |
-| 2. Marquise + Eyrie | **Done**: rules, card effects, lobby and screens. Two players can play a whole game |
-| 3. Alliance | Rules done. Screens to do |
+| 2. Marquise + Eyrie | **Done**: rules, card effects, lobby and screens |
+| 3. Alliance | **Done**: rules and screens. Two or three players can play a whole game |
 | 4. Vagabond | Rules done, with the Thief, Tinker and Ranger. Screens to do |
 | 5. Table feel, 6. Polish | Not started |
 
-The lobby offers the factions that have screens, one seat for each. So a room takes two players until
-the Alliance and the Vagabond have their screens.
+The lobby offers the factions that have screens, one seat for each. So a room takes three players until
+the Vagabond has its screens.
 
 **Not checked yet**
 
@@ -24,7 +24,7 @@ the Alliance and the Vagabond have their screens.
 - Processor time per move on Cloudflare. On a development machine, the engine takes about 0.1 ms per step.
 - Safari, Firefox and real phones. The browser tests play in Chromium at 1440 by 900. The phone layout was only looked at
   in Chromium at 390 by 844.
-- Three and four players on screen, beyond a made-up crowded board.
+- Four players on screen, beyond a made-up crowded board.
 
 ## 1. Goal and scope
 

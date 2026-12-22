@@ -28,10 +28,13 @@ export function sentence(e: PublicEvent, names: Names, previous?: PublicEvent): 
       return removalSentence(e, names);
     case 'pawnPlaced':
       return `${seat(e.seat)}'s pawn was placed in ${locationName(e.at, names)}.`;
-    case 'warriorsBoxed':
+    case 'warriorsBoxed': {
+      const [what, n] = [factionUi(names.faction(e.seat)).boxed, Math.abs(e.count)];
+      if (what) return `${seat(e.seat)} ${e.count > 0 ? 'gained' : 'lost'} ${count(n, what.one, what.many)}.`;
       return e.count > 0
-        ? `${seat(e.seat)} put ${warriors(e.count)} on their faction board.`
-        : `${seat(e.seat)} lost ${warriors(-e.count)} from their faction board.`;
+        ? `${seat(e.seat)} put ${warriors(n)} on their faction board.`
+        : `${seat(e.seat)} lost ${warriors(n)} from their faction board.`;
+    }
     case 'itemMoved':
       return itemSentence(e, names);
     case 'itemsChanged':
@@ -80,7 +83,7 @@ export function sentence(e: PublicEvent, names: Names, previous?: PublicEvent): 
     case 'ruinsFilled':
       return null;
     case 'faction':
-      return factionUi(e.faction).sentence(e.event, { seat: seat(e.seat), card, clearing });
+      return factionUi(e.faction).sentence(e.event, { seat: seat(e.seat), player: seat, card, clearing });
     default:
       return e satisfies never;
   }
@@ -126,13 +129,17 @@ export function sentences(events: PublicEvent[], long: Names): { event: PublicEv
   return lines;
 }
 const isDraw = (e: PublicEvent): e is Of<'cardMoved'> =>
-  e.type === 'cardMoved' && e.from.zone === 'deck' && e.to.zone === 'hand';
+  e.type === 'cardMoved' && e.from.zone === 'deck' && (e.to.zone === 'hand' || e.to.zone === 'pile');
+const isFromPile = (e: PublicEvent): e is Of<'cardMoved'> =>
+  e.type === 'cardMoved' && e.from.zone === 'pile' && e.to.zone === 'discard';
+const same = (a: Zone, b: Zone) => JSON.stringify(a) === JSON.stringify(b);
 function isRepeat(a: PublicEvent, b: PublicEvent | undefined): boolean {
   if (a.type === 'piecesPlaced' && b?.type === 'piecesPlaced') {
     return a.seat === b.seat && a.name === b.name && a.count === b.count;
   }
-  if (!b || !isDraw(a) || !isDraw(b) || a.to.zone !== 'hand' || b.to.zone !== 'hand') return false;
-  return a.to.seat === b.to.seat && (a.card === null) === (b.card === null);
+  if (!b) return false;
+  if (isFromPile(a) && isFromPile(b)) return same(a.from, b.from);
+  return isDraw(a) && isDraw(b) && same(a.to, b.to) && (a.card === null) === (b.card === null);
 }
 function repeated(run: PublicEvent[], names: Names): string {
   const [first] = run;
@@ -144,13 +151,10 @@ function repeated(run: PublicEvent[], names: Names): string {
     const where = places.length > 4 ? `each of ${places.length} clearings` : join(places);
     return `${names.seat(first.seat)} placed ${names.pieces(first)} in ${where}.`;
   }
-  const cards = run.filter(isDraw);
-  const to = cards[0]?.to;
-  const who = to?.zone === 'hand' ? names.seat(to.seat) : '';
+  const cards = run.flatMap((e) => (e.type === 'cardMoved' ? [e] : []));
   const known = cards.flatMap((e) => (e.card === null ? [] : [names.card(e.card)]));
-  return known.length > 0
-    ? `${who} drew ${join(known)}. Only you see which.`
-    : `${who} drew ${cards.length} cards.`;
+  const what = known.length > 0 ? join(known) : `${cards.length} cards`;
+  return cards[0] ? cardSentence(cards[0], names, what) : '';
 }
 
 function hitSentence(who: string, { rolled, capped, extra }: Hits): string {
@@ -184,26 +188,29 @@ function itemSentence({ item, from, to }: Of<'itemMoved'>, { seat, clearing }: N
   return `${owner}.`;
 }
 
-function cardSentence(e: Of<'cardMoved'>, names: Names): string {
-  const { seat, card } = names;
-  const what = e.card === null ? 'a card' : card(e.card);
-  const { from, to } = e;
+/** `what` is given for several cards that went the same way. */
+function cardSentence(
+  { card: id, from, to }: Of<'cardMoved'>,
+  names: Names,
+  what = id === null ? 'a card' : names.card(id),
+): string {
+  const { seat } = names;
   switch (to.zone) {
     case 'hand':
       if (from.zone === 'hand') return `${seat(from.seat)} gave ${seat(to.seat)} ${what}.`;
       if (from.zone === 'discard') return `${seat(to.seat)} took ${what} from the discard pile.`;
       if (from.zone === 'available') return `${seat(to.seat)} took ${what} from beside the map.`;
-      return e.card === null
-        ? `${seat(to.seat)} drew a card.`
-        : `${seat(to.seat)} drew ${what}. Only you see which.`;
+      return `${seat(to.seat)} drew ${what}.${id === null ? '' : ' Only you see which.'}`;
     case 'play':
       return `${seat(to.seat)} put ${what} into play.`;
     case 'pile': {
-      const pile = factionUi(names.faction(to.seat)).piles[to.pile] ?? to.pile;
-      const whose = 'seat' in from && from.seat === to.seat ? `their ${pile}` : `${seat(to.seat)}'s ${pile}`;
-      return 'seat' in from
-        ? `${seat(from.seat)} added ${what} to ${whose}.`
-        : `${upper(what)} was added to ${whose}.`;
+      const pile = pileName(to, names);
+      const isGift = 'seat' in from && from.seat !== to.seat;
+      const isSecret = factionUi(names.faction(to.seat)).secretPiles?.includes(to.pile);
+      const note = id === null || !isSecret ? '' : ` Only ${isGift ? 'the two of you' : 'you'} see which.`;
+      if (!('seat' in from)) return `${seat(to.seat)} drew ${what} for their ${pile}.${note}`;
+      const whose = isGift ? `${seat(to.seat)}'s` : 'their';
+      return `${seat(from.seat)} added ${what} to ${whose} ${pile}.${note}`;
     }
     case 'deck':
       return 'seat' in from
@@ -212,12 +219,13 @@ function cardSentence(e: Of<'cardMoved'>, names: Names): string {
     case 'discard':
     case 'available': {
       const rest = to.zone === 'available' ? ', and anyone can take it' : '';
-      return ownerOf(from) === null
-        ? `${upper(what)} was discarded${rest}.`
-        : `${seat(ownerOf(from) ?? 0)} discarded ${what}${rest}.`;
+      if (!('seat' in from)) return `${upper(what)} was discarded${rest}.`;
+      const source = from.zone === 'pile' ? ` from their ${pileName(from, names)}` : '';
+      return `${seat(from.seat)} discarded ${what}${source}${rest}.`;
     }
   }
 }
-const ownerOf = (z: Zone) => ('seat' in z ? z.seat : null);
+const pileName = ({ seat, pile }: Extract<Zone, { zone: 'pile' }>, names: Names) =>
+  factionUi(names.faction(seat)).piles[pile] ?? pile;
 
 const upper = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);

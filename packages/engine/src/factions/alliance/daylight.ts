@@ -2,6 +2,7 @@ import type { FrameHandler, Game } from '../../core/module.ts';
 import type { Seat } from '../../core/types.ts';
 import { cardOptions, discard, giveCard, subjectCard } from '../../rules/cards.ts';
 import { craftCard, craftOptions } from '../../rules/craft.ts';
+import { seatOf } from '../../rules/hooks.ts';
 import { sharedActions, takeShared } from '../../rules/phaseActions.ts';
 import { handOf, inSupply, matchesClearing } from '../../rules/queries.ts';
 import { basesOf } from './board.ts';
@@ -23,7 +24,9 @@ export const daylight: FrameHandler = {
       seat,
       kind: 'turn.action',
       lawRef: '8.5',
-      prompt: 'Craft, mobilize and train, as often as you can.',
+      prompt:
+        'Craft, mobilize and train, as often as you can.' +
+        (seatOf(c, seat).boxed > 0 ? '' : ' Without officers, all you do in Evening is draw cards.'),
       options: [...options, { id: 'end', action: 'end', label: 'Go to Evening' }],
       unavailable: missing,
     });

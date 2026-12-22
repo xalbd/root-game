@@ -1,0 +1,83 @@
+import type { CardId, PlayerView } from '@root/engine';
+import { useState } from 'react';
+import { factionUi } from '../factions/index.ts';
+import { cardThing } from '../lib/choose.ts';
+import { suitName } from '../lib/names.ts';
+import { Hand, type HandProps } from './Hand.tsx';
+import { SuitIcon } from './icons.tsx';
+import { bySuit, SecretPile } from './SecretPile.tsx';
+
+type Props = Omit<HandProps, 'cards' | 'header'> & { view: PlayerView };
+
+/** Your hand and, if your faction has any, the other cards that only you can look at. */
+export function OwnCards({ view, ...rest }: Props) {
+  const seat = view.seats.find((s) => s.seat === view.you);
+  const secret = factionUi(seat?.faction ?? '').secretPiles ?? [];
+  const piles = secret.map((id) => ({
+    id,
+    name: factionUi(seat?.faction ?? '').piles[id] ?? id,
+    cards: seat?.piles[id]?.cards ?? [],
+  }));
+  return piles.length === 0 ? (
+    <Hand cards={view.hand} {...rest} />
+  ) : (
+    <Switcher hand={view.hand} piles={piles} {...rest} />
+  );
+}
+
+interface Pile {
+  id: string;
+  name: string;
+  cards: CardId[];
+}
+
+/** One at a time, since there is no room for both. What is asked about comes up by itself. */
+function Switcher({ hand, piles, ...rest }: Omit<Props, 'view'> & { hand: CardId[]; piles: Pile[] }) {
+  const all = [{ id: 'hand', name: 'hand', cards: hand }, ...piles];
+  const only = (has: (card: CardId) => boolean) => {
+    const [first, another] = all.filter((x) => x.cards.some(has));
+    return another ? undefined : first?.id;
+  };
+  const wanted =
+    only((card) => rest.marks.legal.has(cardThing(card))) ?? only((card) => rest.isUseful(cardThing(card)));
+  const [open, setOpen] = useState({ id: wanted ?? 'hand', wanted });
+  if (open.wanted !== wanted) setOpen({ id: wanted ?? open.id, wanted });
+
+  const pile = piles.find((x) => x.id === open.id);
+  const header = (
+    <div className="flex gap-1.5">
+      {all.map(({ id, name, cards }) => (
+        <button
+          key={id}
+          type="button"
+          aria-pressed={id === open.id}
+          className={`flex min-h-11 cursor-pointer items-center gap-2 rounded-md border px-2 text-sm font-semibold whitespace-nowrap pointer-fine:min-h-8 ${
+            id === open.id ? 'border-ink bg-paper' : 'border-line text-muted hover:bg-paper'
+          }`}
+          onClick={() => setOpen({ id, wanted })}
+        >
+          {name.charAt(0).toUpperCase() + name.slice(1)} ({cards.length})
+          {id !== 'hand' && <SuitCounts cards={cards} />}
+        </button>
+      ))}
+    </div>
+  );
+  return pile ? (
+    <SecretPile name={pile.name} cards={pile.cards} header={header} {...rest} />
+  ) : (
+    <Hand cards={hand} header={header} {...rest} />
+  );
+}
+
+/** Known at a glance, also while the other cards are open. */
+const SuitCounts = ({ cards }: { cards: CardId[] }) => (
+  <span className="flex gap-1.5 text-xs">
+    {bySuit(cards).map(({ suit, cards: { length } }) => (
+      <span key={suit} className="inline-flex items-center gap-0.5 text-ink">
+        <SuitIcon suit={suit} className="size-4.5" />
+        <span className="sr-only">{suitName(suit)} </span>
+        {length}
+      </span>
+    ))}
+  </span>
+);

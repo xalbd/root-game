@@ -1,25 +1,34 @@
 import type { FactionModule, FrameHandler, Game } from '../../core/module.ts';
-import type { Seat, Suit } from '../../core/types.ts';
+import type { ClearingId, Seat, Suit } from '../../core/types.ts';
 import { drawInto } from '../../rules/cards.ts';
 import { pieceCrafters } from '../../rules/craft.ts';
 import { baseLoss, baseLossTriggers } from './baseLoss.ts';
 import { birdsong } from './birdsong.ts';
-import { baseOf, drawCount, nextSympathy, placedOf, SYMPATHY_COUNT } from './board.ts';
+import { baseOf, basesOf, drawCount, nextSympathy, placedOf, SYMPATHY_COUNT } from './board.ts';
 import { daylight } from './daylight.ts';
 import { evening, operationsLeft, organize } from './evening.ts';
 import { outrage, outrageAtMove, outrageAtRemoval } from './outrage.ts';
-import { revolt } from './revolt.ts';
-import { SUPPORTERS, stackOf } from './supporters.ts';
+import { revolt, sites } from './revolt.ts';
+import { CAPACITY, SUPPORTERS, stackOf } from './supporters.ts';
 
 export type AllianceSummary = {
   /** Next sympathy token: null when all are placed. */
   sympathy: { placed: number; cost: number | null; points: number | null };
   bases: Record<Suit, boolean>; // true: on the map
+  /** The most supporters they can have (Law 8.2.3.1): null for no limit. */
+  capacity: number | null;
+  /** Where Law 8.4.1.1 allows a revolt now, whether or not they have the supporters for it. */
+  revolts: ClearingId[];
   /** Cards drawn each Evening. */
   draw: number;
   /** Military operations left, during their Evening only. */
   operationsLeft: number | null;
 };
+
+/** For the log. Everybody can see both on the table. */
+export type AllianceEvent =
+  /** Before the payer gives a card or shows their hand. */
+  { type: 'outrage'; payer: Seat; at: ClearingId } | { type: 'revolt'; at: ClearingId };
 
 function summary(g: Game, seat: Seat): AllianceSummary {
   const next = nextSympathy(g, seat);
@@ -27,6 +36,8 @@ function summary(g: Game, seat: Seat): AllianceSummary {
   return {
     sympathy: { placed: placedOf(g, seat), cost: next?.cost ?? null, points: next?.points ?? null },
     bases: { fox: placed('fox'), rabbit: placed('rabbit'), mouse: placed('mouse') },
+    capacity: basesOf(g, seat).length > 0 ? null : CAPACITY,
+    revolts: sites(g, seat).map(({ at }) => at),
     draw: drawCount(g, seat),
     operationsLeft: operationsLeft(g, seat),
   };
@@ -69,11 +80,27 @@ export const alliance: FactionModule = {
     'alliance.baseLoss': baseLoss,
   },
   crafters: (g, seat) => pieceCrafters(g, seat, 'sympathy'),
-  evolve(_own, e) {
-    throw new Error(`unknown event ${e.type}`);
+  evolve(_own, event) {
+    const e = event as AllianceEvent;
+    switch (e.type) {
+      case 'outrage':
+      case 'revolt':
+        return;
+      default:
+        e satisfies never;
+        throw new Error('unknown event');
+    }
   },
-  redact(e) {
-    throw new Error(`${e.type} has no visibility rule`);
+  redact(event) {
+    const e = event as AllianceEvent;
+    switch (e.type) {
+      case 'outrage':
+      case 'revolt':
+        return e;
+      default:
+        e satisfies never;
+        throw new Error('this event has no visibility rule');
+    }
   },
   summary,
   hooks: {

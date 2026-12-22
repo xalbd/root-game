@@ -111,6 +111,10 @@ export class Person {
   get hand() {
     return this.page.getByRole('region', { name: 'Your hand' });
   }
+  /** What a faction keeps for itself, and hands that were shown to this player alone. */
+  secrets(name: 'Your supporters' | 'Shown to you') {
+    return this.page.getByRole('region', { name });
+  }
   get log() {
     return this.page.getByRole('region', { name: 'Log' });
   }

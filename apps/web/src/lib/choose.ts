@@ -136,6 +136,7 @@ function spreadOf(param: SpreadParam, values: Record<string, number>): Spread[] 
 const isSpread = (p: Param | undefined): p is SpreadParam => p !== undefined && p.type !== 'count';
 export const mentions = (o: Option, thing: Thing): boolean =>
   FACETS.some((f) => facetOf(o, f) === thing) ||
+  (o.spends ?? []).some((card) => cardThing(card) === thing) ||
   (isSpread(o.param) && spreadOf(o.param, {}).some((s) => s.thing === thing));
 
 /** What can be done with something: leave it, enter it, spend it, or act in it. */
@@ -151,7 +152,8 @@ export function choicesAt(d: Decision, thing: Thing): Choice[] {
     for (const o of d.options) if (facetOf(o, facet) === thing) add(o, { action: o.action, [facet]: thing });
   }
   for (const o of d.options) {
-    if (isSpread(o.param) && facetOf(o, 'to') !== thing && mentions(o, thing)) add(o, { action: o.action });
+    if ((isSpread(o.param) || o.spends) && facetOf(o, 'to') !== thing && mentions(o, thing))
+      add(o, { action: o.action });
   }
   return [...found.values()];
 }

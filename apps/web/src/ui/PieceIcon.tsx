@@ -1,5 +1,6 @@
 import type { FactionId } from '@root/engine';
 import { factionUi } from '../factions/index.ts';
+import { suitPath } from './icons.tsx';
 
 /** For use within an SVG, around 0,0. Buildings are square and tokens round, as on a real table. */
 export function PieceShape({
@@ -14,6 +15,8 @@ export function PieceShape({
   size: number;
 }) {
   const { color, pieces } = factionUi(faction);
+  const { icon, suit } = pieces[name] ?? {};
+  const scale = size / (kind === 'building' ? 30 : 35);
   const half = size / 2;
   const fill = `var(--color-player-${color})`;
   return (
@@ -33,11 +36,21 @@ export function PieceShape({
         <circle r={half} fill={fill} stroke="white" strokeWidth={size / 14} />
       )}
       <path
-        d={pieces[name]?.icon}
-        transform={`scale(${size / (kind === 'building' ? 30 : 35)}) translate(-12 -12)`}
+        d={icon}
+        transform={`scale(${scale}) translate(-12 -12)`}
         fill={`var(--color-on-${color})`}
         fillRule="evenodd"
       />
+      {suit && (
+        <g transform={`scale(${scale}) translate(0 2.2)`}>
+          <circle r={7} fill={`var(--color-suit-${suit})`} />
+          <path
+            d={suitPath(suit)}
+            transform="scale(.48) translate(-12 -12)"
+            fill={`var(--color-on-${suit})`}
+          />
+        </g>
+      )}
     </>
   );
 }

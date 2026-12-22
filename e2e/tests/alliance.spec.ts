@@ -1,0 +1,96 @@
+import { expect, test } from './fixtures.ts';
+import type { Person } from './person.ts';
+import { change, choose, startGameOfThree, untilActing } from './play.ts';
+
+const NAMES = ['Ann', 'Bob', 'Dot'];
+
+test('three players, with sympathy, new supporters and an Outrage that each sees in their own way', async ({
+  meet,
+}) => {
+  test.setTimeout(240_000);
+  const { cats, birds, rebels, players } = await startGameOfThree(meet);
+  const others = [cats, birds];
+  // Everyone can see how everyone stands, without scrolling.
+  for (const p of players) {
+    for (const name of NAMES) await expect(p.seat(name)).toBeInViewport({ ratio: 1 });
+  }
+
+  await untilActing(rebels, players, 'Go to Daylight');
+  await expect(rebels.secrets('Your supporters').getByRole('listitem')).toHaveCount(3);
+  for (const p of others) await expect(p.secrets('Your supporters')).toHaveCount(0);
+  await rebels.button(/^Spread sympathy/).click();
+  await change(players, () => choose(rebels));
+  for (const p of players) {
+    await expect(p.log).toContainText(/Dot placed a sympathy token in \w+ \d+\./);
+    await expect(p.seat('Dot')).toContainText(/Supporters\s*[12] of 5/);
+  }
+
+  while (await rebels.button('Go to Daylight').isVisible()) {
+    await change(players, () => rebels.button('Go to Daylight').click());
+  }
+  const before = await rebels.secrets('Your supporters').or(rebels.hand).getByRole('listitem').count();
+  expect(before).toBe(3);
+  const [card] = await rebels.cards();
+  await rebels.button('Mobilize a supporter').click();
+  await change(players, () => rebels.actions.getByRole('button', { name: card, exact: true }).click());
+  await expect(rebels.log).toContainText(`Dot added ${card} to their supporters. Only you see which.`);
+  for (const p of others) await expect(p.log).toContainText('Dot added a card to their supporters.');
+
+  await marchIntoSympathy(cats, players);
+  for (const p of [birds, rebels]) {
+    await expect(p.banner).toContainText('Waiting on Ann: paying for Outrage');
+    await expect(p.actions).toContainText('Nothing for you to do right now.');
+    await expect(p.page.getByText(/^Give |Show your hand/)).toHaveCount(0);
+  }
+
+  const hand = await cats.cards();
+  const isFull = (await birds.seat('Dot').textContent())?.includes('5 of 5');
+  const show = cats.button('Show your hand to the Alliance');
+  if (await show.isVisible()) {
+    await change(players, () => show.click());
+    const shown = rebels.secrets('Shown to you');
+    await expect(shown).toContainText('Ann showed you their hand.');
+    for (const name of hand) {
+      await expect(shown.getByRole('button', { name: `${name}, read the card` }).first()).toBeVisible();
+    }
+    for (const p of others) await expect(p.secrets('Shown to you')).toHaveCount(0);
+    await expect(birds.log).toContainText('Ann showed Dot their hand.');
+    await shown.getByRole('button', { name: 'Close' }).click();
+    await expect(shown).toHaveCount(0);
+  } else {
+    await change(players, () => choose(cats));
+    const rest = await cats.cards();
+    expect(rest).toHaveLength(hand.length - 1);
+    const given = hand.find((name, i) => rest[i] !== name);
+    // Without a base the Alliance holds five supporters, and everybody sees what doesn't fit.
+    const known = isFull
+      ? `Ann discarded ${given}`
+      : `Ann added ${given} to Dot's supporters. Only the two of you see which.`;
+    for (const p of [cats, rebels]) await expect(p.log).toContainText(known);
+    await expect(birds.log).toContainText(isFull ? known : "Ann added a card to Dot's supporters.");
+  }
+});
+
+/** Let them play until the Marquise can march to a sympathetic clearing and has cards to pay with. */
+async function marchIntoSympathy(cats: Person, players: Person[]) {
+  const outrage = cats.actions.getByRole('heading', { name: /^Outrage/ });
+  const map = cats.page.getByRole('group', { name: 'Map' });
+  for (;;) {
+    await untilActing(cats, players);
+    const sympathetic = map.getByRole('button', { name: /sympathy token/ });
+    for (let i = 0; i < (await sympathetic.count()); i++) {
+      await sympathetic.nth(i).click();
+      if (await cats.button('March to here').isVisible()) {
+        await change(players, async () => {
+          await cats.button('March to here').click();
+          await choose(cats);
+        });
+        if (await outrage.isVisible()) return;
+        break;
+      }
+      await cats.button('Cancel').click();
+    }
+    // Without cards there was nothing to ask. On to the next turn.
+    while (await cats.mustDecide()) await change(players, () => choose(cats));
+  }
+}

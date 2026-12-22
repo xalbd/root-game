@@ -11,6 +11,9 @@ React, Tailwind and an SVG board. The server's `PlayerView` is the only source o
 - Every player's key numbers stay visible on a desktop without clicking (`ui/SeatCard.tsx`). Cards, piles and whole
   faction boards open in `ui/Inspector.tsx`, beside the map and never over it. On a phone it is a sheet from below.
 - Factions and suits have a shape or icon as well as a colour. Everything works by keyboard.
+- `ui/OwnCards.tsx` shows the hand and a faction's `secretPiles`, one at a time. What is asked about comes up by itself.
+- A hand that was shown to you stays in sight until you close it (`ui/ShownHands.tsx`). It takes its room from the map,
+  so that every player's numbers still fit.
 - Later, dragging will pick the same options as clicking, so don't tie a choice to a button.
 
 ## Adding a faction
@@ -26,9 +29,11 @@ Shared code never names a faction. It asks `factions/index.ts`, which lists one 
 ## Easy to get wrong
 
 - A click asks for confirmation only before a battle, or if `lib/warning.ts` has something to say: an option with
-  `causesTurmoil`, or whatever the faction's own `warning` finds, such as ending a turn with actions left.
+  `causesTurmoil`, a card given to another player, or whatever the faction's own `warning` finds, such as ending a turn
+  with actions left.
 - A click on a thing before an action is chosen never acts at once, because nobody has said what they want to do.
 - If all options are about one thing, `mainQuestion` skips the list of actions and asks directly. Ways out sit beside it.
 - During setup the engine already says that the first seat has the turn. Use `isSettingUp`.
 - The row below the map has a fixed height, so that the map never moves. Long content scrolls inside it.
-- `test/fixtures.ts` has `realGame` (Marquise and Eyrie, set up) and `newGame` (simple factions that nobody is offered).
+- `test/fixtures.ts` has `realGame` (Marquise and Eyrie, set up), `allianceGame` (all three, Alliance first) and
+  `newGame` (simple factions that nobody is offered).

@@ -146,7 +146,7 @@ function StageBody({ stage, ...body }: Body & { stage: Stage }) {
     case 'amount':
       return <Amounts option={stage.option} param={stage.param} names={names} onGesture={onGesture} />;
     case 'spread':
-      return <SpreadChoice stage={stage} names={names} onGesture={onGesture} />;
+      return <SpreadChoice {...{ stage, names, warning, onGesture }} />;
     case 'confirm':
       return (
         <>
@@ -245,16 +245,17 @@ function Amounts({
 function SpreadChoice({
   stage: { option, param, spread, left, others },
   names,
+  warning,
   onGesture,
-}: Send & {
+}: Pick<Props, 'names' | 'warning' | 'onGesture'> & {
   stage: Extract<Stage, { at: 'spread' }>;
-  names: Names;
 }) {
   const add = (key: string, by: 1 | -1) => onGesture({ type: 'add', key, by });
   // A long list, such as a hand of cards, goes in two columns, so that little of it is out of sight.
   const isLong = spread.length > 4 && spread.every((s) => s.max === 1);
   return (
     <>
+      {warning(option) && <p className="text-sm">{warning(option)}</p>}
       <div
         className={`relative -m-1 gap-2 overflow-y-auto p-1 ${isLong ? 'grid grid-cols-2 max-lg:max-h-52' : 'flex max-h-44 flex-wrap'}`}
       >

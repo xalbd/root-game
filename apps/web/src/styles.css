@@ -135,4 +135,12 @@
       "seats map log" minmax(0, 1fr)
       "seats dock log" 14.75rem / 19rem minmax(0, 1fr) 20rem;
   }
+  /* Takes its room from the map alone, so that every player's numbers still fit beside it. */
+  .table-grid:has(.shown-hands) {
+    grid-template:
+      "banner banner top" auto
+      "seats shown log" auto
+      "seats map log" minmax(0, 1fr)
+      "seats dock log" 14.75rem / 19rem minmax(0, 1fr) 20rem;
+  }
 }
