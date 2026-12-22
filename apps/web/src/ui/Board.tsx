@@ -109,7 +109,8 @@ export function Board({ map, view, names, marks, battleAt, active, onThing, log,
           {...{ view, names, marks, onThing }}
         />
       ))}
-      {changes && <ChangeTags {...{ changes, view, layout }} />}
+      {/* How many to take from each clearing is written in the same place. */}
+      {changes && marks.amounts.size === 0 && <ChangeTags {...{ changes, view, layout }} />}
       {deed && <DeedMoves {...{ deed, map, view, layout }} />}
       <Motions key={time} {...{ map, view, layout, log }} />
       {battleAt && <HitPieces {...{ view, names }} id={battleAt} at={layout.at(battleAt)} />}

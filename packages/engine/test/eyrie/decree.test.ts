@@ -77,6 +77,7 @@ describe('the order', () => {
     expect(s.decision().lawRef).toBe('7.5.2.1');
     s.answer('order:make-tea-3:a1');
     expect(s.decision().lawRef).toBe('7.5.2.2');
+    expect(s.decision().prompt).toBe('Decree: move from any clearing. Cards left: 1 bird, 2 fox, 1 rabbit');
     // The two fox cards do the same, so there is one of them. The rabbit card can't be done yet.
     expect(new Set(s.options().map((o) => o.split(':')[1]))).toEqual(
       new Set(['vizier-move', 'make-boot-2', 'make-tea-2']),
