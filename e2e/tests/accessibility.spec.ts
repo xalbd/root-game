@@ -36,11 +36,17 @@ test('no known accessibility problem on any screen', async ({ meet }) => {
     await change(players, () => choose(next));
   }
   await untilActing(cats, players);
+  // They may have no action left, or no warriors.
+  const march = cats.seat('Ann').getByRole('button', { name: 'March' });
+  while ((await march.getAttribute('aria-disabled')) === 'true') {
+    await change(players, () => choose(cats));
+    await untilActing(cats, players);
+  }
   await cats.page.emulateMedia({ reducedMotion: 'reduce' });
   await expectAccessible(cats, 'table, your turn');
-  await cats.seat('Ann').getByRole('button', { name: 'March' }).click();
+  await march.click();
   await expectAccessible(cats, 'board, marching');
-  await cats.seat('Ann').getByRole('button', { name: 'March' }).click();
+  await march.click();
   await cats.button('Hide the list of choices').click();
   await expectAccessible(cats, 'table without the list');
   await expectAccessible(birds, 'table, waiting');
