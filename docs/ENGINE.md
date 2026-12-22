@@ -1,0 +1,167 @@
+# Writing rules for the engine
+
+For authors of factions and card effects. [PLAN.md](PLAN.md) explains why the engine looks like this.
+
+Import types from `core/` and everything else from `kit.ts`. Working examples of every feature below are the made-up
+factions and cards in `packages/engine/test/stubs`.
+
+## How a game runs
+
+- The state is plain JSON. Only **events** change it: `c.emit(e)` applies and records one.
+- Rules in progress are **frames** on a stack: `{ kind, step, data }`. The top frame's `enter` runs until something is
+  asked. `c.push` starts a nested frame, `c.goto` changes the step of your own, and `c.pop` ends it.
+- `c.ask` puts a decision to one seat. The answer goes to `answer` of the frame that asked, then `enter` runs again.
+  So `answer` must change the step, change the state, push or pop. Otherwise the same question comes back.
+- **What you push runs after your function returns.** `removePieces`, `movePieces`, `takeBattle`, `drawAndDiscard` and
+  `runTriggers` can all push. Call `c.goto` to the next step before them, and go on there. Never read the board after
+  them in the same function.
+- Queries take a `Game`, which is `{ s, rules }`. A `Ctx` is one, so `rulerOf(c, at)` works. Ask queries and never read
+  `s.board` directly.
+- A win ends the game inside `emit`. Later events in the same step are ignored, so you need no checks.
+- Use `c.random` and `c.shuffle` for chance, and nothing else.
+
+## Add a faction
+
+1. Make `factions/<id>/index.ts` with a `FactionModule`, and add it to `factions/index.ts`. Prefix frame names with the
+   id.
+2. `pieces` lists names, kinds and counts. They start in `supply`. Work out tracks from what is left there. Officers go
+   in `boxed` (`warriorsBoxed`). A pawn is placed with `pawnPlaced`.
+3. `setup` is a frame that gets `{ seat }`. Emit `startingClearing`, which later factions read from `home`.
+4. `phases` names a frame for each phase. Pop it when the phase is over.
+5. Menus: add `moveOptions`, `battleOptions` and `craftOptions`, and always `sharedActions`. Carry them out with
+   `takeMove`, `takeBattle`, `craftCard` and `takeShared`. Call `takeShared` first in `answer`.
+6. `offers` says when the turn itself asks about effects that work at any time in a phase. Set `none` for a phase that is
+   one menu with `sharedActions`, or `start` or `end` if only the other end is such a menu.
+7. End Evening with `c.pop()` and then `drawAndDiscard(c, seat, n, law)`.
+8. `crafters` is usually `pieceCrafters(g, seat, 'workshop')`. Use `activate` if crafting costs something else.
+9. Own state goes in `initial`, and changes only in `evolve`, by `c.emit({ type: 'faction', seat, event })`.
+10. `redact` lists every own event type, and throws on others. `summary` names each public field. `secrets` is for the
+    owner only.
+
+## Add a card effect
+
+Make `effects/<effect>.ts` with an `EffectModule`, and add it to `effects/index.ts`. `id` is `effect` in the card data.
+
+- **Immediate:** `craft(c, self)`. The card is discarded after everything it starts.
+- **Lasting:** `hooks`, which apply while the card is in the play area. `self` is the owner and the card. If the card
+  says to discard it, do so in `use`: `discard(c, self.seat, card, { zone: 'play', seat })`.
+
+A card whose effect has no module can't be crafted.
+
+## Add a trigger
+
+Return `Trigger`s from `onRemoved`, `onMoved`, `onBattleStart` or `onBattleEnd`. Each names a frame, its data, and
+`because`: the seat whose pieces were removed or moved. The queue asks for an order only if more than one is left to
+choose from. Set `independent` if the effect asks nothing and can't affect the others. A trigger may be out of date when
+it runs, so check again in its `enter`, and pop if nothing is left to do.
+
+Hooks return triggers. They never emit or ask.
+
+## Add a decision
+
+- Give each option an `id` that is unique in the decision, an `action` for its kind, and `subject`, `from`, `to`, `target`
+  and `card` as far as they apply. The client uses these for clicking and dragging.
+- One option takes at most one parameter: `count`, `subset` or `allocate`. Ask anything else as a second decision.
+- Explain what can't be done in `unavailable`, with a Law number.
+- `kind` and `lawRef` are public. Add words for a new `kind` to `apps/web/src/lib/waiting.ts`.
+
+**No tells.** Whether someone is asked, and what others see of it, may depend only on public facts. Use `askForCard`,
+which asks whenever the hand isn't empty. Offer crafting whenever the player holds a card, even if nothing can be
+crafted. `phaseAction.options` and `battleAction.options` must not look at hidden cards.
+
+## Add a hidden pile
+
+Name it in `piles` with `all`, `owner` or `none` (face down for everybody). The zone is `{ zone: 'pile', seat, pile }`.
+`giveCard`, `drawInto` and `discard` work with it, and views, events and undo follow. For cards outside the shared deck,
+such as quests, fill it with `pileFilled`. Show a hand only with `showHand`.
+
+## Dominance cards
+
+Discard a card from anywhere with `discard`. A dominance card goes beside the map by itself. Activating, taking and
+winning are shared rules.
+
+## Which rule uses what
+
+Names in *italics* are hooks.
+
+| Rule | Uses |
+|---|---|
+| **Marquise** 6.2.1 | `pieceCrafters` |
+| 6.2.2 Keep | *forbidsPlacing* |
+| 6.2.3 Field Hospitals | *onRemoved*, one trigger per clearing; `askForCard`; `placePieces` at the keep |
+| 6.3 Setup | `cornersOf`, `oppositeOf`, `placePieces` |
+| 6.4 Birdsong wood | `placesOf`, `placePieces` |
+| 6.5 Actions, bird cards | own frame data; `discard` |
+| 6.5.1, 6.5.2 | `battleOptions`; `moveOptions` twice |
+| 6.5.4 Build | `ruledBy`, `canPlace`; an `allocate` over connected clearings; `payPieces`; `score` |
+| 6.5.5 Overwork | `matchesClearing`, `placePieces` |
+| 6.6, 7.6.2, 8.6.2, 9.6.2-3 | `drawAndDiscard` |
+| **Eyrie** 7.2.2 Lords of the Forest | *winsRuleTies* |
+| 7.2.3 Disdain, 7.8.1 Builder | *itemPoints* |
+| 7.3.2 Setup | `home` of each seat, `oppositeOf` |
+| 7.4.2 Decree | open pile per column, `giveCard`; viziers in own state |
+| 7.4.3 New roost | `openSlots`, `canPlace`, `warriorsAt` |
+| 7.5.2 Decree actions | `moveOptions` and `battleOptions` with a clearing filter; `suitsOf` |
+| 7.7 Turmoil | `score` with negative points, `discard` from the pile, `endPhase` |
+| 7.8.2 Charismatic | `placePieces` with 2 |
+| 7.8.3 Commander | *extraHits* |
+| 7.8.4 Despot | *removalPoints* |
+| **Alliance** 8.2.1 | `pieceCrafters` |
+| 8.2.2 Guerrilla War | *takesHighRoll* |
+| 8.2.3 Supporters | pile with `owner`; `drawInto` |
+| 8.2.4 Removing bases | *onRemoved*; `warriorsBoxed` with a negative count |
+| 8.2.5.1 One token per clearing | `tokensAt` in the module's own options |
+| 8.2.6 Outrage | *onRemoved*, *onMoved*; `askForCard`, `showHand`, `drawInto` |
+| 8.4.1 Revolt | `removeAllEnemies`, then a new step for the base and warriors |
+| 8.4.2 Spread sympathy | `adjacentTo`, `warriorsAt` (martial law), `score` |
+| 8.5.3 Train | `discard`, `warriorsBoxed` |
+| 8.6.1.4 Organize | `payPieces`, then `placePieces` in a new step |
+| **Vagabond** 9.2.1, 9.5.8 | `crafters` from hammers, `activate` |
+| 9.2.2 Pawn | piece kind `pawn`; never in a removal |
+| 9.2.2.1 Full removal | *onRemoved*, `wiped` |
+| 9.2.3 Nimble, 9.5.1 Move | *movesWithoutRule*, *ownMoves* |
+| 9.2.4 Defenseless | *isDefenseless* |
+| 9.2.6 Rolled hits | *maxRolledHits* |
+| 9.2.7, 9.2.9.2.4 Taking hits | *absorbs* |
+| 9.2.8 Coalition | *formsCoalitions*, *onCoalition* |
+| 9.2.9.2.2 Moving with an ally | *ownMoves*; `movePieces` with the ally's warriors |
+| 9.2.9.2.3 Attacking with an ally | *onBattleStart*, `joinBattle` |
+| 9.2.9.2.4 Ally turns hostile | *onBattleEnd*, `sides.attacker.taken` |
+| 9.2.9.3 Hostile | *onRemoved*, `independent` |
+| 9.2.9.3.1 Infamy | *removalPoints*. Asked before anyone turns hostile, so leave out the first warrior there |
+| 9.3.3, 9.5.5 Quests | piles with `none` and `all`; `pileFilled` |
+| 9.3.4, 9.5.3 Ruins | `ruinsFilled`, `itemMoved`, `ruinRemoved` |
+| 9.4.1, 9.5, 9.6.1 Items | `itemsChanged` |
+| 9.4.2 Slip | `forestsAt`, `clearingsAround`, `adjacentForests`, `movePieces` |
+| 9.5.4 Aid | `isPresent`, `giveCard`, `itemMoved` |
+| 9.5.6 Strike | `removePieces` with cause `effect` |
+| 9.6.4 Capacity | a `subset`, then `itemMoved` to `box` |
+
+| Card | Uses |
+|---|---|
+| Ambush | built into battle |
+| Dominance | built in: `sharedActions`, start of Birdsong |
+| Item cards | built in |
+| Armorers | *battleAction* after the roll, `ignoreHits(rolledAgainst)`, `discard` |
+| Sappers | *battleAction* after the roll, as defender, `addHits`, `discard` |
+| Brutal Tactics | *battleAction* after the roll, as attacker, `addHits`, `score` for the defender |
+| Scouting Party | *ignoresAmbush* |
+| Better Burrow Bank | *phaseAction* Birdsong `start`, `drawCards` twice |
+| Royal Claim | *phaseAction* Birdsong `any`, `ruledBy`, `score`, `discard` |
+| Stand and Deliver! | *phaseAction* Birdsong `any`, `takeRandomCard`, `score` for the other player |
+| Command Warren | *phaseAction* Daylight `start`, `battleOptions`, `takeBattle` |
+| Codebreakers | *phaseAction* Daylight `any`, `showHand` |
+| Tax Collector | *phaseAction* Daylight `any`, `payPieces`, `drawCards` |
+| Cobbler | *phaseAction* Evening `start`, `moveOptions`, `takeMove` |
+| Favor of the Foxes, Mice, Rabbits | `craft`, `removeAllEnemies` |
+
+*battleAction* also has `beforeRoll`, for Law 4.3.2. No base card needs it.
+
+## Test it
+
+- `test/scene.ts` sets up one situation: `new Scene(factions, arrange, run)`. Name tests after the Law, as in
+  `law 4.3.5.2: ...`.
+- `test/bot.ts` plays random games and checks after every step that no piece, card or item is lost, that nobody is sent
+  a hidden card, and that the state survives saving. A failure prints its seed. They play on a small test map with test cards,
+  and on the Autumn map with the base deck and every effect in `effects/index.ts`. Add new factions to
+  `test/bots.test.ts`.

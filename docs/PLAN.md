@@ -80,26 +80,26 @@ frames**, so a game can be saved mid-battle and resumed days later. Several seat
 to the frame that asked, even if another answer has put new frames on top of it.
 
 ```ts
-interface GameState {
+interface GameState {                  // abridged
   schema: number; rulesVersion: string;
-  setup: { map: MapId; deck: DeckId; factions: FactionId[] };
-  seats: SeatState[];                  // score, crafted cards, items
-  factions: Record<Seat, unknown>;     // owned by each faction module
-  board: BoardState; zones: CardZones;
+  setup: { map: string; deck: string; factions: FactionId[]; targetScore: number };
+  seats: SeatState[];                  // score, supply, items, play area, piles, and the faction's own state
+  board: Record<ClearingId, ClearingState>;
   rng: RngState;                       // never leaves the server
-  turn: { seat: Seat; phase: Phase };
+  turn: { seat: Seat; phase: Phase; used: string[] };
   stack: Frame[];                      // rules in progress, each with an id of its own
-  pending: Decision[];                 // who must act, and on what
+  pending: PendingDecision[];          // who must act, and on what
+  winners: Seat[];
 }
 interface Decision {
-  id: string; seat: Seat; kind: string; lawRef: string;
+  id: string; seat: Seat; kind: string; lawRef: string; prompt: string;
   options: Option[];                   // legal choices, some with one parameter
-  unavailable: { action: string; code: string; lawRef: string }[];
+  unavailable: { action: string; reason: string; lawRef: string }[];
 }
 type Param =                           // closed set, one shared validator
   | { type: 'count'; min: number; max: number }              // move 1-4 warriors
-  | { type: 'subset'; k: number; of: Id[] }                  // damage 3 of these items
-  | { type: 'allocate'; total: number; max: Record<Id, number> }; // wood from several clearings
+  | { type: 'subset'; size: number; of: string[] }           // damage 3 of these items
+  | { type: 'allocate'; total: number; max: Record<string, number> }; // wood from several clearings
 interface Intent {                     // anything more complex becomes a follow-up decision
   decisionId: string;                  // never reused, which stops double clicks and stale tabs
   optionId: string; param?: Json;
@@ -149,7 +149,7 @@ Rules the engine core must get right from the start:
 ### 4.4 Extending it
 
 A faction is one folder implementing `FactionModule`: setup, turn frames, rule hooks, visibility and a summary panel.
-Shared code never says `if faction === ...`.
+Shared code never says `if faction === ...`. [ENGINE.md](ENGINE.md) is the guide for module authors.
 
 | Build now | Wait for an expansion |
 |---|---|
