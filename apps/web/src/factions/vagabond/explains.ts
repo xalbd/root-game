@@ -30,7 +30,7 @@ export const explains: Record<string, Explained> = {
   },
   repair: { text: 'Exhaust a hammer to repair a damaged item.', law: '9.5.7' },
   craft: {
-    text: 'Get what a card in your hand gives. Exhaust a hammer for each suit it asks for, and be in a clearing of that suit.',
+    text: 'Get what a card in your hand gives. Exhaust a hammer for each suit symbol on it, in a clearing of that suit.',
     law: '9.5.8',
   },
   ...Object.fromEntries(

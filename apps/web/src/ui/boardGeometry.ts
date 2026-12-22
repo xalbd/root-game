@@ -23,12 +23,12 @@ export const FOREST_SPOT = 26;
 const ARROW = 32;
 
 /** Distance between neighbouring spots and the size of a figure, for up to three armies side by side, and for four. */
-const ARMIES = { few: { spot: 47, size: 19 }, many: { spot: 36, size: 16.5 } };
+const ARMIES = { few: { spot: 47, size: 21 }, many: { spot: 36, size: 18 } };
 const armies = (count: number) => (count > 3 ? ARMIES.many : ARMIES.few);
 /** Of a figure that stands for warriors. The number on it grows along. */
 export const warriorSize = (count: number) => armies(count).size;
 /** From top to bottom: warriors, a row for tokens and pawns, and building slots. */
-export const ROWS = { warriors: -24, tokens: 10, slots: 41 };
+export const ROWS = { warriors: -25, tokens: 10, slots: 41 };
 
 /** Whoever has warriors. A faction with only a pawn needs no spot for them. */
 export const armiesOf = (view: PlayerView): Seat[] =>

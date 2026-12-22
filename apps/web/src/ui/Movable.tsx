@@ -2,8 +2,8 @@ import type { FactionId, Seat } from '@root/engine';
 import type { ReactNode } from 'react';
 import { type Thing, thingOf } from '../lib/choose.ts';
 import { foeSpot } from '../lib/drop.ts';
-import { FigureShape, Pawn } from './PlayerMark.tsx';
 import { useDrop, useGrab } from './useDrag.ts';
+import { Pawn, WoodenShape } from './Wooden.tsx';
 
 /* Pieces on the map that can be dragged, or that others can be dragged onto. For use within an SVG, around 0,0. */
 
@@ -29,27 +29,24 @@ export function MovableWarriors({
 }) {
   const grab = useGrab(thingOf({ type: 'warrior', seat }), at);
   const behind = CROWD.filter((from) => count >= from).length;
-  const figure = (
-    <g transform={`scale(${size})`}>
-      <FigureShape faction={faction} />
-    </g>
-  );
   return (
     <g {...grab}>
-      <ellipse cx={lean * behind * 2} cy={size} rx={size + behind * 3} ry={size / 4} fill="#0005" />
+      <ellipse cx={lean * behind * 2} cy={size * 1.08} rx={size + behind * 3} ry={size / 4} fill="#0005" />
       <g className={'data-grab' in grab ? 'can-rim' : undefined}>
         {CROWD.map((_, i) => behind - i)
           .filter((n) => n > 0)
           .map((n) => (
             <g
               key={n}
-              transform={`translate(${lean * n * 5} ${-n * 4})`}
-              style={{ filter: `brightness(${1 - n * 0.2})` }}
+              transform={`translate(${lean * n * 7} ${-n * 3}) scale(${size})`}
+              style={{ filter: `brightness(${1 - n * 0.15})` }}
             >
-              {figure}
+              <WoodenShape faction={faction} isBehind />
             </g>
           ))}
-        {figure}
+        <g transform={`scale(${size})`}>
+          <WoodenShape faction={faction} />
+        </g>
       </g>
     </g>
   );
@@ -105,7 +102,7 @@ export function MovablePawn({ seat, faction, at, size }: Owned) {
   const grab = useGrab(thingOf({ type: 'pawn', seat }), at);
   return (
     <g {...grab}>
-      <circle cy={size * 0.25} r={size * 1.42} fill="#0005" />
+      <ellipse cy={size * 1.15} rx={size * 1.2} ry={size * 0.4} fill="#0005" />
       <g className={'data-grab' in grab ? 'can-rim' : undefined}>
         <Pawn faction={faction} size={size} />
       </g>

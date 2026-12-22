@@ -2,25 +2,26 @@ import type { MarquiseSummary } from '@root/engine';
 import type { FactionUi } from '../types.ts';
 import { MarquiseBoard } from './Board.tsx';
 import { explains } from './explains.ts';
-import { ANVIL, FLAG, LOG, SAW, TOWER } from './icons.ts';
+import { ANVIL, CASTLE, HANDSHAKE, LOGS, SAW, WOODEN } from './icons.ts';
 import { MarquiseDetails, MarquiseStrip } from './Panel.tsx';
 
 export const marquise: FactionUi = {
   id: 'marquise',
   name: 'Marquise de Cat',
   color: 'orange',
-  figure: { width: 238, height: 218, label: { x: 0, y: 0.12 } },
+  figure: { width: 238, height: 218 },
+  wooden: WOODEN,
   intro: {
     style:
       'You start with warriors almost everywhere. Turn wood into buildings for points, and keep the paths between them safe.',
     difficulty: 'Good for a first game',
   },
   pieces: {
-    keep: { one: 'the keep', many: 'keeps', icon: TOWER, takesCardFor: 'heal' },
-    wood: { one: '1 wood', many: 'wood', icon: LOG },
+    keep: { one: 'the keep', many: 'keeps', icon: CASTLE, takesCardFor: 'heal' },
+    wood: { one: '1 wood', many: 'wood', icon: LOGS },
     sawmill: { one: 'a sawmill', many: 'sawmills', icon: SAW },
     workshop: { one: 'a workshop', many: 'workshops', icon: ANVIL },
-    recruiter: { one: 'a recruiter', many: 'recruiters', icon: FLAG },
+    recruiter: { one: 'a recruiter', many: 'recruiters', icon: HANDSHAKE },
   },
   deciding: {
     'marquise.keep': 'choosing where the keep goes',

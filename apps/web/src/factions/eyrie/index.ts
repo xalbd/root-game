@@ -2,7 +2,7 @@ import type { EyrieSummary } from '@root/engine';
 import type { FactionUi } from '../types.ts';
 import { EyrieBoard } from './Board.tsx';
 import { explains } from './explains.ts';
-import { NEST } from './icons.ts';
+import { BRANCH, WOODEN } from './icons.ts';
 import { EyrieDetails, EyrieStrip } from './Panel.tsx';
 import { LEADERS, sentence } from './words.ts';
 
@@ -10,13 +10,14 @@ export const eyrie: FactionUi = {
   id: 'eyrie',
   name: 'Eyrie Dynasties',
   color: 'blue',
-  figure: { width: 236, height: 242, label: { x: 0.22, y: 0.18 } },
+  figure: { width: 236, height: 242 },
+  wooden: WOODEN,
   intro: {
     style:
       'You start in one corner and spread. Each turn you add orders to a Decree and must carry out all of it, or your government falls.',
     difficulty: 'Medium: rewards planning ahead',
   },
-  pieces: { roost: { one: 'a roost', many: 'roosts', icon: NEST } },
+  pieces: { roost: { one: 'a roost', many: 'roosts', icon: BRANCH } },
   deciding: {
     'eyrie.corner': 'choosing where to start',
     'eyrie.leader': 'choosing a leader',

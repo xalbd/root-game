@@ -21,7 +21,7 @@ export function PieceShape({
   const { icon, suit } = pieces[name] ?? {};
   const scale = size / (kind === 'building' ? 30 : 35);
   const half = size / 2;
-  const fill = `var(--color-player-${color})`;
+  const fill = `var(--color-tile-${color})`;
   const outline = (props: SVGProps<SVGRectElement>) => (
     <rect
       x={-half}
@@ -38,14 +38,9 @@ export function PieceShape({
       {outline({ transform: `translate(0 ${size / 11})`, fill })}
       {outline({ transform: `translate(0 ${size / 11})`, fill: '#0009' })}
       {outline({ fill, stroke: 'white', strokeWidth: size / (kind === 'building' ? 17 : 14) })}
-      <path
-        d={icon}
-        transform={`scale(${scale}) translate(-12 -12)`}
-        fill={`var(--color-on-${color})`}
-        fillRule="evenodd"
-      />
+      <path d={icon} transform={`scale(${scale}) translate(-12 -12)`} fill="white" fillRule="evenodd" />
       {suit && (
-        <g transform={`scale(${scale}) translate(0 2.2)`}>
+        <g transform={`scale(${scale}) translate(0 1.5)`}>
           <circle r={7} fill={`var(--color-suit-${suit})`} />
           <path
             d={suitPath(suit)}

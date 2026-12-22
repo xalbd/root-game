@@ -1,4 +1,5 @@
-import type { PlayerView } from '@root/engine';
+import type { FactionId, PlayerView } from '@root/engine';
+import { factionUi } from '../factions/index.ts';
 import { goalOf } from '../lib/goal.ts';
 import type { Names } from '../lib/names.ts';
 import { PlayerMark } from './PlayerMark.tsx';
@@ -10,13 +11,13 @@ export function ScoreTrack({ view, names }: { view: PlayerView; names: Names }) 
     <ol
       aria-hidden="true"
       data-score-track=""
-      className="relative flex h-6 border-t-2 px-1.5 border-track-edge bg-track text-[0.625rem] text-track-ink max-lg:hidden"
+      className="relative flex h-6 border-t-2 px-1.5 border-track-edge bg-track-space text-[0.6875rem] font-semibold text-track-ink max-lg:hidden"
     >
       {Array.from({ length: view.targetScore + 1 }, (_, points) => (
         <li
           // biome-ignore lint/suspicious/noArrayIndexKey: the spaces of the track
           key={points}
-          className={`relative grid flex-1 place-content-center border-r border-track-edge/40 last:border-0 ${
+          className={`relative grid flex-1 place-content-center border-r border-track-edge last:border-0 ${
             points % 10 === 0 ? 'bg-track-ten text-xs font-bold' : ''
           }`}
         >
@@ -27,10 +28,10 @@ export function ScoreTrack({ view, names }: { view: PlayerView; names: Names }) 
               <span
                 key={seat}
                 title={`${names.seat(seat)}: ${points}`}
-                className="absolute left-1/2 drop-shadow-sm"
-                style={{ bottom: 5 + i * 13, translate: `calc(-50% + ${(i % 2) * 6 - 3}px)`, zIndex: 9 - i }}
+                className="absolute left-1/2"
+                style={{ bottom: -1 + i * 13, translate: `calc(-50% + ${(i % 2) * 5}px)`, zIndex: 9 - i }}
               >
-                <PlayerMark faction={faction} className="size-6" />
+                <ScoreMarker faction={faction} />
               </span>
             ))}
         </li>
@@ -38,3 +39,13 @@ export function ScoreTrack({ view, names }: { view: PlayerView; names: Names }) 
     </ol>
   );
 }
+
+/** A square of cardboard, as in the box. */
+const ScoreMarker = ({ faction }: { faction: FactionId }) => (
+  <span
+    className="grid size-6 place-content-center rounded-sm border border-white shadow-[0_2px_0_#0008]"
+    style={{ background: `var(--color-tile-${factionUi(faction).color})` }}
+  >
+    <PlayerMark faction={faction} className="size-4.5" />
+  </span>
+);

@@ -10,8 +10,8 @@ import { whyNotThere } from '../lib/whyNot.ts';
 import { besidePoint } from './besidePoint.ts';
 import { ItemIcon } from './icons.tsx';
 import { PieceIcon } from './PieceIcon.tsx';
-import { PlayerMark } from './PlayerMark.tsx';
 import { WhyNot } from './WhyNot.tsx';
+import { WoodenIcon } from './Wooden.tsx';
 
 /** Whatever is being held, under the pointer, and what putting it down there would do. */
 export function HeldThing({ view, names }: { view: PlayerView; names: Names }) {
@@ -165,6 +165,6 @@ function Picture({ thing, view }: { thing: Thing; view: PlayerView }) {
   return type === 'piece' && (kind === 'building' || kind === 'token') ? (
     <PieceIcon {...{ faction, kind, name }} className="size-10" />
   ) : (
-    <PlayerMark faction={faction} className="size-11" />
+    <WoodenIcon faction={faction} className="size-11" />
   );
 }

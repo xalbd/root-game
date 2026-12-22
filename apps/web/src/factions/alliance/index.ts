@@ -3,7 +3,7 @@ import type { FactionUi } from '../types.ts';
 import { AllianceBoard } from './Board.tsx';
 import { AllianceDetails } from './Details.tsx';
 import { explains } from './explains.ts';
-import { HOUSE, PAW } from './icons.ts';
+import { BANNER, FIST, WOODEN } from './icons.ts';
 import { AllianceStrip } from './Strip.tsx';
 import { sentence } from './words.ts';
 
@@ -14,17 +14,18 @@ export const alliance: FactionUi = {
   id: 'alliance',
   name: 'Woodland Alliance',
   color: 'green',
-  figure: { width: 207, height: 251, label: { x: 0, y: 0.32 }, darkLabel: true },
+  figure: { width: 207, height: 251 },
+  wooden: WOODEN,
   intro: {
     style:
       'You start with nothing on the map. Collect supporters, spread sympathy from clearing to clearing, then rise up in revolt and take them over.',
     difficulty: 'Harder: slow to start, and works in its own way',
   },
   pieces: {
-    sympathy: { one: 'a sympathy token', many: 'sympathy tokens', icon: PAW },
-    'base-fox': { one: 'the fox base', many: 'fox bases', icon: HOUSE, suit: 'fox' },
-    'base-rabbit': { one: 'the rabbit base', many: 'rabbit bases', icon: HOUSE, suit: 'rabbit' },
-    'base-mouse': { one: 'the mouse base', many: 'mouse bases', icon: HOUSE, suit: 'mouse' },
+    sympathy: { one: 'a sympathy token', many: 'sympathy tokens', icon: FIST },
+    'base-fox': { one: 'the fox base', many: 'fox bases', icon: BANNER, suit: 'fox' },
+    'base-rabbit': { one: 'the rabbit base', many: 'rabbit bases', icon: BANNER, suit: 'rabbit' },
+    'base-mouse': { one: 'the mouse base', many: 'mouse bases', icon: BANNER, suit: 'mouse' },
   },
   deciding: {
     'alliance.outrage': 'paying for Outrage',

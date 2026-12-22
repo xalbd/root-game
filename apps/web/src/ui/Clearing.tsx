@@ -292,7 +292,7 @@ function Tokens({ clearing, pawns, view }: { clearing: ClearingView; pawns: Seat
               seat={pawn}
               faction={factionAt(view, pawn)}
               at={clearingThing(clearing.id)}
-              size={12.5}
+              size={14}
             />
           </Foe>
         )}

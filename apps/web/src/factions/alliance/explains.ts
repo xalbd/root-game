@@ -3,11 +3,11 @@ import type { Explained } from '../types.ts';
 /** What the actions on the board do, for whoever points at one. */
 export const explains: Record<string, Explained> = {
   revolt: {
-    text: 'Spend 2 supporters of a clearing’s suit where you have sympathy. Everything enemies have there is removed, and you place a base, warriors and an officer.',
+    text: 'Spend 2 supporters of the suit of a clearing with sympathy and without a base, if you still have that suit’s base. It removes everything enemies have there, and you place the base, warriors and an officer.',
     law: '8.4.1',
   },
   spread: {
-    text: 'Spend supporters of a clearing’s suit to place sympathy there. It has to be next to other sympathy, if there is any, and scores points.',
+    text: 'Spend supporters of a clearing’s suit to place sympathy there. It has to be next to other sympathy, if there is any, and scores points. It takes one more supporter where another player has 3 or more warriors.',
     law: '8.4.2',
   },
   craft: {

@@ -11,8 +11,8 @@ import { ExtraCardMark, spaceState, TrackSpace } from '../../ui/board/TrackSpace
 import { CardBack } from '../../ui/CardBack.tsx';
 import { SuitIcon } from '../../ui/icons.tsx';
 import { SuitCounts } from '../../ui/OwnCards.tsx';
-import { PlayerMark } from '../../ui/PlayerMark.tsx';
 import { useDrop } from '../../ui/useDrag.ts';
+import { WoodenIcon } from '../../ui/Wooden.tsx';
 import type { PanelProps } from '../types.ts';
 import { SUITS } from './Strip.tsx';
 
@@ -175,7 +175,7 @@ function Officers({ seat, left }: { seat: SeatView; left: number | null }) {
           key={i}
           className={`min-w-0 ${i < ready ? '' : 'opacity-35'}`}
         >
-          <PlayerMark faction={seat.faction} className="size-7" />
+          <WoodenIcon faction={seat.faction} className="size-7" />
         </span>
       ))}
     </BoardPart>
