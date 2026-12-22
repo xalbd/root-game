@@ -17,6 +17,8 @@ before writing a faction, card effect or trigger. It has a table of which rule u
 - "As many as possible" (Law 1.5.4) applies to placing and removing, never to costs.
 - Raise `SCHEMA` when the saved state changes shape and `RULES_VERSION` when a rule changes. Older games then become
   view-only.
+- A pawn can be in a forest, so a seat may have no clearing. It is no warrior: it never rules, and is never removed.
+- `actor` is who moves pieces and `seat` is whose they are. They differ when the Vagabond moves an ally's warriors.
 - Printed numbers live in one table per faction (`board.ts`). `test/check.test.ts` compares them with
   `docs/check/README.md`, so change both.
 
@@ -27,5 +29,5 @@ before writing a faction, card effect or trigger. It has a table of which rule u
 - `test/scene.ts` sets up a situation and answers decisions. `test/stubs` has made-up factions and cards that use every
   part of the engine.
 - `test/bots.test.ts` plays random games and checks after every step that nothing is lost, leaked or stuck. Add every new
-  faction there, together with the real ones.
+  faction there, together with the real ones. The made-up `rogue` is a Vagabond too, so never seat both.
 - For a risky rule, break the code and see a test fail.
