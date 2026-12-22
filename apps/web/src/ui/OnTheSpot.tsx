@@ -4,7 +4,7 @@ import { useHeld } from '../lib/drag.ts';
 import { type Names, warriors } from '../lib/names.ts';
 import { isAnsweredOnTheTable } from '../lib/onTable.ts';
 import { StageBody, title } from './Actions.tsx';
-import { besideClearing } from './besidePoint.ts';
+import { aboveBoard, besideClearing } from './besidePoint.ts';
 import { useIsPhone } from './useIsPhone.ts';
 
 interface Props {
@@ -33,13 +33,14 @@ export function OnTheSpot({ decision, draft, view, names, warning, disabled, onG
   if (!isOpen || !putAt || !decision) return null;
   const stage = stageOf(decision, draft);
   const faction = names.faction(decision.seat);
+  const usesItems = stage.at === 'spread' && stage.spread.some((s) => s.subject?.type === 'item');
   return (
     <section
       aria-label="Your choice, here"
       data-asks=""
       data-on-the-spot=""
       className="fixed z-40 grid w-max max-w-72 gap-2 rounded-lg border-2 border-ink bg-panel p-2.5 shadow-lg"
-      style={besideClearing(putAt, 4)}
+      style={usesItems ? aboveBoard(putAt, 4) : besideClearing(putAt, 4)}
     >
       {/* The button of a confirmation already says all of it. */}
       {stage.at === 'confirm' ? (

@@ -134,6 +134,8 @@ export function question(
     case 'to': {
       const card =
         example.subject?.type === 'card' && known.subject ? ` ${names.card(example.subject.card)}` : '';
+      if (options.every((o) => o.to?.at === 'hand'))
+        return label.endsWith(' to') ? `${label} whom?` : `${label}:${card} to whom?`;
       if (!isOnMap(example.to)) return `${label}:${card} to where?`;
       const kind = example.to.at;
       const where = options.every((o) => o.to?.at === kind) ? `which ${kind}` : 'which clearing or forest';
@@ -164,6 +166,7 @@ export function choiceLabel(facet: Facet, { options }: Choice, names: Names, fac
     case 'from':
     case 'to': {
       const place = example[facet];
+      if (facet === 'to' && place?.at === 'hand') return names.seat(place.seat);
       return place ? upper(placeName(place, names)) + noteOf(options) : example.label;
     }
     case 'target':

@@ -195,6 +195,23 @@ test('the Vagabond plays a turn with their items', async ({ meet }) => {
     await expect(board.getByRole('tooltip').filter({ visible: true })).toContainText('torch');
   });
 
+  await test.step('an item to pay with is chosen on the board, not picked up', async () => {
+    const aid = button(/Aid$/);
+    if ((await aid.getAttribute('aria-disabled')) === 'true') return; // no card that fits, or nobody here
+    await aid.click();
+    const question = page.getByRole('region', { name: 'Your choice, here' });
+    const card = page.getByRole('region', { name: /^Your hand/ }).locator('button[aria-pressed="false"]');
+    if (!(await question.isVisible())) await card.first().click();
+    // With two others here.
+    if (await question.getByText('to whom?').isVisible()) await question.getByRole('button').first().click();
+    await expect(question).toContainText('turn face down');
+    await item('Boot').first().click();
+    await expect(item('Boot').first()).toHaveAttribute('aria-pressed', 'true');
+    await expect(page.locator('[data-held]')).toHaveCount(0);
+    await expect(question).toContainText('All chosen');
+    await question.getByRole('button', { name: 'Cancel' }).click();
+  });
+
   await test.step('a boot moves the pawn', async () => {
     await item('Boot').first().click();
     const lit = page.locator('[data-dropping][data-drop^="clearing:"]').first();

@@ -14,6 +14,7 @@ export function OwnBoard(props: SeatProps) {
       {...drop}
       data-seat={seat.seat}
       aria-label="Your board"
+      data-own-board=""
       className={`faction-board flex min-h-0 min-w-0 flex-col gap-1.5 rounded-lg p-2 pt-0.5 shadow-lg ${Board ? 'w-[52rem]' : 'w-100'}`}
       style={boardColor(seat)}
     >
