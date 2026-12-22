@@ -28,12 +28,13 @@ export function BoardAction({
   /** Where a card can be put at other times. The place around this button says so itself. */
   place?: Thing;
 }) {
-  const { options, why, isChosen } = useAction(action);
-  const { decision } = useAsked();
+  const { options, why, isChosen: isActionChosen } = useAction(action);
+  const { decision, draft } = useAsked();
   const drop = useDrop(actionSpot(action));
   const tip = useId();
   const looking = useLookingOnly();
   const isPlace = place !== undefined && !!decision?.options.some((o) => o.to && thingOf(o.to) === place);
+  const isChosen = isPlace ? draft.steps.some((s) => s.to === place) : isActionChosen;
   const can = options.length > 0 || isPlace;
   if (looking) {
     return (
@@ -52,8 +53,8 @@ export function BoardAction({
         aria-describedby={why && !can ? tip : undefined}
         className={`board-action flex-1 ${isChosen ? 'board-action-on' : can ? 'board-action-can' : ''}`}
         onClick={() => {
-          if (isPlace) gesture({ type: 'thing', thing: place });
-          else if (isChosen) gesture({ type: 'cancel' });
+          if (isChosen) gesture({ type: 'cancel' });
+          else if (isPlace) gesture({ type: 'thing', thing: place });
           else if (can) pick({ action });
         }}
       >

@@ -147,7 +147,8 @@ export function question(
     case 'subject':
     case 'card': {
       const isCard = facet === 'card' || example.subject?.type === 'card';
-      return `${label}${to ? ` in ${to}` : ''}: ${isCard ? 'which card' : 'which one'}?`;
+      const pile = known.to && example.to?.at === 'pile' ? ` (${placeName(example.to, names)})` : '';
+      return `${label}${to ? ` in ${to}` : pile}: ${isCard ? 'which card' : 'which one'}?`;
     }
     default:
       return `${label}: which way?`;
