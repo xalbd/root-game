@@ -31,7 +31,7 @@ export function MarquiseStrip({ seat, places }: PanelProps) {
             const total = built + (seat.supply[name] ?? 0);
             return (
               <tr key={name}>
-                <th scope="row" className="w-24 py-px text-left font-medium">
+                <th scope="row" className="w-24 py-px text-left lg:py-0 font-medium">
                   <span className="flex items-center gap-1.5">
                     <SupplyPiece seat={seat.seat} faction="marquise" kind="building" name={name} />
                     {NAMES[name]}

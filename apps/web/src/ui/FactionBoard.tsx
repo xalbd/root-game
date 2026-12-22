@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import { factionUi } from '../factions/index.ts';
-import { panelProps, Score, type SeatProps, Standing } from './SeatCard.tsx';
+import { Power, panelProps, Score, type SeatProps, Standing } from './SeatCard.tsx';
 
 /** What is printed along the top of a faction board, and the board below it, if this faction has one. */
 export function FactionBoard({
@@ -25,6 +25,17 @@ export function FactionBoard({
         {Board && (
           <span className="text-xs whitespace-nowrap" title="Clearings ruled">
             Rules <strong className="font-semibold">{seat.clearingsRuled}</strong>
+          </span>
+        )}
+        {Board && (
+          <span
+            className="flex shrink-0 items-center gap-1 text-xs"
+            title="Crafting pieces that can still be used this turn, by suit"
+          >
+            Crafting{' '}
+            <strong className="font-semibold">
+              <Power crafting={seat.crafting} />
+            </strong>
           </span>
         )}
         <p className="flex-auto shrink-0 text-center font-heading text-[1.1875rem] leading-none whitespace-nowrap">

@@ -11,6 +11,8 @@ import type { PanelProps } from '../types.ts';
 import { COLUMNS, LEADERS } from './words.ts';
 
 const columns = Object.keys(COLUMNS) as Column[];
+/** Two rows of two. A longer column would push another player out of sight. */
+const ROOM_FOR_ORDERS = 4;
 
 export function EyrieStrip({ seat, onCard }: PanelProps) {
   const { decree, leader, leadersLeft, points, turmoilCost } = seat.summary as EyrieSummary;
@@ -21,14 +23,18 @@ export function EyrieStrip({ seat, onCard }: PanelProps) {
         {columns.map((column) => (
           <DecreeColumn key={column} seat={seat.seat} column={column}>
             <h4 className="text-center text-[0.6875rem] leading-tight font-semibold">{COLUMNS[column]}</h4>
-            <ul className="mt-0.5 flex min-h-5.5 flex-wrap justify-center gap-0.5">
-              {decree[column].map((order, i) => (
-                // biome-ignore lint/suspicious/noArrayIndexKey: a column only grows, or is emptied
-                <li key={i}>
-                  <Order {...order} column={column} onCard={onCard} />
-                </li>
-              ))}
-            </ul>
+            {decree[column].length > ROOM_FOR_ORDERS ? (
+              <Tally orders={decree[column]} />
+            ) : (
+              <ul className="mt-0.5 flex min-h-5.5 flex-wrap justify-center gap-0.5">
+                {decree[column].map((order, i) => (
+                  // biome-ignore lint/suspicious/noArrayIndexKey: a column only grows, or is emptied
+                  <li key={i}>
+                    <Order {...order} column={column} onCard={onCard} />
+                  </li>
+                ))}
+              </ul>
+            )}
           </DecreeColumn>
         ))}
       </section>
@@ -58,6 +64,25 @@ export function EyrieStrip({ seat, onCard }: PanelProps) {
         </Fact>
       </Facts>
     </div>
+  );
+}
+
+/** How many orders of each suit, for a long column. Each card is on the board, which opens with a click. */
+function Tally({ orders }: { orders: EyrieSummary['decree'][Column] }) {
+  return (
+    <ul className="mt-0.5 flex flex-wrap justify-center gap-x-1 gap-y-0.5 text-xs font-semibold">
+      {[...Map.groupBy(orders, (o) => o.suit)].map(([suit, same]) => {
+        const done = same.filter((o) => o.done).length;
+        const label = `${same.length} ${suitName(suit)}${done > 0 ? `, ${done} done` : ''}`;
+        return (
+          <li key={suit} title={label} className="flex h-4.5 items-center gap-0.5">
+            <SuitIcon suit={suit} className={`size-4.5 ${done === same.length ? 'opacity-50' : ''}`} />
+            <span aria-hidden="true">{same.length}</span>
+            <span className="sr-only">{label}</span>
+          </li>
+        );
+      })}
+    </ul>
   );
 }
 
