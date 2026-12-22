@@ -74,7 +74,10 @@ export function refusedSpreads(g: Game, seat: Seat): Refused[] {
     if (payment(g, seat, at, cost)) return null;
     const why = martial ? ', 1 of them for the 3 or more warriors of another player' : '';
     const supporters = cost === 1 ? '1 supporter' : `${cost} supporters`;
-    return because(`It costs ${supporters} of its suit or birds${why}. You have too few.`, '8.4.2.2');
+    return because(
+      `It costs ${supporters} of its suit or birds${why}. You have too few.`,
+      martial ? '8.4.2.2.1' : '8.4.2.2',
+    );
   });
 }
 

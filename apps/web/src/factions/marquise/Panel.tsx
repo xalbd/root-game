@@ -72,7 +72,7 @@ export function MarquiseStrip({ seat, places }: PanelProps) {
           {seat.supply.warrior ?? 0}
         </SupplyFact>
         {/* While it stands, the map shows where. */}
-        {!keep && (
+        {!keep && !seat.supply.keep && (
           <SupplyFact seat={seat.seat} piece={{ kind: 'token', name: 'keep' }} label="Keep">
             Lost
           </SupplyFact>

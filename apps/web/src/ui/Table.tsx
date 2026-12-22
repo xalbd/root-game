@@ -154,6 +154,9 @@ export function Table({ room, view: current }: { room: RoomState; view: PlayerVi
   // The list is there for keyboards, for screen readers and for anyone stuck. A phone has no board to use instead.
   const canClose = own !== undefined && factionUi(own.faction).Board !== undefined;
   const isListed = useAllChoices((s) => s.open) || !canClose;
+  const shownHands = view.winners.length === 0 && (
+    <ShownHands code={room.code} log={everything} you={view.you} names={names} />
+  );
   const tray = !isOver && <BattleTray view={view} names={names} fought={fought} />;
   const actions = (
     <section
@@ -254,9 +257,7 @@ export function Table({ room, view: current }: { room: RoomState; view: PlayerVi
         )}
         <Notice />
       </div>
-      {view.winners.length === 0 && (
-        <ShownHands code={room.code} log={everything} you={view.you} names={names} />
-      )}
+      {isPhone && shownHands}
       <ol
         aria-label={own ? 'The other players, in turn order after you' : 'Players in turn order'}
         data-part="players"
@@ -294,6 +295,7 @@ export function Table({ room, view: current }: { room: RoomState; view: PlayerVi
         {!isPhone && actions}
         {view.you === null && <Watching room={room} />}
         <Inspector view={view} names={names} />
+        {!isPhone && shownHands}
         {/* A battle takes its place for as long as it is there, and so does a choice that is being made. */}
         {!isReading &&
           !isChoosing &&

@@ -16,7 +16,9 @@
   // Wrangler insists that this exists. The dev and test scripts create it; before a deploy, the web build does.
   "assets": {
     "directory": "../web/dist",
-    "not_found_handling": "single-page-application",
+    "binding": "ASSETS",
+    // The Worker answers for what isn't a file: the page for a room, and "not found" for the rest.
+    "not_found_handling": "none",
     "run_worker_first": ["/api/*"]
   },
   "send_metrics": false,

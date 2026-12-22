@@ -23,6 +23,7 @@ const wrongMethod = () => fail(405, { error: 'bad-message', detail: 'Wrong metho
 
 async function route(request: Request, env: Env): Promise<Response> {
   const url = new URL(request.url);
+  if (!url.pathname.startsWith('/api/')) return page(request, url, env);
   if (!sameSite(request.headers.get('Origin'), url)) {
     return fail(403, { error: 'bad-message', detail: 'Requests from other sites are not allowed.' });
   }
@@ -45,6 +46,15 @@ async function route(request: Request, env: Env): Promise<Response> {
   const reply = await room.join(body.data.name);
   if ('error' in reply) return fail(reply.error === 'no-such-room' ? 404 : 409, reply);
   return ok(reply);
+}
+
+/**
+ * Every address is the same page, which finds its own way. A file that isn't there must not be: while a new version goes
+ * live, a browser would take the page for a script.
+ */
+function page(request: Request, url: URL, env: Env): Promise<Response> | Response {
+  if (/\.\w+$|^\/(assets|art)\//.test(url.pathname)) return new Response('Not found', { status: 404 });
+  return env.ASSETS.fetch(new Request(new URL('/', url), request));
 }
 
 async function allowed(limit: RateLimit, request: Request): Promise<boolean> {

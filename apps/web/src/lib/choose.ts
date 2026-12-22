@@ -395,7 +395,10 @@ export function perform(
         return pick([{ id: only.id }], (o) => !usesCard(o));
       const both = draft.look && pair(d, draft.look, thing);
       if (both) return pick(both, isSeen(both));
-      return { draft: { ...draft, look: thing } };
+      // Of no use here, so what is being looked at stays.
+      if (stage.at === 'look' && choicesAt(d, thing).length === 0)
+        return { draft: { ...draft, wrong: thing } };
+      return { draft: { ...draft, look: thing, wrong: null } };
     }
     case 'add': {
       if (stage.at !== 'spread') return { draft };

@@ -1,4 +1,5 @@
 import { describe, expect, test } from 'vitest';
+import { favors } from '../src/effects/favor.ts';
 import { factions } from '../src/factions/index.ts';
 import type {
   AllianceSummary,
@@ -771,6 +772,25 @@ describe('outrage', () => {
     );
     expect(told({ action: 'battle', to: a1, target: 2 })).toBeNull();
     expect(told({ action: 'battle', to: b1, target: 1 })).toBeNull();
+    // Command Warren.
+    expect(told({ action: 'use:command-warren-mouse-1', to: a1, target: 1 })).toMatch(/^If you remove/);
+  });
+  test('law 8.2.6: whoever crafts a favor is told what it will cost them', () => {
+    const told = (card: CardId) => {
+      const { g } = visiting(sympathyAt('a1'));
+      const effects = Object.fromEntries(favors.map((f) => [f.id, f]));
+      return g.rules.factions.alliance?.hooks?.foretells?.(
+        { ...g, rules: { ...g.rules, effects } },
+        { seat: 1, card: null },
+        0,
+        { id: 'x', action: 'craft', label: '', subject: { type: 'card', card } },
+      );
+    };
+    expect(told('favor-of-the-foxes-fox-1')).toBe(
+      'It removes sympathy, so you will owe the Alliance a fox or bird card for Outrage.',
+    );
+    expect(told('favor-of-the-mice-mouse-1')).toBeNull();
+    expect(told(fox1)).toBeNull();
   });
   test('law 8.2.6: moving out, or placing warriors, costs nothing', () => {
     const out = visiting(

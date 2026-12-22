@@ -3,6 +3,7 @@ import { act, cleanup, fireEvent, render, screen, within } from '@testing-librar
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import { showAllChoices } from '../lib/allChoices.ts';
 import { openWithin } from '../lib/details.ts';
+import { gesture } from '../lib/store.ts';
 import { FakeSocket } from '../test/fakeSocket.ts';
 import { decisionOf, newGame, act as play, realGame, roomFor } from '../test/fixtures.ts';
 import { Room } from './Room.tsx';
@@ -141,6 +142,18 @@ describe('choosing', () => {
     show(roomFor(alone, 0));
     expect(button('Battle').disabled).toBe(true);
     expect(screen.getAllByText(/You share no clearing with an enemy/)[0]?.textContent).toContain('Law 4.3');
+  });
+
+  test('a click that is no use leaves them as they were, and says so', () => {
+    const alone = newGame(2, (s) => {
+      s.board.c6 = { warriors: { 0: 2 }, buildings: [], tokens: [], ruin: null };
+    });
+    show(roomFor(alone, 0));
+    const labels = () => [...document.querySelectorAll('fieldset button')].map((b) => b.textContent);
+    const before = labels();
+    act(() => gesture({ type: 'thing', thing: 'clearing:c12' }));
+    screen.getByText(/ can't be chosen now/);
+    expect(labels()).toEqual(before);
   });
 
   test('buttons keep their order when an action stops being possible', () => {

@@ -59,7 +59,7 @@ export function Question(props: Props) {
         </p>
       )}
       {isDeadEnd && <p className="text-sm">{promptOf(decision)}</p>}
-      {!isBegun && <Effects decision={decision} />}
+      {(!isBegun || isDeadEnd) && <Effects decision={decision} />}
       {!isBegun && hint && <p className="text-sm">{hint}</p>}
       {/* With nothing to choose, why comes first. */}
       {hasNoChoice && reasons}

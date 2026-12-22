@@ -34,12 +34,14 @@ export function lastMistake(d: Decision, draft: Draft): { thing: Thing; why: Ref
   if (!thing) return null;
   const clearing = clearingOfThing(thing);
   const stage = stageOf(d, isBeside ? emptyDraft : draft);
-  if (!clearing || stage.at !== 'choose') return { thing, why: null };
+  if (!clearing) return { thing, why: null };
+  if (stage.at === 'look') return { thing, why: whyNotThere(d, stage.thing, stage.thing, clearing) };
+  if (stage.at !== 'choose') return { thing, why: null };
   const { known, facet, example } = stage;
   const about = { action: example.action, piece: pieceOf(known.subject) };
   const where =
     facet === 'from'
-      ? { from: clearing, at: null }
+      ? { from: clearing, at: clearingOfThing(known.to ?? '') }
       : { from: clearingOfThing(known.from ?? ''), at: clearing };
   return { thing, why: find(d, { ...about, ...where }) };
 }
@@ -48,7 +50,7 @@ export function lastMistake(d: Decision, draft: Draft): { thing: Thing; why: Ref
 export function whyNotThere(d: Decision, held: Thing, from: Thing | null, clearing: string): Refused | null {
   const start = from && clearingOfThing(from);
   const piece = pieceOf(held);
-  const isMoving = held.startsWith('warrior:') && start !== null;
+  const isMoving = /^(warrior|clearing):/.test(held) && start !== null;
   if (start === clearing || (!piece && !isMoving)) return null;
   const action = isMoving
     ? 'move'

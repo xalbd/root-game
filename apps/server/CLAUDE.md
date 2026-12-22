@@ -4,7 +4,7 @@ A Cloudflare Worker, with one Durable Object per room.
 
 | File | Job |
 |---|---|
-| `index.ts` | HTTP: create a room, join, hand over the WebSocket. Checks origin and rate limits |
+| `index.ts` | HTTP: create a room, join, hand over the WebSocket. Checks origin and rate limits. Every other address that isn't a file is the web page, but a missing file is a 404 |
 | `gameRoom.ts` | The Durable Object: sockets, alarms, saving, sending |
 | `room.ts` | What a room does. Pure: every action returns a new room |
 | `store.ts` | Saves to the object's SQLite. Raise `FORMAT` when the tables or `Meta` change shape |

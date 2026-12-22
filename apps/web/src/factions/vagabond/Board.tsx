@@ -310,7 +310,7 @@ function Other({
       title={isUnderWay ? `${name}: aided ${aided} of ${needed} times this turn` : name}
       className="flex min-w-0 items-center rounded text-[0.625rem] font-semibold"
     >
-      <PlayerMark faction={faction} className="h-7 w-7 min-w-0 shrink" />
+      <PlayerMark faction={faction} className={`min-w-0 shrink ${isUnderWay ? 'size-6' : 'size-7'}`} />
       <span className="sr-only">{name}</span>
       {isUnderWay && (
         <span>

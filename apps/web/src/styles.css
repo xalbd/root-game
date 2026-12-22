@@ -327,8 +327,7 @@ body:has([data-held]) [data-grab] {
   }
 }
 /*
- * Your own place at the table is the strip along the bottom, and the map keeps its size. Hands that were shown to you
- * take their room from the map alone, so that every player's numbers still fit beside it.
+ * Your own place at the table is the strip along the bottom, and the map keeps its size.
  */
 @media (width >= 64rem) {
   body:has(.table-grid) {
@@ -343,14 +342,6 @@ body:has([data-held]) [data-grab] {
   .table-grid[data-seated] {
     grid-template:
       "banner banner log" auto
-      "seats map log" minmax(0, 1fr)
-      "seats map top" auto
-      "dock dock dock" 15.375rem / 19rem minmax(0, 1fr) 20rem;
-  }
-  .table-grid[data-seated]:has(.shown-hands) {
-    grid-template:
-      "banner banner log" auto
-      "seats shown log" auto
       "seats map log" minmax(0, 1fr)
       "seats map top" auto
       "dock dock dock" 15.375rem / 19rem minmax(0, 1fr) 20rem;
@@ -462,8 +453,12 @@ body:has([data-held]) [data-grab] {
 }
 
 /* The parts of a faction board (ui/board). */
+@layer components {
+  .board-box {
+    position: relative;
+  }
+}
 .board-box {
-  position: relative;
   border: 1.5px solid #6b4a24;
   border-radius: 3px;
   background: var(--color-parchment);

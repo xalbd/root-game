@@ -18,7 +18,9 @@ import {
   type CountParam,
   cardOfThing,
   type Draft,
+  emptyDraft,
   type Gesture,
+  isBesideThePoint,
   isImmediate,
   isWayOut,
   type Stage,
@@ -30,6 +32,7 @@ import type { Names } from '../lib/names.ts';
 import { promptOf } from '../lib/prompt.ts';
 import { cardText } from './CardFace.tsx';
 import { ItemIcon, SuitIcon } from './icons.tsx';
+import { Mistake } from './Mistake.tsx';
 import { PieceIcon } from './PieceIcon.tsx';
 import { PlayerMark } from './PlayerMark.tsx';
 import { Reasons } from './Reasons.tsx';
@@ -48,10 +51,12 @@ type Body = Omit<Props, 'disabled' | 'draft' | 'undo'> & { faction: string };
 
 /** The current choice as a list of buttons. Everything the board and the hand offer can also be done from here. */
 export function Actions({ decision, draft, names, warning, disabled, undo, onGesture }: Props) {
-  const stage = stageOf(decision, draft);
+  // What is no use leaves the list as it was.
+  const isDeadEnd = isBesideThePoint(decision, draft);
+  const stage = stageOf(decision, isDeadEnd ? emptyDraft : draft);
   const faction = names.faction(decision.seat);
-  const started = draft.decisionId === decision.id && (draft.steps.length > 0 || draft.look !== null);
-  const isAsking = draft.steps.length === 0 && draft.look === null;
+  const isAsking = isDeadEnd || (draft.steps.length === 0 && draft.look === null);
+  const started = draft.decisionId === decision.id && !isAsking;
   return (
     <div className="grid content-start gap-2">
       <div className="flex items-start justify-between gap-2">
@@ -60,6 +65,7 @@ export function Actions({ decision, draft, names, warning, disabled, undo, onGes
         </h3>
         {undo}
       </div>
+      <Mistake {...{ decision, draft, names }} />
       <fieldset disabled={disabled} className="grid gap-2">
         <legend className="sr-only">Your choices</legend>
         <StageBody {...{ stage, decision, names, warning, faction, onGesture }} />
@@ -104,7 +110,8 @@ export function title(stage: Stage, names: Names, faction: string): string {
       return `${describeOption(stage.option, names)}: ${what}`;
     }
     case 'confirm':
-      return `${describeOption(stage.option, names)}?`;
+      // "Play Ambush!"
+      return `${describeOption(stage.option, names).replace(/!$/, '')}?`;
   }
 }
 
