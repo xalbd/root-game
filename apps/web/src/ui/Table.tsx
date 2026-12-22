@@ -90,8 +90,8 @@ export function Table({ room, view }: { room: RoomState; view: PlayerView }) {
           </p>
         )}
         <Notice />
-        <ShownHands code={room.code} log={log} you={view.you} names={names} />
       </div>
+      <ShownHands code={room.code} log={log} you={view.you} names={names} />
       <ol
         aria-label="Players in turn order"
         className="grid min-h-0 grid-cols-2 content-start gap-2 [grid-area:seats] lg:grid-cols-1 lg:overflow-y-auto"

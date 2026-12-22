@@ -26,7 +26,7 @@ export function ShownHands({ code, log, you, names }: Props) {
   const panel = shown.length > 0 && (
     <section
       aria-label="Shown to you"
-      className="flex items-start gap-3 rounded-lg border-2 border-ink bg-panel py-1.5 pr-1.5 pl-3"
+      className="shown-hands flex items-start gap-3 rounded-lg border-2 border-ink bg-panel py-1.5 pr-1.5 pl-3 [grid-area:shown]"
     >
       <ul className="grid min-w-0 flex-1 gap-2">
         {shown.map(({ seat, cards }) => (
@@ -47,7 +47,8 @@ export function ShownHands({ code, log, you, names }: Props) {
         Close
       </button>
     </section>
-  ); // Always there, because screen readers only announce changes to what they know.
+  );
+  // Always there, because screen readers only announce changes to what they know.
   return (
     <div aria-live="polite" className="contents">
       {panel}
