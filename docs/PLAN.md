@@ -29,10 +29,11 @@ a working layout, and any more work on it comes last (milestone 7).
 - Dragging with a finger on a real device.
 - Safari, Firefox and real phones. The browser tests play in Chromium at 1440 by 900, and one of them at the
   size of an iPhone 13.
-- Four players on a screen lower than 900 pixels: the list of players scrolls there. At 900 it fits, also when everyone has
+- Four players late in a game in a window lower than 900 pixels: the list of players may scroll there. Early in a game it
+  fits down to 1280 by 720 (`e2e/tests/fits.spec.ts`). At 900 it always fits, also when everyone has
   crafted two items and two cards, with six orders in one column of the Decree (`e2e/tests/players.spec.ts`).
-- Larger screens than 1920 by 1080. The table is laid out for 1440 by 900 and grows with the screen, up to half as large
-  again.
+- Larger screens than 1920 by 1080. The table is laid out for 1440 by 900. It grows with the screen, up to half as large
+  again, and shrinks by up to a tenth.
 
 ## 1. Goal and scope
 

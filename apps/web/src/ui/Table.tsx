@@ -121,8 +121,10 @@ export function Table({ room, view: current }: { room: RoomState; view: PlayerVi
   const deed = useMemo(() => lastDeed(log), [log]);
   const fought = useMemo(() => justFought(played), [played]);
   const isPhone = useIsPhone();
-  // The battle, the question and the piles then fill the column. The tray says what the log would.
-  const isFighting = !isPhone && view.battle !== null && decision !== undefined;
+  // The piles stay low for as long as the battle is shown, so that what is below them keeps its room.
+  const hasTray = !isPhone && (view.battle !== null || fought !== null);
+  // The battle and the question then fill the column. The tray says what the log would.
+  const isFighting = hasTray && view.battle !== null && decision !== undefined;
   const own = isPhone ? undefined : view.seats.find((s) => s.seat === view.you);
   const read = isPhone ? undefined : view.seats.find((s) => s.seat === openSeat && s !== own);
   // As at a real table: from the player after you on, in turn order.
@@ -193,7 +195,7 @@ export function Table({ room, view: current }: { room: RoomState; view: PlayerVi
           </p>
           {isPhone && undo}
           {view.you !== null && view.turn.seat !== view.you && !settingUp && (
-            <NoAmbush on={room.declinesAmbushes} disabled={disabled} />
+            <NoAmbush short={hasTray} on={room.declinesAmbushes} disabled={disabled} />
           )}
         </div>
       )}
@@ -245,7 +247,7 @@ export function Table({ room, view: current }: { room: RoomState; view: PlayerVi
       <ol
         aria-label={own ? 'The other players, in turn order after you' : 'Players in turn order'}
         data-part="players"
-        className="relative grid min-h-0 content-start gap-1.5 overflow-y-auto [grid-area:seats] lg:gap-1"
+        className="relative grid min-h-0 content-start gap-1.5 overflow-y-auto [grid-area:seats] lg:gap-0.5"
       >
         {others.map((s) => (
           <SeatCard key={s.seat} {...seatProps(s)} />
@@ -273,7 +275,7 @@ export function Table({ room, view: current }: { room: RoomState; view: PlayerVi
         </div>
       )}
       <div data-part="log" className="flex min-h-0 flex-col gap-2 overflow-y-auto [grid-area:log]">
-        <Supplies view={view} low={isFighting} />
+        <Supplies view={view} low={hasTray} />
         {!isPhone && tray}
         {!isPhone && actions}
         {view.you === null && <Watching room={room} />}
