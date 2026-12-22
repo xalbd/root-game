@@ -11,6 +11,16 @@ interface Fixtures {
   meet: (name: string, options?: BrowserContextOptions) => Promise<Person>;
 }
 
+/**
+ * People don't share an address, but browsers on one machine do, and the server limits connections per minute and
+ * address (status 429). Cloudflare itself sets this header, and refuses it from anyone else.
+ */
+const addressFor = (baseURL: string | undefined) => {
+  if (!baseURL?.startsWith('http://localhost:')) return {};
+  const part = () => Math.floor(Math.random() * 256);
+  return { extraHTTPHeaders: { 'CF-Connecting-IP': `10.${part()}.${part()}.${part()}` } };
+};
+
 export const test = base.extend<Fixtures>({
   // biome-ignore lint/correctness/noEmptyPattern: Playwright reads the names of the fixtures from this pattern
   people: async ({}, use) => {
@@ -23,9 +33,9 @@ export const test = base.extend<Fixtures>({
     expectSecretsKept(people);
     expectTokensPrivate(people);
   },
-  meet: async ({ browser, people }, use) => {
+  meet: async ({ browser, baseURL, people }, use) => {
     await use(async (name, options) => {
-      const context = await browser.newContext(options);
+      const context = await browser.newContext({ ...addressFor(baseURL), ...options });
       // Most tests play through the list of buttons, which is closed for a new player.
       await context.addInitScript(() => {
         // A tab that is still empty has no storage.
