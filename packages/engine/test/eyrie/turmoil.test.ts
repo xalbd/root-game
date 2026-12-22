@@ -43,6 +43,11 @@ describe('turmoil', () => {
     const s = eyrieIn('daylight', (x) => order(x, 'build', 'armorers-1', 'make-tea-1'));
     expect(summaryOf(s).turmoilCost).toBe(3);
   });
+  test('the question doesn’t ask for what is impossible', () => {
+    expect(eyrieIn('daylight', () => {}).decision().prompt).toBe(
+      "Recruit (any suit): you can't do this, so you fall into turmoil",
+    );
+  });
   test('law 7.7.1: the score stops at zero', () => {
     const s = falling((x) => setScore(x, 1));
     expect(s.state.seats[0]?.score).toBe(0);

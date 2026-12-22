@@ -16,7 +16,7 @@ export function PickCard({ option, art, name, gives, text }: Props) {
     <button
       type="button"
       aria-label={`${option.label}. ${text}`}
-      className="board-piece board-piece-can @container min-w-0 flex-1 bg-[#fffdf8] p-1 text-[#23201a]"
+      className="board-piece board-piece-can @container min-w-0 max-w-96 flex-1 bg-[#fffdf8] p-1 text-[#23201a]"
       onClick={() => gesture({ type: 'pick', picks: { id: option.id } })}
     >
       <span className="flex h-full flex-col gap-1 @min-[15rem]:flex-row @min-[15rem]:items-center">

@@ -92,11 +92,14 @@ function resolve(c: Ctx, seat: Seat) {
   const suits = [...new Set(left.map((o) => (o.suit === 'bird' ? 'any suit' : o.suit)))].join(', ');
   const orders = orderOptions(c, seat, column);
   const shared = sharedActions(c, seat);
+  const isHopeless = orders.options.every((o) => o.action === 'turmoil');
   c.ask({
     seat,
     kind: 'eyrie.decree',
     lawRef: LAW[column],
-    prompt: `${COLUMNS[column]}: ${HOW[column]} (${left.length} to do: ${suits})`,
+    prompt: isHopeless
+      ? `${COLUMNS[column]} (${suits}): you can't do this, so you fall into turmoil`
+      : `${COLUMNS[column]}: ${HOW[column]} (${left.length} to do: ${suits})`,
     options: [...orders.options, ...shared.options],
     unavailable: [...orders.unavailable, ...shared.unavailable],
   });
