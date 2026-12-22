@@ -30,9 +30,8 @@ a working layout, and any more work on it comes last (milestone 7).
 - Safari itself and real phones. CI plays part of the browser tests in Firefox and in WebKit, which Safari is made of,
   but not on a Mac. All browser tests play in Chromium at 1440 by 900, and one of them at the
   size of an iPhone 13.
-- Four players late in a game in a window lower than 900 pixels: the list of players may scroll there. Early in a game it
-  fits down to 1280 by 720 (`e2e/tests/fits.spec.ts`). At 900 it always fits, also when everyone has
-  crafted two items and two cards, with six orders in one column of the Decree (`e2e/tests/players.spec.ts`).
+- Windows smaller than 1280 by 720. There, and at 1440 by 900, all small boards fit late in a game too, when everyone has
+  crafted a lot (`e2e/tests/players.spec.ts`). Names of crafted cards are cut short first, then everything gets smaller.
 - Larger screens than 1920 by 1080. The table is laid out for 1440 by 900. It grows with the screen, up to half as large
   again, and shrinks by up to a tenth.
 
@@ -267,7 +266,7 @@ crafted effects, plus a strip designed for each faction:
 - Alerts state facts, not advice: "Eyrie: no legal target for Move (Fox)", "rules 2 of 3 Fox clearings".
 - Pick an action to see legal pieces, or a piece to see legal actions. Disabled actions say why, with the rule number.
 - When your turn begins, a recap says what you lost, and what each of the others scored and did. Pointing at
-  a line of it lights its clearings on the map. The log can also be cut
+  a line of it lights its clearings on the map. Until you act, it stands in for the log. The log can also be cut
   down to the same time.
 - Whoever wants it gets a notification from the browser when they have to decide and the tab is in the background. It works
   only while the tab is open.

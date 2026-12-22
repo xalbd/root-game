@@ -148,7 +148,7 @@ export class Person {
     return this.page.getByRole('region', { name });
   }
   get log() {
-    return this.page.getByRole('region', { name: 'Log' });
+    return this.page.getByRole('region', { name: 'Log', includeHidden: true });
   }
   /** Also while a battle takes its place on the screen. */
   get logInBattle() {

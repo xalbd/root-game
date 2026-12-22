@@ -46,7 +46,9 @@ export function CraftedBox({ seat, onCard }: { seat: SeatView; onCard: (card: Ca
         </h3>
         {hasCards && items.length > 0 && <ul className="flex min-w-0">{icons}</ul>}
       </div>
-      <ScrollList className="relative flex w-full flex-wrap justify-center gap-0.5 px-0.5 py-0.5">
+      <ScrollList
+        className={`relative flex w-full flex-wrap justify-center px-0.5 ${isFull ? 'gap-px py-px' : 'gap-0.5 py-0.5'}`}
+      >
         {cards(usable)}
         {cards(rest)}
         {!hasCards && icons}

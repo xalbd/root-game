@@ -47,6 +47,7 @@ import { TheirBoard } from './TheirBoard.tsx';
 import { UndoButton, UndoRequest } from './Undo.tsx';
 import { useIsPhone } from './useIsPhone.ts';
 import { useKeepFocus } from './useKeepFocus.ts';
+import { useTight } from './useTight.ts';
 import { WhyNotHere } from './WhyNot.tsx';
 import { WithCards } from './WithCards.tsx';
 
@@ -104,6 +105,8 @@ export function Table({ room, view: current }: { room: RoomState; view: PlayerVi
     setFolded(false);
   }, [step, isMine]);
   const dock = useRef<HTMLElement>(null);
+  const seatList = useRef<HTMLOListElement>(null);
+  useTight(seatList);
   useKeepFocus(dock, `${decision?.id} ${draft.look} ${draft.steps.length} ${draft.amount}`);
   const isConnected = (seat: Seat) => room.players.find((p) => p.seat === seat)?.connected ?? false;
   const warning = warningFor(view.seats.find((s) => s.seat === decision?.seat));
@@ -271,6 +274,7 @@ export function Table({ room, view: current }: { room: RoomState; view: PlayerVi
       </div>
       {isPhone && shownHands}
       <ol
+        ref={seatList}
         aria-label={own ? 'The other players, in turn order after you' : 'Players in turn order'}
         data-part="players"
         className="relative grid min-h-0 content-start gap-1.5 overflow-y-auto [grid-area:seats] lg:-m-0.5 lg:-mr-2 lg:gap-0.5 lg:p-0.5 lg:pr-2"
@@ -304,7 +308,8 @@ export function Table({ room, view: current }: { room: RoomState; view: PlayerVi
       <div
         data-part="log"
         // Once you have done something, a hand you were shown matters more than what came before.
-        data-acted={news === null || undefined}
+        data-acted={news === null || log.at(-1)?.type === 'rejoin' || undefined}
+        data-fighting={isFighting || undefined}
         className="flex min-h-0 flex-col gap-2 overflow-y-auto [grid-area:log]"
       >
         {/* Everyone's result has to fit below them. */}

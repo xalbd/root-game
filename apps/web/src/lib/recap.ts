@@ -99,7 +99,8 @@ export function recapFor(log: PublicLogEntry[], you: Seat, seats: Seat[], names:
     isFirst,
     losses: lossesOf(events, you, names),
     others: seats
-      .filter((seat) => seat !== you)
+      // Before your first turn, whoever comes after you hasn't had one either.
+      .filter((seat) => seat !== you && events.some((e) => e.type === 'turnStarted' && e.seat === seat))
       .map((seat) => ({
         seat,
         points: events.reduce((n, e) => n + (e.type === 'scored' && e.seat === seat ? e.points : 0), 0),

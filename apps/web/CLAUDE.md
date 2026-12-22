@@ -37,11 +37,13 @@ React, Tailwind and an SVG board. The server's `PlayerView` is the only source o
 - `lib/replay.ts` looks back. `Table` then draws `past.view` and the log up to there, and `openDecision` gives nothing. Use the
   `log` that `Table` passes down, not the store's, for whatever belongs to the position on screen.
 - `lib/recap.ts` sums up what the others did for the start of your turn. A faction's `notable` adds events of its own.
-  Pointing at a line lights its clearings (`lib/pointedAt.ts`).
+  Pointing at a line lights its clearings (`lib/pointedAt.ts`). Until you act it stands in for the log and for a hand
+  you were shown; a battle hides both of those (`[data-part="log"]` in `styles.css`).
   `changesFor` there gives the tags on the map: pieces gained and lost in each clearing since your last turn.
 - Violet (`--color-can`, `.can-rim`) marks what can be used now, and black what is chosen. Nothing else is violet.
 - `ui/SeatCard.tsx` is the small board of another player. Its first row is the same for everybody; a faction's `Strip` adds the rest.
   Numbers are large with an icon (`ui/Facts.tsx`), and the words are in the tooltip and for screen readers.
+  When the boards don't fit, `ui/useTight.ts` shortens the names of crafted cards, then makes everything smaller.
 - The bar on top asks the question. `ui/Question.tsx` beside the map starts with where to click.
 - `ui/boardGeometry.ts` decides where each army stands in a clearing and how large. `ui/Movable.tsx` draws its pile and number.
 - A hand that was shown to you stays in sight until you close it or have had a whole turn since (`ui/ShownHands.tsx`). It lies in the column with

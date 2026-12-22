@@ -66,9 +66,9 @@ export function Recap({ log, you, seats, names, onWatch }: Props) {
               <div className="min-w-0">
                 <p>
                   <strong className="font-semibold">{names.seat(seat)}</strong>, {pointsText(points)}
+                  {did.length === 0 && <span className="text-muted">, nothing on the map</span>}
                 </p>
                 <ul>
-                  {did.length === 0 && <li className="text-muted">Nothing on the map</li>}
                   {did.map(({ text, places }) => (
                     <li key={text} className="recap-line" {...pointsAt(places)}>
                       <WithCards text={text} />
