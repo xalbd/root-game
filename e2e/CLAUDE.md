@@ -17,8 +17,9 @@ E2E_PORT=8897 bun run test:e2e                  # beside another run; the next p
 - The list of all choices, which is closed for a new player, is open in these tests (`fixtures.ts`), and `choose` presses its
   buttons. A test of the table itself closes it first, as in `board.spec.ts`.
 - `startGameOfThree` adds Dot (Alliance), and `startGameOfFour` also Eve (Vagabond, who still has to choose a forest).
-- Dice and cards are random too. A test has to cope with every game, so run a new one with `--repeat-each 5`. Many
-  more hit the limit on connections per minute (status 429), which is real and stays on.
+- Dice and cards are random too. A test has to cope with every game, so run a new one with `--repeat-each 5`.
+- The limit on connections per minute (status 429) is real and stays on. It counts per address, so `meet` gives each
+  player one of their own.
 - After every test the fixtures check that no hidden card or token reached the wrong browser, and that no page had errors.
 - There are no retries. A test that passes only the second time has found something.
 - Some containers come with a browser in `/opt/pw-browsers/chromium`, and then nothing has to be installed.
