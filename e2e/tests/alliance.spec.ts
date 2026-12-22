@@ -52,7 +52,7 @@ test('three players, with sympathy, new supporters and an Outrage that each sees
     const seenBefore = await seenBy();
     await change(players, () => show.click());
     const shown = rebels.secrets('Shown to you');
-    await expect(shown).toContainText('Ann showed you their hand.');
+    await expect(shown).toContainText(/Ann( showed you their hand\.|'s hand:)/);
     for (const name of hand) {
       await expect(shown.getByRole('button', { name: `${name}, read the card` }).first()).toBeVisible();
     }

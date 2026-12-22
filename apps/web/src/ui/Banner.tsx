@@ -25,17 +25,23 @@ export function Banner({ headline, turn }: { headline: Headline; turn: PlayerVie
     <section
       aria-label="Whose turn it is"
       aria-live="polite"
-      className={`flex min-h-12 flex-wrap items-center gap-x-4 gap-y-0.5 rounded-lg border-2 px-4 py-1.5 lg:min-h-10 lg:py-0.5 ${
+      className={`flex min-h-12 flex-wrap items-center gap-x-4 gap-y-0.5 rounded-lg border-2 px-4 py-1.5 lg:min-h-10 lg:flex-nowrap lg:py-0.5 ${
         loud ? 'phases-on-ink border-ink bg-ink text-panel' : 'border-line bg-panel'
       }`}
     >
-      <h2 className="text-xl font-bold">
+      <h2 className="shrink-0 text-xl font-bold">
         {tone === 'you' && <span aria-hidden="true">▶ </span>}
         {title}
       </h2>
-      <p className={`text-base leading-snug ${tone === 'you' ? 'max-lg:hidden' : ''}`}>{detail}</p>
+      <p
+        // All of it is in the panel beside the map. Two lines would push the map down.
+        title={detail}
+        className={`text-base leading-snug lg:truncate ${tone === 'you' ? 'max-lg:hidden' : ''}`}
+      >
+        {detail}
+      </p>
       {lawRef && (
-        <span className="max-lg:hidden">
+        <span className="shrink-0 max-lg:hidden">
           <LawRef rule={lawRef} />
         </span>
       )}
@@ -49,7 +55,7 @@ export const PHASES = { birdsong: 'Birdsong', daylight: 'Daylight', evening: 'Ev
 /** Where the turn is, in its three phases. */
 function Phases({ turn }: { turn: PlayerView['turn'] }) {
   return (
-    <div className="ml-auto flex items-center gap-2 text-xs">
+    <div className="ml-auto flex shrink-0 items-center gap-2 text-xs">
       <span className="opacity-85">Turn {turn.number}</span>
       <ol aria-label="Phases of the turn" className="flex overflow-hidden rounded-full border border-current">
         {Object.entries(PHASES).map(([phase, name]) => {

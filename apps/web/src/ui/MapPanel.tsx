@@ -39,7 +39,7 @@ export function MapPanel({ view, names, marks, battleAt, active, onThing, log }:
   const button = (
     <button
       type="button"
-      className={`btn ${asText ? 'order-first m-1.5 justify-self-start' : 'absolute bottom-0.5 left-[63.5%] -translate-x-1/2 lg:bottom-1.5'}`}
+      className={`btn lg:min-h-7 lg:px-2 lg:py-0.5 lg:text-xs ${asText ? 'order-first m-1.5 justify-self-start' : 'absolute bottom-0.5 left-[63.5%] -translate-x-1/2 lg:bottom-1.5'}`}
       onClick={() => setAsText(!asText)}
     >
       {asText ? 'As map' : 'As text'}
