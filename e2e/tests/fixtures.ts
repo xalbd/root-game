@@ -16,7 +16,10 @@ export const test = base.extend<Fixtures>({
   people: async ({}, use) => {
     const people: Person[] = [];
     await use(people);
-    for (const { name, problems } of people) expect(problems, `what went wrong for ${name}`).toEqual([]);
+    for (const { name, problems, connections } of people) {
+      const story = [`what went wrong for ${name}`, ...connections.slice(-20)].join('\n');
+      expect(problems, story).toEqual([]);
+    }
     expectSecretsKept(people);
     expectTokensPrivate(people);
   },

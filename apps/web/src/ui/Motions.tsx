@@ -1,0 +1,114 @@
+import type { Location, MapInfo, PlayerView, Seat } from '@root/engine';
+import { type CSSProperties, useEffect, useRef, useState } from 'react';
+import { takeDropped } from '../lib/drag.ts';
+import { type Motion, motionsSince } from '../lib/motion.ts';
+import { useRoom } from '../lib/store.ts';
+import { type Layout, type Point, ROWS, SLOT, slotSpots, spotFor, TOKEN } from './boardGeometry.ts';
+import { PieceShape } from './PieceIcon.tsx';
+import { Pawn, Piece } from './PlayerMark.tsx';
+
+/** How long one thing takes, as in styles.css, and how long after it the next one starts. */
+const LASTS = 600;
+const APART = 250;
+/** A long turn doesn't hold anybody up: what comes later all starts together. */
+const MAX_WAIT = 1500;
+
+interface Props {
+  map: MapInfo;
+  view: PlayerView;
+  layout: Layout;
+}
+interface Batch {
+  key: number;
+  steps: Motion[][];
+}
+
+/**
+ * Pieces on their way, drawn over a map that already shows where everything ended up. So nobody has to wait for it, and
+ * nothing is lost if it is cut short.
+ */
+export function Motions({ map, view, layout }: Props) {
+  const log = useRoom((room) => room.log);
+  const seen = useRef(log.length);
+  const [batch, setBatch] = useState<Batch | null>(null);
+
+  useEffect(() => {
+    if (log.length === seen.current) return;
+    const steps = motionsSince(log, seen.current);
+    seen.current = log.length;
+    // Whoever dragged a piece there has just seen it move.
+    const shown = takeDropped() ? steps.filter(([m]) => m?.type !== 'move') : steps;
+    setBatch(shown.length > 0 ? { key: log.length, steps: shown } : null);
+  }, [log]);
+  useEffect(() => {
+    if (!batch) return;
+    const timer = setTimeout(() => setBatch(null), MAX_WAIT + LASTS);
+    return () => clearTimeout(timer);
+  }, [batch]);
+
+  if (!batch) return null;
+  return (
+    // biome-ignore lint/a11y/noAriaHiddenOnFocusable: nothing in it can have the focus
+    <g key={batch.key} aria-hidden="true" pointerEvents="none">
+      {batch.steps.flatMap((step, i) => {
+        const wait = i * APART;
+        return step.map((motion) => {
+          const from = spotOf(motion, motion.type === 'move' ? motion.from : inClearing(motion.at));
+          const to = motion.type === 'move' ? spotOf(motion, motion.to) : from;
+          const style = {
+            '--from': `${from.x}px, ${from.y}px`,
+            '--to': `${to.x}px, ${to.y}px`,
+            animationDelay: `${Math.min(MAX_WAIT, wait)}ms`,
+          } as CSSProperties;
+          const { seat, kind, name, type } = motion;
+          return (
+            <g
+              key={`${wait} ${seat} ${kind} ${name} ${from.x} ${from.y}`}
+              className={`motion-${type}`}
+              style={style}
+            >
+              <Moving motion={motion} faction={view.seats.find((s) => s.seat === seat)?.faction ?? ''} />
+            </g>
+          );
+        });
+      })}
+    </g>
+  );
+
+  function spotOf({ kind, name, seat }: Motion, at: Location): Point {
+    if (at.at === 'forest') {
+      const forest = map.forests.find((f) => f.id === at.forest);
+      return forest ? layout.place(forest) : { x: 0, y: 0 };
+    }
+    const middle = layout.at(at.clearing);
+    const { x, y } = inside(kind, name, seat, at.clearing);
+    return { x: middle.x + x, y: middle.y + y };
+  }
+  function inside(kind: Motion['kind'], name: string, seat: Seat, id: string): Point {
+    if (kind === 'warrior') return spotFor(seat, view.seats.length);
+    const clearing = view.clearings.find((c) => c.id === id);
+    if (kind !== 'building' || !clearing) return { x: 0, y: ROWS.tokens };
+    // A building that is gone left from one of the slots. Which one doesn't matter.
+    const slot = clearing.buildings.findLastIndex((b) => b.seat === seat && b.name === name);
+    return slotSpots(clearing.slots)[slot < 0 ? clearing.buildings.length : slot] ?? { x: 0, y: ROWS.slots };
+  }
+}
+
+const inClearing = (clearing: string): Location => ({ at: 'clearing', clearing });
+
+function Moving({ motion: { kind, name, count }, faction }: { motion: Motion; faction: string }) {
+  switch (kind) {
+    case 'warrior':
+      return (
+        <g fontSize={21}>
+          <Piece faction={faction} label={String(count)} size={19} />
+        </g>
+      );
+    case 'pawn':
+      return <Pawn faction={faction} size={14} />;
+    default:
+      return (
+        <PieceShape faction={faction} kind={kind} name={name} size={kind === 'building' ? SLOT + 1 : TOKEN} />
+      );
+  }
+}

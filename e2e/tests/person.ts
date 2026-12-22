@@ -14,6 +14,8 @@ export class Person {
   choices = 0;
   /** Console errors, failed requests and exceptions. */
   problems: string[] = [];
+  /** When sockets opened and closed and what the server refused, to explain a problem. */
+  readonly connections: string[] = [];
   #page: Page | null = null;
 
   constructor(name: string, context: BrowserContext) {
@@ -37,12 +39,17 @@ export class Person {
 
   #record(ws: WebSocket) {
     this.urls.push(ws.url());
+    const note = (what: string) =>
+      this.connections.push(`${new Date().toISOString().slice(11, 23)} version ${this.version}: ${what}`);
+    note('opening');
+    ws.on('close', () => note('closed'));
     ws.on('socketerror', (error) => this.problems.push(`socket: ${error}`));
     ws.on('framereceived', ({ payload }) => {
       const text = String(payload);
       this.received.push(text);
       if (text === 'pong') return;
       const message = JSON.parse(text) as ServerMessage;
+      if (message.type === 'error') note(`refused, ${message.error}`);
       if (message.type === 'rejoinAsked') this.tokens.add(message.token);
     });
     ws.on('framesent', ({ payload }) => {
