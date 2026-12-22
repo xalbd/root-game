@@ -46,8 +46,15 @@ test('late in a game, the numbers of every other player are in sight', async ({ 
     const list = page.locator('[data-part="players"]');
     await expect(list.getByRole('list', { name: 'Crafted' })).toHaveCount(3);
     await page.evaluate(() => document.fonts.ready);
-    const over = await list.evaluate((x) => x.scrollHeight - x.clientHeight);
-    expect(over, `cut off for ${name}`).toBe(0);
+    // On a laptop, long names of crafted cards are cut short, but nobody is out of sight.
+    for (const [width, height] of [
+      [1280, 720],
+      [1440, 900],
+    ] as const) {
+      await page.setViewportSize({ width, height });
+      const over = () => list.evaluate((x) => x.scrollHeight - x.clientHeight);
+      await expect.poll(over, `cut off for ${name} at ${width} by ${height}`).toBe(0);
+    }
     // Nor is anything beside its edge.
     const wide = await list
       .getByRole('list', { name: 'Crafted' })

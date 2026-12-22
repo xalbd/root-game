@@ -17,6 +17,19 @@ test('names the part of the table that answers a question', () => {
   expect(asked(act(daylight, move?.id ?? '', 1))).toBe('Click a clearing with a violet edge.');
 });
 
+test('says where a move starts if it can only start there', () => {
+  const daylight = realGame();
+  const moves = decisionOf(daylight).options.filter((o) => o.action === 'move');
+  const first = moves[0]?.from;
+  const from = first?.at === 'clearing' ? first.clearing : '';
+  const options = moves.filter((o) => o.from?.at === 'clearing' && o.from.clearing === from);
+  const d = { ...decisionOf(daylight), kind: 'eyrie.decree', options };
+  const names = namesFor(daylight);
+  expect(whereToClick(d, viewFor(daylight.state, 0), names)).toBe(
+    `Click where to move from ${names.shortClearing(from)}: a clearing with a violet edge.`,
+  );
+});
+
 test('a pawn in a clearing can go to a forest', () => {
   const game = vagabondGame();
   const slip = (to: Option['to']): Option => ({

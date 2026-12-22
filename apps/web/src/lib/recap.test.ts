@@ -26,6 +26,11 @@ test('tells what the others did, only on your own turn', () => {
   expect(recap(1)).toBeNull();
 });
 
+test('before your first turn, only those who had one are named', () => {
+  const { game } = twoTurns();
+  expect(recapFor(publicLog(game, 0), 0, [0, 1, 2], namesFor(game))?.others.map((o) => o.seat)).toEqual([1]);
+});
+
 test('the map marks what changed, until you do something', () => {
   const { game } = twoTurns();
   const changes = (g: typeof game, you: number) => changesFor(publicLog(g, you), you);

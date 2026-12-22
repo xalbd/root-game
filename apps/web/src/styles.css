@@ -228,13 +228,25 @@ svg:not([data-in-forests]) > g > .forest-names {
   stroke-width: 10;
   filter: drop-shadow(0 0 7px #fff) drop-shadow(0 0 12px #fff);
 }
+/* Where the small boards don't fit, the names of crafted cards give way, on one line. */
+[data-tight] > * {
+  zoom: var(--tight-zoom, 1);
+}
+[data-tight] .crafted-list {
+  flex-wrap: nowrap;
+}
+[data-tight] .crafted-list > :has(button) {
+  min-width: 1.75rem;
+}
 /* Until you do something, the summary of what the others did stands in for the log and a hand shown before. */
 @media (width >= 64rem) {
   [data-part="log"][data-acted] > [data-recap] {
     min-height: 7rem;
   }
-  [data-part="log"][data-acted]:has(> [data-shown-hands]) > [data-recap],
-  [data-part="log"]:not([data-acted]) > [data-recap] ~ :is([data-log], [data-shown-hands]) {
+  [data-part="log"][data-acted]:has([data-shown-hands]) > [data-recap],
+  /* A battle leaves no room for either. */
+  [data-part="log"][data-fighting] > :has([data-shown-hands]),
+  [data-part="log"]:not([data-acted]) > [data-recap] ~ :is([data-log], :has([data-shown-hands])) {
     display: none;
   }
 }

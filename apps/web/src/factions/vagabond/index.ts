@@ -113,8 +113,7 @@ export const vagabond: FactionUi = {
       'Each hit damages one item. You can’t use it again until you repair it, or rest in a forest at the end of your turn. Swords you lose make you weaker in battle.',
   },
   firstTurn: {
-    'vagabond.slip':
-      'You have only one piece, and you act where it stands. Click a clearing or forest with a violet edge to go there.',
+    'vagabond.slip': 'You have only one piece, and you act where it stands.',
     daylight:
       'Every action uses up items from your satchel. Boots move you, a torch finds an item in a ruin, and giving someone a card as aid improves how they see you.',
   },

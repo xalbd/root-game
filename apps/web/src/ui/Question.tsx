@@ -45,9 +45,8 @@ export function Question(props: Props) {
   const hasNoChoice = isForced(decision);
   const hint = setupHint(decision, view) ?? howToBegin(decision, view);
   const listed = listedFor(decision, view);
-  // A hint for the first turn has said it already.
   const where =
-    isBegun || stage.at === 'spread' || (decision.kind === 'turn.action' && howToBegin(decision, view))
+    isBegun || stage.at === 'spread'
       ? null
       : listed.length === 0 && isOnlyNextStep(decision)
         ? `Click “${decision.options[0]?.label}” on your board.`

@@ -39,7 +39,7 @@ export function PlayedCard({ card, onOpen, isLow }: Props) {
       type="button"
       {...reads(card)}
       aria-pressed={canUse ? isChosen : undefined}
-      className={`flex ${isLow ? 'h-5' : 'h-7.5'} w-full cursor-pointer items-stretch overflow-hidden rounded-sm border border-edge text-left ${look}`}
+      className={`flex ${isLow ? 'h-4.75' : 'h-7.5'} w-full cursor-pointer items-stretch overflow-hidden rounded-sm border border-edge text-left ${look}`}
       onClick={() => (canUse ? gesture({ type: 'pick', picks: { action }, isBrief: true }) : onOpen(card))}
     >
       <span className="relative w-5 shrink-0">

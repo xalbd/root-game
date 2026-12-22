@@ -269,7 +269,7 @@ function CraftedList({ items, play, onCard }: Pick<SeatView, 'items' | 'play'> &
   return (
     <ul
       aria-label="Crafted"
-      className="relative z-20 flex max-w-full flex-wrap items-center gap-x-1 gap-y-0.5"
+      className="crafted-list relative z-20 flex max-w-full flex-wrap items-center gap-x-1 gap-y-0.5"
     >
       {sorted.map(({ id, item }, i) => (
         <li
