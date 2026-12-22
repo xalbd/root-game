@@ -66,7 +66,7 @@ export const aided: FrameHandler = {
       seat,
       kind: 'vagabond.aid',
       lawRef: '9.5.4',
-      prompt: 'Take one of their crafted items in return?',
+      prompt: 'Take a crafted item in return for your aid?',
       options: [
         ...crafted.map(
           ({ id, item }): Option => ({

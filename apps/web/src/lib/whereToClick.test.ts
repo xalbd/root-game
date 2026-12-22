@@ -1,11 +1,11 @@
-import { type Session, viewFor } from '@root/engine';
+import { type Option, type Session, viewFor } from '@root/engine';
 import { expect, test } from 'vitest';
-import { act, decisionOf, realGame, vagabondGame } from '../test/fixtures.ts';
+import { act, decisionOf, namesFor, realGame, vagabondGame } from '../test/fixtures.ts';
 import { whereToClick, whereToClickThem } from './whereToClick.ts';
 
 const asked = (game: Session) => {
   const d = decisionOf(game);
-  return whereToClick(d, viewFor(game.state, d.seat));
+  return whereToClick(d, viewFor(game.state, d.seat), namesFor(game));
 };
 
 test('names the part of the table that answers a question', () => {
@@ -19,7 +19,26 @@ test('names the part of the table that answers a question', () => {
 test('says nothing when only buttons will do', () => {
   const game = realGame();
   const d = { ...decisionOf(game), kind: 'battle.effect', options: [] };
-  expect(whereToClick(d, viewFor(game.state, 0))).toBeNull();
+  expect(whereToClick(d, viewFor(game.state, 0), namesFor(game))).toBeNull();
+});
+
+test('names whose item can be taken', () => {
+  const game = vagabondGame();
+  const boot = { id: 'boot9', item: 'boot' } as const;
+  const view = viewFor(game.state, 0);
+  const seats = view.seats.map((s) => (s.seat === 1 ? { ...s, items: [boot] } : s));
+  const take: Option = {
+    id: 'take:boot9',
+    action: 'takeItem',
+    label: '',
+    subject: { type: 'item', ...boot },
+    from: { at: 'items', seat: 1 },
+  };
+  const d = { ...decisionOf(game), kind: 'vagabond.aid', options: [take] };
+  const names = namesFor(game);
+  expect(whereToClick(d, { ...view, seats } as typeof view, names)).toBe(
+    `Click a framed item beside ${names.seat(1)}'s name.`,
+  );
 });
 
 test('several things at once', () => {
