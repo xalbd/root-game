@@ -14,7 +14,7 @@ Last updated 2026-12-22.
 | 3. Alliance | **Done**: rules and screens. Two or three players can play a whole game |
 | 4. Vagabond | **Done**: rules and screens, with the Thief, Tinker and Ranger. **The full base game, for two to four players** |
 | 5. Table feel | **Done**: official artwork, dragging, and pieces and cards that visibly move |
-| 6. Polish | Recap, notifications, replay and an accessibility check done. The look and controls of the real game: steps 1 to 3 of 6 below |
+| 6. Polish | Recap, notifications, replay and an accessibility check done. The look and controls of the real game: steps 1 to 3 of 6 below, and the Eyrie's board of step 4 |
 
 The lobby offers all four factions, one seat for each. Next is milestone 6, **for desktops only**. Phones have
 a working layout, and any more work on it comes last (milestone 7).
@@ -251,7 +251,7 @@ crafted effects, plus a strip designed for each faction:
 | Faction | Strip | One click for more |
 |---|---|---|
 | Marquise | Building tracks, wood on map, warriors left, keep. Your own is a whole board | Next cost and VP, wood by clearing |
-| Eyrie | Decree as a 4-column by suit grid, leader, roosts | Actual cards, turmoil cost, leaders left |
+| Eyrie | Decree as a 4-column by suit grid, leader, roosts. Your own is a whole board | Actual cards, turmoil cost, leaders left |
 | Alliance | Supporter count, officers, bases, sympathy | Track costs, sympathetic clearings with an unbuilt base |
 | Vagabond | Items ready / exhausted / damaged, relationships, location | Each item, quests, aid progress |
 
@@ -295,7 +295,7 @@ steps, each playable by itself:
    the left, the score track along the map, real piles for the deck, the discards and dominance cards.
 3. **Done.** The Marquise's board, where the printed phases, tracks and spaces are what you click. Pointing at an action that
    can't be done says why. While something is chosen or held, rings mark the wood it takes and the tag says what it scores.
-4. The boards of the Eyrie, the Alliance and the Vagabond.
+4. The boards of the Eyrie (**done**), the Alliance and the Vagabond.
 5. Battles in a tray of their own, and every interruption where it belongs on the table.
 6. The list of buttons, "All choices", closed until you ask for it.
 

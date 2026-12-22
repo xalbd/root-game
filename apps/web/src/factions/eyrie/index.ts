@@ -1,8 +1,9 @@
 import type { EyrieSummary } from '@root/engine';
 import type { FactionUi } from '../types.ts';
+import { EyrieBoard } from './Board.tsx';
 import { NEST } from './icons.ts';
 import { EyrieDetails, EyrieStrip } from './Panel.tsx';
-import { sentence } from './words.ts';
+import { LEADERS, sentence } from './words.ts';
 
 export const eyrie: FactionUi = {
   id: 'eyrie',
@@ -44,6 +45,11 @@ export const eyrie: FactionUi = {
   },
   notable: (e) => (e.type === 'turmoil' ? 'Fell into turmoil' : null),
   sentence,
+  ability(summary) {
+    const { leader } = summary as EyrieSummary;
+    return leader && { name: LEADERS[leader].name, text: LEADERS[leader].ability };
+  },
+  Board: EyrieBoard,
   Strip: EyrieStrip,
   Details: EyrieDetails,
 };

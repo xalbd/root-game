@@ -195,6 +195,7 @@ export function thingName(thing: Thing, names: Names): string {
   if (card) return names.card(card);
   const [type, kind = '', name = '', seat] = thing.split(':');
   if (type === 'forest') return `Forest ${kind}`;
+  if (type === 'pile') return upper(factionUi(names.faction(Number(name))).piles[kind] ?? kind);
   return type === 'piece' ? upper(names.pieces({ seat: Number(seat), kind, name, count: 1 })) : 'This';
 }
 /** Where an amount is taken from or goes to, or which card or piece it is. */

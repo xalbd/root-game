@@ -1,6 +1,6 @@
 import type { Locator } from '@playwright/test';
 import { expect, test } from './fixtures.ts';
-import { change, startGame, untilActing } from './play.ts';
+import { change, choose, startGame, untilActing, whoDecides } from './play.ts';
 
 for (const by of ['mouse', 'keyboard'] as const) {
   test(`the Marquise plays a turn on their board and the map, by ${by}`, async ({ meet }) => {
@@ -56,3 +56,49 @@ for (const by of ['mouse', 'keyboard'] as const) {
     await expect(button('End turn')).toHaveAttribute('aria-disabled', 'true');
   });
 }
+
+test('the Eyrie play a turn on their board and the map', async ({ meet }) => {
+  const { birds, players } = await startGame(meet);
+  for (;;) {
+    const next = await whoDecides(players);
+    if (next === birds) break;
+    await change(players, () => choose(next));
+  }
+  const { page } = birds;
+  const board = page.getByRole('region', { name: 'Your board' });
+  const button = (name: string | RegExp) => board.getByRole('button', { name });
+  const decree = board.getByRole('region', { name: 'Decree' });
+
+  await test.step('a card goes into the Decree', async () => {
+    await birds.hand.locator('[data-grab^="card:"]').first().click();
+    await change(players, () => decree.getByRole('button', { name: /^Build/ }).click());
+    await expect(decree.getByRole('listitem')).toHaveCount(3);
+    const no = button('Add no more');
+    if (await no.isVisible()) await change(players, () => no.click());
+  });
+
+  await test.step('the Decree is carried out from left to right', async () => {
+    await change(players, () => button('Resolve the Decree').click());
+    await page.locator('[data-grab^="warrior:"][data-from="clearing:c12"]').click();
+    await change(players, () => birds.clearing('Mouse 7').click());
+    await button(/^Roost 2/).click();
+    await birds.clearing('Mouse 7').click();
+    const which = page
+      .getByRole('region', { name: 'Your choice, here' })
+      .getByRole('button', { name: /^Build/ });
+    await expect(which.or(button(/^Roost 3/)).first()).toBeVisible();
+    if (await which.first().isVisible()) await change(players, () => which.first().click());
+    await expect(button(/^Roost 3/)).toBeVisible();
+  });
+
+  await test.step('an order that is impossible brings turmoil and a new leader', async () => {
+    await button(/^Fall into turmoil/).click();
+    const question = page.getByRole('region', { name: 'Your choice, here' });
+    await expect(question).toContainText('a new leader takes over');
+    await change(players, () => question.getByRole('button', { name: /turmoil/ }).click());
+    const leaders = board.getByRole('region', { name: 'Choose your leader' });
+    await expect(leaders.getByRole('button')).toHaveCount(3);
+    await change(players, () => leaders.getByRole('button', { name: /^Commander/ }).click());
+    for (const p of players) await expect(p.log).toContainText('Bob chose the Commander as their leader.');
+  });
+});

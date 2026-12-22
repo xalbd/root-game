@@ -4,6 +4,7 @@ import { BoardAction, MoveOn } from '../../ui/board/BoardAction.tsx';
 import { BoardPiece } from '../../ui/board/BoardPiece.tsx';
 import { CraftedBox } from '../../ui/board/CraftedBox.tsx';
 import { Phase } from '../../ui/board/Phase.tsx';
+import { spaceState, TrackSpace } from '../../ui/board/TrackSpace.tsx';
 import { SuitIcon } from '../../ui/icons.tsx';
 import { PieceIcon } from '../../ui/PieceIcon.tsx';
 import type { PanelProps } from '../types.ts';
@@ -95,6 +96,9 @@ function ActionsLeft({ n }: { n: number }) {
   );
 }
 
+const drawsMore = (name: string, i: number) =>
+  name === 'recruiter' && MARQUISE_TRACKS.extraDraws.includes(i + 1);
+
 function BuildingTracks({ seat }: Pick<PanelProps, 'seat'>) {
   const { tracks } = seat.summary as MarquiseSummary;
   return (
@@ -125,11 +129,12 @@ function BuildingTracks({ seat }: Pick<PanelProps, 'seat'>) {
             {MARQUISE_TRACKS.points[name].map((points, i) => (
               // biome-ignore lint/suspicious/noArrayIndexKey: the columns of the board
               <td key={i}>
-                <Space
-                  {...{ seat, name, title, points }}
-                  cost={MARQUISE_TRACKS.cost[i] ?? 0}
-                  state={i < tracks[name].built ? 'built' : i === tracks[name].built ? 'next' : 'later'}
-                  extraCard={name === 'recruiter' && MARQUISE_TRACKS.extraDraws.includes(i + 1)}
+                <TrackSpace
+                  {...{ seat, points }}
+                  piece={{ kind: 'building', name }}
+                  label={`${title}: costs ${MARQUISE_TRACKS.cost[i]} wood, scores ${count(points, 'point')}${drawsMore(name, i) ? ' and draws 1 more card every Evening' : ''}`}
+                  state={spaceState(i, tracks[name].built)}
+                  extraCard={drawsMore(name, i)}
                 />
               </td>
             ))}
@@ -137,54 +142,5 @@ function BuildingTracks({ seat }: Pick<PanelProps, 'seat'>) {
         ))}
       </tbody>
     </table>
-  );
-}
-
-interface SpaceProps extends Pick<PanelProps, 'seat'> {
-  name: string;
-  title: string;
-  cost: number;
-  points: number;
-  state: 'built' | 'next' | 'later';
-  /** Once it is uncovered, the Marquise draws one card more. */
-  extraCard: boolean;
-}
-function Space({ seat, name, title, cost, points, state, extraCard }: SpaceProps) {
-  const piece = { kind: 'building', name } as const;
-  const scores = `scores ${count(points, 'point')}${extraCard ? ' and draws 1 more card every Evening' : ''}`;
-  return (
-    <span
-      className="board-slot relative mx-auto grid size-10.5 place-content-center"
-      title={state === 'built' ? `Built: ${scores}` : undefined}
-    >
-      {state === 'built' && (
-        <span className="grid size-7 place-content-center rounded-full border-2 border-[#8c6a2e] text-xs font-bold">
-          <span className="sr-only">Built, </span>+{points}
-        </span>
-      )}
-      {state === 'next' && (
-        <BoardPiece
-          seat={seat.seat}
-          faction={seat.faction}
-          piece={piece}
-          label={`${title}: costs ${cost} wood, ${scores}`}
-        />
-      )}
-      {state === 'later' && <PieceIcon faction={seat.faction} {...piece} className="size-9" />}
-      {state !== 'built' && (
-        <span
-          aria-hidden="true"
-          className="pointer-events-none absolute -right-1.5 -bottom-1 rounded-full border border-[#8c6a2e] bg-[#fffdf8] px-1 text-[0.625rem] leading-3.5 font-bold text-[#23201a]"
-        >
-          +{points}
-        </span>
-      )}
-      {extraCard && (
-        <span
-          aria-hidden="true"
-          className="pointer-events-none absolute -top-1 -right-1 h-3.5 w-2.5 rounded-xs border-2 border-[#7a2f1d] bg-[#f3c27a]"
-        />
-      )}
-    </span>
   );
 }

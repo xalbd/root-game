@@ -34,6 +34,11 @@ describe('turmoil', () => {
     });
     expect(pointsScored(s)).toEqual(['-4 turmoil']);
   });
+  test('everyone sees which column they are at', () => {
+    // The Builder's first vizier is there.
+    expect(summaryOf(eyrieIn('daylight', () => {})).current).toBe('recruit');
+    expect(summaryOf(eyrieIn('birdsong', () => {})).current).toBeNull();
+  });
   test('the cost is known before', () => {
     const s = eyrieIn('daylight', (x) => order(x, 'build', 'armorers-1', 'make-tea-1'));
     expect(summaryOf(s).turmoilCost).toBe(3);

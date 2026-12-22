@@ -89,7 +89,7 @@ export interface FactionUi {
   /** The player's own board, which is what they play with. The others see the `Strip`. */
   Board?: ComponentType<PanelProps>;
   /** What it can do that no other faction can, in a few words for its own board. */
-  ability?: { name: string; text: string };
+  ability?: (summary: unknown) => { name: string; text: string } | null;
   /** Always visible in the player's panel. */
   Strip?: ComponentType<PanelProps>;
   /** One click away. */

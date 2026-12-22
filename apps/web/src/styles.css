@@ -420,6 +420,26 @@ body:has([data-held]) [data-grab] {
   background: var(--color-ink);
   color: var(--color-panel);
 }
+.decree-column .board-action {
+  height: 3.875rem;
+  padding: 0 0.25rem;
+  border-color: #c9a86a;
+  background: #14295a;
+  color: #fff;
+}
+.decree-column .board-action-can,
+.decree-now .board-action {
+  background: var(--color-panel);
+  color: var(--color-ink);
+}
+.decree-column .board-action-on {
+  background: var(--color-ink);
+  color: var(--color-panel);
+}
+.decree-now .board-action {
+  outline: 3px solid #fffdf8;
+  border-color: var(--color-ink);
+}
 .board-space .board-action:not(.board-action-on) {
   border-style: dashed;
   border-color: #a68a56;
