@@ -3,6 +3,7 @@ import { factionUi } from '../factions/index.ts';
 import { type FoughtBattle, hitsOf, STEPS, stepOf } from '../lib/battle.ts';
 import { actionSpot } from '../lib/drop.ts';
 import { count, join, type Names, warriors } from '../lib/names.ts';
+import { Die } from './Die.tsx';
 import { PlayerMark } from './PlayerMark.tsx';
 import { useDrop } from './useDrag.ts';
 
@@ -105,10 +106,10 @@ function Side({
       <span className="sr-only">{role}: </span>
       <span className={isOver ? 'order-last' : 'text-muted'}>{force}</span>
       {roll ? (
-        <>
+        <span className="after-roll grid">
           <strong className="font-semibold">Deals {count(hitsOf(roll), 'hit')}</strong>
           <span className="text-muted">{reasonFor(roll)}</span>
-        </>
+        </span>
       ) : (
         most !== undefined && <span className="text-muted">Rolls {count(most, 'hit')} at most</span>
       )}
@@ -151,11 +152,3 @@ function reasonFor({ rolled, capped, extra, ignored }: SideRoll): string | null 
   ].filter(Boolean);
   return parts.length > 0 ? parts.join(', ') : null;
 }
-
-const Die = ({ value }: { value: number | undefined }) => (
-  <span
-    className={`grid size-9 place-content-center rounded-lg text-lg font-bold tabular-nums shadow ${value === undefined ? 'bg-ink/80 text-panel' : 'bg-ink text-panel'}`}
-  >
-    {value ?? <span aria-hidden="true">?</span>}
-  </span>
-);
