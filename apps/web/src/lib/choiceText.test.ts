@@ -4,7 +4,11 @@ import { choiceLabel, question } from './choiceText.ts';
 import type { Choice } from './choose.ts';
 import type { Names } from './names.ts';
 
-const names = { seat: (n: number) => ['Ann', 'Bob'][n], card: () => 'Ambush! (Fox)' } as unknown as Names;
+const names = {
+  faction: () => 'eyrie',
+  seat: (n: number) => ['Ann', 'Bob'][n],
+  card: () => 'Ambush! (Fox)',
+} as unknown as Names;
 
 test('giving a card asks for a player, not for a hand', () => {
   const choices = [0, 1].map((seat): Choice => {
@@ -20,4 +24,20 @@ test('giving a card asks for a player, not for a hand', () => {
   const known = { subject: 'card:ambush-fox-1' };
   expect(question('to', known, choices, 'Give Ambush! to', names)).toBe('Give Ambush! to whom?');
   expect(choices.map((c) => choiceLabel('to', c, names, 'vagabond'))).toEqual(['Ann', 'Bob']);
+});
+
+test('a column of the Decree that was clicked first is named', () => {
+  const option = {
+    id: '0',
+    action: 'addToDecree',
+    label: 'Add',
+    subject: { type: 'card', card: 'ambush-fox-1' },
+    to: { at: 'pile', seat: 0, pile: 'recruit' },
+  } as Option;
+  const choices: Choice[] = [{ picks: { subject: 'card:ambush-fox-1' }, options: [option] }];
+  const label = 'Add a card to the Decree';
+  expect(question('subject', { to: 'pile:recruit:0' }, choices, label, names)).toMatch(
+    /\(Recruit.*\): which card\?$/,
+  );
+  expect(question('subject', {}, choices, label, names)).toBe('Add a card to the Decree: which card?');
 });
