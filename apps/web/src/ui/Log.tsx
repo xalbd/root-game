@@ -29,7 +29,10 @@ export function Log({ groups, seats, you, shown: isShown, onLookBack, onLatest }
   }, [lines, recent, isShown]);
 
   return (
-    <section aria-labelledby="log-title" className="panel flex min-h-0 flex-1 flex-col max-lg:min-h-48 lg:min-h-10 lg:overflow-hidden">
+    <section
+      aria-labelledby="log-title"
+      className="panel flex min-h-0 flex-1 flex-col max-lg:min-h-48 lg:min-h-10 lg:overflow-hidden"
+    >
       <div className="flex min-h-10 items-center justify-between gap-2 border-b border-line px-3 py-0.5">
         <h2 id="log-title" className="text-sm font-semibold">
           Log

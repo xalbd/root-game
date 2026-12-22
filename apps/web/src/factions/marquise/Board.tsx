@@ -102,7 +102,7 @@ function BuildingTracks({ seat }: Pick<PanelProps, 'seat'>) {
       <caption className="sr-only">Buildings. Building one uncovers its points.</caption>
       <thead>
         <tr>
-          <th scope="col" className="w-22 pl-2.5 text-left text-[0.6875rem] font-medium">
+          <th scope="col" className="w-20 pl-2 text-left text-[0.6875rem] font-medium">
             Wood to build
           </th>
           {MARQUISE_TRACKS.cost.map((cost, i) => (
@@ -119,7 +119,7 @@ function BuildingTracks({ seat }: Pick<PanelProps, 'seat'>) {
       <tbody>
         {TRACKS.map(([name, title]) => (
           <tr key={name}>
-            <th scope="row" className="pl-2.5 text-left font-heading text-sm">
+            <th scope="row" className="pl-2 text-left font-heading text-sm">
               {title}
             </th>
             {MARQUISE_TRACKS.points[name].map((points, i) => (
