@@ -123,7 +123,7 @@ describe('supporters', () => {
     const bird = 'sappers-bird-1';
     show(roomFor(allianceGame([ANVIL, RACKET, bird], sympathyInFox6), 0));
     click('Revolt');
-    expect(actions().getByText('This removes everything your enemies have there.')).toBeTruthy();
+    expect(actions().getByText(/^This removes everything your enemies have there\./)).toBeTruthy();
     fireEvent.click(supporters().getByRole('button', { name: /:\s?Anvil/ }));
     expect(actions().getByText('1 more to choose.')).toBeTruthy();
     fireEvent.click(supporters().getByRole('button', { name: /:\s?Sappers/ }));

@@ -48,7 +48,7 @@ export const alliance: FactionUi = {
     const { capacity, operationsLeft } = summary as AllianceSummary;
     switch (option.action) {
       case 'revolt':
-        return 'This removes everything your enemies have there.';
+        return 'This removes everything your enemies have there. Then you place the base, 1 warrior for each clearing of its suit with your sympathy, and 1 officer.';
       case 'mobilize':
         if (option.to?.at !== 'discard') return null;
         return `Without a base you can hold only ${capacity} supporters, so this card is wasted.`;

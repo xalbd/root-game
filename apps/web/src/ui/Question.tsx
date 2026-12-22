@@ -98,7 +98,7 @@ function Start({ stage, ...props }: Props & { stage: Stage }) {
       {where && <p className="text-sm text-muted">{where}</p>}
       {listed.length > 0 && (
         <div className="flex flex-wrap gap-2">
-          <Others options={listed} onGesture={onGesture} />
+          <Others options={listed} names={names} onGesture={onGesture} />
         </div>
       )}
     </>
@@ -126,7 +126,7 @@ function Rest({ stage, ...props }: Props & { stage: Stage }) {
         >
           {describeOption(option, names)}
         </button>
-        <Others options={others} onGesture={onGesture} />
+        <Others options={others} names={names} onGesture={onGesture} />
         <p aria-live="polite" className="text-sm">
           {leftToChoose(left, totalOf(param))}
         </p>

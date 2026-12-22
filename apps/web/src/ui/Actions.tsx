@@ -137,7 +137,7 @@ export function StageBody({ stage, ...body }: Body & { stage: Stage }) {
                 {choiceLabel(stage.facet, c, names, faction)}
               </ChoiceButton>
             ))}
-            <Others options={stage.others} onGesture={onGesture} />
+            <Others options={stage.others} names={names} onGesture={onGesture} />
           </Row>
           {body.decision.unavailable.length > 0 && stage.others.length > 0 && (
             <Reasons unavailable={body.decision.unavailable} faction={faction} />
@@ -175,7 +175,7 @@ const ChoiceButton = ({
 );
 
 /** Ways out, such as declining. */
-export const Others = ({ options, onGesture }: Send & { options: Option[] }) =>
+export const Others = ({ options, names, onGesture }: Send & { options: Option[]; names: Names }) =>
   options.map((o) => (
     <button
       key={o.id}
@@ -183,7 +183,7 @@ export const Others = ({ options, onGesture }: Send & { options: Option[] }) =>
       className={`btn ${o.causesTurmoil ? '' : 'btn-main'}`}
       onClick={() => onGesture({ type: 'pick', picks: { id: o.id } })}
     >
-      {o.label}
+      {describeOption(o, names)}
     </button>
   ));
 
@@ -338,7 +338,7 @@ function SpreadChoice({
         >
           {describeOption(option, names)}
         </button>
-        <Others options={others} onGesture={onGesture} />
+        <Others options={others} names={names} onGesture={onGesture} />
         <p aria-live="polite" className="self-center text-sm">
           {leftToChoose(left, totalOf(param))}
         </p>

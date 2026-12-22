@@ -147,6 +147,11 @@ export function question(
     case 'subject':
     case 'card': {
       const isCard = facet === 'card' || example.subject?.type === 'card';
+      const isBuilding = options.every((o) => o.subject?.type === 'piece' && o.subject.kind === 'building');
+      // Either can be clicked first.
+      if (facet === 'subject' && isBuilding && !to && options.every((o) => o.to?.at === 'clearing')) {
+        return `${label}: which building, and in which clearing?`;
+      }
       const pile = known.to && example.to?.at === 'pile' ? ` (${placeName(example.to, names)})` : '';
       return `${label}${to ? ` in ${to}` : pile}: ${isCard ? 'which card' : 'which one'}?`;
     }
