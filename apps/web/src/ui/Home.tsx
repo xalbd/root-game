@@ -1,7 +1,9 @@
+import { OFFERED_FACTIONS } from '@root/engine';
 import { ROOM_CODE_LENGTH } from '@root/protocol';
 import { type SubmitEvent, useEffect, useState } from 'react';
 import { createRoom } from '../lib/api.ts';
 import { navigate, readCode, roomPath } from '../lib/router.ts';
+import { PlayerMark } from './PlayerMark.tsx';
 
 export function Home() {
   const [code, setCode] = useState('');
@@ -31,19 +33,24 @@ export function Home() {
   }
 
   return (
-    <main className="mx-auto grid min-h-dvh max-w-md content-center gap-6 p-4">
-      <header>
-        <h1 className="text-4xl font-bold">Root</h1>
-        <p className="mt-1 text-muted">Play the woodland board game online with your friends.</p>
+    <main className="before-game mx-auto grid min-h-dvh max-w-md content-center gap-5 p-4">
+      <header className="grid justify-items-center gap-2 text-center text-on-wood">
+        <div className="flex gap-3">
+          {OFFERED_FACTIONS.map((id) => (
+            <PlayerMark key={id} faction={id} className="size-16" />
+          ))}
+        </div>
+        <h1 className="font-heading text-7xl leading-none">Root</h1>
+        <p>Play the woodland board game online with your friends.</p>
       </header>
-      <section className="panel grid gap-3 p-4">
+      <section className="panel shadow-lg grid gap-3 p-4">
         <h2 className="text-lg font-semibold">New game</h2>
         <p className="text-sm text-muted">Create a room, then send its link to one, two or three friends.</p>
         <button type="button" className="btn btn-main" disabled={creating} onClick={create}>
           {creating ? 'Creating…' : 'Create a room'}
         </button>
       </section>
-      <form className="panel grid gap-3 p-4" onSubmit={open}>
+      <form className="panel shadow-lg grid gap-3 p-4" onSubmit={open}>
         <label htmlFor="code" className="text-lg font-semibold">
           Have a room code?
         </label>
@@ -63,10 +70,10 @@ export function Home() {
           </button>
         </div>
       </form>
-      <p role="alert" className="min-h-6 font-medium">
+      <p role="alert" className="min-h-6 text-center font-medium text-on-wood">
         {error}
       </p>
-      <p className="text-xs text-muted">
+      <p className="text-center text-xs text-on-wood">
         An unofficial fan project, not made or endorsed by Leder Games. Root is a game by Leder Games, with
         art by Kyle Ferrin. The card, item and faction artwork is theirs.
       </p>

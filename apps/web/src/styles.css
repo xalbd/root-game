@@ -80,6 +80,9 @@
   body {
     @apply bg-paper text-ink font-sans antialiased;
   }
+  body:has(.before-game) {
+    @apply bare-table;
+  }
   :focus-visible {
     outline: 3px solid var(--color-ink);
     outline-offset: 2px;
@@ -101,6 +104,9 @@
   }
 }
 
+@utility bare-table {
+  background: var(--color-wood) repeating-linear-gradient(91deg, #0000 0 118px, #0002 118px 120px);
+}
 @utility btn-main {
   &:not(:disabled) {
     @apply border-ink bg-ink text-panel hover:bg-ink/85;
@@ -269,7 +275,7 @@ body:has([data-held]) [data-grab] {
  */
 @media (width >= 64rem) {
   body:has(.table-grid) {
-    background: var(--color-wood) repeating-linear-gradient(91deg, #0000 0 118px, #0002 118px 120px);
+    @apply bare-table;
   }
   .table-grid {
     grid-template:

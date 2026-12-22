@@ -18,31 +18,35 @@ const SEATS = Math.min(MAX_PLAYERS, OFFERED_FACTIONS.length);
 export function Lobby({ room }: { room: RoomState }) {
   const joined = room.you !== null;
   const watching = useRoom((s) => s.watching);
+  const isOpen = room.status === 'lobby' && !room.readOnly;
   return (
-    <main className="mx-auto grid max-w-xl gap-4 p-4 sm:pt-12">
-      <header className="flex flex-wrap items-baseline justify-between gap-2">
-        <h1 className="text-2xl font-bold">
-          Room <span className="tracking-widest">{room.code}</span>
-        </h1>
-        <ConnectionStatus />
-      </header>
-      <Notice />
-      {room.rejoin.mine && <RejoinWaiting room={room} request={room.rejoin.mine} />}
-      {!joined && (room.view || !room.readOnly) && <Welcome room={room} watching={watching} />}
-      <Players room={room} />
-      {room.status === 'lobby' && !room.readOnly && (
-        <>
-          <Factions room={room} />
-          {joined && <Start room={room} />}
-        </>
-      )}
-      {room.status !== 'lobby' && !room.view && (
-        <p className="panel p-4 font-medium">The board can't be shown either.</p>
-      )}
-      <section className="panel grid gap-4 p-4">
-        <RoomLink code={room.code} />
-        {joined && <PersonalLink code={room.code} />}
-      </section>
+    <main
+      className={`before-game mx-auto flex flex-col gap-3 p-4 lg:min-h-dvh lg:items-start lg:justify-center lg:gap-5 ${
+        isOpen ? 'max-w-xl lg:max-w-6xl lg:flex-row lg:pt-12' : 'max-w-xl'
+      }`}
+    >
+      {/* One column on a phone, with the factions in the middle of it. */}
+      <div className={`contents ${isOpen ? 'lg:grid lg:w-88 lg:shrink-0 lg:gap-3' : ''}`}>
+        <header className="panel flex flex-wrap items-baseline justify-between gap-2 px-4 py-2">
+          <h1 className="text-xl font-bold">
+            Room <span className="tracking-widest">{room.code}</span>
+          </h1>
+          <ConnectionStatus />
+        </header>
+        <Notice />
+        {room.rejoin.mine && <RejoinWaiting room={room} request={room.rejoin.mine} />}
+        {!joined && (room.view || !room.readOnly) && <Welcome room={room} watching={watching} />}
+        <Players room={room} />
+        {isOpen && joined && <Start room={room} />}
+        {room.status !== 'lobby' && !room.view && (
+          <p className="panel p-4 font-medium">The board can't be shown either.</p>
+        )}
+        <section className="panel order-3 grid gap-4 p-4">
+          <RoomLink code={room.code} />
+          {joined && <PersonalLink code={room.code} />}
+        </section>
+      </div>
+      {isOpen && <Factions room={room} />}
     </main>
   );
 }
@@ -179,42 +183,48 @@ function Factions({ room }: { room: RoomState }) {
   const me = room.players.find((p) => p.id === room.you);
   const choose = (faction: string | null) => send({ type: 'chooseFaction', faction });
   return (
-    <section aria-labelledby="factions" className="panel grid gap-3 p-4">
-      <h2 id="factions" className="text-lg font-semibold">
+    <section aria-labelledby="factions" className="order-1 grid min-w-0 flex-1 gap-3 lg:order-first">
+      <h2 id="factions" className="font-heading text-2xl leading-none text-on-wood">
         {me && !me.faction ? 'Choose your faction' : 'Factions'}
       </h2>
-      <ul className="grid gap-3">
+      <ul className="grid gap-3 lg:grid-cols-2 lg:gap-4">
         {OFFERED_FACTIONS.map((id) => {
-          const { name, intro } = factionUi(id);
+          const { name, color, intro } = factionUi(id);
           const owner = room.players.find((p) => p.faction === id);
           const isMine = owner !== undefined && owner.id === room.you;
           return (
             <li
               key={id}
-              className={`grid grid-cols-[auto_minmax(0,1fr)] items-start gap-x-3 gap-y-2 rounded-lg border-2 p-3 sm:grid-cols-[auto_minmax(0,1fr)_auto] ${
-                isMine ? 'border-ink' : 'border-line'
+              className={`faction-board grid grid-rows-[auto_minmax(0,1fr)] gap-2 rounded-lg p-2.5 shadow-lg ${
+                isMine ? 'outline-4 outline-offset-2 outline-on-wood' : ''
               }`}
+              style={{ backgroundColor: `var(--color-board-${color})` }}
             >
-              <PlayerMark faction={id} className="size-12" />
-              <div>
-                <h3 className="font-semibold">{name}</h3>
-                <p className="text-sm">{intro?.style}</p>
-                <p className="mt-1 text-sm text-muted">{intro?.difficulty}</p>
-              </div>
-              <div className="col-start-2 sm:col-start-3">
-                {me && (!owner || isMine) ? (
-                  <button
-                    type="button"
-                    className={`btn ${isMine ? '' : 'btn-main'}`}
-                    aria-label={isMine ? `Give up ${name}` : `Play ${name}`}
-                    disabled={busy || status !== 'live'}
-                    onClick={() => choose(isMine ? null : id)}
-                  >
-                    {isMine ? 'Give up' : 'Play'}
-                  </button>
-                ) : (
-                  owner && <p className="text-sm font-medium">{owner.name} plays this</p>
-                )}
+              <h3 className="text-center font-heading text-2xl leading-none text-white">{name}</h3>
+              <div className="parchment grid grid-cols-[auto_minmax(0,1fr)] content-between gap-x-4 gap-y-3 rounded-sm p-4">
+                <PlayerMark faction={id} className="size-16 lg:size-24" />
+                <div>
+                  <p className="text-sm lg:text-base lg:leading-snug">{intro?.style}</p>
+                  <p className="mt-2 text-sm font-semibold">{intro?.difficulty}</p>
+                </div>
+                <div className="col-span-2 flex min-h-9 items-center justify-end gap-3">
+                  {owner && (
+                    <p className="flex-1 text-sm font-medium">
+                      {isMine ? 'You play this' : `${owner.name} plays this`}
+                    </p>
+                  )}
+                  {me && (!owner || isMine) && (
+                    <button
+                      type="button"
+                      className={`btn ${isMine ? '' : 'btn-main'}`}
+                      aria-label={isMine ? `Give up ${name}` : `Play ${name}`}
+                      disabled={busy || status !== 'live'}
+                      onClick={() => choose(isMine ? null : id)}
+                    >
+                      {isMine ? 'Give up' : 'Play'}
+                    </button>
+                  )}
+                </div>
               </div>
             </li>
           );
@@ -236,17 +246,17 @@ function Start({ room }: { room: RoomState }) {
         ? `Waiting for ${list(undecided.map((p) => p.name))} to choose a faction.`
         : 'Nobody can join after the start. Turn order is random.';
   return (
-    <section className="grid gap-1.5">
+    <section className="order-2 grid gap-1.5">
       {isReady && <ReachWarning factions={chosen} />}
       <button
         type="button"
-        className="btn btn-main min-h-12! text-base"
+        className="btn btn-main min-h-12! text-base shadow-lg"
         disabled={!isReady || busy || status !== 'live'}
         onClick={() => send({ type: 'start' })}
       >
         Start the game
       </button>
-      <p className="text-center text-sm text-muted">{text}</p>
+      <p className="text-center text-sm text-on-wood">{text}</p>
     </section>
   );
 }
