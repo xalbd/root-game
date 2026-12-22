@@ -92,6 +92,12 @@ describe('supporters', () => {
     }
   });
 
+  test('come up as well when there is no choice between them', () => {
+    show(roomFor(allianceGame([ANVIL, COBBLER, 'root-tea-mouse-1']), 0));
+    fireEvent.click(supporters().getByRole('button', { name: 'Cobbler' }));
+    expect(actions().getByRole('button', { name: /^Spread sympathy/ })).toBeTruthy();
+  });
+
   test('are chosen by clicking them', () => {
     show(roomFor(allianceGame(CARDS), 0));
     click('Spread sympathy');

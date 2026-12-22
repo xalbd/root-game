@@ -26,7 +26,7 @@ export function revoltChoices(g: Game, seat: Seat): Choices {
   const options = places.flatMap(({ at, suit }): Option[] => {
     const pay = payment(g, seat, at, REVOLT_COST);
     if (!pay) return [];
-    const { spending, ...param } = pay;
+    const { spending, ...cards } = pay;
     return [
       {
         id: `revolt:${at}`,
@@ -35,7 +35,7 @@ export function revoltChoices(g: Game, seat: Seat): Choices {
         subject: { type: 'piece', seat, kind: 'building', name: baseName(suit) },
         from: { at: 'supply', seat },
         to: inClearing(at),
-        ...param,
+        ...cards,
       },
     ];
   });

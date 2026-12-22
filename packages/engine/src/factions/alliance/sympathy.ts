@@ -33,7 +33,7 @@ export function spreadChoices(g: Game, seat: Seat): Choices {
     const martial = underMartialLaw(g, seat, at);
     const pay = payment(g, seat, at, next.cost + (martial ? 1 : 0));
     if (!pay) return [];
-    const { spending, ...param } = pay;
+    const { spending, ...cards } = pay;
     return [
       {
         id: `spread:${at}`,
@@ -42,7 +42,7 @@ export function spreadChoices(g: Game, seat: Seat): Choices {
         subject: { type: 'piece', seat, kind: 'token', name: 'sympathy' },
         from: { at: 'supply', seat },
         to: inClearing(at),
-        ...param,
+        ...cards,
       },
     ];
   });
