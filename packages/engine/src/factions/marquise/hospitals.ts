@@ -12,8 +12,10 @@ type Hospitals = { seat: Seat; wounded: Wounded[] };
  * Law 6.2.3, for any removal. One trigger for all clearings, since their order matters to nobody else. It comes with
  * the keep and any card in hand, both public, so that it doesn't tell whether a card fits.
  */
-export function hospitalTriggers(g: Game, seat: Seat, { pieces }: Removal): Trigger[] {
-  if (keepOf(g, seat) === undefined || handOf(g, seat).length === 0) return [];
+export function hospitalTriggers(g: Game, seat: Seat, { cause, pieces }: Removal): Trigger[] {
+  if (keepOf(g, seat) === undefined) return [];
+  // An effect they paid for may still draw them a card, as Tax Collector does.
+  if (handOf(g, seat).length === 0 && cause !== 'cost') return [];
   const lost = pieces.filter((p) => p.seat === seat && p.kind === 'warrior');
   if (lost.length === 0) return [];
   const wounded = [...Map.groupBy(lost, (p) => p.at)]
