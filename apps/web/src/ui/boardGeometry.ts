@@ -31,7 +31,7 @@ export const slotSpots = (slots: number): Point[] =>
 
 export const TOKEN = 30;
 /** Extra width for the number beside several tokens of a kind. */
-const TOKEN_COUNT = 15;
+const TOKEN_COUNT = 21;
 /** Side by side in the middle of their row. */
 export function tokenSpots(groups: { count: number }[]): Point[] {
   const widths = groups.map(({ count }) => TOKEN + 3 + (count > 1 ? TOKEN_COUNT : 0));
