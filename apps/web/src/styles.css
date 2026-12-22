@@ -38,6 +38,7 @@
   --color-board-green: #1f6e39;
   --color-board-grey: #555b66;
   --color-track: light-dark(#e9d9b4, #3f3728);
+  --color-track-space: light-dark(#fbf6e9, #3f3728);
   --color-track-ten: light-dark(#dcc794, #5a4d33);
   --color-track-edge: light-dark(#8a6f4d, #7a6a4c);
   --color-track-ink: light-dark(#4d3d24, #efe3c8);
@@ -52,6 +53,15 @@
   --color-player-blue: #1f5fbf;
   --color-player-green: #1f7a3d;
   --color-player-grey: #5d6470;
+  /* The same on wooden pieces, and on cardboard ones, where white can be read on all but the last. */
+  --color-wooden-orange: #f47a20;
+  --color-wooden-blue: #2b74d8;
+  --color-wooden-green: #62bd45;
+  --color-wooden-grey: #b3b8c0;
+  --color-tile-orange: #c4521f;
+  --color-tile-blue: #2351b5;
+  --color-tile-green: #2f7a3c;
+  --color-tile-grey: #dcdde6;
   --color-on-orange: #201300;
   --color-on-blue: #ffffff;
   --color-on-green: #ffffff;
@@ -689,4 +699,8 @@ body:has([data-held]) [data-grab] {
 /* A click has answered the question. */
 .group\/tip:has([aria-pressed="true"]) > .board-tip-late {
   visibility: hidden;
+}
+/* A card on its way to an action has its own label. */
+body:has([data-held]) .group\/tip > .board-tip {
+  display: none;
 }

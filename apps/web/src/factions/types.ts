@@ -5,17 +5,19 @@ import type { Rule } from '../lib/basics.ts';
 /** Drawn around 0,0 with a radius of about 1. */
 export interface Shape {
   path: string;
-  /** How far below the middle a number has to go. */
-  labelShift: number;
 }
 
-/** A picture in public/art, by its size in pixels, and where a number goes on it, from -1 to 1. */
+/** A picture in public/art, by its size in pixels. */
 export interface Figure {
   width: number;
   height: number;
-  label: { x: number; y: number };
-  /** The figure is too light for the faction's usual text colour. */
-  darkLabel?: true;
+}
+
+/** A piece cut from wood: its outline, and the face printed on it as thin lines and filled areas. Around 0,0 as well. */
+export interface Wooden {
+  body: string;
+  lines?: string;
+  fills: string;
 }
 
 export interface PieceLook {
@@ -61,10 +63,12 @@ export interface Explained {
 export interface FactionUi {
   id: FactionId;
   name: string;
-  /** Matches the --color-player-* tokens. */
+  /** Matches the --color-player-*, --color-wooden-* and --color-tile-* tokens. */
   color: 'orange' | 'blue' | 'green' | 'grey';
   /** Its official figure, or a shape for a faction without one. */
   figure: Figure | Shape;
+  /** Its warriors or pawn on the table. Without it, the figure stands for them. */
+  wooden?: Wooden;
   /** For the lobby. */
   intro?: { style: string; difficulty: string };
   /** Buildings and tokens, by the names that the engine uses. */

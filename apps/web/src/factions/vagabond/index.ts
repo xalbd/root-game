@@ -4,6 +4,7 @@ import type { FactionUi } from '../types.ts';
 import { VagabondBoard } from './Board.tsx';
 import { VagabondDetails } from './Details.tsx';
 import { explains } from './explains.ts';
+import { WOODEN } from './icons.ts';
 import { VagabondStrip } from './Strip.tsx';
 import { SPECIAL, sentence } from './words.ts';
 
@@ -14,7 +15,8 @@ export const vagabond: FactionUi = {
   id: 'vagabond',
   name: 'Vagabond',
   color: 'grey',
-  figure: { width: 224, height: 252, label: { x: 0, y: -0.12 } },
+  figure: { width: 224, height: 252 },
+  wooden: WOODEN,
   intro: {
     style:
       'You wander alone with a bag of items, and every action uses one up for a while. Explore ruins, complete quests, and help the others or rob them.',

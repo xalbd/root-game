@@ -6,7 +6,7 @@ import { type Motion, motionsSince } from '../lib/motion.ts';
 import { armiesOf, type Layout, type Point, ROWS, SLOT, slotSpots, spotFor, TOKEN } from './boardGeometry.ts';
 import { Count } from './Movable.tsx';
 import { PieceShape } from './PieceIcon.tsx';
-import { FigureShape, Pawn } from './PlayerMark.tsx';
+import { Pawn, WoodenShape } from './Wooden.tsx';
 
 /** How long one thing takes, as in styles.css, and how long after it the next one starts. */
 const LASTS = 600;
@@ -103,10 +103,10 @@ function Moving({ motion: { kind, name, count }, faction }: { motion: Motion; fa
     case 'warrior':
       return (
         <>
-          <g transform="scale(19)">
-            <FigureShape faction={faction} />
+          <g transform="scale(21)">
+            <WoodenShape faction={faction} />
           </g>
-          {count > 1 && <Count n={count} size={19} />}
+          {count > 1 && <Count n={count} size={21} />}
         </>
       );
     case 'pawn':

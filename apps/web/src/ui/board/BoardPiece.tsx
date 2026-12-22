@@ -4,8 +4,8 @@ import { useHeld } from '../../lib/drag.ts';
 import { gesture } from '../../lib/store.ts';
 import { useLookingOnly } from '../lookingOnly.ts';
 import { PieceIcon } from '../PieceIcon.tsx';
-import { PlayerMark } from '../PlayerMark.tsx';
 import { useGrab } from '../useDrag.ts';
+import { WoodenIcon } from '../Wooden.tsx';
 import { useAsked } from './useAsked.ts';
 
 interface Props {
@@ -45,7 +45,7 @@ export function BoardPiece({ seat, faction, piece, label, count, className = 'si
       onClick={() => can && gesture({ type: 'thing', thing })}
     >
       {piece === 'warrior' ? (
-        <PlayerMark faction={faction} className={className} />
+        <WoodenIcon faction={faction} className={className} />
       ) : (
         <PieceIcon faction={faction} {...piece} className={className} />
       )}

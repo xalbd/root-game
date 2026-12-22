@@ -46,6 +46,8 @@ React, Tailwind and an SVG board. The server's `PlayerView` is the only source o
   When the boards don't fit, `ui/useTight.ts` shortens the names of crafted cards, then makes everything smaller.
 - The bar on top asks the question. `ui/Question.tsx` beside the map starts with where to click.
 - `ui/boardGeometry.ts` decides where each army stands in a clearing and how large. `ui/Movable.tsx` draws its pile and number.
+  On the table, warriors and pawns are the wooden pieces of `ui/Wooden.tsx`, drawn after the real ones. Beside names and in
+  the log a player is their official figure (`ui/PlayerMark.tsx`).
 - A hand that was shown to you stays in sight until you close it or have had a whole turn since (`ui/ShownHands.tsx`). It lies in the column with
   the log, because the map keeps its size.
 - `index.html` says so and reloads the page for up to a minute and a half if a script or style is missing, which happens for a moment while a new version goes live.
@@ -58,7 +60,7 @@ React, Tailwind and an SVG board. The server's `PlayerView` is the only source o
 
 Shared code never names a faction. It asks `factions/index.ts`, which lists one `FactionUi` per folder:
 
-1. Make `factions/<id>/` with a `FactionUi` (see `factions/types.ts`): name, colour, figure, pieces, words for its
+1. Make `factions/<id>/` with a `FactionUi` (see `factions/types.ts`): name, colour, figure, wooden piece, pieces, words for its
    decisions and actions, and `sentence` for its own log events. The order of `actions` is the order of the buttons.
 2. Add a `Strip` for the panel that is always open, and `Details` for the rest. In the `Strip`, use `SupplyPiece` and
    `SupplyFact` for pieces in the supply, so that they can be dragged onto the map. Both read the summary type that the
