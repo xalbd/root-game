@@ -47,6 +47,8 @@ test('nobody is ever sent a card they may not see, or any random state', async (
         }
       });
     }),
+    // Chance alone sometimes brings no ambush that could be foiled.
+    { examples: [[[2, 27, [105, 136, 606, 662, 0]]]] },
   );
   // Guard against a test that passes only because nothing interesting happened.
   expect([...kinds].toSorted()).toEqual(['battle.ambush', 'battle.foil', 'turn.action']);
