@@ -30,7 +30,7 @@ test('when your turn comes, you see what the others did, and are told if you wer
   await cats.page.keyboard.press('Escape');
   await cats.page.evaluate(() => Object.defineProperty(document, 'hidden', { get: () => true }));
 
-  const recap = cats.page.getByRole('region', { name: 'Since your last turn' });
+  const recap = cats.page.getByRole('region', { name: /your (first|last) turn$/ });
   const close = async () => {
     if (await recap.isVisible()) await recap.getByRole('button', { name: 'Close' }).click();
   };

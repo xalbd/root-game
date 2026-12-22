@@ -74,6 +74,11 @@ export const marquise: FactionUi = {
       law: '6.5.4',
     },
   ],
+  setup: {
+    'marquise.keep': 'Nobody else can place pieces in the clearing with your keep.',
+    'marquise.buildings':
+      'A sawmill makes wood every turn, a workshop crafts cards, and a recruiter is where new warriors arrive.',
+  },
   firstTurn: {
     daylight:
       'Click warriors on the map to march or battle with them, or an action on your board. Buildings score points and are paid with wood, so a sawmill is a good start.',

@@ -9,13 +9,18 @@ import { count, join, type Names, warriors } from './names.ts';
 export interface Recap {
   /** The number of the turn that it leads up to. */
   turn: number;
+  /** You haven't had a turn before it. */
+  isFirst: boolean;
   /** What you lost, or null. */
   losses: string | null;
   others: { seat: Seat; points: number; did: string[] }[];
 }
 
 /** Everything between your last turn and the one that has just begun. Null outside your turn, or with nothing to tell. */
-function eventsBefore(log: PublicLogEntry[], you: Seat): { turn: number; events: PublicEvent[] } | null {
+function eventsBefore(
+  log: PublicLogEntry[],
+  you: Seat,
+): { turn: number; isFirst: boolean; events: PublicEvent[] } | null {
   const undone = undoneVersions(log);
   const events = log.flatMap((e) => ('events' in e && !undone.has(e.version) ? e.events : []));
   const turns = events.flatMap((e, at) => (e.type === 'turnStarted' ? [{ ...e, at }] : []));
@@ -24,15 +29,18 @@ function eventsBefore(log: PublicLogEntry[], you: Seat): { turn: number; events:
   const last = turns.slice(0, -1).findLastIndex((t) => t.seat === you);
   // Before your first turn, the others have had theirs too.
   const from = turns[last + 1];
-  return from && from !== now ? { turn: now.number, events: events.slice(from.at, now.at) } : null;
+  return from && from !== now
+    ? { turn: now.number, isFirst: last < 0, events: events.slice(from.at, now.at) }
+    : null;
 }
 
 export function recapFor(log: PublicLogEntry[], you: Seat, seats: Seat[], names: Names): Recap | null {
   const found = eventsBefore(log, you);
   if (!found) return null;
-  const { turn, events } = found;
+  const { turn, isFirst, events } = found;
   return {
     turn,
+    isFirst,
     losses: lossesOf(events, you, names),
     others: seats
       .filter((seat) => seat !== you)

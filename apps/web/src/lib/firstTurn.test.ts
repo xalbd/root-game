@@ -1,7 +1,7 @@
 import type { Decision, PlayerView } from '@root/engine';
 import { expect, test } from 'vitest';
 import { factionUi } from '../factions/index.ts';
-import { firstTurnHint } from './firstTurn.ts';
+import { firstTurnHint, setupHint } from './firstTurn.ts';
 
 const FACTIONS = ['marquise', 'eyrie', 'alliance', 'vagabond'];
 
@@ -24,9 +24,15 @@ test('nothing about a question that explains itself', () => {
   expect(firstTurnHint(asked('hand.discard'), viewAt(2, 3))).toBeNull();
 });
 
+test('before the first turn, whoever is first to play', () => {
+  expect(setupHint(asked('marquise.keep'), viewAt(0, 1, 0))).toContain('your keep');
+  expect(setupHint(asked('vagabond.forest'), viewAt(0, 1, 3))).toContain('Ruins');
+  expect(setupHint(asked('eyrie.turmoil'), viewAt(1, 2, 1))).toBeNull();
+});
+
 test.each(FACTIONS)('the hints of %s are for questions it is asked', (faction) => {
-  const { firstTurn = {}, deciding } = factionUi(faction);
+  const { firstTurn = {}, setup = {}, deciding } = factionUi(faction);
   const known = ['birdsong', 'daylight', 'evening', ...Object.keys(deciding)];
   expect(Object.keys(firstTurn).length).toBeGreaterThan(0);
-  for (const kind of Object.keys(firstTurn)) expect(known).toContain(kind);
+  for (const kind of Object.keys({ ...firstTurn, ...setup })) expect(known).toContain(kind);
 });

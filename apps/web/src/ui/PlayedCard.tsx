@@ -10,6 +10,13 @@ interface Props {
   onOpen: (card: CardId) => void;
 }
 
+/** Your crafted cards, with those that can be used now on top: on a small board the rest may be out of sight. */
+export function usePlayed(play: CardId[]): { usable: CardId[]; rest: CardId[] } {
+  const { decision } = useAsked();
+  const isUsable = (card: CardId) => decision?.options.some((o) => o.action === `use:${card}`) ?? false;
+  return { usable: play.filter(isUsable), rest: play.filter((card) => !isUsable(card)) };
+}
+
 /** A card you crafted. While its effect can be used, pressing it does that. Otherwise it opens the card. */
 export function PlayedCard({ card, onOpen }: Props) {
   const { decision, draft } = useAsked();

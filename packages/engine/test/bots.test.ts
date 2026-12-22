@@ -189,7 +189,7 @@ test('so do they with the Eyrie, through every leader and every way into turmoil
   const columns = ['recruit', 'move', 'battle', 'build'];
   expect([...seen].toSorted()).toEqual(
     [
-      ...['corner', 'leader', 'add', 'roost', 'craft', 'decree', 'end'].map((k) => `eyrie.${k}`),
+      ...['corner', 'leader', 'add', 'roost', 'turmoil', 'craft', 'decree', 'end'].map((k) => `eyrie.${k}`),
       ...leaders.flatMap((x) => [`leaderChosen ${x}`, `leaderDeposed ${x}`]),
       ...columns.flatMap((x) => [`orderCarriedOut ${x}`, `turmoil ${x}`]),
       'newClutch',

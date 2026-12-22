@@ -1,6 +1,12 @@
 import type { Decision, PlayerView } from '@root/engine';
 import { factionUi } from '../factions/index.ts';
 
+/** What a choice before the first turn is about. */
+export function setupHint(d: Decision, view: PlayerView): string | null {
+  const own = view.seats.find((s) => s.seat === view.you);
+  return (own && factionUi(own.faction).setup?.[d.kind]) ?? null;
+}
+
 /** How to begin, for a player's first turn of the game. */
 export function firstTurnHint(d: Decision, view: PlayerView): string | null {
   const { seat, number, phase } = view.turn;

@@ -33,10 +33,13 @@ export const daylight: FrameHandler = {
       case 'decree':
         return resolve(c, seat);
       case 'turmoil':
-        fallIntoTurmoil(c, seat);
-        return c.goto('leader');
+        return c.goto('leader', { prompt: fallIntoTurmoil(c, seat) });
       case 'leader':
-        return askForLeader(c, seat, '7.7.3');
+        return askForLeader(c, seat, {
+          kind: 'eyrie.turmoil',
+          lawRef: '7.7.3',
+          prompt: (f.data as { prompt: string }).prompt,
+        });
       default:
         return finish(c, seat);
     }

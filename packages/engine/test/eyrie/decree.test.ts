@@ -388,7 +388,7 @@ describe('impossible cards among possible ones', () => {
     expect(doomed(s)).toEqual(['order:make-tea-1:turmoil']);
     s.answer('order:make-tea-1:turmoil');
     expect(said(s)[0]).toEqual({ type: 'turmoil', column: 'recruit', card: 'make-tea-1' });
-    expect(s.asked).toEqual(['0 eyrie.leader']);
+    expect(s.asked).toEqual(['0 eyrie.turmoil']);
     expect(warriors(s, 'a1')).toBe(0);
   });
   test('law 7.5.2: the order of the cards can make one of them impossible', () => {

@@ -69,9 +69,12 @@ describe('turmoil', () => {
   });
   test('law 7.7.3: the leader is deposed, and they choose another that is face up', () => {
     const s = falling((x) => lead(x, 'builder', ['despot']));
-    expect(s.asked).toEqual(['0 eyrie.leader']);
+    expect(s.asked).toEqual(['0 eyrie.turmoil']);
     expect(summaryOf(s)).toMatchObject({ leader: null, leadersLeft: ['charismatic', 'commander'] });
     expect(s.options()).toEqual(['leader:charismatic', 'leader:commander']);
+    expect(s.decision().prompt).toBe(
+      "Turmoil! You couldn't do everything in your Decree. That cost you 2 points, your Decree and your leader. Choose a new leader.",
+    );
     s.answer('leader:commander');
     expect(summaryOf(s)).toMatchObject({ leader: 'commander', leadersLeft: ['charismatic'] });
   });
@@ -123,7 +126,7 @@ describe('turmoil', () => {
     s.answer('order:vizier-recruit:c1');
     expect(warriors(s, 'c1')).toBe(1);
     expect(said(s)[0]).toEqual({ type: 'turmoil', column: 'recruit', card: null });
-    expect(s.asked).toEqual(['0 eyrie.leader']);
+    expect(s.asked).toEqual(['0 eyrie.turmoil']);
   });
   test('a player with a dominance card in play has no points to lose', () => {
     const s = falling((x) => {
@@ -131,6 +134,7 @@ describe('turmoil', () => {
       if (st) st.victory = { type: 'dominance', card: 'dominance-fox', suit: 'fox' };
     });
     expect(s.find('scored')).toEqual([]);
-    expect(s.asked).toEqual(['0 eyrie.leader']);
+    expect(s.decision().prompt).toContain('That cost you your Decree and your leader.');
+    expect(s.asked).toEqual(['0 eyrie.turmoil']);
   });
 });
