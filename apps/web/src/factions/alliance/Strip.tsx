@@ -1,7 +1,7 @@
 import type { AllianceSummary, Suit } from '@root/engine';
 import { count, suitName } from '../../lib/names.ts';
-import { Fact, Facts } from '../../ui/Facts.tsx';
-import { PieceIcon } from '../../ui/PieceIcon.tsx';
+import { Fact, Facts, SupplyFact } from '../../ui/Facts.tsx';
+import { SupplyPiece } from '../../ui/PieceIcon.tsx';
 import type { PanelProps } from '../types.ts';
 
 export const SUITS: Suit[] = ['fox', 'rabbit', 'mouse'];
@@ -19,7 +19,8 @@ export function AllianceStrip({ seat, places, clearing }: PanelProps) {
               key={suit}
               className={`flex items-center gap-1.5 rounded border px-1 py-0.5 whitespace-nowrap ${at ? 'border-ink font-semibold' : 'border-dashed border-edge text-muted'}`}
             >
-              <PieceIcon
+              <SupplyPiece
+                seat={seat.seat}
                 faction="alliance"
                 kind="building"
                 name={`base-${suit}`}
@@ -32,7 +33,7 @@ export function AllianceStrip({ seat, places, clearing }: PanelProps) {
         })}
       </ul>
       <div className="flex items-center gap-1.5 text-xs">
-        <PieceIcon faction="alliance" kind="token" name="sympathy" />
+        <SupplyPiece seat={seat.seat} faction="alliance" kind="token" name="sympathy" />
         <span className="font-medium">Sympathy</span>
         <span className="sr-only">
           {sympathy.placed} of {total} placed
@@ -71,9 +72,14 @@ export function AllianceStrip({ seat, places, clearing }: PanelProps) {
         <Fact label="Officers" title="Each allows one military operation every Evening">
           {seat.boxed}
         </Fact>
-        <Fact label="Warriors left" title="Warriors neither on the map nor officers">
+        <SupplyFact
+          seat={seat.seat}
+          piece="warrior"
+          label="Warriors left"
+          title="Warriors neither on the map nor officers"
+        >
           {seat.supply.warrior ?? 0}
-        </Fact>
+        </SupplyFact>
       </Facts>
     </div>
   );

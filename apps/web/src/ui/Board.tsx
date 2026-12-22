@@ -1,11 +1,13 @@
 import type { ClearingId, MapInfo, PlayerView } from '@root/engine';
 import { useMemo, useRef } from 'react';
 import { clearingOfThing, clearingThing, type Marks, type Thing } from '../lib/choose.ts';
+import { MAP } from '../lib/drop.ts';
 import type { Names } from '../lib/names.ts';
 import { between, type Layout, layoutFor } from './boardGeometry.ts';
 import { Clearing } from './Clearing.tsx';
 import { Forest } from './Forest.tsx';
 import { Scenery } from './Scenery.tsx';
+import { useDrop } from './useDrag.ts';
 import { useIsNarrow } from './useIsNarrow.ts';
 
 interface Props {
@@ -28,10 +30,12 @@ export function Board({ map, view, names, marks, battleAt, active, onThing }: Pr
   const layout = useMemo(() => layoutFor(map, narrow), [map, narrow]);
   const scenery = useMemo(() => <Scenery map={map} layout={layout} />, [map, layout]);
   const [from, to] = [marks.arrow?.from, marks.arrow?.to].map((x) => (x ? clearingOfThing(x) : null));
+  const drop = useDrop(MAP);
   return (
     // biome-ignore lint/a11y/useSemanticElements: a fieldset can't hold SVG content
     <svg
       ref={ref}
+      {...drop}
       viewBox={`0 0 ${layout.width} ${layout.height}`}
       role="group"
       aria-label="Map"

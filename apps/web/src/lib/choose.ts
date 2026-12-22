@@ -4,15 +4,18 @@ import type { Decision, Intent, Json, Option, Param, Place, Subject } from '@roo
  * The one place where what the player does with their hands becomes a choice the engine offered.
  *
  * Every option says what it moves, from where, to where and against whom. A gesture fixes some of those facets:
- * a button fixes the action, a click on a clearing or a card fixes one of the others, and dropping a dragged piece
- * will fix several at once. We narrow the options down until one is left, and then ask for its parameter. No rules
+ * a button fixes the action, a click on a clearing or a card fixes one of the others, and dropping something
+ * fixes several at once (lib/drop.ts). We narrow the options down until one is left, and then ask for its parameter. No rules
  * live here: if an option isn't in the list, it can't be chosen.
  */
 
 /** In the order we ask for them. */
 const FACETS = ['action', 'subject', 'from', 'to', 'target', 'card', 'id'] as const;
 export type Facet = (typeof FACETS)[number];
-export type Picks = Partial<Record<Facet, string>>;
+export type Picks = Partial<Record<Facet, string>> & {
+  /** Only these options, by id. */
+  among?: readonly string[];
+};
 
 /** Something on the table that can be clicked: `clearing:c1`, `forest:A`, `card:anvil-fox-1`, `item:sword-1:sword`. */
 export type Thing = string;
@@ -39,6 +42,8 @@ export const emptyDraft: Draft = { decisionId: null, look: null, steps: [], amou
 export type Gesture =
   | { type: 'pick'; picks: Picks }
   | { type: 'thing'; thing: Thing }
+  /** Something was dragged to a place, which can mean any of these options. */
+  | { type: 'drop'; ids: readonly string[] }
   | { type: 'amount'; value: number }
   /** One more or fewer of this key of a subset or an allocation. */
   | { type: 'add'; key: string; by: 1 | -1 }
@@ -97,6 +102,7 @@ function facetOf(o: Option, facet: Facet): string {
 }
 
 const fits = (o: Option, picks: Picks) =>
+  (picks.among?.includes(o.id) ?? true) &&
   FACETS.every((f) => picks[f] === undefined || picks[f] === facetOf(o, f));
 const narrow = (options: Option[], steps: Picks[]) =>
   options.filter((o) => steps.every((picks) => fits(o, picks)));
@@ -292,6 +298,16 @@ export function perform(
       // A button for a whole option says all of it. The one that starts an action does so if it is the only one.
       const saysAll = g.picks.id !== undefined || Object.keys(g.picks).join() === 'action';
       return pick([g.picks], saysAll ? () => true : isSeen([g.picks]));
+    }
+    case 'drop': {
+      const all = d.options.filter((o) => g.ids.includes(o.id));
+      // An action that was chosen before still counts, if this can be part of it.
+      const wanted = narrow(all, draft.steps);
+      const [option, another] = wanted.length > 0 ? wanted : all;
+      if (!option) return { draft };
+      if (!another && isImmediate(option, warning)) return send(option, onlyValue(option.param));
+      const among = (wanted.length > 0 ? wanted : all).map((o) => o.id);
+      return { draft: { ...emptyDraft, decisionId: d.id, steps: [{ among }] } };
     }
     case 'thing': {
       const { thing } = g;

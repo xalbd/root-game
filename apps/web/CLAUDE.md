@@ -2,7 +2,7 @@
 
 React, Tailwind and an SVG board. The server's `PlayerView` is the only source of truth.
 
-- **No rules here.** `lib/choose.ts` turns clicks on buttons, clearings and cards into one of the options the engine
+- **No rules here.** `lib/choose.ts` turns clicks on buttons, clearings and cards, and drops, into one of the options the engine
   offered. If something can't be done, show the engine's reason.
 - Anything others see about a decision depends only on its public `kind`. A new kind needs words in its faction's
   `deciding`, or in `lib/waiting.ts` if it isn't about one faction.
@@ -16,7 +16,9 @@ React, Tailwind and an SVG board. The server's `PlayerView` is the only source o
 - `ui/OwnCards.tsx` shows the hand and a faction's `secretPiles`, one at a time. What is asked about comes up by itself.
 - A hand that was shown to you stays in sight until you close it (`ui/ShownHands.tsx`). It takes its room from the map,
   so that every player's numbers still fit.
-- Later, dragging will pick the same options as clicking, so don't tie a choice to a button.
+- Dragging picks the same options as clicking, so don't tie a choice to a button. `lib/drop.ts` says where something can go,
+  from the options alone, and `lib/drag.ts` follows the pointer. To make something draggable or a place to drop, spread
+  `useGrab` or `useDrop` (`ui/useDrag.ts`) onto its element.
 
 ## Adding a faction
 
@@ -24,7 +26,8 @@ Shared code never names a faction. It asks `factions/index.ts`, which lists one 
 
 1. Make `factions/<id>/` with a `FactionUi` (see `factions/types.ts`): name, colour, figure, pieces, words for its
    decisions and actions, and `sentence` for its own log events. The order of `actions` is the order of the buttons.
-2. Add a `Strip` for the panel that is always open, and `Details` for the rest. Both read the summary type that the
+2. Add a `Strip` for the panel that is always open, and `Details` for the rest. In the `Strip`, use `SupplyPiece` and
+   `SupplyFact` for pieces in the supply, so that they can be dragged onto the map. Both read the summary type that the
    engine exports. A faction whose items are more than crafted ones sets `usesItems` and shows them with
    `ui/HeldItems.tsx`.
 3. Add its id to `OFFERED_FACTIONS` in the engine. The lobby and the server follow.

@@ -13,7 +13,7 @@ Last updated 2026-12-22.
 | 2. Marquise + Eyrie | **Done**: rules, card effects, lobby and screens |
 | 3. Alliance | **Done**: rules and screens. Two or three players can play a whole game |
 | 4. Vagabond | **Done**: rules and screens, with the Thief, Tinker and Ranger. **The full base game, for two to four players** |
-| 5. Table feel | Official artwork done. Dragging and animation to do |
+| 5. Table feel | Official artwork and dragging done. Animation to do |
 | 6. Polish | Not started |
 
 The lobby offers all four factions, one seat for each. Next is milestone 5.
@@ -23,6 +23,7 @@ The lobby offers all four factions, one seat for each. Next is milestone 5.
 - Processor time per move on Cloudflare. On a development machine, a move with three players and a
   spectator took 1.2 ms (slowest 1 in 100: 3.6 ms). If the room had been asleep, it took 3.7 ms (8.0 ms), and about 1 in
   1,000 of those took 13 ms. This leaves out saving. Cloudflare's own figures are in its dashboard.
+- Dragging with a finger on a real device.
 - Safari, Firefox and real phones. The browser tests play in Chromium at 1440 by 900. The phone layout was only looked at
   in Chromium at 390 by 844.
 - Four players on a screen lower than 900 pixels: the list of players scrolls there. It can also scroll late in a game,
@@ -257,10 +258,17 @@ crafted effects, plus a strip designed for each faction:
 ### Towards a real table
 
 Every option names the piece or card it uses, where it starts and where it can go. So click-to-choose and
-drag-and-drop are two ways to pick the **same option**, and dragging can be added without touching the rules:
+drag-and-drop are two ways to pick the **same option**, without touching the rules:
 
-- Lift a warrior or card and its legal destinations light up. Drop it to send the intent. An illegal drop slides back.
-- Dragging a stack asks how many. Clicking always works too, for phones, keyboards and accessibility.
+- Lift a warrior, pawn or card, or a piece from your own panel, and the places where it can go light up. Drop it there to
+  choose. Anywhere else, it slides back. Nobody else can tell that something is being held.
+- Drop warriors on an enemy in the same clearing, or on that player's panel, to battle.
+- Drop a card on your own panel to craft it, on a column of the Decree, on a clearing, on the discard pile or on another
+  player.
+- Dropping a stack asks how many, and a drop that can mean several things asks which. Whatever clicking asks to confirm,
+  dragging does too. Clicking always works, for phones, keyboards and accessibility.
+- Not by dragging: what a click on one button does (ending a turn, using a crafted card), quests, and most of the Vagabond's
+  actions with items. On a touch screen, cards can't be dragged, because fingers scroll the hand.
 - Pieces keep stable positions and ids on screen, so moves, battles and draws can animate from the event list.
 
 ## 6. Joining

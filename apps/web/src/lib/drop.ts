@@ -1,0 +1,50 @@
+import type { Decision, Option, Seat } from '@root/engine';
+import { type Thing, thingOf } from './choose.ts';
+
+/*
+ * What dragging something to a place means, as options the engine offered. It only compares what an option says it
+ * moves, from where and to where, so a place that no option names never lights up.
+ */
+
+/** What is held. `from` is null for a card, which is only in one place. */
+export interface Grab {
+  thing: Thing;
+  from: Thing | null;
+}
+
+/** Somewhere to drop it: a place such as `clearing:c1` or `pile:move:1`, or one of these. */
+export type Spot = string;
+export const seatSpot = (seat: Seat): Spot => `seat:${seat}`;
+/** A player's pieces in one place, to fight them there. */
+export const foeSpot = (place: Thing, seat: Seat): Spot => `${place}/${seat}`;
+/** For pieces that go to several places at once. */
+export const MAP: Spot = 'map';
+export const DISCARD: Spot = thingOf({ at: 'discard' });
+
+function spotsOf(o: Option, { thing, from }: Grab, holder: Seat): Spot[] {
+  if (o.subject && thingOf(o.subject) === thing) {
+    if (from && (!o.from || thingOf(o.from) !== from)) return [];
+    // A crafted card may go to the discard pile, but its player gets something for it.
+    if (o.action === 'craft') return [seatSpot(holder)];
+    const { to } = o;
+    if (!to) return o.from?.at === 'supply' ? [MAP] : [];
+    if (to.at === 'clearing' || to.at === 'forest' || to.at === 'discard') return [thingOf(to)];
+    if (to.at === 'pile') return [thingOf(to), seatSpot(to.seat)];
+    return 'seat' in to ? [seatSpot(to.seat)] : [];
+  }
+  const isOwnPiece = thing === thingOf({ type: 'warrior', seat: holder }) || thing === `pawn:${holder}`;
+  if (isOwnPiece && !o.subject && o.target !== undefined && o.to && thingOf(o.to) === from)
+    return [foeSpot(from, o.target), seatSpot(o.target)];
+  return [];
+}
+
+/** Everywhere this can be dropped now. */
+export const spotsFor = (d: Decision, grab: Grab): Set<Spot> =>
+  new Set(d.options.flatMap((o) => spotsOf(o, grab, d.seat)));
+
+export const canGrab = (d: Decision, grab: Grab): boolean =>
+  d.options.some((o) => spotsOf(o, grab, d.seat).length > 0);
+
+/** What dropping it there can mean. */
+export const droppedOn = (d: Decision, grab: Grab, spot: Spot): string[] =>
+  d.options.filter((o) => spotsOf(o, grab, d.seat).includes(spot)).map((o) => o.id);

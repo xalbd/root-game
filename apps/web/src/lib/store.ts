@@ -1,3 +1,4 @@
+import type { Decision } from '@root/engine';
 import type { ClientMessage, PublicLogEntry, RoomState, ServerMessage } from '@root/protocol';
 import { create } from 'zustand';
 import { roomExists } from './api.ts';
@@ -133,12 +134,18 @@ export function send(message: ClientMessage) {
   if (connection?.send(message)) set({ busy: true, notice: null });
 }
 
-/** Every way of choosing something, whether by button, board or keyboard, comes through here. */
+/** The question that the player can answer right now. */
+export function openDecision({ room, busy, status } = useRoom.getState()): Decision | null {
+  if (!room || room.readOnly || busy || status !== 'live') return null;
+  return room.view?.decisions[0] ?? null;
+}
+
+/** Every way of choosing something, whether by button, board, dragging or keyboard, comes through here. */
 export function gesture(g: Gesture) {
-  const { room, draft, busy, status } = useRoom.getState();
-  const decision = room?.view?.decisions[0];
-  if (!room || !decision || room.readOnly || busy || status !== 'live') return;
-  const seat = room.view?.seats.find((s) => s.seat === decision.seat);
+  const { room, draft } = useRoom.getState();
+  const decision = openDecision();
+  if (!decision) return;
+  const seat = room?.view?.seats.find((s) => s.seat === decision.seat);
   const result = perform(decision, draft, g, warningFor(seat));
   set({ draft: result.draft });
   if (result.chosen) send({ type: 'intent', intent: toIntent(decision, result.chosen) });

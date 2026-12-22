@@ -3,7 +3,8 @@ import type { KeyboardEvent } from 'react';
 import type { Marks, Thing } from '../lib/choose.ts';
 import type { Names } from '../lib/names.ts';
 import { FOREST_SPOT, type Point } from './boardGeometry.ts';
-import { Pawn } from './PlayerMark.tsx';
+import { MovablePawn } from './Movable.tsx';
+import { useDrop } from './useDrag.ts';
 
 interface Props {
   id: string;
@@ -23,11 +24,12 @@ export function Forest({ id, at, view, names, marks, onThing }: Props) {
   });
   const pieces = pawns.map(({ seat, faction }, i) => (
     <g key={seat} transform={`translate(${(i - (pawns.length - 1) / 2) * 38} 0)`}>
-      <Pawn faction={faction} size={15} />
+      <MovablePawn {...{ seat, faction }} at={thing} size={15} />
     </g>
   ));
+  const drop = useDrop(thing);
   const label = [`Forest ${id}`, ...pawns.map(({ seat }) => `${names.seat(seat)}'s pawn is here`)].join('. ');
-  if (!marks.legal.has(thing)) {
+  if (!marks.legal.has(thing) && !drop['data-dropping']) {
     if (pawns.length === 0) return null;
     return (
       <g transform={`translate(${at.x} ${at.y})`}>
@@ -44,6 +46,7 @@ export function Forest({ id, at, view, names, marks, onThing }: Props) {
   return (
     // biome-ignore lint/a11y/useSemanticElements: an HTML button can't be placed inside SVG
     <g
+      {...drop}
       role="button"
       tabIndex={0}
       aria-label={`${label}. You can choose this`}

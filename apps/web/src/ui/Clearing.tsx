@@ -1,6 +1,7 @@
 import type { ClearingView, MapInfo, PlayerView, Seat } from '@root/engine';
 import type { KeyboardEvent, SVGProps } from 'react';
 import { factionUi } from '../factions/index.ts';
+import { clearingThing } from '../lib/choose.ts';
 import { clearingNumber, count, type Names, suitName, warriors } from '../lib/names.ts';
 import {
   CLEARING,
@@ -13,8 +14,10 @@ import {
   tokenSpots,
 } from './boardGeometry.ts';
 import { CROWN, suitPath } from './icons.tsx';
+import { Foe, MovablePawn, MovableWarriors } from './Movable.tsx';
 import { PieceShape } from './PieceIcon.tsx';
-import { FigureShape, labelColor, labelSpot, Pawn, Piece } from './PlayerMark.tsx';
+import { FigureShape, labelColor, labelSpot } from './PlayerMark.tsx';
+import { useDrop } from './useDrag.ts';
 
 type Place = MapInfo['clearings'][number];
 interface Props {
@@ -47,6 +50,9 @@ export function Clearing({
   active,
   onChoose,
 }: Props) {
+  const thing = clearingThing(clearing.id);
+  const drop = useDrop(thing);
+  const dropping = drop['data-dropping'];
   const pawns = pawnsAt(view, clearing.id);
   const present = view.seats.flatMap(({ seat }) => {
     const pieces = piecesOf(clearing, seat, names);
@@ -76,6 +82,7 @@ export function Clearing({
   return (
     // biome-ignore lint/a11y/useSemanticElements: an HTML button can't be placed inside SVG
     <g
+      {...drop}
       role="button"
       tabIndex={0}
       aria-label={label}
@@ -90,20 +97,20 @@ export function Clearing({
         stroke={rulerLook ? `var(--color-player-${rulerLook.color})` : 'var(--color-path-edge)'}
         strokeWidth={rulerLook ? 7 : 4}
       />
-      {(legal || chosen || battle) && <Highlight pulsing={legal} />}
+      {(legal || chosen || battle || dropping) && (
+        <Highlight pulsing={dropping ? dropping === 'legal' : legal} />
+      )}
       <Slots clearing={clearing} view={view} />
       {view.seats.map(({ seat, faction }) => {
         const n = clearing.warriors[seat] ?? 0;
         const { x, y } = spotFor(seat, view.seats.length);
         return (
-          <g
-            key={seat}
-            className="piece"
-            transform={`translate(${x} ${y})`}
-            opacity={n > 0 ? 1 : 0}
-            fontSize={21}
-          >
-            <Piece faction={faction} label={n > 0 ? String(n) : ''} size={16.5} />
+          <g key={seat} className="piece" transform={`translate(${x} ${y})`} fontSize={21}>
+            {n > 0 && (
+              <Foe seat={seat} at={thing}>
+                <MovableWarriors {...{ seat, faction }} at={thing} count={n} size={16.5} />
+              </Foe>
+            )}
           </g>
         );
       })}
@@ -188,7 +195,13 @@ function Highlight({ pulsing }: { pulsing: boolean }) {
 const factionAt = (view: PlayerView, seat: Seat) => view.seats.find((s) => s.seat === seat)?.faction ?? '';
 
 /** Buildings fill the slots from the left. A ruin is in the last one, so that nothing moves when it goes. */
-function Slots({ clearing: { slots, buildings, ruin }, view }: { clearing: ClearingView; view: PlayerView }) {
+function Slots({
+  clearing: { id, slots, buildings, ruin },
+  view,
+}: {
+  clearing: ClearingView;
+  view: PlayerView;
+}) {
   return slotSpots(slots).map(({ x, y }, i) => {
     const building = buildings[i];
     const isRuin = ruin && i === slots - 1;
@@ -207,12 +220,14 @@ function Slots({ clearing: { slots, buildings, ruin }, view }: { clearing: Clear
         />
         {isRuin && <Ruin />}
         {building && (
-          <PieceShape
-            kind="building"
-            name={building.name}
-            faction={factionAt(view, building.seat)}
-            size={SLOT + 1}
-          />
+          <Foe seat={building.seat} at={clearingThing(id)}>
+            <PieceShape
+              kind="building"
+              name={building.name}
+              faction={factionAt(view, building.seat)}
+              size={SLOT + 1}
+            />
+          </Foe>
         )}
       </g>
     );
@@ -228,7 +243,7 @@ function Tokens({ clearing, pawns, view }: { clearing: ClearingView; pawns: Seat
     return (
       <g key={token ? `${token.seat}:${token.name}` : `pawn ${pawn}`} transform={`translate(${x} ${y})`}>
         {token && (
-          <>
+          <Foe seat={token.seat} at={clearingThing(clearing.id)}>
             <PieceShape kind="token" name={token.name} faction={factionAt(view, token.seat)} size={TOKEN} />
             {token.count > 1 && (
               <text
@@ -241,9 +256,18 @@ function Tokens({ clearing, pawns, view }: { clearing: ClearingView; pawns: Seat
                 {token.count}
               </text>
             )}
-          </>
+          </Foe>
         )}
-        {pawn !== undefined && <Pawn faction={factionAt(view, pawn)} size={12.5} />}
+        {pawn !== undefined && (
+          <Foe seat={pawn} at={clearingThing(clearing.id)}>
+            <MovablePawn
+              seat={pawn}
+              faction={factionAt(view, pawn)}
+              at={clearingThing(clearing.id)}
+              size={12.5}
+            />
+          </Foe>
+        )}
       </g>
     );
   });
