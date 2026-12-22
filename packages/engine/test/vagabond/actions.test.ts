@@ -44,6 +44,26 @@ describe('law 9.5.3: explore', () => {
   });
 });
 
+describe('what an option uses up', () => {
+  const costOf = (s: ReturnType<typeof daylight>, id: string) =>
+    s
+      .decision()
+      .options.find((o) => o.id === id)
+      ?.costs?.map(({ subject }) => ('id' in subject ? subject.id : subject.type));
+  test('names the items it turns face down', () => {
+    const s = daylight({
+      at: 'b1',
+      items: ['torch', 'boot', 'tea:e'],
+      also: (x) => hide(x, 'b1', 'bag'),
+    });
+    expect(costOf(s, 'explore')).toEqual(['torch']);
+  });
+  test('a quest names both of its items', () => {
+    const s = daylight({ at: 'a1', items: ['tea', 'boot'], quests: ['errand-fox'] });
+    expect(costOf(s, 'quest:errand-fox:points')?.toSorted()).toEqual(['boot', 'tea']);
+  });
+});
+
 describe('law 9.5.5: quests', () => {
   const fox = ['errand-fox', 'fundraising-fox', 'expel-bandits-mouse'];
   const items = ['tea', 'boot', 'coins', 'sword'];

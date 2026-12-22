@@ -304,9 +304,13 @@ function Quests({ seat, onCard }: PanelProps) {
         Quests
         <span className="font-sans text-[0.6875rem] font-medium">{quests.done.length} done</span>
       </h3>
-      {quests.open.map((id) => (
-        <OpenQuest key={id} id={id} onRead={() => onCard(id)} />
-      ))}
+      <ul aria-label="Open quests" className="flex min-h-0 flex-1 flex-col gap-1">
+        {quests.open.map((id) => (
+          <li key={id} className="flex min-h-0 flex-1 flex-col">
+            <OpenQuest id={id} onRead={() => onCard(id)} />
+          </li>
+        ))}
+      </ul>
     </section>
   );
 }
