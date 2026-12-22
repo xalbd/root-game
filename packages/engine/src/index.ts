@@ -12,6 +12,7 @@ export type { AllianceSummary } from './factions/alliance/index.ts';
 export type { Column, EyrieEvent, EyrieSummary, Leader } from './factions/eyrie/state.ts';
 export { TOY_FACTIONS } from './factions/index.ts';
 export type { MarquiseSummary } from './factions/marquise/index.ts';
+export type { Relationship, VagabondSummary } from './factions/vagabond/index.ts';
 export { MAX_PLAYERS, MIN_PLAYERS, RULES_VERSION, rules, SCHEMA, setUp } from './game.ts';
 export { newGame, type Setup } from './rules/setup.ts';
 export * from './session.ts';

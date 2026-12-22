@@ -1,3 +1,4 @@
+import { quests } from '../src/content/quests.ts';
 import { begin, step } from '../src/core/runtime.ts';
 import {
   type CardId,
@@ -128,6 +129,8 @@ interface Totals {
   cards: string;
   pieces: string;
 }
+/** They only come into the game during setup. */
+const QUESTS = new Set(quests.map((q) => q.id));
 const allCards = (s: GameState): CardId[] =>
   [
     ...s.deck,
@@ -135,7 +138,7 @@ const allCards = (s: GameState): CardId[] =>
     ...s.available,
     ...s.hands.flat(),
     ...s.seats.flatMap((p) => [...p.play, ...Object.values(p.piles).flat()]),
-  ].filter((id) => !id.startsWith('quest'));
+  ].filter((id) => !id.startsWith('quest') && !QUESTS.has(id));
 /** Per seat and name, wherever they are. */
 function allPieces(s: GameState): Record<string, number> {
   const n: Record<string, number> = {};
