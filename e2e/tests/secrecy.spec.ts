@@ -20,9 +20,9 @@ test('a spectator sees the board but no hands, and nobody is sent a hidden card'
     const player = await whoDecides(players);
     await change(everyone, () => choose(player));
   }
-  // Only whoever drew is told what they drew.
-  for (const p of [birds, cat]) await expect(p.log).toContainText(/Ann drew (a card|\d cards)\./);
-  await expect(cat.log).not.toContainText('Only you see which.');
+  // Only whoever drew is told what they drew. The 30 choices can end in the middle of a battle.
+  for (const p of [birds, cat]) await expect(p.logInBattle).toContainText(/Ann drew (a card|\d cards)\./);
+  await expect(cat.logInBattle).not.toContainText('Only you see which.');
   const inHand = await Promise.all(players.map(async (p) => (await p.cards()).length));
   for (const [i, player] of players.entries()) {
     await expect(cat.seat(player.name).getByTitle('Cards in hand')).toContainText(String(inHand[i]));
