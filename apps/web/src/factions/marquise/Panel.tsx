@@ -71,7 +71,7 @@ export function MarquiseStrip({ seat, places, clearing }: PanelProps) {
         <Fact label="Warriors left" title="Warriors not on the map">
           {seat.supply.warrior ?? 0}
         </Fact>
-        <Fact label="Keep">{keep ? clearing(keep).replace(/ \(.*/, '') : 'Lost'}</Fact>
+        <Fact label="Keep">{keep ? clearing(keep) : 'Lost'}</Fact>
       </Facts>
     </div>
   );

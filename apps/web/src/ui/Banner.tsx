@@ -3,7 +3,7 @@ import { useEffect } from 'react';
 import type { Headline } from '../lib/waiting.ts';
 import { LawRef } from './LawRef.tsx';
 
-export function Banner({ headline, turn }: { headline: Headline; turn: PlayerView['turn'] }) {
+export function Banner({ headline, turn }: { headline: Headline; turn: PlayerView['turn'] | null }) {
   const { tone, title, detail, lawRef, tab } = headline;
 
   useEffect(() => {
@@ -23,9 +23,13 @@ export function Banner({ headline, turn }: { headline: Headline; turn: PlayerVie
         {tone === 'you' && <span aria-hidden="true">▶ </span>}
         {title}
       </h2>
-      <p className="text-base">{detail}</p>
-      {lawRef && <LawRef rule={lawRef} />}
-      {tone !== 'over' && <Phases turn={turn} />}
+      <p className={`text-base leading-snug ${tone === 'you' ? 'max-lg:hidden' : ''}`}>{detail}</p>
+      {lawRef && (
+        <span className="max-lg:hidden">
+          <LawRef rule={lawRef} />
+        </span>
+      )}
+      {tone !== 'over' && turn && <Phases turn={turn} />}
     </section>
   );
 }
@@ -44,7 +48,7 @@ function Phases({ turn }: { turn: PlayerView['turn'] }) {
             <li
               key={phase}
               aria-current={isNow ? 'step' : undefined}
-              className={`px-2.5 py-0.5 ${isNow ? 'phase-now font-bold' : 'opacity-85'}`}
+              className={`px-2.5 py-0.5 ${isNow ? 'phase-now font-bold' : 'opacity-85 max-sm:sr-only'}`}
             >
               {name}
             </li>

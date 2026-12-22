@@ -8,6 +8,10 @@ export function spliceLog(log: PublicLogEntry[], part: RoomState['log']): Public
   return part.from > log.length ? null : [...log.slice(0, part.from), ...part.entries];
 }
 
+/** The first turn begins once every faction has set up. */
+export const isSettingUp = (log: PublicLogEntry[]): boolean =>
+  !log.some((entry) => 'events' in entry && entry.events.some((e) => e.type === 'phaseStarted'));
+
 /** Versions of the actions that a later undo took back. */
 export function undoneVersions(log: PublicLogEntry[]): Set<number> {
   const undone = new Set<number>();
@@ -56,13 +60,16 @@ export function groupLog(log: PublicLogEntry[], names: Names): LogGroup[] {
 
     // Answers to an ambush belong with the battle they are part of, not in a group of their own.
     let group = inBattle ? groups.at(-1) : undefined;
+    // What the end of a turn sets off belongs to the next player.
+    let actor = entry.type === 'step' ? entry.seat : null;
     for (const { event, text } of sentences(entry.events, names)) {
       if (event.type === 'turnStarted') {
         add(event.seat, 'turn', text, isUndone);
         group = undefined;
+        actor = event.seat;
       } else if (group) group.lines.push({ text, undone: isUndone });
       else {
-        add(entry.type === 'step' ? entry.seat : null, 'action', text, isUndone);
+        add(actor, 'action', text, isUndone);
         group = groups.at(-1);
       }
     }

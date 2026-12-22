@@ -15,14 +15,18 @@ export function BattleSummary({ battle, view, names }: Props) {
   const side = (role: string, seat: number, takes: number | undefined) => (
     <div className="flex items-center gap-2">
       <PlayerMark faction={names.faction(seat)} />
-      <div className="text-sm leading-tight">
-        <dt className="text-xs text-muted">{role}</dt>
+      <div className="min-w-0 text-[0.8125rem] leading-tight">
+        <dt className="sr-only">{role}</dt>
         <dd>
           <strong className="font-semibold">
             {names.seat(seat)}
             {seat === view.you && ' (you)'}
-          </strong>
-          : {warriors(here[seat] ?? 0)}
+          </strong>{' '}
+          <span aria-hidden="true" className="text-xs text-muted">
+            {role === 'Attacker' ? 'attacks' : 'defends'}
+          </span>
+          <br />
+          {warriors(here[seat] ?? 0)}
           {seat === attacker && ally !== null && ` and ${here[ally] ?? 0} of ${names.seat(ally)}`}
           {takes !== undefined && (
             <>
@@ -34,29 +38,32 @@ export function BattleSummary({ battle, view, names }: Props) {
     </div>
   );
   return (
-    <section aria-label="Battle" className="grid gap-1.5 rounded-lg border border-edge bg-paper px-3 py-2">
-      <h3 className="text-sm font-semibold">Battle in {names.clearing(at)}</h3>
-      <dl className="flex flex-wrap items-center gap-x-5 gap-y-1.5">
+    <section
+      aria-label="Battle"
+      className="grid gap-1.5 rounded-lg border border-edge bg-paper px-2.5 py-1.5"
+    >
+      <div className="flex items-center justify-between gap-2">
+        <h3 className="text-sm font-semibold">Battle in {names.clearing(at)}</h3>
+        {dice && (
+          <p className="flex items-center gap-1 text-xs text-muted">
+            Dice
+            {dice.map((n, i) => (
+              // biome-ignore lint/suspicious/noArrayIndexKey: two dice
+              <Die key={i} value={n} />
+            ))}
+          </p>
+        )}
+      </div>
+      <dl className="grid grid-cols-2 gap-x-3">
         {side('Attacker', attacker, hits?.defender)}
         {side('Defender', defender, hits?.attacker)}
-        {dice && (
-          <div className="flex items-center gap-2">
-            <dt className="sr-only">Dice</dt>
-            <dd className="flex gap-1">
-              {dice.map((n, i) => (
-                // biome-ignore lint/suspicious/noArrayIndexKey: two dice
-                <Die key={i} value={n} />
-              ))}
-            </dd>
-          </div>
-        )}
       </dl>
     </section>
   );
 }
 
 const Die = ({ value }: { value: number }) => (
-  <span className="grid size-8 place-content-center rounded-md border-2 border-ink bg-panel text-lg font-bold tabular-nums">
+  <span className="grid size-6 place-content-center rounded border-2 border-ink bg-panel text-sm font-bold text-ink tabular-nums">
     {value}
   </span>
 );

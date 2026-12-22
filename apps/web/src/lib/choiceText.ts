@@ -170,7 +170,3 @@ export function thingName(thing: Thing, names: Names): string {
 /** Where an amount is taken from or goes to, or which card or piece it is. */
 export const spreadLabel = ({ thing, subject }: Spread, names: Names): string =>
   subject ? subjectName(subject, names) : thingName(thing, names);
-
-const WAYS_OUT = ['end', 'done', 'stop', 'decline', 'continue', 'resolve', 'defer'];
-/** Moves on without doing anything else, so it comes last. */
-export const isWayOut = (action: string) => WAYS_OUT.includes(action);

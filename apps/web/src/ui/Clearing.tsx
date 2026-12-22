@@ -243,7 +243,7 @@ function Tokens({ clearing, pawns, view }: { clearing: ClearingView; pawns: Seat
             )}
           </>
         )}
-        {pawn !== undefined && <Pawn faction={factionAt(view, pawn)} size={13} />}
+        {pawn !== undefined && <Pawn faction={factionAt(view, pawn)} size={12.5} />}
       </g>
     );
   });

@@ -133,6 +133,6 @@
     grid-template:
       "banner banner top" auto
       "seats map log" minmax(0, 1fr)
-      "seats dock log" minmax(12.5rem, auto) / 19rem minmax(0, 1fr) 20rem;
+      "seats dock log" 14.75rem / 19rem minmax(0, 1fr) 20rem;
   }
 }

@@ -36,7 +36,7 @@ export const marquise: FactionUi = {
     recruit: 'Recruit',
     build: 'Build',
     overwork: 'Overwork',
-    extraAction: 'Spend a bird card for an extra action',
+    extraAction: 'Extra action for a bird card',
     placeBuilding: 'Place a building',
     placeKeep: 'Place the keep',
     placeWood: 'Place wood',

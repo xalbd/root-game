@@ -68,7 +68,7 @@ function Content({ detail, view, names }: { detail: Detail; view: PlayerView; na
   switch (detail.type) {
     case 'card': {
       const card = findCard(detail.card);
-      return card ? <CardFace card={card} large /> : <p>There is nothing to read on this card.</p>;
+      return card ? <CardFace card={card} /> : <p>There is nothing to read on this card.</p>;
     }
     case 'pile':
       return (

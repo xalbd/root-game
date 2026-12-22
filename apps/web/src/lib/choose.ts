@@ -178,6 +178,10 @@ function pair(d: Decision, first: Thing, second: Thing): Picks[] | null {
   return null;
 }
 
+const WAYS_OUT = ['end', 'done', 'stop', 'decline', 'continue', 'resolve', 'defer'];
+/** Moves on without doing anything else, so it comes last. */
+export const isWayOut = (action: string) => WAYS_OUT.includes(action);
+
 /**
  * If the question is really about one thing, such as where to place the keep or whether to march on, it is asked at
  * once instead of behind a button. The rest are the ways out.
@@ -189,7 +193,8 @@ function mainQuestion(d: Decision): { main: Option[]; others: Option[] } | null 
   if (!main || another) return null;
   const action = main[0]?.action;
   if (d.unavailable.some((u) => u.action !== action)) return null;
-  return { main, others: groups.flatMap((group) => (group === main ? [] : group)) };
+  const others = groups.flatMap((group) => (group === main ? [] : group));
+  return others.every((o) => isWayOut(o.action) || o.causesTurmoil) ? { main, others } : null;
 }
 
 export function stageOf(d: Decision, before: Draft): Stage {

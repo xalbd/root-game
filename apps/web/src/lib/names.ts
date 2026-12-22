@@ -38,6 +38,8 @@ export interface Names {
   faction: (seat: Seat) => FactionId;
   /** "Fox 1 (top left)" */
   clearing: (id: ClearingId) => string;
+  /** "Fox 1", as on the board, where there are many of them. */
+  shortClearing: (id: ClearingId) => string;
   /** "Root Tea (Mouse)", because several cards share a name. */
   card: (id: CardId) => string;
   /** "a sawmill", "3 wood" */
@@ -46,6 +48,10 @@ export interface Names {
 
 export function makeNames(players: PlayerInfo[], factions: FactionId[], mapId: string): Names {
   const map = getMap(mapId);
+  const shortClearing = (id: ClearingId) => {
+    const suit = map.clearings.find((c) => c.id === id)?.suit;
+    return `${suit ? suitName(suit) : 'Clearing'} ${clearingNumber(id)}`;
+  };
   const seated = factions.map((_, seat) => players.find((p) => p.seat === seat)?.name);
   return {
     faction: (seat) => factions[seat] ?? '',
@@ -56,10 +62,10 @@ export function makeNames(players: PlayerInfo[], factions: FactionId[], mapId: s
       const shared = seated.filter((n) => n?.toLowerCase() === name.toLowerCase()).length > 1;
       return shared ? `${name} (${faction})` : name;
     },
+    shortClearing,
     clearing(id) {
-      const suit = map.clearings.find((c) => c.id === id)?.suit;
       const place = PLACES[mapId]?.[id];
-      return `${suit ? suitName(suit) : 'Clearing'} ${clearingNumber(id)}${place ? ` (${place})` : ''}`;
+      return `${shortClearing(id)}${place ? ` (${place})` : ''}`;
     },
     card(id) {
       const card = findCard(id);

@@ -5,7 +5,7 @@ export interface Point {
   x: number;
   y: number;
 }
-export const CLEARING = { width: 160, height: 136, corner: 38 };
+export const CLEARING = { width: 160, height: 134, corner: 38 };
 /** The label with suit and number sits on the top edge, and sticks out by half of this. */
 export const LABEL_HEIGHT = 30;
 export const PATH_WIDTH = 18;
@@ -29,7 +29,7 @@ export const SLOT = 34;
 export const slotSpots = (slots: number): Point[] =>
   Array.from({ length: slots }, (_, i) => ({ x: (i - (slots - 1) / 2) * (SLOT + 9), y: ROWS.slots }));
 
-export const TOKEN = 25;
+export const TOKEN = 30;
 /** Extra width for the number beside several tokens of a kind. */
 const TOKEN_COUNT = 15;
 /** Side by side in the middle of their row. */
@@ -55,7 +55,7 @@ export interface Layout {
  * keeps every path and forest as it is while leaving text large enough to read.
  */
 export function layoutFor(map: MapInfo, narrow: boolean): Layout {
-  const stretch = narrow ? { x: 0.56, y: 1.45 } : { x: 1, y: 1 };
+  const stretch = narrow ? { x: 0.56, y: 1.47 } : { x: 1, y: 1 };
   const side = CLEARING.width / 2 + (narrow ? 6 : 12);
   const top = (CLEARING.height + LABEL_HEIGHT) / 2 + 8;
   const bottom = CLEARING.height / 2 + 10;

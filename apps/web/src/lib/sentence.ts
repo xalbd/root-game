@@ -25,13 +25,7 @@ export function sentence(e: PublicEvent, names: Names, previous?: PublicEvent): 
     case 'piecesMoved':
       return moveSentence(e, names);
     case 'piecesRemoved':
-      return e.pieces
-        .map((p) =>
-          e.cause === 'cost'
-            ? spent(p, names)
-            : `${seat(p.seat)} lost ${names.pieces(p)} in ${clearing(p.at)}.`,
-        )
-        .join(' ');
+      return removalSentence(e, names);
     case 'pawnPlaced':
       return `${seat(e.seat)}'s pawn was placed in ${locationName(e.at, names)}.`;
     case 'warriorsBoxed':
@@ -92,8 +86,18 @@ export function sentence(e: PublicEvent, names: Names, previous?: PublicEvent): 
   }
 }
 
-const spent = (p: Of<'piecesRemoved'>['pieces'][number], names: Names) =>
-  `${names.seat(p.seat)} spent ${names.pieces(p)} from ${names.clearing(p.at)}.`;
+/** One sentence for each player: "Ana lost 2 warriors and a sawmill in Fox 1." */
+function removalSentence({ cause, pieces }: Of<'piecesRemoved'>, names: Names): string {
+  const [verb, where] = cause === 'cost' ? ['spent', 'from'] : ['lost', 'in'];
+  return [...Map.groupBy(pieces, (p) => p.seat)]
+    .map(([seat, lost]) => {
+      const byPlace = [...Map.groupBy(lost, (p) => p.at)].map(
+        ([at, here]) => `${join(here.map((p) => names.pieces(p)))} ${where} ${names.clearing(at)}`,
+      );
+      return `${names.seat(seat)} ${verb} ${join(byPlace)}.`;
+    })
+    .join(' ');
+}
 
 const locationName = (l: Location, { clearing }: Names) =>
   l.at === 'clearing' ? clearing(l.clearing) : 'a forest';
@@ -108,7 +112,8 @@ function moveSentence({ actor, from, to, pieces: moved }: Of<'piecesMoved'>, nam
 }
 
 /** Setup and drawing repeat one thing many times over, which is easier to read as one sentence. */
-export function sentences(events: PublicEvent[], names: Names): { event: PublicEvent; text: string }[] {
+export function sentences(events: PublicEvent[], long: Names): { event: PublicEvent; text: string }[] {
+  const names = { ...long, clearing: long.shortClearing };
   const lines: { event: PublicEvent; text: string }[] = [];
   for (let i = 0; i < events.length; i++) {
     const event = events[i] as PublicEvent;

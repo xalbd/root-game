@@ -68,11 +68,18 @@ function Order({
   const label = `${COLUMNS[column]}: ${card ? suitName(suit) : 'Loyal Vizier, a bird'}${done ? ', done' : ''}`;
   const icon = (
     <span className="relative block">
-      <SuitIcon suit={suit} className={`size-5.5 ${done ? 'opacity-45' : ''}`} />
+      <SuitIcon suit={suit} className={`size-5.5 ${done ? 'opacity-50' : ''}`} />
       {done && (
-        <svg viewBox="0 0 24 24" className="absolute inset-0 size-5.5" aria-hidden="true">
-          <path d="M5 12.5l5 5 9-11" fill="none" stroke="var(--color-panel)" strokeWidth={7} />
-          <path d="M5 12.5l5 5 9-11" fill="none" stroke="var(--color-ink)" strokeWidth={3.5} />
+        <svg viewBox="0 0 24 24" className="absolute -right-1 -bottom-1 size-4" aria-hidden="true">
+          <circle
+            cx={12}
+            cy={12}
+            r={11}
+            fill="var(--color-ink)"
+            stroke="var(--color-panel)"
+            strokeWidth={2}
+          />
+          <path d="M6.5 12.5l4 4 7-8" fill="none" stroke="var(--color-panel)" strokeWidth={3.5} />
         </svg>
       )}
       <span className="sr-only">{label}</span>

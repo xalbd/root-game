@@ -3,7 +3,7 @@ import type { RoomState } from '@root/protocol';
 import { useEffect, useMemo, useRef } from 'react';
 import { marksFor, mentions, noMarks, type Thing } from '../lib/choose.ts';
 import { closeDetail, closeDetails, toggleDetail, useDetails } from '../lib/details.ts';
-import { groupLog } from '../lib/log.ts';
+import { groupLog, isSettingUp } from '../lib/log.ts';
 import { makeNames } from '../lib/names.ts';
 import { gesture, stopWatching, useRoom } from '../lib/store.ts';
 import { headline } from '../lib/waiting.ts';
@@ -21,7 +21,7 @@ import { canRejoin, RejoinPrompt, RejoinWaiting } from './Rejoin.tsx';
 import { SeatCard } from './SeatCard.tsx';
 import { ConnectionStatus, Notice } from './Status.tsx';
 import { Supplies } from './Supplies.tsx';
-import { UndoButton, UndoHelp, UndoRequest } from './Undo.tsx';
+import { UndoButton, UndoRequest } from './Undo.tsx';
 import { useKeepFocus } from './useKeepFocus.ts';
 
 const onThing = (thing: Thing) => gesture({ type: 'thing', thing });
@@ -52,6 +52,7 @@ export function Table({ room, view }: { room: RoomState; view: PlayerView }) {
   }, []);
 
   const groups = useMemo(() => groupLog(log, names), [log, names]);
+  const settingUp = useMemo(() => isSettingUp(log), [log]);
   const decision = view.decisions[0];
   const marks = decision ? marksFor(decision, draft) : noMarks;
   const dock = useRef<HTMLDivElement>(null);
@@ -59,11 +60,18 @@ export function Table({ room, view }: { room: RoomState; view: PlayerView }) {
   const isConnected = (seat: Seat) => room.players.find((p) => p.seat === seat)?.connected ?? false;
   const warning = warningFor(view.seats.find((s) => s.seat === decision?.seat));
 
+  const undo = view.you !== null && (
+    <UndoButton undo={room.undo} version={room.version} disabled={disabled} />
+  );
+
   return (
     <div className="table-grid mx-auto max-w-[120rem] gap-2 p-2 lg:p-2.5">
       <TopBar room={room} />
       <div className="grid gap-2 [grid-area:banner] max-lg:sticky max-lg:top-0 max-lg:z-10">
-        <Banner headline={headline(view, room.status, names)} turn={view.turn} />
+        <Banner
+          headline={headline(view, room.status, names, settingUp)}
+          turn={settingUp ? null : view.turn}
+        />
         {room.rejoin.mine && <RejoinWaiting room={room} request={room.rejoin.mine} />}
         <RejoinPrompt room={room} disabled={disabled} />
         {room.undo.request && (
@@ -104,28 +112,23 @@ export function Table({ room, view }: { room: RoomState; view: PlayerView }) {
       />
       <div
         ref={dock}
-        className="max-lg:contents lg:grid lg:min-h-0 lg:grid-cols-2 lg:gap-2 lg:[grid-area:dock]"
+        className="max-lg:contents lg:grid lg:min-h-0 lg:grid-cols-[minmax(0,7fr)_minmax(0,6fr)] lg:gap-2 lg:[grid-area:dock]"
       >
         <section
           aria-label="Your actions"
-          className="panel flex min-h-0 min-w-0 flex-col justify-between gap-2 overflow-y-auto p-2.5 max-lg:sticky max-lg:bottom-0 max-lg:z-10 max-lg:max-h-[45dvh] max-lg:border-ink lg:flex-row"
+          className="panel relative grid min-h-0 min-w-0 content-start gap-2 overflow-y-auto p-2.5 max-lg:sticky max-lg:bottom-0 max-lg:z-10 max-lg:max-h-[45dvh] max-lg:border-ink"
         >
-          <div className="grid min-w-0 flex-1 content-start gap-2">
-            {view.battle && <BattleSummary battle={view.battle} view={view} names={names} />}
-            {view.winners.length > 0 ? (
-              <GameOver view={view} names={names} />
-            ) : decision ? (
-              <Actions {...{ decision, draft, names, warning, disabled }} onGesture={gesture} />
-            ) : (
+          {view.battle && <BattleSummary battle={view.battle} view={view} names={names} />}
+          {view.winners.length > 0 ? (
+            <GameOver view={view} names={names} />
+          ) : decision ? (
+            <Actions {...{ decision, draft, names, warning, disabled, undo }} onGesture={gesture} />
+          ) : (
+            <div className="flex items-start justify-between gap-2">
               <p tabIndex={-1} className="text-muted outline-none">
                 {view.you === null ? 'You are watching this game.' : 'Nothing for you to do right now.'}
               </p>
-            )}
-          </div>
-          {view.you !== null && view.winners.length === 0 && (
-            <div className="flex items-center gap-2 lg:max-w-36 lg:flex-col lg:items-end lg:text-right">
-              <UndoButton undo={room.undo} version={room.version} disabled={disabled} />
-              <UndoHelp undo={room.undo} />
+              {undo}
             </div>
           )}
         </section>
@@ -135,6 +138,7 @@ export function Table({ room, view }: { room: RoomState; view: PlayerView }) {
           <Hand
             cards={view.hand}
             {...{ marks, disabled, onThing }}
+            onRead={(card) => toggleDetail({ type: 'card', card })}
             isUseful={(thing) => decision?.options.some((o) => mentions(o, thing)) ?? false}
           />
         )}

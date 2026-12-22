@@ -1,4 +1,4 @@
-import { type Decision, findCard, type Option } from '@root/engine';
+import { type Decision, findCard, type Option, type Subject } from '@root/engine';
 import type { ReactNode } from 'react';
 import { factionUi } from '../factions/index.ts';
 import {
@@ -6,7 +6,6 @@ import {
   choiceLabel,
   describeOption,
   groupName,
-  isWayOut,
   leftToChoose,
   lookLabel,
   question,
@@ -16,15 +15,18 @@ import {
 import {
   type Choice,
   type CountParam,
+  cardOfThing,
   type Draft,
   type Gesture,
   isImmediate,
+  isWayOut,
   type Stage,
   stageOf,
   totalOf,
   type Warning,
 } from '../lib/choose.ts';
 import type { Names } from '../lib/names.ts';
+import { cardText } from './CardFace.tsx';
 import { ItemIcon, SuitIcon } from './icons.tsx';
 import { PieceIcon } from './PieceIcon.tsx';
 import { PlayerMark } from './PlayerMark.tsx';
@@ -36,21 +38,26 @@ interface Props {
   names: Names;
   warning: Warning;
   disabled: boolean;
+  /** Beside the title. */
+  undo?: ReactNode;
   onGesture: (g: Gesture) => void;
 }
-type Body = Omit<Props, 'disabled' | 'draft'> & { faction: string };
+type Body = Omit<Props, 'disabled' | 'draft' | 'undo'> & { faction: string };
 
 /** The current choice as a list of buttons. Everything the board and the hand offer can also be done from here. */
-export function Actions({ decision, draft, names, warning, disabled, onGesture }: Props) {
+export function Actions({ decision, draft, names, warning, disabled, undo, onGesture }: Props) {
   const stage = stageOf(decision, draft);
   const faction = names.faction(decision.seat);
   const started = draft.decisionId === decision.id && (draft.steps.length > 0 || draft.look !== null);
   const isAsking = draft.steps.length === 0 && draft.look === null;
   return (
     <div className="grid content-start gap-2">
-      <h3 tabIndex={-1} className="text-base font-semibold outline-none">
-        {isAsking ? decision.prompt : title(stage, names, faction)}
-      </h3>
+      <div className="flex items-start justify-between gap-2">
+        <h3 tabIndex={-1} className="text-base leading-snug font-semibold outline-none">
+          {isAsking ? decision.prompt : title(stage, names, faction)}
+        </h3>
+        {undo}
+      </div>
       <fieldset disabled={disabled} className="grid gap-2">
         <legend className="sr-only">Your choices</legend>
         <StageBody {...{ stage, decision, names, warning, faction, onGesture }} />
@@ -104,16 +111,21 @@ function StageBody({ stage, ...body }: Body & { stage: Stage }) {
   switch (stage.at) {
     case 'start':
       return <ActionList {...body} />;
-    case 'look':
+    case 'look': {
+      const card = findCard(cardOfThing(stage.thing) ?? '');
       return (
-        <Row>
-          {stage.choices.map((c) => (
-            <ChoiceButton key={JSON.stringify(c.picks)} choice={c} onGesture={onGesture}>
-              {lookLabel(c, names, faction)}
-            </ChoiceButton>
-          ))}
-        </Row>
+        <>
+          {card && <p className="text-sm">{cardText(card)}</p>}
+          <Row>
+            {stage.choices.map((c) => (
+              <ChoiceButton key={JSON.stringify(c.picks)} choice={c} onGesture={onGesture}>
+                {lookLabel(c, names, faction)}
+              </ChoiceButton>
+            ))}
+          </Row>
+        </>
       );
+    }
     case 'choose':
       return (
         <>
@@ -180,13 +192,21 @@ function ChoiceIcon({ choice: { options }, facet, names }: { choice: Choice; fac
     return <PlayerMark faction={names.faction(target)} className="size-6" />;
   }
   if (facet === 'card' && card) return <CardSuitIcon card={card} />;
-  if (facet !== 'subject' || !subject) return null;
-  if (subject.type === 'card') return <CardSuitIcon card={subject.card} />;
-  if (subject.type === 'item') return <ItemIcon item={subject.item} className="size-6" />;
-  if (subject.type === 'piece' && subject.kind !== 'warrior' && subject.kind !== 'pawn') {
-    return <PieceIcon faction={names.faction(subject.seat)} kind={subject.kind} name={subject.name} />;
+  return facet === 'subject' && subject ? <SubjectIcon subject={subject} names={names} /> : null;
+}
+function SubjectIcon({ subject, names }: { subject: Subject; names: Names }) {
+  switch (subject.type) {
+    case 'card':
+      return <CardSuitIcon card={subject.card} />;
+    case 'item':
+      return <ItemIcon item={subject.item} className="size-6" />;
+    case 'piece':
+      return subject.kind === 'building' || subject.kind === 'token' ? (
+        <PieceIcon faction={names.faction(subject.seat)} kind={subject.kind} name={subject.name} />
+      ) : null;
+    default:
+      return null;
   }
-  return null;
 }
 const CardSuitIcon = ({ card }: { card: string }) => {
   const suit = findCard(card)?.suit;
@@ -233,12 +253,12 @@ function SpreadChoice({
   const add = (key: string, by: 1 | -1) => onGesture({ type: 'add', key, by });
   return (
     <>
-      <p aria-live="polite" className="text-sm">
-        {leftToChoose(left, totalOf(param))}
-      </p>
       <Row>
         {spread.map((s) => {
           const label = spreadLabel(s, names);
+          const card = cardOfThing(s.thing);
+          const subject: Subject | null = s.subject ?? (card ? { type: 'card', card } : null);
+          const icon = subject && <SubjectIcon subject={subject} names={names} />;
           if (s.max === 1) {
             return (
               <button
@@ -249,6 +269,7 @@ function SpreadChoice({
                 disabled={!s.value && left === 0}
                 onClick={() => add(s.key, s.value ? -1 : 1)}
               >
+                {icon}
                 {label}
               </button>
             );
@@ -261,6 +282,7 @@ function SpreadChoice({
               aria-label={label}
               className="flex items-center gap-1 rounded-md border border-line py-0.5 pr-0.5 pl-2.5 text-sm"
             >
+              {icon}
               <span className="mr-1">{label}</span>
               <button
                 type="button"
@@ -297,6 +319,9 @@ function SpreadChoice({
           {describeOption(option, names)}
         </button>
         <Others options={others} onGesture={onGesture} />
+        <p aria-live="polite" className="self-center text-sm">
+          {leftToChoose(left, totalOf(param))}
+        </p>
       </Row>
     </>
   );

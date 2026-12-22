@@ -23,7 +23,7 @@ export function panelProps({ seat, view, names, onCard }: Omit<Props, 'connected
     seat,
     isTurn: view.turn.seat === seat.seat,
     onCard,
-    clearing: names.clearing,
+    clearing: names.shortClearing,
     places: view.clearings.flatMap((c) =>
       [...c.buildings, ...c.tokens].flatMap((p) =>
         p.seat === seat.seat ? [{ name: p.name, at: c.id }] : [],
@@ -58,24 +58,17 @@ export function SeatCard({ seat, view, names, connected, onOpen, onCard }: Props
               <span className="sr-only">, open everything</span>
             </button>
           </h3>
-          <p className="truncate text-xs text-muted">
-            {seat.seat === view.you && <strong className="font-semibold text-ink">You · </strong>}
-            {factionName}
-          </p>
+          <p className="truncate text-xs text-muted">{factionName}</p>
         </div>
         <Score seat={seat} view={view} names={names} />
       </div>
-      {(isTurn || isAwaited || !connected) && (
-        <p className="flex flex-wrap gap-1 text-xs">
-          {isTurn && (
-            <span className="rounded border border-ink px-1.5 py-px font-semibold">Has the turn</span>
-          )}
-          {isAwaited && (
-            <span className="rounded bg-ink px-1.5 py-0.5 font-semibold text-panel">Deciding</span>
-          )}
-          {!connected && <span className="rounded border border-dashed border-ink px-1.5 py-px">Away</span>}
-        </p>
-      )}
+      {/* Always there, so that nothing below it moves when the turn passes. */}
+      <p className="flex min-h-5.5 flex-wrap gap-1 text-xs">
+        {seat.seat === view.you && <span className="rounded border border-edge px-1.5 py-px">You</span>}
+        {isTurn && <span className="rounded border border-ink px-1.5 py-px font-semibold">Has the turn</span>}
+        {isAwaited && <span className="rounded bg-ink px-1.5 py-0.5 font-semibold text-panel">Deciding</span>}
+        {!connected && <span className="rounded border border-dashed border-ink px-1.5 py-px">Away</span>}
+      </p>
       <Facts>
         <Fact label="Hand" title="Cards in hand">
           {seat.handCount}

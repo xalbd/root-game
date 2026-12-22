@@ -2,7 +2,7 @@ import { CLOSE_REPLACED, type RoomState } from '@root/protocol';
 import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import { FakeSocket } from '../test/fakeSocket.ts';
-import { newGame, act as play, roomFor } from '../test/fixtures.ts';
+import { decisionOf, newGame, act as play, realGame, roomFor } from '../test/fixtures.ts';
 import { Room } from './Room.tsx';
 
 /* The whole room screen, with the test as the server. */
@@ -79,7 +79,6 @@ describe('choosing', () => {
     click('Move');
     click(/^Fox 1 \(top left\)\. .*you can choose this/);
     click(/^Rabbit 4 \(upper middle\)\. .*you can choose this/);
-    click('More');
     click('Move 2 warriors from Fox 1 (top left) to Rabbit 4 (upper middle)');
     const intent = { decisionId: '0.0', optionId: 'move:c1:c4', param: 2 };
     expect(sent()).toEqual([{ type: 'intent', intent }]);
@@ -109,8 +108,7 @@ describe('choosing', () => {
     });
     show(roomFor(alone, 0));
     expect(button('Battle').disabled).toBe(true);
-    expect(screen.getByText(/You share no clearing with an enemy/)).toBeTruthy();
-    expect(screen.getByRole('link', { name: 'Law 4.3' })).toBeTruthy();
+    expect(screen.getAllByText(/You share no clearing with an enemy/)[0]?.textContent).toContain('Law 4.3');
   });
 
   test('buttons keep their order when an action stops being possible', () => {
@@ -125,29 +123,35 @@ describe('choosing', () => {
     expect(labels()).toEqual(before);
   });
 
-  test('a card shows everything printed on it, and which ones do nothing yet', () => {
+  test('a card says what it is, what it does and what it costs, and opens in full', () => {
     const hand = ['stand-and-deliver-fox-1', 'root-tea-mouse-1', 'royal-claim-bird-1', 'ambush-bird-1'];
     const game = newGame(2, (s) => {
       s.hands[0] = hand;
     });
     show(roomFor(game, 0));
     const mine = screen.getByRole('region', { name: 'Your hand' });
-    expect(mine.textContent).toContain('In this practice game, only ambushes have an effect.');
-    const cards = [...mine.querySelectorAll('li')].map((li) => li.textContent);
+    const cards = [...mine.querySelectorAll('li')].map((li) =>
+      li.textContent?.replace(', read the card', ''),
+    );
+    const claim = 'In Birdsong, may discard this to score one point per clearing you rule.';
     expect(cards).toEqual([
-      'FoxStand and Deliver!Once in Birdsong, you may take a random card from an enemy. If you do, they score one point.CostCost: 3 mouse',
-      'MouseRoot TeaTea, 2 pointsCostCost: mouse',
-      'BirdRoyal ClaimIn Birdsong, may discard this to score one point per clearing you rule.CostCost: 4 of any suit',
-      'BirdAmbush!At start of battle, defender may play to deal two immediate hits, then discard. Cancel if attacker plays matching ambush.',
+      'Fox: Stand and Deliver!Cost: 3 mouseOnce in Birdsong, you may take a random card from an enemy. If you do, they score one point.',
+      'Mouse: Root TeaCost: mouseTea, 2 points',
+      `Bird: Royal ClaimCost: 4 of any suit${claim}`,
+      'Bird: Ambush!At start of battle, defender may play to deal two immediate hits, then discard. Cancel if attacker plays matching ambush.',
     ]);
-    expect(mine.querySelectorAll('button')).toHaveLength(0);
+    click(/Royal Claim/);
+    expect(screen.getByRole('region', { name: 'Royal Claim' }).textContent).toContain(claim);
+    expect(sent()).toEqual([]);
+    click('Close');
+    expect(screen.queryByRole('region', { name: 'Royal Claim' })).toBeNull();
   });
 
   test('the defender sees the place, both sides and a way to decline', () => {
     show(roomFor(attacked, 1));
     expect(screen.getByRole('heading', { name: 'Battle in Fox 6 (centre left)' })).toBeTruthy();
-    expect(screen.getByText('Attacker').nextSibling?.textContent).toBe('Ana: 2 warriors');
-    expect(screen.getByText('Defender').nextSibling?.textContent).toBe('Ben (you): 2 warriors');
+    expect(screen.getByText('Attacker').nextSibling?.textContent).toBe('Ana attacks2 warriors');
+    expect(screen.getByText('Defender').nextSibling?.textContent).toBe('Ben (you) defends2 warriors');
     click('No ambush');
     expect(sent()[0].intent).toMatchObject({ optionId: 'decline' });
   });
@@ -158,9 +162,13 @@ describe('choosing', () => {
     click('Move');
     click('Fox 1 (top left)');
     serve({ ...roomFor(game, 0), version: 1 });
-    expect(screen.getByRole('heading', { name: 'Move to which clearing?' })).toBeTruthy();
+    expect(
+      screen.getByRole('heading', { name: 'Move from Fox 1 (top left) to which clearing?' }),
+    ).toBeTruthy();
     serve(roomFor(play(game, 'recruit'), 0));
-    expect(screen.queryByRole('heading', { name: 'Move to which clearing?' })).toBeNull();
+    expect(
+      screen.queryByRole('heading', { name: 'Move from Fox 1 (top left) to which clearing?' }),
+    ).toBeNull();
   });
 
   test('a game from other rules can be looked at, but nothing works', () => {
@@ -266,9 +274,9 @@ describe('the map', () => {
     const board = screen.getByRole('group', { name: 'Map' });
     const labels = [...board.querySelectorAll('[role=button]')].map((b) => b.getAttribute('aria-label'));
     expect(labels).toHaveLength(12);
-    expect(labels[0]).toBe('Fox 1 (top left). Ana: 4 warriors. Ana rules. 1 building slot');
+    expect(labels[0]).toBe('Fox 1 (top left). Ana: 4 warriors. Ana rules. 1 building slot, 1 free');
     expect(labels[5]).toBe(
-      'Fox 6 (centre left). Ana: 2 warriors, Ben: 2 warriors. no one rules. 2 building slots, 1 under a ruin. battle here now',
+      'Fox 6 (centre left). Ana: 2 warriors. Ben: 2 warriors. no one rules. 2 building slots, 1 free, 1 under a ruin. battle here now',
     );
     // In the order of the numbers, so that tabbing through them is predictable.
     expect(labels.map((l) => l?.match(/ (\d+) /)?.[1])).toEqual(
@@ -282,11 +290,16 @@ describe('the map', () => {
       within(within(screen.getByRole('table', { name: table })).getByRole('row', { name }))
         .getAllByRole('cell')
         .map((c) => c.textContent);
-    expect(row('Warriors in each clearing', /^Fox 6 /)).toEqual(['2', '2', '2', 'No one']);
-    expect(row('Warriors in each clearing', /^Rabbit 12 /)).toEqual(['0', '4', '0', 'Ben']);
-    expect(row('What is where', /^Mouse 7 /)).toEqual(['3, 1 under a ruin', '6, 8, 12', '4, 11']);
-    expect(row('What is where', /^Fox 1 /)).toEqual(['1', '2, 4, 5', 'none']);
-    expect(row('Forests', /^D /)).toEqual(['5, 6, 9']);
+    expect(row('Pieces in each clearing', /^Fox 6 /)).toEqual([
+      '2 warriors',
+      '2 warriors',
+      '2 warriors',
+      'No one',
+    ]);
+    expect(row('Pieces in each clearing', /^Rabbit 12 /)).toEqual(['–', '4 warriors', '–', 'Ben']);
+    expect(row('What is where', /^Mouse 7 /)).toEqual(['3, 2 free, 1 under a ruin', '6, 8, 12', '4, 11']);
+    expect(row('What is where', /^Fox 1 /)).toEqual(['1, 1 free', '2, 4, 5', 'none']);
+    expect(row('Forests', /^D /)).toEqual(['5, 6, 9', '–']);
     click('As map');
     expect(screen.getByRole('group', { name: 'Map' })).toBeTruthy();
   });
@@ -328,7 +341,7 @@ describe('arriving', () => {
     code: 'BCDFGH',
     status: 'lobby',
     readOnly: false,
-    players: [{ id: 1, name: 'Ana', seat: null, connected: true }],
+    players: [{ id: 1, name: 'Ana', seat: null, faction: null, connected: true }],
     you: null,
     version: 0,
     view: null,
@@ -386,9 +399,7 @@ describe('rejoining', () => {
     expect(screen.getByRole('heading', { name: 'This game has already started' })).toBeTruthy();
     expect(screen.getByRole('heading', { name: 'Rejoin as' })).toBeTruthy();
     expect(button('Just watch')).toBeTruthy();
-    expect(screen.getAllByRole('button', { name: /^Rejoin as/ }).map((b) => b.textContent)).toEqual([
-      'BLBen',
-    ]);
+    expect(screen.getAllByRole('button', { name: /^Rejoin as/ }).map((b) => b.textContent)).toEqual(['Ben']);
     click('Rejoin as Ben');
     expect(sent()).toEqual([{ type: 'askToRejoin', playerId: 2 }]);
   });
@@ -450,5 +461,109 @@ describe('rejoining', () => {
     );
     serve(seated({ id: 9, playerId: 3 }));
     expect(prompt()).toContain('Someone wants to rejoin as Cat.');
+  });
+});
+
+describe('a real game', () => {
+  const panel = (name: RegExp) =>
+    within(screen.getByRole('list', { name: 'Players in turn order' }))
+      .getByRole('button', { name })
+      .closest('li');
+
+  test('shows where both factions stand', () => {
+    show(roomFor(realGame(), 0));
+    const marquise = panel(/^Ana/);
+    expect(marquise?.textContent).toContain('0 points of /30');
+    expect(marquise?.textContent).toContain('Actions left3');
+    expect(marquise?.textContent).toContain('KeepFox 1');
+    expect(within(marquise as HTMLElement).getByRole('row', { name: /Sawmills/ }).textContent).toBe(
+      'Sawmills1 of 6 builtNext 1 wood, +1',
+    );
+    const eyrie = panel(/^Ben/);
+    expect(eyrie?.textContent).toContain('LeaderDespot');
+    expect(eyrie?.textContent).toContain('Roosts1 of 7');
+    expect(eyrie?.textContent).toContain('Move: Loyal Vizier, a bird');
+  });
+
+  test('opens the whole board of a player beside the map', () => {
+    show(roomFor(realGame(), 0));
+    click(/^Ben, open everything/);
+    const details = screen.getByRole('region', { name: 'Ben' });
+    expect(details.textContent).toContain('Despot in charge');
+    expect(document.activeElement?.textContent).toBe('Ben');
+    fireEvent.keyDown(document.body, { key: 'Escape' });
+    expect(screen.queryByRole('region', { name: 'Ben' })).toBeNull();
+  });
+
+  test('asks before a turn is ended with actions left', () => {
+    show(roomFor(realGame(), 0));
+    click('End turn');
+    expect(sent()).toEqual([]);
+    expect(screen.getByText(/You have 3 actions left/)).toBeTruthy();
+    click('End turn');
+    expect(sent()[0].intent).toMatchObject({ optionId: 'end' });
+  });
+
+  test('warns of turmoil, and says what it costs', () => {
+    let game = play(realGame(), 'end');
+    const add = decisionOf(game).options.find((o) => o.action === 'addToDecree');
+    game = play(game, add?.id ?? '');
+    const room = roomFor(game, 1);
+    const [decision] = room.view?.decisions ?? [];
+    if (!decision) throw new Error('nothing to decide');
+    decision.options = [{ id: 't', action: 'turmoil', label: 'Fall into turmoil', causesTurmoil: true }];
+    show(room);
+    click('Fall into turmoil');
+    expect(sent()).toEqual([]);
+    expect(screen.getByText(/This makes you fall into turmoil: you lose [23] points/)).toBeTruthy();
+    click('Fall into turmoil');
+    expect(sent()[0].intent).toMatchObject({ optionId: 't' });
+  });
+});
+
+describe('the lobby', () => {
+  const lobby = (you: number | null, ...factions: (string | null)[]): RoomState => ({
+    type: 'state',
+    code: 'BCDFGH',
+    status: 'lobby',
+    readOnly: false,
+    players: factions.map((faction, i) => ({
+      id: i + 1,
+      name: ['Ana', 'Ben'][i] ?? '',
+      seat: null,
+      faction,
+      connected: true,
+    })),
+    you,
+    version: 0,
+    view: null,
+    log: { from: 0, entries: [] },
+    undo: { mode: 'none', request: null },
+    rejoin: { mine: null, toAnswer: [] },
+  });
+  test('offers every faction that is free, and says who has the others', () => {
+    show(lobby(1, null, 'eyrie'));
+    expect(screen.getByRole('heading', { name: 'Choose your faction' })).toBeTruthy();
+    expect(screen.getByText('Ben plays this')).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Play Eyrie Dynasties' })).toBeNull();
+    expect(button('Start the game').disabled).toBe(true);
+    expect(screen.getByText('Waiting for Ana to choose a faction.')).toBeTruthy();
+    click('Play Marquise de Cat');
+    expect(sent()).toEqual([{ type: 'chooseFaction', faction: 'marquise' }]);
+  });
+  test('a choice can be taken back, and with all of them made the game can start', () => {
+    show(lobby(1, 'marquise', 'eyrie'));
+    expect(screen.queryByText(/may not meet often enough/)).toBeNull();
+    click('Give up Marquise de Cat');
+    serve(lobby(1, 'marquise', 'eyrie'));
+    click('Start the game');
+    expect(sent()).toEqual([{ type: 'chooseFaction', faction: null }, { type: 'start' }]);
+  });
+  test('warns of factions that rarely meet, but lets them play', () => {
+    show(lobby(1, 'vagabond', 'eyrie'));
+    expect(screen.getByText(/may not meet often enough/).parentElement?.textContent).toContain(
+      'adds up to 12',
+    );
+    expect(button('Start the game').disabled).toBe(false);
   });
 });

@@ -9,7 +9,7 @@ const look = (id: string, color: FactionUi['color'], shape: keyof typeof SHAPES)
   emblem: 'M12 2l3 7h7l-6 4.5 2.5 7.5-6.5-4.5-6.5 4.5 2.5-7.5-6-4.5h7z',
   pieces: {},
   deciding: { 'turn.action': 'choosing an action' },
-  actions: { draw: 'Draw a card' },
+  actions: { move: 'Move', battle: 'Battle', recruit: 'Recruit', draw: 'Draw a card' },
   piles: {},
   sentence: () => null,
 });
