@@ -67,7 +67,7 @@ export function VagabondBoard(props: PanelProps) {
             className="w-full rounded-md shadow"
           />
         )}
-        <ScrollList aria-label="Crafted" className="relative flex flex-col gap-1 p-1">
+        <ScrollList aria-label="Crafted" className="relative flex flex-col gap-1.5 p-1">
           {[...usable, ...rest].map((card) => (
             <li key={card} className="flex">
               <PlayedCard card={card} onOpen={onCard} />

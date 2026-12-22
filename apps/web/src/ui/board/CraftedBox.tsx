@@ -13,7 +13,7 @@ export function CraftedBox({ seat, onCard }: { seat: SeatView; onCard: (card: Ca
   const { usable, rest } = usePlayed(seat.play);
   const cards = (some: CardId[]) =>
     some.map((card) => (
-      <li key={card} className="max-w-full [&_button]:gap-0.75 [&_button]:pr-1.5 [&_button]:text-[0.6875rem]">
+      <li key={card} className="w-full">
         <PlayedCard card={card} onOpen={onCard} />
       </li>
     ));
@@ -25,7 +25,7 @@ export function CraftedBox({ seat, onCard }: { seat: SeatView; onCard: (card: Ca
       className="board-box flex min-h-0 flex-1 flex-col items-center px-0.5 pb-1"
     >
       <h3 className="font-heading text-sm leading-5">Crafted</h3>
-      <ScrollList className="relative flex w-full flex-wrap justify-center gap-x-1 gap-y-1.5 px-0.75 py-1">
+      <ScrollList className="relative flex w-full flex-wrap justify-center gap-1 px-0.5 py-0.5">
         {cards(usable)}
         {cards(rest)}
         {items.map(({ id, item }, i) => (
