@@ -17,6 +17,7 @@ export const vagabond: FactionUi = {
   color: 'grey',
   figure: { width: 224, height: 252 },
   wooden: WOODEN,
+  motif: 'M-2-9h4l-.7 6.3 6.7-.7v4l-6.7-.7.7 9.1h-4l.7-9.1-6.7.7v-4l6.7.7z',
   intro: {
     style:
       'You wander alone with a bag of items, and every action uses one up for a while. Explore ruins, complete quests, and help the others or rob them.',

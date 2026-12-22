@@ -415,7 +415,6 @@ body:has([data-held]) [data-grab] {
 }
 
 .faction-board {
-  background-image: repeating-radial-gradient(circle at 0 0, #fff1 0 6px, #0000 6px 14px);
   box-shadow:
     inset 0 1px 0 #fff5,
     0 3px 0 #0005,
@@ -427,6 +426,14 @@ body:has([data-held]) [data-grab] {
   box-shadow:
     0 0 0 2px #1c1c1c,
     0 8px 16px #000a;
+}
+:root {
+  --torn: url("./art/torn.svg");
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --torn: url("./art/torn-dark.svg");
+  }
 }
 @media (width >= 64rem) {
   .seat-playing {
@@ -542,21 +549,37 @@ body:has([data-held]) [data-grab] {
   }
 }
 .board-box {
-  border: 1.5px solid #6b4a24;
-  border-radius: 3px;
-  background: var(--color-parchment);
+  border: 2px solid transparent;
+  /* The parchment and its torn edge. */
+  border-image: var(--torn) 10 fill / 7px / 1px round;
 }
 .board-now {
   outline: 3px solid #fffdf8;
 }
+.board-phase {
+  color: #23201a;
+}
+/* Only where nothing else is written in the bar. */
+.board-phase-twig::after {
+  content: "";
+  width: 66px;
+  height: 18px;
+  margin-right: auto;
+  margin-left: 0.75rem;
+  background: var(--twig);
+}
 .board-phase-birdsong {
-  background: linear-gradient(90deg, #f0b55a, #f6dfae);
+  --twig: url("./art/birdsong.svg");
+  background: linear-gradient(90deg, #efa63a, #f7d489);
 }
 .board-phase-daylight {
-  background: linear-gradient(90deg, #8cc4e4, #d8ecf4);
+  --twig: url("./art/daylight.svg");
+  background: linear-gradient(90deg, #7fbce3, #bfe0ef);
 }
 .board-phase-evening {
-  background: linear-gradient(90deg, #a79dc4, #d3cbdf);
+  --twig: url("./art/evening.svg");
+  background: linear-gradient(90deg, #47495f, #66677f);
+  color: #fff;
 }
 .board-action {
   display: inline-flex;

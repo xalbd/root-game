@@ -12,6 +12,7 @@ export const eyrie: FactionUi = {
   color: 'blue',
   figure: { width: 236, height: 242 },
   wooden: WOODEN,
+  motif: 'M0-9l3 5-2 3 3-2 5 3-5 3-3-2 2 3-3 5-3-5 2-3-3 2-5-3 5-3 3 2-2-3z',
   intro: {
     style:
       'You start in one corner and spread. Each turn you add orders to a Decree and must carry out all of it, or your government falls.',

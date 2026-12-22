@@ -2,6 +2,7 @@ import type { FactionId } from '@root/engine';
 import { type ToggleEvent, useRef } from 'react';
 import { factionUi } from '../factions/index.ts';
 import { AT_THIS_TABLE, BASICS, type Rule } from '../lib/basics.ts';
+import { boardColor } from './boardColor.ts';
 import { LawRef } from './LawRef.tsx';
 import { PlayerMark } from './PlayerMark.tsx';
 
@@ -73,11 +74,11 @@ const Entry = ({ title, text, law }: Rule) => (
 );
 
 function Faction({ id }: { id: FactionId }) {
-  const { name, color, basics } = factionUi(id);
+  const { name, basics } = factionUi(id);
   return (
     <li
       className="faction-board grid grid-rows-[auto_1fr] gap-2 rounded-lg p-2"
-      style={{ backgroundColor: `var(--color-board-${color})` }}
+      style={boardColor({ faction: id })}
     >
       <h4 className="text-center font-heading text-lg leading-none text-white">{name}</h4>
       <div className="parchment grid grid-cols-[auto_minmax(0,1fr)] gap-3 rounded-sm p-3">
