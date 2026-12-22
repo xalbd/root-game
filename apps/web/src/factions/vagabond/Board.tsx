@@ -183,7 +183,7 @@ function Items({ seat }: Pick<PanelProps, 'seat'>) {
   const damaged = rest.filter((i) => i.damaged);
   const satchel = rest.filter((i) => !i.damaged);
   return (
-    <div className="grid min-h-0 flex-1 grid-cols-[minmax(0,1fr)_4.75rem] gap-1.5">
+    <div className="grid min-h-0 flex-1 grid-cols-[1.4fr_1fr] grid-rows-[minmax(0,1fr)_auto] gap-1.5">
       <BoardPart aria-label="Satchel" className="board-box flex min-h-0 flex-col px-2 pb-1">
         <h3 className="font-heading text-sm leading-5">Satchel</h3>
         <ul className="relative flex min-h-0 flex-1 flex-wrap content-start gap-1.5 overflow-y-auto p-1">
@@ -197,26 +197,6 @@ function Items({ seat }: Pick<PanelProps, 'seat'>) {
             </li>
           ))}
         </ul>
-        <div className="flex justify-between">
-          {TRACKS.map(({ item, title, does }) => (
-            <BoardPart key={item} aria-label={title} title={does}>
-              <h4 className="font-heading text-xs leading-4">{title}</h4>
-              <div className="flex">
-                {Array.from({ length: TRACK_SPACES }, (_, i) => {
-                  const held = tracks[item][i];
-                  return held ? (
-                    <BoardItem key={held.id} seat={seat.seat} held={held} className="size-5" />
-                  ) : (
-                    // biome-ignore lint/suspicious/noArrayIndexKey: the spaces of the board
-                    <span key={i} className="rounded-sm border border-dashed border-[#a68a56]">
-                      <ItemIcon item={item} className="size-5 opacity-20 grayscale" />
-                    </span>
-                  );
-                })}
-              </div>
-            </BoardPart>
-          ))}
-        </div>
       </BoardPart>
       <BoardPart aria-label="Damaged" className="board-box flex min-h-0 flex-col px-1.5 pb-1">
         <h3 className="font-heading text-sm leading-5">Damaged</h3>
@@ -228,6 +208,26 @@ function Items({ seat }: Pick<PanelProps, 'seat'>) {
           ))}
         </ul>
       </BoardPart>
+      <div className="board-box col-span-2 flex justify-between px-2 pb-1">
+        {TRACKS.map(({ item, title, does }) => (
+          <BoardPart key={item} aria-label={title} title={does}>
+            <h4 className="font-heading text-xs leading-4">{title}</h4>
+            <div className="flex">
+              {Array.from({ length: TRACK_SPACES }, (_, i) => {
+                const held = tracks[item][i];
+                return held ? (
+                  <BoardItem key={held.id} seat={seat.seat} held={held} className="size-6" />
+                ) : (
+                  // biome-ignore lint/suspicious/noArrayIndexKey: the spaces of the board
+                  <span key={i} className="rounded-sm border border-dashed border-[#a68a56]">
+                    <ItemIcon item={item} className="size-6 opacity-20 grayscale" />
+                  </span>
+                );
+              })}
+            </div>
+          </BoardPart>
+        ))}
+      </div>
     </div>
   );
 }
