@@ -1,4 +1,4 @@
-import type { Item, QuestInfo, Suit } from '../core/types.ts';
+import type { CardId, Item, QuestInfo, Suit } from '../core/types.ts';
 
 /*
  * The 15 quests. Names are from https://github.com/LederCards/cards. The items are transcribed from haunt-roll-fail
@@ -28,3 +28,5 @@ export const quests: QuestInfo[] = [
   quest('mouse', 'Escort', 'boot', 'boot'),
   quest('mouse', 'Logistics Help', 'boot', 'bag'),
 ];
+
+export const findQuest = (id: CardId): QuestInfo | undefined => quests.find((q) => q.id === id);

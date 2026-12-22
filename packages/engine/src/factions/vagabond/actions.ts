@@ -67,7 +67,7 @@ export const strike: TurnAction = {
         (piece): Option => ({
           id: `strike:${target}:${piece.name}`,
           action: 'strike',
-          label: `Remove a ${piece.name} of`,
+          label: `Remove 1 ${piece.name.split('-').reverse().join(' ')} of`,
           subject: subjectOf(piece),
           from: { at: 'clearing', clearing: here },
           to: { at: 'supply', seat: target },

@@ -20,8 +20,21 @@ export const STEPS: Partial<Record<Relationship, { to: Relationship; aids: numbe
 export const POINTS_FOR_AIDING_ALLY = 2;
 
 export type SpecialAction = 'steal' | 'dayLabor' | 'hideout';
-export const CHARACTERS: Record<Character, { name: string; items: Item[]; action: SpecialAction }> = {
-  thief: { name: 'Thief', items: ['boot', 'torch', 'tea', 'sword'], action: 'steal' },
-  tinker: { name: 'Tinker', items: ['boot', 'torch', 'bag', 'hammer'], action: 'dayLabor' },
-  ranger: { name: 'Ranger', items: ['boot', 'torch', 'crossbow', 'sword'], action: 'hideout' },
+export const CHARACTERS: Record<
+  Character,
+  { name: string; brief: string; items: Item[]; action: SpecialAction }
+> = {
+  thief: { name: 'Thief', brief: 'steals cards', items: ['boot', 'torch', 'tea', 'sword'], action: 'steal' },
+  tinker: {
+    name: 'Tinker',
+    brief: 'takes discarded cards',
+    items: ['boot', 'torch', 'bag', 'hammer'],
+    action: 'dayLabor',
+  },
+  ranger: {
+    name: 'Ranger',
+    brief: 'hides and repairs items',
+    items: ['boot', 'torch', 'crossbow', 'sword'],
+    action: 'hideout',
+  },
 };

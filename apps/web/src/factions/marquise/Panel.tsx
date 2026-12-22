@@ -22,7 +22,7 @@ export function MarquiseStrip({ seat, places, clearing }: PanelProps) {
   const keep = places.find((p) => p.name === 'keep')?.at;
   const wood = places.filter((p) => p.name === 'wood').length;
   return (
-    <div className="grid gap-1.5">
+    <div className="grid gap-1">
       <table className="w-full text-xs">
         <caption className="sr-only">Buildings</caption>
         <tbody>

@@ -1,4 +1,4 @@
-import { type Decision, findCard, type Option, type Subject } from '@root/engine';
+import { type Decision, findCard, findQuest, type Option, type Subject } from '@root/engine';
 import type { ReactNode } from 'react';
 import { factionUi } from '../factions/index.ts';
 import {
@@ -10,6 +10,7 @@ import {
   lookLabel,
   question,
   spreadLabel,
+  startName,
   thingName,
 } from '../lib/choiceText.ts';
 import {
@@ -92,7 +93,7 @@ function title(stage: Stage, names: Names, faction: string): string {
     }
     case 'choose': {
       const same = stage.choices.flatMap((c) => c.options);
-      return question(stage.facet, stage.known, stage.example, groupName(same, faction), names);
+      return question(stage.facet, stage.known, stage.choices, groupName(same, faction), names);
     }
     case 'amount':
       return `${describeOption(stage.option, names)}: how many?`;
@@ -209,7 +210,7 @@ function SubjectIcon({ subject, names }: { subject: Subject; names: Names }) {
   }
 }
 const CardSuitIcon = ({ card }: { card: string }) => {
-  const suit = findCard(card)?.suit;
+  const suit = (findCard(card) ?? findQuest(card))?.suit;
   return suit ? <SuitIcon suit={suit} /> : null;
 };
 
@@ -361,7 +362,8 @@ function ActionList({ decision, names, faction, warning, onGesture }: Body) {
               );
             }
             // Pressing it does it at once, so the button has to say everything.
-            const says = group.length === 1 && isImmediate(first, warning);
+            const isAboutOne = group.length === 1 && first.target !== undefined;
+            const says = isAboutOne || (group.length === 1 && isImmediate(first, warning));
             return (
               <button
                 key={action}
@@ -369,7 +371,7 @@ function ActionList({ decision, names, faction, warning, onGesture }: Body) {
                 className={`btn ${isWayOut(action) && byAction.size > 1 ? '' : 'btn-main'}`}
                 onClick={() => onGesture({ type: 'pick', picks: { action } })}
               >
-                {says ? describeOption(first, names) : groupName(group, faction)}
+                {says ? describeOption(first, names) : startName(group, faction)}
               </button>
             );
           })}

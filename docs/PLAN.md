@@ -12,11 +12,10 @@ Last updated 2026-12-22.
 | 1. Core | **Done** |
 | 2. Marquise + Eyrie | **Done**: rules, card effects, lobby and screens |
 | 3. Alliance | **Done**: rules and screens. Two or three players can play a whole game |
-| 4. Vagabond | Rules done, with the Thief, Tinker and Ranger. Screens to do |
+| 4. Vagabond | **Done**: rules and screens, with the Thief, Tinker and Ranger. **The full base game, for two to four players** |
 | 5. Table feel, 6. Polish | Not started |
 
-The lobby offers the factions that have screens, one seat for each. So a room takes three players until
-the Vagabond has its screens.
+The lobby offers all four factions, one seat for each. Next is milestone 5.
 
 **Not checked yet**
 
@@ -24,7 +23,8 @@ the Vagabond has its screens.
 - Processor time per move on Cloudflare. On a development machine, the engine takes about 0.1 ms per step.
 - Safari, Firefox and real phones. The browser tests play in Chromium at 1440 by 900. The phone layout was only looked at
   in Chromium at 390 by 844.
-- Four players on screen, beyond a made-up crowded board.
+- Four players on a screen lower than 900 pixels: the list of players scrolls there. It can also scroll late in a game,
+  when several players have many crafted cards.
 
 ## 1. Goal and scope
 

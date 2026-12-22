@@ -10,14 +10,14 @@ export function AllianceStrip({ seat, places, clearing }: PanelProps) {
   const { sympathy, capacity, operationsLeft } = seat.summary as AllianceSummary;
   const total = sympathy.placed + (seat.supply.sympathy ?? 0);
   return (
-    <div className="grid grid-cols-[minmax(0,1fr)] gap-1.5">
+    <div className="grid grid-cols-[minmax(0,1fr)] gap-1">
       <ul aria-label="Bases" className="grid grid-cols-3 gap-1 text-xs">
         {SUITS.map((suit) => {
           const at = places.find((p) => p.name === `base-${suit}`)?.at;
           return (
             <li
               key={suit}
-              className={`flex items-center gap-1.5 rounded border p-1 whitespace-nowrap ${at ? 'border-ink font-semibold' : 'border-dashed border-edge text-muted'}`}
+              className={`flex items-center gap-1.5 rounded border px-1 py-0.5 whitespace-nowrap ${at ? 'border-ink font-semibold' : 'border-dashed border-edge text-muted'}`}
             >
               <PieceIcon
                 faction="alliance"

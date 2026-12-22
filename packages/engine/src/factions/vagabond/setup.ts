@@ -21,7 +21,7 @@ export const setup: FrameHandler = {
       options: mapOf(c).forests.map(({ id }) => ({
         id: `forest:${id}`,
         action: 'placePawn',
-        label: `Start in forest ${id}`,
+        label: 'Start',
         subject: { type: 'pawn', seat },
         to: { at: 'forest', forest: id },
       })),
@@ -48,10 +48,10 @@ function askForCharacter(c: Ctx, seat: Seat) {
     kind: 'vagabond.character',
     lawRef: '9.3.1',
     prompt: 'Choose your character. It decides your starting items and your special action.',
-    options: Object.entries(CHARACTERS).map(([id, { name, items }]) => ({
+    options: Object.entries(CHARACTERS).map(([id, { name, items, brief }]) => ({
       id,
       action: 'chooseCharacter',
-      label: `${name}: ${items.join(', ')}`,
+      label: `${name} (${brief}): ${items.join(', ')}`,
     })),
     unavailable: [],
   });

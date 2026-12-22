@@ -1,6 +1,6 @@
-import type { CardInfo, CraftCost } from '@root/engine';
-import { count } from '../lib/names.ts';
-import { ItemIcon, itemName, SuitIcon, SuitPill } from './icons.tsx';
+import type { CardInfo, CraftCost, QuestInfo } from '@root/engine';
+import { count, itemName } from '../lib/names.ts';
+import { ItemIcon, SuitIcon, SuitPill } from './icons.tsx';
 
 /** A whole card: suit, name, what it does and what it costs to craft. */
 export function CardFace({ card }: { card: CardInfo }) {
@@ -29,6 +29,29 @@ export function CardFace({ card }: { card: CardInfo }) {
         </span>
       )}
     </span>
+  );
+}
+
+export function QuestFace({ quest: { suit, items } }: { quest: QuestInfo }) {
+  return (
+    <div className="grid gap-2">
+      <SuitPill suit={suit} />
+      <p>
+        In a {suit} clearing, the Vagabond can complete this quest by turning{' '}
+        {items[0] === items[1] ? 'both of these' : 'these two'} items face down:
+      </p>
+      <ul className="flex flex-wrap gap-x-4 gap-y-1">
+        {items.map((item, i) => (
+          // biome-ignore lint/suspicious/noArrayIndexKey: the same item can be needed twice
+          <li key={i} className="flex items-center gap-1.5 font-medium">
+            <ItemIcon item={item} className="size-7" /> {itemName(item)}
+          </li>
+        ))}
+      </ul>
+      <p className="text-muted">
+        The reward is either 2 cards, or 1 point for each completed quest of this suit, this one included.
+      </p>
+    </div>
   );
 }
 

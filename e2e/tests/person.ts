@@ -128,13 +128,15 @@ export class Person {
     return this.page
       .getByRole('list', { name: 'Players in turn order' })
       .getByRole('listitem')
-      .filter({ has: this.page.getByRole('button', { name: new RegExp(`^${name} ?, open everything$`) }) });
+      .filter({
+        has: this.page.getByRole('button', { name: new RegExp(`^${name}( \\(you\\))? ?, open everything$`) }),
+      });
   }
 
   turnOrder = async () => {
     const seats = this.page.getByRole('list', { name: 'Players in turn order' });
     const names = await seats.getByRole('button', { name: /, open everything$/ }).allTextContents();
-    return names.map((name) => name.replace(', open everything', ''));
+    return names.map((name) => name.replace(/( \(you\))?, open everything$/, ''));
   };
   /** By name and suit, as in "Ambush! (Mouse)". */
   cards = () =>

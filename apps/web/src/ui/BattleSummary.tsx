@@ -1,4 +1,5 @@
 import type { BattleView, PlayerView } from '@root/engine';
+import { factionUi } from '../factions/index.ts';
 import { type Names, warriors } from '../lib/names.ts';
 import { PlayerMark } from './PlayerMark.tsx';
 
@@ -12,6 +13,10 @@ interface Props {
 export function BattleSummary({ battle, view, names }: Props) {
   const { attacker, defender, ally, at, dice, hits } = battle;
   const here = view.clearings.find((c) => c.id === at)?.warriors ?? {};
+  const strength = (seat: number) => {
+    const own = view.seats.find((s) => s.seat === seat);
+    return (own && factionUi(own.faction).strength?.(own)) ?? warriors(here[seat] ?? 0);
+  };
   const side = (role: string, seat: number, takes: number | undefined) => (
     <div className="flex items-center gap-2">
       <PlayerMark faction={names.faction(seat)} />
@@ -26,7 +31,7 @@ export function BattleSummary({ battle, view, names }: Props) {
             {role === 'Attacker' ? 'attacks' : 'defends'}
           </span>
           <br />
-          {warriors(here[seat] ?? 0)}
+          {strength(seat)}
           {seat === attacker && ally !== null && ` and ${here[ally] ?? 0} of ${names.seat(ally)}`}
           {takes !== undefined && (
             <>

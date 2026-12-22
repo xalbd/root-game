@@ -36,6 +36,7 @@ export function Table({ room, view }: { room: RoomState; view: PlayerView }) {
         room.players,
         view.seats.map((s) => s.faction),
         view.mapId,
+        view.seats.flatMap((s) => s.items),
       ),
     [room.players, view.seats, view.mapId],
   );
@@ -94,7 +95,7 @@ export function Table({ room, view }: { room: RoomState; view: PlayerView }) {
       <ShownHands code={room.code} log={log} you={view.you} names={names} />
       <ol
         aria-label="Players in turn order"
-        className="grid min-h-0 grid-cols-2 content-start gap-2 [grid-area:seats] lg:grid-cols-1 lg:overflow-y-auto"
+        className="relative grid min-h-0 grid-cols-2 content-start gap-1.5 [grid-area:seats] lg:grid-cols-1 lg:overflow-y-auto"
       >
         {view.seats.map((s) => (
           <SeatCard

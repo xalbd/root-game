@@ -1,4 +1,4 @@
-import { quests } from '../../content/quests.ts';
+import { findQuest } from '../../content/quests.ts';
 import type { Option } from '../../core/decisions.ts';
 import type { Ctx, Game } from '../../core/module.ts';
 import type { CardId, QuestInfo, Seat, Suit } from '../../core/types.ts';
@@ -19,7 +19,7 @@ const REWARD_CARDS = 2;
 
 export const questsIn = (g: Game, seat: Seat, pile: string): CardId[] => seatOf(g, seat).piles[pile] ?? [];
 function questInfo(id: CardId): QuestInfo {
-  const quest = quests.find((q) => q.id === id);
+  const quest = findQuest(id);
   if (!quest) throw new Error(`unknown quest ${id}`);
   return quest;
 }

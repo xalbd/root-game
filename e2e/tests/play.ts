@@ -46,6 +46,20 @@ export async function startGameOfThree(meet: Meet) {
   return { cats, birds, rebels, players };
 }
 
+/** All four factions, with Eve as the Vagabond. */
+export async function startGameOfFour(meet: Meet, character = 'Thief') {
+  const { players } = await openRoom(meet, '/', {
+    Ann: 'Marquise de Cat',
+    Bob: 'Eyrie Dynasties',
+    Dot: 'Woodland Alliance',
+    Eve: 'Vagabond',
+  });
+  const [cats, birds, rebels, loner] = players as [Person, Person, Person, Person];
+  await setUpSides(cats, birds, players);
+  await change(players, () => loner.button(new RegExp(`^${character}`)).click());
+  return { cats, birds, rebels, loner, players };
+}
+
 async function setUpSides(cats: Person, birds: Person, players: Person[]) {
   // The keep, then a building at a time. The last one is the only one left, so nobody asks which.
   for (const [place, building] of [['Fox 1'], ['Fox 1', 'Sawmill'], ['Mouse 5', 'Workshop'], ['Rabbit 4']]) {
@@ -95,6 +109,8 @@ const TASTE: [RegExp, number][] = [
   [/^(End the March|Add no more)$/, 1],
   [/^Sawmill$/, 2],
   [/^Revolt/, 2],
+  [/^Complete a quest/, 2],
+  [/^Explore/, 3],
   [/^Spread sympathy/, 3],
   [/^Craft/, 3],
   [/^Build/, 4],
@@ -103,8 +119,10 @@ const TASTE: [RegExp, number][] = [
   [/^Train an officer/, 6],
   [/^Mobilize/, 7],
   [/^Recruit/, 7],
+  [/^Aid$/, 7],
+  [/^(Steal|Day Labor|Repair)/, 7],
   [/^Battle/, 8],
-  [/^March$/, 9],
+  [/^(March|Move)$/, 9],
   [/^(End turn|End Daylight|Go to \w+|Resolve the Decree|Continue)$/, 20],
   [/turmoil/, 30],
 ];

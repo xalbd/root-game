@@ -12,7 +12,7 @@ test('a player who drops out gets their seat, hand and open question back', asyn
   await second.open(link);
   await expect(second.banner).toContainText('Set up your side');
   expect(await second.cards()).toEqual(cards);
-  await expect(second.seat(second.name)).toContainText('You');
+  await expect(second.seat(second.name)).toContainText('(you)');
   await expect(first.seat(second.name)).not.toContainText('Away');
 
   await second.context.grantPermissions(['clipboard-read', 'clipboard-write']);
@@ -27,7 +27,7 @@ test('a player who drops out gets their seat, hand and open question back', asyn
   await expect(phone.banner).toContainText('Set up your side');
   expect(phone.page.url()).toBe(link);
   expect(await phone.cards()).toEqual(cards);
-  await expect(phone.seat(second.name)).toContainText('You');
+  await expect(phone.seat(second.name)).toContainText('(you)');
 
   const everyone = [...players, phone];
   await change(everyone, () => phone.button(/^Despot/).click());

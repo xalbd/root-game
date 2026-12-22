@@ -2,10 +2,11 @@ import type { CardId, PlayerView, SeatView, Suit } from '@root/engine';
 import { factionUi } from '../factions/index.ts';
 import type { PanelProps } from '../factions/types.ts';
 import { goalOf } from '../lib/goal.ts';
-import { type Names, suitName } from '../lib/names.ts';
+import { itemName, type Names, suitName } from '../lib/names.ts';
 import { CardChip } from './CardChip.tsx';
 import { Fact, Facts } from './Facts.tsx';
-import { ItemIcon, itemName, SuitIcon } from './icons.tsx';
+import { HeldItems } from './HeldItems.tsx';
+import { ItemIcon, SuitIcon } from './icons.tsx';
 import { PlayerMark } from './PlayerMark.tsx';
 
 interface Props {
@@ -36,6 +37,9 @@ export function panelProps({
         p.seat === seat.seat ? [{ name: p.name, at: c.id }] : [],
       ),
     ),
+    others: view.seats
+      .filter((s) => s.seat !== seat.seat)
+      .map((s) => ({ seat: s.seat, faction: s.faction, name: names.seat(s.seat) })),
   };
 }
 
@@ -47,12 +51,12 @@ export function SeatCard({ seat, view, names, connected, settingUp, onOpen, onCa
   const isAwaited = view.waitingOn.some((w) => w.seat === seat.seat);
   return (
     <li
-      className={`grid grid-cols-[minmax(0,1fr)] content-start gap-1.5 rounded-lg border-2 bg-panel p-2 ${
+      className={`grid grid-cols-[minmax(0,1fr)] content-start gap-1 rounded-lg border-2 bg-panel px-2 py-1 ${
         isAwaited ? 'border-ink' : 'border-line'
       }`}
     >
       <div className="flex items-center gap-2">
-        <PlayerMark faction={seat.faction} className="size-9 lg:size-10" />
+        <PlayerMark faction={seat.faction} className="size-9" />
         <div className="min-w-0 flex-1">
           <h3 className="leading-tight font-semibold">
             <button
@@ -62,20 +66,30 @@ export function SeatCard({ seat, view, names, connected, settingUp, onOpen, onCa
               onClick={onOpen}
             >
               {name}
+              {seat.seat === view.you && ' (you)'}
               <span className="sr-only">, open everything</span>
             </button>
           </h3>
-          <p className="truncate text-xs text-muted">{factionName}</p>
+          {/* On one line, so that nothing below it moves when the turn passes, and four players fit. */}
+          <p className="flex h-5 items-center gap-1 text-xs whitespace-nowrap">
+            <span className="min-w-0 truncate text-muted" title={factionName}>
+              {factionName}
+            </span>
+            {isTurn && (
+              <span className="shrink-0 rounded border border-ink px-1 font-semibold" title="Has the turn">
+                Turn
+              </span>
+            )}
+            {isAwaited && (
+              <span className="shrink-0 rounded bg-ink px-1 py-px font-semibold text-panel">Deciding</span>
+            )}
+            {!connected && (
+              <span className="shrink-0 rounded border border-dashed border-ink px-1">Away</span>
+            )}
+          </p>
         </div>
         <Score seat={seat} view={view} names={names} />
       </div>
-      {/* Always there, so that nothing below it moves when the turn passes. */}
-      <p className="flex min-h-5.5 flex-wrap gap-1 text-xs">
-        {seat.seat === view.you && <span className="rounded border border-edge px-1.5 py-px">You</span>}
-        {isTurn && <span className="rounded border border-ink px-1.5 py-px font-semibold">Has the turn</span>}
-        {isAwaited && <span className="rounded bg-ink px-1.5 py-0.5 font-semibold text-panel">Deciding</span>}
-        {!connected && <span className="rounded border border-dashed border-ink px-1.5 py-px">Away</span>}
-      </p>
       <Facts>
         <Fact label="Hand" title="Cards in hand">
           {seat.handCount}
@@ -89,7 +103,7 @@ export function SeatCard({ seat, view, names, connected, settingUp, onOpen, onCa
       </Facts>
       <Crafted seat={seat} onCard={onCard} />
       {Strip && (
-        <div className="border-t border-line pt-1.5 max-lg:hidden">
+        <div className="border-t border-line pt-1 max-lg:hidden">
           <Strip {...panelProps({ seat, view, names, onCard })} />
         </div>
       )}
@@ -136,8 +150,25 @@ function Power({ crafting }: { crafting: SeatView['crafting'] }) {
   );
 }
 
-function Crafted({ seat: { items, play }, onCard }: Pick<Props, 'seat' | 'onCard'>) {
+function Crafted({ seat: { faction, items: held, play }, onCard }: Pick<Props, 'seat' | 'onCard'>) {
+  const { usesItems } = factionUi(faction);
+  const items = usesItems ? [] : held;
+  if (usesItems && held.length > 0) {
+    return (
+      <>
+        {/* From this width on, the faction's own strip has them. */}
+        <div className="lg:hidden">
+          <HeldItems items={held} />
+        </div>
+        {play.length > 0 && <CraftedList items={[]} play={play} onCard={onCard} />}
+      </>
+    );
+  }
   if (items.length + play.length === 0) return null;
+  return <CraftedList {...{ items, play, onCard }} />;
+}
+
+function CraftedList({ items, play, onCard }: Pick<SeatView, 'items' | 'play'> & Pick<Props, 'onCard'>) {
   return (
     <ul aria-label="Crafted" className="flex flex-wrap items-center gap-1">
       {items.map(({ id, item }) => (

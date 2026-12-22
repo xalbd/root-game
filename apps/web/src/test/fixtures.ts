@@ -48,6 +48,12 @@ export const allianceGame = (supporters: CardId[], change?: (s: GameState) => vo
     ['alliance', 'marquise', 'eyrie'],
   );
 
+/** The Vagabond in seat 0 has the first turn, as this character in forest D. The Marquise and the Eyrie follow. */
+export function vagabondGame(character = 'thief', change?: (s: GameState) => void): Session {
+  const game = realGame(change, ['vagabond', 'marquise', 'eyrie']);
+  return act(act(game, character), 'forest:D');
+}
+
 export function act(s: Session, optionId: string, param?: Json): Session {
   const d = s.state.pending[0];
   if (!d) throw new Error('nobody has anything to decide');

@@ -1,12 +1,12 @@
-import { type CardId, findCard, type PlayerView, type SeatView } from '@root/engine';
+import { type CardId, findCard, findQuest, type PlayerView, type SeatView } from '@root/engine';
 import { useEffect, useRef } from 'react';
 import { factionUi } from '../factions/index.ts';
 import { closeDetail, type Detail, openWithin, useDetails } from '../lib/details.ts';
 import { goalOf } from '../lib/goal.ts';
-import type { Names } from '../lib/names.ts';
+import { itemName, itemState, type Names } from '../lib/names.ts';
 import { CardChip } from './CardChip.tsx';
-import { CardFace } from './CardFace.tsx';
-import { ItemIcon, itemName } from './icons.tsx';
+import { CardFace, QuestFace } from './CardFace.tsx';
+import { ItemIcon } from './icons.tsx';
 import { PlayerMark } from './PlayerMark.tsx';
 import { panelProps } from './SeatCard.tsx';
 
@@ -56,7 +56,7 @@ export function Inspector({ view, names }: { view: PlayerView; names: Names }) {
 function titleOf(detail: Detail, names: Names): string {
   switch (detail.type) {
     case 'card':
-      return findCard(detail.card)?.name ?? 'Card';
+      return (findCard(detail.card) ?? findQuest(detail.card))?.name ?? 'Card';
     case 'seat':
       return names.seat(detail.seat);
     case 'pile':
@@ -67,6 +67,8 @@ function titleOf(detail: Detail, names: Names): string {
 function Content({ detail, view, names }: { detail: Detail; view: PlayerView; names: Names }) {
   switch (detail.type) {
     case 'card': {
+      const quest = findQuest(detail.card);
+      if (quest) return <QuestFace quest={quest} />;
       const card = findCard(detail.card);
       return card ? <CardFace card={card} /> : <p>There is nothing to read on this card.</p>;
     }
@@ -100,7 +102,7 @@ const Cards = ({ cards }: { cards: CardId[] }) => (
 );
 
 function SeatDetails({ seat, view, names }: { seat: SeatView; view: PlayerView; names: Names }) {
-  const { name, intro, Details, piles } = factionUi(seat.faction);
+  const { name, intro, Details, piles, usesItems } = factionUi(seat.faction);
   const goal = goalOf(seat, view, names);
   return (
     <>
@@ -114,13 +116,14 @@ function SeatDetails({ seat, view, names }: { seat: SeatView; view: PlayerView; 
       </div>
       {intro && <p className="text-muted">{intro.style}</p>}
       <section className="grid gap-1">
-        <h4 className="font-semibold">Crafted</h4>
+        <h4 className="font-semibold">{usesItems ? 'Items and crafted cards' : 'Crafted'}</h4>
         {seat.items.length + seat.play.length === 0 && <p className="text-muted">Nothing yet.</p>}
         {seat.items.length > 0 && (
           <ul className="flex flex-wrap gap-x-3 gap-y-1">
-            {seat.items.map(({ id, item }) => (
+            {seat.items.map(({ id, item, exhausted, damaged }) => (
               <li key={id} className="flex items-center gap-1">
                 <ItemIcon item={item} className="size-6" /> {itemName(item)}
+                {itemState({ exhausted, damaged }) && ` (${itemState({ exhausted, damaged })})`}
               </li>
             ))}
           </ul>

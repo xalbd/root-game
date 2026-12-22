@@ -1,6 +1,6 @@
-import type { Hits, Item, ItemZone, Location, PublicEvent, Zone } from '@root/engine';
+import type { Hits, ItemZone, Location, PublicEvent, Zone } from '@root/engine';
 import { factionUi } from '../factions/index.ts';
-import { count, join, type Names, warriors } from './names.ts';
+import { count, ITEMS_IN_TEXT, join, type Names, warriors } from './names.ts';
 
 type Of<T extends PublicEvent['type']> = Extract<PublicEvent, { type: T }>;
 
@@ -38,7 +38,7 @@ export function sentence(e: PublicEvent, names: Names, previous?: PublicEvent): 
     case 'itemMoved':
       return itemSentence(e, names);
     case 'itemsChanged':
-      return e.damaged ? `${seat(e.seat)} damaged ${count(e.ids.length, 'item')}.` : null;
+      return changeSentence(e, names);
     case 'ruinRemoved':
       return `The ruin in ${clearing(e.at)} is gone.`;
     case 'cardCrafted':
@@ -165,18 +165,18 @@ function hitSentence(who: string, { rolled, capped, extra }: Hits): string {
   return `${who} for ${count(capped + extra, 'hit')}${notes.length ? ` (${notes.join('; ')})` : ''}.`;
 }
 
-const ITEM_NAMES: Record<Item, string> = {
-  boot: 'boots',
-  bag: 'a bag',
-  crossbow: 'a crossbow',
-  hammer: 'a hammer',
-  sword: 'a sword',
-  tea: 'tea',
-  coins: 'coins',
-  torch: 'a torch',
-};
-function itemSentence({ item, from, to }: Of<'itemMoved'>, { seat, clearing }: Names): string {
-  const what = ITEM_NAMES[item.item];
+/** Turning items face down is part of an action that has a line of its own. */
+function changeSentence({ seat, ids, damaged, exhausted }: Of<'itemsChanged'>, names: Names): string | null {
+  const [who, what] = [names.seat(seat), count(ids.length, 'item')];
+  if (damaged) return `${who} damaged ${what}.`;
+  if (damaged === false)
+    return `${who} repaired ${what}${exhausted === false ? ' and turned them face up' : ''}.`;
+  return exhausted === false ? `${who} turned ${what} face up.` : null;
+}
+function itemSentence({ item, from, to }: Of<'itemMoved'>, { seat, clearing }: Names): string | null {
+  // A character's starting items, which come with a line about the character.
+  if (from.zone === 'box') return null;
+  const what = ITEMS_IN_TEXT[item.item];
   const source: Record<ItemZone['zone'], string> = {
     supply: '',
     box: '',

@@ -1,7 +1,7 @@
 import type { Item, PlayerView } from '@root/engine';
 import { type Detail, toggleDetail } from '../lib/details.ts';
-import { count } from '../lib/names.ts';
-import { ItemIcon, itemName } from './icons.tsx';
+import { count, itemName } from '../lib/names.ts';
+import { ItemIcon } from './icons.tsx';
 
 /** In the order of the item supply, with how many there are at the start. */
 const ITEMS: Item[] = ['boot', 'bag', 'crossbow', 'hammer', 'sword', 'tea', 'coins'];
