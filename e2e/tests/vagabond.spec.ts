@@ -68,6 +68,11 @@ test('a whole game with all four factions', async ({ meet }) => {
   const result = await cats.actions.getByRole('listitem').allInnerTexts();
   expect(result).toHaveLength(4);
   for (const p of players) expect(await p.actions.getByRole('listitem').allInnerTexts()).toEqual(result);
+
+  // The result of all four is in sight, also on a laptop.
+  await cats.page.setViewportSize({ width: 1440, height: 789 });
+  const cut = () => cats.actions.evaluate((x) => x.scrollHeight - x.clientHeight);
+  await expect.poll(cut, 'cut off').toBeLessThanOrEqual(1);
 });
 
 /** Someone who gave up points for dominance or a coalition shows that instead. */
