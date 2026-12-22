@@ -2,7 +2,7 @@ import type { FrameHandler, Game, Removal, Trigger } from '../../core/module.ts'
 import type { ClearingId, Seat } from '../../core/types.ts';
 import { askForCard, discard, subjectCard } from '../../rules/cards.ts';
 import { placePieces } from '../../rules/pieces.ts';
-import { handOf, matchesClearing, suitsOf } from '../../rules/queries.ts';
+import { handOf, matchesClearing, placeName, suitsOf } from '../../rules/queries.ts';
 import { keepOf } from './board.ts';
 
 type Wounded = { at: ClearingId; count: number };
@@ -61,8 +61,3 @@ export const hospitals: FrameHandler = {
 };
 
 const warriors = (n: number) => (n === 1 ? '1 warrior' : `${n} warriors`);
-/** "Mouse 5", as on the board. */
-function placeName(g: Game, at: ClearingId): string {
-  const suit = suitsOf(g, at)[0] ?? 'clearing';
-  return `${suit.charAt(0).toUpperCase()}${suit.slice(1)} ${at.replace(/^c/, '')}`;
-}

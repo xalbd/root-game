@@ -1,0 +1,94 @@
+import {
+  type Ctx,
+  clearingAt,
+  type FrameHandler,
+  type Game,
+  type Movement,
+  type Removal,
+  type Trigger,
+} from '../../core/module.ts';
+import type { ClearingId, Frame, Seat } from '../../core/types.ts';
+import { askForCard, drawInto, giveCard, showHand, subjectCard } from '../../rules/cards.ts';
+import { handOf, matchesClearing, placeName, suitsOf } from '../../rules/queries.ts';
+import { isSympathetic } from './board.ts';
+import { gainZone, isFull } from './supporters.ts';
+
+type Outrage = {
+  /** The Alliance. */
+  seat: Seat;
+  payer: Seat;
+  /** One card for each, all still to be paid. */
+  clearings: ClearingId[];
+  why: 'removed' | 'moved';
+};
+const trigger = (g: Game, data: Outrage, because: Seat): Trigger => ({
+  because,
+  kind: 'alliance.outrage',
+  step: 'next',
+  data,
+  label: `Outrage in ${data.clearings.map((at) => placeName(g, at)).join(', ')}`,
+});
+
+/** Law 8.2.6: one card for each token. All in one trigger, since nobody cares about the order between them. */
+export function outrageAtRemoval(g: Game, seat: Seat, { pieces }: Removal): Trigger[] {
+  const lost = pieces.filter((p) => p.seat === seat && p.name === 'sympathy' && p.by !== seat);
+  return [...Map.groupBy(lost, (p) => p.by)].map(([payer, tokens]) =>
+    trigger(g, { seat, payer, clearings: tokens.map((p) => p.at), why: 'removed' }, seat),
+  );
+}
+
+/**
+ * Law 8.2.6: one card for a move, however many warriors. Whoever's warriors they are pays, even if somebody else forced
+ * them (1.5.5), so the Alliance's own warriors never cause it (FAQ on 8.2.6). A pawn is no warrior.
+ */
+export function outrageAtMove(g: Game, seat: Seat, { to, pieces }: Movement): Trigger[] {
+  const at = clearingAt(to);
+  if (at === null || !isSympathetic(g, seat, at)) return [];
+  const movers = new Set(pieces.filter((p) => p.kind === 'warrior' && p.seat !== seat).map((p) => p.seat));
+  return [...movers].map((payer) => trigger(g, { seat, payer, clearings: [at], why: 'moved' }, payer));
+}
+
+export const outrage: FrameHandler = {
+  enter(c, f) {
+    const { seat, payer, clearings, why } = f.data as Outrage;
+    const [at] = clearings;
+    if (at === undefined) return c.pop();
+    const suits = suitsOf(c, at).join(' or ');
+    const fits = (card: string) => matchesClearing(c, card, at);
+    const did = why === 'moved' ? 'moved warriors into' : 'removed sympathy from';
+    const asked = askForCard(c, {
+      seat: payer,
+      kind: 'alliance.outrage',
+      lawRef: '8.2.6',
+      prompt:
+        `Outrage! You ${did} ${placeName(c, at)}. Give the Alliance a ${suits} or bird card.` +
+        (isFull(c, seat) ? ' Their stack is full, so it will be discarded.' : ''),
+      action: 'give',
+      verb: 'Give',
+      to: gainZone(c, seat),
+      fits,
+      // Whoever has a card must give it. Everyone else is asked too, so that others can't tell before the answer.
+      ...(handOf(c, payer).some(fits)
+        ? {}
+        : { decline: 'Show your hand to the Alliance', none: `You have no ${suits} or bird card.` }),
+    });
+    // An empty hand is no secret, and there is nothing to show.
+    if (!asked) {
+      paid(c, f);
+      drawInto(c, gainZone(c, seat));
+    }
+  },
+  answer(c, f, _d, o) {
+    const { seat, payer } = f.data as Outrage;
+    paid(c, f);
+    if (o.action === 'give') return giveCard(c, payer, subjectCard(o), gainZone(c, seat));
+    showHand(c, payer, seat);
+    drawInto(c, gainZone(c, seat));
+  },
+};
+
+/** Before the card moves, so that this is over whatever happens next. */
+function paid(c: Ctx, f: Frame) {
+  const data = f.data as Outrage;
+  c.goto('next', { ...data, clearings: data.clearings.slice(1) } satisfies Outrage);
+}

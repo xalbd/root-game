@@ -8,6 +8,7 @@ export type * from './core/module.ts';
 export type * from './core/playerView.ts';
 export { validParam } from './core/runtime.ts';
 export type * from './core/types.ts';
+export type { AllianceSummary } from './factions/alliance/index.ts';
 export type { Column, EyrieEvent, EyrieSummary, Leader } from './factions/eyrie/state.ts';
 export { OFFERED_FACTIONS, TOY_FACTIONS } from './factions/index.ts';
 export type { MarquiseSummary } from './factions/marquise/index.ts';

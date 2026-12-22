@@ -1,5 +1,13 @@
 import { expect, test } from 'vitest';
-import { type FactionId, type GameEvent, getCard, rules, setUp, TOY_FACTIONS } from '../src/index.ts';
+import {
+  type FactionId,
+  type GameEvent,
+  type GameState,
+  getCard,
+  rules,
+  setUp,
+  TOY_FACTIONS,
+} from '../src/index.ts';
 import { playBots } from './bot.ts';
 import { autumnGame, realCardRules, type StubFaction, stubGame, stubRules } from './stubs/index.ts';
 
@@ -25,6 +33,14 @@ const EYRIE_TABLES: FactionId[][] = [
   ['eyrie', 'birds'],
   ['marquise', 'eyrie', 'orange'],
   ['mice', 'rogue', 'eyrie', 'cats'],
+];
+const ALLIANCE_TABLES: FactionId[][] = [
+  ['alliance', 'marquise'],
+  ['eyrie', 'alliance'],
+  ['rogue', 'alliance', 'cats'],
+  ['alliance', 'birds', 'cats', 'rogue'],
+  ['alliance', 'orange'],
+  ['marquise', 'eyrie', 'alliance'],
 ];
 const GAMES = 10;
 const MAX_STEPS = 4000;
@@ -169,6 +185,28 @@ test('so do they with the Eyrie, through every leader and every way into turmoil
       'newClutch',
     ].toSorted(),
   );
+}, 60_000);
+
+test('so do they with the Woodland Alliance', () => {
+  const kinds = new Set<string>();
+  const seen = new Set<string>();
+  for (const factions of ALLIANCE_TABLES) {
+    for (let seed = 1; seed <= 4; seed++) {
+      const on = (_s: GameState, events: GameEvent[]) => {
+        for (const e of events) {
+          if (e.type === 'piecesPlaced') seen.add(e.name);
+          if (e.type === 'piecesRemoved') for (const p of e.pieces) seen.add(`${p.name} lost`);
+          if (e.type === 'scored') seen.add(e.reason);
+        }
+      };
+      const game = playBots(realCardRules, autumnGame(factions, seed), seed, MAX_STEPS, { on });
+      for (const k of game.kinds) kinds.add(k);
+    }
+  }
+  expect(kinds).toContain('alliance.outrage');
+  for (const x of ['base-fox', 'base-rabbit', 'base-mouse'])
+    expect([...seen]).toEqual(expect.arrayContaining([x, `${x} lost`]));
+  for (const x of ['sympathy lost', 'spreading sympathy', 'organizing']) expect(seen).toContain(x);
 }, 60_000);
 
 test('so do players of the practice faction', () => {
