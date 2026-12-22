@@ -15,11 +15,12 @@ import {
   endPointlessRejoins,
   join,
   newRoom,
+  pastState,
   type Room,
   roomState,
   type Viewer,
 } from './room.ts';
-import { lastChanged, loadRoom, saveRoom } from './store.ts';
+import { lastChanged, loadRoom, positionAt, saveRoom } from './store.ts';
 
 const KEEP_ROOM_MS = 90 * 24 * 60 * 60 * 1000;
 const MAX_SOCKETS = 40;
@@ -161,6 +162,7 @@ export class GameRoom extends DurableObject<Env> {
     const viewer = viewerOf(ws);
     if (!viewer) return fail({ error: 'bad-message', detail: 'Say hello first.' });
     if (message.type === 'askToRejoin') return this.#askToRejoin(ws, message.playerId);
+    if (message.type === 'lookBack') return this.#lookBack(ws, viewer, message.version);
     const outcome =
       message.type === 'cancelRejoin'
         ? cancelRejoin(this.#room, viewer)
@@ -168,6 +170,15 @@ export class GameRoom extends DurableObject<Env> {
     if (outcome.ok) this.#commit(outcome);
     this.#tidyRejoins();
     if (!outcome.ok) this.#refuse(ws, outcome.error);
+  }
+
+  #lookBack(ws: WebSocket, viewer: Viewer, version: number) {
+    const { session } = this.#room ?? {};
+    if (!this.#room || !session) return this.#refuse(ws, { error: 'not-started' });
+    const position = positionAt(this.ctx.storage.sql, version) ?? session;
+    const past = pastState(this.#room, viewer, position.version, position.state);
+    if (past) send(ws, past);
+    else this.#refuse(ws, { error: 'refused', detail: 'too-old' });
   }
 
   async #askToRejoin(ws: WebSocket, playerId: number) {

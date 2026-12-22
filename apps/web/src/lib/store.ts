@@ -1,5 +1,5 @@
 import type { Decision } from '@root/engine';
-import type { ClientMessage, PublicLogEntry, RoomState, ServerMessage } from '@root/protocol';
+import type { ClientMessage, Past, PublicLogEntry, RoomState, ServerMessage } from '@root/protocol';
 import { create } from 'zustand';
 import { roomExists } from './api.ts';
 import { type Draft, emptyDraft, type Gesture, perform, toIntent } from './choose.ts';
@@ -32,6 +32,13 @@ interface RoomStore {
   /** This visitor said they only want to watch. */
   watching: boolean;
   draft: Draft;
+  /** The earlier position they want to see, or null for now. See lib/replay.ts. */
+  lookingAt: number | null;
+  /** The one on screen, which follows a moment later. */
+  past: Past | null;
+  askedFor: number | null;
+  asking: boolean;
+  playing: boolean;
 }
 
 const initial: RoomStore = {
@@ -44,6 +51,11 @@ const initial: RoomStore = {
   notice: null,
   watching: false,
   draft: emptyDraft,
+  lookingAt: null,
+  past: null,
+  askedFor: null,
+  asking: false,
+  playing: false,
 };
 
 export const useRoom = create<RoomStore>(() => initial);
@@ -66,7 +78,8 @@ export function enterRoom(code: string) {
       return usedToken ?? usedPending;
     },
     onMessage: (m) => receive(code, m),
-    onStatus: (status) => set(status === 'live' ? { status } : { status, busy: false }),
+    onStatus: (status) =>
+      set(status === 'live' ? { status } : { status, busy: false, asking: false, askedFor: null }),
     onRefused: async () => {
       if (!(await roomExists(code)) && useRoom.getState().code === code) giveUp();
     },
@@ -99,6 +112,10 @@ export function receive(code: string, m: ServerMessage) {
     set({ room: m, log: next, busy: false, ...(newDecision ? { draft: emptyDraft } : {}) });
     return;
   }
+  if (m.type === 'past') {
+    set(({ lookingAt }) => ({ asking: false, past: lookingAt === null ? null : m }));
+    return;
+  }
   if (m.type === 'rejoinAsked') {
     savePending(code, m.token);
     usedPending = m.token;
@@ -116,7 +133,12 @@ export function receive(code: string, m: ServerMessage) {
     set({ busy: false, notice: REJOIN_GONE });
     return reconnect();
   }
-  set({ busy: false, notice: errorText(m) });
+  const { asking } = useRoom.getState();
+  set({
+    busy: false,
+    notice: errorText(m),
+    ...(asking ? { asking: false, lookingAt: null, past: null } : {}),
+  });
   if (m.error === 'bad-token') {
     rejectToken(code, usedToken);
     reconnect();
@@ -134,9 +156,12 @@ export function send(message: ClientMessage) {
   if (connection?.send(message)) set({ busy: true, notice: null });
 }
 
+/** For something that changes nothing, so the player needn't wait for the answer. */
+export const ask = (message: ClientMessage): boolean => connection?.send(message) ?? false;
+
 /** The question that the player can answer right now. */
-export function openDecision({ room, busy, status } = useRoom.getState()): Decision | null {
-  if (!room || room.readOnly || busy || status !== 'live') return null;
+export function openDecision({ room, busy, status, lookingAt } = useRoom.getState()): Decision | null {
+  if (!room || room.readOnly || busy || status !== 'live' || lookingAt !== null) return null;
   return room.view?.decisions[0] ?? null;
 }
 

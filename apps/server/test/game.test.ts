@@ -2,6 +2,7 @@ import { evictDurableObject, runDurableObjectAlarm, runInDurableObject } from 'c
 import type { Json, LogEntry, Param, Seat } from '@root/engine';
 import { CLOSE_REPLACED, type RoomState } from '@root/protocol';
 import { expect, test, vi } from 'vitest';
+import { loadRoom } from '../src/store.ts';
 import {
   attackIntoAmbush,
   createRoom,
@@ -434,7 +435,7 @@ test('one refusal ends an undo request', async () => {
   expect(game.spectator.latest.version).toBe(1);
 });
 
-test('old history is deleted, and a move writes few rows', async () => {
+test('every position is kept, few are loaded, and a move writes few rows', async () => {
   const game = await startGame();
   const written = await runInDurableObject(stubOf(game.code), (_, { storage }) => {
     const rows = { total: 0 };
@@ -455,9 +456,72 @@ test('old history is deleted, and a move writes few rows', async () => {
     const move = options.find((o) => o.action === 'move');
     await play(game, now, move?.id ?? 'end', move && 1);
   }
-  expect(await count(game.code, 'snapshots')).toBe(40);
+  expect(await count(game.code, 'snapshots')).toBe(50);
   expect(await count(game.code, 'log')).toBe(51);
-  expect(written.total).toBe(50 * 3 + 10); // meta, snapshot and log each time, then one deletion
+  expect(written.total).toBe(50 * 3); // meta, snapshot and log each time
+
+  await evictDurableObject(stubOf(game.code));
+  await Tab.enter(game.code);
+  const loaded = await runInDurableObject(stubOf(game.code), (_, { storage }) =>
+    loadRoom(storage.sql)?.session?.history.map((h) => h.version),
+  );
+  expect(loaded).toEqual(Array.from({ length: 40 }, (_, i) => i + 10));
+});
+
+/** Asks for a position and waits for it. */
+async function lookBack(tab: Tab, version: number) {
+  const before = tab.messages.length;
+  tab.send({ type: 'lookBack', version });
+  await until(() => tab.messages.length > before);
+  const reply = tab.messages.at(-1);
+  if (reply?.type !== 'past') throw new Error(`expected the past, got ${reply?.type}`);
+  return reply;
+}
+
+test('looking back shows what the same seat saw then, and tells nobody else', async () => {
+  const game = await startGame();
+  const seen = game.all.map((tab) => [tab.latest]);
+  for (const [who, option] of [
+    [0, 'draw'],
+    [0, 'recruit'],
+    [0, 'end'],
+    [1, 'draw'],
+  ] as const) {
+    await play(game, who, option);
+    game.all.forEach((tab, i) => {
+      seen[i]?.push(tab.latest);
+    });
+  }
+  await evictDurableObject(stubOf(game.code));
+  const all = [
+    await Tab.enter(game.code, token(game, 0)),
+    await Tab.enter(game.code, token(game, 1)),
+    await Tab.enter(game.code),
+  ];
+  const order = [seat(game, 0), seat(game, 1), game.spectator].map((tab) => game.all.indexOf(tab));
+  for (const [i, tab] of all.entries()) {
+    for (const [version, then] of (seen[order[i] as number] ?? []).entries()) {
+      const told = all.map((t) => t.messages.length);
+      expect(await lookBack(tab, version)).toEqual({
+        type: 'past',
+        version,
+        view: { ...then.view, decisions: [] },
+      });
+      expect(all.map((t) => t.messages.length)).toEqual(told.map((n, k) => (k === i ? n + 1 : n)));
+    }
+  }
+});
+
+test('what was taken back is gone, and the next position that exists is shown', async () => {
+  const game = await startGame();
+  await play(game, 0, 'recruit');
+  seat(game, 0).undo();
+  await sync(game.all, 2);
+  await play(game, 0, 'draw');
+  expect((await lookBack(game.spectator, 0)).version).toBe(2);
+  expect((await lookBack(game.spectator, 1)).view.seats[0]?.supply.warrior).toBe(8);
+  // Later than now is now.
+  expect((await lookBack(game.spectator, 99)).version).toBe(3);
 });
 
 test('a game from other rules can be watched but not played', async () => {

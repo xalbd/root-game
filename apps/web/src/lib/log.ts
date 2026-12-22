@@ -30,6 +30,8 @@ export interface LogLine {
 /** One thing a player did, with everything that followed from it. */
 export interface LogGroup {
   key: number;
+  /** Of the game once this had happened. */
+  version: number;
   /** Whose action it was, or null for the game itself. */
   seat: Seat | null;
   kind: 'turn' | 'action' | 'undo' | 'rejoin';
@@ -41,10 +43,12 @@ export function groupLog(log: PublicLogEntry[], names: Names): LogGroup[] {
   const groups: LogGroup[] = [];
   let inBattle = false;
 
+  let version = 0;
   const add = (seat: Seat | null, kind: LogGroup['kind'], text: string, isUndone: boolean) =>
-    groups.push({ key: groups.length, seat, kind, lines: [{ text, undone: isUndone }] });
+    groups.push({ key: groups.length, version, seat, kind, lines: [{ text, undone: isUndone }] });
 
   for (const entry of log) {
+    version = entry.version;
     if (entry.type === 'undo') {
       add(entry.seat, 'undo', undoText(names.seat(entry.seat), entry.agreed), false);
       inBattle = false;

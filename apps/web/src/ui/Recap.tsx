@@ -10,10 +10,12 @@ interface Props {
   you: Seat | null;
   seats: Seat[];
   names: Names;
+  /** Shows it on the table, if it can. */
+  onWatch: (() => void) | null;
 }
 
 /** What happened while you waited. It comes up when your turn begins, and stays until you close it or the turn ends. */
-export function Recap({ log, you, seats, names }: Props) {
+export function Recap({ log, you, seats, names, onWatch }: Props) {
   const [closed, setClosed] = useState(0);
   const recap = useMemo(
     () => (you === null ? null : recapFor(log, you, seats, names)),
@@ -29,9 +31,16 @@ export function Recap({ log, you, seats, names }: Props) {
         <h2 id="recap-title" className="text-sm font-semibold">
           Since your last turn
         </h2>
-        <button type="button" className="btn" onClick={() => setClosed(recap.turn)}>
-          Close
-        </button>
+        <div className="flex gap-1">
+          {onWatch && (
+            <button type="button" className="btn" onClick={onWatch}>
+              Watch it
+            </button>
+          )}
+          <button type="button" className="btn" onClick={() => setClosed(recap.turn)}>
+            Close
+          </button>
+        </div>
       </header>
       <div className="relative grid min-h-0 content-start gap-2.5 overflow-y-auto p-3 text-sm">
         {recap.losses && <p className="font-semibold">{recap.losses}</p>}

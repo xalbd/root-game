@@ -4,9 +4,8 @@ import { clearTurn, tellTurn } from '../lib/notify.ts';
 import type { Headline } from '../lib/waiting.ts';
 import { LawRef } from './LawRef.tsx';
 
-export function Banner({ headline, turn }: { headline: Headline; turn: PlayerView['turn'] | null }) {
-  const { tone, title, detail, lawRef, tab } = headline;
-
+/** Says how things stand on the browser's tab, and in a notification. */
+export function useTabTitle({ tone, title, tab }: Headline) {
   useEffect(() => {
     document.title = `${tab} · Root`;
   }, [tab]);
@@ -17,7 +16,10 @@ export function Banner({ headline, turn }: { headline: Headline; turn: PlayerVie
     if (isMine) tellTurn(title);
     else clearTurn();
   }, [isMine, title]);
+}
 
+export function Banner({ headline, turn }: { headline: Headline; turn: PlayerView['turn'] | null }) {
+  const { tone, title, detail, lawRef } = headline;
   const loud = tone === 'you' || tone === 'over';
   return (
     <section
@@ -42,7 +44,7 @@ export function Banner({ headline, turn }: { headline: Headline; turn: PlayerVie
   );
 }
 
-const PHASES = { birdsong: 'Birdsong', daylight: 'Daylight', evening: 'Evening' };
+export const PHASES = { birdsong: 'Birdsong', daylight: 'Daylight', evening: 'Evening' };
 
 /** Where the turn is, in its three phases. */
 function Phases({ turn }: { turn: PlayerView['turn'] }) {

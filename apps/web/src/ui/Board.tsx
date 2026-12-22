@@ -1,8 +1,10 @@
 import type { ClearingId, MapInfo, PlayerView } from '@root/engine';
+import type { PublicLogEntry } from '@root/protocol';
 import { useMemo, useRef } from 'react';
 import { clearingOfThing, clearingThing, type Marks, type Thing } from '../lib/choose.ts';
 import { MAP } from '../lib/drop.ts';
 import type { Names } from '../lib/names.ts';
+import { useRoom } from '../lib/store.ts';
 import { between, type Layout, layoutFor } from './boardGeometry.ts';
 import { Clearing } from './Clearing.tsx';
 import { Forest } from './Forest.tsx';
@@ -20,18 +22,21 @@ interface Props {
   /** False when there is nothing for this viewer to choose. */
   active: boolean;
   onThing: (thing: Thing) => void;
+  log: PublicLogEntry[];
 }
 
 /** Below this width in pixels, text on the landscape board would be too small to read. */
 const NARROW = 600;
 
-export function Board({ map, view, names, marks, battleAt, active, onThing }: Props) {
+export function Board({ map, view, names, marks, battleAt, active, onThing, log }: Props) {
   const ref = useRef<SVGSVGElement>(null);
   const narrow = useIsNarrow(ref, NARROW);
   const layout = useMemo(() => layoutFor(map, narrow), [map, narrow]);
   const scenery = useMemo(() => <Scenery map={map} layout={layout} />, [map, layout]);
   const [from, to] = [marks.arrow?.from, marks.arrow?.to].map((x) => (x ? clearingOfThing(x) : null));
   const drop = useDrop(MAP);
+  // Going back in time or returning isn't something that happened, so nothing moves.
+  const time = useRoom(({ past }) => (past ? 'past' : 'now'));
   return (
     // biome-ignore lint/a11y/useSemanticElements: a fieldset can't hold SVG content
     <svg
@@ -68,7 +73,7 @@ export function Board({ map, view, names, marks, battleAt, active, onThing }: Pr
           {...{ view, names, marks, onThing }}
         />
       ))}
-      <Motions {...{ map, view, layout }} />
+      <Motions key={time} {...{ map, view, layout, log }} />
       {from && to && <Arrow layout={layout} from={from} to={to} />}
     </svg>
   );

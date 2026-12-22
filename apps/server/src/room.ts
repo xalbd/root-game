@@ -2,6 +2,7 @@ import {
   answerUndo,
   applyIntent,
   type FactionId,
+  type GameState,
   type LogEntry,
   logRejoin,
   MAX_PLAYERS,
@@ -22,6 +23,7 @@ import type {
   ClientMessage,
   ErrorCode,
   ErrorReply,
+  Past,
   PublicLogEntry,
   RejoinEnd,
   RoomState,
@@ -88,7 +90,7 @@ export interface Change {
 }
 export type Outcome = ({ ok: true } & Change) | { ok: false; error: ErrorReply };
 /** What only players can do. */
-export type Action = Exclude<ClientMessage, { type: 'hello' | 'askToRejoin' | 'cancelRejoin' }>;
+export type Action = Exclude<ClientMessage, { type: 'hello' | 'askToRejoin' | 'cancelRejoin' | 'lookBack' }>;
 
 const refuse = (error: ErrorCode, detail?: string): Outcome & { ok: false } => ({
   ok: false,
@@ -338,6 +340,17 @@ export function roomState(
     },
     rejoin: { mine: mine ? publicRejoin(mine) : null, toAnswer: toAnswer.map(publicRejoin) },
   };
+}
+
+/** An earlier position as this viewer could see it then. Null if the current rules can't read it. */
+export function pastState(room: Room, viewer: Viewer, version: number, state: GameState): Past | null {
+  const seat = room.players.find((p) => p.id === viewer.playerId)?.seat ?? null;
+  try {
+    return { type: 'past', version, view: { ...viewFor(state, seat), decisions: [] } };
+  } catch (error) {
+    if (room.readOnly) return null;
+    throw error;
+  }
 }
 
 function redactEntry({ state }: Session, entry: LogEntry, viewer: Seat | null): PublicLogEntry {

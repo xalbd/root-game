@@ -9,9 +9,13 @@ interface Props {
   you: Seat | null;
   /** On a phone, whether it is on screen. */
   shown: boolean;
+  /** Shows the table as it was at this version. */
+  onLookBack: (version: number) => void;
+  /** The same for one step before now. */
+  onLatest: (() => void) | null;
 }
 
-export function Log({ groups, seats, you, shown: isShown }: Props) {
+export function Log({ groups, seats, you, shown: isShown, onLookBack, onLatest }: Props) {
   const [recent, setRecent] = useState(false);
   const since = sinceLastTurn(groups, you);
   const shown = recent && since !== null ? groups.filter((g) => g.key >= since) : groups;
@@ -40,6 +44,15 @@ export function Log({ groups, seats, you, shown: isShown }: Props) {
             {recent ? 'Show the whole game' : 'Show since your last turn'}
           </button>
         )}
+        {onLatest && (
+          <button
+            type="button"
+            className="cursor-pointer text-xs underline underline-offset-2 max-lg:min-h-9"
+            onClick={onLatest}
+          >
+            Look back
+          </button>
+        )}
       </div>
       {/* Only the newest line is announced. Reading out every change to a long list would never end. */}
       <p aria-live="polite" className="sr-only">
@@ -47,14 +60,27 @@ export function Log({ groups, seats, you, shown: isShown }: Props) {
       </p>
       <ol ref={list} className="relative grid min-h-0 flex-1 content-start gap-2 overflow-y-auto p-3 text-sm">
         {shown.map((g) => (
-          <Group key={g.key} group={g} faction={seats.find((s) => s.seat === g.seat)?.faction} />
+          <Group
+            key={g.key}
+            group={g}
+            onLookBack={onLookBack}
+            faction={seats.find((s) => s.seat === g.seat)?.faction}
+          />
         ))}
       </ol>
     </section>
   );
 }
 
-function Group({ group: { kind, lines }, faction }: { group: LogGroup; faction: string | undefined }) {
+function Group({
+  group: { kind, lines, version },
+  faction,
+  onLookBack,
+}: {
+  group: LogGroup;
+  faction: string | undefined;
+  onLookBack: (version: number) => void;
+}) {
   const turn = kind === 'turn';
   return (
     <li
@@ -75,6 +101,15 @@ function Group({ group: { kind, lines }, faction }: { group: LogGroup; faction: 
                 <span className="sr-only">Taken back: </span>
                 <s>{text}</s>
               </>
+            ) : turn && i === 0 ? (
+              <button
+                type="button"
+                title="See the table as it was then"
+                className="cursor-pointer text-left underline decoration-line underline-offset-2 hover:decoration-ink"
+                onClick={() => onLookBack(version)}
+              >
+                {text}
+              </button>
             ) : (
               text
             )}

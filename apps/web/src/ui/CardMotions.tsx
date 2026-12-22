@@ -1,11 +1,11 @@
 import type { Seat, Zone } from '@root/engine';
+import type { PublicLogEntry } from '@root/protocol';
 import { type CSSProperties, useEffect, useRef, useState } from 'react';
 import { cardArt } from '../lib/art.ts';
 import { thingOf } from '../lib/choose.ts';
 import { wasDropped } from '../lib/drag.ts';
 import { DISCARD, seatSpot } from '../lib/drop.ts';
 import { cardMotionsSince } from '../lib/motion.ts';
-import { useRoom } from '../lib/store.ts';
 
 /** How long one card takes, as in styles.css, and how long after it the next one starts. */
 const LASTS = 600;
@@ -22,8 +22,7 @@ interface Flight {
 }
 
 /** Cards on their way over a table that already shows where they ended up. Those that are hidden show their back. */
-export function CardMotions({ you }: { you: Seat | null }) {
-  const log = useRoom((room) => room.log);
+export function CardMotions({ log, you }: { log: PublicLogEntry[]; you: Seat | null }) {
   const seen = useRef(log.length);
   const [flights, setFlights] = useState<Flight[]>([]);
 
