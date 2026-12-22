@@ -154,7 +154,9 @@ export async function choose(player: Person) {
     const best = Math.min(...names.map(taste));
     const good = names.filter((name) => taste(name) === best);
     const name = good[Math.floor(Math.random() * good.length)] as string;
-    await actions.getByRole('button', { name, exact: true }).and(actions.locator(':enabled')).first().click();
+    // Several can have the same name, such as two damaged boots. Pressing one that is chosen would take it back.
+    const free = actions.locator(':enabled:not([aria-pressed=true])');
+    await actions.getByRole('button', { name, exact: true }).and(free).first().click();
   }
   if (player.choices === choices)
     throw new Error(`No choice after ${MAX_CLICKS} clicks.\n${await player.story()}`);
