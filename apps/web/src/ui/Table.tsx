@@ -249,7 +249,8 @@ export function Table({ room, view: current }: { room: RoomState; view: PlayerVi
       </div>
       <TopBar room={room} undo={!isPhone && undo} />
       <CardMotions key={past ? 'past' : 'now'} log={log} you={view.you} />
-      <OnTheSpot {...{ decision, draft, view, names, warning, disabled }} onGesture={gesture} />
+      {/* A phone has the actions on screen already, and this would cover the map. */}
+      {!isPhone && <OnTheSpot {...{ decision, draft, view, names, warning, disabled }} onGesture={gesture} />}
       <HeldThing view={view} names={names} />
     </main>
   );
