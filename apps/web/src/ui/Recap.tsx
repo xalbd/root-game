@@ -4,6 +4,7 @@ import { useMemo, useState } from 'react';
 import type { Names } from '../lib/names.ts';
 import { pointsText, recapFor } from '../lib/recap.ts';
 import { PlayerMark } from './PlayerMark.tsx';
+import { WithCards } from './WithCards.tsx';
 
 interface Props {
   log: PublicLogEntry[];
@@ -56,7 +57,9 @@ export function Recap({ log, you, seats, names, onWatch }: Props) {
                 <ul>
                   {did.length === 0 && <li className="text-muted">Nothing on the map</li>}
                   {did.map((deed) => (
-                    <li key={deed}>{deed}</li>
+                    <li key={deed}>
+                      <WithCards text={deed} />
+                    </li>
                   ))}
                 </ul>
               </div>

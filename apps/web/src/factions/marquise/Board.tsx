@@ -6,6 +6,7 @@ import { BoardPiece } from '../../ui/board/BoardPiece.tsx';
 import { CraftedBox } from '../../ui/board/CraftedBox.tsx';
 import { Phase } from '../../ui/board/Phase.tsx';
 import { spaceState, TrackSpace } from '../../ui/board/TrackSpace.tsx';
+import { useAsked } from '../../ui/board/useAsked.ts';
 import { SuitIcon } from '../../ui/icons.tsx';
 import { PieceIcon } from '../../ui/PieceIcon.tsx';
 import type { PanelProps } from '../types.ts';
@@ -21,6 +22,7 @@ export function MarquiseBoard({ seat, phase, onCard }: PanelProps) {
   const { draw, turn } = seat.summary as MarquiseSummary;
   const { supply } = seat;
   const own = { seat: seat.seat, faction: seat.faction };
+  const isMarching = useAsked().decision?.kind === 'marquise.march';
   return (
     <div className="grid min-h-0 flex-1 grid-cols-[18rem_minmax(0,1fr)_7.75rem] gap-1.5">
       <div className="grid content-between gap-1">
@@ -35,14 +37,21 @@ export function MarquiseBoard({ seat, phase, onCard }: PanelProps) {
             <BoardAction action="recruit">Recruit</BoardAction>
             <BoardAction action="build">Build</BoardAction>
             <BoardAction action="overwork">Overwork</BoardAction>
-            <BoardAction action="extraAction" className="board-space col-span-3">
-              <SuitIcon suit="bird" className="size-4" /> Bird card here: 1 more action
-            </BoardAction>
+            {isMarching ? (
+              // As high as the space for a card, which can't be used during a March.
+              <span className="col-span-3 grid *:justify-center">
+                <MoveOn isTurn />
+              </span>
+            ) : (
+              <BoardAction action="extraAction" className="board-space col-span-3">
+                <SuitIcon suit="bird" className="size-4" /> Bird card here: 1 more action
+              </BoardAction>
+            )}
           </div>
         </Phase>
         <Phase phase="evening" now={phase}>
           <span className="flex-1">Draw {count(draw, 'card')}, keep 5</span>
-          <MoveOn idle="End turn" isTurn={phase !== null} />
+          <MoveOn idle="End turn" isTurn={phase !== null && !isMarching} />
         </Phase>
       </div>
       <BuildingTracks seat={seat} />

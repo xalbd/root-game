@@ -21,6 +21,8 @@ export function getDeck(id: string): CardInfo[] {
   return d;
 }
 /** Also accepts ids of cards from outside the deck, such as quests, which have no `CardInfo`. */
+/** Of every deck. */
+export const allCards = (): CardInfo[] => [...cards.values()];
 export const findCard = (id: CardId): CardInfo | undefined => cards.get(id);
 export function getCard(id: CardId): CardInfo {
   const c = cards.get(id);
