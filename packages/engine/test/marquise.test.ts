@@ -346,6 +346,20 @@ describe('field hospitals', () => {
     expect(s.asked).toEqual(['0 turn.action']);
     expect(actionsLeft(s)).toBe(3);
   });
+  test('law 1.4.2: the card drawn for that warrior can heal it, even from an empty hand', () => {
+    const arrange = (x: GameState) => {
+      put(x, 0, 'keep', 'a1');
+      put(x, 0, 'warrior', 'b2', 2);
+      craftFor(x, 0, 'tax-1');
+      deal(x, 0, 'make-tea-3');
+      x.hands[0] = [];
+      x.deck.push('make-tea-3');
+    };
+    const s = daylight(arrange).answer('use:tax-1:b2');
+    expect(s.asked).toEqual(['0 marquise.hospitals']);
+    s.answer('heal:make-tea-3');
+    expect([warriors(s, 'a1'), warriors(s, 'b2')]).toEqual([1, 1]);
+  });
   test('law 6.2.3: warriors lost in battle, as defender in the turn of another', () => {
     const s = visiting(
       (x) => {

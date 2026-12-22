@@ -128,7 +128,10 @@ export interface Hooks {
   forbidsPlacing?(g: Game, self: Self, who: Seat, at: ClearingId): boolean;
   /** Law 9.2.3. */
   movesWithoutRule?(g: Game, self: Self): boolean;
-  /** For a faction whose moves cost or carry something extra (Law 9.2.9.2.2, 9.2.9.3.2). */
+  /**
+   * For a faction whose moves cost or carry something extra (Law 9.2.9.2.2, 9.2.9.3.2). Crafted cards use these too,
+   * so what only the faction's own action costs (9.5.1) belongs in its menu.
+   */
   ownMoves?: {
     options(g: Game, self: Self, from: ((at: ClearingId) => boolean) | undefined): Option[];
     take(c: Ctx, self: Self, o: Option, param: Json | undefined): void;

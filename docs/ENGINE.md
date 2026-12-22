@@ -119,7 +119,8 @@ Names in *italics* are hooks.
 | **Vagabond** 9.2.1, 9.5.8 | `crafters` from hammers, `activate` |
 | 9.2.2 Pawn | piece kind `pawn`; never in a removal |
 | 9.2.2.1 Full removal | *onRemoved*, `wiped` |
-| 9.2.3 Nimble, 9.5.1 Move | *movesWithoutRule*, *ownMoves* |
+| 9.2.3 Nimble | *movesWithoutRule* |
+| 9.5.1 Move, 9.2.9.3.2 Hostile clearings | *ownMoves* with only the extra boot. The first boot is paid in your own menu, since Cobbler moves without it |
 | 9.2.4 Defenseless | *isDefenseless* |
 | 9.2.6 Rolled hits | *maxRolledHits* |
 | 9.2.7, 9.2.9.2.4 Taking hits | *absorbs* |
@@ -146,7 +147,7 @@ Names in *italics* are hooks.
 | Sappers | *battleAction* after the roll, as defender, `addHits`, `discard` |
 | Brutal Tactics | *battleAction* after the roll, as attacker, `addHits`, `score` for the defender |
 | Scouting Party | *ignoresAmbush* |
-| Better Burrow Bank | *phaseAction* Birdsong `start`, `drawCards` twice |
+| Better Burrow Bank | *phaseAction* Birdsong `start`, `drawCards`, then a frame that asks which enemy draws |
 | Royal Claim | *phaseAction* Birdsong `any`, `ruledBy`, `score`, `discard` |
 | Stand and Deliver! | *phaseAction* Birdsong `any`, `takeRandomCard`, `score` for the other player |
 | Command Warren | *phaseAction* Daylight `start`, `battleOptions`, `takeBattle` |

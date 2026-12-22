@@ -15,7 +15,7 @@ import {
   type Seat,
   viewFor,
 } from '../src/index.ts';
-import { stubGame, stubRules } from './stubs/index.ts';
+import { autumnGame, realCardRules, stubGame, stubRules } from './stubs/index.ts';
 
 /** One rule at a time, on a board the test has arranged. Everybody starts without cards and pieces on the map. */
 
@@ -34,28 +34,44 @@ const lab: FrameHandler = {
 };
 const PASS = { id: 'pass', action: 'pass', label: 'Pass' };
 
-export const sceneRules: Rules = { ...stubRules, handlers: { ...stubRules.handlers, lab } };
+const withLab = (rules: Rules): Rules => ({ ...rules, handlers: { ...rules.handlers, lab } });
+export const sceneRules = withLab(stubRules);
+/** Where a scene takes place: the small map with made-up cards, unless you say otherwise. */
+export interface World {
+  rules: Rules;
+  game: (factions: FactionId[]) => GameState;
+}
+const stubWorld: World = { rules: sceneRules, game: stubGame };
+/** The Autumn map with the base deck and the effects of the app. */
+export const autumnWorld: World = { rules: withLab(realCardRules), game: autumnGame };
 
 export class Scene {
   state: GameState;
   /** From the latest answer. */
   events: GameEvent[];
   readonly all: GameEvent[];
+  readonly #rules: Rules;
   #version = 0;
 
-  constructor(factions: FactionId[], arrange: (s: GameState) => void, run: Act = () => {}) {
-    const s = stubGame(factions);
+  constructor(
+    factions: FactionId[],
+    arrange: (s: GameState) => void,
+    run: Act = () => {},
+    { rules, game }: World = stubWorld,
+  ) {
+    this.#rules = rules;
+    const s = game(factions);
     s.deck.push(...s.hands.flat());
     s.hands = s.hands.map(() => []);
     s.stack = [{ id: 0, kind: 'lab', step: 'act', data: null }];
     arrange(s);
     act = run;
-    ({ state: this.state, events: this.events } = begin(s, 0, sceneRules));
+    ({ state: this.state, events: this.events } = begin(s, 0, this.#rules));
     this.all = [...this.events];
   }
 
   get g() {
-    return { s: this.state, rules: sceneRules };
+    return { s: this.state, rules: this.#rules };
   }
   /** What is asked, as `seat kind`. */
   get asked(): string[] {
@@ -73,7 +89,7 @@ export class Scene {
     const d = this.decision(seat);
     const intent = { decisionId: d.id, optionId, ...(param === undefined ? {} : { param }) };
     const saved = JSON.parse(JSON.stringify(this.state)) as GameState;
-    const r = step(saved, this.#version++, d.seat, intent, sceneRules);
+    const r = step(saved, this.#version++, d.seat, intent, this.#rules);
     if (!r.ok) throw new Error(`${r.error}: ${optionId} is not among ${this.options(seat)}`);
     this.state = r.state;
     this.events = r.events;
@@ -82,10 +98,10 @@ export class Scene {
   }
   /** Everything one viewer is sent, as text. */
   sentTo(viewer: Seat | null): string {
-    const events = this.events.map((e) => redactEvent(this.state, e, viewer, sceneRules));
-    return JSON.stringify([viewFor(this.state, viewer, sceneRules), events]);
+    const events = this.events.map((e) => redactEvent(this.state, e, viewer, this.#rules));
+    return JSON.stringify([viewFor(this.state, viewer, this.#rules), events]);
   }
-  view = (viewer: Seat | null) => viewFor(this.state, viewer, sceneRules);
+  view = (viewer: Seat | null) => viewFor(this.state, viewer, this.#rules);
   find<T extends GameEvent['type']>(type: T): Extract<GameEvent, { type: T }>[] {
     return this.all.filter((e): e is Extract<GameEvent, { type: T }> => e.type === type);
   }
