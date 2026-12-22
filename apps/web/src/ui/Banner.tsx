@@ -19,14 +19,18 @@ export function useTabTitle({ tone, title, tab }: Headline, isAnswered = false) 
   }, [isMine, title]);
 }
 
+/** So many characters fit beside the phases on a laptop. */
+const ONE_LINE = 52;
+
 export function Banner({ headline, turn }: { headline: Headline; turn: PlayerView['turn'] | null }) {
   const { tone, title, detail, lawRef } = headline;
+  const isLong = (detail?.length ?? 0) > ONE_LINE;
   const loud = tone === 'you' || tone === 'over';
   return (
     <section
       aria-label="Whose turn it is"
       aria-live="polite"
-      className={`flex min-h-12 flex-wrap items-center gap-x-4 gap-y-0.5 rounded-lg border-2 px-4 py-1.5 lg:min-h-10 lg:flex-nowrap lg:py-0.5 ${
+      className={`flex min-h-12 flex-wrap items-center gap-x-4 gap-y-0.5 rounded-lg border-2 px-4 py-1.5 lg:min-h-10 lg:flex-nowrap lg:py-0 ${
         loud ? 'phases-on-ink border-ink bg-ink text-panel' : 'border-line bg-panel'
       }`}
     >
@@ -35,9 +39,10 @@ export function Banner({ headline, turn }: { headline: Headline; turn: PlayerVie
         {title}
       </h2>
       <p
-        // All of it is in the panel beside the map. Two lines would push the map down.
+        // All of it is in the panel beside the map. Two small lines are as high as a large one with its margins, so the
+        // map stays where it is.
         title={detail}
-        className={`text-base leading-snug lg:truncate ${tone === 'you' ? 'max-lg:hidden' : ''}`}
+        className={`lg:line-clamp-2 ${isLong ? 'text-base leading-snug lg:text-sm lg:leading-4' : 'text-base leading-snug'} ${tone === 'you' ? 'max-lg:hidden' : ''}`}
       >
         {detail}
       </p>
