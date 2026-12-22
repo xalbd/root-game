@@ -50,7 +50,7 @@ Extra card draws: one for each base on the map.
 | Tinker | boot, torch, bag, hammer | Day Labor | torch |
 | Ranger | boot, torch, crossbow, sword | Hideout | torch |
 
-- **Steal**: take a random card from a player in your clearing.
+- **Steal**: take a random card from a player with faction pieces in your clearing.
 - **Day Labor**: take a card matching your clearing from the discard pile.
 - **Hideout**: repair three items, then immediately end Daylight.
 
