@@ -176,7 +176,12 @@ function pawnMove(c: Ctx, seat: Seat, o: Option, along: { seat: Seat; count: num
 
 const actions = (g: Game, seat: Seat): Option[] => {
   const here = clearingOf(g, seat);
-  if (here === null) return moveOptions(g, seat);
+  // Law 9.5.1: this action takes a boot of its own. A card that lets him move doesn't.
+  const boots = ready(g, seat, 'boot').length;
+  const moves = moveOptions(g, seat).filter(
+    (o) => o.to?.at === 'clearing' && boots > bootsFor(g, seat, o.to.clearing),
+  );
+  if (here === null) return moves;
   const option = (id: string, target?: Seat): Option => ({
     id: target === undefined ? id : `${id}:${target}`,
     action: id,
@@ -185,7 +190,7 @@ const actions = (g: Game, seat: Seat): Option[] => {
   });
   const { ruin } = at(g, here);
   return [
-    ...moveOptions(g, seat),
+    ...moves,
     ...(ready(g, seat, 'sword').length > 0 ? battleOptions(g, seat) : []),
     ...(ruin && ready(g, seat, 'torch').length > 0 ? [option('explore')] : []),
     ...(ready(g, seat, 'crossbow').length > 0
@@ -234,6 +239,7 @@ const daylight: FrameHandler = {
     const pay = (item: Item) => exhaust(c, seat, [ready(c, seat, item)[0]?.id ?? '']);
     switch (o.action) {
       case 'move':
+        pay('boot');
         return takeMove(c, seat, o, param);
       case 'craft':
         return craftCard(c, seat, o);
@@ -330,8 +336,9 @@ const travel: FrameHandler = {
 /** Unlike the Vagabond, he borrows from anyone who isn't hostile, so that random games often get to it. */
 const alliesAt = (g: Game, seat: Seat, place: ClearingId): Seat[] =>
   enemiesOf(g, seat).filter((x) => relation(g, seat, x) !== 'hostile' && warriorsAt(g, place, x) > 0);
+/** Law 9.2.9.3.2: what any move into a hostile clearing takes. */
 const bootsFor = (g: Game, seat: Seat, to: ClearingId): number =>
-  enemiesOf(g, seat).some((x) => relation(g, seat, x) === 'hostile' && warriorsAt(g, to, x) > 0) ? 2 : 1;
+  enemiesOf(g, seat).some((x) => relation(g, seat, x) === 'hostile' && warriorsAt(g, to, x) > 0) ? 1 : 0;
 
 const helpers = (g: Game, seat: Seat, b: Battle) =>
   alliesAt(g, seat, b.at).filter((x) => x !== b.defender && relation(g, seat, b.defender) !== 'ally');
@@ -460,11 +467,13 @@ export const rogue: FactionModule<Own, Events> = {
       take(c, { seat }, o) {
         const to = clearingAt(o.to as Location) ?? '';
         const boots = ready(c, seat, 'boot').slice(0, bootsFor(c, seat, to));
-        exhaust(
-          c,
-          seat,
-          boots.map((i) => i.id),
-        );
+        if (boots.length > 0) {
+          exhaust(
+            c,
+            seat,
+            boots.map((i) => i.id),
+          );
+        }
         const from = clearingAt(o.from as Location);
         if (from && alliesAt(c, seat, from).length > 0)
           c.push('rogue.travel', 'ask', { seat, option: o } as never);

@@ -17,7 +17,6 @@ import {
   craftOptions,
   discard,
   drawAndDiscard,
-  handOf,
   inClearing,
   inSupply,
   matchesClearing,
@@ -176,7 +175,8 @@ export const cats: FactionModule = {
   hooks: {
     forbidsPlacing: (g, { seat }, _who, at) => keepOf(g, seat) === at,
     onRemoved(g, { seat }, { pieces }) {
-      if (keepOf(g, seat) === undefined || handOf(g, seat).length === 0) return [];
+      // Even with an empty hand, because an effect such as Tax Collector draws before this is resolved.
+      if (keepOf(g, seat) === undefined) return [];
       return pieces
         .filter((p) => p.seat === seat && p.kind === 'warrior')
         .map(
