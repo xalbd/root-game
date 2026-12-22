@@ -12,6 +12,7 @@ import {
   askToRejoin,
   type Change,
   cancelRejoin,
+  declineInTime,
   endPointlessRejoins,
   join,
   newRoom,
@@ -117,14 +118,18 @@ export class GameRoom extends DurableObject<Env> {
 
   /**
    * Set when the room is created. If it was used since, wait again, so that moves needn't touch it. Requests to
-   * rejoin bring it forward, so that whoever is waiting hears when time is up.
+   * rejoin bring it forward, so that whoever is waiting hears when time is up. So does an ambush that a player said no
+   * to in advance.
    */
   override async alarm() {
     if (!this.#room) return;
     this.#tidyRejoins();
+    const declined = declineInTime(this.#room, Date.now());
+    if (declined) this.#commit(declined);
     const expires = lastChanged(this.ctx.storage.sql) + KEEP_ROOM_MS;
     if (expires > Date.now()) {
-      const next = Math.min(expires, ...this.#room.rejoins.map((r) => r.expiresAt));
+      const { rejoins, declineAt } = this.#room;
+      const next = Math.min(expires, ...rejoins.map((r) => r.expiresAt), declineAt?.time ?? expires);
       return this.ctx.storage.setAlarm(next);
     }
     // First, because an alarm that fails runs again, and must then still find the room.
@@ -169,7 +174,8 @@ export class GameRoom extends DurableObject<Env> {
         : act(this.#room, viewer.playerId, message, this.#connected(), Date.now());
     if (outcome.ok) this.#commit(outcome);
     this.#tidyRejoins();
-    if (!outcome.ok) this.#refuse(ws, outcome.error);
+    if (!outcome.ok) return this.#refuse(ws, outcome.error);
+    if (this.#room.declineAt) await this.#wakeAt(this.#room.declineAt.time);
   }
 
   #lookBack(ws: WebSocket, viewer: Viewer, version: number) {
@@ -195,8 +201,13 @@ export class GameRoom extends DurableObject<Env> {
     setViewer(ws, { ...viewer, rejoinId: request.id });
     send(ws, { type: 'rejoinAsked', token });
     this.#broadcast();
+    await this.#wakeAt(request.expiresAt);
+  }
+
+  /** Unless it wakes up earlier anyway. */
+  async #wakeAt(time: number) {
     const alarm = await this.ctx.storage.getAlarm();
-    if (alarm === null || alarm > request.expiresAt) await this.ctx.storage.setAlarm(request.expiresAt);
+    if (alarm === null || alarm > time) await this.ctx.storage.setAlarm(time);
   }
 
   /** They acted on something that isn't so. The error comes last, so that it stays on screen. */
@@ -206,8 +217,9 @@ export class GameRoom extends DurableObject<Env> {
   }
 
   /** Saved first, so nobody ever sees a move that a crash could take back. */
-  #commit({ room, ended = [] }: Change) {
+  #commit({ room, ended = [], onlyFor }: Change) {
     this.#save(room);
+    if (onlyFor !== undefined) return this.#broadcast(onlyFor);
     const afterwards: (() => void)[] = [];
     for (const ws of this.#sockets()) {
       const viewer = viewerOf(ws);
@@ -240,9 +252,11 @@ export class GameRoom extends DurableObject<Env> {
     return tidied.ended.length > 0;
   }
 
-  #broadcast() {
+  /** To everyone, or to one player on all their devices. */
+  #broadcast(playerId?: number) {
     const connected = this.#connected();
-    for (const ws of this.#sockets()) this.#show(ws, connected);
+    for (const ws of this.#sockets())
+      if (playerId === undefined || viewerOf(ws)?.playerId === playerId) this.#show(ws, connected);
   }
 
   /** The only way game data leaves the server. */

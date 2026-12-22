@@ -68,7 +68,7 @@ let usedPending: string | null = null;
 
 export function enterRoom(code: string) {
   leaveRoom();
-  set({ ...initial, code });
+  set({ code });
   const { protocol, host } = location;
   connection = connect({
     url: `${protocol === 'https:' ? 'wss:' : 'ws:'}//${host}/api/rooms/${code}/ws`,
@@ -86,9 +86,15 @@ export function enterRoom(code: string) {
   });
 }
 
-export function leaveRoom() {
+function disconnect() {
   connection?.stop();
   connection = null;
+}
+
+/** Leaves nothing behind that the next room could show for a moment. */
+export function leaveRoom() {
+  disconnect();
+  set(initial);
 }
 
 /** Say hello again, for example as the player we have just become. */
@@ -148,7 +154,7 @@ export function receive(code: string, m: ServerMessage) {
 
 function giveUp() {
   set({ missing: true });
-  leaveRoom();
+  disconnect();
 }
 
 export function send(message: ClientMessage) {

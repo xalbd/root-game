@@ -19,6 +19,7 @@ import { Inspector } from './Inspector.tsx';
 import { PersonalLink, RoomLink } from './Links.tsx';
 import { Log } from './Log.tsx';
 import { MapPanel } from './MapPanel.tsx';
+import { NoAmbush } from './NoAmbush.tsx';
 import { NotifySetting } from './NotifySetting.tsx';
 import { OwnCards } from './OwnCards.tsx';
 import { PhoneTabs, type Tab } from './PhoneTabs.tsx';
@@ -91,7 +92,9 @@ export function Table({ room, view: current }: { room: RoomState; view: PlayerVi
   const warning = warningFor(view.seats.find((s) => s.seat === decision?.seat));
 
   const now = headline(current, room.status, names, isSettingUp(everything));
-  useTabTitle(now);
+  // They needn't come back for a question that they answered in advance.
+  const isAnswered = room.declinesAmbushes && decision?.kind === 'battle.ambush';
+  useTabTitle(now, isAnswered);
   const previous = positionsIn(played).at(-2);
   const since = groups.find((g) => g.key === sinceLastTurn(groups, view.you));
 
@@ -179,13 +182,21 @@ export function Table({ room, view: current }: { room: RoomState; view: PlayerVi
           ) : view.winners.length > 0 ? (
             <GameOver view={view} names={names} />
           ) : decision ? (
-            <Actions {...{ decision, draft, names, warning, disabled, undo }} onGesture={gesture} />
+            <>
+              <Actions {...{ decision, draft, names, warning, disabled, undo }} onGesture={gesture} />
+              {decision.kind === 'battle.ambush' && (
+                <NoAmbush on={room.declinesAmbushes} disabled={disabled} />
+              )}
+            </>
           ) : (
-            <div className="flex items-start justify-between gap-2">
+            <div className="flex flex-wrap items-start justify-between gap-2">
               <p tabIndex={-1} className="text-muted outline-none">
                 {view.you === null ? 'You are watching this game.' : 'Nothing for you to do right now.'}
               </p>
               {undo}
+              {view.you !== null && view.turn.seat !== view.you && !settingUp && (
+                <NoAmbush on={room.declinesAmbushes} disabled={disabled} />
+              )}
             </div>
           )}
         </section>

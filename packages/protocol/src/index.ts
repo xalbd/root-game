@@ -54,6 +54,8 @@ export const clientMessage = z.discriminatedUnion('type', [
   z.object({ type: z.literal('askToRejoin'), playerId: z.number().int() }),
   z.object({ type: z.literal('cancelRejoin') }),
   z.object({ type: z.literal('answerRejoin'), requestId: z.number().int(), approve: z.boolean() }),
+  /** Say no to every ambush until your next turn, without being asked. Nobody else can tell. */
+  z.object({ type: z.literal('declineAmbushes'), on: z.boolean() }),
   /** How the table looked at this version. Nobody else is told. */
   z.object({ type: z.literal('lookBack'), version: z.number().int().min(0) }),
 ]);
@@ -90,6 +92,8 @@ export interface RoomState {
   you: number | null;
   version: number;
   view: PlayerView | null;
+  /** You say no to ambushes until your next turn. */
+  declinesAmbushes: boolean;
   /** `entries` replace the client's log from index `from` onwards. */
   log: { from: number; entries: PublicLogEntry[] };
   undo: {

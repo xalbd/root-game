@@ -12,6 +12,9 @@ function randomInt(bound: number): number {
   }
 }
 
+/** About as long as someone takes to say no, so that nobody can tell who had said so in advance. */
+export const thinkingTime = () => 2000 + randomInt(6000);
+
 export function shuffle<T>(items: readonly T[]): T[] {
   const left = [...items];
   return items.flatMap(() => left.splice(randomInt(left.length), 1));
