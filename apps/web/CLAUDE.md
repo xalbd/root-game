@@ -83,3 +83,4 @@ Shared code never names a faction. It asks `factions/index.ts`, which lists one 
 - Buttons outside the actions panel that change the question need `data-asks` around them, or keyboard users lose their place.
 - `test/fixtures.ts` has `realGame` (Marquise and Eyrie, set up), `allianceGame` (those two and the
   Alliance, which goes first), `vagabondGame` (the same with the Vagabond) and `newGame` (simple factions that nobody is offered).
+- The text is in Inter, shipped with the app. The table is laid out for its widths, so never rely on a font of the computer.

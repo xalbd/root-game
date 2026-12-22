@@ -1,0 +1,44 @@
+import type { RoomState } from '@root/protocol';
+import { expect, test } from './fixtures.ts';
+import { startGameOfFour } from './play.ts';
+
+/** What a long game leads to. The server's answer is changed on its way, because playing that far takes minutes. */
+function late(message: RoomState) {
+  for (const seat of message.view?.seats ?? []) {
+    seat.play = ['armorers-bird-1', 'tax-collector-fox-1'];
+    seat.crafting = { fox: 2, rabbit: 1, mouse: 2 };
+    const kinds =
+      seat.faction === 'vagabond'
+        ? (['boot', 'boot', 'sword', 'torch', 'tea', 'hammer', 'crossbow', 'bag'] as const)
+        : (['boot', 'coins'] as const);
+    if (seat.faction === 'vagabond') {
+      Object.assign(seat.summary as object, {
+        quests: { open: ['errand-fox', 'escort-mouse', 'guard-duty-rabbit'], done: ['errand-rabbit'] },
+        itemLimit: 10,
+      });
+    }
+    if (seat.faction === 'marquise') Object.assign(seat.summary as object, { turn: { actionsLeft: 2 } });
+    seat.supply.warrior = 12;
+    seat.items = kinds.map((item, i) => ({ id: `item${i}`, item, exhausted: i > 5, damaged: i === 3 }));
+  }
+}
+
+test('late in a game, the numbers of every other player are in sight', async ({ meet }) => {
+  const { players } = await startGameOfFour(meet);
+  for (const { page, banner, name } of players) {
+    await page.routeWebSocket(/./, (socket) => {
+      socket.connectToServer().onMessage((text) => {
+        const message = JSON.parse(String(text)) as RoomState;
+        late(message);
+        socket.send(JSON.stringify(message));
+      });
+    });
+    await page.reload();
+    await expect(banner).toBeVisible();
+    const list = page.locator('[data-part="players"]');
+    await expect(list.getByText('Tax Collector').first()).toBeVisible();
+    await page.evaluate(() => document.fonts.ready);
+    const over = await list.evaluate((x) => x.scrollHeight - x.clientHeight);
+    expect(over, `cut off for ${name}`).toBe(0);
+  }
+});

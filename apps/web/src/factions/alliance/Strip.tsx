@@ -54,7 +54,7 @@ export function AllianceStrip({ seat, places, clearing }: PanelProps) {
       </div>
       <Facts>
         {operationsLeft !== null && (
-          <Fact label="Operations left" title="Military operations this Evening, one for each officer">
+          <Fact label="Operations" title="Military operations left this Evening, one for each officer">
             <span className="rounded bg-ink px-1.5 text-panel">{operationsLeft}</span>
           </Fact>
         )}

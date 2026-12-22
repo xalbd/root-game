@@ -1,4 +1,4 @@
-import { CHARACTERS, findQuest, type Relationship, type VagabondSummary } from '@root/engine';
+import { findQuest, type Relationship, type VagabondSummary } from '@root/engine';
 import { itemName, join, suitName } from '../../lib/names.ts';
 import { Fact, Facts } from '../../ui/Facts.tsx';
 import { HeldItems } from '../../ui/HeldItems.tsx';
@@ -13,9 +13,9 @@ const LOOKS: Partial<Record<Relationship, string>> = {
 };
 
 export function VagabondStrip({ seat, others, onCard }: PanelProps) {
-  const { character, relationships, quests, itemLimit, draw } = seat.summary as VagabondSummary;
+  const { relationships, quests, itemLimit, draw } = seat.summary as VagabondSummary;
   return (
-    <div className="grid grid-cols-[minmax(0,1fr)] gap-1">
+    <div className="grid grid-cols-[minmax(0,1fr)] gap-0.75">
       <HeldItems items={seat.items} />
       <ul aria-label="Relationships" className="flex gap-1 text-xs">
         {others.map((other) => {
@@ -52,9 +52,6 @@ export function VagabondStrip({ seat, others, onCard }: PanelProps) {
         </ul>
       )}
       <Facts>
-        <Fact label="Plays" title="Character">
-          {character ? CHARACTERS[character].name : 'not chosen'}
-        </Fact>
         <Fact label="Quests done">{quests.done.length}</Fact>
         <Fact label="Draws" title="Cards drawn each Evening: 1, and 1 for each of up to 3 face-up coins">
           {draw}
@@ -76,7 +73,7 @@ function QuestChip({ id, onOpen }: { id: string; onOpen: (id: string) => void })
     <button
       type="button"
       title={`${name}: ${join(items.map(itemName))} in a ${suit} clearing`}
-      className="flex w-full cursor-pointer items-center justify-center gap-1 rounded-full border border-edge bg-panel p-0.5 hover:bg-paper"
+      className="flex w-full cursor-pointer items-center justify-center gap-1 rounded-full border border-edge bg-panel px-0.5 py-px hover:bg-paper"
       onClick={() => onOpen(id)}
     >
       <SuitIcon suit={suit} className="size-4.5" />

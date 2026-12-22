@@ -27,11 +27,11 @@ export function HeldItems({ items }: { items: HeldItem[] }) {
                 <span
                   key={id}
                   title={`${itemName(item)}${damaged && exhausted ? ' (face down too)' : ''}`}
-                  className={`relative grid size-5.5 place-content-center rounded border ${look} ${
+                  className={`relative grid size-5.5 place-content-center lg:size-5 rounded border ${look} ${
                     damaged && exhausted ? 'border-dashed' : ''
                   }`}
                 >
-                  <ItemIcon item={item} className="size-5" />
+                  <ItemIcon item={item} className="size-5 lg:size-4.5" />
                   <span className="sr-only">
                     {itemName(item)}
                     {damaged && exhausted && ' (face down too)'},{' '}
