@@ -20,7 +20,6 @@ the Vagabond has its screens.
 
 **Not checked yet**
 
-- The printed numbers, against a physical copy ([docs/check](check/README.md)).
 - Processor time per move on Cloudflare. On a development machine, a move with three players and a
   spectator took 1.2 ms (slowest 1 in 100: 3.6 ms). If the room had been asleep, it took 3.7 ms (8.0 ms), and about 1 in
   1,000 of those took 13 ms. This leaves out saving. Cloudflare's own figures are in its dashboard.
@@ -75,7 +74,8 @@ Only `apps/server` knows about Cloudflare. The fallback is Node + `ws` + SQLite 
 | Card names and text | [LederCards/cards](https://github.com/LederCards/cards) | Official wording. It has no costs or copy counts, and a few typos to fix |
 
 Spot checks of the deck (5 cards) and quests (9 of 15) matched Leder's card images. Map paths agree across three
-independent projects. **Forest layout and faction tracks rest on one source**, so check them against a physical copy.
+independent projects. On 2026-12-22 the owner compared the boards, characters, map, quests and card costs with a physical
+copy. **Everything matched.**
 
 **Cards use the official text. All graphics are our own**: board, pieces, icons and card art.
 
@@ -336,13 +336,13 @@ tester that writes tests from the Law without reading the implementation.
 |---|---|
 | Rule interactions take far longer than the UI | One pull request per faction; tests by Law number; random bots with every faction |
 | 10 ms CPU limit on Cloudflare's free plan | Measure on the first deploy; the paid plan is $5/month |
-| Wrong board or card values | Compare with a physical copy using [docs/check](check/README.md). **Not done yet** |
+| Wrong board or card values | Compared with a physical copy: all correct. Do the same for new content |
 | Always asking about ambushes slows long games | Players can pre-set "decline ambushes until my next turn". **Not built yet** |
 
 ## 10. Open questions
 
 1. ~~Is Cloudflare fine?~~ Yes.
-2. ~~Does someone own the physical game?~~ Yes. The values to compare are in [docs/check](check/README.md).
+2. ~~Does someone own the physical game?~~ Yes, and the printed values match it.
 3. **Show the Alliance's supporter count to everyone?** The Law hides the cards but never mentions the count. Built as yes, unless you object.
 
 Existing alternatives: [Root Digital](https://ledergames.com/products/root-digital) and the free, open-source

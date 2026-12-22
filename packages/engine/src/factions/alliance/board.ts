@@ -5,7 +5,7 @@ import { inSupply, placesOf, tokensAt } from '../../rules/queries.ts';
 export const SUITS: Suit[] = ['fox', 'rabbit', 'mouse'];
 export const SYMPATHY_COUNT = 10;
 
-/** Printed on the faction board, from left to right. docs/check lists the same for comparing with a real board. */
+/** Printed on the faction board, from left to right. Checked against a physical copy. */
 export const SYMPATHY_TRACK = {
   cost: [1, 1, 1, 2, 2, 2, 3, 3, 3, 3],
   points: [0, 1, 1, 1, 2, 2, 3, 4, 4, 4],
