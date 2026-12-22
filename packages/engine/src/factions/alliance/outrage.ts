@@ -58,16 +58,14 @@ export const outrage: FrameHandler = {
     const fits = (card: string) => matchesClearing(c, card, at);
     const did = why === 'moved' ? 'moved warriors into' : 'removed sympathy from';
     const canPay = handOf(c, payer).some(fits);
-    const pay = canPay
-      ? `Give the Alliance a ${suits} or bird card.`
-      : `You have no ${suits} or bird card, so you show the Alliance your hand, and they take a card from the deck instead.`;
+    const wasted = isFull(c, seat) ? ' Their stack is full, so it will be discarded.' : '';
     const asked = askForCard(c, {
       seat: payer,
       kind: 'alliance.outrage',
       lawRef: '8.2.6',
-      prompt:
-        `Outrage! You ${did} ${placeName(c, at)}. ${pay}` +
-        (isFull(c, seat) ? ' Their stack is full, so it will be discarded.' : ''),
+      prompt: canPay
+        ? `Outrage! You ${did} ${placeName(c, at)}. Give the Alliance a ${suits} or bird card.${wasted}`
+        : `Outrage in ${placeName(c, at)}! You have no ${suits} or bird card, so you must show the Alliance your hand.`,
       action: 'give',
       verb: 'Give',
       to: gainZone(c, seat),

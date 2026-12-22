@@ -772,7 +772,9 @@ describe('outrage', () => {
     const top = s.state.deck.at(-1) ?? '';
     expect(s.options()).toEqual(['decline']);
     expect(reason(s, 'give')).toBe('You have no fox or bird card.');
-    expect(s.decision().prompt).toContain('You have no fox or bird card, so you show the Alliance your hand');
+    expect(s.decision().prompt).toBe(
+      'Outrage in Fox a1! You have no fox or bird card, so you must show the Alliance your hand.',
+    );
     s.answer('decline');
     expect(s.find('handShown')).toEqual([{ type: 'handShown', seat: 0, to: 1, cards: [rabbit1, mouse1] }]);
     expect(s.state.hands[0]).toEqual([rabbit1, mouse1]);
