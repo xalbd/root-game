@@ -35,7 +35,10 @@ export const triggers: FrameHandler = {
     if (q.side && !q.waiting.some((t) => sideFor(t) === q.side)) q.side = null;
     const first = q.waiting[0] as Trigger;
     const mixed = q.waiting.some((t) => sideFor(t) !== sideFor(first));
-    if (q.side === null && mixed) return askForSide(c);
+    if (q.side === null && mixed) {
+      const of = (side: SideName) => q.waiting.filter((t) => sideFor(t) === side).map((t) => t.label);
+      return askForSide(c, of('attacker'), of('defender'));
+    }
 
     const side = q.side ?? sideFor(first);
     const choices = q.waiting.flatMap((t, i) => (sideFor(t) === side ? [{ t, i }] : []));
@@ -64,15 +67,16 @@ function run(c: Ctx, q: Queue, i: number) {
   c.push(t.kind, t.step, t.data);
 }
 
-function askForSide(c: Ctx) {
+function askForSide(c: Ctx, attacker: string[], defender: string[]) {
+  const effects = (labels: string[]) => [...new Set(labels)].join(', ');
   c.ask({
     seat: c.s.turn.seat,
     kind: 'triggers.side',
     lawRef: '1.1.3',
     prompt: 'Both sides have effects that were set off. Whose are resolved first?',
     options: [
-      { id: 'side:attacker', action: 'side', label: "The attacker's" },
-      { id: 'side:defender', action: 'side', label: "The defender's" },
+      { id: 'side:attacker', action: 'side', label: `The attacker's: ${effects(attacker)}` },
+      { id: 'side:defender', action: 'side', label: `The defender's: ${effects(defender)}` },
     ],
     unavailable: [],
   });
