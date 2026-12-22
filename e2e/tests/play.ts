@@ -100,12 +100,12 @@ export async function change(everyone: Person[], action: () => Promise<void>) {
   }
 }
 
-/** Both players know whose turn it is only from what they see. */
+/** Someone who must decide, from what they see. Both sides of a battle choose what takes their hits at once (Law 4.3.6). */
 export async function whoDecides(players: Person[]): Promise<Person> {
   let asked: boolean[] = [];
   await expect(async () => {
     asked = await Promise.all(players.map((p) => p.mustDecide()));
-    expect(asked.filter(Boolean), 'one player must decide').toHaveLength(1);
+    expect(asked.filter(Boolean).length, 'players who must decide').toBeGreaterThan(0);
   }).toPass();
   return players[asked.indexOf(true)] as Person;
 }
