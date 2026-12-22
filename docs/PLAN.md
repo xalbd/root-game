@@ -30,6 +30,8 @@ a working layout, and any more work on it comes last (milestone 7).
 - Safari, Firefox and real phones. The browser tests play in Chromium at 1440 by 900, and one of them at the
   size of an iPhone 13.
 - Four players on a screen lower than 900 pixels: the list of players scrolls there.
+- Larger screens than 1920 by 1080. The table is laid out for 1440 by 900 and grows with the screen, up to half as large
+  again.
 
 ## 1. Goal and scope
 

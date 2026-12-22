@@ -77,6 +77,15 @@
   :root {
     color-scheme: light dark;
   }
+  /*
+   * The table is laid out for 1440 by 900 pixels. On a larger screen everything on it grows, instead of leaving an
+   * empty table around small boards and cards.
+   */
+  @media (width >= 64rem) {
+    html {
+      font-size: clamp(100%, min(100vw / 90, 100vh / 56.25), 150%);
+    }
+  }
   body {
     @apply bg-paper text-ink font-sans antialiased;
   }

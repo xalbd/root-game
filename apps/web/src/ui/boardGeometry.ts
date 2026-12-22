@@ -101,6 +101,9 @@ export function distanceToClearing(p: Point, c: Point): number {
   return dx > 0 && dy > 0 ? Math.hypot(dx, dy) : Math.max(dx, dy);
 }
 
+/** How far the woodland goes on around the board, for a screen of another shape. */
+const OUTSIDE = 720;
+
 /** Places where the river would otherwise run behind a clearing that isn't on it. */
 const RIVER_BENDS: Record<string, Record<string, Point>> = {
   autumn: { 'c11-c9': { x: 395, y: 536 } },
@@ -117,7 +120,13 @@ export function riverPoints(map: MapInfo, layout: Layout): Point[] {
     points.push(layout.at(to));
   }
   const [source, mouth] = [points[0] as Point, points.at(-1) as Point];
-  return smooth([{ x: source.x + 60, y: -40 }, ...points, { x: -40, y: mouth.y + 50 }]);
+  return smooth([
+    { x: source.x + 140, y: -OUTSIDE },
+    { x: source.x + 60, y: -40 },
+    ...points,
+    { x: -40, y: mouth.y + 50 },
+    { x: -OUTSIDE, y: mouth.y + 190 },
+  ]);
 }
 
 const STEPS = 20;
@@ -220,6 +229,31 @@ export function pines(map: MapInfo, layout: Layout): Tree[][] {
         forests.every((f) => Math.hypot(p.x - f.at.x, p.y - f.at.y) > FOREST_SPOT + 4),
     ),
   );
+}
+
+export const GROVE = { width: 340, height: 240 };
+/** A piece of woodland to repeat around the board. */
+export const grovePines = (): Tree[] =>
+  Array.from({ length: 200 }, (_, i) => ({
+    x: ((i % 20) + (Math.floor(i / 20) % 2) / 2 + chance(i * 3) * 0.6) * 17,
+    y: (Math.floor(i / 20) + 0.6 + chance(i * 3 + 1) * 0.5) * 24,
+    size: 0.85 + chance(i * 3 + 2) * 0.45,
+  })).filter((p) => chance(p.x) < 0.55);
+
+/** Where the pieces of woodland go: everywhere around the board, but not on it. */
+export function groves({ width, height }: Layout): Point[] {
+  const places: Point[] = [];
+  const [cols, rows] = [Math.ceil(OUTSIDE / GROVE.width), Math.ceil(OUTSIDE / GROVE.height)];
+  for (let y = -rows * GROVE.height; y < height + OUTSIDE; y += GROVE.height)
+    for (let i = 1; i <= cols; i++)
+      places.push({ x: -i * GROVE.width, y }, { x: width + (i - 1) * GROVE.width, y });
+  for (let i = 0; i * GROVE.width < width; i++)
+    for (let j = 1; j <= rows; j++)
+      places.push(
+        { x: i * GROVE.width, y: -j * GROVE.height },
+        { x: i * GROVE.width, y: height + (j - 1) * GROVE.height },
+      );
+  return places;
 }
 
 /** The trees around a clearing, which have the colour of its suit. */

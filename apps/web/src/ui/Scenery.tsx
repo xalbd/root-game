@@ -1,6 +1,8 @@
 import type { MapInfo } from '@root/engine';
 import {
   forestShapes,
+  grovePines,
+  groves,
   type Layout,
   PATH_WIDTH,
   type Point,
@@ -29,6 +31,14 @@ export function Scenery({ map, layout }: { map: MapInfo; layout: Layout }) {
           <path key={f.id} d={`${line(f.outline)}z`} />
         ))}
       </g>
+      <defs>
+        <g id="grove">
+          <Pines trees={grovePines()} dark />
+        </g>
+      </defs>
+      {groves(layout).map(({ x, y }) => (
+        <use key={`${x},${y}`} href="#grove" x={x} y={y} />
+      ))}
       <path d={water} stroke="var(--color-river-edge)" strokeWidth={RIVER_WIDTH + 6} />
       <path d={water} stroke="var(--color-river)" strokeWidth={RIVER_WIDTH} />
       <path
