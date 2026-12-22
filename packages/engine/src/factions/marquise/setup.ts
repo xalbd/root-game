@@ -1,0 +1,67 @@
+import type { Ctx, FrameHandler } from '../../core/module.ts';
+import type { ClearingId, Seat } from '../../core/types.ts';
+import { inClearing, placePieces } from '../../rules/pieces.ts';
+import { adjacentTo, canPlace, clearingsOf, cornersOf, inSupply, oppositeOf } from '../../rules/queries.ts';
+import { BUILDING_COUNT, BUILDINGS, keepOf } from './board.ts';
+
+/** Law 6.3. */
+export const setup: FrameHandler = {
+  enter(c, f) {
+    const { seat } = f.data as { seat: Seat };
+    const keep = keepOf(c, seat);
+    if (keep === undefined) return askForKeep(c, seat);
+    const left = BUILDINGS.filter((name) => inSupply(c, seat, name) === BUILDING_COUNT);
+    if (left.length === 0) return c.pop();
+    // 6.3.4. In any order, because only where they end up matters.
+    c.ask({
+      seat,
+      kind: 'marquise.buildings',
+      lawRef: '6.3.4',
+      prompt: `Place your starting ${left.length > 1 ? 'buildings' : left[0]} at the keep or next to it.`,
+      options: left.flatMap((name) =>
+        [keep, ...adjacentTo(c, keep)]
+          .filter((at) => canPlace(c, seat, name, at))
+          .map((at) => ({
+            id: `${name}:${at}`,
+            action: 'placeBuilding',
+            label: `Place a ${name}`,
+            subject: { type: 'piece', seat, kind: 'building', name },
+            from: { at: 'supply', seat },
+            to: inClearing(at),
+          })),
+      ),
+      unavailable: [],
+    });
+  },
+  answer(c, _f, { seat }, { subject, to, id }) {
+    if (to?.at !== 'clearing' || subject?.type !== 'piece') throw new Error(`${id} places nothing`);
+    if (subject.name === 'keep') return placeKeep(c, seat, to.clearing);
+    placePieces(c, seat, subject.name, to.clearing);
+  },
+};
+
+function askForKeep(c: Ctx, seat: Seat) {
+  c.ask({
+    seat,
+    kind: 'marquise.keep',
+    lawRef: '6.3.2',
+    prompt: 'Choose a corner for your keep. You get a warrior everywhere except in the opposite corner.',
+    options: cornersOf(c).map((at) => ({
+      id: `keep:${at}`,
+      action: 'placeKeep',
+      label: 'Place the keep',
+      subject: { type: 'piece', seat, kind: 'token', name: 'keep' },
+      from: { at: 'supply', seat },
+      to: inClearing(at),
+    })),
+    unavailable: [],
+  });
+}
+
+function placeKeep(c: Ctx, seat: Seat, home: ClearingId) {
+  c.emit({ type: 'startingClearing', seat, at: home });
+  placePieces(c, seat, 'keep', home);
+  // 6.3.3
+  const opposite = oppositeOf(c, home);
+  for (const at of clearingsOf(c)) if (at !== opposite) placePieces(c, seat, 'warrior', at);
+}

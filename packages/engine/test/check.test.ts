@@ -5,6 +5,7 @@ import { autumn as map } from '../src/content/autumn.ts';
 import { baseDeck } from '../src/content/baseDeck.ts';
 import { forestOutline } from '../src/content/forests.ts';
 import { quests } from '../src/content/quests.ts';
+import { TRACKS } from '../src/factions/marquise/board.ts';
 import type { CardInfo } from '../src/index.ts';
 
 /* docs/check is what people compare with their own copy of the game. These tests keep it equal to the data. */
@@ -41,6 +42,20 @@ const written = (cost: Cost) =>
 const title = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
 describe('the checklist lists the same', () => {
+  test('the tracks of the Marquise', () => {
+    const row = (name: string, numbers: number[]) => [name, ...numbers.map(String)];
+    const { sawmill, workshop, recruiter } = TRACKS.points;
+    expect(table('| | 1st | 2nd | 3rd | 4th | 5th | 6th |')).toEqual([
+      row('Wood cost', TRACKS.cost),
+      row('Sawmill points', sawmill),
+      row('Workshop points', workshop),
+      row('Recruiter points', recruiter),
+    ]);
+    const draws = readme.match(
+      /Extra card draws: with the (\d)rd recruiter built, and again with the (\d)th\./,
+    );
+    expect(draws?.slice(1).map(Number)).toEqual(TRACKS.extraDraws);
+  });
   test('forests', () => {
     expect(table('| Forest | Clearings |')).toEqual(
       map.forests.map((f) => [f.id, f.clearings.map((c) => c.slice(1)).join(', ')]),

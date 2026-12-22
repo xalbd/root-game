@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { type GameEvent, rules, setUp, TOY_FACTIONS } from '../src/index.ts';
+import { type FactionId, type GameEvent, rules, setUp, TOY_FACTIONS } from '../src/index.ts';
 import { playBots } from './bot.ts';
 import { autumnGame, realCardRules, type StubFaction, stubGame, stubRules } from './stubs/index.ts';
 
@@ -8,6 +8,15 @@ const TABLES: StubFaction[][] = [
   ['birds', 'mice'],
   ['rogue', 'cats', 'mice'],
   ['mice', 'rogue', 'birds', 'cats'],
+];
+/** On the Autumn map only, since the practice colours don't know another. */
+const MARQUISE_TABLES: FactionId[][] = [
+  ['marquise', 'birds'],
+  ['mice', 'marquise'],
+  ['rogue', 'marquise', 'birds'],
+  ['marquise', 'mice', 'birds', 'rogue'],
+  ['marquise', 'orange'],
+  ['blue', 'marquise', 'orange'],
 ];
 const GAMES = 10;
 const MAX_STEPS = 4000;
@@ -92,6 +101,23 @@ test('so do they on the Autumn map with the base deck', () => {
     }
   }
   for (const e of ['cardCrafted', 'itemMoved', 'ruinRemoved', 'victoryChanged']) expect(events).toContain(e);
+}, 60_000);
+
+test('so do they with the Marquise', () => {
+  const kinds = new Set<string>();
+  for (const factions of MARQUISE_TABLES) {
+    for (let seed = 1; seed <= 4; seed++) {
+      const game = playBots(realCardRules, autumnGame(factions, seed), seed, MAX_STEPS);
+      for (const k of game.kinds) kinds.add(k);
+    }
+  }
+  expect([...kinds].filter((k) => k.startsWith('marquise.')).toSorted()).toEqual([
+    'marquise.buildings',
+    'marquise.hospitals',
+    'marquise.keep',
+    'marquise.march',
+    'marquise.wood',
+  ]);
 }, 60_000);
 
 test('so do players of the practice game', () => {

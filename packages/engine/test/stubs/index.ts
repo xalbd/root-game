@@ -1,6 +1,7 @@
 import { createRules } from '../../src/core/registry.ts';
 import { effects } from '../../src/effects/index.ts';
-import type { GameState } from '../../src/index.ts';
+import { factions as realFactions } from '../../src/factions/index.ts';
+import type { FactionId, GameState } from '../../src/index.ts';
 import { sharedFrames } from '../../src/rules/index.ts';
 import { newGame } from '../../src/rules/setup.ts';
 import { birds } from './birds.ts';
@@ -10,15 +11,15 @@ import { stubEffects } from './effects.ts';
 import { mice } from './mice.ts';
 import { rogue } from './rogue.ts';
 
-/** Made-up factions and cards that need every part of the engine. They only exist in tests. */
-const factions = [cats, birds, mice, rogue];
+/** Made-up factions and cards that need every part of the engine. They only exist in tests, next to the real ones. */
+const factions = [cats, birds, mice, rogue, ...realFactions];
 export type StubFaction = 'cats' | 'birds' | 'mice' | 'rogue';
 export const stubRules = createRules(sharedFrames, factions, stubEffects);
 /** The made-up factions with the cards of the app. */
 export const realCardRules = createRules(sharedFrames, factions, effects);
 
 const version = { schema: 0, rulesVersion: 'test' };
-export const stubGame = (chosen: StubFaction[], seed = 1): GameState =>
+export const stubGame = (chosen: FactionId[], seed = 1): GameState =>
   newGame(
     stubRules,
     { map: 'stub', deck: 'stub', factions: chosen, targetScore: 30 },
@@ -26,7 +27,7 @@ export const stubGame = (chosen: StubFaction[], seed = 1): GameState =>
     version,
   );
 /** Play it by `realCardRules`. */
-export const autumnGame = (chosen: StubFaction[], seed = 1): GameState =>
+export const autumnGame = (chosen: FactionId[], seed = 1): GameState =>
   newGame(
     realCardRules,
     { map: 'autumn', deck: 'base', factions: chosen, targetScore: 30 },
