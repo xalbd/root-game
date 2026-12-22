@@ -68,4 +68,4 @@ test('a whole game with all four factions', async ({ meet }) => {
 });
 
 /** Someone who gave up points for dominance or a coalition shows that instead. */
-const scoreOf = (p: Person, name: string) => p.seat(name).locator('strong').first().innerText();
+const scoreOf = (p: Person, name: string) => p.seat(name).locator('[data-score] strong').innerText();

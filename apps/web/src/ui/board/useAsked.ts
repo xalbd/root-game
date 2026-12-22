@@ -7,10 +7,11 @@ interface Asked {
   draft: Draft;
 }
 
-/** What this player is being asked, and what they have chosen so far. Nothing while they look back. */
+/** What this player is being asked, and what they have chosen so far. Nothing while they look back or are offline. */
 export function useAsked(): Asked {
-  const { room, draft, lookingAt } = useRoom();
-  const decision = room && !room.readOnly && lookingAt === null ? room.view?.decisions[0] : null;
+  const { room, draft, status, lookingAt } = useRoom();
+  const isOpen = room && !room.readOnly && status === 'live' && lookingAt === null;
+  const decision = isOpen ? room.view?.decisions[0] : null;
   if (!decision) return { decision: null, draft: emptyDraft };
   return { decision, draft: draft.decisionId === decision.id ? draft : emptyDraft };
 }

@@ -150,14 +150,14 @@ export function Score({ seat, view, names }: Pick<SeatProps, 'seat' | 'view' | '
   const goal = goalOf(seat, view, names);
   if (goal) {
     return (
-      <p className="text-right leading-tight" title={goal.text}>
+      <p data-score="" className="text-right leading-tight" title={goal.text}>
         <strong className="block text-base leading-none">{goal.progress || 'Allied'}</strong>
         <span className="text-xs">{goal.short}</span>
       </p>
     );
   }
   return (
-    <p className="text-right leading-none whitespace-nowrap">
+    <p data-score="" className="text-right leading-none whitespace-nowrap">
       <strong className="text-2xl tabular-nums">{seat.score}</strong>
       <span className="text-sm opacity-80">
         <span className="sr-only"> points of </span>

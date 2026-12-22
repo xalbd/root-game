@@ -44,7 +44,10 @@ test('with too many tabs open, the oldest stops and does not fight for its place
     await expect(first.banner).toContainText('Your turn');
   }
   await expect(oldest.getByRole('alert')).toContainText('open in too many tabs');
-  await expect(oldest.getByRole('button', { name: 'End turn' })).toBeDisabled();
+  for (const place of ['Your actions', 'Your board']) {
+    const inPlace = oldest.getByRole('region', { name: place });
+    await expect(inPlace.getByRole('button', { name: 'End turn' })).toBeDisabled();
+  }
   await change(players, () => first.button(/^Recruit/).click());
 
   await oldest.getByRole('button', { name: 'Reconnect' }).click();
