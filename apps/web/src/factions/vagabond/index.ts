@@ -109,6 +109,8 @@ export const vagabond: FactionUi = {
     'vagabond.character': 'You use items for almost everything you do, and find or craft more as you play.',
     'vagabond.forest':
       'In your first turn you can slip into any clearing next to it. Ruins hide items for you to find.',
+    'battle.hits':
+      'Each hit damages one item. You can’t use it again until you repair it, or rest in a forest at the end of your turn. Swords you lose make you weaker in battle.',
   },
   firstTurn: {
     'vagabond.slip':

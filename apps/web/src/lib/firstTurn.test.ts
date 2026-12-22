@@ -32,7 +32,7 @@ test('before the first turn, whoever is first to play', () => {
 
 test.each(FACTIONS)('the hints of %s are for questions it is asked', (faction) => {
   const { firstTurn = {}, setup = {}, deciding } = factionUi(faction);
-  const known = ['birdsong', 'daylight', 'evening', ...Object.keys(deciding)];
+  const known = ['birdsong', 'daylight', 'evening', 'battle.hits', ...Object.keys(deciding)];
   expect(Object.keys(firstTurn).length).toBeGreaterThan(0);
   for (const kind of Object.keys({ ...firstTurn, ...setup })) expect(known).toContain(kind);
 });

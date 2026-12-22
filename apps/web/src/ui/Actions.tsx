@@ -243,6 +243,17 @@ function Amounts({
   );
 }
 
+/** Whether an item is face down decides if you can spare it, so that isn't cut off but goes below its name. */
+function TwoLines({ label }: { label: string }) {
+  const [, name = label, note] = label.match(/^(.*?) \((.*)\)$/) ?? [];
+  return (
+    <span className="text-left leading-tight">
+      {name}
+      {note && <span className="block text-xs">{note}</span>}
+    </span>
+  );
+}
+
 function SpreadChoice({
   stage: { option, param, spread, left, others },
   names,
@@ -271,13 +282,14 @@ function SpreadChoice({
                 key={s.key}
                 type="button"
                 title={isLong ? label : undefined}
+                aria-label={label}
                 className={`btn ${s.value ? 'btn-main' : ''} ${isLong ? 'justify-start' : ''}`}
                 aria-pressed={s.value === 1}
                 disabled={!s.value && left === 0}
                 onClick={() => add(s.key, s.value ? -1 : 1)}
               >
                 {icon}
-                <span className="truncate">{label}</span>
+                {card ? <span className="truncate">{label}</span> : <TwoLines label={label} />}
               </button>
             );
           }
@@ -317,7 +329,7 @@ function SpreadChoice({
         })}
       </div>
       {/* Stays in sight below a long list. */}
-      <div className="sticky bottom-0 -my-1 flex flex-wrap gap-2 bg-panel py-1">
+      <div className="sticky -bottom-2 -mt-1 -mb-2 flex flex-wrap gap-2 bg-panel pt-1 pb-2">
         <button
           type="button"
           className="btn btn-main"
