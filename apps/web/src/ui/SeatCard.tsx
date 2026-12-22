@@ -125,18 +125,21 @@ export function SeatFacts({
   const { Strip } = factionUi(seat.faction);
   return (
     <>
-      <Facts>
-        <Fact label="Hand" title="Cards in hand">
-          {seat.handCount}
-        </Fact>
-        <Fact label="Rules" title="Clearings ruled">
-          {seat.clearingsRuled}
-        </Fact>
-        <Fact label="Crafting" title="Crafting pieces that can still be used this turn, by suit">
-          <Power crafting={seat.crafting} />
-        </Fact>
-      </Facts>
-      <Crafted seat={seat} onCard={onCard} />
+      {/* A few items fit on the same line. */}
+      <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
+        <Facts>
+          <Fact label="Hand" title="Cards in hand">
+            {seat.handCount}
+          </Fact>
+          <Fact label="Rules" title="Clearings ruled">
+            {seat.clearingsRuled}
+          </Fact>
+          <Fact label="Crafting" title="Crafting pieces that can still be used this turn, by suit">
+            <Power crafting={seat.crafting} />
+          </Fact>
+        </Facts>
+        <Crafted seat={seat} onCard={onCard} />
+      </div>
       {Strip && (
         <div className="border-t border-line pt-1">
           <Strip {...panelProps({ seat, view, names, onCard })} />
@@ -198,7 +201,7 @@ function Crafted({ seat: { faction, items: held, play }, onCard }: Pick<SeatProp
 /** On one line, however many there are, so that four players fit. Names give way first. */
 function CraftedList({ items, play, onCard }: Pick<SeatView, 'items' | 'play'> & Pick<SeatProps, 'onCard'>) {
   return (
-    <ul aria-label="Crafted" className="flex items-center gap-1">
+    <ul aria-label="Crafted" className="flex max-w-full items-center gap-1">
       {items.map(({ id, item }) => (
         <li key={id} title={itemName(item)} className="shrink-0">
           <ItemIcon item={item} className="size-5.5" />

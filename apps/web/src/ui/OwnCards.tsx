@@ -2,6 +2,7 @@ import type { CardId, PlayerView } from '@root/engine';
 import { useState } from 'react';
 import { factionUi } from '../factions/index.ts';
 import { cardThing } from '../lib/choose.ts';
+import { useAskedPile } from '../lib/details.ts';
 import { suitName } from '../lib/names.ts';
 import { Hand, type HandProps } from './Hand.tsx';
 import { SuitIcon } from './icons.tsx';
@@ -40,8 +41,10 @@ function Switcher({ hand, piles, ...rest }: Omit<Props, 'view'> & { hand: CardId
   };
   const wanted =
     only((card) => rest.marks.legal.has(cardThing(card))) ?? only((card) => rest.isUseful(cardThing(card)));
-  const [open, setOpen] = useState({ id: wanted ?? 'hand', wanted });
-  if (open.wanted !== wanted) setOpen({ id: wanted ?? open.id, wanted });
+  const asked = useAskedPile((s) => s.asked);
+  const [open, setOpen] = useState({ id: wanted ?? 'hand', wanted, asked });
+  if (open.wanted !== wanted) setOpen({ id: wanted ?? open.id, wanted, asked });
+  else if (open.asked !== asked) setOpen({ id: asked?.pile ?? open.id, wanted, asked });
 
   const pile = piles.find((x) => x.id === open.id);
   const header = (
@@ -54,7 +57,7 @@ function Switcher({ hand, piles, ...rest }: Omit<Props, 'view'> & { hand: CardId
           className={`flex min-h-11 cursor-pointer items-center gap-2 rounded-md border px-2 text-sm font-semibold whitespace-nowrap pointer-fine:min-h-8 ${
             id === open.id ? 'border-ink bg-paper' : 'border-line bg-panel text-muted hover:bg-paper'
           }`}
-          onClick={() => setOpen({ id, wanted })}
+          onClick={() => setOpen({ id, wanted, asked })}
         >
           {name.charAt(0).toUpperCase() + name.slice(1)} ({cards.length})
           {id !== 'hand' && <SuitCounts cards={cards} />}
@@ -70,8 +73,8 @@ function Switcher({ hand, piles, ...rest }: Omit<Props, 'view'> & { hand: CardId
 }
 
 /** Known at a glance, also while the other cards are open. */
-const SuitCounts = ({ cards }: { cards: CardId[] }) => (
-  <span className="flex gap-1.5 text-xs">
+export const SuitCounts = ({ cards }: { cards: CardId[] }) => (
+  <span className="flex flex-wrap justify-center gap-x-1.5 text-xs">
     {bySuit(cards).map(({ suit, cards: { length } }) => (
       <span key={suit} className="inline-flex items-center gap-0.5 text-ink">
         <SuitIcon suit={suit} className="size-4.5" />

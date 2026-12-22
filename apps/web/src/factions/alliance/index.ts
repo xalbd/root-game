@@ -1,5 +1,6 @@
 import type { AllianceSummary } from '@root/engine';
 import type { FactionUi } from '../types.ts';
+import { AllianceBoard } from './Board.tsx';
 import { AllianceDetails } from './Details.tsx';
 import { HOUSE, PAW } from './icons.ts';
 import { AllianceStrip } from './Strip.tsx';
@@ -59,6 +60,8 @@ export const alliance: FactionUi = {
     }
   },
   sentence,
+  ability: () => ({ name: 'Guerrilla War', text: 'Deals the higher roll when defending' }),
+  Board: AllianceBoard,
   Strip: AllianceStrip,
   Details: AllianceDetails,
 };
