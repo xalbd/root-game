@@ -6,6 +6,7 @@ import { PlayedCard } from '../PlayedCard.tsx';
 import { Power } from '../SeatCard.tsx';
 import { useDrop } from '../useDrag.ts';
 import { BoardPart } from './BoardPart.tsx';
+import { ScrollList } from './ScrollList.tsx';
 
 /** Crafted items and lasting effects, and what is left to craft with. Putting a card here crafts it. */
 export function CraftedBox({ seat, onCard }: { seat: SeatView; onCard: (card: CardId) => void }) {
@@ -23,7 +24,7 @@ export function CraftedBox({ seat, onCard }: { seat: SeatView; onCard: (card: Ca
       >
         Power <Power crafting={seat.crafting} />
       </p>
-      <ul className="relative flex min-h-0 w-full flex-wrap justify-center gap-1 overflow-y-auto">
+      <ScrollList className="relative flex w-full flex-wrap justify-center gap-1">
         {seat.items.map(({ id, item }) => (
           <li key={id} title={itemName(item)}>
             <ItemIcon item={item} className="size-7" />
@@ -35,7 +36,7 @@ export function CraftedBox({ seat, onCard }: { seat: SeatView; onCard: (card: Ca
             <PlayedCard card={card} onOpen={onCard} />
           </li>
         ))}
-      </ul>
+      </ScrollList>
     </BoardPart>
   );
 }
