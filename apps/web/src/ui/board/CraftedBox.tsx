@@ -28,6 +28,7 @@ export function CraftedBox({ seat, onCard }: { seat: SeatView; onCard: (card: Ca
   const icons = items.map(({ id, item }, i) => (
     <li
       key={id}
+      data-item={id}
       title={itemName(item)}
       className={hasCards ? 'min-w-1.5 last:shrink-0' : items[i - 1]?.item === item ? '-ml-4' : ''}
     >

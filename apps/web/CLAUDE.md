@@ -37,7 +37,7 @@ React, Tailwind and an SVG board. The server's `PlayerView` is the only source o
 - `lib/touched.ts` says to whom something was done. Those lines stand out for that player in the log and in "Just now" (`data-to-you`).
 - `lib/lastDeed.ts` finds where the last action on the map was, and `ui/LastDeed.tsx` marks it for whoever is waiting, for as long as the newest lines are about it.
 - `ui/Forest.tsx`: a forest is chosen anywhere between its paths, also across a river (Law 2.3). Pointing at its letter shows how far it goes.
-- `ui/Motions.tsx` draws pieces, and `ui/CardMotions.tsx` cards, on their way over a table that already shows the result. `lib/motion.ts` gets them from the
+- `ui/Motions.tsx` draws pieces, and `ui/Flights.tsx` cards and items, on their way over a table that already shows the result. `lib/motion.ts` gets them from the
   log, from which the server has taken what this viewer may not know. Never fill in a hidden card from anywhere else.
 - Points are always in or after the printed laurel wreath (`Laurel` and `LaurelIcon` in `ui/board/Laurel.tsx`), as on the cards.
 - Factions and suits have a shape or icon as well as a colour. Everything works by keyboard.

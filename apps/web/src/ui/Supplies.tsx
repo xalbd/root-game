@@ -7,7 +7,7 @@ import { count, itemName } from '../lib/names.ts';
 import { CardBack } from './CardBack.tsx';
 import { reads } from './CardZoom.tsx';
 import { ItemIcon } from './icons.tsx';
-import { ITEMS } from './MapItems.tsx';
+import { ITEMS, supplyOf } from './MapItems.tsx';
 import { useDrop } from './useDrag.ts';
 
 /** Without its lower half while there is less room. */
@@ -94,7 +94,11 @@ function Pile({
 /** One picture for each that is left, over a faint one for each that is gone. */
 function Items({ item, start, left }: { item: Item; start: number; left: number }) {
   return (
-    <li title={`${itemName(item)}: ${left} left to craft`} className="relative h-9 w-9.5">
+    <li
+      title={`${itemName(item)}: ${left} left to craft`}
+      data-zone={supplyOf(item)}
+      className="relative h-9 w-9.5"
+    >
       {Array.from({ length: start }, (_, i) => (
         <span
           // biome-ignore lint/suspicious/noArrayIndexKey: places in the supply

@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest';
-import { act, newGame, publicLog, vagabondGame } from '../test/fixtures.ts';
-import { cardMotionsSince, motionsSince } from './motion.ts';
+import { act, newGame, publicLog, realGame, vagabondGame } from '../test/fixtures.ts';
+import { flightsSince, motionsSince } from './motion.ts';
 
 test('pieces that moved, with where from and to', () => {
   const before = newGame(2, (s) => {
@@ -44,8 +44,23 @@ test('a drawn card has a face only for whoever drew it', () => {
   const after = act(before, 'draw');
   const drawn = after.state.hands[0]?.at(-1);
   const seenBy = (viewer: number | null) =>
-    cardMotionsSince(publicLog(after, viewer), publicLog(before, viewer).length);
+    flightsSince(publicLog(after, viewer), publicLog(before, viewer).length);
   const [from, to] = [{ zone: 'deck' }, { zone: 'hand', seat: 0 }];
   expect(seenBy(0)).toEqual([{ card: drawn, from, to }]);
   for (const other of [1, null]) expect(seenBy(other)).toEqual([{ card: null, from, to }]);
+});
+
+test('a crafted item comes from the supply, after its card is put down', () => {
+  const before = realGame((s) => {
+    s.hands[0] = ['root-tea-mouse-1'];
+  });
+  const craft = before.state.pending[0]?.options.find((o) => o.action === 'craft');
+  const after = act(before, craft?.id ?? '');
+  const seen = flightsSince(publicLog(after, 1), publicLog(before, 1).length);
+  expect(seen.map((x) => ('item' in x ? x.item.item : x.card))).toEqual([
+    'root-tea-mouse-1',
+    'tea',
+    'root-tea-mouse-1',
+  ]);
+  expect(seen[1]).toMatchObject({ from: { zone: 'supply' }, to: { zone: 'seat', seat: 0 } });
 });

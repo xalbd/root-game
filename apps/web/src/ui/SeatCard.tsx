@@ -337,6 +337,7 @@ function CraftedList({ items, play, onCard }: Pick<SeatView, 'items' | 'play'> &
       {sorted.map(({ id, item }, i) => (
         <li
           key={id}
+          data-item={id}
           title={itemName(item)}
           className={`shrink-0 ${sorted[i - 1]?.item === item ? '-ml-3.5' : ''}`}
         >

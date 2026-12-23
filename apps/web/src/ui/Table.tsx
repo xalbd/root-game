@@ -26,8 +26,8 @@ import { warningFor } from '../lib/warning.ts';
 import { Actions, title } from './Actions.tsx';
 import { Banner, useTabTitle } from './Banner.tsx';
 import { BattleTray } from './BattleTray.tsx';
-import { CardMotions } from './CardMotions.tsx';
 import { CardZoom } from './CardZoom.tsx';
+import { Flights } from './Flights.tsx';
 import { GameOver } from './GameOver.tsx';
 import { HeldThing } from './HeldThing.tsx';
 import { HowToPlay, HowToPlayButton } from './HowToPlay.tsx';
@@ -432,7 +432,7 @@ export function Table({ room, view: current }: { room: RoomState; view: PlayerVi
         />
       </div>
       <TopBar room={room} undo={!isPhone && undo} />
-      <CardMotions key={past ? 'past' : 'now'} log={log} you={view.you} />
+      <Flights key={past ? 'past' : 'now'} log={log} you={view.you} />
       {/* A phone has the actions on screen already, and this would cover the map. */}
       {!isPhone && <OnTheSpot {...{ decision, draft, view, names, warning, disabled }} onGesture={gesture} />}
       <WhyNotHere {...{ decision, draft }} />
