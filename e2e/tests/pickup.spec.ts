@@ -60,6 +60,17 @@ test('a march, a building and a battle take only clicks on the table', async ({ 
       await expect(p.log).toContainText(/(Ann|You) moved 1 warrior from .* to Rabbit 12/);
   });
 
+  await test.step('a warrior in the clearing is not in the way of a building', async () => {
+    const { choices } = cats;
+    await page.locator('[data-board]').getByRole('button', { name: 'Build', exact: true }).click();
+    const site = page.locator('[data-legal][data-drop^="clearing:"]:has([data-grab^="warrior:"])').first();
+    await site.locator('[data-grab^="warrior:"]').click();
+    await expect(held).toHaveCount(0);
+    await expect(cats.actions).toContainText(/Build in .*: which one/);
+    expect(cats.choices).toBe(choices);
+    await cats.button('Cancel').click();
+  });
+
   await test.step('build', async () => {
     await pickUp(page.locator('[data-grab^="piece:building:sawmill:"]').first());
     const lit = page.locator('[data-dropping][data-drop^="clearing:"]').first();

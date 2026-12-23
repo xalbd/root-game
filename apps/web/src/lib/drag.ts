@@ -1,5 +1,5 @@
 import { create } from 'zustand';
-import { cardOfThing, stageOf, type Thing } from './choose.ts';
+import { cardOfThing, stageOf, type Thing, thingOf } from './choose.ts';
 import { amountsOf, droppedOn, type Grab, type Spot, spotsFor } from './drop.ts';
 import { gesture, openDecision, useRoom } from './store.ts';
 
@@ -81,6 +81,20 @@ function isPartOfAnswer({ thing }: Grab): boolean {
   // Pieces are different: what comes next is where to put them.
   if (stage.at !== 'choose' || !/^(card|item):/.test(thing)) return false;
   return stage.choices.some(({ picks }) => picks[stage.facet] === thing);
+}
+/** Whether it stands in the way of a click on its clearing, for an action that was chosen before and doesn't move it. */
+function isOnlyInTheWay({ thing, from }: Grab): boolean {
+  const decision = openDecision();
+  const { draft } = useRoom.getState();
+  if (!from || !/^(clearing|forest):/.test(from) || !decision) return false;
+  if (draft.decisionId !== decision.id || draft.steps.length === 0) return false;
+  const stage = stageOf(decision, draft);
+  return (
+    stage.at === 'choose' &&
+    !stage.choices.some(({ options }) =>
+      options.some((o) => o.subject && thingOf(o.subject) === thing && o.from && thingOf(o.from) === from),
+    )
+  );
 }
 /** Whether it is one of the things to choose together. */
 function isOneOfSeveral(target: Element): boolean {
@@ -166,6 +180,7 @@ export function listenForDrags(): () => void {
     // Then a click only chooses it, and the question stays where it is.
     if (grab && !canHold(held) && isPartOfAnswer(grab)) return;
     pressedAt(e.target as Element, at);
+    if (grab && !canHold(held) && isOnlyInTheWay(grab)) return;
     if (canHold(held)) {
       const spot = spotAt(at, held.spots);
       if (spot) {

@@ -69,6 +69,7 @@ export function Board({
   const isOpen = (id: ClearingId) =>
     marks.legal.has(clearingThing(id)) || marks.chosen.has(clearingThing(id));
   const drop = useDrop(MAP);
+  const isBegun = useRoom(({ draft }) => draft.steps.length > 0);
   // Going back in time or returning isn't something that happened, so nothing moves.
   const time = useRoom(({ past }) => (past ? 'past' : 'now'));
   return (
@@ -81,8 +82,8 @@ export function Board({
       aria-label="Map"
       // Only a pawn goes into forests, so for everybody else their letters step back.
       data-in-forests={(view.you !== null && view.pawns[view.you] !== undefined) || undefined}
-      // Then the places are marked, and not what stands there as well.
-      data-choosing={hasPlaces || undefined}
+      // Then the places are marked, and not what stands there as well. Nor is it part of an action that was begun.
+      data-choosing={hasPlaces || isBegun || undefined}
       className="size-full rounded-lg bg-meadow select-none"
     >
       <defs>{/* Around the outline of whatever can be picked up: white, then violet. */}</defs>
