@@ -6,8 +6,13 @@ import { asksWhom, isOnTable } from './onTable.ts';
 
 /* Says in words which part of the table answers a question, for someone who doesn't know yet where to look. */
 
-const ownCards = (card: string, view: PlayerView) =>
-  view.hand.includes(card) ? 'in your hand' : 'beside your hand';
+/** Such as "among your supporters", which lie where the hand was once they are asked about. */
+function ownCards(card: string, view: PlayerView): string {
+  if (view.hand.includes(card)) return 'in your hand';
+  const { secretPiles = [], piles } = factionUi(view.seats.find((s) => s.seat === view.you)?.faction ?? '');
+  const [pile] = secretPiles;
+  return pile ? `among your ${piles[pile]}` : 'beside your hand';
+}
 
 /** Without what follows a colon, which is what it leads to. */
 export const clickOnBoard = (label: string) => `Click “${label.split(':')[0]}” on your board.`;

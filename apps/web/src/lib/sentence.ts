@@ -104,6 +104,17 @@ function removalSentence({ cause, pieces }: Of<'piecesRemoved'>, names: Names): 
   const [verb, where] = cause === 'cost' ? ['spent', 'from'] : ['lost', 'in'];
   return [...Map.groupBy(pieces, (p) => p.seat)]
     .map(([seat, lost]) => {
+      const [first] = lost;
+      // Such as wood that was brought together from several clearings.
+      if (
+        first &&
+        lost.length > 1 &&
+        lost.every((p) => p.count === 1 && p.kind === first.kind && p.name === first.name)
+      ) {
+        const places = [...new Set(lost.map((p) => names.clearing(p.at)))];
+        if (places.length === lost.length)
+          return `${names.seat(seat)} ${verb} ${names.pieces({ ...first, count: lost.length })} ${where} ${join(places)}.`;
+      }
       const byPlace = [...Map.groupBy(lost, (p) => p.at)].map(
         ([at, here]) => `${join(here.map((p) => names.pieces(p)))} ${where} ${names.clearing(at)}`,
       );

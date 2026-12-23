@@ -1,4 +1,4 @@
-import { viewFor } from '@root/engine';
+import { type PublicEvent, viewFor } from '@root/engine';
 import { expect, test } from 'vitest';
 import { act, newGame, publicLog, vagabondGame } from '../test/fixtures.ts';
 import { isAbout, lastDeed } from './lastDeed.ts';
@@ -57,4 +57,15 @@ test('is marked only while the newest lines are about it', () => {
   expect(isAbout(deed, newest(0, 6))).toBe(false);
   // What the end of a turn set off.
   expect(isAbout(deed, newest(1, 5))).toBe(false);
+});
+
+test('where something was built, and not where its wood came from', () => {
+  const wood = { seat: 0, by: 0, kind: 'token', name: 'wood', count: 1 } as const;
+  const events: PublicEvent[] = [
+    { type: 'piecesRemoved', cause: 'cost', pieces: ['c1', 'c5'].map((at) => ({ ...wood, at })) },
+    { type: 'piecesPlaced', at: 'c4', seat: 0, kind: 'building', name: 'sawmill', count: 1 },
+  ];
+  const [entry] = publicLog(act(start, 'move:c5:c1', 1), 1).filter((e) => e.type === 'step');
+  if (!entry) throw new Error('no step');
+  expect(lastDeed([{ ...entry, events }])?.places).toEqual(['c4']);
 });

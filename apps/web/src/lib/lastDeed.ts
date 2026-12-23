@@ -56,7 +56,8 @@ function deedOf(events: PublicEvent[]): Omit<Deed, 'seat' | 'version'> {
       case 'ruinRemoved':
         return [e.at];
       case 'piecesRemoved':
-        return e.pieces.map((p) => p.at);
+        // What was paid may come from all over the map. What it was for matters.
+        return e.cause === 'cost' ? [] : e.pieces.map((p) => p.at);
       case 'craftersActivated':
         return e.at ?? [];
       default:

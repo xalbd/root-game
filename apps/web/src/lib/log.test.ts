@@ -108,6 +108,10 @@ describe('a real game', () => {
         { ...piece, kind: 'building', name: 'sawmill', count: 1 },
       ]),
     ).toBe('Ana lost 1 warrior and a sawmill in Fox 1 (top left).');
+    const each = { ...wood, count: 1 };
+    expect(tell('cost', [each, { ...each, at: 'c5' }])).toBe(
+      'Ana spent 2 wood from Fox 1 (top left) and Mouse 5 (left).',
+    );
   });
 });
 
