@@ -49,7 +49,8 @@ export const stubEffects: EffectModule[] = [
   lasting('sappers', {
     battleAction: {
       when: 'afterRoll',
-      options: (_g, { seat }, b) => (b.defender === seat ? use() : []),
+      side: 'defender',
+      options: () => use(),
       use(c, self, b) {
         discardSelf(c, self);
         addHits(b, self.seat, 1, 'Sappers');
@@ -69,7 +70,8 @@ export const stubEffects: EffectModule[] = [
   lasting('brutal', {
     battleAction: {
       when: 'afterRoll',
-      options: (_g, { seat }, b) => (b.attacker === seat ? use() : []),
+      side: 'attacker',
+      options: () => use(),
       use(c, { seat }, b) {
         addHits(b, seat, 1, 'Brutal Tactics');
         score(c, [{ seat: b.defender, points: 1, reason: 'brutal tactics' }]);

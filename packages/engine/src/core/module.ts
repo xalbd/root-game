@@ -167,6 +167,8 @@ export interface Hooks {
   /** Something the player may choose to do, once per battle (Law 4.3.2, 4.3.4). */
   battleAction?: {
     when: 'beforeRoll' | 'afterRoll';
+    /** If only one side can use it. */
+    side?: SideName;
     /** Empty if it can't be used now. */
     options(g: Game, self: Self, b: Battle): Option[];
     /** Change `b.sides` with `addHits` and `ignoreHits`. */

@@ -207,7 +207,7 @@ function Items({ seat }: Pick<PanelProps, 'seat'>) {
     >
       <BoardPart aria-label="Satchel" className="board-box flex min-h-0 flex-col px-2 pb-1">
         <h3 className="font-heading text-sm leading-5">Satchel</h3>
-        <ScrollList className="relative flex flex-1 flex-wrap content-start gap-x-1 gap-y-1.5 p-1">
+        <ScrollList className="relative flex flex-1 flex-wrap content-start gap-x-1.5 gap-y-1 -mx-1 -mb-1 px-2 py-1.5">
           {satchel.map((held) => (
             <li key={held.id}>
               <BoardItem
@@ -221,7 +221,7 @@ function Items({ seat }: Pick<PanelProps, 'seat'>) {
       </BoardPart>
       <BoardPart aria-label="Damaged" className="board-box flex min-h-0 flex-col px-1.5 pb-1">
         <h3 className="font-heading text-sm leading-5">Damaged</h3>
-        <ScrollList className="relative flex flex-wrap content-start gap-1.5 p-1">
+        <ScrollList className="relative flex flex-wrap content-start gap-x-1.5 gap-y-1 -mx-1 -mb-1 px-2 py-1.5">
           {damaged.map((held) => (
             <li key={held.id}>
               <BoardItem seat={seat.seat} held={held} className="size-6" />
@@ -233,7 +233,7 @@ function Items({ seat }: Pick<PanelProps, 'seat'>) {
         {TRACKS.map(({ item, title, does }) => (
           <BoardPart key={item} aria-label={title} title={does}>
             <h4 className="font-heading text-xs leading-4">{title}</h4>
-            <div className="flex">
+            <div className="flex gap-1">
               {Array.from({ length: TRACK_SPACES }, (_, i) => {
                 const held = tracks[item][i];
                 return held ? (

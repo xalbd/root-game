@@ -49,6 +49,12 @@ export const highRollTaker = (g: Game, b: Battle): string | undefined =>
 export const ignoresAmbush = (g: Game, b: Battle): boolean =>
   some(g, b.attacker, (h, self) => h.ignoresAmbush?.(g, self, b));
 
+/** What a seat may use on its side of this battle, sooner or later (Law 4.3.2, 4.3.4). */
+export const battleActionsOf = (g: Game, b: Battle, seat: Seat) =>
+  sourcesOf(g, seat).flatMap(({ hooks: { battleAction: action }, self }) =>
+    action && (!action.side || b[action.side] === seat) ? [{ action, self }] : [],
+  );
+
 /** The most that a die shows. */
 const HIGHEST = 3;
 export function forecastFor(g: Game, attacker: Seat, defender: Seat, at: ClearingId): BattleForecast {
@@ -66,9 +72,7 @@ export function forecastFor(g: Game, attacker: Seat, defender: Seat, at: Clearin
     mayAmbush: !ignoresAmbush(g, b),
     held: handOf(g, defender).length,
     cards: [attacker, defender].flatMap((seat) =>
-      sourcesOf(g, seat).flatMap(({ hooks, self }) =>
-        hooks.battleAction && self.card ? [{ seat, card: self.card }] : [],
-      ),
+      battleActionsOf(g, b, seat).flatMap(({ self: { card } }) => (card ? [{ seat, card }] : [])),
     ),
   };
 }
