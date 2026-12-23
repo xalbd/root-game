@@ -1,5 +1,5 @@
 import type { Decision, Option } from './decisions.ts';
-import type { FactionEvent, GameEvent, RemovalCause, RemovedGroup } from './events.ts';
+import type { FactionEvent, GameEvent, NamedHits, RemovalCause, RemovedGroup } from './events.ts';
 import type {
   CardId,
   ClearingId,
@@ -96,6 +96,8 @@ export interface Crafter {
   /** Unique among the seat's crafters. */
   id: string;
   suits: Suit[];
+  /** Where it is on the map, if it is there. */
+  at?: ClearingId;
 }
 
 /** A crafted card with an effect. Items need no module. */
@@ -152,10 +154,10 @@ export interface Hooks {
   maxRolledHits?(g: Game, self: Self, b: Battle): number;
   /** Law 9.2.4. Default: no warriors there. */
   isDefenseless?(g: Game, self: Self, b: Battle): boolean;
-  /** As defender (Law 8.2.2). */
-  takesHighRoll?(g: Game, self: Self, b: Battle): boolean;
-  /** Hits this always adds (Law 4.3.5.1, 7.8.3). Return 0 on the side it doesn't apply to. */
-  extraHits?(g: Game, self: Self, b: Battle): number;
+  /** As defender (Law 8.2.2). The name of what does it, or undefined. */
+  takesHighRoll?(g: Game, self: Self, b: Battle): string | undefined;
+  /** Hits this always adds (Law 4.3.5.1, 7.8.3). Null on the side it doesn't apply to. */
+  extraHits?(g: Game, self: Self, b: Battle): NamedHits | null;
   /** As attacker. The defender is then not asked for an ambush. */
   ignoresAmbush?(g: Game, self: Self, b: Battle): boolean;
   /** What can absorb hits, in the order the groups must be used up (Law 9.2.7, 9.2.9.2.4). */
@@ -229,6 +231,8 @@ export type BattleSide = {
   extra: number;
   /** Hits by this side that the other side ignores (Law 4.3.5.3). */
   ignored: number;
+  /** What named effects changed. Battles saved before this was recorded have none. */
+  from?: NamedHits[];
   /** Hits taken so far in this battle, by what took them: see `targetKey`. */
   taken: Record<string, number>;
 };

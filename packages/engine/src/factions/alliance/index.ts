@@ -104,7 +104,7 @@ export const alliance: FactionModule = {
   },
   summary,
   hooks: {
-    takesHighRoll: () => true, // 8.2.2
+    takesHighRoll: () => 'Guerrilla War', // 8.2.2
     onRemoved: (g, { seat }, removal) => [
       ...baseLossTriggers(g, seat, removal),
       ...outrageAtRemoval(g, seat, removal),

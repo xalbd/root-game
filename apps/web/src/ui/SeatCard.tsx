@@ -1,12 +1,13 @@
 import type { CardId, HeldItem, PlayerView, Seat, SeatView, Suit } from '@root/engine';
+import { useState } from 'react';
 import { factionUi } from '../factions/index.ts';
 import type { PanelProps } from '../factions/types.ts';
 import { stageOf, thingOf } from '../lib/choose.ts';
 import { seatSpot } from '../lib/drop.ts';
 import { alliesOf, goalOf } from '../lib/goal.ts';
-import { itemName, type Names, suitName } from '../lib/names.ts';
+import { itemName, type Names, signed, suitName } from '../lib/names.ts';
 import { nearWin } from '../lib/nearWin.ts';
-import { gesture } from '../lib/store.ts';
+import { gesture, useRoom } from '../lib/store.ts';
 import { useAsked } from './board/useAsked.ts';
 import { boardColor } from './boardColor.ts';
 import { CardChip } from './CardChip.tsx';
@@ -235,13 +236,33 @@ export function Score({ seat, view, names }: Pick<SeatProps, 'seat' | 'view' | '
           </span>
         );
       })}
-      <strong className="text-2xl/6 tabular-nums">{seat.score}</strong>
+      <strong className="relative text-2xl/6 tabular-nums">
+        <Gain score={seat.score} />
+        {seat.score}
+      </strong>
       <span className="text-sm opacity-80">
         <span className="sr-only"> points of </span>
         <span aria-hidden="true">/</span>
         {view.targetScore}
       </span>
     </p>
+  );
+}
+
+/** By how much a score just changed, for a moment beside it. Looking back isn't something that happened. */
+function Gain({ score }: { score: number }) {
+  const isPast = useRoom((s) => s.past !== null);
+  const [last, setLast] = useState({ score, isPast, by: 0, nth: 0 });
+  if (last.score !== score || last.isPast !== isPast)
+    setLast({ score, isPast, by: isPast || last.isPast ? 0 : score - last.score, nth: last.nth + 1 });
+  return last.by === 0 ? null : (
+    <span
+      key={last.nth}
+      aria-hidden="true"
+      // Not as text, which would run into the score for whatever reads that.
+      data-by={signed(last.by)}
+      className="score-gain before:content-[attr(data-by)] absolute top-0 right-full mr-1 rounded-full bg-white px-1.5 text-base/6 text-[#1c1c1c] shadow"
+    />
   );
 }
 

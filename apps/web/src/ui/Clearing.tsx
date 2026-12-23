@@ -74,11 +74,13 @@ export function Clearing({
     if (pawns.includes(seat)) pieces.push('their pawn');
     return pieces.length > 0 ? [`${names.seat(seat)}: ${pieces.join(', ')}`] : [];
   });
+  const activated = [...clearing.buildings, ...clearing.tokens].filter((p) => p.activated).length;
   const label = [
     names.clearing(clearing.id),
     present.length ? present.join('. ') : 'no pieces',
     clearing.ruler === null ? 'no one rules' : `${names.seat(clearing.ruler)} rules`,
     slotText(clearing),
+    activated > 0 && `${count(activated, 'piece')} here already crafted this turn`,
     battle && 'battle here now',
     legal && 'you can choose this',
     chosen && 'chosen',
@@ -270,6 +272,7 @@ function Slots({
               faction={factionAt(view, building.seat)}
               size={SLOT + 1}
             />
+            {building.activated && <Activated from={SLOT / 2} />}
           </Foe>
         )}
       </g>
@@ -292,6 +295,9 @@ function Tokens({ clearing, pawns, view }: { clearing: ClearingView; pawns: Seat
             </Stack>
             <PieceShape kind="token" name={token.name} faction={factionAt(view, token.seat)} size={TOKEN} />
             <CardSpot {...token} faction={factionAt(view, token.seat)} />
+            {clearing.tokens.some((t) => t.activated && t.seat === token.seat && t.name === token.name) && (
+              <Activated from={TOKEN / 2 - 3} />
+            )}
             <CostRing {...token} at={clearingThing(clearing.id)} />
             {token.count > 1 && (
               // In the colour of the token, unlike the numbers of warriors.
@@ -318,6 +324,15 @@ function Tokens({ clearing, pawns, view }: { clearing: ClearingView; pawns: Seat
     );
   });
 }
+
+/** A tick on the corner of a piece that crafted this turn, as on what is done in a Decree (Law 4.1.1). */
+const Activated = ({ from }: { from: number }) => (
+  <g transform={`translate(${from} ${-from})`} data-activated="">
+    <title>Already crafted this turn</title>
+    <circle r={9} fill="#1c1c1c" stroke="#ffffff" strokeWidth={2} />
+    <path d="M-4 0l3 3 5-6" fill="none" stroke="#ffffff" strokeWidth={2.5} strokeLinecap="round" />
+  </g>
+);
 
 /** Where a card can be put on a piece of your own, such as the keep for Field Hospitals. */
 function CardSpot({ name, faction }: { name: string; faction: string }) {

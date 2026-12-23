@@ -395,6 +395,41 @@ svg:not([data-in-forests]) > g > .forest-names {
   }
 }
 
+/* Points just scored, beside the score. */
+.score-gain {
+  animation: gain 3.2s both;
+}
+@keyframes gain {
+  from {
+    opacity: 0;
+    transform: translateY(0.75rem) scale(0.6);
+  }
+  8% {
+    opacity: 1;
+    transform: scale(1.2);
+  }
+  14%,
+  88% {
+    opacity: 1;
+    transform: none;
+  }
+  to {
+    opacity: 0;
+    visibility: hidden;
+  }
+}
+.score-marker {
+  transition: left 700ms ease-in-out;
+}
+@media (prefers-reduced-motion: reduce) {
+  .score-gain {
+    animation-timing-function: step-end;
+  }
+  .score-marker {
+    transition: none;
+  }
+}
+
 /* Whatever can be dragged. Fingers scroll the hand, so there only pieces can be dragged. */
 [data-grab]:not(:disabled) {
   cursor: grab;

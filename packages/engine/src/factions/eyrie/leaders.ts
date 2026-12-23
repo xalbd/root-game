@@ -50,7 +50,9 @@ export function takeLeader(c: Ctx, seat: Seat, o: Option) {
 export const hooks: Hooks = {
   winsRuleTies: () => true, // 7.2.2
   itemPoints: (g, { seat }, printed) => (leads(g, seat, 'builder') ? printed : 1), // 7.2.3, 7.8.1
-  extraHits: (g, { seat }, b) => (b.attacker === seat && leads(g, seat, 'commander') ? 1 : 0), // 7.8.3
+  // 7.8.3
+  extraHits: (g, { seat }, b) =>
+    b.attacker === seat && leads(g, seat, 'commander') ? { name: LEADERS.commander.name, count: 1 } : null,
   // 7.8.4: once, however many are removed at the same time (FAQ).
   removalPoints: (g, { seat }, { cause, pieces }) =>
     leads(g, seat, 'despot') &&
