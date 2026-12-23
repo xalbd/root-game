@@ -82,6 +82,16 @@ function isPartOfAnswer({ thing }: Grab): boolean {
   if (stage.at !== 'choose' || !/^(card|item):/.test(thing)) return false;
   return stage.choices.some(({ picks }) => picks[stage.facet] === thing);
 }
+/** Whether it is one of the things to choose together. */
+function isOneOfSeveral(target: Element): boolean {
+  const thing = target.closest('[data-grab], [data-card]');
+  const decision = openDecision();
+  const { draft } = useRoom.getState();
+  if (!thing || !decision || draft.decisionId !== decision.id || draft.steps.length === 0) return false;
+  const stage = stageOf(decision, draft);
+  const name = thing.getAttribute('data-grab') ?? thing.getAttribute('data-card');
+  return stage.at === 'spread' && stage.spread.some((s) => s.thing === name);
+}
 const isSame = (a: Grab, b: Grab) => a.thing === b.thing && a.from === b.from;
 
 /** Returns how to stop. */
@@ -145,6 +155,8 @@ export function listenForDrags(): () => void {
   };
   const pressedAt = (target: Element, at: Point) => {
     if (target.closest('[data-on-the-spot]')) return;
+    // The question stays where it is while its cards or items are being chosen.
+    if (useHeld.getState().putAt && isOneOfSeveral(target)) return;
     useHeld.setState({ putAt: target.closest('[data-part="actions"]') ? null : at });
   };
   /** A click while something is held, or on something that can be. */

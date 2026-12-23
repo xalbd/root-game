@@ -252,6 +252,22 @@ describe('spreading an amount', () => {
     const { chosen } = play(d, card('anvil-fox-1'), card('anvil-fox-1'), card('root-tea-mouse-1'), confirm);
     expect(chosen).toEqual({ optionId: 'o0', param: ['root-tea-mouse-1'] });
   });
+  test('only what a click would change is marked', () => {
+    const of = ['anvil-fox-1', 'root-tea-mouse-1', 'bake-sale-rabbit-1'];
+    const marked = (size: number, ...cards: Gesture[]) => {
+      const d = ask([{ param: { type: 'subset', size, of } }]);
+      return [...marksFor(d, play(d, ...cards).draft).legal];
+    };
+    const all = of.map((id) => `card:${id}`);
+    const [first, second] = [card('anvil-fox-1'), card('root-tea-mouse-1')];
+    expect(marked(2, first)).toEqual(all);
+    expect(marked(2, first, second)).toEqual(all.slice(0, 2));
+    // A single one can be exchanged by clicking another.
+    expect(marked(1, first)).toEqual(all);
+    const d = ask([{ param: { type: 'subset', size: 1, of } }]);
+    const byButton: Gesture = { type: 'add', key: 'root-tea-mouse-1', by: 1 };
+    expect(play(d, first, byButton, confirm).chosen?.param).toEqual(['root-tea-mouse-1']);
+  });
   test('without a choice there is nothing to ask', () => {
     const d = ask([{ param: { type: 'allocate', total: 4, max: { c1: 2, c4: 2 } } }, { action: 'end' }]);
     expect(play(d, pick({ action: 'do' })).chosen?.param).toEqual({ c1: 2, c4: 2 });

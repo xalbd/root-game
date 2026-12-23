@@ -78,7 +78,8 @@ test('the Eyrie play a turn on their board and the map', async ({ meet }) => {
   const { birds, players } = await startGame(meet);
   for (;;) {
     const next = await whoDecides(players);
-    if (next === birds) break;
+    // Not if they are only being attacked.
+    if (next === birds && /Your turn/.test((await birds.banner.textContent()) ?? '')) break;
     await change(players, () => choose(next));
   }
   const { page } = birds;

@@ -1,5 +1,5 @@
 import { afterEach, expect, test } from 'vitest';
-import { aboveBoard, besideClearing, besidePoint } from './besidePoint.ts';
+import { aboveBoard, aboveCards, besideClearing, besidePoint } from './besidePoint.ts';
 
 afterEach(() => document.body.replaceChildren());
 
@@ -36,6 +36,19 @@ test('a question about a clearing leaves the pieces there in sight', () => {
   });
   // Not on a clearing.
   expect(besideClearing({ x: 400, y: 100 }, 4)).toEqual(besidePoint({ x: 400, y: 100 }, 4));
+});
+
+test('a question about cards leaves them in sight, and the map too if there is room', () => {
+  addMap();
+  const cards = document.createElement('div');
+  cards.dataset.part = 'cards';
+  cards.getBoundingClientRect = () => new DOMRect(500, 560, 500, 200);
+  document.body.append(cards);
+  expect(aboveCards({ x: 600, y: 700 }, 4)).toEqual({
+    left: Math.min(808, innerWidth - 296),
+    bottom: innerHeight - 556,
+  });
+  expect(aboveCards({ x: 200, y: 100 }, 4)).toBeNull();
 });
 
 test('a question about the items on a board leaves the board in sight', () => {

@@ -374,9 +374,7 @@ export function perform(
       if (stage.at === 'spread') {
         const entry = stage.spread.find((s) => s.thing === thing);
         if (!entry) return { draft };
-        // Another one instead, if there is only one to choose.
-        if (totalOf(stage.param) === 1 && entry.value === 0)
-          return { draft: { ...draft, spread: { [entry.key]: 1 } } };
+        if (isExchange(stage, entry)) return { draft: { ...draft, spread: { [entry.key]: 1 } } };
         const full = entry.value >= entry.max || stage.left === 0;
         return { draft: setSpread(draft, entry, full ? 0 : entry.value + 1) };
       }
@@ -403,7 +401,9 @@ export function perform(
     case 'add': {
       if (stage.at !== 'spread') return { draft };
       const entry = stage.spread.find((s) => s.key === g.key);
-      if (!entry || (g.by > 0 && stage.left === 0)) return { draft };
+      if (!entry) return { draft };
+      if (g.by > 0 && isExchange(stage, entry)) return { draft: { ...draft, spread: { [entry.key]: 1 } } };
+      if (g.by > 0 && stage.left === 0) return { draft };
       return { draft: setSpread(draft, entry, entry.value + g.by) };
     }
     case 'amount': {
@@ -447,6 +447,13 @@ export interface Marks {
 }
 export const noMarks: Marks = { legal: new Set(), chosen: new Set(), arrow: null, amounts: new Map() };
 
+type SpreadStage = Extract<Stage, { at: 'spread' }>;
+/** Another one instead, if there is only one to choose. */
+const isExchange = ({ param }: SpreadStage, { value }: Spread) => totalOf(param) === 1 && value === 0;
+/** When everything has been chosen, a click takes one back or exchanges it. */
+export const canPress = (stage: SpreadStage, entry: Spread) =>
+  stage.left > 0 || entry.value > 0 || isExchange(stage, entry);
+
 export function marksFor(d: Decision, draft: Draft): Marks {
   const stage = stageOf(d, isBesideThePoint(d, draft) ? emptyDraft : draft);
   const isPlace = (thing: Thing | undefined): thing is Thing => /^(clearing|forest):/.test(thing ?? '');
@@ -481,7 +488,7 @@ export function marksFor(d: Decision, draft: Draft): Marks {
       return {
         ...noMarks,
         chosen: real([facetOf(stage.option, 'to')]),
-        legal: real(stage.spread.map((s) => s.thing)),
+        legal: real(stage.spread.filter((s) => canPress(stage, s)).map((s) => s.thing)),
         amounts: new Map(stage.spread.map((s) => [s.thing, { value: s.value, max: s.max }])),
       };
     default: {
