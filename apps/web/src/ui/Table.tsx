@@ -6,6 +6,7 @@ import { showAllChoices, useAllChoices } from '../lib/allChoices.ts';
 import { latestBattle } from '../lib/battle.ts';
 import { marksFor, mentions, noMarks, stageOf, type Thing } from '../lib/choose.ts';
 import { closeDetail, closeDetails, toggleDetail, useDetails } from '../lib/details.ts';
+import { goalOf } from '../lib/goal.ts';
 import { lastDeed } from '../lib/lastDeed.ts';
 import { groupLog, isSettingUp, type LogGroup, sinceLastTurn, wouldUndo } from '../lib/log.ts';
 import { makeNames } from '../lib/names.ts';
@@ -357,7 +358,10 @@ export function Table({ room, view: current }: { room: RoomState; view: PlayerVi
             <Recap
               isCramped={isListed && !isPhone}
               {...{ log, seats, names }}
-              nearWins={view.seats.flatMap((s) => nearWin(s, view, names) ?? [])}
+              nearWins={view.seats.flatMap((s) => {
+                const text = nearWin(s, view, names);
+                return text ? [{ text, places: goalOf(s, view, names)?.ruled ?? [] }] : [];
+              })}
               you={view.you}
               onWatch={since ? () => lookBack(since.version, true) : null}
             />

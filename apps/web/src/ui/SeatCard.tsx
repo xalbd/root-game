@@ -7,6 +7,7 @@ import { seatSpot } from '../lib/drop.ts';
 import { alliesOf, goalOf } from '../lib/goal.ts';
 import { itemName, type Names, signed, suitName } from '../lib/names.ts';
 import { nearWin } from '../lib/nearWin.ts';
+import { pointsAt } from '../lib/pointedAt.ts';
 import { gesture, useRoom } from '../lib/store.ts';
 import { useAsked } from './board/useAsked.ts';
 import { boardColor } from './boardColor.ts';
@@ -208,15 +209,23 @@ export function Score({ seat, view, names }: Pick<SeatProps, 'seat' | 'view' | '
     return (
       <p
         data-score=""
-        className={`max-w-24 shrink-0 text-right leading-none ${near ? NEAR_WIN : ''}`}
+        {...pointsAt(goal.ruled)}
+        className={`flex max-w-32 shrink-0 items-baseline gap-1 text-right leading-none whitespace-nowrap ${near ? NEAR_WIN : ''}`}
         title={near ?? goal.text}
       >
-        <strong
-          className={`block truncate ${goal.progress ? 'text-base leading-none' : 'text-sm font-semibold'}`}
-        >
-          {goal.progress || goal.short}
-        </strong>
-        {goal.progress && <span className="block truncate text-xs leading-none"> {goal.short}</span>}
+        <span className={goal.progress ? 'text-xs font-semibold' : 'truncate text-sm font-semibold'}>
+          {goal.short}
+        </span>
+        {goal.progress && (
+          <span>
+            <strong className="text-2xl/6 tabular-nums">{goal.progress.split(' of ')[0]}</strong>
+            <span className="text-sm opacity-80">
+              <span className="sr-only"> of </span>
+              <span aria-hidden="true">/</span>
+              {goal.progress.split(' of ')[1]}
+            </span>
+          </span>
+        )}
       </p>
     );
   }

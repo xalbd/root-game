@@ -13,7 +13,7 @@ test('a whole game, with the same scores and result for everyone', async ({ meet
   await watch(cat, link);
   const everyone = [cats, birds, cat];
   const scoresFor = async (p: Person) => ({ Ann: await p.score('Ann'), Bob: await p.score('Bob') });
-  const over = cats.page.getByRole('heading', { name: / won( the game)?$/ });
+  const over = cats.page.getByRole('heading', { name: / won( the game)?$/, level: 3 });
 
   for (let i = 0; !(await over.isVisible()); i++) {
     expect(i, 'choices made').toBeLessThan(MAX_CHOICES);
