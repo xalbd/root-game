@@ -168,6 +168,13 @@ test('refreshing says which items are damaged', () => {
   expect(button('Bag (damaged, face down)')).toBeTruthy();
   expect(screen.getByRole('button', { name: 'Bag, face down, damaged' })).toBeTruthy();
   expect(button('Refresh').disabled).toBe(true);
+
+  // What has been chosen looks different from what still can be.
+  const boot = screen.getByRole('button', { name: 'Boot, face down' });
+  const looks = () => ['board-item-on', 'board-piece-can'].filter((x) => boot.classList.contains(x));
+  expect(looks()).toEqual(['board-piece-can']);
+  fireEvent.click(boot);
+  expect(looks()).toEqual(['board-item-on']);
 });
 
 test('others read what the Vagabond is deciding', () => {

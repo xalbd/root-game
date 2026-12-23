@@ -398,12 +398,16 @@ function Amount({ value, max }: { value: number; max: number }) {
   );
 }
 
-/** A broken wall. */
+/** A broken wall on a grey tile, as thick as a building. */
 function Ruin() {
   return (
-    <g fill="var(--color-ruin)" stroke="var(--color-panel)" strokeWidth={1.5} strokeLinejoin="round">
-      <path d="M-13 13v-22l4-3 4 4v6l5-2 4 5 4-1 5 6v7z" />
-      <path d="M-13 5h12M-7 5v8M-13-3h8M-1 5v-5M3 13v-8h6M-1 9h14" fill="none" />
+    <g strokeLinejoin="round">
+      <rect x={-17} y={-14} width={34} height={34} rx={5} fill="#4d4a45" />
+      <rect x={-17} y={-17} width={34} height={34} rx={5} fill="#c9c4b8" stroke="#fff" strokeWidth={2} />
+      <g fill="#55514b" stroke="#c9c4b8" strokeWidth={1.5}>
+        <path d="M-13 13v-22l4-3 4 4v6l5-2 4 5 4-1 5 6v7z" />
+        <path d="M-13 5h12M-7 5v8M-13-3h8M-1 5v-5M3 13v-8h6M-1 9h14" fill="none" />
+      </g>
     </g>
   );
 }

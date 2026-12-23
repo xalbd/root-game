@@ -98,7 +98,6 @@
   --color-river-edge: light-dark(#3d5f5e, #16292d);
   --color-river-light: light-dark(#e4f4ef, #6fa3a4);
   --color-slot: light-dark(#5c451f, #e9d9b4);
-  --color-ruin: light-dark(#7d776b, #9a958a);
   --color-path: light-dark(#c39f74, #5d4d38);
   --color-path-edge: light-dark(#6d5236, #241c13);
   --color-path-stone: light-dark(#fffaf0, #cbbd9f);
@@ -787,8 +786,10 @@ svg:not([data-in-forests]) > g > .forest-names {
     0 0 3px 5px #b98cff;
 }
 .board-item-on {
+  cursor: pointer;
   outline: 3px solid var(--color-ink);
-  box-shadow: 0 0 0 6px #ffe08a;
+  outline-offset: 2.5px;
+  box-shadow: 0 0 0 3px #fff;
 }
 .board-item[data-cost] {
   outline: 3px dashed #b3261e;
