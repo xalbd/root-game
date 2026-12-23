@@ -451,14 +451,13 @@ svg:not([data-in-forests]) > g > .forest-names {
   [data-squeeze~="3"] > [data-part="actions"]:has([data-just-now]) {
     min-height: 8rem;
   }
-  /* Rather than half of a sentence. The card can be read by pointing at it, and the log has the rest. */
-  [data-squeeze~="3"] [data-just-now] {
-    p ~ p {
-      display: none;
-    }
-    img {
-      width: 3.25rem;
-    }
+  /* One whole sentence rather than half of two. A card can be read by pointing at its name. */
+  [data-squeeze~="3"] [data-just-now] :is(img, p:not([data-main])) {
+    display: none;
+  }
+  [data-squeeze~="3"] [data-just-now] [data-main] {
+    font-size: 0.875rem;
+    font-weight: 600;
   }
 }
 /* Nor does what is left of one in a low window. */

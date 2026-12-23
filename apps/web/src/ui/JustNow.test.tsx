@@ -58,3 +58,15 @@ test('an action that somebody answered still says how it began', () => {
     ...group.lines.map((l) => l.text),
   ]);
 });
+
+test('where there is room for one sentence, it is what happened and not only why', () => {
+  const main = () => document.querySelector('[data-main]')?.textContent;
+  shown({ text: 'Decree, Move: Loyal Vizier.' }, { text: 'Bob moved 3 warriors from Fox 8 to Mouse 7.' });
+  expect(main()).toBe('Bob moved 3 warriors from Fox 8 to Mouse 7.');
+  cleanup();
+  shown({ text: 'Ann crafted Armorers (Bird).' }, { text: 'Ann drew 1 card.' });
+  expect(main()).toBe('Ann crafted Armorers (Bird).');
+  cleanup();
+  shown({ text: 'Extra action: Ann discarded Ambush! (Bird).' });
+  expect(main()).toBe('Extra action: Ann discarded Ambush! (Bird).');
+});
