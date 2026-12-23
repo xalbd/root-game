@@ -130,11 +130,11 @@ export const Count = ({ n, size }: { n: number; size: number }) => (
   </g>
 );
 
-/** How many warriors are left of a crowd while some are held, over everything else in the clearing. */
+/** How many warriors are left of a crowd while some are held, over everything else in the clearing. None once all are. */
 export function CrowdCount({ seat, at, size, count }: Omit<Owned, 'faction'> & { count: number }) {
   const held = useHeldFrom(thingOf({ type: 'warrior', seat }), at);
   const here = count - useArrivingAt(seat, clearingOfThing(at));
-  return here > 1 ? <Count n={here - held || here} size={size} /> : null;
+  return here > 1 && here > held ? <Count n={here - held} size={size} /> : null;
 }
 
 export const CountPill = ({ n, color = '#1c1c1c' }: { n: number; color?: string }) => (
