@@ -176,7 +176,8 @@ function Rest({ stage, ...props }: Props & { stage: Stage }) {
           {describeOption(option, names)}
         </button>
         <Others options={others} names={names} onGesture={onGesture} />
-        <p aria-live="polite" className="text-sm">
+        {/* Until one is chosen, the line above says how many. */}
+        <p aria-live="polite" className={left === totalOf(param) ? 'sr-only' : 'text-sm'}>
           {leftToChoose(left, totalOf(param))}
         </p>
       </div>

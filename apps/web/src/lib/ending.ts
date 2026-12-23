@@ -19,7 +19,10 @@ export function pointsBySource(log: PublicLogEntry[], seat: Seat): { source: str
 export function resultOf(seat: SeatView, view: PlayerView, names: Names): string {
   const goal = goalOf(seat, view, names);
   if (!goal) return `${seat.score}`;
-  return goal.progress ? `${goal.progress} ${goal.short}` : goal.short;
+  if (seat.victory.type !== 'dominance') return goal.short;
+  const what = seat.victory.suit === 'bird' ? 'opposite corners' : `${seat.victory.suit} clearings`;
+  // "Rules 4 of 3" says nothing.
+  return `rules ${goal.isMet ? goal.ruled.length : goal.progress} ${what}`;
 }
 
 /** How the game was won: by points, or by a dominance card, perhaps with an ally. */
