@@ -87,6 +87,6 @@ export const removalHooks: Hooks = {
       if (isHostile(g, seat, other)) points += countOf(pieces);
       else if (countOf(pieces, 'warrior') > 0) points += countOf(pieces) - 1;
     }
-    return { points, reason: 'infamy' };
+    return { points, reason: 'removing hostile pieces' };
   },
 };
