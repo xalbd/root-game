@@ -28,7 +28,7 @@ export function hospitalTriggers(g: Game, seat: Seat, { cause, pieces }: Removal
       kind: 'marquise.hospitals',
       step: 'next',
       data,
-      label: 'Field Hospitals: warriors may go back to the keep',
+      label: 'Field Hospitals (warriors may go back to the keep)',
     },
   ];
 }

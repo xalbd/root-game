@@ -1,6 +1,7 @@
 import type { Location, MapInfo, PlayerView, Seat } from '@root/engine';
 import type { PublicLogEntry } from '@root/protocol';
-import { type CSSProperties, useEffect, useRef, useState } from 'react';
+import { type CSSProperties, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { setOut } from '../lib/arriving.ts';
 import { wasDropped } from '../lib/drag.ts';
 import { type Motion, motionsSince } from '../lib/motion.ts';
 import {
@@ -23,6 +24,11 @@ const LASTS = 600;
 const APART = 250;
 /** A long turn doesn't hold anybody up: what comes later all starts together. */
 const MAX_WAIT = 1500;
+const waitOf = (step: number) => Math.min(MAX_WAIT, step * APART);
+/** The part of the way at which a piece is where it goes, as in styles.css. */
+const THERE_AT = 0.85;
+/** Then nothing is on its way, and everything is just there. */
+const prefersStill = () => globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
 
 interface Props {
   map: MapInfo;
@@ -43,7 +49,8 @@ export function Motions({ map, view, layout, log }: Props) {
   const seen = useRef(log.length);
   const [batch, setBatch] = useState<Batch | null>(null);
 
-  useEffect(() => {
+  // Before anything is drawn, so that nobody sees them arrive too early.
+  useLayoutEffect(() => {
     if (log.length === seen.current) return;
     const before = seen.current;
     seen.current = log.length;
@@ -56,6 +63,21 @@ export function Motions({ map, view, layout, log }: Props) {
     if (!batch) return;
     const timer = setTimeout(() => setBatch(null), MAX_WAIT + LASTS);
     return () => clearTimeout(timer);
+  }, [batch]);
+  useLayoutEffect(() => {
+    if (!batch || prefersStill()) return;
+    const groups = batch.steps.flatMap((step, i) =>
+      step.flatMap((m) =>
+        m.type === 'move' && m.kind === 'warrior' && m.to.at === 'clearing'
+          ? [{ arrive: setOut(m.seat, m.to.clearing, m.count), after: waitOf(i) + LASTS * THERE_AT }]
+          : [],
+      ),
+    );
+    const timers = groups.map(({ arrive, after }) => setTimeout(arrive, after));
+    return () => {
+      timers.forEach(clearTimeout);
+      for (const { arrive } of groups) arrive();
+    };
   }, [batch]);
 
   if (!batch) return null;
@@ -70,7 +92,7 @@ export function Motions({ map, view, layout, log }: Props) {
           const style = {
             '--from': `${from.x}px, ${from.y}px`,
             '--to': `${to.x}px, ${to.y}px`,
-            animationDelay: `${Math.min(MAX_WAIT, wait)}ms`,
+            animationDelay: `${waitOf(i)}ms`,
           } as CSSProperties;
           const { seat, kind, name, type } = motion;
           return (

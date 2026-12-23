@@ -83,6 +83,10 @@ export const marquise: FactionUi = {
     'marquise.buildings':
       'A sawmill makes wood every turn, a workshop crafts cards, and a recruiter is where new warriors arrive.',
   },
+  soon: {
+    build:
+      'Wood has to reach a new building through clearings you rule. Later buildings of a kind cost more wood and score more.',
+  },
   firstTurn: {
     daylight:
       'Click warriors on the map to march or battle with them, or an action on your board. Buildings score points and are paid with wood, so a sawmill is a good start.',

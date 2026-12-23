@@ -119,6 +119,11 @@ export const vagabond: FactionUi = {
     'battle.hits':
       'Each hit damages one item. You can’t use it again until you repair it, or rest in a forest at the end of your turn. Swords you lose make you weaker in battle.',
   },
+  soon: {
+    quest: 'A quest scores 1 point for each quest of its suit you have done, or draws 2 cards.',
+    explore: 'Exploring a ruin scores 1 point, and you keep the item you find.',
+    aid: 'Aid the same faction again to become friends and score. In return, you may take an item they crafted.',
+  },
   firstTurn: {
     'vagabond.slip': 'You have only one piece, and you act where it stands.',
     daylight:

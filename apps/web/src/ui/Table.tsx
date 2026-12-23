@@ -178,7 +178,7 @@ export function Table({ room, view: current }: { room: RoomState; view: PlayerVi
         view.winners.length > 0 && !past
           ? ''
           : isListed && decision
-            ? 'lg:shrink lg:[&~*]:shrink-[99]' // the log makes way for it
+            ? 'scroll-pb-14 lg:shrink lg:[&~*]:shrink-[99]' // the log makes way for it, and its last row covers nothing
             : 'lg:max-h-[40%] lg:shrink-0'
       }`}
       data-part="actions"

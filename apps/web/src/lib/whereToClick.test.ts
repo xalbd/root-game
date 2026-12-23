@@ -26,7 +26,7 @@ test('says where a move starts if it can only start there', () => {
   const d = { ...decisionOf(daylight), kind: 'eyrie.decree', options };
   const names = namesFor(daylight);
   expect(whereToClick(d, viewFor(daylight.state, 0), names)).toBe(
-    `Click where to move from ${names.shortClearing(from)}: a clearing with a violet edge.`,
+    `To move from ${names.shortClearing(from)}, click a clearing with a violet edge.`,
   );
 });
 
