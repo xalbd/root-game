@@ -9,7 +9,7 @@ import { lookBack } from '../lib/replay.ts';
 import { navigate } from '../lib/router.ts';
 import { useRoom } from '../lib/store.ts';
 import { PlayerMark } from './PlayerMark.tsx';
-import { WoodenIcon } from './Wooden.tsx';
+import { Portrait } from './Portrait.tsx';
 
 interface Props {
   room: RoomState;
@@ -40,10 +40,10 @@ export function GameOver({ room, view, names, log }: Props) {
         {standings
           .filter((s) => view.winners.includes(s.seat))
           .map((s) => (
-            <WoodenIcon
+            <Portrait
               key={s.seat}
               faction={s.faction}
-              className="size-10 lg:[@media(max-height:50rem)]:hidden"
+              className="size-16 lg:[@media(max-height:50rem)]:size-11"
             />
           ))}
         <div className="flex min-w-0 flex-wrap items-baseline gap-x-2">
