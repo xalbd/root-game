@@ -17,7 +17,7 @@ export const LEADERS: Record<Leader, { name: string; ability: string; viziers: [
   },
   charismatic: {
     name: 'Charismatic',
-    ability: 'Must place two warriors instead of one for each Recruit card.',
+    ability: 'Must place two warriors per Recruit card.',
     viziers: ['recruit', 'battle'],
   },
   commander: {
@@ -27,7 +27,7 @@ export const LEADERS: Record<Leader, { name: string; ability: string; viziers: [
   },
   despot: {
     name: 'Despot',
-    ability: 'Scores one extra point for a battle that removes enemy buildings or tokens.',
+    ability: 'Scores 1 more for battles that remove buildings or tokens.',
     viziers: ['move', 'build'],
   },
 };

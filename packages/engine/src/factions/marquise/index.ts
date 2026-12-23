@@ -1,5 +1,5 @@
 import type { FactionModule, Game } from '../../core/module.ts';
-import type { Seat } from '../../core/types.ts';
+import type { ClearingId, Seat } from '../../core/types.ts';
 import { drawAndDiscard } from '../../rules/cards.ts';
 import { pieceCrafters } from '../../rules/craft.ts';
 import { birdsong } from './birdsong.ts';
@@ -16,6 +16,8 @@ export type MarquiseSummary = {
     'sawmill' | 'workshop' | 'recruiter',
     { built: number; cost: number | null; points: number | null }
   >;
+  /** Where the keep is, or null before it is placed and once it is gone. */
+  keep: ClearingId | null;
   /** Cards drawn each Evening. */
   draw: number;
   /** During their Daylight only. */
@@ -29,6 +31,7 @@ function summary(g: Game, seat: Seat): MarquiseSummary {
   };
   return {
     tracks: { sawmill: track('sawmill'), workshop: track('workshop'), recruiter: track('recruiter') },
+    keep: keepOf(g, seat) ?? null,
     draw: drawCount(g, seat),
     turn: turnSummary(g, seat),
   };
