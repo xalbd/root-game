@@ -8,7 +8,9 @@ import { useAsked } from './board/useAsked.ts';
 import {
   armiesOf,
   besideFirst,
+  middleOf,
   type Point,
+  ranksOf,
   SLOT,
   slotSpots,
   spotFor,
@@ -41,6 +43,7 @@ export function HitPieces({ view, names, id, at }: Props) {
   };
   const armies = armiesOf(view);
   const apart = besideFirst(clearing.warriors, armies);
+  const ranks = ranksOf(clearing.warriors, armies);
   // Rings of figures side by side only just touch.
   const size = warriorSize(armies.length) * 2 - (apart.size > 0 ? 8 : 0);
   const tokens = grouped(clearing.tokens);
@@ -52,7 +55,7 @@ export function HitPieces({ view, names, id, at }: Props) {
         const [spot, others] = [spotFor(seat, armies), apart.get(seat)];
         const at = (x: number, nth: number | null) =>
           target({ type: 'warrior', seat }, { x: spot.x + x, y: spot.y }, size, nth);
-        return others ? [0, ...others].map(at) : [at(0, null)];
+        return others ? [0, ...others].map(at) : [at(middleOf(ranks.get(seat)), null)];
       })}
       {tokens.map(({ seat, name }, i) =>
         target({ type: 'piece', seat, kind: 'token', name }, inRow[i], TOKEN, null),

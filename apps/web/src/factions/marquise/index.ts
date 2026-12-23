@@ -56,10 +56,13 @@ export const marquise: FactionUi = {
     return `You have ${left === 1 ? 'an action' : `${left} actions`} left. Ending your turn draws cards, so it can't simply be undone.`;
   },
   sentence: () => null,
-  abilities: () => [
-    { name: 'The Keep', text: 'Only the Marquise can place pieces there' },
-    { name: 'Field Hospitals', text: 'Spend a matching card to save removed warriors' },
-  ],
+  abilities: (summary, settingUp) =>
+    settingUp || (summary as MarquiseSummary).keep
+      ? [
+          { name: 'The Keep', text: 'Only the Marquise can place pieces in its clearing' },
+          { name: 'Field Hospitals', text: 'Spend a matching card to save removed warriors' },
+        ]
+      : [{ name: 'The keep is gone', text: "Field Hospitals can't be used any more" }],
   explains,
   basics: [
     {

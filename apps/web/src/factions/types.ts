@@ -131,7 +131,7 @@ export interface FactionUi {
   /** For the turns right after that: what is worth knowing about an action, the most important one first. Null for nothing. */
   soon?: Record<string, string | ((seat: SeatView, options: Option[]) => string | null)>;
   /** What only it can do, for the top of its own board. At most two, of about 50 letters each: there is a line for each. */
-  abilities?: (summary: unknown) => { name: string; text: string }[];
+  abilities?: (summary: unknown, settingUp: boolean) => { name: string; text: string }[];
   /** Which one of its kind they play, to go with the faction's name. */
   variant?: (summary: unknown) => string | null;
   /** Always visible in the player's panel. */

@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 import { factionUi } from '../factions/index.ts';
 import { wayToWin } from '../lib/nearWin.ts';
 import { BoardFaction } from './board/boardFaction.ts';
-import { Power, panelProps, Score, type SeatProps, Standing } from './SeatCard.tsx';
+import { Power, panelProps, Score, type SeatProps } from './SeatCard.tsx';
 
 /** What is printed along the top of a faction board, and the board below it, if this faction has one. */
 export function FactionBoard({
@@ -20,7 +20,7 @@ export function FactionBoard({
   const { seat } = props;
   const { name, abilities: abilitiesOf, Board } = factionUi(seat.faction);
   const way = wayToWin(seat, props.view, props.names);
-  const abilities = abilitiesOf?.(seat.summary) ?? [];
+  const abilities = abilitiesOf?.(seat.summary, props.settingUp) ?? [];
   return (
     <>
       <div className="flex h-7 items-center gap-2 text-white">
@@ -57,7 +57,6 @@ export function FactionBoard({
             ))}
           </ul>
         )}
-        <Standing {...props} />
         <Score {...props} />
         {end}
       </div>

@@ -915,6 +915,7 @@ describe('what others see', () => {
         workshop: { built: 0, cost: 0, points: 0 },
         recruiter: { built: 0, cost: 0, points: 0 },
       },
+      keep: null,
       draw: 1,
       turn: { actionsLeft: 3, recruited: false },
     });
