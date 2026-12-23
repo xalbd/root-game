@@ -860,6 +860,8 @@ svg:not([data-in-forests]) > g > .forest-names {
   color: var(--color-ink);
 }
 .board-action-can {
+  /* There is no white beside it here, and the violet can't be seen on black. */
+  --color-can: light-dark(#6d28d9, #b197fc);
   cursor: pointer;
   border-color: var(--color-can);
   background: var(--color-panel);
