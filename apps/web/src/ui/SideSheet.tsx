@@ -5,7 +5,7 @@ interface Props {
   title: string;
   /** More to do with it, before the button that closes it. */
   buttons?: ReactNode;
-  /** The list of all choices is open, and needs the room unless the window is high. */
+  /** The list of all choices is open. This makes way for the log if both don't fit. */
   isCramped: boolean;
   /** When the log makes way for it: until the player does something, or until it is closed. See `styles.css`. */
   replacesLog: 'untilActed' | 'untilClosed';
@@ -33,8 +33,9 @@ export function SideSheet({
     <section
       aria-labelledby={id}
       data-recap={replacesLog === 'untilActed' ? '' : undefined}
-      data-instead-of-log={replacesLog === 'untilClosed' && !isCramped ? '' : undefined}
-      className={`note flex min-h-0 flex-col border-2 border-ink max-lg:shrink-0 lg:min-h-28 lg:[@media(min-height:50rem)]:min-h-32 ${isCramped ? 'lg:[@media(max-height:70rem)]:hidden' : ''}`}
+      data-instead-of-log={replacesLog === 'untilClosed' ? '' : undefined}
+      data-cramped={isCramped || undefined}
+      className="note flex min-h-0 flex-col border-2 border-ink max-lg:shrink-0 lg:min-h-28 lg:[@media(min-height:50rem)]:min-h-32"
     >
       <header className="flex items-center justify-between gap-2 border-b border-line py-1 pr-1 pl-3 lg:h-7.5 lg:py-0 lg:pr-3">
         <h2 id={id} className="text-sm font-semibold lg:font-heading lg:text-base">

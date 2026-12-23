@@ -214,6 +214,7 @@ export function Table({ room, view: current }: { room: RoomState; view: PlayerVi
             : `lg:shrink-0 ${decision ? '' : 'lg:max-h-1/2'}`
       }`}
       data-part="actions"
+      data-list={(isListed && !!decision) || undefined}
       // What happened on a long turn needs scrolling, and has nothing else in it to focus.
       tabIndex={past ? 0 : undefined}
     >
