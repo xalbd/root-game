@@ -8,7 +8,7 @@ import type { Deed } from '../lib/lastDeed.ts';
 import type { Names } from '../lib/names.ts';
 import type { Changes } from '../lib/recap.ts';
 import { useRoom } from '../lib/store.ts';
-import { between, type Layout, layoutFor } from './boardGeometry.ts';
+import { between, forestGround, type Layout, layoutFor, line } from './boardGeometry.ts';
 import { Clearing } from './Clearing.tsx';
 import { Forest } from './Forest.tsx';
 import { HitPieces } from './HitPieces.tsx';
@@ -55,6 +55,10 @@ export function Board({
   const narrow = useIsNarrow(ref, NARROW);
   const layout = useMemo(() => layoutFor(map, narrow), [map, narrow]);
   const scenery = useMemo(() => <Scenery map={map} layout={layout} />, [map, layout]);
+  const forests = useMemo(
+    () => map.forests.map((f) => ({ ...f, ground: `${line(forestGround(map, layout, f.id))}z` })),
+    [map, layout],
+  );
   const [from, to] = [marks.arrow?.from, marks.arrow?.to].map((x) => (x ? clearingOfThing(x) : null));
   // Then the rest of the map steps back.
   const hasPlaces = [...marks.legal].some((x) => /^(clearing|forest):/.test(x));
@@ -79,9 +83,29 @@ export function Board({
     >
       <defs>{/* Around the outline of whatever can be picked up: white, then violet. */}</defs>
       {scenery}
-      {hasPlaces && <rect x={-900} y={-900} width="3000" height="2600" fill="#141a14" opacity={0.35} />}
+      {hasPlaces && (
+        <path
+          d={`M-900-900H2100V1700H-900z${forests
+            .filter((f) => marks.legal.has(`forest:${f.id}`))
+            .map((f) => f.ground)
+            .join('')}`}
+          fill="#141a14"
+          fillRule="evenodd"
+          opacity={0.35}
+        />
+      )}
       {hasPlaces && <OpenPaths map={map} layout={layout} isOpen={isOpen} />}
       {deed && <DeedPlaces {...{ deed, layout }} />}
+      {/* Below the clearings, which cover the corners. */}
+      {forests.map((forest) => (
+        <Forest
+          key={forest.id}
+          id={forest.id}
+          at={layout.forest(forest)}
+          ground={forest.ground}
+          {...{ view, names, marks, onThing }}
+        />
+      ))}
       <PointedPlaces layout={layout} />
       {map.clearings.map((place) => {
         const clearing = view.clearings.find((c) => c.id === place.id);
@@ -102,14 +126,6 @@ export function Board({
           )
         );
       })}
-      {map.forests.map((forest) => (
-        <Forest
-          key={forest.id}
-          id={forest.id}
-          at={layout.place(forest)}
-          {...{ view, names, marks, onThing }}
-        />
-      ))}
       {/* How many to take from each clearing is written in the same place. */}
       {changes && marks.amounts.size === 0 && <ChangeTags {...{ changes, view, layout }} />}
       {fight && <ThrownDice {...{ fight, names }} at={layout.at(fight.at)} />}

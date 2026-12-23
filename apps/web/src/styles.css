@@ -284,6 +284,18 @@
 svg:not([data-in-forests]) > g > .forest-names {
   opacity: 0.45;
 }
+/* A river runs through some forests without dividing them. */
+.forest-extent {
+  fill: #fff;
+  fill-opacity: 0.16;
+  stroke: #fff;
+  stroke-width: 4;
+  opacity: 0;
+  transition: opacity 0.15s;
+}
+.forest:hover > .forest-extent {
+  opacity: 1;
+}
 /* What can be picked up doesn't matter while a place is being chosen. */
 [data-choosing] .can-rim {
   display: none;

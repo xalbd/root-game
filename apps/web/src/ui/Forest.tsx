@@ -9,14 +9,16 @@ import { useDrop } from './useDrag.ts';
 interface Props {
   id: string;
   at: Point;
+  /** Its whole outline, on both sides of a river. */
+  ground: string;
   view: PlayerView;
   names: Names;
   marks: Marks;
   onThing: (thing: Thing) => void;
 }
 
-/** Pawns in a forest, and a ring if the forest itself can be chosen. */
-export function Forest({ id, at, view, names, marks, onThing }: Props) {
+/** Pawns in a forest, and an edge round all of the forest if it can be chosen. */
+export function Forest({ id, at, ground, view, names, marks, onThing }: Props) {
   const thing = `forest:${id}`;
   const pawns = view.seats.filter(({ seat }) => {
     const place = view.pawns[seat];
@@ -28,45 +30,55 @@ export function Forest({ id, at, view, names, marks, onThing }: Props) {
     </g>
   ));
   const drop = useDrop(thing);
+  const isDropping = !!drop['data-dropping'];
   const label = [`Forest ${id}`, ...pawns.map(({ seat }) => `${names.seat(seat)}'s pawn is here`)].join('. ');
-  if (!marks.legal.has(thing) && !drop['data-dropping']) {
-    if (pawns.length === 0) return null;
+  if (!marks.legal.has(thing) && !isDropping)
     return (
-      <g transform={`translate(${at.x} ${at.y})`}>
+      <g className="forest" transform={`translate(${at.x} ${at.y})`}>
         <title>{label}</title>
+        {/* Pointing at the letter shows how far the forest goes. */}
+        <path
+          d={ground}
+          transform={`translate(${-at.x} ${-at.y})`}
+          className="forest-extent"
+          pointerEvents="none"
+        />
+        <circle r={FOREST_SPOT} fill="transparent" />
         {pieces}
       </g>
     );
-  }
+  const choose = () => onThing(thing);
   const onKeyDown = (e: KeyboardEvent) => {
     if (e.key !== 'Enter' && e.key !== ' ') return;
     e.preventDefault();
-    onThing(thing);
+    choose();
   };
   return (
-    // biome-ignore lint/a11y/useSemanticElements: an HTML button can't be placed inside SVG
-    <g
-      {...drop}
-      role="button"
-      tabIndex={0}
-      data-legal=""
-      aria-label={`${label}. You can choose this`}
-      transform={`translate(${at.x} ${at.y})`}
-      className="cursor-pointer"
-      onClick={() => onThing(thing)}
-      onKeyDown={onKeyDown}
-    >
-      <circle r={FOREST_SPOT} fill="var(--color-forest)" />
-      <g fill="none" className="legal-ring">
-        <circle r={FOREST_SPOT} stroke="var(--color-can)" strokeWidth={14} />
-        <circle r={FOREST_SPOT} stroke="#ffffff" strokeWidth={4} />
+    <g {...drop} className="cursor-pointer">
+      {/* biome-ignore lint/a11y/noStaticElementInteractions: the button is the letter, this only makes it larger */}
+      <path d={ground} fill="var(--color-can)" fillOpacity={0.14} onClick={choose} data-forest={id} />
+      <g fill="none" className="legal-ring" pointerEvents="none" strokeLinejoin="round">
+        <path d={ground} stroke="var(--color-can)" strokeWidth={11} />
+        <path d={ground} stroke="#ffffff" strokeWidth={4} />
       </g>
-      {pawns.length === 0 && (
-        <text textAnchor="middle" dominantBaseline="central" fontSize={26} fontWeight={700} fill="#fff">
-          {id}
-        </text>
-      )}
-      {pieces}
+      {/* biome-ignore lint/a11y/useSemanticElements: an HTML button can't be placed inside SVG */}
+      <g
+        role="button"
+        tabIndex={0}
+        data-legal=""
+        aria-label={`${label}. You can choose this`}
+        transform={`translate(${at.x} ${at.y})`}
+        onClick={choose}
+        onKeyDown={onKeyDown}
+      >
+        <circle r={FOREST_SPOT - 4} fill="var(--color-can)" stroke="#fff" strokeWidth={3} />
+        {pawns.length === 0 && (
+          <text textAnchor="middle" dominantBaseline="central" fontSize={26} fontWeight={700} fill="#fff">
+            {id}
+          </text>
+        )}
+        {pieces}
+      </g>
     </g>
   );
 }

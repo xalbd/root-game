@@ -7,7 +7,7 @@ import { latestBattle } from '../lib/battle.ts';
 import { marksFor, mentions, noMarks, stageOf, type Thing } from '../lib/choose.ts';
 import { closeDetail, closeDetails, toggleDetail, useDetails } from '../lib/details.ts';
 import { goalOf } from '../lib/goal.ts';
-import { lastDeed } from '../lib/lastDeed.ts';
+import { isAbout, lastDeed } from '../lib/lastDeed.ts';
 import {
   groupLog,
   isNewToTheTable,
@@ -142,7 +142,6 @@ export function Table({ room, view: current }: { room: RoomState; view: PlayerVi
   const previous = positionsIn(played).at(-2);
   const since = groups.find((g) => g.key === sinceLastTurn(groups, view.you));
 
-  const deed = useMemo(() => lastDeed(log), [log]);
   const news = useMemo(() => (view.you === null ? null : changesFor(log, view.you)), [log, view.you]);
   const changes = decision && !isChoosing && !settingUp && !past ? news : null;
   const battle = useMemo(() => latestBattle(past ? log : played), [past, log, played]);
@@ -154,6 +153,8 @@ export function Table({ room, view: current }: { room: RoomState; view: PlayerVi
   // The piles stay low for as long as the battle is shown, so that what is below them keeps its room.
   const hasTray = !isPhone && !isOver && (view.battle !== null || fought !== null);
   const latest = groups.findLast((g) => g.kind !== 'turn');
+  const lastOnMap = useMemo(() => lastDeed(log), [log]);
+  const deed = lastOnMap && isAbout(lastOnMap, latest) ? lastOnMap : null;
   const justNow = !settingUp && !hasTray && latest?.lines.some((l) => !l.undone) ? latest : null;
   // The battle and the question then fill the column. The tray says what the log would.
   const isFighting = hasTray && view.battle !== null && decision !== undefined;

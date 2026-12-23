@@ -1,7 +1,8 @@
 import { viewFor } from '@root/engine';
 import { expect, test } from 'vitest';
 import { act, newGame, publicLog, vagabondGame } from '../test/fixtures.ts';
-import { lastDeed } from './lastDeed.ts';
+import { isAbout, lastDeed } from './lastDeed.ts';
+import type { LogGroup } from './log.ts';
 
 const at = (clearing: string) => ({ at: 'clearing', clearing });
 const start = newGame(2, (s) => {
@@ -11,7 +12,7 @@ const start = newGame(2, (s) => {
 test('a move, until something else happens on the map', () => {
   expect(lastDeed(publicLog(start, 1))).toBeNull();
   const moved = act(start, 'move:c5:c1', 1);
-  const deed = { seat: 0, places: [], moves: [{ from: at('c5'), to: at('c1') }] };
+  const deed = { seat: 0, version: moved.version, places: [], moves: [{ from: at('c5'), to: at('c1') }] };
   expect(lastDeed(publicLog(moved, 1))).toEqual(deed);
   expect(lastDeed(publicLog(act(moved, 'end'), 1))).toEqual(deed);
 });
@@ -39,4 +40,21 @@ test('everyone sees the same, whatever they may know about cards', () => {
   const game = vagabondGame();
   const seen = [0, 1, 2, null].map((viewer) => lastDeed(publicLog(game, viewer)));
   for (const deed of seen) expect(deed).toEqual(seen[0]);
+});
+
+test('is marked only while the newest lines are about it', () => {
+  const deed = { seat: 0, version: 5, places: ['c1'], moves: [] };
+  const newest = (seat: number, version: number): LogGroup => ({
+    key: 0,
+    seat,
+    version,
+    kind: 'action',
+    lines: [],
+  });
+  expect(isAbout(deed, newest(0, 5))).toBe(true);
+  // A battle began earlier than it ended.
+  expect(isAbout(deed, newest(0, 3))).toBe(true);
+  expect(isAbout(deed, newest(0, 6))).toBe(false);
+  // What the end of a turn set off.
+  expect(isAbout(deed, newest(1, 5))).toBe(false);
 });

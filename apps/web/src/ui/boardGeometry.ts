@@ -138,8 +138,15 @@ export interface Layout {
   height: number;
   /** From the coordinates of the map to those of the board. */
   place: (p: Point) => Point;
+  /** The letter of a forest, or the pawn in it. */
+  forest: (f: MapInfo['forests'][number]) => Point;
   at: (id: ClearingId) => Point;
 }
+
+/** Where a forest's letter would otherwise lie under a clearing on a narrow screen. */
+const NARROW_FORESTS: Record<string, Record<string, Point>> = {
+  autumn: { G: { x: 354, y: 515 } },
+};
 
 /**
  * Map data is drawn for a landscape board. On a narrow screen the same board is stretched into a portrait one, which
@@ -159,6 +166,7 @@ export function layoutFor(map: MapInfo, narrow: boolean): Layout {
     width: end.x + side,
     height: end.y + bottom,
     place,
+    forest: (f) => place((narrow && NARROW_FORESTS[map.id]?.[f.id]) || f),
     at(id) {
       const c = map.clearings.find((x) => x.id === id);
       if (!c) throw new Error(`no clearing ${id} on this map`);
@@ -250,12 +258,35 @@ function smooth(points: Point[]): Point[] {
 export const ripples = (river: Point[]): Point[] =>
   river.filter((_, i) => i % 4 === 2).map(({ x, y }, i) => ({ x, y: y + (i % 2 ? 6 : -4) }));
 
+/** A line through these points, as SVG has it. */
+export const line = (points: Point[]) =>
+  `M${points.map((p) => `${p.x.toFixed(1)} ${p.y.toFixed(1)}`).join('L')}`;
+
 export const forestShapes = (map: MapInfo, layout: Layout) =>
   map.forests.map((f) => ({
     id: f.id,
-    at: layout.place(f),
+    at: layout.forest(f),
     outline: forestOutline(map, f.id).map(layout.at),
   }));
+
+/** A forest without the paths along its edge, on both sides of any river. Its corners are under the clearings. */
+export function forestGround(map: MapInfo, layout: Layout, id: string): Point[] {
+  const outline = forestOutline(map, id).map(layout.at);
+  const next = (i: number) => outline[(i + 1) % outline.length] as Point;
+  const area = outline.reduce((n, p, i) => n + p.x * next(i).y - next(i).x * p.y, 0);
+  const inwards = (Math.sign(area) * (PATH_WIDTH + 14)) / 2;
+  const sides = outline.map((p, i) => {
+    const [dx, dy] = [next(i).x - p.x, next(i).y - p.y];
+    const length = Math.hypot(dx, dy);
+    return { x: p.x - (dy / length) * inwards, y: p.y + (dx / length) * inwards, dx, dy };
+  });
+  // Where each side, moved inwards, meets the one before it.
+  return sides.map((b, i) => {
+    const a = sides.at(i - 1) as typeof b;
+    const t = ((b.x - a.x) * b.dy - (b.y - a.y) * b.dx) / (a.dx * b.dy - a.dy * b.dx);
+    return { x: a.x + a.dx * t, y: a.y + a.dy * t };
+  });
+}
 
 function isInside(p: Point, outline: Point[]): boolean {
   let inside = false;
@@ -408,7 +439,7 @@ export function turnedTrees(map: MapInfo, layout: Layout): (Tree & { suit: Suit 
 export function rimTrees(map: MapInfo, layout: Layout): (Tree & { suit: Suit })[] {
   const clearings = map.clearings.map((c) => ({ id: c.id, ...layout.at(c.id) }));
   const isOpen = openGround(map, layout);
-  const spots = map.forests.map((f) => layout.place(f));
+  const spots = map.forests.map(layout.forest);
   const [halfWidth, halfHeight] = [CLEARING.width / 2 + 5, CLEARING.height / 2 + 5];
   const count = 24;
   return map.clearings.flatMap(({ id, suit }, k) => {
