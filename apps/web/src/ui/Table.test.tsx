@@ -676,6 +676,10 @@ describe('how your faction plays', () => {
     expect(sheet()?.textContent).toContain('Buildings score when you place them');
     fireEvent.click(within(sheet() as HTMLElement).getByRole('button', { name: 'Show the log' }));
     expect(sheet()).toBeNull();
+    // Nor does it come back after a choice, for which it always makes way.
+    act(() => gesture({ type: 'thing', thing: 'clearing:c1' }));
+    act(() => gesture({ type: 'cancel' }));
+    expect(sheet()).toBeNull();
   });
   test('is not shown to spectators', () => {
     show(roomFor(realGame(), null));

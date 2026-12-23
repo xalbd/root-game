@@ -45,7 +45,10 @@ export function ShownHands({ code, log, you, names, isBrief }: Props) {
           {shown.map(({ seat, cards }) => (
             <li key={seat} className="flex min-w-0 items-center gap-1" style={shareOf(cards.length)}>
               <PlayerMark faction={names.faction(seat)} className="size-6" />
-              <p className="sr-only">{names.seat(seat)}'s hand:</p>
+              <p className="sr-only">
+                {names.seat(seat)} showed you their hand. Nobody else saw{' '}
+                {cards.length === 1 ? 'this card' : 'these cards'}:
+              </p>
               {cards.length === 0 ? (
                 <p className="text-xs">no cards</p>
               ) : (

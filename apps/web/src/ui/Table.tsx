@@ -54,7 +54,7 @@ import { ConnectionStatus, Notice } from './Status.tsx';
 import { Supplies } from './Supplies.tsx';
 import { TheirBoard } from './TheirBoard.tsx';
 import { UndoButton, UndoRequest } from './Undo.tsx';
-import { useIsPhone } from './useIsPhone.ts';
+import { useIsLow, useIsPhone } from './useIsPhone.ts';
 import { useKeepFocus } from './useKeepFocus.ts';
 import { useTight } from './useTight.ts';
 import { WhyNotHere } from './WhyNot.tsx';
@@ -104,6 +104,7 @@ export function Table({ room, view: current }: { room: RoomState; view: PlayerVi
   const marks = decision ? marksFor(decision, draft) : noMarks;
   const [tab, setTab] = useState<Tab>('actions');
   const [folded, setFolded] = useState(false);
+  const [knowsFaction, setKnowsFaction] = useState(false);
   // A new question, or something chosen on the map or in the hand, brings the actions up.
   const step = `${decision?.id} ${draft.look} ${draft.steps.length}`;
   const isMine = decision !== undefined;
@@ -144,6 +145,7 @@ export function Table({ room, view: current }: { room: RoomState; view: PlayerVi
   const battle = useMemo(() => latestBattle(past ? log : played), [past, log, played]);
   const fought = battle?.isOver ? battle : null;
   const isPhone = useIsPhone();
+  const isLow = useIsLow();
   // Then the result is what matters, and the last battle makes way for it.
   const isOver = view.winners.length > 0 && !past;
   // The piles stay low for as long as the battle is shown, so that what is below them keeps its room.
@@ -182,7 +184,7 @@ export function Table({ room, view: current }: { room: RoomState; view: PlayerVi
       log={everything}
       you={view.you}
       names={names}
-      isBrief={!!decision && (isChoosing || isListed)}
+      isBrief={isLow || (!!decision && (isChoosing || isListed))}
     />
   );
   // Then what is asked is about what came of it, such as saving warriors.
@@ -246,7 +248,13 @@ export function Table({ room, view: current }: { room: RoomState; view: PlayerVi
                   <span key="now" className={justNow ? 'lg:sr-only' : ''}>
                     Nothing for you to do right now.
                   </span>,
-                  settingUp ? '' : untilYourTurn(view, names),
+                  settingUp ? (
+                    ''
+                  ) : (
+                    <span key="until" data-until-your-turn="">
+                      {untilYourTurn(view, names)}
+                    </span>
+                  ),
                 ]}
           </p>
           {isPhone && undo}
@@ -380,8 +388,13 @@ export function Table({ room, view: current }: { room: RoomState; view: PlayerVi
           !view.battle &&
           !fought &&
           own &&
+          !knowsFaction &&
           isNewToTheTable(log, view.turn.number, own.seat) && (
-            <YourFaction id={own.faction} isCramped={isListed && !!decision} />
+            <YourFaction
+              id={own.faction}
+              onClose={() => setKnowsFaction(true)}
+              isCramped={isListed && !!decision}
+            />
           )}
         {!isPhone && shownHands}
         <Log
