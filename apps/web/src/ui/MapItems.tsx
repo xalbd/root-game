@@ -12,7 +12,16 @@ const STEP = 43;
 const AT = { x: 214, y: 7 };
 
 /** The items left to craft, in two rows at the upper edge, where they are printed. Whoever crafts one leaves its outline. */
-export function MapItems({ view, layout }: { view: PlayerView; layout: Layout }) {
+export function MapItems({
+  view,
+  layout,
+  aside = false,
+}: {
+  view: PlayerView;
+  layout: Layout;
+  /** Something else on the map is being chosen. */
+  aside?: boolean;
+}) {
   if (layout.width < 1000) return null;
   const leftOf = (item: Item) => view.itemSupply.filter((x) => x.item === item).length;
   return (
@@ -26,14 +35,16 @@ export function MapItems({ view, layout }: { view: PlayerView; layout: Layout })
       {ITEMS.map(([item, start], column) => {
         const left = leftOf(item);
         return (
-          <g key={item} transform={`translate(${column * STEP} 0)`}>
-            <title>{`${itemName(item)}: ${count(left, 'left', 'left')} to craft`}</title>
+          <g key={item} className="map-item" transform={`translate(${column * STEP} 0)`}>
+            {/* Between them as well, so that nothing flickers. */}
+            <rect width={STEP} height={2 * STEP} fill="transparent" />
             {Array.from({ length: start }, (_, row) => (
               <g
                 // biome-ignore lint/suspicious/noArrayIndexKey: places on the map
                 key={row}
                 // Where the next one is taken from, or where the last one was.
                 data-zone={row === Math.min(left, start - 1) ? supplyOf(item) : undefined}
+                opacity={aside ? 0.6 : 1}
                 transform={`translate(0 ${row * STEP})`}
               >
                 {row < left ? (
@@ -68,9 +79,43 @@ export function MapItems({ view, layout }: { view: PlayerView; layout: Layout })
                 )}
               </g>
             ))}
+            <Large {...{ item, left }} />
           </g>
         );
       })}
     </g>
   );
 }
+
+const TIP = { width: 200, picture: 110, height: 152 };
+/** Below an item while it is pointed at. On a small screen those on the map are hard to tell apart. */
+const Large = ({ item, left }: { item: Item; left: number }) => (
+  <g className="map-item-large" transform={`translate(${(SIZE - TIP.width) / 2} ${2 * STEP + 4})`}>
+    <rect width={TIP.width} height={TIP.height} rx={8} fill="#0006" transform="translate(2 4)" />
+    <rect
+      width={TIP.width}
+      height={TIP.height}
+      rx={8}
+      fill="var(--color-panel)"
+      stroke="var(--color-ink)"
+      strokeWidth={1.5}
+    />
+    <image
+      href={itemArt(item)}
+      x={(TIP.width - TIP.picture) / 2}
+      y={8}
+      width={TIP.picture}
+      height={TIP.picture}
+    />
+    <text
+      x={TIP.width / 2}
+      y={139}
+      textAnchor="middle"
+      fontSize={18}
+      fontWeight={600}
+      fill="var(--color-ink)"
+    >
+      {`${itemName(item)}: ${count(left, 'left', 'left')} to craft`}
+    </text>
+  </g>
+);
