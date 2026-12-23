@@ -19,7 +19,7 @@ export function battleNotes(
   defender: Seat,
   names: Names,
 ): string[] {
-  const { extra, defenseless, swappedBy, mayAmbush, held, cards } = forecast;
+  const { extra, defenseless, swappedBy, helpers, mayAmbush, held, cards } = forecast;
   const them = names.seat(defender);
   const added = [
     ...extra.attacker.map((h) => `${h.name} gives you +${h.count}.`),
@@ -28,7 +28,12 @@ export function battleNotes(
   ];
   const usable = (seat: Seat) => cards.filter((c) => c.seat === seat).map((c) => names.card(c.card));
   const [yours, theirs] = [usable(attacker), usable(defender)];
+  const together = helpers.map(({ seat, rolled }) => {
+    const range = rangeOf({ ...forecast, rolled: { ...forecast.rolled, attacker: rolled } }, 'attacker');
+    return `If ${names.seat(seat)} fights with you, you deal ${rangeText(range)}.`;
+  });
   return [
+    ...together,
     ...added,
     swappedBy ? `${them} gets the higher roll (${swappedBy}).` : 'You get the higher roll.',
     ...(theirs.length > 0 ? [`${them} may use ${join(theirs)}.`] : []),

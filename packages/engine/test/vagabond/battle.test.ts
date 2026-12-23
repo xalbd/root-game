@@ -1,6 +1,7 @@
 import { describe, expect, test } from 'vitest';
 import type { Relationship, Seat } from '../../src/index.ts';
 import { battleOptions, startBattle, warriorsAt } from '../../src/kit.ts';
+import { forecastFor } from '../../src/rules/inBattle.ts';
 import { deal, loadDice, put, type Scene } from '../scene.ts';
 import { daylight, during, itemsOf, offered, refused, type Start, statusOf, visiting } from './table.ts';
 
@@ -173,6 +174,11 @@ describe('law 9.2.9.2.3 and 9.2.9.2.4: an ally in battle', () => {
   test('their warriors and undamaged swords limit rolled hits together', () => {
     expect(hits(attack([3, 0]).answer('with:2'))?.attacker).toMatchObject({ rolled: 3, capped: 3 });
     expect(hits(attack([3, 0]).answer('alone'))?.attacker).toMatchObject({ rolled: 3, capped: 1 });
+  });
+  test('what is said before the battle counts their warriors apart', () => {
+    const forecast = (against: number) => forecastFor(during(at({}), () => {}).g, 0, against, 'b2');
+    expect(forecast(1)).toMatchObject({ rolled: { attacker: 1 }, helpers: [{ seat: 2, rolled: 3 }] });
+    expect(forecast(2).helpers).toEqual([]);
   });
   test('hits can be split between items and their warriors, not their buildings', () => {
     const s = attack([2, 2]).answer('with:2');

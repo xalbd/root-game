@@ -73,7 +73,8 @@ export const vagabond: FactionUi = {
           ? 'Removing a warrior turns this player hostile.'
           : null;
       case 'battle':
-        return isPeaceful
+        // Without warriors there is nothing to roll with, and none to remove.
+        return isPeaceful && option.battle?.rolled.defender !== 0
           ? "You can't simply take this back. If you remove any warriors, this player turns hostile."
           : null;
       case 'end': {

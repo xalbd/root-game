@@ -53,12 +53,16 @@ export const ignoresAmbush = (g: Game, b: Battle): boolean =>
 const HIGHEST = 3;
 export function forecastFor(g: Game, attacker: Seat, defender: Seat, at: ClearingId): BattleForecast {
   const b = newBattle(attacker, defender, at);
-  const most = (side: SideName) => Math.min(HIGHEST, maxRolled(g, b, side));
+  const most = (side: SideName, battle = b) => Math.min(HIGHEST, maxRolled(g, battle, side));
   return {
     rolled: { attacker: most('attacker'), defender: most('defender') },
     extra: { attacker: certainHits(g, b, 'attacker'), defender: certainHits(g, b, 'defender') },
     defenseless: isDefenseless(g, b),
     swappedBy: highRollTaker(g, b) ?? null,
+    helpers: (first(g, attacker, (h, self) => h.mayBorrowFrom?.(g, self, b)) ?? []).map((seat) => ({
+      seat,
+      rolled: most('attacker', { ...b, ally: seat }),
+    })),
     mayAmbush: !ignoresAmbush(g, b),
     held: handOf(g, defender).length,
     cards: [attacker, defender].flatMap((seat) =>

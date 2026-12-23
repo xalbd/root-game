@@ -14,13 +14,19 @@ export const suitPath = (suit: CardSuit) => SUITS[suit];
 /** Drawn around 0,0, about 20 wide. */
 export const CROWN = 'M-10-6l5 4.5 5-7.5 5 7.5 5-4.5-2 12h-16z';
 
-/** Stands for a number of cards. */
-export function CardIcon({ className = 'h-4' }: { className?: string }) {
+/** Stands for a number of cards: two of them, with the four suits on the back like the deck. */
+export function CardIcon({ className = 'h-4.5' }: { className?: string }) {
   return (
-    <svg viewBox="0 0 16 20" className={`shrink-0 ${className}`} aria-hidden="true">
-      <g stroke="var(--color-ink)">
-        <rect x={1} y={1} width={14} height={18} rx={2.5} fill="var(--color-panel)" strokeWidth={1.8} />
-        <path d="M4.5 6.5h7M4.5 10.5h7" strokeWidth={1.6} />
+    <svg viewBox="0 0 22 21" className={`shrink-0 ${className}`} aria-hidden="true">
+      <g stroke="var(--color-ink)" strokeWidth={1.4} fill="white">
+        <rect x={3} y={3} width={12} height={16} rx={2} transform="rotate(-11 9 19)" />
+        <rect x={7} y={3} width={12} height={16} rx={2} transform="rotate(7 13 19)" />
+      </g>
+      <g transform="rotate(7 13 19)">
+        <path d="M9 5h4v6h-4z" fill="#d98a45" />
+        <path d="M13 5h4v6h-4z" fill="#3f8088" />
+        <path d="M9 11h4v6h-4z" fill="#a82a22" />
+        <path d="M13 11h4v6h-4z" fill="#e8bf35" />
       </g>
     </svg>
   );

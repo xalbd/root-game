@@ -152,6 +152,8 @@ export interface Hooks {
   /* Battle */
   /** Law 9.2.6, 9.2.9.2.3. Default: warriors there, including an ally's. */
   maxRolledHits?(g: Game, self: Self, b: Battle): number;
+  /** As attacker: whose warriors they may treat as their own (Law 9.2.9.2.3). `onBattleStart` asks. */
+  mayBorrowFrom?(g: Game, self: Self, b: Battle): Seat[];
   /** Law 9.2.4. Default: no warriors there. */
   isDefenseless?(g: Game, self: Self, b: Battle): boolean;
   /** As defender (Law 8.2.2). The name of what does it, or undefined. */
