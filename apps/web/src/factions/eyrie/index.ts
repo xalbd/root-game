@@ -98,7 +98,7 @@ export const eyrie: FactionUi = {
   },
   firstTurn: {
     'eyrie.add':
-      'Click a card in your hand, then a column of the Decree. It stays there, and all of the Decree has to be done every turn. Otherwise you fall into turmoil and lose points.',
+      'Then choose its column of the Decree. It stays there, and all of the Decree has to be done every turn. Otherwise you fall into turmoil and lose points.',
     'eyrie.craft': 'Your roosts craft cards from your hand. After that, resolve the Decree on your board.',
     'eyrie.decree':
       'Work through the Decree from left to right. Every card is one action in a clearing of its suit, and bird cards fit any suit. Build places a roost, and roosts score every Evening.',

@@ -137,3 +137,31 @@ test('with one thing left to do on your turn, says what', () => {
     whereToClick({ ...decisionOf(daylight), options }, viewFor(daylight.state, 0), namesFor(daylight)),
   ).toBe('To march, click anything with a violet edge.');
 });
+
+test('giving up is only pointed out when nothing else will do', () => {
+  const game = realGame();
+  const build: Option = {
+    id: 'b',
+    action: 'build',
+    label: 'Build a roost',
+    to: { at: 'clearing', clearing: 'c1' },
+  };
+  const giveUp = (id: string): Option => ({
+    id,
+    action: 'turmoil',
+    label: 'Fall into turmoil',
+    causesTurmoil: true,
+  });
+  const view = viewFor(game.state, 0);
+  const seats = view.seats.map((s) => (s.seat === 0 ? { ...s, faction: 'eyrie' } : s));
+  const ask = (options: Option[]) =>
+    whereToClick({ ...decisionOf(game), kind: 'eyrie.decree', options }, { ...view, seats }, namesFor(game));
+  expect(ask([build, giveUp('t')])).toBe('To build a roost, click a clearing with a violet edge.');
+  expect(ask([giveUp('t'), giveUp('u')])).toBe('Click “Fall into turmoil” on your board.');
+});
+
+test('an extra action begins with a verb too, so that it can follow "To"', () => {
+  expect(possibleNow([{ id: 'x', action: 'extraAction', label: 'Spend' }], 'marquise')).toEqual([
+    'Spend a bird card for an extra action',
+  ]);
+});

@@ -125,7 +125,7 @@ export function orderOptions(
       from: { at: 'pile', seat, pile: column },
     };
     options.push(...(ways.length > 0 ? ways : [nothing]).map(own));
-    if (failure) unavailable.push({ action: column, ...failure });
+    if (failure) unavailable.push({ action: column, ...note, ...failure });
   }
   return { options, unavailable };
 }

@@ -2,6 +2,9 @@ import type { Unavailable } from '@root/engine';
 import { actionName } from '../lib/choiceText.ts';
 import { LawRef } from './LawRef.tsx';
 
+const nameOf = ({ action, note }: Unavailable, faction: string) =>
+  actionName(action, faction) + (note ? ` (${note})` : '');
+
 /** What can't be done now, and why. Folded on a phone, where the map needs the room. */
 export function Reasons({ unavailable, faction }: { unavailable: Unavailable[]; faction: string }) {
   // One reason often covers several actions, such as having none left this turn.
@@ -12,7 +15,7 @@ export function Reasons({ unavailable, faction }: { unavailable: Unavailable[]; 
       {[...byReason].map(([key, items]) => (
         <li key={key}>
           <strong className="font-semibold">
-            {[...new Set(items.map((u) => actionName(u.action, faction)))].join(', ')}:
+            {[...new Set(items.map((u) => nameOf(u, faction)))].join(', ')}:
           </strong>{' '}
           {items[0]?.reason} <LawRef rule={items[0]?.lawRef ?? ''} />
         </li>

@@ -180,10 +180,13 @@ export function choicesAt(d: Decision, thing: Thing): Choice[] {
   return [...found.values()];
 }
 
-/** The only thing to do, besides moving on, when that is all the question is about. */
+/** Has no place or card to click, only a button. */
+export const isGivingUp = (o: Option) => o.causesTurmoil === true && o.to === undefined;
+
+/** The only thing to do, besides moving on or giving up, when that is all the question is about. */
 function onlyOption(d: Decision): Option | null {
   if (d.kind === 'turn.action') return null;
-  const [only, another] = d.options.filter((o) => !isWayOut(o.action));
+  const [only, another] = d.options.filter((o) => !isWayOut(o.action) && !isGivingUp(o));
   return only && !another ? only : null;
 }
 
@@ -482,6 +485,9 @@ export function marksFor(d: Decision, draft: Draft): Marks {
         ...(facet === 'subject' || facet === 'card' ? choices.map((c) => c.picks[facet]) : []),
         ...(facet !== 'action' && place ? left.map((o) => facetOf(o, place)) : []),
       ];
+      // The only place there is has not been chosen yet, though only a card is left to choose.
+      if (draft.steps.length === 0 && !place && facet === 'card' && isPlace(k.to))
+        return { ...noMarks, legal: real([...legal, k.to]) };
       return { ...noMarks, legal: real(legal), chosen: real([k.from, k.to, k.subject, k.card]) };
     }
     case 'spread':

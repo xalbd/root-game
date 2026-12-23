@@ -191,6 +191,18 @@ describe('questions about one thing', () => {
     expect(play(march, at('c2')).chosen).toEqual({ optionId: 'o1' });
     expect(play(march, pick({ id: 'stop' })).chosen).toEqual({ optionId: 'stop' });
   });
+  test('with a violet edge for the only place there is', () => {
+    const giveUp = { action: 'turmoil', causesTurmoil: true } as const;
+    const one = ask([{ action: 'build', to: place('c1') }, giveUp]);
+    expect(marksFor(one, emptyDraft).legal).toEqual(things('c1'));
+    expect(play(one, at('c1')).chosen).toEqual({ optionId: 'o0' });
+    const eitherCard = ask([
+      { action: 'build', to: place('c1'), card: 'anvil-fox-1' },
+      { action: 'build', to: place('c1'), card: 'root-tea-mouse-1' },
+    ]);
+    expect(marksFor(eitherCard, emptyDraft).legal).toContain('clearing:c1');
+    expect(marksFor(eitherCard, emptyDraft).chosen).toEqual(new Set());
+  });
   test('but not if that would hide an action that is unavailable', () => {
     const d = ask(march.options, [{ action: 'battle', reason: 'No', lawRef: '4.3' }]);
     expect(stageOf(d, emptyDraft)).toEqual({ at: 'start' });
