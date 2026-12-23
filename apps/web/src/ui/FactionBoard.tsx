@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { factionUi } from '../factions/index.ts';
+import { wayToWin } from '../lib/nearWin.ts';
 import { BoardFaction } from './board/boardFaction.ts';
 import { Power, panelProps, Score, type SeatProps, Standing } from './SeatCard.tsx';
 
@@ -18,6 +19,7 @@ export function FactionBoard({
 }) {
   const { seat } = props;
   const { name, ability: abilityOf, Board } = factionUi(seat.faction);
+  const way = wayToWin(seat, props.view, props.names);
   const ability = abilityOf?.(seat.summary);
   return (
     <>
@@ -39,7 +41,14 @@ export function FactionBoard({
         <p className="flex-auto shrink-0 text-center font-heading text-[1.1875rem] leading-none whitespace-nowrap">
           {name}
         </p>
-        {Board && ability && (
+        {Board && way && (
+          <p
+            className={`shrink-0 rounded-sm px-1.5 py-0.5 text-xs font-semibold ${way.isNear ? 'bg-near-win text-[#1c1c1c]' : 'bg-parchment text-ink'}`}
+          >
+            {way.text}
+          </p>
+        )}
+        {Board && !way && ability && (
           <p className="line-clamp-2 min-w-0 text-[0.6875rem] leading-3.25" title={ability.text}>
             <strong className="font-semibold">{ability.name}:</strong> {ability.text}
           </p>
