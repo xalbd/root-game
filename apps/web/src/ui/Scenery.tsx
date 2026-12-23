@@ -1,5 +1,6 @@
 import type { MapInfo, Suit } from '@root/engine';
 import {
+  beside,
   clearingRim,
   forestShapes,
   grovePines,
@@ -11,7 +12,6 @@ import {
   pines,
   RIVER_WIDTH,
   rimTrees,
-  ripples,
   riverPoints,
   rocks,
   type Tree,
@@ -73,16 +73,22 @@ export function Scenery({ map, layout }: { map: MapInfo; layout: Layout }) {
       {groves(layout).map(({ x, y }) => (
         <use key={`${x},${y}`} href="#grove" x={x} y={y} />
       ))}
-      <path d={water} stroke="var(--color-river-edge)" strokeWidth={RIVER_WIDTH + 6} />
-      <path d={water} stroke="var(--color-river-light)" strokeWidth={RIVER_WIDTH + 2} />
-      <path d={water} stroke="var(--color-river)" strokeWidth={RIVER_WIDTH - 3} />
-      <path
-        d={ripples(river)
-          .map(({ x, y }) => `M${x - 7} ${y}q3.5-4 7 0t7 0`)
-          .join('')}
-        stroke="var(--color-river-light)"
-        strokeWidth={2}
-      />
+      <path d={water} stroke="var(--color-river-edge)" strokeWidth={RIVER_WIDTH + 4} />
+      <path d={water} stroke="var(--color-river)" strokeWidth={RIVER_WIDTH} />
+      {/* The current, near both banks. */}
+      {[
+        [-8, '38 24 10 60 22 34'],
+        [8, '16 48 44 20 8 30'],
+        [1, '14 120 26 90'],
+      ].map(([side, dashes]) => (
+        <path
+          key={side}
+          d={line(beside(river, () => Number(side)))}
+          stroke="var(--color-river-light)"
+          strokeWidth={2}
+          strokeDasharray={dashes}
+        />
+      ))}
       <Paths paths={map.paths} layout={layout} />
       {crags.map((r) => (
         <Crag key={`${r.x},${r.y}`} {...r} />

@@ -219,6 +219,9 @@ const RIVER_BENDS: Record<string, Record<string, Point>> = {
   autumn: { 'c11-c9': { x: 395, y: 536 } },
 };
 
+/** How far it swings to each side of its course, and after how long it does so again. */
+const WINDING = { by: 8, every: 150 };
+
 /** The river as a line of closely spaced points, flowing onto the board and off it again. */
 export function riverPoints(map: MapInfo, layout: Layout): Point[] {
   const [first] = map.rivers;
@@ -230,13 +233,14 @@ export function riverPoints(map: MapInfo, layout: Layout): Point[] {
     points.push(layout.at(to));
   }
   const [source, mouth] = [points[0] as Point, points.at(-1) as Point];
-  return smooth([
+  const course = smooth([
     { x: source.x + 140, y: -OUTSIDE },
     { x: source.x + 60, y: -40 },
     ...points,
     { x: -40, y: mouth.y + 50 },
     { x: -OUTSIDE, y: mouth.y + 190 },
   ]);
+  return beside(course, (along) => WINDING.by * Math.sin((along / WINDING.every) * 2 * Math.PI));
 }
 
 const STEPS = 20;
@@ -254,9 +258,17 @@ function smooth(points: Point[]): Point[] {
   });
 }
 
-/** Where to draw small waves, on alternating sides of the river. */
-export const ripples = (river: Point[]): Point[] =>
-  river.filter((_, i) => i % 4 === 2).map(({ x, y }, i) => ({ x, y: y + (i % 2 ? 6 : -4) }));
+/** A line at some distance to the right of another one, which may change along the way. */
+export function beside(points: Point[], distance: (along: number) => number): Point[] {
+  let along = 0;
+  return points.map((p, i) => {
+    const [before, after] = [points[i - 1] ?? p, points[i + 1] ?? p];
+    along += Math.hypot(p.x - before.x, p.y - before.y);
+    const [dx, dy] = [after.x - before.x, after.y - before.y];
+    const d = distance(along) / (Math.hypot(dx, dy) || 1);
+    return { x: p.x - dy * d, y: p.y + dx * d };
+  });
+}
 
 /** A line through these points, as SVG has it. */
 export const line = (points: Point[]) =>
