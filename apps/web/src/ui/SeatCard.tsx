@@ -286,7 +286,7 @@ function Gain({ score, isFull }: { score: number; isFull: boolean }) {
       aria-hidden="true"
       // Not as text, which would run into the score for whatever reads that.
       data-by={signed(last.by)}
-      className={`score-gain before:content-[attr(data-by)] absolute top-0 rounded-full bg-white px-1.5 text-base/6 text-[#1c1c1c] shadow ${isFull ? 'left-full' : 'right-full mr-1'}`}
+      className={`score-gain before:content-[attr(data-by)] absolute top-0 rounded-full bg-white text-[#1c1c1c] shadow ${isFull ? 'left-full ml-0.75 px-1 text-sm/6' : 'right-full mr-1 px-1.5 text-base/6'}`}
     />
   );
 }

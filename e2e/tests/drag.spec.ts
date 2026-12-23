@@ -63,6 +63,7 @@ test('warriors and cards can be dragged, and nobody else sees what is being held
     await birds.page.mouse.up();
   });
   const name = card?.replace(/ \(.*/, '') ?? '';
-  for (const p of players)
+  // Whoever is asked the next question may have no room for the log.
+  for (const p of players.filter((p) => p !== birds))
     await expect(p.log.getByRole('listitem').filter({ hasText: name }).last()).toContainText(/Recruit/);
 });

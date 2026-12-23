@@ -33,8 +33,8 @@ export const marquise: FactionUi = {
   },
   actions: {
     craft: 'Craft a card',
-    move: 'March',
     battle: 'Battle',
+    move: 'March',
     recruit: 'Recruit',
     build: 'Build',
     overwork: 'Overwork',
