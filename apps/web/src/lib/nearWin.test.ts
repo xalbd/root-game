@@ -62,7 +62,7 @@ test('in a few words, how somebody wins who is near it or no longer scores', () 
   ];
   expect(ways(seats)).toEqual([
     { text: '1 point from winning', isNear: true },
-    { text: 'Wins when their next turn begins', isNear: true },
+    { text: 'Wins next turn unless stopped', isNear: true },
     { text: 'Wins if Bob wins', isNear: true },
   ]);
   expect(ways([{ score: 24, victory: points }, ...seats.slice(1)], 2)).toEqual([

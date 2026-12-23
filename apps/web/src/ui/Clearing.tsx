@@ -247,6 +247,21 @@ function Highlight({ id, pulsing }: { id: ClearingId; pulsing: boolean }) {
 
 const factionAt = (view: PlayerView, seat: Seat) => view.seats.find((s) => s.seat === seat)?.faction ?? '';
 
+/** What is printed in an empty slot, but faint: only pieces are in full colour. */
+const House = () => (
+  <g
+    stroke="var(--color-slot)"
+    strokeOpacity={0.55}
+    strokeWidth={1.5}
+    strokeLinejoin="round"
+    fill="none"
+    pointerEvents="none"
+  >
+    <path d="M-12-1L-7-10H7L12-1z" fill="var(--color-slot)" fillOpacity={0.22} />
+    <path d="M-9-1V10H9V-1M-9-1L0 10L9-1M0-1V10" />
+  </g>
+);
+
 /** Buildings fill the slots from the left. A ruin is in the last one, so that nothing moves when it goes. */
 function Slots({
   clearing: { id, slots, buildings, ruin },
@@ -273,6 +288,7 @@ function Slots({
           strokeWidth={2}
           strokeDasharray="6 4"
         />
+        {!isRuin && !building && <House />}
         {isRuin && <Ruin />}
         {building && (
           <Foe seat={building.seat} at={clearingThing(id)}>

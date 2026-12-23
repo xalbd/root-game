@@ -12,6 +12,14 @@ export function useSqueeze(ref: RefObject<HTMLElement | null>) {
     const el = ref.current;
     if (!el) return;
     const measure = () => {
+      // Measuring makes what scrolls whole for a moment, which would take the reader back to its top.
+      const scrolled = [el, ...el.querySelectorAll('[data-part="actions"]')].map(
+        (x) => [x, x.scrollTop] as const,
+      );
+      squeeze();
+      for (const [x, top] of scrolled) x.scrollTop = top;
+    };
+    const squeeze = () => {
       const isCut = () => el.scrollHeight > el.clientHeight + 1;
       delete el.dataset.squeeze;
       for (const level of LEVELS) {

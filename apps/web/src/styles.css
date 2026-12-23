@@ -88,6 +88,8 @@
   --color-on-forest: #fff8ea;
   --color-pine: light-dark(#4d6f5e, #2c4539);
   --color-pine-dark: light-dark(#41604f, #263b31);
+  --color-crag: light-dark(#75726b, #45443f);
+  --color-crag-shade: light-dark(#57554f, #33322e);
   --color-pine-ink: light-dark(#1b2a25, #0e1713);
   --color-pine-shade: light-dark(#2c443b, #1a2a24);
   --color-leaves-fox: light-dark(#bf4233, #7f3127);
@@ -302,7 +304,7 @@ svg:not([data-in-forests]) > g > .forest-names {
   --text-2xl: calc(1.5rem * var(--tight, 1));
 }
 /* What the score above it says as well. */
-[data-tight] [data-way]:not([data-way="dominance"]) {
+[data-tight="most"] [data-way]:not([data-way="dominance"]) {
   display: none;
 }
 [data-tight] .crafted-list {
