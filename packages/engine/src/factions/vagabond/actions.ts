@@ -62,6 +62,10 @@ export const explore: TurnAction = {
   },
 };
 
+/** "fox base" or "sympathy token", but "wood". */
+const struck = ({ kind, name }: { kind: string; name: string }) =>
+  name.split('-').reverse().join(' ') + (kind === 'token' && name !== 'wood' ? ' token' : '');
+
 /** Law 9.5.6: a warrior, or one of their other pieces if they have no warriors here. */
 export const strike: TurnAction = {
   law: '9.5.6',
@@ -75,7 +79,7 @@ export const strike: TurnAction = {
         (piece): Option => ({
           id: `strike:${target}:${piece.name}`,
           action: 'strike',
-          label: `Remove 1 ${piece.name.split('-').reverse().join(' ')} of`,
+          label: `Remove 1 ${struck(piece)} of`,
           subject: subjectOf(piece),
           from: { at: 'clearing', clearing: here },
           to: { at: 'supply', seat: target },
