@@ -26,13 +26,22 @@ export function Log({ groups, seats, you, shown: isShown, hidden, onLookBack, on
   const lines = groups.reduce((n, g) => n + g.lines.length, 0);
   const latest = groups.at(-1)?.lines.at(-1);
 
-  // biome-ignore lint/correctness/useExhaustiveDependencies: follow the newest line
-  useEffect(() => {
-    list.current?.scrollTo({ top: list.current.scrollHeight });
-  }, [lines, recent, isShown, hidden]);
   // Still the newest line when a longer question takes some of the room, unless they are reading further up.
   const isAtEnd = useRef(true);
   const lastTop = useRef(0);
+  // biome-ignore lint/correctness/useExhaustiveDependencies: follow the newest line
+  useEffect(() => {
+    // While looking back, that is what the table shows.
+    if (!recent || isAtEnd.current || !onLatest) list.current?.scrollTo({ top: list.current.scrollHeight });
+  }, [lines, recent, isShown, hidden]);
+  // What happened since is read from its beginning.
+  useEffect(() => {
+    const el = list.current;
+    if (!recent || !el) return;
+    el.scrollTo({ top: 0 });
+    lastTop.current = 0;
+    isAtEnd.current = el.scrollHeight <= el.clientHeight + 1;
+  }, [recent]);
   useEffect(() => {
     const el = list.current;
     if (!el || typeof ResizeObserver === 'undefined') return; // jsdom

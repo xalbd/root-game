@@ -62,6 +62,23 @@ test('a step back shows the table as it was, and nothing can be chosen there', (
   expect(button(/^End turn/).disabled).toBe(false);
 });
 
+test('the arrow keys go step by step, except on the slider', () => {
+  open();
+  click('Look back');
+  answer();
+  fireEvent.keyDown(document.body, { key: 'ArrowLeft' });
+  expect(asked().at(-1)).toEqual({ type: 'lookBack', version: 1 });
+  answer();
+  const count = asked().length;
+  fireEvent.keyDown(screen.getByRole('slider'), { key: 'ArrowLeft' });
+  expect(asked()).toHaveLength(count);
+  fireEvent.keyDown(document.body, { key: 'ArrowRight' });
+  expect(asked().at(-1)).toEqual({ type: 'lookBack', version: 2 });
+  answer();
+  fireEvent.keyDown(document.body, { key: 'ArrowRight' });
+  expect(bar()).toBeNull();
+});
+
 test('while an answer is on its way, only the last position asked for counts', () => {
   open();
   click('Look back');
