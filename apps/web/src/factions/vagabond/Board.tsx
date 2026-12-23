@@ -9,7 +9,7 @@ import {
   STEPS,
   type VagabondSummary,
 } from '@root/engine';
-import type { ReactNode } from 'react';
+import type { CSSProperties, ReactNode } from 'react';
 import { cardArt } from '../../lib/art.ts';
 import { cardThing } from '../../lib/choose.ts';
 import { seatSpot } from '../../lib/drop.ts';
@@ -208,8 +208,9 @@ function onTracks(items: HeldItem[]): Record<(typeof TRACKS)[number]['item'], He
   return { tea: on('tea'), coins: on('coins'), bag: on('bag') };
 }
 
-/** Large ones fit in one row. Smaller ones fit in two, which leaves ten in sight. */
-const LARGE_ITEMS = { wide: 4, narrow: 3 };
+/** As large as fits in one row, for as many as `--n`. If they would be too small, they go in two. */
+const ONE_ROW = 'size-[max(1.5rem,min(2.5rem,calc((100cqw-0.75rem)/var(--n)-0.375rem)))]';
+const inOneRow = (items: HeldItem[]) => ({ '--n': items.length }) as CSSProperties;
 /** Two rows of these fit beside a satchel of the usual width. */
 const DAMAGED_IN_SIGHT = 6;
 function Items({ seat }: Pick<PanelProps, 'seat'>) {
@@ -223,30 +224,32 @@ function Items({ seat }: Pick<PanelProps, 'seat'>) {
     <div
       className={`grid min-h-0 flex-1 grid-rows-[minmax(0,1fr)_auto] gap-1.5 ${isNarrow ? 'grid-cols-2' : 'grid-cols-[1.6fr_1fr]'}`}
     >
-      <BoardPart aria-label="Satchel" className="board-box flex min-h-0 flex-col px-2 pb-1">
+      <BoardPart aria-label="Satchel" className="@container board-box flex min-h-0 flex-col px-2 pb-1">
         <Heading part="satchel" className="text-sm leading-5">
           Satchel
         </Heading>
-        <ScrollList className="relative flex flex-1 flex-wrap content-start gap-x-1.5 gap-y-1 -mx-1 -mb-1 px-2 py-1.5">
+        <ScrollList
+          style={inOneRow(satchel)}
+          className="relative flex flex-1 flex-wrap content-start gap-x-1.5 gap-y-1 -mx-1 -mb-1 px-2 py-1.5"
+        >
           {satchel.map((held) => (
             <li key={held.id}>
-              <BoardItem
-                seat={seat.seat}
-                held={held}
-                className={satchel.length > LARGE_ITEMS[isNarrow ? 'narrow' : 'wide'] ? 'size-6' : 'size-8'}
-              />
+              <BoardItem seat={seat.seat} held={held} className={ONE_ROW} />
             </li>
           ))}
         </ScrollList>
       </BoardPart>
-      <BoardPart aria-label="Damaged" className="board-box flex min-h-0 flex-col px-1.5 pb-1">
+      <BoardPart aria-label="Damaged" className="@container board-box flex min-h-0 flex-col px-1.5 pb-1">
         <Heading part="damaged" className="text-sm leading-5">
           Damaged
         </Heading>
-        <ScrollList className="relative flex flex-wrap content-start gap-x-1.5 gap-y-1 -mx-1 -mb-1 px-2 py-1.5">
+        <ScrollList
+          style={inOneRow(damaged)}
+          className="relative flex flex-wrap content-start gap-x-1.5 gap-y-1 -mx-1 -mb-1 px-2 py-1.5"
+        >
           {damaged.map((held) => (
             <li key={held.id}>
-              <BoardItem seat={seat.seat} held={held} className="size-6" />
+              <BoardItem seat={seat.seat} held={held} className={ONE_ROW} />
             </li>
           ))}
         </ScrollList>

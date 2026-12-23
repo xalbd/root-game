@@ -88,7 +88,8 @@ export function CardZoom({ view }: { view: PlayerView }) {
       src={cardArt(shown.card)}
       alt=""
       data-card-zoom=""
-      className="pointer-events-none fixed z-50 rounded-xl shadow-[0_6px_18px_#000a]"
+      // Some of the Vagabond's characters are drawn for the slate of their board, and see-through.
+      className="pointer-events-none fixed z-50 rounded-xl bg-[#47505f] shadow-[0_6px_18px_#000a]"
       style={shown.style}
       onError={() => setShown(null)}
     />
