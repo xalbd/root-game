@@ -20,7 +20,7 @@ export const birdsong: FrameHandler = {
       seat,
       kind: 'marquise.wood',
       lawRef: '6.4',
-      prompt: `You have only ${total} wood left. Choose which sawmills get it.`,
+      prompt: `You have only ${total} wood left. Choose ${total === 1 ? 'the sawmill that gets' : 'which sawmills get'} it.`,
       options: [
         {
           id: 'place',

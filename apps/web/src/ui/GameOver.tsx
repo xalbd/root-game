@@ -122,7 +122,7 @@ function Standing({
         {seat.victory.type === 'points' && (
           <Bar sources={sources} color={factionUi(seat.faction).color} full={view.targetScore} />
         )}
-        <Sources sources={sources} short={short} isOpen={isOpen} />
+        <Sources {...{ sources, short, isOpen }} isOver={seat.victory.type !== 'points'} />
         {sources.length > 0 && (
           <button
             type="button"
@@ -184,17 +184,20 @@ function Sources({
   sources,
   short,
   isOpen,
+  isOver,
 }: {
   sources: ReturnType<typeof pointsBySource>;
   short: boolean;
   isOpen: boolean;
+  /** They gave up their score to win another way. */
+  isOver: boolean;
 }) {
   const parts = sources
     .filter(({ points }) => points !== 0)
     .map(({ source, points }) => `${source} ${points > 0 ? points : `−${-points}`}`)
     .join(', ');
   if (!parts) return null;
-  const all = parts[0]?.toUpperCase() + parts.slice(1);
+  const all = isOver ? `Points until then: ${parts}` : parts[0]?.toUpperCase() + parts.slice(1);
   return (
     // The most points come first. Everyone's score has to fit beside the map, so the rest shows after a click.
     <p
