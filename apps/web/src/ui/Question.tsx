@@ -74,7 +74,7 @@ export function Question(props: Props) {
   );
   // The violet edges show where, and this says what they are for. The line above may name the only one.
   const possible =
-    !isBegun && doesSeveralThings(decision) && !lead?.includes('“')
+    !isBegun && doesSeveralThings(decision) && !lead?.includes('“') && !lead?.startsWith('To ')
       ? possibleNow(decision.options, names.faction(decision.seat))
       : [];
   const help = !isBegun && hint && <p className="text-sm">{hint}</p>;

@@ -129,3 +129,11 @@ test('a dominance card beside the map is taken by clicking the card that pays fo
     'To take a dominance card, click a card with a violet edge in your hand.',
   );
 });
+
+test('with one thing left to do on your turn, says what', () => {
+  const daylight = realGame();
+  const options = decisionOf(daylight).options.filter((o) => o.action === 'move' || o.action === 'end');
+  expect(
+    whereToClick({ ...decisionOf(daylight), options }, viewFor(daylight.state, 0), namesFor(daylight)),
+  ).toBe('To march, click anything with a violet edge.');
+});
