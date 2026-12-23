@@ -25,8 +25,8 @@ const ARROW = 32;
 
 /** Of a warrior or a pawn. */
 export const FIGURE = 24;
-/** Between neighbouring spots. There is room for four. */
-const SPOT = 42;
+/** Between neighbouring spots. There is room for four within the rim. */
+export const SPOT = 39;
 /** From top to bottom: warriors and pawns, tokens, and building slots. */
 export const ROWS = { warriors: -36, tokens: 10, slots: 50 };
 
