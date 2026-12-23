@@ -138,6 +138,41 @@
   @apply rounded-lg border border-track-edge bg-parchment shadow-[0_1px_0_#fff8_inset,0_3px_0_#0004,0_6px_12px_#0006];
 }
 
+/* A list that scrolls fades where there is more of it. Browsers without scroll timelines cut it off, as usual. */
+@property --more-above {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+@property --more-below {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+@keyframes more-above {
+  to {
+    --more-above: 1.5rem;
+  }
+}
+@keyframes more-below {
+  from {
+    --more-below: 1.5rem;
+  }
+}
+@utility fades {
+  /* The mask would hide the outline. */
+  &:not(:focus-visible) {
+    mask-image: linear-gradient(#0000, #000 var(--more-above), #000 calc(100% - var(--more-below)), #0000);
+    animation:
+      more-above linear both,
+      more-below linear both;
+    animation-timeline: scroll(self), scroll(self);
+    animation-range:
+      0 2rem,
+      calc(100% - 2rem) 100%;
+  }
+}
+
 /* 44 px for fingers, smaller where there is a mouse. */
 @utility btn {
   @apply inline-flex min-h-11 items-center justify-center gap-1.5 rounded-md border border-edge bg-panel px-3 py-1 text-sm font-medium text-ink transition-colors pointer-fine:min-h-9;

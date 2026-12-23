@@ -49,7 +49,7 @@ export function Inspector({ view, names }: { view: PlayerView; names: Names }) {
         </button>
       </header>
       {/* biome-ignore lint/a11y/noNoninteractiveTabindex: to scroll it with the keyboard */}
-      <div tabIndex={0} className="grid min-h-0 content-start gap-3 overflow-y-auto p-3 text-sm">
+      <div tabIndex={0} className="fades grid min-h-0 content-start gap-3 overflow-y-auto p-3 text-sm">
         <Content detail={detail} view={view} names={names} />
       </div>
     </section>

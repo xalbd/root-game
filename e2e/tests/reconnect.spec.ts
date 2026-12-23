@@ -54,3 +54,24 @@ test('with too many tabs open, the oldest stops and does not fight for its place
   await expect(oldest.getByRole('heading', { name: /2 left/ })).toBeVisible();
   await expect(oldest.getByRole('button', { name: 'Reconnect' })).toHaveCount(0);
 });
+
+test('a page from before an update loads the new version, and the game goes on', async ({ meet }) => {
+  const { cats, players } = await startGame(meet);
+  await untilActing(cats, players);
+  const cards = await cats.cards();
+  const { page, context } = cats;
+  await page.route('/', async (route) => {
+    const reply = await route.fetch();
+    await route.fulfill({
+      response: reply,
+      body: (await reply.text()).replace(/index-[\w-]+\.js/, 'index-new.js'),
+    });
+  });
+  await page.evaluate(() => Object.assign(window, { old: true }));
+  await context.setOffline(true);
+  await expect(page.getByText('Connection lost, so this may be out of date')).toBeVisible();
+  await context.setOffline(false);
+  await expect.poll(() => page.evaluate(() => 'old' in window).catch(() => true)).toBe(false);
+  await expect(cats.button('End turn')).toBeEnabled();
+  expect(await cats.cards()).toEqual(cards);
+});

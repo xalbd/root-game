@@ -54,7 +54,7 @@ export function Recap({ log, you, seats, names, nearWins, onWatch }: Props) {
       <div
         // biome-ignore lint/a11y/noNoninteractiveTabindex: to scroll it with the keyboard
         tabIndex={0}
-        className="relative grid min-h-0 content-start gap-2.5 overflow-y-auto p-3 text-sm lg:gap-1.5 lg:px-2.5 lg:py-1.5"
+        className="fades relative grid min-h-0 content-start gap-2.5 overflow-y-auto p-3 text-sm lg:gap-1.5 lg:px-2.5 lg:py-1.5"
       >
         {nearWins.map((text) => (
           <p key={text} className="rounded-sm bg-near-win px-1.5 py-0.5 font-semibold text-[#1c1c1c]">

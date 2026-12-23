@@ -7,6 +7,7 @@ import { type Connection, connect, type Status } from './connection.ts';
 import { errorText, REJOIN_GONE, rejoinEndText } from './errors.ts';
 import { spliceLog } from './log.ts';
 import { playerName } from './names.ts';
+import { reloadIfOutdated } from './newVersion.ts';
 import {
   forgetPending,
   forgetToken,
@@ -70,6 +71,7 @@ export function enterRoom(code: string) {
   leaveRoom();
   set({ code });
   const { protocol, host } = location;
+  let wasLost = false;
   connection = connect({
     url: `${protocol === 'https:' ? 'wss:' : 'ws:'}//${host}/api/rooms/${code}/ws`,
     token: () => {
@@ -78,8 +80,11 @@ export function enterRoom(code: string) {
       return usedToken ?? usedPending;
     },
     onMessage: (m) => receive(code, m),
-    onStatus: (status) =>
-      set(status === 'live' ? { status } : { status, busy: false, asking: false, askedFor: null }),
+    onStatus: (status) => {
+      set(status === 'live' ? { status } : { status, busy: false, asking: false, askedFor: null });
+      if (status === 'live' && wasLost) reloadIfOutdated();
+      wasLost = status === 'waiting' || (wasLost && status === 'connecting');
+    },
     onRefused: async () => {
       if (!(await roomExists(code)) && useRoom.getState().code === code) giveUp();
     },
