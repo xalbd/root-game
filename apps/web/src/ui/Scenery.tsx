@@ -1,4 +1,4 @@
-import type { MapInfo } from '@root/engine';
+import type { MapInfo, Suit } from '@root/engine';
 import {
   forestShapes,
   grovePines,
@@ -54,22 +54,7 @@ export function Scenery({ map, layout }: { map: MapInfo; layout: Layout }) {
         <Pines key={i} trees={row} dark={i % 2 === 0} />
       ))}
       {rimTrees(map, layout).map((t) => (
-        <g
-          key={`${t.x},${t.y}`}
-          transform={`translate(${t.x.toFixed(1)} ${t.y.toFixed(1)}) scale(${t.size.toFixed(2)})`}
-        >
-          <path
-            d="M-11 5a6.5 6.5 0 0 1 1-11a7.5 7.5 0 0 1 12-4a7 7 0 0 1 9 8a6 6 0 0 1-3 10a8 8 0 0 1-10 2a7.5 7.5 0 0 1-9-5z"
-            fill={`var(--color-leaves-${t.suit})`}
-            stroke="var(--color-leaves-edge)"
-            strokeWidth={1.5}
-          />
-          <path
-            d="M-6-3a4 4 0 0 1 5-3M1-1a4 4 0 0 1 5-1M-5 5a4 4 0 0 1 5-1"
-            stroke="var(--color-leaves-edge)"
-            strokeWidth={1.6}
-          />
-        </g>
+        <AutumnTree key={`${t.x},${t.y}`} {...t} />
       ))}
       <g
         className="forest-names"
@@ -89,6 +74,22 @@ export function Scenery({ map, layout }: { map: MapInfo; layout: Layout }) {
     </g>
   );
 }
+
+export const AutumnTree = ({ x, y, size, suit }: Tree & { suit: Suit }) => (
+  <g transform={`translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(${size.toFixed(2)})`}>
+    <path
+      d="M-11 5a6.5 6.5 0 0 1 1-11a7.5 7.5 0 0 1 12-4a7 7 0 0 1 9 8a6 6 0 0 1-3 10a8 8 0 0 1-10 2a7.5 7.5 0 0 1-9-5z"
+      fill={`var(--color-leaves-${suit})`}
+      stroke="var(--color-leaves-edge)"
+      strokeWidth={1.5}
+    />
+    <path
+      d="M-6-3a4 4 0 0 1 5-3M1-1a4 4 0 0 1 5-1M-5 5a4 4 0 0 1 5-1"
+      stroke="var(--color-leaves-edge)"
+      strokeWidth={1.6}
+    />
+  </g>
+);
 
 /** A strip of bare earth with white pebbles on it. */
 export function Paths({ paths, layout }: { paths: MapInfo['paths']; layout: Layout }) {
@@ -129,7 +130,7 @@ const BRANCHES = [
 ] as const;
 
 /** A row of pines as two shapes, since there are many hundreds on the board. */
-function Pines({ trees, dark }: { trees: Tree[]; dark: boolean }) {
+export function Pines({ trees, dark }: { trees: Tree[]; dark: boolean }) {
   const shape = (corners: (readonly [number, number])[]) =>
     trees
       .map(({ x, y, size }) => {

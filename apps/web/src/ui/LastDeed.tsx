@@ -47,22 +47,13 @@ export function ChangeTags({ changes, view, layout }: { changes: Changes } & Pic
     const { x, y } = layout.at(id);
     const perRow = all.length > 3 ? Math.ceil(all.length / 2) : all.length;
     const rows = Math.ceil(all.length / perRow);
+    const [width, height] = [perRow * 56 + 4, rows * 26 + 2];
+    // On the lower edge of the clearing, but never off the board.
+    const left = Math.min(x - CLEARING.width / 2, layout.width - width - 2);
+    const top = Math.min(y + CLEARING.height / 2 - 10, layout.height - height - 3);
     return (
-      <g
-        key={id}
-        data-changed={id}
-        transform={`translate(${x - CLEARING.width / 2} ${y + CLEARING.height / 2 + 4})`}
-        pointerEvents="none"
-      >
-        <rect
-          y={-14}
-          width={perRow * 56 + 4}
-          height={rows * 26 + 2}
-          rx={14}
-          fill="#1c1c1c"
-          stroke="#fff"
-          strokeWidth={2}
-        />
+      <g key={id} data-changed={id} transform={`translate(${left} ${top + 14})`} pointerEvents="none">
+        <rect y={-14} width={width} height={height} rx={14} fill="#1c1c1c" stroke="#fff" strokeWidth={2} />
         {all.map(({ seat, kind, name, count }, i) => (
           <g
             key={`${seat}:${name}`}

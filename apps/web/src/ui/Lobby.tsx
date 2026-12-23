@@ -13,6 +13,7 @@ import { PersonalLink, RoomLink } from './Links.tsx';
 import { PlayerMark } from './PlayerMark.tsx';
 import { canRejoin, RejoinChoices, RejoinWaiting } from './Rejoin.tsx';
 import { ConnectionStatus, Notice } from './Status.tsx';
+import { WoodenIcon } from './Wooden.tsx';
 
 /** Everybody plays a different faction, so there are no more seats than factions to choose from. */
 const SEATS = Math.min(MAX_PLAYERS, OFFERED_FACTIONS.length);
@@ -208,7 +209,7 @@ function Factions({ room }: { room: RoomState }) {
             >
               <h3 className="text-center font-heading text-2xl leading-none text-white">{name}</h3>
               <div className="parchment grid grid-cols-[auto_minmax(0,1fr)] content-between gap-x-4 gap-y-3 rounded-sm p-4">
-                <PlayerMark faction={id} className="size-16 lg:size-24" />
+                <WoodenIcon faction={id} className="size-16 lg:size-24" />
                 <div>
                   <p className="text-sm lg:text-base lg:leading-snug">{intro?.style}</p>
                   <p className="mt-2 text-sm font-semibold">{intro?.difficulty}</p>

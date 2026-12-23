@@ -4,7 +4,7 @@ import { type SubmitEvent, useEffect, useState } from 'react';
 import { createRoom } from '../lib/api.ts';
 import { navigate, readCode, roomPath } from '../lib/router.ts';
 import { HowToPlay, HowToPlayButton } from './HowToPlay.tsx';
-import { PlayerMark } from './PlayerMark.tsx';
+import { TitleScene } from './TitleScene.tsx';
 
 export function Home() {
   const [code, setCode] = useState('');
@@ -34,14 +34,12 @@ export function Home() {
   }
 
   return (
-    <main className="before-game mx-auto grid min-h-dvh max-w-md content-center gap-5 p-4">
+    <main className="before-game mx-auto grid min-h-dvh max-w-xl content-center gap-5 p-4">
       <header className="grid justify-items-center gap-2 text-center text-on-wood">
-        <div className="flex gap-3">
-          {OFFERED_FACTIONS.map((id) => (
-            <PlayerMark key={id} faction={id} className="size-16" />
-          ))}
+        <div className="relative w-full">
+          <TitleScene factions={OFFERED_FACTIONS} />
+          <h1 className="absolute inset-x-0 top-[9%] font-heading text-8xl leading-none">Root</h1>
         </div>
-        <h1 className="font-heading text-7xl leading-none">Root</h1>
         <p>Play the woodland board game online with your friends.</p>
         <HowToPlayButton />
         <HowToPlay factions={OFFERED_FACTIONS} />

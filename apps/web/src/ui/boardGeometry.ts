@@ -190,7 +190,7 @@ function isInside(p: Point, outline: Point[]): boolean {
 }
 
 /** Always the same number for the same tree, so that the wood never changes. */
-const chance = (n: number) => {
+export const chance = (n: number) => {
   const x = Math.sin(n * 127.1 + 311.7) * 43758.5453;
   return x - Math.floor(x);
 };
