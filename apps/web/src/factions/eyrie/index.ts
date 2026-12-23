@@ -1,4 +1,4 @@
-import type { EyrieSummary } from '@root/engine';
+import { type EyrieSummary, ROOSTS_TRACK } from '@root/engine';
 import type { FactionUi } from '../types.ts';
 import { EyrieBoard } from './Board.tsx';
 import { explains, parts } from './explains.ts';
@@ -64,6 +64,13 @@ export const eyrie: FactionUi = {
   },
   explains,
   parts,
+  scores: [
+    {
+      what: 'Each Evening, 1 to 7 roosts',
+      piece: { kind: 'building', name: 'roost' },
+      points: ROOSTS_TRACK.points,
+    },
+  ],
   basics: [
     {
       title: 'Points',

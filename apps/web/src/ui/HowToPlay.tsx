@@ -7,6 +7,7 @@ import { boardColor } from './boardColor.ts';
 import { LawRef } from './LawRef.tsx';
 import { PlayerMark } from './PlayerMark.tsx';
 import { RulePicture } from './RulePicture.tsx';
+import { ScoreRows } from './ScoreRows.tsx';
 
 const ID = 'how-to-play';
 
@@ -79,20 +80,21 @@ const Entry = ({ title, text, law, picture }: Rule & { picture?: RulePictureId }
 );
 
 function Faction({ id }: { id: FactionId }) {
-  const { name, basics } = factionUi(id);
+  const { name, basics, scores } = factionUi(id);
   return (
     <li
       className="faction-board grid grid-rows-[auto_1fr] gap-2 rounded-lg p-2"
       style={boardColor({ faction: id })}
     >
       <BoardTitle faction={id} name={name} as="h4" />
-      <div className="parchment grid grid-cols-[auto_minmax(0,1fr)] gap-3 rounded-sm p-3">
+      <div className="parchment grid grid-cols-[auto_minmax(0,1fr)] grid-rows-[1fr_auto] gap-3 rounded-sm p-3">
         <PlayerMark faction={id} className="size-12" />
         <dl className="grid content-start gap-1.5">
           {basics?.map((rule) => (
             <Entry key={rule.title} {...rule} />
           ))}
         </dl>
+        {scores && <ScoreRows faction={id} rows={scores} />}
       </div>
     </li>
   );

@@ -61,6 +61,13 @@ export interface PanelProps {
   others: { seat: Seat; faction: FactionId; name: string }[];
 }
 
+/** One way to score, and the points it brings the first time, the second time, and so on. */
+export interface ScoreRow {
+  what: string;
+  piece?: { kind: 'building' | 'token'; name: string };
+  points: number[];
+}
+
 /** What an action does, and where the Law of Root says so. */
 export interface Explained {
   text: string;
@@ -129,6 +136,8 @@ export interface FactionUi {
   onBoard?: string[];
   /** What to know about it before a first game, for the rules sheet. */
   basics?: Rule[];
+  /** What it scores with, for the same sheet. */
+  scores?: ScoreRow[];
   /** What the choices before the first turn are about, by kind of decision. */
   setup?: Record<string, string>;
   /**
