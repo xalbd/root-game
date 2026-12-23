@@ -30,7 +30,7 @@
   --color-muted: light-dark(#5c564a, #b1b7bd);
 
   /* The table and what lies on it. White text can be read on the boards. */
-  --color-wood: light-dark(#7a4b31, #2f2019);
+  --color-wood: light-dark(#7f452b, #321e16);
   --color-on-wood: #fff8ea;
   --color-parchment: light-dark(#f8eed6, #2a2620);
   --color-board-orange: #b45f06;
