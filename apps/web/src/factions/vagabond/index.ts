@@ -142,7 +142,7 @@ export const vagabond: FactionUi = {
   firstTurn: {
     'vagabond.slip': 'You have only one piece, and you act where it stands.',
     daylight:
-      'Every action uses up items from your satchel. Boots move you, a torch finds an item in a ruin, and giving someone a card as aid improves how they see you.',
+      'Every action uses up items from your satchel. Boots move you, and a torch finds an item in a ruin, for 1 point. You also score for quests, and when aid improves how others see you.',
   },
   Board: VagabondBoard,
   onBoard: ['chooseCharacter'],

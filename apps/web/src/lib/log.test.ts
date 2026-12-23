@@ -2,7 +2,7 @@ import { answerUndo, logRejoin, type PublicEvent, requestUndo, type Session } fr
 import type { PublicLogEntry } from '@root/protocol';
 import { describe, expect, test } from 'vitest';
 import { act, namesFor, newGame, publicLog, realGame } from '../test/fixtures.ts';
-import { groupLog, sinceLastTurn, spliceLog, undoneVersions, wouldUndo } from './log.ts';
+import { groupLog, isNewToTheTable, sinceLastTurn, spliceLog, undoneVersions, wouldUndo } from './log.ts';
 import { sentence, sentences } from './sentence.ts';
 
 const names = namesFor(newGame(3));
@@ -243,4 +243,11 @@ describe('receiving part of the log', () => {
   test('refuses to leave a gap', () => {
     expect(spliceLog([entry(1)], { from: 2, entries: [entry(3)] })).toBeNull();
   });
+});
+
+test('new to the table until the first turn is over', () => {
+  const log = publicLog(realGame(), null);
+  expect(isNewToTheTable(log, 1, 0)).toBe(true);
+  expect(isNewToTheTable(log, 2, 0)).toBe(false);
+  expect(isNewToTheTable(log, 2, 1)).toBe(true);
 });

@@ -25,7 +25,7 @@ React, Tailwind and an SVG board. The server's `PlayerView` is the only source o
 - The list of buttons (`ui/Actions.tsx`) is closed at first. `ui/Question.tsx` stands in for it, with buttons only for what
   `lib/onTable.ts` finds no place for. A new action that a board offers itself goes into its faction's `onBoard`.
   `lib/whereToClick.ts` says where on the table the answer is. What the choices before the game are about is in each
-  faction's `setup`, and how to begin a first turn in its `firstTurn`. For the two turns after that, `soon` says what matters about an action. The rules sheet (`ui/HowToPlay.tsx`) takes its words from `lib/basics.ts` and each faction's `basics`. `ui/reach.test.tsx` plays random games to find choices that can't be reached. It takes most of a minute.
+  faction's `setup`, and how to begin a first turn in its `firstTurn`. For the two turns after that, `soon` says what matters about an action. Until your first turn, `ui/YourFaction.tsx` has your faction's `basics` beside the map; it and the recap are both a `SideSheet`. The rules sheet (`ui/HowToPlay.tsx`) takes its words from `lib/basics.ts` and each faction's `basics`. `ui/reach.test.tsx` plays random games to find choices that can't be reached. It takes most of a minute.
 - On a phone, `ui/PhoneTabs.tsx` chooses which `data-part` is under the map (`styles.css`). Desktops come first.
 - `src/art` has our own drawings for styles: the torn parchment of `.board-box` and of every sheet that lies on the table (`note`), and the twigs in the bars of a turn.
 - Official pictures are in `public/art`, and `lib/art.ts` finds them. The faction figures are traced into each `icons.ts`. Always have the same in words, for screen readers and in
