@@ -16,7 +16,7 @@ export function boardColor({ faction }: { faction: FactionId }) {
   const { color, motif, hasBack } = factionUi(faction);
   const own = `var(--color-board-${color})`;
   // Some of the plain colour lies over the picture, so that small text stays readable on it.
-  const veil = `color-mix(in srgb, ${own} 45%, transparent)`;
+  const veil = `color-mix(in srgb, ${own} var(--board-veil-${color}, 45%), transparent)`;
   return {
     backgroundColor: own,
     '--on-board': `var(--color-on-${color})`,

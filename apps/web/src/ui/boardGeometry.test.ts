@@ -10,6 +10,7 @@ import {
   FOREST_SPOT,
   forestGround,
   LABEL_HEIGHT,
+  lakePoints,
   layoutFor,
   middleOf,
   PATH_WIDTH,
@@ -71,6 +72,21 @@ describe.each([
         expect(gap, `river past ${c.id}`).toBeGreaterThan(15);
       });
     }
+  });
+  test('has its lake beside the paths, and only behind the clearing at the mouth of the river', () => {
+    const lake = lakePoints(map, layout);
+    const gapTo = (points: (p: Point) => number) => Math.min(...lake.map(points));
+    for (const [a, b] of map.paths)
+      expect(
+        gapTo((p) => distanceToLine(p, layout.at(a), layout.at(b))),
+        `${a}-${b}`,
+      ).toBeGreaterThan(PATH_WIDTH / 2 + 2);
+    // A phone is too narrow for that: there it reaches a little way behind the next one.
+    for (const c of clearings.filter((x) => !narrow && x.id !== map.rivers.at(-1)?.[1]))
+      expect(
+        gapTo((p) => distanceToClearing(p, c)),
+        c.id,
+      ).toBeGreaterThan(8);
   });
   test('has room for an arrow along every path, pointing the right way', () => {
     for (const [from, to] of map.paths) {

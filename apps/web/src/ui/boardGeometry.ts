@@ -219,6 +219,39 @@ const RIVER_BENDS: Record<string, Record<string, Point>> = {
   autumn: { 'c11-c9': { x: 395, y: 536 } },
 };
 
+/**
+ * Where the river ends, in map coordinates: the shore in the lower left corner of the printed map, from a bay between
+ * two clearings at the left edge to another one at the lower edge.
+ */
+const SHORES: Record<string, Point[]> = {
+  autumn: [
+    { x: -30, y: 452 },
+    { x: 18, y: 466 },
+    { x: 46, y: 498 },
+    { x: 40, y: 535 },
+    { x: 14, y: 566 },
+    { x: 60, y: 610 },
+    { x: 110, y: 690 },
+    { x: 180, y: 706 },
+    { x: 222, y: 690 },
+    { x: 256, y: 704 },
+    { x: 270, y: 735 },
+  ],
+};
+
+/** Still water with bays, or nothing on a map without a shore. It goes on around the board. */
+export function lakePoints(map: MapInfo, layout: Layout): Point[] {
+  const shore = SHORES[map.id]?.map(layout.place);
+  if (!shore) return [];
+  const [first, last] = [shore[0] as Point, shore.at(-1) as Point];
+  return [
+    { x: -OUTSIDE, y: first.y - 120 },
+    ...smooth([{ x: -160, y: first.y - 40 }, ...shore, { x: last.x + 40, y: layout.height + 160 }]),
+    { x: last.x + 120, y: layout.height + OUTSIDE },
+    { x: -OUTSIDE, y: layout.height + OUTSIDE },
+  ];
+}
+
 /** How far it swings to each side of its course, and after how long it does so again. */
 const WINDING = { by: 8, every: 150 };
 
@@ -355,11 +388,14 @@ export interface Tree extends Point {
   size: number;
 }
 
-/** What keeps trees away: paths and the river. */
+/** What keeps trees away: paths and water. */
 function openGround(map: MapInfo, layout: Layout) {
   const paths = map.paths.map(([a, b]) => [layout.at(a), layout.at(b)] as const);
   const river = riverPoints(map, layout);
+  const lake = lakePoints(map, layout);
   return (p: Point, room: number) =>
+    !isInside(p, lake) &&
+    lake.every((b, i) => i === 0 || distanceToLine(p, lake[i - 1] as Point, b) > room) &&
     paths.every(([a, b]) => distanceToLine(p, a, b) > PATH_WIDTH / 2 + room) &&
     river.every((b, i) => i === 0 || distanceToLine(p, river[i - 1] as Point, b) > RIVER_WIDTH / 2 + room);
 }

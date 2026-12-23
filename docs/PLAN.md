@@ -282,7 +282,7 @@ crafted effects, plus a strip designed for each faction:
 - One colour means one thing: violet is what can be used now, black what is chosen. On the map there is always white beside
   the violet, which would be lost in the green.
 - Factions and suits always have a shape or icon as well as a colour.
-- The map is our own drawing after the printed Autumn map: inked pines on brown earth, white pebble paths, a teal river, and clearings among trees in the colour
+- The map is our own drawing after the printed Autumn map: inked pines on brown earth, white pebble paths, a teal river that ends in the water at the lower left, and clearings among trees in the colour
   of their suit. Suit colours are those of the official cards: red foxes, yellow rabbits, orange mice.
 
 ### Towards a real table
