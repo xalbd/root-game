@@ -12,6 +12,7 @@ import { HowToPlay, HowToPlayButton } from './HowToPlay.tsx';
 import { LawRef } from './LawRef.tsx';
 import { PersonalLink, RoomLink } from './Links.tsx';
 import { PlayerMark } from './PlayerMark.tsx';
+import { Portrait } from './Portrait.tsx';
 import { canRejoin, RejoinChoices, RejoinWaiting } from './Rejoin.tsx';
 import { ConnectionStatus, Notice } from './Status.tsx';
 import { WoodenIcon } from './Wooden.tsx';
@@ -210,12 +211,13 @@ function Factions({ room }: { room: RoomState }) {
             >
               <BoardTitle faction={id} name={name} as="h3" />
               <div className="parchment grid grid-cols-[auto_minmax(0,1fr)] content-between gap-x-4 gap-y-3 rounded-sm p-4">
-                <WoodenIcon faction={id} className="size-16 lg:size-24" />
+                <Portrait faction={id} className="size-20 lg:size-28" />
                 <div>
                   <p className="text-sm lg:text-base lg:leading-snug">{intro?.style}</p>
                   <p className="mt-2 text-sm font-semibold">{intro?.difficulty}</p>
                 </div>
                 <div className="col-span-2 flex min-h-9 items-center justify-end gap-3">
+                  <WoodenIcon faction={id} className="mr-auto size-10 lg:ml-9" />
                   {owner && (
                     <p className="flex-1 text-sm font-medium">
                       {isMine ? 'You play this' : `${owner.name} plays this`}

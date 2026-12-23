@@ -7,6 +7,8 @@ export const cardArt = (id: CardId) => `/art/cards/${id.replace(/-\d+$/, '')}.we
 export const itemArt = (item: Item) => `/art/items/${item}.webp`;
 /** What a faction's board is printed on, for those with `hasBack`. */
 export const backArt = (faction: FactionId) => `/art/boards/${faction}-back.webp`;
+/** An animal of a faction, for before and after a game. */
+export const portraitArt = (faction: FactionId) => `/art/figures/${faction}.webp`;
 /** What is printed along the top of a faction's board, and only the animals in it. */
 export const stripArt = (faction: FactionId) => `/art/boards/${faction}.webp`;
 export const headsArt = (faction: FactionId) => `/art/boards/${faction}-heads.webp`;
