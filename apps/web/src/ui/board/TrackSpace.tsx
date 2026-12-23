@@ -38,7 +38,7 @@ export function TrackSpace({
       {state !== 'used' && (
         <span
           aria-hidden="true"
-          className="pointer-events-none absolute -right-1.5 -bottom-1 rounded-full border border-[#8c6a2e] bg-[#fffdf8] px-1 text-[0.625rem] leading-3.5 font-bold text-[#23201a]"
+          className="pointer-events-none absolute -right-1.5 -bottom-1 rounded-full border border-[#8c6a2e] bg-[#fffdf8] px-1 text-xs leading-3.75 font-bold text-[#23201a]"
         >
           +{points}
         </span>

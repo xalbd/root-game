@@ -228,7 +228,7 @@ function Order({ card, suit, done, stuck, hasNames, onCard }: OrderProps) {
       <span className="sr-only">{words}</span>
     </>
   );
-  const look = `relative flex h-6 w-full items-center gap-1.5 rounded-t-md border border-b-0 border-[#23201a] px-1 text-[0.6875rem] font-semibold text-[#23201a] ${done ? 'bg-[#9fb4cf]' : 'bg-[#fffdf8]'}`;
+  const look = `relative flex h-6 w-full items-center gap-1.5 rounded-t-md border border-b-0 border-[#23201a] px-1 text-xs font-semibold text-[#23201a] ${done ? 'bg-[#9fb4cf]' : 'bg-[#fffdf8]'}`;
   if (!card) {
     return (
       <span className={look} title={words}>

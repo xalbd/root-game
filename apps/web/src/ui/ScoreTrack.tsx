@@ -13,7 +13,7 @@ export function ScoreTrack({ view, names }: { view: PlayerView; names: Names }) 
     <div
       aria-hidden="true"
       data-score-track=""
-      className="border-t-2 border-track-edge bg-track-space px-1.5 text-[0.6875rem] font-semibold text-track-ink max-lg:hidden"
+      className="border-t-2 border-track-edge bg-track-space px-1.5 text-[0.8125rem] font-semibold text-track-ink max-lg:hidden"
     >
       <div className="relative">
         <ol className="flex h-5.5">
@@ -22,7 +22,7 @@ export function ScoreTrack({ view, names }: { view: PlayerView; names: Names }) 
               // biome-ignore lint/suspicious/noArrayIndexKey: the spaces of the track
               key={points}
               className={`grid min-w-0 flex-1 place-content-center border-r border-track-edge last:border-0 ${
-                points % 10 === 0 ? 'bg-track-ten text-xs font-bold' : ''
+                points % 10 === 0 ? 'bg-track-ten text-sm font-bold' : ''
               }`}
             >
               {points}
