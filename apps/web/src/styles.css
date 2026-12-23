@@ -664,6 +664,13 @@ svg:not([data-in-forests]) > g > .forest-names {
     0 3px 0 #0005,
     0 6px 12px #0006;
 }
+/* The strip printed along the top of a board runs out into the board's colour. */
+.fades-out {
+  mask-image: linear-gradient(90deg, #0000, #000 15% 85%, #0000);
+}
+.fades-in {
+  mask-image: linear-gradient(90deg, #0000, #000 25%);
+}
 /* The small board of whoever plays, pushed forward on the table. */
 .seat-playing {
   border-color: #fff;

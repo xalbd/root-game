@@ -2,6 +2,7 @@ import type { FactionId } from '@root/engine';
 import { type ToggleEvent, useRef } from 'react';
 import { factionUi } from '../factions/index.ts';
 import { AT_THIS_TABLE, BASICS, type Rule } from '../lib/basics.ts';
+import { BoardTitle } from './BoardHeads.tsx';
 import { boardColor } from './boardColor.ts';
 import { LawRef } from './LawRef.tsx';
 import { PlayerMark } from './PlayerMark.tsx';
@@ -80,7 +81,7 @@ function Faction({ id }: { id: FactionId }) {
       className="faction-board grid grid-rows-[auto_1fr] gap-2 rounded-lg p-2"
       style={boardColor({ faction: id })}
     >
-      <h4 className="text-center font-heading text-lg leading-none text-(--on-board)">{name}</h4>
+      <BoardTitle faction={id} name={name} as="h4" />
       <div className="parchment grid grid-cols-[auto_minmax(0,1fr)] gap-3 rounded-sm p-3">
         <PlayerMark faction={id} className="size-12" />
         <dl className="grid content-start gap-1.5">

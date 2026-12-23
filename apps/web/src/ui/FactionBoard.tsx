@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { factionUi } from '../factions/index.ts';
 import { wayToWin } from '../lib/nearWin.ts';
+import { BoardHeads } from './BoardHeads.tsx';
 import { BoardFaction } from './board/boardFaction.ts';
 import { Power, panelProps, Score, type SeatProps } from './SeatCard.tsx';
 
@@ -43,6 +44,7 @@ export function FactionBoard({
         <p className="flex-auto shrink-0 text-center font-heading text-[1.1875rem] leading-none whitespace-nowrap">
           {name}
         </p>
+        {Board && <BoardHeads faction={seat.faction} />}
         {Board && way && (
           <p
             className={`shrink-0 rounded-sm px-1.5 py-0.5 text-xs font-semibold ${way.isNear ? 'bg-near-win text-[#1c1c1c]' : 'bg-parchment text-ink'}`}
