@@ -994,6 +994,14 @@ svg:not([data-in-forests]) > g > .forest-names {
 :is(.group\/tip:hover, .group\/tip:focus-within) > .board-tip-late {
   transition: visibility 0s 500ms;
 }
+/* The name of a part of a faction board. Its underline says that there is more to read. */
+.board-heading {
+  cursor: help;
+}
+.group\/tip:hover > .board-heading {
+  text-decoration: underline dotted 1px;
+  text-underline-offset: 3px;
+}
 /* A click has answered the question. */
 .group\/tip:has([aria-pressed="true"]) > .board-tip-late {
   visibility: hidden;

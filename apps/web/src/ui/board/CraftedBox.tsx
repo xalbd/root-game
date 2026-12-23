@@ -5,6 +5,7 @@ import { ItemIcon } from '../icons.tsx';
 import { PlayedCard, usePlayed } from '../PlayedCard.tsx';
 import { useDrop } from '../useDrag.ts';
 import { BoardPart } from './BoardPart.tsx';
+import { Heading } from './Heading.tsx';
 import { ScrollList } from './ScrollList.tsx';
 
 /** So many cards are in sight at once. */
@@ -41,9 +42,9 @@ export function CraftedBox({ seat, onCard }: { seat: SeatView; onCard: (card: Ca
       className="board-box flex min-h-0 flex-1 flex-col items-center px-0.5 pb-1"
     >
       <div className="flex w-full items-center justify-center gap-1 px-0.5">
-        <h3 className="font-heading text-sm leading-5">
+        <Heading part="crafted" className="text-sm leading-5">
           Crafted{seat.play.length > ROOM && ` (${seat.play.length})`}
-        </h3>
+        </Heading>
         {hasCards && items.length > 0 && <ul className="flex min-w-0">{icons}</ul>}
       </div>
       <ScrollList

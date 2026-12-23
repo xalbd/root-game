@@ -4,6 +4,7 @@ import { BoardAction, MoveOn } from '../../ui/board/BoardAction.tsx';
 import { BoardPart } from '../../ui/board/BoardPart.tsx';
 import { BoardPiece } from '../../ui/board/BoardPiece.tsx';
 import { CraftedBox } from '../../ui/board/CraftedBox.tsx';
+import { Heading } from '../../ui/board/Heading.tsx';
 import { Phase } from '../../ui/board/Phase.tsx';
 import { Step } from '../../ui/board/Step.tsx';
 import { spaceState, TrackSpace } from '../../ui/board/TrackSpace.tsx';
@@ -65,7 +66,9 @@ export function MarquiseBoard({ seat, phase, onCard }: PanelProps) {
       <div className="flex min-h-0 flex-col gap-1.5">
         <CraftedBox seat={seat} onCard={onCard} />
         <BoardPart aria-label="Supply" className="board-box flex flex-col items-center gap-1 px-1.5 pb-2">
-          <h3 className="font-heading text-sm leading-5">Supply</h3>
+          <Heading part="supply" className="text-sm leading-5">
+            Supply
+          </Heading>
           <div className="flex flex-wrap items-center justify-center gap-x-1.5 gap-y-3 *:shrink-0">
             <BoardPiece
               {...own}
@@ -129,7 +132,9 @@ function BuildingTracks({ seat }: Pick<PanelProps, 'seat'>) {
         <thead>
           <tr>
             <th scope="col" className="w-20 pl-2 text-left text-[0.6875rem] font-medium">
-              Cost
+              <Heading part="cost" as="span">
+                Cost
+              </Heading>
             </th>
             {MARQUISE_TRACKS.cost.map((cost, i) => (
               // biome-ignore lint/suspicious/noArrayIndexKey: the columns of the board
@@ -146,7 +151,9 @@ function BuildingTracks({ seat }: Pick<PanelProps, 'seat'>) {
           {TRACKS.map(([name, title]) => (
             <tr key={name}>
               <th scope="row" className="pl-2 text-left font-heading text-sm">
-                {title}
+                <Heading part={name} as="span">
+                  {title}
+                </Heading>
               </th>
               {MARQUISE_TRACKS.points[name].map((points, i) => (
                 // biome-ignore lint/suspicious/noArrayIndexKey: the columns of the board

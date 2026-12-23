@@ -117,6 +117,8 @@ export interface FactionUi {
   Board?: ComponentType<PanelProps>;
   /** What the actions printed on it do. */
   explains?: Record<string, Explained>;
+  /** What the parts of it are for, by the name that its `Heading` has. */
+  parts?: Record<string, Explained>;
   /** Actions that this board has a place for, besides whatever is about a card, an item or a place on the map. */
   onBoard?: string[];
   /** What to know about it before a first game, for the rules sheet. */

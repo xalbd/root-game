@@ -15,6 +15,7 @@ import { BoardAction, MoveOn } from '../../ui/board/BoardAction.tsx';
 import { BoardPart } from '../../ui/board/BoardPart.tsx';
 import { BoardPiece } from '../../ui/board/BoardPiece.tsx';
 import { CraftedBox } from '../../ui/board/CraftedBox.tsx';
+import { Heading } from '../../ui/board/Heading.tsx';
 import { Phase } from '../../ui/board/Phase.tsx';
 import { PickCard } from '../../ui/board/PickCard.tsx';
 import { ScrollList } from '../../ui/board/ScrollList.tsx';
@@ -248,7 +249,9 @@ function RoostsTrack({ seat }: Pick<PanelProps, 'seat'>) {
   const placed = ROOSTS_TRACK.points.length - (seat.supply.roost ?? 0);
   return (
     <BoardPart aria-label="Roosts" className="board-box flex items-center py-1 pr-1 pl-2">
-      <h3 className="w-13 font-heading text-sm">Roosts</h3>
+      <Heading part="roosts" className="w-13 text-sm">
+        Roosts
+      </Heading>
       <ol className="flex flex-1">
         {ROOSTS_TRACK.points.map((points, i) => {
           const extraCard = ROOSTS_TRACK.extraDraws.includes(i + 1);

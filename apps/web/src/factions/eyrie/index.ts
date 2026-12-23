@@ -1,7 +1,7 @@
 import type { EyrieSummary } from '@root/engine';
 import type { FactionUi } from '../types.ts';
 import { EyrieBoard } from './Board.tsx';
-import { explains } from './explains.ts';
+import { explains, parts } from './explains.ts';
 import { BRANCH, FIGURE, WOODEN } from './icons.ts';
 import { EyrieDetails, EyrieStrip } from './Panel.tsx';
 import { LEADERS, sentence } from './words.ts';
@@ -63,6 +63,7 @@ export const eyrie: FactionUi = {
     return leader ? [lords, { name: LEADERS[leader].name, text: LEADERS[leader].ability }] : [lords];
   },
   explains,
+  parts,
   basics: [
     {
       title: 'Points',

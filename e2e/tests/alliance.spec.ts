@@ -22,7 +22,7 @@ test('three players, with sympathy, new supporters and an Outrage that each sees
   await change(players, () => choose(rebels));
   for (const p of players) {
     await expect(p.log).toContainText(/Dot placed a sympathy token in \w+ \d+\./);
-    await expect(p.seat('Dot')).toContainText(/Supporters\s*[12] of 5/);
+    await expect(p.seat('Dot')).toContainText(/\D[12] of 5/);
   }
 
   // Between two questions neither button is there for a moment.

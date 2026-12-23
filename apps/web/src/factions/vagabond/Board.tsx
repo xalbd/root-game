@@ -18,6 +18,7 @@ import { gesture } from '../../lib/store.ts';
 import { BoardAction, MoveOn } from '../../ui/board/BoardAction.tsx';
 import { BoardItem } from '../../ui/board/BoardItem.tsx';
 import { BoardPart } from '../../ui/board/BoardPart.tsx';
+import { Heading } from '../../ui/board/Heading.tsx';
 import { Phase } from '../../ui/board/Phase.tsx';
 import { PickCard } from '../../ui/board/PickCard.tsx';
 import { ScrollList } from '../../ui/board/ScrollList.tsx';
@@ -206,7 +207,9 @@ function Items({ seat }: Pick<PanelProps, 'seat'>) {
       className={`grid min-h-0 flex-1 grid-rows-[minmax(0,1fr)_auto] gap-1.5 ${isNarrow ? 'grid-cols-2' : 'grid-cols-[1.6fr_1fr]'}`}
     >
       <BoardPart aria-label="Satchel" className="board-box flex min-h-0 flex-col px-2 pb-1">
-        <h3 className="font-heading text-sm leading-5">Satchel</h3>
+        <Heading part="satchel" className="text-sm leading-5">
+          Satchel
+        </Heading>
         <ScrollList className="relative flex flex-1 flex-wrap content-start gap-x-1.5 gap-y-1 -mx-1 -mb-1 px-2 py-1.5">
           {satchel.map((held) => (
             <li key={held.id}>
@@ -220,7 +223,9 @@ function Items({ seat }: Pick<PanelProps, 'seat'>) {
         </ScrollList>
       </BoardPart>
       <BoardPart aria-label="Damaged" className="board-box flex min-h-0 flex-col px-1.5 pb-1">
-        <h3 className="font-heading text-sm leading-5">Damaged</h3>
+        <Heading part="damaged" className="text-sm leading-5">
+          Damaged
+        </Heading>
         <ScrollList className="relative flex flex-wrap content-start gap-x-1.5 gap-y-1 -mx-1 -mb-1 px-2 py-1.5">
           {damaged.map((held) => (
             <li key={held.id}>
@@ -273,12 +278,12 @@ function Relationships({ seat, others }: PanelProps) {
             title={aids && `Reached with ${aids} in one turn (Law 9.2.9.1)`}
             className={`min-w-0 border-[#c9a86a] not-last:border-r ${status === 'hostile' ? 'bg-[#e9bfb4] text-[#23201a]' : ''}`}
           >
-            <h4 className="font-heading text-xs leading-4.5 whitespace-nowrap">
+            <Heading part={status} as="h4" className="text-xs leading-4.5 whitespace-nowrap">
               <span className={status.startsWith('friendly') ? 'sr-only' : ''}>{RELATIONSHIPS[status]}</span>
               {points !== null && (
                 <span className="font-sans text-[0.6875rem] font-semibold"> +{points}</span>
               )}
-            </h4>
+            </Heading>
             <ul className="flex min-h-8 justify-center gap-0.5">
               {here.map((x) => (
                 <Other
@@ -336,10 +341,10 @@ function Quests({ seat, onCard }: PanelProps) {
   const { quests } = seat.summary as VagabondSummary;
   return (
     <BoardPart aria-label="Quests" className="board-box flex min-h-0 flex-col gap-1 px-1.5 pb-1.5">
-      <h3 className="flex items-baseline justify-between font-heading text-sm leading-5">
+      <Heading part="quests" className="flex items-baseline justify-between text-sm leading-5">
         Quests
         <span className="font-sans text-[0.6875rem] font-medium">{quests.done.length} done</span>
-      </h3>
+      </Heading>
       <ul aria-label="Open quests" className="flex min-h-0 flex-1 flex-col gap-1">
         {quests.open.map((id) => (
           <li key={id} className="flex min-h-0 flex-1 flex-col">

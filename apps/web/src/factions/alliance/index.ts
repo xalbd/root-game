@@ -2,7 +2,7 @@ import type { AllianceSummary } from '@root/engine';
 import type { FactionUi } from '../types.ts';
 import { AllianceBoard } from './Board.tsx';
 import { AllianceDetails } from './Details.tsx';
-import { explains } from './explains.ts';
+import { explains, parts } from './explains.ts';
 import { BANNER, FIGURE, FIST, WOODEN } from './icons.ts';
 import { AllianceStrip } from './Strip.tsx';
 import { sentence } from './words.ts';
@@ -69,6 +69,7 @@ export const alliance: FactionUi = {
     { name: 'Guerrilla War', text: 'Deals the higher roll when defending' },
   ],
   explains,
+  parts,
   basics: [
     {
       title: 'Points',

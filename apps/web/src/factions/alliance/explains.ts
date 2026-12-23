@@ -30,3 +30,23 @@ export const explains: Record<string, Explained> = {
     law: '8.6.1',
   },
 };
+
+/** What the parts of the board are for. */
+export const parts: Record<string, Explained> = {
+  supporters: {
+    text: 'Cards that you spend on sympathy and revolts, each only for its suit. They don’t count as cards in your hand. Without a base on the map, only 5 fit.',
+    law: '8.2.3',
+  },
+  bases: {
+    text: 'A revolt places one in a clearing of its suit. There you can recruit, train officers with cards of its suit, and draw 1 more card every Evening. If it is removed, you lose all supporters of its suit, birds too, and half of your officers.',
+    law: '8.2.4',
+  },
+  officers: {
+    text: 'Each lets you do one thing every Evening: move, battle, recruit or organize.',
+    law: '8.6.1',
+  },
+  sympathy: {
+    text: 'Above is what the next token costs in supporters, and on its space what it scores. Whoever moves warriors into a clearing with sympathy, or removes it, has to give you a card.',
+    law: '8.2.6',
+  },
+};
