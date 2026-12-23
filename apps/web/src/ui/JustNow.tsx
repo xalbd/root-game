@@ -26,6 +26,9 @@ export function JustNow({ group, view }: { group: LogGroup; view: PlayerView }) 
     .slice(0, 2)
     .flatMap((l) => cardsInText(l.text))
     .find((part) => part.card)?.card;
+  // "Overwork: Ann discarded Ambush!" only says why. Where there is room for one sentence, it is what came of that.
+  const result = /^[^.:]+: /.test(lines[0]?.text ?? '') ? lines.findIndex((l, i) => i > 0 && !l.isAside) : 0;
+  const main = Math.max(0, result);
   const crafted = first.crafted && getCard(first.crafted);
   return (
     <div data-just-now="" className="flex w-full items-start gap-2">
@@ -53,6 +56,7 @@ export function JustNow({ group, view }: { group: LogGroup; view: PlayerView }) 
           <p
             // biome-ignore lint/suspicious/noArrayIndexKey: two lines can say the same
             key={i}
+            data-main={i === main || undefined}
             data-to-you={isToYou(l) || undefined}
             className={i === 0 ? 'leading-snug font-semibold' : 'line-clamp-2 text-sm leading-snug'}
           >
