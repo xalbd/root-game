@@ -58,7 +58,7 @@ export const marquise: FactionUi = {
   sentence: () => null,
   ability: () => ({
     name: 'Field Hospitals',
-    text: 'Spend a matching card to bring removed warriors to the keep',
+    text: 'Spend a matching card to save removed warriors',
   }),
   explains,
   basics: [

@@ -8,6 +8,13 @@ import { useGrab } from '../useDrag.ts';
 import { WoodenIcon } from '../Wooden.tsx';
 import { useAsked } from './useAsked.ts';
 
+/** From how many pieces on another one shows behind the first, so that few and many can be told apart at a glance. */
+const CROWD = [2, 6, 12];
+/** Between warriors, in pixels. */
+const ROW_STEP = 5;
+/** From the back to the front. */
+const behindFirst = (count: number) => CROWD.flatMap((from, i) => (count >= from ? [i + 1] : [])).reverse();
+
 interface Props {
   seat: Seat;
   faction: FactionId;
@@ -32,6 +39,13 @@ export function BoardPiece({ seat, faction, piece, label, count, className = 'si
   const fromHere = decision?.options.filter((o) => o.from?.at === 'supply' && mentions(o, thing)) ?? [];
   const can = fromHere.length > 0;
   const isChosen = draft.look === thing || draft.steps.some((s) => s.subject === thing);
+  const behind = behindFirst(count ?? 1);
+  const icon =
+    piece === 'warrior' ? (
+      <WoodenIcon faction={faction} className={className} />
+    ) : (
+      <PieceIcon faction={faction} {...piece} className={className} />
+    );
   return (
     <button
       type="button"
@@ -42,13 +56,26 @@ export function BoardPiece({ seat, faction, piece, label, count, className = 'si
       aria-pressed={can ? isChosen : undefined}
       title={label}
       className={`board-piece relative ${can ? 'board-piece-can' : ''} ${isHeld ? 'opacity-35' : ''}`}
+      style={piece === 'warrior' ? { marginLeft: ROW_STEP * behind.length } : undefined}
       onClick={() => can && gesture({ type: 'thing', thing })}
     >
-      {piece === 'warrior' ? (
-        <WoodenIcon faction={faction} className={className} />
-      ) : (
-        <PieceIcon faction={faction} {...piece} className={className} />
-      )}
+      {behind.map((n) => (
+        <span
+          key={n}
+          className="absolute inset-0"
+          style={{
+            // Warriors stand in a row, and tokens lie on a pile.
+            transform:
+              piece === 'warrior'
+                ? `translate(${-ROW_STEP * n}px, ${-n}px)`
+                : `translate(${3 * n}px, ${-3 * n}px)`,
+            filter: `brightness(${1 - n * 0.13})`,
+          }}
+        >
+          {icon}
+        </span>
+      ))}
+      <span className={`relative block ${count === 0 ? 'opacity-35' : ''}`}>{icon}</span>
       {count !== undefined && (
         <span className="absolute -right-1.5 -bottom-1 rounded-full bg-ink px-1.5 text-xs font-semibold text-panel tabular-nums">
           {count}

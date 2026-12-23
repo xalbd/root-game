@@ -19,7 +19,7 @@ import {
   warriorSize,
 } from './boardGeometry.ts';
 import { CROWN, suitPath } from './icons.tsx';
-import { Count, CountPill, Foe, MovablePawn, MovableWarriors, Stack } from './Movable.tsx';
+import { CountPill, CrowdCount, Foe, MovablePawn, MovableWarriors, Stack } from './Movable.tsx';
 import { PieceShape } from './PieceIcon.tsx';
 import { FigureShape } from './PlayerMark.tsx';
 import { useIsCost } from './useCosts.ts';
@@ -119,7 +119,7 @@ export function Clearing({
       {rulerLook && <Ground id={clearing.id} grow={-8} fill="#1c1c1c" />}
       <Ground id={clearing.id} grow={rulerLook ? -9.5 : -4} fill={`var(--color-ground-${clearing.suit})`} />
       <Slots clearing={clearing} view={view} />
-      {view.seats.map(({ seat, faction }) => {
+      {fromTheEdges(view, armies).map(({ seat, faction }) => {
         const n = clearing.warriors[seat] ?? 0;
         const { x, y } = spotFor(seat, armies);
         return (
@@ -131,7 +131,7 @@ export function Clearing({
                   at={thing}
                   count={n}
                   size={size}
-                  lean={x > 0 ? -1 : 1}
+                  lean={crowdLean(x, armies.length)}
                   beside={apart.get(seat)}
                 />
               </Foe>
@@ -148,7 +148,7 @@ export function Clearing({
           n > 1 &&
           !apart.has(seat) && (
             <g key={seat} pointerEvents="none" transform={`translate(${x} ${y})`}>
-              <Count n={n} size={size} />
+              <CrowdCount {...{ seat, size }} at={thing} count={n} />
             </g>
           )
         );
@@ -170,6 +170,14 @@ export function Clearing({
     </g>
   );
 }
+
+/** Inwards, and only as far as the front figure of the next army, which is closer for two armies and in the middle. */
+const crowdLean = (x: number, armies: number) =>
+  x === 0 ? 0.5 : (x > 0 ? -1 : 1) * (armies === 2 ? 0.7 : 1);
+
+/** Crowds lean inwards, so the armies further in are drawn later: no front figure is ever covered. */
+const fromTheEdges = (view: PlayerView, armies: Seat[]) =>
+  view.seats.toSorted((a, b) => Math.abs(spotFor(b.seat, armies).x) - Math.abs(spotFor(a.seat, armies).x));
 
 export const pawnsAt = (view: PlayerView, id: string): Seat[] =>
   view.seats.flatMap(({ seat }) => {

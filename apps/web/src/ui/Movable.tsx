@@ -2,7 +2,7 @@ import type { FactionId, Seat } from '@root/engine';
 import type { ReactNode } from 'react';
 import { type Thing, thingOf } from '../lib/choose.ts';
 import { foeSpot } from '../lib/drop.ts';
-import { useDrop, useGrab } from './useDrag.ts';
+import { useDrop, useGrab, useHeldFrom } from './useDrag.ts';
 import { Pawn, Rim, WoodenShape } from './Wooden.tsx';
 
 /* Pieces on the map that can be dragged, or that others can be dragged onto. For use within an SVG, around 0,0. */
@@ -25,20 +25,32 @@ export function MovableWarriors({
   beside,
 }: Owned & {
   count: number;
-  /** To which side the others stand behind the first: 1 is right. */
-  lean: 1 | -1;
+  /** To which side the others stand behind the first, and how far: 1 is right. */
+  lean: number;
   /** Where each of the others stands next to the first, if there is room for all of them. */
   beside: number[] | undefined;
 }) {
   const grab = useGrab(thingOf({ type: 'warrior', seat }), at);
-  const behind = beside ? 0 : CROWD.filter((from) => count >= from).length;
+  const held = useHeldFrom(thingOf({ type: 'warrior', seat }), at);
+  const left = count - held;
+  // Once all of them are held, the whole crowd is faint.
+  const behind = beside ? 0 : CROWD.filter((from) => (left || count) >= from).length;
   // From the back to the front.
   const crowd = Array.from({ length: behind + 1 }, (_, i) => {
     const n = behind - i;
-    return { n, transform: `translate(${lean * n * 7} ${-n * 1.5}) scale(${size})` };
+    return {
+      n,
+      isHeld: left < 1,
+      transform: `translate(${lean * n * CROWD_STEP} ${-n * 1.5}) scale(${size})`,
+    };
   });
   const figures = [
-    ...(beside ?? []).map((x) => ({ n: 0, transform: `translate(${x} 0) scale(${size})` })),
+    // Those furthest from the first go first.
+    ...(beside ?? []).map((x, i) => ({
+      n: 0,
+      isHeld: i + 1 >= left,
+      transform: `translate(${x} 0) scale(${size})`,
+    })),
     ...crowd,
   ];
   return (
@@ -68,10 +80,11 @@ export function MovableWarriors({
           }
         </CanRim>
       )}
-      {figures.map(({ n, transform }) => (
+      {figures.map(({ n, isHeld, transform }) => (
         <g
           key={transform}
           transform={transform}
+          opacity={isHeld ? 0.35 : undefined}
           style={n > 0 ? { filter: `brightness(${1 - n * 0.15})` } : undefined}
         >
           <WoodenShape faction={faction} isBehind={n > 0} />
@@ -89,6 +102,8 @@ const CanRim = ({ children }: { children: (rim: { color: string; width: number }
   </g>
 );
 
+/** How far they stand apart at most. */
+const CROWD_STEP = 7;
 /** From how many warriors on another one stands behind, so that a few, several and many can be told apart at a glance. */
 const CROWD = [2, 4, 7];
 
@@ -98,6 +113,12 @@ export const Count = ({ n, size }: { n: number; size: number }) => (
     <CountPill n={n} />
   </g>
 );
+
+/** How many warriors are left of a crowd while some are held, over everything else in the clearing. */
+export function CrowdCount({ seat, at, size, count }: Omit<Owned, 'faction'> & { count: number }) {
+  const held = useHeldFrom(thingOf({ type: 'warrior', seat }), at);
+  return <Count n={count - held || count} size={size} />;
+}
 
 export const CountPill = ({ n, color = '#1c1c1c' }: { n: number; color?: string }) => (
   <>
