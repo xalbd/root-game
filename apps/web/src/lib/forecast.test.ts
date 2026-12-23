@@ -1,0 +1,44 @@
+import type { BattleForecast } from '@root/engine';
+import { expect, test } from 'vitest';
+import { battleNotes, rangeOf, rangeText } from './forecast.ts';
+import type { Names } from './names.ts';
+
+const names = { seat: () => 'Bob', card: (c: string) => c } as unknown as Names;
+const none: BattleForecast = {
+  rolled: { attacker: 3, defender: 1 },
+  extra: { attacker: [], defender: [] },
+  defenseless: false,
+  swappedBy: null,
+  mayAmbush: true,
+  held: 0,
+  cards: [],
+};
+
+test('says how many hits each side may deal', () => {
+  const text = (f: BattleForecast) => [rangeOf(f, 'attacker'), rangeOf(f, 'defender')].map(rangeText);
+  expect(text(none)).toEqual(['0 to 3 hits', '0 to 1 hit']);
+  const sure = { ...none, rolled: { attacker: 1, defender: 0 }, defenseless: true };
+  expect(text(sure)).toEqual(['1 to 2 hits', '0 hits']);
+  const commander = { attacker: [{ name: 'Commander', count: 1 }], defender: [] };
+  expect(text({ ...sure, extra: commander })).toEqual(['2 to 3 hits', '0 hits']);
+});
+
+test('says what else counts, and never whether an ambush is held', () => {
+  expect(battleNotes(none, 0, 1, names)).toEqual(['You get the higher roll.']);
+  const all: BattleForecast = {
+    ...none,
+    extra: { attacker: [{ name: 'Commander', count: 1 }], defender: [] },
+    defenseless: true,
+    swappedBy: 'Guerrilla War',
+    held: 2,
+    cards: [{ seat: 1, card: 'Sappers' }],
+  };
+  expect(battleNotes(all, 0, 1, names)).toEqual([
+    'Commander gives you +1.',
+    'Bob is defenseless, which gives you +1.',
+    'Bob gets the higher roll (Guerrilla War).',
+    'Bob may use Sappers.',
+    'An ambush would deal you 2 hits first. Bob holds 2 cards.',
+  ]);
+  expect(battleNotes({ ...all, mayAmbush: false }, 0, 1, names)).toContain("Bob can't ambush you.");
+});

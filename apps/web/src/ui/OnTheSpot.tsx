@@ -1,7 +1,7 @@
-import type { Decision, Option, PlayerView } from '@root/engine';
+import type { Decision, PlayerView } from '@root/engine';
 import { type Draft, type Gesture, stageOf, type Warning } from '../lib/choose.ts';
 import { useHeld } from '../lib/drag.ts';
-import { type Names, warriors } from '../lib/names.ts';
+import type { Names } from '../lib/names.ts';
 import { isAnsweredOnTheTable } from '../lib/onTable.ts';
 import { StageBody, title } from './Actions.tsx';
 import { aboveBoard, besideClearing } from './besidePoint.ts';
@@ -43,11 +43,7 @@ export function OnTheSpot({ decision, draft, view, names, warning, disabled, onG
       style={usesItems ? aboveBoard(putAt, 4) : besideClearing(putAt, 4)}
     >
       {/* The button of a confirmation already says all of it. */}
-      {stage.at === 'confirm' ? (
-        <Sides option={stage.option} you={decision.seat} view={view} names={names} />
-      ) : (
-        <p className="text-sm font-semibold">{title(stage, names, faction)}</p>
-      )}
+      {stage.at !== 'confirm' && <p className="text-sm font-semibold">{title(stage, names, faction)}</p>}
       <fieldset disabled={disabled} className="grid gap-2">
         <legend className="sr-only">Your choices</legend>
         <StageBody {...{ stage, decision, names, warning, faction, onGesture }} />
@@ -56,25 +52,5 @@ export function OnTheSpot({ decision, draft, view, names, warning, disabled, onG
         </button>
       </fieldset>
     </section>
-  );
-}
-
-/** Who would fight whom. */
-function Sides({
-  option: { action, to, target },
-  you,
-  view,
-  names,
-}: Pick<Props, 'view' | 'names'> & { option: Option; you: number }) {
-  if (action !== 'battle' || target === undefined || to?.at !== 'clearing') return null;
-  const there = view.clearings.find((c) => c.id === to.clearing)?.warriors ?? {};
-  return (
-    <ul className="text-sm">
-      {[you, target].map((seat) => (
-        <li key={seat}>
-          {names.seat(seat)}: {warriors(there[seat] ?? 0)}
-        </li>
-      ))}
-    </ul>
   );
 }

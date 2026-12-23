@@ -28,10 +28,12 @@ import {
   totalOf,
   type Warning,
 } from '../lib/choose.ts';
+import { rangeOf, rangeText } from '../lib/forecast.ts';
 import type { Names } from '../lib/names.ts';
 import { promptOf } from '../lib/prompt.ts';
 import { ruleChanges } from '../lib/ruleChange.ts';
 import { cardText, craftText } from './CardFace.tsx';
+import { Forecast, ForecastNotes } from './Forecast.tsx';
 import { ItemIcon, SuitIcon } from './icons.tsx';
 import { Mistake } from './Mistake.tsx';
 import { PieceIcon } from './PieceIcon.tsx';
@@ -150,6 +152,7 @@ export function StageBody({ stage, ...body }: Body & { stage: Stage }) {
               <ChoiceButton key={JSON.stringify(c.picks)} choice={c} onGesture={onGesture}>
                 <ChoiceIcon choice={c} facet={stage.facet} names={names} />
                 {choiceLabel(stage.facet, c, names, faction)}
+                {stage.facet === 'target' && <Danger option={c.options[0]} />}
               </ChoiceButton>
             ))}
             <Others options={stage.others} names={names} onGesture={onGesture} />
@@ -176,10 +179,12 @@ export function StageBody({ stage, ...body }: Body & { stage: Stage }) {
       return (
         <>
           <Crafting option={stage.option} faction={faction} />
+          <Forecast option={stage.option} you={body.decision.seat} names={names} />
           {warning(stage.option) && <p className="text-sm">{warning(stage.option)}</p>}
           <button type="button" className="btn btn-main w-fit" onClick={() => onGesture({ type: 'confirm' })}>
             {describeOption(stage.option, names, stage.amount ?? undefined)}
           </button>
+          <ForecastNotes option={stage.option} you={body.decision.seat} names={names} />
         </>
       );
   }
@@ -217,6 +222,12 @@ export const Others = ({ options, names, onGesture }: Send & { options: Option[]
       {describeOption(o, names)}
     </button>
   ));
+
+/** What an enemy may do to whoever attacks them. */
+const Danger = ({ option: { battle } }: { option: Option }) =>
+  battle ? (
+    <span className="text-xs font-normal"> deals {rangeText(rangeOf(battle, 'defender'))}</span>
+  ) : null;
 
 function ChoiceIcon({ choice: { options }, facet, names }: { choice: Choice; facet: string; names: Names }) {
   const [{ subject, target, card }] = options;

@@ -2,6 +2,7 @@ import type { Option } from '../../core/decisions.ts';
 import type { Ctx, Game, Hooks } from '../../core/module.ts';
 import { clearingAt } from '../../core/module.ts';
 import type { ClearingId, Json, Location, Seat } from '../../core/types.ts';
+import { ruleAfter } from '../../rules/actions.ts';
 import { inClearing, movePieces } from '../../rules/pieces.ts';
 import {
   adjacentForests,
@@ -53,6 +54,7 @@ function waysTo(g: Game, seat: Seat, places: Location[], action: string, label: 
           label: `${label} along with`,
           target: ally,
           param: { type: 'count', min: 1, max: warriorsAt(g, from.clearing, ally) },
+          ...ruleAfter(g, ally, from.clearing, to.clearing),
         }),
       );
     return [alone, ...together];

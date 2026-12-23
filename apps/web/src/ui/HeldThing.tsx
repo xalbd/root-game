@@ -5,6 +5,7 @@ import { meaningsOf } from '../lib/choiceText.ts';
 import { cardOfThing, clearingOfThing, type Thing, thingOf } from '../lib/choose.ts';
 import { changeAmount, type Held, listenForDrags, RETURN_MS, useHeld } from '../lib/drag.ts';
 import { droppedOn } from '../lib/drop.ts';
+import { rangeOf, rangeText } from '../lib/forecast.ts';
 import { count, join, type Names } from '../lib/names.ts';
 import { ruleAfter } from '../lib/ruleChange.ts';
 import { whyNotThere } from '../lib/whyNot.ts';
@@ -91,6 +92,12 @@ function Tag({ held, view, names }: { held: Held; view: PlayerView; names: Names
       ))}
       {only?.obstacle && <p className="font-normal">{only.obstacle}</p>}
       {only && <CostsAndPoints option={only} names={names} />}
+      {only?.battle && (
+        <p className="font-normal">
+          You deal {rangeText(rangeOf(only.battle, 'attacker'))}, they deal{' '}
+          {rangeText(rangeOf(only.battle, 'defender'))}.
+        </p>
+      )}
       {rule && <p className="font-normal">{rule}</p>}
       {options.length > 0 &&
         options[0]?.consequences

@@ -2,7 +2,7 @@ import type { Option, RuleChange } from '../core/decisions.ts';
 import type { Ctx, Game } from '../core/module.ts';
 import type { ClearingId, Json, Seat } from '../core/types.ts';
 import { first } from './hooks.ts';
-import { newBattle } from './inBattle.ts';
+import { forecastFor, newBattle } from './inBattle.ts';
 import { inClearing, movePieces } from './pieces.ts';
 import {
   adjacentTo,
@@ -44,7 +44,8 @@ export function moveOptions(g: Game, seat: Seat, from?: (at: ClearingId) => bool
     );
 }
 
-function ruleAfter(g: Game, seat: Seat, origin: ClearingId, to: ClearingId): Pick<Option, 'rule'> {
+/** What moving any number of this seat's warriors does to who rules. */
+export function ruleAfter(g: Game, seat: Seat, origin: ClearingId, to: ClearingId): Pick<Option, 'rule'> {
   const changes = (at: ClearingId, sign: 1 | -1): RuleChange[] => {
     const found: RuleChange[] = [];
     let before = rulerOf(g, at);
@@ -85,6 +86,7 @@ export function battleOptions(g: Game, seat: Seat, where?: (at: ClearingId) => b
           label: 'Battle',
           to: inClearing(at),
           target,
+          battle: forecastFor(g, seat, target, at),
         })),
     );
 }
