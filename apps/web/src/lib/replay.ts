@@ -22,7 +22,8 @@ export const lookBack = (version: number, playing = false) => {
   askForPosition();
 };
 export const setPlaying = (playing: boolean) => useRoom.setState({ playing });
-export const backToNow = () => useRoom.setState({ lookingAt: null, past: null, playing: false });
+export const backToNow = () =>
+  useRoom.setState({ lookingAt: null, askedFor: null, past: null, playing: false });
 
 /** One at a time, so that pulling the slider doesn't flood the server. Called again after every answer. */
 export function askForPosition() {

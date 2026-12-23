@@ -62,6 +62,17 @@ test('a step back shows the table as it was, and nothing can be chosen there', (
   expect(button(/^End turn/).disabled).toBe(false);
 });
 
+test('one can look back again after going back to now', () => {
+  open();
+  for (let i = 0; i < 2; i++) {
+    click('Look back');
+    answer();
+    expect(bar()).not.toBeNull();
+    click('Back to now');
+    expect(bar()).toBeNull();
+  }
+});
+
 test('the arrow keys go step by step, except on the slider', () => {
   open();
   click('Look back');

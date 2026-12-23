@@ -29,19 +29,20 @@ export function Log({ groups, seats, you, shown: isShown, hidden, onLookBack, on
   // Still the newest line when a longer question takes some of the room, unless they are reading further up.
   const isAtEnd = useRef(true);
   const lastTop = useRef(0);
-  // biome-ignore lint/correctness/useExhaustiveDependencies: follow the newest line
-  useEffect(() => {
-    // While looking back, that is what the table shows.
-    if (!recent || isAtEnd.current || !onLatest) list.current?.scrollTo({ top: list.current.scrollHeight });
-  }, [lines, recent, isShown, hidden]);
-  // What happened since is read from its beginning.
+  // What happened since your last turn is read from its beginning, and everything else from the end.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: whenever it comes into sight
   useEffect(() => {
     const el = list.current;
-    if (!recent || !el) return;
-    el.scrollTo({ top: 0 });
-    lastTop.current = 0;
-    isAtEnd.current = el.scrollHeight <= el.clientHeight + 1;
-  }, [recent]);
+    if (!el) return;
+    isAtEnd.current = !recent;
+    el.scrollTo({ top: recent ? 0 : el.scrollHeight });
+    lastTop.current = el.scrollTop;
+  }, [recent, isShown, hidden]);
+  // biome-ignore lint/correctness/useExhaustiveDependencies: whenever there is a new line
+  useEffect(() => {
+    // While looking back, the newest line is what the table shows.
+    if (isAtEnd.current || !onLatest) list.current?.scrollTo({ top: list.current.scrollHeight });
+  }, [lines]);
   useEffect(() => {
     const el = list.current;
     if (!el || typeof ResizeObserver === 'undefined') return; // jsdom
@@ -91,6 +92,8 @@ export function Log({ groups, seats, you, shown: isShown, hidden, onLookBack, on
         <ol
           ref={list}
           onScroll={({ currentTarget: el }) => {
+            // All of it is in sight, which says nothing about where they want to read.
+            if (el.scrollHeight <= el.clientHeight) return;
             // Not at the end without having moved up: the list got smaller, and nobody scrolled.
             if (el.scrollHeight - el.clientHeight - el.scrollTop <= 1) isAtEnd.current = true;
             else if (el.scrollTop < lastTop.current) isAtEnd.current = false;
