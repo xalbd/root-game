@@ -12,6 +12,8 @@ interface Props {
   you: Seat | null;
   seats: Seat[];
   names: Names;
+  /** Who may win soon. */
+  nearWins: string[];
   /** Shows it on the table, if it can. */
   onWatch: (() => void) | null;
 }
@@ -21,7 +23,7 @@ const BUTTON =
   'btn lg:min-h-0 lg:border-0 lg:bg-transparent lg:p-0 lg:text-xs lg:font-normal lg:underline lg:underline-offset-2';
 
 /** What happened while you waited. It comes up when your turn begins, and stays until you close it or the turn ends. */
-export function Recap({ log, you, seats, names, onWatch }: Props) {
+export function Recap({ log, you, seats, names, nearWins, onWatch }: Props) {
   const [closed, setClosed] = useState(0);
   const recap = useMemo(
     () => (you === null ? null : recapFor(log, you, seats, names)),
@@ -54,6 +56,11 @@ export function Recap({ log, you, seats, names, onWatch }: Props) {
         tabIndex={0}
         className="relative grid min-h-0 content-start gap-2.5 overflow-y-auto p-3 text-sm lg:gap-1.5 lg:px-2.5 lg:py-1.5"
       >
+        {nearWins.map((text) => (
+          <p key={text} className="rounded-sm bg-near-win px-1.5 py-0.5 font-semibold text-[#1c1c1c]">
+            {text}.
+          </p>
+        ))}
         {recap.losses && (
           <p className="recap-line font-semibold" {...pointsAt(recap.losses.places)}>
             {recap.losses.text}

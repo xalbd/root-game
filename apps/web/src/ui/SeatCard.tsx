@@ -5,6 +5,7 @@ import { stageOf, thingOf } from '../lib/choose.ts';
 import { seatSpot } from '../lib/drop.ts';
 import { alliesOf, goalOf } from '../lib/goal.ts';
 import { itemName, type Names, suitName } from '../lib/names.ts';
+import { nearWin } from '../lib/nearWin.ts';
 import { gesture } from '../lib/store.ts';
 import { useAsked } from './board/useAsked.ts';
 import { boardColor } from './boardColor.ts';
@@ -196,11 +197,19 @@ export function SeatFacts({
   );
 }
 
+/** The look of a prize, on whoever may win soon. */
+const NEAR_WIN = 'rounded-md bg-near-win px-1 text-[#1c1c1c] shadow-[0_0_0_1.5px_#1c1c1c]';
+
 export function Score({ seat, view, names }: Pick<SeatProps, 'seat' | 'view' | 'names'>) {
   const goal = goalOf(seat, view, names);
+  const near = nearWin(seat, view, names);
   if (goal) {
     return (
-      <p data-score="" className="max-w-24 shrink-0 text-right leading-none" title={goal.text}>
+      <p
+        data-score=""
+        className={`max-w-24 shrink-0 text-right leading-none ${near ? NEAR_WIN : ''}`}
+        title={near ?? goal.text}
+      >
         <strong
           className={`block truncate ${goal.progress ? 'text-base leading-none' : 'text-sm font-semibold'}`}
         >
@@ -211,7 +220,11 @@ export function Score({ seat, view, names }: Pick<SeatProps, 'seat' | 'view' | '
     );
   }
   return (
-    <p data-score="" className="flex shrink-0 items-baseline text-right leading-none whitespace-nowrap">
+    <p
+      data-score=""
+      className={`flex shrink-0 items-baseline text-right leading-none whitespace-nowrap ${near ? NEAR_WIN : ''}`}
+      title={near ?? undefined}
+    >
       {alliesOf(seat, view).map((ally) => {
         const words = `${names.seat(ally.seat)} wins too if ${names.seat(seat.seat)} wins`;
         return (
@@ -222,7 +235,7 @@ export function Score({ seat, view, names }: Pick<SeatProps, 'seat' | 'view' | '
           </span>
         );
       })}
-      <strong className="text-2xl tabular-nums">{seat.score}</strong>
+      <strong className="text-2xl/6 tabular-nums">{seat.score}</strong>
       <span className="text-sm opacity-80">
         <span className="sr-only"> points of </span>
         <span aria-hidden="true">/</span>
