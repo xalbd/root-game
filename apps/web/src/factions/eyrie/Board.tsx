@@ -22,6 +22,7 @@ import { Step } from '../../ui/board/Step.tsx';
 import { spaceState, TrackSpace } from '../../ui/board/TrackSpace.tsx';
 import { useAction, useAsked } from '../../ui/board/useAsked.ts';
 import { reads } from '../../ui/CardZoom.tsx';
+import { useLookingOnly } from '../../ui/lookingOnly.ts';
 import { useDrop } from '../../ui/useDrag.ts';
 import type { PanelProps } from '../types.ts';
 import { OrderSuit } from './OrderSuit.tsx';
@@ -79,6 +80,7 @@ export function EyrieBoard({ seat, phase, onCard }: PanelProps) {
 function Turn({ seat, phase }: Pick<PanelProps, 'seat' | 'phase'>) {
   const { points, draw } = seat.summary as EyrieSummary;
   const { decision } = useAsked();
+  const looking = useLookingOnly();
   const isResolved = decision?.kind === 'eyrie.end';
   // The first card has to be added, the second is up to the player.
   const hasAdded =
@@ -95,7 +97,11 @@ function Turn({ seat, phase }: Pick<PanelProps, 'seat' | 'phase'>) {
         </BoardAction>
         <span className={`flex ${isResolved ? '' : 'w-full'}`}>
           {!isResolved && <Step order="2nd" />}
-          <MoveOn idle="Resolve the Decree" isTurn={phase !== null && phase !== 'birdsong'} />
+          {looking ? (
+            <span className="board-action board-action-printed">Resolve the Decree</span>
+          ) : (
+            <MoveOn idle="Resolve the Decree" isTurn={phase !== null && phase !== 'birdsong'} />
+          )}
         </span>
       </Phase>
       <Phase phase="evening" now={phase}>
