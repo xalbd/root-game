@@ -388,7 +388,9 @@ export function perform(
         if (facet) return pick([{ [facet]: thing }], isSeen([{ [facet]: thing }]));
         if (draft.steps.length > 0) return { draft: { ...draft, wrong: thing } };
       }
-      if (stage.at !== 'start' && stage.at !== 'look' && stage.at !== 'choose') return { draft };
+      // One question at a time: this one is only waiting for a yes or a number.
+      if (stage.at === 'confirm' || stage.at === 'amount')
+        return clearingOfThing(thing) ? { draft: { ...draft, wrong: thing } } : { draft };
       if (before.decisionId === d.id && before.look === thing) return { draft: emptyDraft };
       // Where there is only one thing to do, a click on its card or place says enough. A piece still has to go somewhere.
       const only = onlyOption(d);

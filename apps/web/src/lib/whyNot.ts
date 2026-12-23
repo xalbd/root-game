@@ -1,5 +1,13 @@
 import type { Decision, Refused } from '@root/engine';
-import { clearingOfThing, type Draft, emptyDraft, isBesideThePoint, stageOf, type Thing } from './choose.ts';
+import {
+  clearingOfThing,
+  type Draft,
+  emptyDraft,
+  isBesideThePoint,
+  stageOf,
+  type Thing,
+  thingOf,
+} from './choose.ts';
 
 /* Why a clearing won't do. The reasons come from the engine, like the options. */
 
@@ -31,6 +39,8 @@ interface Mistake {
   why: Refused | null;
   /** It is where the move that was begun sets out from. */
   isStart?: boolean;
+  /** It is part of what was chosen before. */
+  isChosen?: boolean;
 }
 
 /** What was clicked last without any use, and why, if that is known. */
@@ -43,10 +53,15 @@ export function lastMistake(d: Decision, draft: Draft): Mistake | null {
   const stage = stageOf(d, isBeside ? emptyDraft : draft);
   if (!clearing) return { thing, why: null };
   if (stage.at === 'look') return { thing, why: whyNotThere(d, stage.thing, stage.thing, clearing) };
+  if (stage.at === 'confirm' || stage.at === 'amount') {
+    const { from, to } = stage.option;
+    return { thing, why: null, isChosen: [from, to].some((p) => p && thingOf(p) === thing) };
+  }
   if (stage.at !== 'choose') return { thing, why: null };
   const { known, facet, example } = stage;
   if (facet === 'to' && example.subject?.type === 'warrior' && clearingOfThing(known.from ?? '') === clearing)
     return { thing, why: null, isStart: true };
+  if (known.to === thing) return { thing, why: null, isChosen: true };
   const about = { action: example.action, piece: pieceOf(known.subject) };
   const where =
     facet === 'from'

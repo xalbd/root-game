@@ -16,11 +16,15 @@ interface Props {
 export function Mistake({ decision, draft, names, isElsewhere = false }: Props) {
   const mistake = lastMistake(decision, draft);
   if (!mistake) return null;
-  const { thing, why, isStart } = mistake;
+  const { thing, why, isStart, isChosen } = mistake;
   const name = thingName(thing, names);
   return (
     <p role="status" className="text-sm font-medium">
-      {isStart ? `You are moving from ${name}.` : !isElsewhere && `${name} can't be chosen now. `}
+      {isStart
+        ? `You are moving from ${name}.`
+        : isChosen
+          ? `${name} is chosen already.`
+          : !isElsewhere && `${name} can't be chosen now. `}
       {why && `${why.reason} (Law ${why.lawRef})`}
     </p>
   );

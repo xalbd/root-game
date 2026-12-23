@@ -91,6 +91,11 @@ test('a march, a building and a battle take only clicks on the table', async ({ 
     const asks = await question.boundingBox();
     const mine = await warriorsIn('c12').boundingBox();
     expect(mine?.x).toBeGreaterThan((asks?.x ?? 0) + (asks?.width ?? 0));
+    // Nothing else can be begun while this is open, and it stays where it is.
+    await warriorsIn('c12').click();
+    await expect(held).toHaveCount(0);
+    await expect(cats.actions).toContainText('Rabbit 12 (bottom right) is chosen already.');
+    expect(await question.boundingBox()).toEqual(asks);
     expect(cats.choices).toBe(choices);
     await change(players, () => question.getByRole('button', { name: /^Battle/ }).click());
     for (const p of players)
