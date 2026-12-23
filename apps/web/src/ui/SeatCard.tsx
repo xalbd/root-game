@@ -255,7 +255,8 @@ export function Score({ seat, view, names }: Pick<SeatProps, 'seat' | 'view' | '
         );
       })}
       <strong className="relative text-2xl/6 tabular-nums">
-        <Gain score={seat.score} />
+        {/* The same place may show another player next, whose score is no change of this one. */}
+        <Gain key={seat.seat} score={seat.score} />
         {seat.score}
       </strong>
       <span className="text-sm opacity-80">
