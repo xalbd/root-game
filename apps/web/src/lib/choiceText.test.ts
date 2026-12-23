@@ -58,6 +58,15 @@ test('a column of the Decree that was clicked first is named', () => {
   expect(question('subject', {}, choices, label, names)).toBe('Add a card to the Decree: which card?');
 });
 
+test('a question ends where its label would go on', () => {
+  const choices = ['a', 'b'].map((id): Choice => {
+    const option = { id, action: 'aid', label: 'Give Ambush! to', subject: { type: 'card', card: id } };
+    return { picks: { subject: `card:${id}` }, options: [option as Option] };
+  });
+  expect(question('subject', {}, choices, 'Give Ambush! to', names)).toBe('Give Ambush!: which card?');
+  expect(question('id', {}, choices, 'Choose a leader', names)).toBe('Choose a leader');
+});
+
 test('a building asks for its clearing too, unless that was clicked first', () => {
   const choices = ['c1', 'c5'].map((clearing): Choice => {
     const option = {

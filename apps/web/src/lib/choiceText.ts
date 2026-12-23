@@ -1,4 +1,12 @@
-import { type CardId, findCard, type Item, type Option, type Place, type Subject } from '@root/engine';
+import {
+  type CardId,
+  findCard,
+  findQuest,
+  type Item,
+  type Option,
+  type Place,
+  type Subject,
+} from '@root/engine';
 import { factionUi } from '../factions/index.ts';
 import {
   type Choice,
@@ -138,6 +146,15 @@ export function meaningsOf(
   return [...new Set(texts)];
 }
 
+/** Without the end that a player's name would follow: "Give Cobbler to" */
+const bare = (label: string) => label.replace(/ (to|of|from|with)$/, '');
+
+/** Whether an action already says which pile it is about. Not "Add Cobbler to Battle (Battle column)". */
+const saysPile = (label: string, pile: string) =>
+  pile
+    .split(' ')
+    .some((word) => word.length > 3 && label.toLowerCase().includes(word.toLowerCase().replace(/s$/, '')));
+
 /** Asks for one facet, and says what is known already. */
 export function question(
   facet: Facet,
@@ -159,7 +176,7 @@ export function question(
     case 'action':
       return 'What do you want to do?';
     case 'from':
-      if (options.every((o) => o.from?.at === 'hand')) return `${label.replace(/ from$/, '')} from whom?`;
+      if (options.every((o) => o.from?.at === 'hand')) return `${bare(label)} from whom?`;
       return `${label}${to ? ` to ${to}` : ''} from which clearing?`;
     case 'to': {
       const card =
@@ -183,15 +200,18 @@ export function question(
         return `${label}: which building, and in which clearing?`;
       }
       const place = known.to && example.to?.at === 'pile' ? placeName(example.to, names) : '';
-      // Not "Mobilize a supporter (supporters)".
-      const pile = place && !label.includes(place.replace(/s$/, '')) ? ` (${place})` : '';
-      return `${label}${to ? ` ${from ? 'to' : 'in'} ${to}` : pile}: ${isCard ? 'which card' : 'which one'}?`;
+      const pile = place && !saysPile(label, place) ? ` (${place})` : '';
+      const isQuest = example.subject?.type === 'card' && findQuest(example.subject.card) !== undefined;
+      const which = isQuest ? 'which quest' : isCard ? 'which card' : 'which one';
+      return `${bare(label)}${to ? ` ${from ? 'to' : 'in'} ${to}` : pile}: ${which}?`;
     }
     default: {
       // "Errand: score 2 points, or draw 2 cards?"
       const start = sharedStart(choices);
       const ways = choices.map((c) => c.options[0].label.slice(start.length));
-      return start && ways.length === 2 ? `${start}${ways.join(', or ')}?` : `${label}: which way?`;
+      if (start && ways.length === 2) return `${start}${ways.join(', or ')}?`;
+      // "Choose a leader"
+      return label.startsWith('Choose') ? label : `${label}: which way?`;
     }
   }
 }
@@ -238,6 +258,9 @@ export function choiceLabel(
 /** For the list you get by clicking a clearing or a card first. */
 export function lookLabel({ picks, options }: Choice, names: Names, faction: string): string {
   const label = startName(options, faction);
+  // A pile on a faction board is no place to do something in, and its name stands above.
+  const place = picks.from ? options[0].from : picks.to ? options[0].to : undefined;
+  if (place && !isOnMap(place)) return label + noteOf(options);
   if (picks.from) return clearingOf(options[0].to) ? `${label} from here` : `${label} here`;
   if (picks.to) return `${label} ${isOnMap(options[0].from) ? 'to here' : 'here'}${noteOf(options)}`;
   return options.length === 1 ? describeOption(options[0], names) : label;
