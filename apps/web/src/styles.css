@@ -91,6 +91,8 @@
   --color-on-forest: #fff8ea;
   --color-pine: light-dark(#476353, #2c4539);
   --color-pine-dark: light-dark(#3b5648, #263b31);
+  --color-cliff: light-dark(#6b5a50, #403630);
+  --color-cliff-light: light-dark(#84736a, #51463f);
   --color-crag: light-dark(#75726b, #45443f);
   --color-crag-shade: light-dark(#57554f, #33322e);
   --color-pine-ink: light-dark(#1b2a25, #0e1713);

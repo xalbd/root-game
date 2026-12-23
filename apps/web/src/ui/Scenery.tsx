@@ -2,13 +2,16 @@ import type { MapInfo, Suit } from '@root/engine';
 import {
   beside,
   clearingRim,
+  cliffs,
   forestShapes,
   grovePines,
   groves,
+  isOnCliff,
   type Layout,
   lakePoints,
   line,
   PATH_WIDTH,
+  type Point,
   pebbles,
   pines,
   RIVER_WIDTH,
@@ -32,8 +35,10 @@ export function Scenery({ map, layout }: { map: MapInfo; layout: Layout }) {
   const shore = lake.length > 0 ? `${line(lake)}z` : undefined;
   const ways = map.paths.map(([a, b]) => line([layout.at(a), layout.at(b)])).join('');
   const crags = rocks(map, layout);
+  const steep = cliffs(map, layout);
   // Those in front of one hide its foot.
-  const isBesideCrags = (p: Tree) =>
+  const isInSight = (p: Tree) =>
+    !steep.some((c) => isOnCliff(p, c)) &&
     crags.every((r) => Math.abs(p.x - r.x) > 30 * r.size || p.y < r.y - 28 * r.size || p.y > r.y + 14);
   return (
     // Many shapes, so none of them is looked at when something is dragged over them.
@@ -104,12 +109,15 @@ export function Scenery({ map, layout }: { map: MapInfo; layout: Layout }) {
         />
       ))}
       <Paths paths={map.paths} layout={layout} />
+      {steep.map((c) => (
+        <Cliff key={c.y} {...c} />
+      ))}
       {crags.map((r) => (
         <Crag key={`${r.x},${r.y}`} {...r} />
       ))}
       {pines(map, layout).map((row, i) => (
         // biome-ignore lint/suspicious/noArrayIndexKey: rows never change
-        <Pines key={i} trees={row.filter(isBesideCrags)} dark={i % 2 === 0} />
+        <Pines key={i} trees={row.filter(isInSight)} dark={i % 2 === 0} />
       ))}
       {turnedTrees(map, layout).map((t) => (
         <AutumnTree key={`${t.x},${t.y}`} {...t} />
@@ -152,6 +160,28 @@ const Crag = ({ x, y, size }: Tree) => (
       stroke="var(--color-pine-ink)"
       strokeWidth={1.3}
     />
+  </g>
+);
+
+/** A slab of rock that leans to the left, with its layers running down to the right. */
+const Cliff = ({ x, y }: Point) => (
+  <g
+    transform={`translate(${x.toFixed(1)} ${y.toFixed(1)})`}
+    stroke="var(--color-pine-ink)"
+    strokeWidth={1.3}
+  >
+    <path
+      d="M0-2L5-15L15-22L27-19L32-9L41-33L50-27L57-45L66-31L77-33L88-17L101-12L112 2L130 8L146 24L170 38L128 36L104 40L88 32L70 34L52 22L36 24L26 14L10 12z"
+      fill="var(--color-cliff)"
+      strokeWidth={1.8}
+    />
+    <path
+      d="M0-2L5-15L15-22L27-19L32-9L24-4L26 14L10 12zM57-45L66-31L77-33L88-17L101-12L112 2L130 8L146 24L170 38L128 36L110 20L92 10L78-8L66-18z"
+      fill="var(--color-cliff-light)"
+      stroke="none"
+    />
+    <path d="M5-15L12-8L10 12M15-22L18-6L24-4M32-9L24-4L26 14M12-8L18-6" />
+    <path d="M41-33L46-14L60 4L70 34M36-18L42 0L52 22M32-9L34 8L36 24M50-27L56-10L72 8L88 32M54-36L64-18L82 6L104 40M57-45L70-24L92 10L128 36M66-31L82-14L104 8L142 34M77-33L92-12L116 12L156 36M88-17L104-2L130 18M47 6L58 24M66 12L78 30M80 14L92 30" />
   </g>
 );
 

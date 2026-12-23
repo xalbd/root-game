@@ -5,10 +5,12 @@ import {
   besideForest,
   between,
   CLEARING,
+  cliffs,
   distanceToClearing,
   distanceToLine,
   FOREST_SPOT,
   forestGround,
+  isOnCliff,
   LABEL_HEIGHT,
   lakePoints,
   layoutFor,
@@ -124,6 +126,9 @@ describe.each([
     expect(pines(map, layout).flat().length).toBeGreaterThan(300);
     expect(pines(map, layout)).toEqual(pines(map, layoutFor(map, narrow)));
     expect(rocks(map, layout).length).toBeGreaterThan(2);
+    const steep = cliffs(map, layout);
+    expect(steep).toHaveLength(2);
+    expect(rocks(map, layout).some((r) => steep.some((c) => isOnCliff(r, c)))).toBe(false);
     const around = Map.groupBy(rimTrees(map, layout), (t) => t.suit);
     expect([...around.keys()].sort()).toEqual(['fox', 'mouse', 'rabbit']);
   });
