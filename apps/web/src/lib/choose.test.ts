@@ -203,6 +203,13 @@ describe('questions about one thing', () => {
     expect(marksFor(eitherCard, emptyDraft).legal).toContain('clearing:c1');
     expect(marksFor(eitherCard, emptyDraft).chosen).toEqual(new Set());
   });
+  test('with what sets a place apart from the others', () => {
+    const steps = ask([
+      { action: 'move', to: place('c1'), note: '1 extra boot' },
+      { action: 'move', to: place('c2') },
+    ]);
+    expect(marksFor(steps, emptyDraft).notes).toEqual(new Map([['clearing:c1', '1 extra boot']]));
+  });
   test('but not if that would hide an action that is unavailable', () => {
     const d = ask(march.options, [{ action: 'battle', reason: 'No', lawRef: '4.3' }]);
     expect(stageOf(d, emptyDraft)).toEqual({ at: 'start' });

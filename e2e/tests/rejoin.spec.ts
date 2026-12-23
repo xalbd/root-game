@@ -67,6 +67,8 @@ test('someone who is refused is told, still sees no hand, and can ask again', as
   await eve.button('Just watch').click();
   await expect(eve.banner).toBeVisible();
   await expect(eve.hand).toHaveCount(0);
+  // A request that is cut off by loading the page again would count as an error.
+  await eve.page.evaluate(async () => void (await document.fonts.ready));
   await eve.page.reload();
   await expect(eve.banner).toBeVisible();
   await expect(eve.hand).toHaveCount(0);

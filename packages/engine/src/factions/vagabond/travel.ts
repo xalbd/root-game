@@ -94,9 +94,7 @@ export const ownMoves: NonNullable<Hooks['ownMoves']> = {
       return at !== null && extraBoots(g, seat, at) <= boots;
     });
     return waysTo(g, seat, places, 'move', 'Move').map((o) =>
-      o.to?.at === 'clearing' && extraBoots(g, seat, o.to.clearing) > 0
-        ? { ...o, note: 'costs an extra boot' }
-        : o,
+      o.to?.at === 'clearing' && extraBoots(g, seat, o.to.clearing) > 0 ? { ...o, note: '1 extra boot' } : o,
     );
   },
   take(c, { seat }, o, param) {

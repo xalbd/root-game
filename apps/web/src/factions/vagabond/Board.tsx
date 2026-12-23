@@ -348,7 +348,7 @@ function Other({
         </span>
       )}
       {isUnderWay && isNarrow && (
-        <span className="mt-0.5 flex gap-0.5">
+        <span className={`mt-0.5 flex ${needed > 2 ? 'gap-px' : 'gap-0.5'}`}>
           <span className="sr-only">
             aided {aided} of {needed} times
           </span>

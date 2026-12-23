@@ -15,6 +15,7 @@ import { HitPieces } from './HitPieces.tsx';
 import { ChangeTags, DeedMoves, DeedPlaces, PointedPlaces } from './LastDeed.tsx';
 import { MapItems } from './MapItems.tsx';
 import { Motions } from './Motions.tsx';
+import { NoteTags } from './NoteTags.tsx';
 import { Paths, Scenery } from './Scenery.tsx';
 import { ThrownDice } from './ThrownDice.tsx';
 import { useDrop } from './useDrag.ts';
@@ -63,7 +64,7 @@ export function Board({
   const [from, to] = [marks.arrow?.from, marks.arrow?.to].map((x) => (x ? clearingOfThing(x) : null));
   // How many to take from each clearing is written where the tags of what changed would be.
   const isTaking = [...marks.amounts.keys()].some((x) => x.startsWith('clearing:'));
-  const tags = isTaking ? null : changes;
+  const tags = isTaking || marks.notes.size > 0 ? null : changes;
   // Then the rest of the map steps back.
   const hasPlaces = [...marks.legal].some((x) => /^(clearing|forest):/.test(x));
   const isOpen = (id: ClearingId) =>
@@ -125,6 +126,7 @@ export function Board({
               legal={marks.legal.has(clearingThing(place.id))}
               chosen={marks.chosen.has(clearingThing(place.id))}
               amount={marks.amounts.get(clearingThing(place.id))}
+              note={marks.notes.get(clearingThing(place.id))}
               battle={place.id === battleAt}
               thrown={place.id === fight?.at && fight.rolls !== null}
               onChoose={() => onThing(clearingThing(place.id))}
@@ -134,6 +136,7 @@ export function Board({
       })}
       {/* Above the clearings, because the large picture of an item is. */}
       <MapItems {...{ view, layout }} aside={hasPlaces} />
+      <NoteTags notes={marks.notes} layout={layout} />
       {tags && <ChangeTags {...{ changes: tags, view, layout }} />}
       {fight && <ThrownDice {...{ fight, names }} at={layout.at(fight.at)} />}
       {deed && <DeedMoves {...{ deed, map, view, layout }} />}

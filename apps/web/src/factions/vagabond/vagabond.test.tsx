@@ -125,7 +125,7 @@ describe('moving', () => {
     });
     show(roomFor(game, 0));
     click('Move');
-    expect(button('Mouse 5 (left) (costs an extra boot)')).toBeTruthy();
+    expect(button('Mouse 5 (left) (1 extra boot)')).toBeTruthy();
   });
   test('an ally can come along, with as many warriors as the player likes', () => {
     show(roomFor(inFox6('thief', withBen('allied')), 0));

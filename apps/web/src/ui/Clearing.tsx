@@ -44,6 +44,8 @@ interface Props {
   thrown: boolean;
   /** How much of what is being chosen comes from here. */
   amount: { value: number; max: number } | undefined;
+  /** What sets it apart from the others that can be chosen. */
+  note: string | undefined;
   active: boolean;
   onChoose: () => void;
 }
@@ -62,6 +64,7 @@ export function Clearing({
   battle,
   thrown,
   amount,
+  note,
   active,
   onChoose,
 }: Props) {
@@ -90,7 +93,7 @@ export function Clearing({
     slotText(clearing),
     activated > 0 && `${count(activated, 'piece')} here already crafted this turn`,
     battle && 'battle here now',
-    legal && 'you can choose this',
+    legal && `you can choose this${note ? ` (${note})` : ''}`,
     chosen && 'chosen',
     amount && `${amount.value} of ${amount.max} taken from here`,
   ]
