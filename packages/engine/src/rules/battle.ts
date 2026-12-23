@@ -6,7 +6,7 @@ import { answerBattleAction, askForBattleAction } from './battleActions.ts';
 import { ASKED_ANYWAY, askForCard, discard, subjectCard } from './cards.ts';
 import { absorbers, assign, losses } from './hits.ts';
 import { allSources, first, some, sourcesOf } from './hooks.ts';
-import { attackersRemain, fightersFor, maxRolled, totalHits } from './inBattle.ts';
+import { addHits, attackersRemain, fightersFor, maxRolled, totalHits } from './inBattle.ts';
 import { removePieces } from './pieces.ts';
 import { matchesClearing } from './queries.ts';
 import { runTriggers } from './triggers.ts';
@@ -106,20 +106,28 @@ function roll(c: Ctx, b: Battle) {
   const dice: [number, number] = [c.random(4), c.random(4)];
   b.dice = dice;
   const [low, high] = [Math.min(...dice), Math.max(...dice)];
-  const swapped = some(c, b.defender, (h, self) => h.takesHighRoll?.(c, self, b)); // 8.2.2
-  b.sides.attacker.rolled = swapped ? low : high;
-  b.sides.defender.rolled = swapped ? high : low;
+  const swappedBy = first(c, b.defender, (h, self) => h.takesHighRoll?.(c, self, b)); // 8.2.2
+  b.sides.attacker.rolled = swappedBy ? low : high;
+  b.sides.defender.rolled = swappedBy ? high : low;
   for (const side of SIDES) {
     const own = b.sides[side];
     const seat = b[side];
     own.capped = Math.min(own.rolled, maxRolled(c, b, side));
-    for (const { hooks, self } of sourcesOf(c, seat)) own.extra += hooks.extraHits?.(c, self, b) ?? 0;
+    for (const { hooks, self } of sourcesOf(c, seat)) {
+      const more = hooks.extraHits?.(c, self, b);
+      if (more) addHits(b, seat, more.count, more.name);
+    }
   }
   // 4.3.5.2
   const defenseless =
     first(c, b.defender, (h, self) => h.isDefenseless?.(c, self, b)) ?? fightersFor(c, b, 'defender') === 0;
   if (defenseless) b.sides.attacker.extra += 1;
-  const hits = ({ rolled, capped, extra }: Battle['sides'][SideName]) => ({ rolled, capped, extra });
+  const hits = ({ rolled, capped, extra, from }: Battle['sides'][SideName]) => ({
+    rolled,
+    capped,
+    extra,
+    ...(from && { from: [...from] }),
+  });
   c.emit({
     type: 'diceRolled',
     attacker: b.attacker,
@@ -127,13 +135,16 @@ function roll(c: Ctx, b: Battle) {
     dice,
     hits: { attacker: hits(b.sides.attacker), defender: hits(b.sides.defender) },
     ...(defenseless && { defenseless }),
+    ...(swappedBy && { swappedBy }),
   });
 }
 
 function countHits(c: Ctx, b: Battle) {
   const hits = { attacker: totalHits(b.sides.attacker), defender: totalHits(b.sides.defender) };
   b.incoming = { attacker: hits.defender, defender: hits.attacker };
-  if (b.used.length > 0) c.emit({ type: 'hitsCounted', attacker: b.attacker, defender: b.defender, hits });
+  if (b.used.length === 0) return;
+  const from = { attacker: [...(b.sides.attacker.from ?? [])], defender: [...(b.sides.defender.from ?? [])] };
+  c.emit({ type: 'hitsCounted', attacker: b.attacker, defender: b.defender, hits, from });
 }
 
 /**

@@ -3,7 +3,7 @@ import { factionUi } from '../factions/index.ts';
 import type { FactionUi } from '../factions/types.ts';
 import { hitsOf, type LoggedBattle, lossesOf, STEPS, stepOf } from '../lib/battle.ts';
 import { actionSpot } from '../lib/drop.ts';
-import { count, join, type Names, warriors } from '../lib/names.ts';
+import { count, join, type Names, signed, warriors } from '../lib/names.ts';
 import { Die } from './Die.tsx';
 import { PieceIcon } from './PieceIcon.tsx';
 import { PlayerMark } from './PlayerMark.tsx';
@@ -14,14 +14,17 @@ interface Props {
   names: Names;
   /** From the log. One that is over stays in sight until something else happens. */
   latest: LoggedBattle | null;
+  /** The next choice is open, and needs the room. */
+  isBrief: boolean;
 }
 
 /** Both sides, the dice and how far the battle is. An ambush can be put down here. */
-export function BattleTray({ view, names, latest }: Props) {
+export function BattleTray({ view, names, latest, isBrief }: Props) {
   const drop = useDrop(actionSpot('ambush'));
   const { battle } = view;
   const { attacker, defender, at, rolls } = battle ?? (latest?.isOver ? latest : {});
   if (attacker === undefined || defender === undefined || at === undefined) return null;
+  if (isBrief && latest) return <Brief battle={latest} names={names} />;
   const step = battle ? stepOf(battle) : STEPS.length;
   const side = (role: 'attacker' | 'defender', seat: Seat) => (
     <Side
@@ -60,6 +63,7 @@ export function BattleTray({ view, names, latest }: Props) {
             </p>
             {rolls && rolls.attacker.rolled !== rolls.defender.rolled && (
               <p className="after-roll max-w-24 text-xs leading-tight text-muted">
+                {latest?.swappedBy && `${latest.swappedBy}: `}
                 {rolls.attacker.rolled > rolls.defender.rolled ? 'Attacker' : 'Defender'} gets the higher roll
               </p>
             )}
@@ -89,6 +93,39 @@ export function BattleTray({ view, names, latest }: Props) {
   );
 }
 
+/** How it went, in a few lines. The dice still lie on the map. */
+function Brief({ battle, names }: { battle: LoggedBattle; names: Names }) {
+  const { attacker, defender, at, rolls } = battle;
+  const did = (seat: Seat, roll: SideRoll | undefined) => {
+    const lost = lossText(battle, seat, names);
+    const dealt = roll && `dealt ${count(hitsOf(roll), 'hit')}`;
+    return `${names.seat(seat)} ${[dealt, lost || 'lost nothing'].filter(Boolean).join(' and ')}.`;
+  };
+  return (
+    <section
+      aria-label="Battle that just ended"
+      className="panel shrink-0 px-2.5 py-1.5 text-xs leading-snug"
+    >
+      <h3 className="font-heading text-sm leading-tight">
+        {names.seat(attacker)} attacked {names.seat(defender)} in {names.shortClearing(at)}
+      </h3>
+      <p>{did(attacker, rolls?.attacker)}</p>
+      <p>{did(defender, rolls?.defender)}</p>
+    </section>
+  );
+}
+
+/** "lost 2 warriors and a sawmill", or nothing. */
+function lossText(battle: LoggedBattle, seat: Seat, names: Names): string {
+  const { pieces, items } = lossesOf(battle, seat);
+  return [
+    pieces.length > 0 && `lost ${join(pieces.map((p) => names.pieces(p)))}`,
+    items > 0 && `damaged ${count(items, 'item')}`,
+  ]
+    .filter(Boolean)
+    .join(' and ');
+}
+
 function Side({
   seat,
   role,
@@ -100,7 +137,7 @@ function Side({
   defenseless,
   latest,
   isOver,
-}: Props & {
+}: Omit<Props, 'isBrief'> & {
   seat: Seat;
   role: string;
   roll: SideRoll | undefined;
@@ -199,18 +236,21 @@ function forceOf(view: PlayerView, names: Names, seat: Seat, at: ClearingId, all
 
 /** Why it isn't simply what was rolled. */
 function reasonsFor(
-  { rolled, capped, extra, ignored }: SideRoll,
+  { rolled, capped, extra, ignored, from = [] }: SideRoll,
   { strength, unarmed = 'No warriors' }: FactionUi,
   defenseless: string | null,
 ): string[] {
-  const other = extra - (defenseless ? 1 : 0);
+  const named = (sign: 1 | -1) => from.reduce((n, x) => n + Math.max(0, sign * x.count), 0);
+  // Games from before the names were recorded have only the numbers.
+  const [more, fewer] = [extra - (defenseless ? 1 : 0) - named(1), ignored - named(-1)];
   return [
     capped === 0 && rolled > 0 && `${unarmed}, so no rolled hits`,
     0 < capped &&
       capped < rolled &&
       `Rolled ${rolled}, but only ${count(capped, strength ? 'sword' : 'warrior')}`,
     defenseless && `+1, ${defenseless} is defenseless`,
-    other > 0 && `+${other} extra`,
-    ignored > 0 && `−${ignored} ignored`,
+    ...from.map((x) => `${signed(x.count)}, ${x.name}`),
+    more > 0 && `+${more} extra`,
+    fewer > 0 && `−${fewer} ignored`,
   ].filter((reason) => typeof reason === 'string');
 }

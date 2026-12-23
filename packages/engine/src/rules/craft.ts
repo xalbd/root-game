@@ -1,7 +1,7 @@
 import { getCard } from '../content/index.ts';
 import type { Option, Unavailable } from '../core/decisions.ts';
 import type { Crafter, Ctx, FrameHandler, Game } from '../core/module.ts';
-import type { CardId, CraftCost, ItemPiece, Seat, Suit } from '../core/types.ts';
+import type { CardId, ClearingId, CraftCost, ItemPiece, Seat, Suit } from '../core/types.ts';
 import { discard } from './cards.ts';
 import { factionOf, first, seatOf } from './hooks.ts';
 import { clearingsOf, handOf, placesOf, suitsOf } from './queries.ts';
@@ -11,9 +11,13 @@ import { score } from './score.ts';
 export function pieceCrafters(g: Game, seat: Seat, name: string): Crafter[] {
   const places = placesOf(g, seat, name);
   return clearingsOf(g).flatMap((at) =>
-    places.filter((p) => p === at).map((_, n) => ({ id: `${name}:${at}:${n}`, suits: suitsOf(g, at) })),
+    places.filter((p) => p === at).map((_, n) => ({ id: `${name}:${at}:${n}`, suits: suitsOf(g, at), at })),
   );
 }
+
+/** How many pieces of this name there were activated this turn. The ids are those of `pieceCrafters`. */
+export const activatedAt = (g: Game, name: string, at: ClearingId): number =>
+  g.s.turn.activated.filter((id) => id.startsWith(`${name}:${at}:`)).length;
 
 /** Law 4.1.1: pieces that can still be activated this turn. */
 export const readyCrafters = (g: Game, seat: Seat): Crafter[] =>
@@ -129,7 +133,10 @@ export function craftCard(c: Ctx, seat: Seat, o: Option) {
   const ids = plan.crafters.map((x) => x.id);
   const { activate } = factionOf(c, seat);
   if (activate) activate(c, seat, ids);
-  else c.emit({ type: 'craftersActivated', seat, ids });
+  else {
+    const at = [...new Set(plan.crafters.flatMap((x) => x.at ?? []))];
+    c.emit({ type: 'craftersActivated', seat, ids, at });
+  }
   c.emit({ type: 'cardCrafted', seat, card });
   c.emit({ type: 'cardMoved', card, from: { zone: 'hand', seat }, to: { zone: 'play', seat } });
   const info = getCard(card);

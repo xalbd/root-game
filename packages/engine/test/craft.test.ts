@@ -37,6 +37,9 @@ describe('paying', () => {
     );
     expect(s.state.turn.activated).toEqual(['workshop:a1:0']);
     expect(s.view(null).seats[0]?.crafting).toEqual({});
+    expect(s.view(null).clearings.find((c) => c.id === 'a1')?.buildings).toEqual([
+      { seat: 0, name: 'workshop', activated: true },
+    ]);
     expect(canCraft(s)).toEqual([]);
     expect(craftOptions(s.g, 0).unavailable).toMatchObject([{ action: 'craft', lawRef: '4.1' }]);
   });

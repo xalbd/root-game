@@ -1,10 +1,10 @@
 import { getClearing } from './content/index.ts';
 import type { FactionEvent, GameEvent, PublicEvent } from './core/events.ts';
 import type { BattleSide, FactionModule, Game, Rules } from './core/module.ts';
-import type { BattleView, PlayerView, SeatView } from './core/playerView.ts';
-import type { FactionId, GameState, Seat, Zone } from './core/types.ts';
+import type { BattleView, PieceView, PlayerView, SeatView } from './core/playerView.ts';
+import type { ClearingId, FactionId, GameState, Seat, Zone } from './core/types.ts';
 import { rules as appRules } from './game.ts';
-import { craftingPower } from './rules/craft.ts';
+import { activatedAt, craftingPower } from './rules/craft.ts';
 import { factionOf } from './rules/hooks.ts';
 import { battleIn, maxRolled, totalHits } from './rules/inBattle.ts';
 import { at, clearingsOf, handOf, mapOf, rulerOf, suitsOf } from './rules/queries.ts';
@@ -21,8 +21,8 @@ export function viewFor(s: GameState, viewer: Seat | null, rules: Rules = appRul
       id,
       suit: suitsOf(g, id)[0] as PlayerView['clearings'][number]['suit'],
       warriors: { ...warriors },
-      buildings: buildings.map(({ seat, name }) => ({ seat, name })),
-      tokens: tokens.map(({ seat, name }) => ({ seat, name })),
+      buildings: piecesAt(g, id, buildings),
+      tokens: piecesAt(g, id, tokens),
       slots: getClearing(mapOf(g), id).slots,
       ruin: ruin !== null, // never what is under it
       ruler: rulerOf(g, id),
@@ -60,6 +60,15 @@ export function viewFor(s: GameState, viewer: Seat | null, rules: Rules = appRul
       })),
     winners: [...s.winners],
   };
+}
+
+function piecesAt(g: Game, id: ClearingId, pieces: { seat: Seat; name: string }[]): PieceView[] {
+  const activated = new Map<string, number>();
+  return pieces.map(({ seat, name }) => {
+    const left = seat === g.s.turn.seat ? (activated.get(name) ?? activatedAt(g, name, id)) : 0;
+    activated.set(name, left - 1);
+    return { seat, name, ...(left > 0 && { activated: true as const }) };
+  });
 }
 
 function seatView(g: Game, seat: Seat, viewer: Seat | null, clearingsRuled: number): SeatView {
@@ -105,7 +114,13 @@ function battleView(g: Game): BattleView | null {
   };
 }
 
-const rollOf = ({ rolled, capped, extra, ignored }: BattleSide) => ({ rolled, capped, extra, ignored });
+const rollOf = ({ rolled, capped, extra, ignored, from }: BattleSide) => ({
+  rolled,
+  capped,
+  extra,
+  ignored,
+  ...(from && { from: from.map(({ name, count }) => ({ name, count })) }),
+});
 
 function seesPile(module: FactionModule, name: string, isOwner: boolean): boolean {
   const visibility = module.piles?.[name];

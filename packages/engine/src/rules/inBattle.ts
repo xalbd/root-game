@@ -44,13 +44,21 @@ function sideFor(b: Battle, seat: Seat): BattleSide {
   if (!side) throw new Error(`seat ${seat} is not in this battle`);
   return b.sides[side];
 }
+/** `name` is for the players, who see where hits come from. */
+function note(side: BattleSide, count: number, name: string | undefined) {
+  if (name) side.from = [...(side.from ?? []), { name, count }];
+}
 /** Law 4.3.5.1. */
-export function addHits(b: Battle, dealtBy: Seat, count: number) {
-  sideFor(b, dealtBy).extra += count;
+export function addHits(b: Battle, dealtBy: Seat, count: number, name?: string) {
+  const side = sideFor(b, dealtBy);
+  side.extra += count;
+  note(side, count, name);
 }
 /** Law 4.3.5.3. Ignores hits up to the number dealt. */
-export function ignoreHits(b: Battle, takenBy: Seat, count: number) {
-  sideFor(b, takenBy === b.defender ? b.attacker : b.defender).ignored += count;
+export function ignoreHits(b: Battle, takenBy: Seat, count: number, name?: string) {
+  const side = sideFor(b, takenBy === b.defender ? b.attacker : b.defender);
+  side.ignored += count;
+  note(side, -count, name);
 }
 /** Rolled hits this seat is about to take. */
 export const rolledAgainst = (b: Battle, seat: Seat): number =>

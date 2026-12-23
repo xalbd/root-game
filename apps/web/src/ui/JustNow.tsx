@@ -2,6 +2,7 @@ import { getCard, type PlayerView } from '@root/engine';
 import { cardArt } from '../lib/art.ts';
 import { cardsInText } from '../lib/cardsInText.ts';
 import type { LogGroup } from '../lib/log.ts';
+import { signed } from '../lib/names.ts';
 import { cardText } from './CardFace.tsx';
 import { reads } from './CardZoom.tsx';
 import { PlayerMark } from './PlayerMark.tsx';
@@ -10,9 +11,12 @@ import { WithCards } from './WithCards.tsx';
 /** What somebody did last, in large print for whoever is waiting. The map shows where. */
 export function JustNow({ group, view }: { group: LogGroup; view: PlayerView }) {
   const faction = view.seats.find((s) => s.seat === group.seat)?.faction;
-  const lines = group.lines.filter((l) => !l.undone);
-  const [first] = lines;
+  const all = group.lines.filter((l) => !l.undone);
+  const [first] = all;
   if (!first) return null;
+  const points = all.reduce((n, l) => n + (l.points ?? 0), 0);
+  // Points are in the heading.
+  const lines = all.filter((l) => l === first || !l.points);
   const card = lines
     .slice(0, 2)
     .flatMap((l) => cardsInText(l.text))
@@ -31,7 +35,14 @@ export function JustNow({ group, view }: { group: LogGroup; view: PlayerView }) 
             className="float-right mb-1 ml-2 w-16 rounded-md shadow-md max-lg:hidden"
           />
         )}
-        <h3 className="text-xs font-semibold text-muted">Just now</h3>
+        <h3 className="flex items-center gap-1.5 text-xs font-semibold text-muted">
+          Just now
+          {points !== 0 && (
+            <span className="rounded-full bg-ink px-2 py-px font-bold text-panel">
+              {signed(points)} {Math.abs(points) === 1 ? 'point' : 'points'}
+            </span>
+          )}
+        </h3>
         {/* A long battle has a tray of its own, and the log has the rest. */}
         {lines.slice(0, card ? 2 : 3).map(({ text }, i) => (
           // biome-ignore lint/suspicious/noArrayIndexKey: two lines can say the same

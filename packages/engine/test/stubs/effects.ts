@@ -52,7 +52,7 @@ export const stubEffects: EffectModule[] = [
       options: (_g, { seat }, b) => (b.defender === seat ? use() : []),
       use(c, self, b) {
         discardSelf(c, self);
-        addHits(b, self.seat, 1);
+        addHits(b, self.seat, 1, 'Sappers');
       },
     },
   }),
@@ -71,7 +71,7 @@ export const stubEffects: EffectModule[] = [
       when: 'afterRoll',
       options: (_g, { seat }, b) => (b.attacker === seat ? use() : []),
       use(c, { seat }, b) {
-        addHits(b, seat, 1);
+        addHits(b, seat, 1, 'Brutal Tactics');
         score(c, [{ seat: b.defender, points: 1, reason: 'brutal tactics' }]);
       },
     },

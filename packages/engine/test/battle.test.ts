@@ -90,7 +90,12 @@ describe('rolling', () => {
           (c) => startBattle(c, attacker, 1 - attacker, 'b2'),
         ),
       );
-    expect(roll(1)?.attacker).toEqual({ rolled: 3, capped: 1, extra: 1 });
+    expect(roll(1)?.attacker).toEqual({
+      rolled: 3,
+      capped: 1,
+      extra: 1,
+      from: [{ name: 'Beaks', count: 1 }],
+    });
     expect(roll(0)?.defender).toEqual({ rolled: 3, capped: 1, extra: 0 });
   });
   test('law 4.3.5.2: with only buildings or tokens there, the defender takes an extra hit', () => {
@@ -126,6 +131,8 @@ describe('effects in battle', () => {
     expect(s.options()).toEqual(['use:brutal-1:use', 'done']);
     s.answer('use:brutal-1:use');
     expect(s.find('hitsCounted')[0]?.hits).toEqual({ attacker: 4, defender: 3 });
+    expect(s.find('hitsCounted')[0]?.from?.attacker).toContainEqual({ name: 'Brutal Tactics', count: 1 });
+    expect(s.find('hitsCounted')[0]?.from?.defender).toEqual([{ name: 'Sappers', count: 1 }]);
     expect(removed(s)).toEqual([['3 0.warrior by 1', '4 1.warrior by 0']]);
     expect(s.state.seats[1]?.score).toBe(1);
 

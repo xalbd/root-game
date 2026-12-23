@@ -15,7 +15,7 @@ export const armorers: EffectModule = {
       },
       use(c, self, b) {
         discardSelf(c, self);
-        ignoreHits(b, self.seat, rolledAgainst(b, self.seat));
+        ignoreHits(b, self.seat, rolledAgainst(b, self.seat), 'Armorers');
       },
     },
   },

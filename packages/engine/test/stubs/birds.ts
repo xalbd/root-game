@@ -179,7 +179,7 @@ export const birds: FactionModule<Own, Events> = {
   hooks: {
     winsRuleTies: () => true,
     itemPoints: () => 1,
-    extraHits: (_g, { seat }, b) => (b.attacker === seat ? 1 : 0),
+    extraHits: (_g, { seat }, b) => (b.attacker === seat ? { name: 'Beaks', count: 1 } : null),
     removalPoints: (_g, { seat }, { cause, pieces }) =>
       cause === 'battle' && pieces.some((p) => p.by === seat && p.kind !== 'warrior')
         ? { points: 1, reason: 'despotism' }

@@ -10,7 +10,7 @@ export const sappers: EffectModule = {
       options: (_g, self, b) => (b.defender === self.seat ? [discardOption(self, 'Deal an extra hit')] : []),
       use(c, self, b) {
         discardSelf(c, self);
-        addHits(b, self.seat, 1);
+        addHits(b, self.seat, 1, 'Sappers');
       },
     },
   },

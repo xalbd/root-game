@@ -14,12 +14,19 @@ import type {
   Victory,
 } from './types.ts';
 
+export interface PieceView {
+  seat: Seat;
+  name: string;
+  /** It crafted this turn, so it can't again (Law 4.1.1). */
+  activated?: true;
+}
+
 export interface ClearingView {
   id: ClearingId;
   suit: Suit;
   warriors: Record<Seat, number>;
-  buildings: { seat: Seat; name: string }[];
-  tokens: { seat: Seat; name: string }[];
+  buildings: PieceView[];
+  tokens: PieceView[];
   /** Building slots, including those that are taken. */
   slots: number;
   ruin: boolean;

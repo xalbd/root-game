@@ -68,12 +68,25 @@ test('how a battle went stays in sight until something else happens', () => {
     'take',
     { '2:building:base-fox': 1 },
   );
-  show(roomFor(s, 0));
+  show(roomFor(s, 1));
   const tray = within(screen.getByRole('region', { name: 'Battle that just ended' }));
   expect(tray.getByRole('heading').textContent).toBe('Ana attacked Cat in Fox 1');
-  expect(tray.getAllByText(/^Deals \d hits?$/)).toHaveLength(2);
   expect(tray.getByText('Lost the fox base')).toBeTruthy();
   expect(tray.getByText('+1, Cat is defenseless')).toBeTruthy();
+  expect(tray.getAllByText(/^Deals \d hits?$/)).toHaveLength(2);
+});
+
+test('it takes a few lines only for whoever has to choose', () => {
+  const s = play(
+    fight((x) => x.state.pending[0]?.kind === 'battle.hits'),
+    'take',
+    { '2:building:base-fox': 1 },
+  );
+  show(roomFor(s, 0));
+  const tray = screen.getByRole('region', { name: 'Battle that just ended' });
+  expect(tray.textContent).toMatch(
+    /^Ana attacked Cat in Fox 1Ana dealt \d hits? and lost nothing\.Cat dealt 0 hits and lost the fox base\.$/,
+  );
 });
 
 test('the dice lie on the map too, in the colours of their players', () => {

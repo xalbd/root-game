@@ -5,7 +5,7 @@ import { undoneVersions } from './log.ts';
 /** Where the last action on the map was, for someone who looked away. A battle counts as one, with all its answers. */
 export interface Deed {
   seat: Seat;
-  /** Clearings where something was placed, removed or fought over. */
+  /** Clearings where something was placed, removed, fought over or used to craft. */
   places: ClearingId[];
   moves: { from: Location; to: Location }[];
 }
@@ -51,6 +51,8 @@ function deedOf(events: PublicEvent[]): Omit<Deed, 'seat'> {
         return [e.at];
       case 'piecesRemoved':
         return e.pieces.map((p) => p.at);
+      case 'craftersActivated':
+        return e.at ?? [];
       default:
         return [];
     }

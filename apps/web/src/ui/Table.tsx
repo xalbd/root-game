@@ -132,7 +132,7 @@ export function Table({ room, view: current }: { room: RoomState; view: PlayerVi
   const deed = useMemo(() => lastDeed(log), [log]);
   const news = useMemo(() => (view.you === null ? null : changesFor(log, view.you)), [log, view.you]);
   const changes = decision && !isChoosing && !settingUp && !past ? news : null;
-  const battle = useMemo(() => latestBattle(played), [played]);
+  const battle = useMemo(() => latestBattle(past ? log : played), [past, log, played]);
   const fought = battle?.isOver ? battle : null;
   const isPhone = useIsPhone();
   // Then the result is what matters, and the last battle makes way for it.
@@ -170,7 +170,9 @@ export function Table({ room, view: current }: { room: RoomState; view: PlayerVi
   const shownHands = view.winners.length === 0 && (
     <ShownHands code={room.code} log={everything} you={view.you} names={names} />
   );
-  const tray = !isOver && <BattleTray view={view} names={names} latest={battle} />;
+  const tray = !isOver && (
+    <BattleTray view={view} names={names} latest={battle} isBrief={!view.battle && !!decision} />
+  );
   const actions = (
     <section
       ref={dock}

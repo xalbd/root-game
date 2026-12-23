@@ -276,7 +276,7 @@ export const mice: FactionModule<Own, Events> = {
   summary: (g, seat) => ({ suits: bases(g, seat).flatMap((at) => suitsOf(g, at)) }),
   secrets: (g, seat) => ({ omen: (seatOf(g, seat).own as Own).omen }),
   hooks: {
-    takesHighRoll: () => true,
+    takesHighRoll: () => 'Mice first',
     onRemoved(_g, { seat }, { pieces }) {
       return pieces
         .filter((p) => p.seat === seat)

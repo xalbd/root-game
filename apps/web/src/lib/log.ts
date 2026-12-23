@@ -28,6 +28,8 @@ export interface LogLine {
   undone: boolean;
   /** The card that was crafted, if this says so. */
   crafted?: CardId;
+  /** Points that whoever acted scored, if this says only that. */
+  points?: number;
 }
 /** One thing a player did, with everything that followed from it. */
 export interface LogGroup {
@@ -78,7 +80,12 @@ export function groupLog(log: PublicLogEntry[], names: Names): LogGroup[] {
         add(event.seat, 'turn', text, isUndone);
         group = undefined;
         actor = event.seat;
-      } else if (group) group.lines.push({ text, undone: isUndone });
+      } else if (group)
+        group.lines.push({
+          text,
+          undone: isUndone,
+          points: event.type === 'scored' && event.seat === group.seat ? event.points : undefined,
+        });
       else {
         add(actor, 'action', text, isUndone, event.type === 'cardCrafted' ? event.card : undefined);
         group = groups.at(-1);

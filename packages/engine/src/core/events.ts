@@ -22,8 +22,12 @@ export type RemovedGroup = PieceGroup & {
 };
 export type MovedGroup = { seat: Seat; kind: 'warrior' | 'pawn'; count: number };
 
+/** Hits that an effect or ability added to a side's own, or took off them if `count` is negative. */
+export type NamedHits = { name: string; count: number };
 /** Hits one side deals. */
 export interface Hits {
+  /** Where extra and ignored hits come from, as far as something with a name did it. */
+  from?: NamedHits[];
   rolled: number;
   /** Rolled hits after the limit (Law 4.3.3.1). */
   capped: number;
@@ -56,7 +60,7 @@ export type GameEvent =
   | { type: 'itemsChanged'; seat: Seat; ids: string[]; exhausted?: boolean; damaged?: boolean }
   | { type: 'ruinsFilled'; items: Record<ClearingId, ItemPiece[]> }
   | { type: 'ruinRemoved'; at: ClearingId }
-  | { type: 'craftersActivated'; seat: Seat; ids: string[] }
+  | { type: 'craftersActivated'; seat: Seat; ids: string[]; at?: ClearingId[] }
   | { type: 'cardCrafted'; seat: Seat; card: CardId }
   /** Counts as used until the end of the turn. `card` is set if a crafted card did it. */
   | { type: 'abilityUsed'; seat: Seat; key: string; card: CardId | null }
@@ -75,9 +79,17 @@ export type GameEvent =
       hits: { attacker: Hits; defender: Hits };
       /** One of the attacker's extra hits is because the defender could not fight back (Law 4.3.5.2). */
       defenseless?: boolean;
+      /** What gave the defender the higher roll (Law 8.2.2). */
+      swappedBy?: string;
     }
   /** Totals dealt, if effects changed them after the roll. */
-  | { type: 'hitsCounted'; attacker: Seat; defender: Seat; hits: { attacker: number; defender: number } }
+  | {
+      type: 'hitsCounted';
+      attacker: Seat;
+      defender: Seat;
+      hits: { attacker: number; defender: number };
+      from?: { attacker: NamedHits[]; defender: NamedHits[] };
+    }
   | { type: 'battleEnded'; attacker: Seat; defender: Seat; at: ClearingId }
   /** Points can be negative. */
   | { type: 'scored'; seat: Seat; points: number; reason: string }

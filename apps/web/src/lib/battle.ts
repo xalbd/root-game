@@ -16,6 +16,8 @@ export interface LoggedBattle {
   rolls: { attacker: SideRoll; defender: SideRoll } | null;
   /** The defender could not fight back, which costs them an extra hit (Law 4.3.5.2). */
   defenseless: boolean;
+  /** What gave the defender the higher roll, by its name. */
+  swappedBy: string | null;
   events: PublicEvent[];
   isOver: boolean;
   /** The version it started with, which tells it from any other. */
@@ -41,7 +43,12 @@ export function latestBattle(played: PublicLogEntry[]): LoggedBattle | null {
     const [before, after] = [roll.capped + roll.extra, counted?.hits[name]];
     // The log has only the total after effects, which either add hits or ignore some.
     const change = after === undefined ? 0 : after - before;
-    return { ...roll, extra: roll.extra + Math.max(0, change), ignored: Math.max(0, -change) };
+    return {
+      ...roll,
+      extra: roll.extra + Math.max(0, change),
+      ignored: Math.max(0, -change),
+      from: counted?.from?.[name] ?? roll.from,
+    };
   };
   return {
     attacker: first.attacker,
@@ -51,6 +58,7 @@ export function latestBattle(played: PublicLogEntry[]): LoggedBattle | null {
       ? { attacker: side('attacker', rolled.hits.attacker), defender: side('defender', rolled.hits.defender) }
       : null,
     defenseless: rolled?.defenseless ?? false,
+    swappedBy: rolled?.swappedBy ?? null,
     events: during,
     isOver,
     begun: events[start]?.version ?? 0,

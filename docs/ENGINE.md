@@ -114,10 +114,10 @@ Names in *italics* are hooks.
 | 7.5.2 Decree actions | `moveOptions` and `battleOptions` with a clearing filter; `suitsOf` |
 | 7.7 Turmoil | `score` with negative points, `discard` from the pile, `endPhase` |
 | 7.8.2 Charismatic | `placePieces` with 2 |
-| 7.8.3 Commander | *extraHits* |
+| 7.8.3 Commander | *extraHits*, with its name for the players |
 | 7.8.4 Despot | *removalPoints* |
 | **Alliance** 8.2.1 | `pieceCrafters` |
-| 8.2.2 Guerrilla War | *takesHighRoll* |
+| 8.2.2 Guerrilla War | *takesHighRoll*, which returns its name |
 | 8.2.3 Supporters | pile with `owner`; `drawInto` |
 | 8.2.4 Removing bases | *onRemoved*; `warriorsBoxed` with a negative count |
 | 8.2.5.1 One token per clearing | `tokensAt` in the module's own options |
