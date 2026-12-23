@@ -64,7 +64,7 @@ React, Tailwind and an SVG board. The server's `PlayerView` is the only source o
 - `ui/boardGeometry.ts` decides where each army stands in a clearing and how large. `ui/Movable.tsx` draws its pile and number.
   On the table, warriors and pawns are the wooden pieces of `ui/Wooden.tsx`, drawn after the real ones. They also stand on the start page (`ui/TitleScene.tsx`) and in the lobby. Beside names and in
   the log a player is their official figure (`ui/PlayerMark.tsx`).
-- A hand that was shown to you stays in sight until you close it or have had a whole turn since (`ui/ShownHands.tsx`). It lies in the column with
+- A hand that was shown to you stays in sight until you close it or have had a whole turn since (`ui/ShownHands.tsx`). Cards that you saw leave it since are crossed out. It lies in the column with
   the log, because the map keeps its size.
 - `index.html` says so and reloads the page for up to a minute and a half if a script or style is missing, which happens for a moment while a new version goes live.
 - An open page looks for a new version every two minutes, when somebody comes back to it, and after a lost connection (`lib/newVersion.ts`), and reloads: old code may not understand a newer server. Connections can outlive an update.

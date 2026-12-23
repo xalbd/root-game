@@ -1,10 +1,12 @@
-import type { CardId, Seat } from '@root/engine';
+import type { CardId, Seat, Zone } from '@root/engine';
 import type { PublicLogEntry } from '@root/protocol';
 import { undoneVersions } from './log.ts';
 
 export interface ShownHand {
   seat: Seat;
   cards: CardId[];
+  /** Those of them that you have seen leave this hand since. */
+  gone: CardId[];
   version: number;
 }
 
@@ -25,11 +27,20 @@ export function shownHands(log: PublicLogEntry[], you: Seat | null, after: numbe
         turnSince = e.seat === you ? entry.version : null;
       }
       if (e.type === 'handShown' && e.to === you && e.cards) {
-        latest.set(e.seat, { seat: e.seat, cards: e.cards, version: entry.version });
+        latest.set(e.seat, { seat: e.seat, cards: e.cards, gone: [], version: entry.version });
       }
+      if (e.type === 'cardMoved' && e.card !== null) follow(latest, e.card, e.from, e.to);
     }
   }
   return [...latest.values()];
+}
+
+/** Only knows what the log tells this player: a card that left face down still counts as there. */
+function follow(hands: Map<Seat, ShownHand>, card: CardId, from: Zone, to: Zone) {
+  const left = from.zone === 'hand' ? hands.get(from.seat) : undefined;
+  if (left?.cards.includes(card)) left.gone = [...left.gone, card];
+  const back = to.zone === 'hand' ? hands.get(to.seat) : undefined;
+  if (back) back.gone = back.gone.filter((c) => c !== card);
 }
 
 const key = (code: string) => `root:shown:${code}`;

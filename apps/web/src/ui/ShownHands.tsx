@@ -42,7 +42,7 @@ export function ShownHands({ code, log, you, names, isBrief }: Props) {
         className="note flex shrink-0 items-center gap-2 border-2 border-ink py-1 pr-1.5 pl-2"
       >
         <ul className="flex min-w-0 flex-1 flex-wrap gap-x-2 gap-y-1">
-          {shown.map(({ seat, cards }) => (
+          {shown.map(({ seat, cards, gone }) => (
             <li
               key={seat}
               className="flex min-w-0 items-center gap-1"
@@ -66,7 +66,7 @@ export function ShownHands({ code, log, you, names, isBrief }: Props) {
               {cards.length === 0 ? (
                 <p className="text-xs">no cards</p>
               ) : (
-                <Fan cards={cards} onOpen={open} isSmall />
+                <Fan cards={cards} gone={gone} onOpen={open} isSmall />
               )}
             </li>
           ))}
@@ -86,7 +86,7 @@ export function ShownHands({ code, log, you, names, isBrief }: Props) {
         className="note relative flex shrink-0 items-start gap-3 border-2 border-ink py-1.5 pr-1.5 pl-3 max-lg:[grid-area:shown] lg:pl-2.5"
       >
         <ul className="flex min-w-0 flex-1 flex-wrap gap-x-5 gap-y-1.5">
-          {shown.map(({ seat, cards }) => (
+          {shown.map(({ seat, cards, gone }) => (
             <li key={seat} className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1.5 lg:w-full">
               <PlayerMark faction={names.faction(seat)} className="size-7" />
               {isShort ? (
@@ -105,7 +105,7 @@ export function ShownHands({ code, log, you, names, isBrief }: Props) {
               {cards.length === 0 && <p className="text-sm">no cards</p>}
               {isPhone
                 ? cards.map((card) => <CardChip key={card} card={card} onOpen={open} />)
-                : cards.length > 0 && <Fan cards={cards} onOpen={open} />}
+                : cards.length > 0 && <Fan cards={cards} gone={gone} onOpen={open} />}
             </li>
           ))}
         </ul>
@@ -131,16 +131,19 @@ const shareOf = (cards: number) => ({
 /** As real cards, side by side. Many of them lie on each other, with their suits in sight. */
 const Fan = ({
   cards,
+  gone,
   onOpen,
   isSmall = false,
 }: {
   cards: CardId[];
+  gone: CardId[];
   onOpen: (card: CardId) => void;
   isSmall?: boolean;
 }) => (
   <ul className={`flex min-w-0 gap-1 pr-0.5 ${isSmall ? '' : 'w-full'}`}>
     {cards.map((card) => {
       const info = findCard(card);
+      const isGone = gone.includes(card);
       return (
         <li
           key={card}
@@ -149,16 +152,30 @@ const Fan = ({
           <button
             type="button"
             {...reads(card)}
-            className={`block cursor-pointer rounded-sm shadow-md ${isSmall ? 'w-8' : 'w-15'}`}
+            className={`relative block cursor-pointer rounded-sm shadow-md ${isSmall ? 'w-8' : 'w-15'}`}
             onClick={() => onOpen(card)}
           >
-            <img src={cardArt(card)} alt="" draggable={false} className="w-full rounded-sm" />
+            <img
+              src={cardArt(card)}
+              alt=""
+              draggable={false}
+              className={`w-full rounded-sm ${isGone ? 'opacity-35 grayscale' : ''}`}
+            />
+            {isGone && <GoneMark />}
             <span className="sr-only">
-              {info?.name} ({info && suitName(info.suit)}), read the card
+              {info?.name} ({info && suitName(info.suit)}){isGone && ', no longer in their hand'}, read the
+              card
             </span>
           </button>
         </li>
       );
     })}
   </ul>
+);
+
+/** Crosses out a card that has left the hand since. */
+const GoneMark = () => (
+  <svg viewBox="0 0 10 14" className="absolute inset-0 size-full" aria-hidden="true">
+    <path d="M1.5 12.5L8.5 1.5" stroke="#23201a" strokeWidth={1.2} strokeLinecap="round" />
+  </svg>
 );
