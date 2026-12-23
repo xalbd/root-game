@@ -89,12 +89,19 @@ function isOnlyInTheWay({ thing, from }: Grab): boolean {
   if (!from || !/^(clearing|forest):/.test(from) || !decision) return false;
   if (draft.decisionId !== decision.id || draft.steps.length === 0) return false;
   const stage = stageOf(decision, draft);
+  const options =
+    stage.at === 'choose' ? stage.choices.flatMap((c) => c.options) : 'option' in stage ? [stage.option] : [];
   return (
-    stage.at === 'choose' &&
-    !stage.choices.some(({ options }) =>
-      options.some((o) => o.subject && thingOf(o.subject) === thing && o.from && thingOf(o.from) === from),
-    )
+    options.length > 0 &&
+    !options.some((o) => o.subject && thingOf(o.subject) === thing && o.from && thingOf(o.from) === from)
   );
+}
+/** Whether all that is left is a yes or a number, which no click on the map can give. */
+function isWaitingForButton(): boolean {
+  const decision = openDecision();
+  const { draft } = useRoom.getState();
+  if (!decision || draft.decisionId !== decision.id || draft.steps.length === 0) return false;
+  return ['confirm', 'amount'].includes(stageOf(decision, draft).at);
 }
 /** Whether it is one of the things to choose together. */
 function isOneOfSeveral(target: Element): boolean {
@@ -171,6 +178,7 @@ export function listenForDrags(): () => void {
     if (target.closest('[data-on-the-spot]')) return;
     // The question stays where it is while its cards or items are being chosen.
     if (useHeld.getState().putAt && isOneOfSeveral(target)) return;
+    if (target.closest('[data-drop^="clearing:"]') && isWaitingForButton()) return;
     useHeld.setState({ putAt: target.closest('[data-part="actions"]') ? null : at });
   };
   /** A click while something is held, or on something that can be. */

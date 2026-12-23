@@ -88,3 +88,25 @@ test('the clearing that a move sets out from needs no reason', () => {
   for (const g of [pick('move'), at('c1')]) ({ draft } = perform(d, draft, g, () => null));
   expect(lastMistake(d, draft)).toEqual({ thing: clearingThing('c1'), why: null, isStart: true });
 });
+
+test('a clearing that was chosen already is not called wrong', () => {
+  const battle = (target: number): Option => ({
+    id: `b${target}`,
+    action: 'battle',
+    label: 'Battle',
+    to: place('c5'),
+    target,
+  });
+  const fight = { ...d, options: [battle(1), battle(2), move('c1', 'c2')] };
+  let draft: Draft = emptyDraft;
+  const click = (g: Gesture) => ({ draft } = perform(fight, draft, g, () => 'Dice decide it.'));
+  click(pick('battle'));
+  click(at('c5'));
+  expect(lastMistake(fight, draft)).toMatchObject({ isChosen: true });
+  // Nor while a yes is all that is missing.
+  click({ type: 'pick', picks: { target: '1' } });
+  click(at('c5'));
+  expect(lastMistake(fight, draft)).toMatchObject({ isChosen: true });
+  click(at('c1'));
+  expect(lastMistake(fight, draft)).toMatchObject({ isChosen: false });
+});
