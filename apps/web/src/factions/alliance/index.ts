@@ -16,8 +16,7 @@ export const alliance: FactionUi = {
   color: 'green',
   figure: FIGURE,
   wooden: WOODEN,
-  motif:
-    'M0-9q2 2 1.5 4q2-2 4.5-1q-.5 3-2.5 3.5q3-.5 4.5 2q-3 2.5-7 1.5v7h-2v-7q-4 1-7-1.5q1.5-2.5 4.5-2q-2-.5-2.5-3.5q2.5-1 4.5 1q-.5-2 1.5-4z',
+  hasBack: true,
   intro: {
     style:
       'You start with nothing on the map. Collect supporters, spread sympathy from clearing to clearing, then rise up in revolt and take them over.',

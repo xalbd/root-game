@@ -77,7 +77,9 @@ export interface FactionUi {
   figure: Figure;
   /** Its warriors or pawn on the table. Without it, the figure stands for them. */
   wooden?: Wooden;
-  /** The sign printed all over its board, about 18 wide, around 0,0. */
+  /** Whether there is an official picture of what its board is printed on. */
+  hasBack?: boolean;
+  /** Otherwise, the sign printed all over its board, about 18 wide, around 0,0. */
   motif?: string;
   /** For the lobby. */
   intro?: { style: string; difficulty: string };

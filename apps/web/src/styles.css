@@ -445,6 +445,10 @@ svg:not([data-in-forests]) > g > .forest-names {
     flex-shrink: 1;
     min-height: 6rem;
   }
+  /* Two lines of what somebody did, and the one thing to do. */
+  [data-squeeze~="3"] > [data-part="actions"]:has([data-just-now]) {
+    min-height: 8rem;
+  }
 }
 /* Nor does what is left of one in a low window. */
 @media (width >= 64rem) and (height < 50rem) {
@@ -819,28 +823,26 @@ svg:not([data-in-forests]) > g > .forest-names {
   outline: 3px solid #fffdf8;
 }
 .board-phase {
+  background-position: 0 0;
+  /* So wide that the twig at its end is out of sight, under what is written there. */
+  background-size: 158% 100%;
   color: #23201a;
 }
-/* Only where nothing else is written in the bar. */
-.board-phase-twig::after {
-  content: "";
-  width: 66px;
-  height: 18px;
-  margin-right: auto;
-  margin-left: 0.75rem;
-  background: var(--twig);
+.board-phase-twig {
+  background-position: 100% 50%;
+  background-size: cover;
 }
 .board-phase-birdsong {
-  --twig: url("./art/birdsong.svg");
-  background: linear-gradient(90deg, #efa63a, #f7d489);
+  background-color: #f5b340;
+  background-image: url("/art/phases/birdsong.webp");
 }
 .board-phase-daylight {
-  --twig: url("./art/daylight.svg");
-  background: linear-gradient(90deg, #7fbce3, #bfe0ef);
+  background-color: #9fcbea;
+  background-image: url("/art/phases/daylight.webp");
 }
 .board-phase-evening {
-  --twig: url("./art/evening.svg");
-  background: linear-gradient(90deg, #47495f, #66677f);
+  background-color: #4d4a56;
+  background-image: url("/art/phases/evening.webp");
   color: #fff;
 }
 .board-action {

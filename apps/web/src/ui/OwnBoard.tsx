@@ -21,7 +21,7 @@ export function OwnBoard(props: SeatProps) {
     >
       <FactionBoard
         {...props}
-        who={<SeatName {...props} />}
+        who={<SeatName {...props} isLong />}
         instead={
           <div className="parchment relative grid min-h-0 flex-1 content-start gap-1.5 overflow-y-auto rounded-sm px-2.5 py-2">
             <SeatFacts {...props} />

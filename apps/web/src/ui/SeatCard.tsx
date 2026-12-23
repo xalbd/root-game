@@ -113,16 +113,19 @@ export function SeatName({
   names,
   onOpen,
   isWide = false,
+  isLong = false,
 }: Pick<SeatProps, 'seat' | 'view' | 'names' | 'onOpen'> & {
+  /** There may be room for twenty letters. If not, it gives way before what the board says. */
+  isLong?: boolean;
   /** The whole line around it can be clicked too. */
   isWide?: boolean;
 }) {
   const name = names.seat(seat.seat);
   return (
-    <h3 className="min-w-0 shrink-0 leading-tight font-semibold">
+    <h3 className={`min-w-0 leading-tight font-semibold ${isLong ? 'shrink-[99]' : 'shrink-0'}`}>
       <button
         type="button"
-        className={`max-w-28 cursor-pointer truncate underline decoration-current/50 underline-offset-3 hover:decoration-current max-lg:min-h-8 max-lg:max-w-44 ${isWide ? 'after:absolute after:inset-0' : 'relative z-20'}`}
+        className={`${isLong ? 'max-w-full align-bottom' : 'max-w-28'} cursor-pointer truncate underline decoration-current/50 underline-offset-3 hover:decoration-current max-lg:min-h-8 max-lg:max-w-44 ${isWide ? 'after:absolute after:inset-0' : 'relative z-20'}`}
         title={`${name}: open everything`}
         onClick={onOpen}
       >
