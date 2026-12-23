@@ -360,6 +360,25 @@ svg:not([data-in-forests]) > g > .forest-names {
     display: none;
   }
 }
+/* Beside the map, whatever matters least makes way until the rest fits (`ui/useSqueeze.ts`). */
+@media (width >= 64rem) {
+  [data-squeeze~="1"] [data-side] > :first-child,
+  [data-squeeze~="1"] [data-until-your-turn],
+  [data-squeeze~="2"] > [data-log] {
+    display: none;
+  }
+  /* The bar along the top asks the same. */
+  [data-squeeze~="2"] [data-asked-above] {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    clip-path: inset(50%);
+  }
+  [data-squeeze~="3"] > [data-part="actions"] {
+    flex-shrink: 1;
+    min-height: 6rem;
+  }
+}
 /* Nor does what is left of one in a low window. */
 @media (width >= 64rem) and (height < 50rem) {
   [data-part="log"][data-tray] > :has([data-shown-hands]) {

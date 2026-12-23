@@ -56,6 +56,7 @@ import { TheirBoard } from './TheirBoard.tsx';
 import { UndoButton, UndoRequest } from './Undo.tsx';
 import { useIsLow, useIsPhone } from './useIsPhone.ts';
 import { useKeepFocus } from './useKeepFocus.ts';
+import { useSqueeze } from './useSqueeze.ts';
 import { useTight } from './useTight.ts';
 import { WhyNotHere } from './WhyNot.tsx';
 import { YourFaction } from './YourFaction.tsx';
@@ -117,6 +118,8 @@ export function Table({ room, view: current }: { room: RoomState; view: PlayerVi
   const dock = useRef<HTMLElement>(null);
   const seatList = useRef<HTMLOListElement>(null);
   useTight(seatList);
+  const column = useRef<HTMLDivElement>(null);
+  useSqueeze(column);
   useKeepFocus(dock, `${decision?.id} ${draft.look} ${draft.steps.length} ${draft.amount}`);
   const isConnected = (seat: Seat) => room.players.find((p) => p.seat === seat)?.connected ?? false;
   const asked = view.seats.find((s) => s.seat === decision?.seat);
@@ -201,7 +204,7 @@ export function Table({ room, view: current }: { room: RoomState; view: PlayerVi
           ? ''
           : isListed && decision
             ? `scroll-pb-14 lg:min-h-36 lg:shrink lg:[&~*]:shrink-[99] ${isBegun ? '' : 'lg:fades'}` // the log makes way for it, and its last row covers nothing
-            : `lg:shrink-0 ${decision ? 'lg:max-h-[40%]' : 'lg:max-h-1/2'}`
+            : `lg:shrink-0 ${decision ? '' : 'lg:max-h-1/2'}`
       }`}
       data-part="actions"
       // What happened on a long turn needs scrolling, and has nothing else in it to focus.
@@ -350,6 +353,7 @@ export function Table({ room, view: current }: { room: RoomState; view: PlayerVi
         </div>
       )}
       <div
+        ref={column}
         data-part="log"
         // Once you have done something, a hand you were shown matters more than what came before.
         data-acted={news === null || log.at(-1)?.type === 'rejoin' || undefined}

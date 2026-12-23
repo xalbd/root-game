@@ -148,7 +148,7 @@ function Side({
   isOver: boolean;
 }) {
   return (
-    <div className="grid justify-items-center text-xs leading-tight">
+    <div data-side="" className="grid justify-items-center text-xs leading-tight">
       <PlayerMark faction={names.faction(seat)} className="size-8" />
       <strong className="mt-0.5 max-w-full truncate text-sm font-semibold">
         {names.seat(seat)}

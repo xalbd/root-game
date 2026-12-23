@@ -75,6 +75,7 @@ export function Question(props: Props) {
     <div className="grid content-start gap-2">
       <h3
         tabIndex={-1}
+        data-asked-above=""
         className={`text-base leading-snug font-semibold outline-none ${isAskedAbove ? 'lg:sr-only' : ''}`}
       >
         {isBegun ? title(stage, names, names.faction(decision.seat)) : promptOf(decision)}
