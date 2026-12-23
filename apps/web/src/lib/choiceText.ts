@@ -5,6 +5,7 @@ import {
   cardOfThing,
   clearingOfThing,
   type Facet,
+  isWayOut,
   type Picks,
   type Spread,
   type Thing,
@@ -236,3 +237,19 @@ export function thingName(thing: Thing, names: Names): string {
 /** Where an amount is taken from or goes to, or which card or piece it is. */
 export const spreadLabel = ({ thing, subject }: Spread, names: Names): string =>
   subject ? subjectName(subject, names) : thingName(thing, names);
+
+/** As on the faction board. Ending the turn stays last, so that it never moves to where another button just was. */
+export function inOrder<T>(all: readonly T[], faction: string, actionOf: (x: T) => string): T[] {
+  const order = Object.keys(factionUi(faction).actions);
+  const rank = (action: string) => {
+    if (isWayOut(action)) return order.length + 1;
+    return order.includes(action) ? order.indexOf(action) : order.length;
+  };
+  return all.toSorted((a, b) => rank(actionOf(a)) - rank(actionOf(b)));
+}
+
+/** Names of what can be done now on your turn, apart from ending it. */
+export function possibleNow(options: readonly Option[], faction: string): string[] {
+  const actions = new Set(options.map((o) => o.action).filter((action) => !isWayOut(action)));
+  return inOrder([...actions], faction, (action) => action).map((action) => actionName(action, faction));
+}

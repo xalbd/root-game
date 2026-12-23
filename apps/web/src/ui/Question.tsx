@@ -1,5 +1,5 @@
 import { type Decision, findCard, type Option, type PlayerView } from '@root/engine';
-import { describeOption, leftToChoose } from '../lib/choiceText.ts';
+import { describeOption, leftToChoose, possibleNow } from '../lib/choiceText.ts';
 import {
   type Draft,
   type Gesture,
@@ -69,6 +69,11 @@ export function Question(props: Props) {
   const reasons = !isBegun && decision.kind !== 'turn.action' && (
     <Reasons unavailable={decision.unavailable} faction={names.faction(decision.seat)} />
   );
+  // The violet edges show where, and this says what they are for. The line above may name the only one.
+  const possible =
+    !isBegun && decision.kind === 'turn.action' && !lead?.includes('“')
+      ? possibleNow(decision.options, names.faction(decision.seat))
+      : [];
   const help = !isBegun && hint && <p className="text-sm">{hint}</p>;
   const about = !isBegun && meaning && <p className="text-sm">{meaning}</p>;
   return (
@@ -81,6 +86,11 @@ export function Question(props: Props) {
         {isBegun ? title(stage, names, names.faction(decision.seat)) : promptOf(decision)}
       </h3>
       {!hasNoChoice && leadLine}
+      {possible.length > 0 && (
+        <p data-possible="" className="text-sm">
+          <span className="text-muted">Possible now:</span> {possible.join(', ')}
+        </p>
+      )}
       <Mistake {...{ decision, draft, names }} isElsewhere={isDeadEnd} />
       {isDeadEnd && <p className="text-sm">{promptOf(decision)}</p>}
       {(!isBegun || isDeadEnd) && <Effects decision={decision} />}
