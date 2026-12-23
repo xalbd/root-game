@@ -16,7 +16,7 @@ interface Props {
   isCurrent?: boolean;
 }
 
-/** One space of a track. Its piece leaves for the map, and uncovers what is printed below. */
+/** One space of a track. Its piece leaves for the map, and uncovers what is printed below: its points on a faint picture of it. */
 export function TrackSpace({
   seat,
   piece,
@@ -29,9 +29,20 @@ export function TrackSpace({
   return (
     <span className="board-slot relative mx-auto grid size-10.5 place-content-center" title={label}>
       {state === 'used' && (
-        <Laurel isCurrent={isCurrent}>
-          <span className="sr-only">On the map, </span>+{points}
-        </Laurel>
+        <>
+          <PieceIcon
+            faction={seat.faction}
+            {...piece}
+            className="absolute inset-0 m-auto size-9 opacity-25"
+          />
+          {points > 0 || isCurrent ? (
+            <Laurel isCurrent={isCurrent}>
+              <span className="sr-only">On the map, </span>+{points}
+            </Laurel>
+          ) : (
+            <span className="sr-only">On the map, +0</span>
+          )}
+        </>
       )}
       {state === 'next' && <BoardPiece seat={seat.seat} faction={seat.faction} piece={piece} label={label} />}
       {state === 'later' && <PieceIcon faction={seat.faction} {...piece} className="size-9" />}
