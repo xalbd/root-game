@@ -125,12 +125,13 @@ const partnerOf = (g: Game, seat: Seat): Seat | null => {
 export const enemiesOf = (g: Game, seat: Seat): Seat[] =>
   [...g.s.seats.keys()].filter((other) => isEnemy(g, seat, other));
 
-/** Law 2.5: strictly the most warriors and buildings. A tie means nobody rules, except by Law 7.2.2. */
-export function rulerOf(g: Game, clearing: ClearingId): Seat | null {
+/** Law 2.5: strictly the most warriors and buildings. A tie means nobody rules, except by Law 7.2.2. `more` asks what if. */
+export function rulerOf(g: Game, clearing: ClearingId, more?: { seat: Seat; count: number }): Seat | null {
   let most = 0;
   let tied: Seat[] = [];
   for (const seat of g.s.seats.keys()) {
-    const n = warriorsAt(g, clearing, seat) + buildingsAt(g, clearing, seat);
+    const extra = more?.seat === seat ? more.count : 0;
+    const n = warriorsAt(g, clearing, seat) + buildingsAt(g, clearing, seat) + extra;
     if (n === 0 || n < most) continue;
     tied = n === most ? [...tied, seat] : [seat];
     most = n;

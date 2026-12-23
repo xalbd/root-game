@@ -213,9 +213,8 @@ export function Score({ seat, view, names }: Pick<SeatProps, 'seat' | 'view' | '
         className={`flex max-w-32 shrink-0 items-baseline gap-1 text-right leading-none whitespace-nowrap ${near ? NEAR_WIN : ''}`}
         title={near ?? goal.text}
       >
-        <span className={goal.progress ? 'text-xs font-semibold' : 'truncate text-sm font-semibold'}>
-          {goal.short}
-        </span>
+        {!goal.progress && <strong className="truncate text-sm font-semibold">{goal.short}</strong>}
+        {goal.progress && <span className="text-xs font-semibold">{goal.short}</span>}
         {goal.progress && (
           <span>
             <strong className="text-2xl/6 tabular-nums">{goal.progress.split(' of ')[0]}</strong>

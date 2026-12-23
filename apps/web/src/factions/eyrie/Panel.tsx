@@ -80,11 +80,13 @@ function Tally({ orders }: { orders: EyrieSummary['decree'][Column] }) {
     <ul className="mt-0.5 flex flex-wrap justify-center gap-x-1 gap-y-0.5 text-xs font-semibold">
       {[...Map.groupBy(orders, (o) => o.suit)].map(([suit, same]) => {
         const done = same.filter((o) => o.done).length;
-        const label = `${same.length} ${suitName(suit)}${done > 0 ? `, ${done} done` : ''}`;
+        const stuck = same.filter((o) => o.stuck).length;
+        const label = `${same.length} ${suitName(suit)}${done > 0 ? `, ${done} done` : ''}${stuck > 0 ? `, ${stuck} ${STUCK}` : ''}`;
         return (
           <li key={suit} title={label} className="flex h-4.5 items-center gap-0.5">
             <SuitIcon suit={suit} className={`size-4.5 ${done === same.length ? 'opacity-50' : ''}`} />
             <span aria-hidden="true">{same.length}</span>
+            {stuck > 0 && <StuckMark className="size-3.5" />}
             <span className="sr-only">{label}</span>
           </li>
         );

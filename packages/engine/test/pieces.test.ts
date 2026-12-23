@@ -3,6 +3,7 @@ import type { GameState, Trigger } from '../src/index.ts';
 import {
   buildingsAt,
   canPlace,
+  moveOptions,
   movePieces,
   openSlots,
   payPieces,
@@ -47,6 +48,26 @@ describe('ruling and placing', () => {
     expect(tie(2, 2)).toBe(1);
     expect(tie(1, 2)).toBeNull();
     expect(rulerWith(nothing)).toBeNull();
+  });
+  test('a move says who will rule both clearings, for any number that goes', () => {
+    const moved = (gone: number) =>
+      new Scene(['cats', 'birds'], (x) => {
+        put(x, 0, 'warrior', 'a1', 4 - gone);
+        put(x, 0, 'warrior', 'b2', gone);
+        put(x, 1, 'warrior', 'a1', 2);
+        put(x, 1, 'warrior', 'b2');
+      }).g;
+    const { rule } = moveOptions(moved(0), 0).find((o) => o.id === 'move:a1:b2') ?? {};
+    // Birds win ties.
+    expect(rule).toEqual([
+      { at: 'a1', from: 2, ruler: 1 },
+      { at: 'b2', from: 2, ruler: 0 },
+    ]);
+    for (const n of [0, 1, 2, 3, 4]) {
+      const says = (at: string) =>
+        (rule?.findLast((r) => r.at === at && r.from <= n) ?? { ruler: rulerOf(moved(0), at) }).ruler;
+      expect(['a1', 'b2'].map(says)).toEqual(['a1', 'b2'].map((at) => rulerOf(moved(n), at)));
+    }
   });
   test('law 2.2.3: a ruin fills a slot, and buildings only fit in open ones', () => {
     const s = new Scene(['cats', 'birds'], nothing, (c) => {
