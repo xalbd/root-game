@@ -1,7 +1,8 @@
 import type { ClearingId, MapInfo, PlayerView } from '@root/engine';
 import type { ReactNode } from 'react';
 import { clearingNumber, type Names } from '../lib/names.ts';
-import { pawnsAt, piecesOf, slotText } from './Clearing.tsx';
+import { pawnsAt } from './boardGeometry.ts';
+import { piecesOf, slotText } from './Clearing.tsx';
 
 const numeric = new Intl.Collator('en', { numeric: true });
 /** The numbers of the clearings at the other end, for a list of paths or rivers. */

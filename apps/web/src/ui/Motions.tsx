@@ -7,6 +7,7 @@ import { type Motion, motionsSince } from '../lib/motion.ts';
 import {
   armiesOf,
   besideFirst,
+  FIGURE,
   type Layout,
   type Point,
   ROWS,
@@ -123,7 +124,7 @@ export function Motions({ map, view, layout, log }: Props) {
     return { x: middle.x + x, y: middle.y + y };
   }
   function inside(kind: Motion['kind'], name: string, seat: Seat, id: string): Point {
-    if (kind === 'warrior') return spotFor(seat, armiesOf(view));
+    if (kind === 'warrior' || kind === 'pawn') return spotFor(seat, armiesOf(view));
     const clearing = view.clearings.find((c) => c.id === id);
     if (kind !== 'building' || !clearing) return { x: 0, y: ROWS.tokens };
     // A building that is gone left from one of the slots. Which one doesn't matter.
@@ -146,15 +147,15 @@ function Moving({ motion: { kind, name, count }, faction, beside }: MovingProps)
       return (
         <>
           {[...(beside ?? []), 0].map((x) => (
-            <g key={x} transform={`translate(${x} 0) scale(21)`}>
+            <g key={x} transform={`translate(${x} 0) scale(${FIGURE})`}>
               <WoodenShape faction={faction} />
             </g>
           ))}
-          {count > 1 && !beside && <Count n={count} size={21} />}
+          {count > 1 && !beside && <Count n={count} size={FIGURE} />}
         </>
       );
     case 'pawn':
-      return <Pawn faction={faction} size={14} />;
+      return <Pawn faction={faction} size={FIGURE} />;
     default:
       return (
         <PieceShape faction={faction} kind={kind} name={name} size={kind === 'building' ? SLOT + 1 : TOKEN} />

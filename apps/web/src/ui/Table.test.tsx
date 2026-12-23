@@ -153,7 +153,7 @@ describe('choosing', () => {
     const labels = () => [...document.querySelectorAll('fieldset button')].map((b) => b.textContent);
     const before = labels();
     act(() => gesture({ type: 'thing', thing: 'clearing:c12' }));
-    screen.getByText(/ can't be chosen now/);
+    screen.getByText(/can't be chosen now/);
     expect(labels()).toEqual(before);
   });
 

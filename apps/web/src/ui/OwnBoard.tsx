@@ -1,4 +1,3 @@
-import { factionUi } from '../factions/index.ts';
 import { seatSpot } from '../lib/drop.ts';
 import { boardColor } from './boardColor.ts';
 import { FactionBoard } from './FactionBoard.tsx';
@@ -9,14 +8,13 @@ import { useDrop } from './useDrag.ts';
 export function OwnBoard(props: SeatProps) {
   const { seat } = props;
   const drop = useDrop(seatSpot(seat.seat));
-  const { Board } = factionUi(seat.faction);
   return (
     <section
       {...drop}
       data-seat={seat.seat}
       aria-label="Your board"
       data-own-board=""
-      className={`faction-board flex min-h-0 min-w-0 flex-col gap-1.5 rounded-lg p-2 pt-0.5 shadow-lg ${Board ? 'w-[52rem]' : 'w-100'}`}
+      className={`@container faction-board flex min-h-0 min-w-0 flex-col gap-1.5 rounded-lg p-2 pt-0.5 shadow-lg`}
       style={boardColor(seat)}
     >
       <FactionBoard

@@ -20,6 +20,7 @@ import { cardText } from './CardFace.tsx';
 import { Mistake } from './Mistake.tsx';
 import { useIsAskedOnTheSpot } from './OnTheSpot.tsx';
 import { Reasons } from './Reasons.tsx';
+import { WithPlaces } from './WithPlaces.tsx';
 
 interface Props {
   decision: Decision;
@@ -68,7 +69,11 @@ export function Question(props: Props) {
       : null;
   const lead = where ?? next ?? them;
   const isAskedAbove = lead !== null || (!isBegun && hint !== null);
-  const leadLine = lead && <p className="text-sm lg:text-base lg:leading-snug lg:font-semibold">{lead}</p>;
+  const leadLine = lead && (
+    <p className="text-sm lg:text-base lg:leading-snug lg:font-semibold">
+      <WithPlaces text={lead} />
+    </p>
+  );
   const reasons = !isBegun && decision.kind !== 'turn.action' && (
     <Reasons unavailable={decision.unavailable} faction={names.faction(decision.seat)} />
   );
@@ -77,8 +82,16 @@ export function Question(props: Props) {
     !isBegun && doesSeveralThings(decision) && !lead?.includes('“') && !lead?.startsWith('To ')
       ? possibleNow(decision.options, names.faction(decision.seat))
       : [];
-  const help = !isBegun && hint && <p className="text-sm">{hint}</p>;
-  const about = !isBegun && meaning && <p className="text-sm">{meaning}</p>;
+  const help = !isBegun && hint && (
+    <p className="text-sm">
+      <WithPlaces text={hint} />
+    </p>
+  );
+  const about = !isBegun && meaning && (
+    <p className="text-sm">
+      <WithPlaces text={meaning} />
+    </p>
+  );
   return (
     <div className="grid content-start gap-2">
       <h3
@@ -86,16 +99,20 @@ export function Question(props: Props) {
         data-asked-above=""
         className={`text-base leading-snug font-semibold outline-none ${isAskedAbove ? 'lg:sr-only' : ''}`}
       >
-        {isBegun ? title(stage, names, names.faction(decision.seat)) : promptOf(decision)}
+        <WithPlaces text={isBegun ? title(stage, names, names.faction(decision.seat)) : promptOf(decision)} />
       </h3>
       {!hasNoChoice && leadLine}
       {possible.length > 0 && (
         <p data-possible="" className="text-sm lg:[@media(height<45rem)]:hidden">
-          <span className="text-muted">Possible now:</span> {possible.join(', ')}
+          <span className="text-muted">Possible now:</span> <WithPlaces text={possible.join(', ')} />
         </p>
       )}
       <Mistake {...{ decision, draft, names }} isElsewhere={isDeadEnd} />
-      {isDeadEnd && <p className="text-sm">{promptOf(decision)}</p>}
+      {isDeadEnd && (
+        <p className="text-sm">
+          <WithPlaces text={promptOf(decision)} />
+        </p>
+      )}
       {(!isBegun || isDeadEnd) && <Effects decision={decision} />}
       {them === null && help}
       {/* With nothing to choose, why comes first. */}
@@ -173,7 +190,9 @@ function Rest({ stage, ...props }: Props & { stage: Stage }) {
           disabled={left > 0}
           onClick={() => onGesture({ type: 'confirm' })}
         >
-          {describeOption(option, names)}
+          <span>
+            <WithPlaces text={describeOption(option, names)} />
+          </span>
         </button>
         <Others options={others} names={names} onGesture={onGesture} />
         {/* Until one is chosen, the line above says how many. */}

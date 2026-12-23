@@ -181,7 +181,7 @@ test('the Vagabond plays a turn with their items', async ({ meet }) => {
   // All of the forest can be clicked, not just its letter.
   const middle = await loner.map.getByRole('button', { name: /^Forest D\b/ }).boundingBox();
   if (!middle) throw new Error('Forest D has no place on the screen');
-  await change(players, () => page.mouse.click(middle.x + middle.width / 2, middle.y - middle.height));
+  await change(players, () => page.mouse.click(middle.x - middle.width / 2, middle.y + middle.height / 2));
   await untilActing(loner, players, 'Stay here');
   await change(players, () => loner.clearing('Fox 6').click());
   await untilActing(loner, players);

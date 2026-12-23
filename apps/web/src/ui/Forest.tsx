@@ -2,7 +2,7 @@ import type { PlayerView } from '@root/engine';
 import type { KeyboardEvent } from 'react';
 import type { Marks, Thing } from '../lib/choose.ts';
 import type { Names } from '../lib/names.ts';
-import { FOREST_SPOT, type Point } from './boardGeometry.ts';
+import { FIGURE, FOREST_SPOT, type Point } from './boardGeometry.ts';
 import { MovablePawn } from './Movable.tsx';
 import { useDrop } from './useDrag.ts';
 
@@ -25,8 +25,8 @@ export function Forest({ id, at, ground, view, names, marks, onThing }: Props) {
     return place?.at === 'forest' && place.forest === id;
   });
   const pieces = pawns.map(({ seat, faction }, i) => (
-    <g key={seat} transform={`translate(${(i - (pawns.length - 1) / 2) * 38} 0)`}>
-      <MovablePawn {...{ seat, faction }} at={thing} size={15} />
+    <g key={seat} transform={`translate(${(i - (pawns.length - 1) / 2) * 48} 0)`}>
+      <MovablePawn {...{ seat, faction }} at={thing} size={FIGURE} />
     </g>
   ));
   const drop = useDrop(thing);

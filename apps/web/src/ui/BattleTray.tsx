@@ -9,6 +9,7 @@ import { Die } from './Die.tsx';
 import { PieceIcon } from './PieceIcon.tsx';
 import { PlayerMark } from './PlayerMark.tsx';
 import { useDrop } from './useDrag.ts';
+import { WithPlaces } from './WithPlaces.tsx';
 
 interface Props {
   view: PlayerView;
@@ -50,9 +51,11 @@ export function BattleTray({ view, names, latest, isBrief }: Props) {
       className="note grid shrink-0 gap-1.5 px-2.5 py-2"
     >
       <h3 className="text-center font-heading text-base leading-tight">
-        {spoken(
-          `${to.seat(attacker)} ${battle ? 'attacks' : 'attacked'} ${to.seat(defender)} in ${names.shortClearing(at)}`,
-        )}
+        <WithPlaces
+          text={spoken(
+            `${to.seat(attacker)} ${battle ? 'attacks' : 'attacked'} ${to.seat(defender)} in ${names.shortClearing(at)}`,
+          )}
+        />
       </h3>
       {latest?.ambush && (
         <p className="text-center text-sm leading-tight font-semibold">{ambushText(latest, to)}</p>
@@ -116,9 +119,11 @@ function Brief({ battle, names, you }: { battle: LoggedBattle; names: Names; you
       className="note shrink-0 px-2.5 py-1.5 text-xs leading-snug"
     >
       <h3 className="font-heading text-sm leading-tight">
-        {spoken(
-          `${to.seat(attacker)} ${battle.isOver ? 'attacked' : 'attacks'} ${to.seat(defender)} in ${names.shortClearing(at)}`,
-        )}
+        <WithPlaces
+          text={spoken(
+            `${to.seat(attacker)} ${battle.isOver ? 'attacked' : 'attacks'} ${to.seat(defender)} in ${names.shortClearing(at)}`,
+          )}
+        />
       </h3>
       {battle.ambush && <p>{ambushText(battle, to)}.</p>}
       {[did(attacker, rolls?.attacker), did(defender, rolls?.defender)].map(

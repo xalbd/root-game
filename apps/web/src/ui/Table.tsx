@@ -364,9 +364,9 @@ export function Table({ room, view: current }: { room: RoomState; view: PlayerVi
         </div>
       )}
       {view.you !== null && (
-        <div data-asks="" className="max-lg:contents lg:flex lg:min-h-0 lg:gap-2.5 lg:[grid-area:dock]">
+        <div data-asks="" className="own-place max-lg:contents lg:[grid-area:dock]">
           {own && <OwnBoard {...seatProps(own)} />}
-          <div data-part="cards" className="min-h-0 min-w-0 lg:grid lg:flex-1">
+          <div data-part="cards" className="min-h-0 min-w-0 lg:grid">
             <OwnCards
               {...{ view, marks, disabled, onThing }}
               onRead={(card) => toggleDetail({ type: 'card', card })}

@@ -2,6 +2,7 @@ import { type AllianceSummary, SYMPATHY_TRACK } from '@root/engine';
 import type { ReactNode } from 'react';
 import { count, join, suitName } from '../../lib/names.ts';
 import { PieceIcon } from '../../ui/PieceIcon.tsx';
+import { WithPlaces } from '../../ui/WithPlaces.tsx';
 import type { PanelProps } from '../types.ts';
 import { SUITS } from './Strip.tsx';
 
@@ -49,7 +50,7 @@ export function AllianceDetails({ seat, places, clearing }: PanelProps) {
           {SUITS.map((suit) => (
             <li key={suit} className="flex items-center gap-1.5">
               <PieceIcon faction="alliance" kind="building" name={`base-${suit}`} className="size-6" />
-              {suitName(suit)}: {at(`base-${suit}`)[0] ?? 'not on the map'}
+              {suitName(suit)}: <WithPlaces text={at(`base-${suit}`)[0] ?? 'not on the map'} />
             </li>
           ))}
         </ul>

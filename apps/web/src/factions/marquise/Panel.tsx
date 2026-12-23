@@ -3,6 +3,7 @@ import type { ReactNode } from 'react';
 import { Fact, Facts, SupplyFact } from '../../ui/Facts.tsx';
 import { Next } from '../../ui/Next.tsx';
 import { SupplyPiece } from '../../ui/PieceIcon.tsx';
+import { WithPlaces } from '../../ui/WithPlaces.tsx';
 import type { PanelProps } from '../types.ts';
 
 const BUILDINGS = ['sawmill', 'workshop', 'recruiter'] as const;
@@ -131,7 +132,11 @@ export function MarquiseDetails({ seat, places, clearing }: PanelProps) {
                 The next one costs {cost} wood and scores {points}.
               </p>
             )}
-            {at.length > 0 && <p>In {at.join(', ')}.</p>}
+            {at.length > 0 && (
+              <p>
+                In <WithPlaces text={at.join(', ')} />.
+              </p>
+            )}
           </Block>
         );
       })}
@@ -142,7 +147,7 @@ export function MarquiseDetails({ seat, places, clearing }: PanelProps) {
           <ul>
             {[...wood].map(([at, list]) => (
               <li key={at}>
-                {clearing(at)}: {list.length}
+                <WithPlaces text={clearing(at)} />: {list.length}
               </li>
             ))}
           </ul>

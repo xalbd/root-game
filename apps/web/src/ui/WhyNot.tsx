@@ -4,6 +4,7 @@ import { type Point, useHeld } from '../lib/drag.ts';
 import { lastMistake } from '../lib/whyNot.ts';
 import { besidePoint } from './besidePoint.ts';
 import { useIsPhone } from './useIsPhone.ts';
+import { WithPlaces } from './WithPlaces.tsx';
 
 /** Beside a clearing that won't do. After a click the question says the same, so this isn't read out. */
 export const WhyNot = ({ why, at, gap }: { why: Refused; at: Point; gap: number }) => (
@@ -13,7 +14,7 @@ export const WhyNot = ({ why, at, gap }: { why: Refused; at: Point; gap: number 
     className="pointer-events-none fixed z-50 w-max max-w-64 rounded-md border-2 border-[#b3261e] bg-panel px-2.5 py-1.5 text-sm font-medium shadow-lg"
     style={besidePoint(at, gap)}
   >
-    {why.reason} <span className="font-normal whitespace-nowrap">(Law {why.lawRef})</span>
+    <WithPlaces text={why.reason} /> <span className="font-normal whitespace-nowrap">(Law {why.lawRef})</span>
   </p>
 );
 

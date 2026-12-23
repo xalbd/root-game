@@ -45,17 +45,8 @@ export function EyrieBoard({ seat, phase, willDraw, onCard }: PanelProps) {
   const { options } = useAction('chooseLeader');
   const warriors = seat.supply.warrior ?? 0;
   return (
-    <div className="grid min-h-0 flex-1 grid-cols-[5.75rem_minmax(0,1fr)_12.25rem_6.5rem] gap-1.5">
-      <div className="flex min-h-0 flex-col items-center justify-between">
-        <LeaderCard leader={leader} />
-        <BoardPiece
-          seat={seat.seat}
-          faction={seat.faction}
-          piece="warrior"
-          count={warriors}
-          label={`${count(warriors, 'warrior')} not on the map`}
-        />
-      </div>
+    <div className="grid min-h-0 flex-1 grid-cols-[5.75rem_minmax(0,1fr)_12.25rem_6.5rem] gap-1.5 @min-[60rem]:grid-cols-[9rem_minmax(0,1fr)_13rem_7.5rem]">
+      <LeaderCard leader={leader} />
       {options.length > 0 ? (
         <BoardPart aria-label="Choose your leader" className="col-span-2 flex min-h-0 justify-center gap-1.5">
           {options.map((o) => {
@@ -70,7 +61,16 @@ export function EyrieBoard({ seat, phase, willDraw, onCard }: PanelProps) {
       ) : (
         <div className="grid min-h-0 grid-rows-[minmax(0,1fr)_auto] gap-1.5">
           <Decree {...{ seat, onCard }} />
-          <RoostsTrack seat={seat} />
+          <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2">
+            <RoostsTrack seat={seat} />
+            <BoardPiece
+              seat={seat.seat}
+              faction={seat.faction}
+              piece="warrior"
+              count={warriors}
+              label={`${count(warriors, 'warrior')} not on the map`}
+            />
+          </div>
         </div>
       )}
       {options.length === 0 && <Turn {...{ seat, phase, willDraw }} />}
@@ -119,7 +119,7 @@ function Turn({ seat, phase, willDraw }: Pick<PanelProps, 'seat' | 'phase' | 'wi
 function LeaderCard({ leader }: { leader: Leader | null }) {
   if (!leader) {
     return (
-      <p className="grid h-32 w-full place-content-center rounded-lg border-2 border-dashed border-white/60 text-center text-xs text-white">
+      <p className="grid aspect-[537/749] w-full place-content-center rounded-lg border-2 border-dashed border-white/60 text-center text-xs text-white">
         No leader
       </p>
     );
@@ -130,7 +130,7 @@ function LeaderCard({ leader }: { leader: Leader | null }) {
       src={cardArt(leader)}
       alt={`${name}. ${ability}`}
       title={ability}
-      className="h-32 rounded-md shadow"
+      className="w-full rounded-md shadow"
     />
   );
 }

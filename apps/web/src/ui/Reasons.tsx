@@ -1,6 +1,7 @@
 import type { Unavailable } from '@root/engine';
 import { actionName } from '../lib/choiceText.ts';
 import { LawRef } from './LawRef.tsx';
+import { WithPlaces } from './WithPlaces.tsx';
 
 const nameOf = ({ action, note }: Unavailable, faction: string) =>
   actionName(action, faction) + (note ? ` (${note})` : '');
@@ -17,7 +18,7 @@ export function Reasons({ unavailable, faction }: { unavailable: Unavailable[]; 
           <strong className="font-semibold">
             {[...new Set(items.map((u) => nameOf(u, faction)))].join(', ')}:
           </strong>{' '}
-          {items[0]?.reason} <LawRef rule={items[0]?.lawRef ?? ''} />
+          <WithPlaces text={items[0]?.reason ?? ''} /> <LawRef rule={items[0]?.lawRef ?? ''} />
         </li>
       ))}
     </ul>

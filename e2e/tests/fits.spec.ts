@@ -18,6 +18,7 @@ test('everyone is in sight on a laptop', async ({ meet }) => {
 test('the log comes back when the window does', async ({ meet }) => {
   const { cats } = await openGame(meet);
   await cats.page.setViewportSize({ width: 1440, height: 900 });
+  await cats.button('Show the log').click();
   await expect(cats.log).toBeVisible();
   // Here the items lie beside the map, not on it.
   await cats.page.setViewportSize({ width: 1100, height: 1000 });

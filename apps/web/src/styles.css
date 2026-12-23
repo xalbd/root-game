@@ -661,6 +661,13 @@ svg:not([data-in-forests]) > g > .forest-names {
       "seats map log" minmax(0, 1fr)
       "seats map top" auto / 19rem minmax(0, 1fr) 20rem;
   }
+  /* The board gets what it can use, and the hand is as wide as the column above it. */
+  .own-place {
+    display: grid;
+    grid-template-columns: minmax(0, 74rem) minmax(clamp(15rem, 23vw, 20rem), 1fr);
+    gap: 0.625rem;
+    min-height: 0;
+  }
   .table-grid[data-seated] {
     grid-template:
       "banner banner log" auto
@@ -676,6 +683,28 @@ svg:not([data-in-forests]) > g > .forest-names {
       "seats map top" auto
       "seats dock dock" 15.375rem / 19rem minmax(0, 1fr) 20rem;
   }
+}
+
+.place-mark {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.0625em;
+  padding: 0 0.375em 0 0.25em;
+  border: 1px solid #1c1c1c;
+  border-radius: 1em;
+  font-family: var(--font-sans);
+  font-size: 0.9375em;
+  font-weight: 700;
+  line-height: 1.2;
+  white-space: nowrap;
+  text-decoration: none;
+}
+/* As large as a button's own words. */
+.btn .place-mark {
+  font-size: 1.0625em;
+}
+.place-mark::after {
+  content: attr(data-number) / "";
 }
 
 .faction-board {
@@ -757,28 +786,20 @@ svg:not([data-in-forests]) > g > .forest-names {
 }
 .hand-zoom {
   position: absolute;
-  bottom: 0;
-  left: 50%;
+  /* Above the hand, so that the next card is in sight. --at is 0 for the first card and 1 for the last. */
+  bottom: calc(100% + 0.75rem);
+  left: calc(var(--at) * 100%);
   z-index: 30;
-  width: 18rem;
-  translate: -50%;
+  width: 17rem;
+  translate: calc(var(--at) * -100%);
   filter: drop-shadow(0 6px 14px #000a);
   pointer-events: none;
   opacity: 0;
   visibility: hidden;
 }
-.hand-cards > li:first-child .hand-zoom {
-  left: 0;
-  translate: none;
-}
-.hand-cards > li:last-child .hand-zoom {
-  right: 0;
-  left: auto;
-  translate: none;
-}
 @media (width >= 64rem) {
   .hand-cards {
-    --card: 8.9rem;
+    --card: 8.5rem;
   }
   .hand-card {
     rotate: var(--lean);
@@ -799,13 +820,16 @@ svg:not([data-in-forests]) > g > .forest-names {
   }
 }
 @media (hover: hover) {
-  /* While you hold a card, it would lie over the places where that can go. */
-  body:not(:has([data-held])) .hand-cards > li:is(:hover, :has(:focus-visible)) .hand-zoom {
+  /* While you hold a card, it would lie over the places where that can go, and after a click under the question. */
+  body:not(:has([data-held], [data-on-the-spot]))
+    .hand-cards
+    > li:is(:hover, :has(:focus-visible))
+    .hand-zoom {
     opacity: 1;
     visibility: visible;
     transition:
-      opacity 120ms 250ms,
-      visibility 0s 250ms;
+      opacity 80ms 60ms,
+      visibility 0s 60ms;
   }
 }
 
