@@ -22,7 +22,15 @@ export function hospitalTriggers(g: Game, seat: Seat, { cause, pieces }: Removal
     .map(([at, groups]): Wounded => ({ at, count: groups.reduce((n, p) => n + p.count, 0) }))
     .sort((a, b) => b.count - a.count);
   const data: Hospitals = { seat, wounded };
-  return [{ because: seat, kind: 'marquise.hospitals', step: 'next', data, label: 'Field Hospitals' }];
+  return [
+    {
+      because: seat,
+      kind: 'marquise.hospitals',
+      step: 'next',
+      data,
+      label: 'Field Hospitals: warriors may go back to the keep',
+    },
+  ];
 }
 
 export const hospitals: FrameHandler = {

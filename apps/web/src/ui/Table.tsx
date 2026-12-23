@@ -109,7 +109,9 @@ export function Table({ room, view: current }: { room: RoomState; view: PlayerVi
   useTight(seatList);
   useKeepFocus(dock, `${decision?.id} ${draft.look} ${draft.steps.length} ${draft.amount}`);
   const isConnected = (seat: Seat) => room.players.find((p) => p.seat === seat)?.connected ?? false;
-  const warning = warningFor(view.seats.find((s) => s.seat === decision?.seat));
+  const asked = view.seats.find((s) => s.seat === decision?.seat);
+  const warning = warningFor(asked);
+  const meaning = (asked && decision && factionUi(asked.faction).meaning?.(decision, asked)) ?? null;
 
   const now = headline(current, room.status, names, isSettingUp(everything));
   // They needn't come back for a question that they answered in advance.
@@ -173,7 +175,11 @@ export function Table({ room, view: current }: { room: RoomState; view: PlayerVi
       ref={dock}
       aria-label="Your actions"
       className={`panel relative grid min-h-0 min-w-0 content-start gap-2 overflow-y-auto p-2.5 max-lg:border-ink ${
-        view.winners.length > 0 && !past ? '' : 'lg:max-h-[40%] lg:shrink-0'
+        view.winners.length > 0 && !past
+          ? ''
+          : isListed && decision
+            ? 'lg:shrink lg:[&~*]:shrink-[99]' // the log makes way for it
+            : 'lg:max-h-[40%] lg:shrink-0'
       }`}
       data-part="actions"
       // What happened on a long turn needs scrolling, and has nothing else in it to focus.
@@ -188,12 +194,12 @@ export function Table({ room, view: current }: { room: RoomState; view: PlayerVi
         <>
           {isListed ? (
             <Actions
-              {...{ decision, draft, names, warning, disabled }}
+              {...{ decision, draft, names, warning, meaning, disabled }}
               undo={isPhone && undo}
               onGesture={gesture}
             />
           ) : (
-            <Question {...{ decision, draft, view, names, warning, disabled }} onGesture={gesture} />
+            <Question {...{ decision, draft, view, names, warning, meaning, disabled }} onGesture={gesture} />
           )}
           {canClose && (
             <button
@@ -337,6 +343,7 @@ export function Table({ room, view: current }: { room: RoomState; view: PlayerVi
           !fought &&
           view.winners.length === 0 && (
             <Recap
+              isCramped={isListed && !isPhone}
               {...{ log, seats, names }}
               nearWins={view.seats.flatMap((s) => nearWin(s, view, names) ?? [])}
               you={view.you}

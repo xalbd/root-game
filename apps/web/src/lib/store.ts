@@ -18,6 +18,7 @@ import {
   savePending,
 } from './token.ts';
 import { warningFor } from './warning.ts';
+import { isWatching, rememberWatching } from './watching.ts';
 
 interface RoomStore {
   code: string | null;
@@ -69,7 +70,7 @@ let usedPending: string | null = null;
 
 export function enterRoom(code: string) {
   leaveRoom();
-  set({ code });
+  set({ code, watching: isWatching(code) });
   const { protocol, host } = location;
   let wasLost = false;
   connection = connect({
@@ -188,8 +189,12 @@ export function gesture(g: Gesture) {
 }
 
 export const dismissNotice = () => set({ notice: null });
-export const watch = () => set({ watching: true });
-export const stopWatching = () => set({ watching: false });
+export const watch = () => setWatching(true);
+export const stopWatching = () => setWatching(false);
+function setWatching(watching: boolean) {
+  set({ watching });
+  rememberWatching(useRoom.getState().code, watching);
+}
 
 export function askToRejoin(playerId: number) {
   const { code } = useRoom.getState();

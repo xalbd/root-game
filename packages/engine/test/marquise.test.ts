@@ -323,7 +323,10 @@ describe('field hospitals', () => {
       ['mice'],
     );
     expect(s.asked).toEqual(['0 triggers.order']);
-    expect(s.decision().options.map((o) => o.label)).toEqual(['Field Hospitals', 'Outrage in b1']);
+    expect(s.decision().options.map((o) => o.label)).toEqual([
+      'Field Hospitals: warriors may go back to the keep',
+      'Outrage in b1',
+    ]);
   });
   test('law 6.2.3: hospitals that are impossible are not put in order with other effects', () => {
     const s = hurt(

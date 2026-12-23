@@ -259,9 +259,9 @@ describe('spreading an amount', () => {
 });
 
 test('a choice that causes turmoil has to be confirmed', () => {
-  const d = ask([{ action: 'turmoil', causesTurmoil: true }, { action: 'move' }]);
-  expect(play(d, pick({ action: 'turmoil' }))).toMatchObject({ chosen: undefined, stage: { at: 'confirm' } });
-  expect(play(d, pick({ action: 'turmoil' }), confirm).chosen).toEqual({ optionId: 'o0' });
+  const d = ask([{ action: 'recruit', causesTurmoil: true }, { action: 'move' }]);
+  expect(play(d, pick({ action: 'recruit' }))).toMatchObject({ chosen: undefined, stage: { at: 'confirm' } });
+  expect(play(d, pick({ action: 'recruit' }), confirm).chosen).toEqual({ optionId: 'o0' });
 });
 
 test('an intent names the decision it was made for', () => {

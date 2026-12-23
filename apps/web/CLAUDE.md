@@ -89,7 +89,7 @@ Shared code never names a faction. It asks `factions/index.ts`, which lists one 
   whole.
 - A click asks for confirmation only before a battle, or if `lib/warning.ts` has something to say: an option with
   `causesTurmoil`, a card given to another player, or whatever the faction's own `warning` finds, such as ending a turn
-  with actions left.
+  with actions left. What a choice means that nobody can avoid goes into the faction's `meaning`, beside the question.
 - A click on a thing before an action is chosen never acts at once, because nobody has said what they want to do. It only
   lifts it. The next click puts it down where it may go, or back.
 - An option about another player asks for confirmation too, unless the faction lists its action as `undoable`.

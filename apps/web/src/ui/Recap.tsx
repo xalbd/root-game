@@ -16,6 +16,8 @@ interface Props {
   nearWins: string[];
   /** Shows it on the table, if it can. */
   onWatch: (() => void) | null;
+  /** The list of all choices is open, and needs the room unless the window is high. */
+  isCramped: boolean;
 }
 
 /** On a desktop they leave the room to the text below. */
@@ -23,7 +25,7 @@ const BUTTON =
   'btn lg:min-h-0 lg:border-0 lg:bg-transparent lg:p-0 lg:text-xs lg:font-normal lg:underline lg:underline-offset-2';
 
 /** What happened while you waited. It comes up when your turn begins, and stays until you close it or the turn ends. */
-export function Recap({ log, you, seats, names, nearWins, onWatch }: Props) {
+export function Recap({ log, you, seats, names, nearWins, onWatch, isCramped }: Props) {
   const [closed, setClosed] = useState(0);
   const recap = useMemo(
     () => (you === null ? null : recapFor(log, you, seats, names)),
@@ -34,7 +36,7 @@ export function Recap({ log, you, seats, names, nearWins, onWatch }: Props) {
     <section
       aria-labelledby="recap-title"
       data-recap=""
-      className="panel flex min-h-0 flex-col border-2 border-ink max-lg:shrink-0 lg:min-h-28 lg:[@media(min-height:50rem)]:min-h-32"
+      className={`panel flex min-h-0 flex-col border-2 border-ink max-lg:shrink-0 lg:min-h-28 lg:[@media(min-height:50rem)]:min-h-32 ${isCramped ? 'lg:[@media(max-height:70rem)]:hidden' : ''}`}
     >
       <header className="flex items-center justify-between gap-2 border-b border-line py-1 pr-1 pl-3 lg:h-7.5 lg:py-0 lg:pr-3">
         <h2 id="recap-title" className="text-sm font-semibold lg:font-heading lg:text-base">

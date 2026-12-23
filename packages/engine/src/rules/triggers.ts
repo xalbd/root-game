@@ -49,7 +49,7 @@ export const triggers: FrameHandler = {
       seat: side && q.fight ? q.fight[side] : c.s.turn.seat,
       kind: 'triggers.order',
       lawRef: side ? '4.3.6' : '1.1.3',
-      prompt: 'Several effects were set off. Which is resolved first?',
+      prompt: 'Several things happen at once. Which comes first?',
       options: distinct.map(({ t, i }): Option => ({ id: `next:${i}`, action: 'next', label: t.label })),
       unavailable: [],
     });
@@ -73,7 +73,7 @@ function askForSide(c: Ctx, attacker: string[], defender: string[]) {
     seat: c.s.turn.seat,
     kind: 'triggers.side',
     lawRef: '1.1.3',
-    prompt: 'Both sides have effects that were set off. Whose are resolved first?',
+    prompt: 'Things happen on both sides at once. Whose come first?',
     options: [
       { id: 'side:attacker', action: 'side', label: `The attacker's: ${effects(attacker)}` },
       { id: 'side:defender', action: 'side', label: `The defender's: ${effects(defender)}` },

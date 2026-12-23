@@ -1,4 +1,14 @@
-import type { CardId, FactionEvent, FactionId, Option, PlayerView, Seat, SeatView, Suit } from '@root/engine';
+import type {
+  CardId,
+  Decision,
+  FactionEvent,
+  FactionId,
+  Option,
+  PlayerView,
+  Seat,
+  SeatView,
+  Suit,
+} from '@root/engine';
 import type { ComponentType } from 'react';
 import type { Rule } from '../lib/basics.ts';
 
@@ -98,6 +108,8 @@ export interface FactionUi {
   craftsWith?: (icons: number) => string;
   /** Why an option needs a second look before it is taken, or null. */
   warning?: (option: Option, seat: SeatView) => string | null;
+  /** What a choice in this question means, if its name doesn't say so. Shown with the question. */
+  meaning?: (decision: Decision, seat: SeatView) => string | null;
   sentence: (e: FactionEvent, words: Words) => string | null;
   /** An event of its own that everybody should know about, for the summary at the start of their turn. */
   notable?: (e: FactionEvent) => string | null;

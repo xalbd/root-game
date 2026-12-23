@@ -11,7 +11,7 @@ export const warningFor =
 function reasonFor(seat: SeatView | undefined, option: Option): string | null {
   const own = seat && factionUi(seat.faction).warning?.(option, seat);
   if (own) return own;
-  if (option.causesTurmoil) return 'This makes you fall into turmoil.';
+  if (option.causesTurmoil && option.action !== 'turmoil') return 'This makes you fall into turmoil.';
   if (option.action === 'battle') return "Dice decide it, so you can't simply take it back.";
   if (seat && factionUi(seat.faction).undoable?.includes(option.action)) return null;
   const { from, to } = option;

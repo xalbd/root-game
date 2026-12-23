@@ -2,7 +2,7 @@ import { getCard } from '../../content/index.ts';
 import type { Param } from '../../core/decisions.ts';
 import type { Ctx, Game } from '../../core/module.ts';
 import type { CardId, ClearingId, Json, Seat, Zone } from '../../core/types.ts';
-import { discard } from '../../rules/cards.ts';
+import { discard, giveCard } from '../../rules/cards.ts';
 import { seatOf } from '../../rules/hooks.ts';
 import { matchesClearing } from '../../rules/queries.ts';
 import { basesOf } from './board.ts';
@@ -21,6 +21,12 @@ export const isFull = (g: Game, seat: Seat): boolean =>
 /** Where a new supporter goes: to the discard pile if the stack can't hold it (Law 8.2.3.1). */
 export const gainZone = (g: Game, seat: Seat): Zone =>
   isFull(g, seat) ? { zone: 'discard' } : stackOf(seat);
+
+/** A new supporter from somebody's hand. */
+export function addSupporter(c: Ctx, seat: Seat, from: Seat, card: CardId) {
+  if (isFull(c, seat)) c.emit({ type: 'named', seat, name: 'No room for more supporters' });
+  giveCard(c, from, card, gainZone(c, seat));
+}
 
 /**
  * How to spend supporters that match a clearing, or null if there are too few. The player chooses which with `param`.

@@ -6,6 +6,11 @@ import { BRANCH, FIGURE, WOODEN } from './icons.ts';
 import { EyrieDetails, EyrieStrip } from './Panel.tsx';
 import { LEADERS, sentence } from './words.ts';
 
+const turmoilText = ({ turmoilCost: cost }: EyrieSummary) => {
+  const points = cost === 0 ? 'no points' : cost === 1 ? '1 point' : `${cost} points`;
+  return `you lose ${points}, your Decree is emptied, a new leader takes over and your Daylight ends.`;
+};
+
 export const eyrie: FactionUi = {
   id: 'eyrie',
   name: 'Eyrie Dynasties',
@@ -42,11 +47,12 @@ export const eyrie: FactionUi = {
   },
   piles: { recruit: 'Recruit column', move: 'Move column', battle: 'Battle column', build: 'Build column' },
   warning(option, { summary }) {
-    if (!option.causesTurmoil) return null;
-    const cost = (summary as EyrieSummary).turmoilCost;
-    const points = cost === 0 ? 'no points' : cost === 1 ? '1 point' : `${cost} points`;
-    return `This makes you fall into turmoil: you lose ${points}, your Decree is emptied, a new leader takes over and your Daylight ends.`;
+    // Whoever chooses turmoil itself has just read what it means.
+    if (!option.causesTurmoil || option.action === 'turmoil') return null;
+    return `This makes you fall into turmoil: ${turmoilText(summary as EyrieSummary)}`;
   },
+  meaning: ({ options }, { summary }) =>
+    options.some((o) => o.action === 'turmoil') ? `Turmoil: ${turmoilText(summary as EyrieSummary)}` : null,
   notable: (e) => (e.type === 'turmoil' ? 'Fell into turmoil' : null),
   sentence,
   ability(summary) {

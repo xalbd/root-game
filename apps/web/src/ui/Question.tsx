@@ -27,6 +27,8 @@ interface Props {
   view: PlayerView;
   names: Names;
   warning: Warning;
+  /** What a choice in this question means, if its name doesn't say so. */
+  meaning: string | null;
   disabled: boolean;
   onGesture: (g: Gesture) => void;
 }
@@ -37,7 +39,7 @@ const howToBegin = (d: Decision, view: PlayerView) => (isForced(d) ? null : firs
 
 /** What is asked, with buttons only for what has no place on the table: the answer is there, not here. */
 export function Question(props: Props) {
-  const { decision, draft, view, names, disabled, onGesture } = props;
+  const { decision, draft, view, names, meaning, disabled, onGesture } = props;
   const stage = stageOf(decision, draft);
   const isBegun = draft.decisionId === decision.id && (draft.steps.length > 0 || draft.look !== null);
   const isDeadEnd = isBesideThePoint(decision, draft);
@@ -82,6 +84,7 @@ export function Question(props: Props) {
       {!isBegun && hint && <p className="text-sm">{hint}</p>}
       {/* With nothing to choose, why comes first. */}
       {hasNoChoice && reasons}
+      {!isBegun && meaning && <p className="text-sm">{meaning}</p>}
       {hasNoChoice && leadLine}
       <fieldset disabled={disabled} className="grid gap-2">
         <legend className="sr-only">Your choices</legend>
