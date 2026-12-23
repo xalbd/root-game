@@ -1,6 +1,6 @@
 import type { PlayerView, Seat } from '@root/engine';
 import { useEffect, useRef, useState } from 'react';
-import { type LogGroup, sinceLastTurn } from '../lib/log.ts';
+import { foldRepeats, type LogGroup, sinceLastTurn } from '../lib/log.ts';
 import { PlayerMark } from './PlayerMark.tsx';
 import { WithCards } from './WithCards.tsx';
 
@@ -98,7 +98,7 @@ export function Log({ groups, seats, you, shown: isShown, hidden, onLookBack, on
           }}
           className="fades relative grid min-h-0 flex-1 content-start gap-2 overflow-y-auto p-3 text-sm lg:[@container(height<6rem)]:py-1.5 lg:[@container(height<4.5rem)]:hidden"
         >
-          {shown.map((g) => (
+          {foldRepeats(shown).map((g) => (
             <Group
               key={g.key}
               group={g}
@@ -114,12 +114,12 @@ export function Log({ groups, seats, you, shown: isShown, hidden, onLookBack, on
 }
 
 function Group({
-  group: { kind, lines, version },
+  group: { kind, lines, version, times },
   faction,
   you,
   onLookBack,
 }: {
-  group: LogGroup;
+  group: LogGroup & { times: number };
   faction: string | undefined;
   you: Seat | null;
   onLookBack: (version: number) => void;
@@ -161,6 +161,9 @@ function Group({
               </button>
             ) : (
               <WithCards text={text} />
+            )}
+            {i === 0 && times > 1 && (
+              <strong className="font-semibold whitespace-nowrap"> {times} times.</strong>
             )}
           </p>
         ))}
