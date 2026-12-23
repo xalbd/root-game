@@ -96,10 +96,54 @@ test('what was lost is added up by place, and paying a cost is no loss', () => {
     turn: 2,
     isFirst: true,
     losses: { text: 'You lost 3 warriors in Fox 1.', places: ['c1'] },
-    others: [{ seat: 1, points: 2, did: [{ text: 'Attacked you in Fox 1', places: ['c1'] }] }],
+    others: [
+      { seat: 1, points: '+2 points for testing', did: [{ text: 'Attacked you in Fox 1', places: ['c1'] }] },
+    ],
   });
   const undone = [...log, { type: 'undo' as const, version: 2, seat: 1, toVersion: 0, agreed: true }];
   expect(recapFor(undone, 0, [0, 1], names)).toBeNull();
+});
+
+test('says what points were for, and what changed hands', () => {
+  const names = namesFor(newGame(3));
+  const hand = (seat: number) => ({ zone: 'hand' as const, seat });
+  const scored = (points: number, reason: string) => ({ type: 'scored' as const, seat: 1, points, reason });
+  const log = [
+    {
+      type: 'step' as const,
+      version: 1,
+      seat: 1,
+      events: [
+        { type: 'turnStarted' as const, seat: 1, number: 1 },
+        scored(3, 'roosts'),
+        scored(1, 'roosts'),
+        scored(-2, 'turmoil'),
+        { type: 'cardMoved' as const, card: null, from: hand(0), to: hand(1) },
+        { type: 'cardMoved' as const, card: null, from: hand(0), to: hand(1) },
+        {
+          type: 'itemMoved' as const,
+          item: { id: 'i', item: 'sword' as const },
+          from: { zone: 'seat' as const, seat: 0 },
+          to: { zone: 'seat' as const, seat: 1 },
+        },
+        { type: 'cardMoved' as const, card: 'ambush-bird-1', from: hand(1), to: hand(2) },
+        { type: 'turnStarted' as const, seat: 2, number: 2 },
+        // Not on their own turn, so it says nothing about what they did.
+        { type: 'cardMoved' as const, card: null, from: hand(1), to: hand(2) },
+        { type: 'turnStarted' as const, seat: 0, number: 3 },
+      ],
+    },
+  ];
+  const [first, second] = recapFor(log, 0, [0, 1, 2], names)?.others ?? [];
+  expect(first).toEqual({
+    seat: 1,
+    points: '+2 points: 4 for roosts, −2 for turmoil',
+    did: [
+      { text: 'Took 2 cards and a sword from you', places: [] },
+      { text: `Gave ${names.seat(2)} ${names.card('ambush-bird-1')}`, places: [] },
+    ],
+  });
+  expect(second).toMatchObject({ points: 'no points', did: [{ text: `Took a card from ${names.seat(1)}` }] });
 });
 
 test('points in words', () => {

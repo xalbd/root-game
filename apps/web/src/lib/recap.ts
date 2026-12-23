@@ -2,7 +2,7 @@ import type { ClearingId, MovedGroup, PieceGroup, PublicEvent, Seat } from '@roo
 import type { PublicLogEntry } from '@root/protocol';
 import { factionUi } from '../factions/index.ts';
 import { undoneVersions } from './log.ts';
-import { count, join, type Names, warriors } from './names.ts';
+import { count, ITEMS_IN_TEXT, join, type Names, warriors } from './names.ts';
 
 /* What the others did since your last turn, short enough to read in one look. The log has the details. */
 
@@ -18,7 +18,8 @@ export interface Recap {
   isFirst: boolean;
   /** What you lost, or null. */
   losses: Told | null;
-  others: { seat: Seat; points: number; did: Told[] }[];
+  /** `points` says what they were for. */
+  others: { seat: Seat; points: string; did: Told[] }[];
 }
 
 /** Everything between your last turn and the one that has just begun. Null outside your turn, or with nothing to tell. */
@@ -103,7 +104,7 @@ export function recapFor(log: PublicLogEntry[], you: Seat, seats: Seat[], names:
       .filter((seat) => seat !== you && events.some((e) => e.type === 'turnStarted' && e.seat === seat))
       .map((seat) => ({
         seat,
-        points: events.reduce((n, e) => n + (e.type === 'scored' && e.seat === seat ? e.points : 0), 0),
+        points: pointsOf(events, seat),
         did: deedsOf(events, seat, you, names),
       })),
   };
@@ -174,9 +175,50 @@ function deedsOf(events: PublicEvent[], seat: Seat, you: Seat, names: Names): To
   );
   if (reached.length > 0) tell('Moved to', reached);
 
+  for (const text of tradesOf(events, seat, you, names)) tell(text);
+
   const crafted = events.flatMap((e) => (e.type === 'cardCrafted' && e.seat === seat ? [e.card] : []));
   if (crafted.length > 0) tell(`Crafted ${join(crafted.map(names.card))}`);
   return deeds;
+}
+
+/** Cards and items that went from one player to another on this player's turn, such as "Gave you Root Tea". */
+function tradesOf(events: PublicEvent[], seat: Seat, you: Seat, names: Names): string[] {
+  const trades: { way: string; what: string | null }[] = [];
+  let turn: Seat | null = null;
+  const add = (from: Seat, to: Seat, what: string | null) => {
+    if (turn !== seat || from === to || (from !== seat && to !== seat)) return;
+    const other = from === seat ? to : from;
+    const whom = other === you ? 'you' : names.seat(other);
+    trades.push({ way: from === seat ? `Gave ${whom} #` : `Took # from ${whom}`, what });
+  };
+  for (const e of events) {
+    if (e.type === 'turnStarted') turn = e.seat;
+    if (e.type === 'cardMoved' && e.from.zone === 'hand' && e.to.zone === 'hand')
+      add(e.from.seat, e.to.seat, e.card === null ? null : names.card(e.card));
+    if (e.type === 'itemMoved' && e.from.zone === 'seat' && e.to.zone === 'seat')
+      add(e.from.seat, e.to.seat, ITEMS_IN_TEXT[e.item.item]);
+  }
+  return [...Map.groupBy(trades, (t) => t.way)].map(([way, same]) => {
+    const known = same.flatMap(({ what }) => what ?? []);
+    const hidden = same.length - known.length;
+    return way.replace(
+      '#',
+      join([...(hidden > 0 ? [hidden === 1 ? 'a card' : `${hidden} cards`] : []), ...known]),
+    );
+  });
+}
+
+/** "+3 points for completing a quest", "+4 points: 3 for building a sawmill, 1 for crafting an item" */
+function pointsOf(events: PublicEvent[], seat: Seat): string {
+  const scored = events.flatMap((e) => (e.type === 'scored' && e.seat === seat ? [e] : []));
+  const sum = (some: typeof scored) => some.reduce((n, e) => n + e.points, 0);
+  const total = pointsText(sum(scored));
+  const reasons = [...Map.groupBy(scored, (e) => e.reason)].map(([why, same]) => ({ why, n: sum(same) }));
+  const [first, second] = reasons;
+  if (!first) return total;
+  if (!second) return `${total} for ${first.why}`;
+  return `${total}: ${reasons.map(({ why, n }) => `${n < 0 ? '−' : ''}${Math.abs(n)} for ${why}`).join(', ')}`;
 }
 
 /** "+3 points", "−1 point" */
