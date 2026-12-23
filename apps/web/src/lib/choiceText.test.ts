@@ -1,6 +1,6 @@
 import type { Option } from '@root/engine';
 import { expect, test } from 'vitest';
-import { choiceLabel, question } from './choiceText.ts';
+import { choiceLabel, question, sharedStart } from './choiceText.ts';
 import type { Choice } from './choose.ts';
 import type { Names } from './names.ts';
 
@@ -59,4 +59,18 @@ test('a building asks for its clearing too, unless that was clicked first', () =
   const known = { to: 'clearing:c1' };
   const named = { ...names, clearing: () => 'Fox 1' } as unknown as Names;
   expect(question('subject', known, choices, 'Revolt', named)).toBe('Revolt in Fox 1: which one?');
+});
+
+test('two ways of the same thing are asked in the question, and the buttons are short', () => {
+  const choices = ['score 2 points', 'draw 2 cards'].map((way): Choice => {
+    const option = { id: way, action: 'quest', label: `Errand: ${way}` } as Option;
+    return { picks: { id: way }, options: [option] };
+  });
+  const asked = question('id', {}, choices, 'Complete a quest', names);
+  expect(asked).toBe('Errand: score 2 points, or draw 2 cards?');
+  const start = sharedStart(choices);
+  expect(choices.map((c) => choiceLabel('id', c, names, 'vagabond', start))).toEqual([
+    'Score 2 points',
+    'Draw 2 cards',
+  ]);
 });

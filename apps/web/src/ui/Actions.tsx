@@ -10,6 +10,7 @@ import {
   leftToChoose,
   lookLabel,
   question,
+  sharedStart,
   spreadLabel,
   startName,
   thingName,
@@ -153,7 +154,7 @@ export function StageBody({ stage, ...body }: Body & { stage: Stage }) {
             {stage.choices.map((c) => (
               <ChoiceButton key={JSON.stringify(c.picks)} choice={c} onGesture={onGesture}>
                 <ChoiceIcon choice={c} facet={stage.facet} names={names} />
-                {choiceLabel(stage.facet, c, names, faction)}
+                {choiceLabel(stage.facet, c, names, faction, sharedStart(stage.choices))}
                 {stage.facet === 'target' && <Danger option={c.options[0]} />}
               </ChoiceButton>
             ))}
