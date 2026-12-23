@@ -30,7 +30,7 @@ export function PlayedCard({ card, onOpen, isLow }: Props) {
   const { suit, name } = getCard(card);
   const isChosen = decision !== null && draft.steps.some((s) => s.action === action);
   const look = isChosen
-    ? 'bg-ink text-panel board-piece-can'
+    ? 'bg-ink text-panel board-piece-on'
     : canUse
       ? 'bg-panel board-piece-can'
       : 'bg-panel';

@@ -4,6 +4,7 @@ import { cardArt } from '../lib/art.ts';
 import { cardThing, type Marks, type Thing } from '../lib/choose.ts';
 import { suitName } from '../lib/names.ts';
 import { Cost, cardText } from './CardFace.tsx';
+import { ChosenMark } from './icons.tsx';
 import { useGrab } from './useDrag.ts';
 
 export interface HandProps {
@@ -33,7 +34,7 @@ export function Hand({ cards, pile, header, marks, isUseful, disabled, onThing, 
           <h2 className="font-heading text-lg leading-none">
             Your hand <span className="font-sans text-sm">({cards.length})</span>
           </h2>
-          {cards.some((card) => isUseful(cardThing(card))) && (
+          {cards.some((card) => isUseful(cardThing(card)) && !isChosen(marks, card)) && (
             <p className="text-xs">The cards with a violet edge can be used now</p>
           )}
         </div>
@@ -53,6 +54,9 @@ export function Hand({ cards, pile, header, marks, isUseful, disabled, onThing, 
     </section>
   );
 }
+
+const isChosen = ({ chosen, amounts }: Marks, card: CardId) =>
+  chosen.has(cardThing(card)) || (amounts.get(cardThing(card))?.value ?? 0) > 0;
 
 /** Held like a real hand: the outer cards lean outwards and lie a little lower. Never so far that they are hard to read. */
 function fanned(i: number, cards: number): CSSProperties {
@@ -84,7 +88,7 @@ function HandCard({
   const card = getCard(id);
   const thing = cardThing(id);
   const grab = useGrab(thing);
-  const chosen = marks.chosen.has(thing) || (marks.amounts.get(thing)?.value ?? 0) > 0;
+  const chosen = isChosen(marks, id);
   const words = (
     <>
       <strong className="font-semibold">
@@ -117,13 +121,14 @@ function HandCard({
         disabled={useful && disabled}
         aria-pressed={useful ? chosen : undefined}
         className={`hand-card block cursor-pointer overflow-hidden rounded-lg shadow-md disabled:cursor-not-allowed ${
-          useful ? 'hand-card-useful' : ''
-        } ${chosen ? 'hand-card-chosen' : ''}`}
+          chosen ? 'hand-card-chosen' : useful ? 'hand-card-useful' : ''
+        }`}
         onClick={() => (useful ? onThing(thing) : onRead(id))}
       >
         {face}
         {!useful && <span className="sr-only">, read the card</span>}
       </button>
+      {chosen && <ChosenMark className="-top-5 -left-2 size-6" />}
       {!failed && (
         <span aria-hidden="true" className="hand-zoom">
           <img src={cardArt(id)} alt="" className="w-full rounded-xl" />
