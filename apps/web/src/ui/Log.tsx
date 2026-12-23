@@ -63,6 +63,7 @@ export function Log({ groups, seats, you, shown: isShown, hidden, onLookBack, on
               type="button"
               className="cursor-pointer text-xs underline underline-offset-2 max-lg:min-h-9"
               aria-pressed={recent}
+              data-since=""
               onClick={() => setRecent(!recent)}
             >
               {recent ? 'Show the whole game' : 'Show since your last turn'}
@@ -86,7 +87,7 @@ export function Log({ groups, seats, you, shown: isShown, hidden, onLookBack, on
             else if (el.scrollTop < lastTop.current) isAtEnd.current = false;
             lastTop.current = el.scrollTop;
           }}
-          className="fades relative grid min-h-0 flex-1 content-start gap-2 overflow-y-auto p-3 text-sm lg:@max-h-18:hidden"
+          className="fades relative grid min-h-0 flex-1 content-start gap-2 overflow-y-auto p-3 text-sm lg:[@container(height<6rem)]:hidden"
         >
           {shown.map((g) => (
             <Group

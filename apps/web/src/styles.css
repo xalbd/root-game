@@ -356,7 +356,15 @@ svg:not([data-in-forests]) > g > .forest-names {
 /* Until you do something, the summary of what the others did stands in for the log and a hand shown before. */
 @media (width >= 64rem) {
   [data-part="log"][data-acted] > [data-recap] {
+    flex-shrink: 99;
     min-height: 7rem;
+  }
+  /* After that, the last few lines of the log are in sight too. */
+  [data-part="log"][data-acted] > [data-recap] ~ [data-log] {
+    flex-basis: 9rem;
+    [data-since] {
+      display: none;
+    }
   }
   [data-part="log"][data-acted]:has([data-shown-hands]) > [data-recap],
   [data-part="log"]:has([data-shown-hands]) > [data-instead-of-log],
