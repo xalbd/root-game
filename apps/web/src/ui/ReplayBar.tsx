@@ -43,20 +43,32 @@ export function ReplayBar({ past, played, names, settingUp, now }: Props) {
     return () => clearTimeout(timer);
   }, [playing, asking, past, at]);
 
+  // The slider has its own arrow keys.
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.target instanceof HTMLInputElement || e.altKey || e.ctrlKey || e.metaKey) return;
+      if (e.key === 'ArrowLeft' && at > 0) go(at - 1);
+      if (e.key === 'ArrowRight') go(at + 1);
+    };
+    addEventListener('keydown', onKey);
+    return () => removeEventListener('keydown', onKey);
+  });
+
   const { turn } = past.view;
   const when = settingUp ? 'Setup' : `Turn ${turn.number}, ${names.seat(turn.seat)}, ${PHASES[turn.phase]}`;
   return (
     <section
       aria-label="Looking back"
-      className="flex min-h-12 flex-wrap items-center gap-x-3 gap-y-1 rounded-lg border-2 border-dashed border-ink bg-panel px-3 py-1"
+      className="flex min-h-12 flex-wrap items-center gap-x-3 gap-y-1 rounded-lg border-2 border-dashed border-ink bg-panel px-3 py-1 lg:h-10 lg:min-h-0 lg:flex-nowrap lg:py-0 lg:[&_.btn]:min-h-7.5 lg:[&_.btn]:py-0"
     >
-      <h2 className="font-bold">Looking back</h2>
-      <p className="min-w-52 text-sm">{when}</p>
+      <h2 className="font-bold whitespace-nowrap lg:font-heading lg:text-xl lg:leading-none">Looking back</h2>
+      <p className="min-w-52 text-sm lg:truncate">{when}</p>
       <div className="flex gap-1">
         <button
           type="button"
           className="btn w-10 px-0"
           aria-label="One step back"
+          title="One step back (left arrow key)"
           disabled={at === 0}
           onClick={() => go(at - 1)}
         >
@@ -65,7 +77,13 @@ export function ReplayBar({ past, played, names, settingUp, now }: Props) {
         <button type="button" className="btn w-20" onClick={() => setPlaying(!playing)}>
           {playing ? 'Pause' : 'Play'}
         </button>
-        <button type="button" className="btn w-10 px-0" aria-label="One step on" onClick={() => go(at + 1)}>
+        <button
+          type="button"
+          className="btn w-10 px-0"
+          aria-label="One step on"
+          title="One step on (right arrow key)"
+          onClick={() => go(at + 1)}
+        >
           ▶
         </button>
       </div>
@@ -79,10 +97,10 @@ export function ReplayBar({ past, played, names, settingUp, now }: Props) {
         value={at}
         onChange={(e) => go(Number(e.target.value))}
       />
-      <p className="text-sm">
+      <p className="text-sm lg:whitespace-nowrap">
         Now: <strong className="font-semibold">{now.title}</strong>
       </p>
-      <button type="button" className="btn btn-main" onClick={backToNow}>
+      <button type="button" className="btn btn-main whitespace-nowrap" onClick={backToNow}>
         Back to now
       </button>
     </section>
