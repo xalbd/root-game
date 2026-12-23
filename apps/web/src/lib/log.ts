@@ -12,6 +12,13 @@ export function spliceLog(log: PublicLogEntry[], part: RoomState['log']): Public
 export const isSettingUp = (log: PublicLogEntry[]): boolean =>
   !log.some((entry) => 'events' in entry && entry.events.some((e) => e.type === 'phaseStarted'));
 
+/** They haven't had a turn yet, or are in the first one of the game. */
+export const isNewToTheTable = (log: PublicLogEntry[], turn: number, seat: Seat): boolean =>
+  turn === 1 ||
+  !log.some(
+    (entry) => 'events' in entry && entry.events.some((e) => e.type === 'phaseStarted' && e.seat === seat),
+  );
+
 /** Versions of the actions that a later undo took back. */
 export function undoneVersions(log: PublicLogEntry[]): Set<number> {
   const undone = new Set<number>();

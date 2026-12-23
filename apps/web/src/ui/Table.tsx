@@ -8,7 +8,14 @@ import { marksFor, mentions, noMarks, stageOf, type Thing } from '../lib/choose.
 import { closeDetail, closeDetails, toggleDetail, useDetails } from '../lib/details.ts';
 import { goalOf } from '../lib/goal.ts';
 import { lastDeed } from '../lib/lastDeed.ts';
-import { groupLog, isSettingUp, type LogGroup, sinceLastTurn, wouldUndo } from '../lib/log.ts';
+import {
+  groupLog,
+  isNewToTheTable,
+  isSettingUp,
+  type LogGroup,
+  sinceLastTurn,
+  wouldUndo,
+} from '../lib/log.ts';
 import { makeNames } from '../lib/names.ts';
 import { nearWin } from '../lib/nearWin.ts';
 import { changesFor } from '../lib/recap.ts';
@@ -51,6 +58,7 @@ import { useIsPhone } from './useIsPhone.ts';
 import { useKeepFocus } from './useKeepFocus.ts';
 import { useTight } from './useTight.ts';
 import { WhyNotHere } from './WhyNot.tsx';
+import { YourFaction } from './YourFaction.tsx';
 
 const onThing = (thing: Thing) => gesture({ type: 'thing', thing });
 
@@ -191,7 +199,7 @@ export function Table({ room, view: current }: { room: RoomState; view: PlayerVi
           ? ''
           : isListed && decision
             ? `scroll-pb-14 lg:min-h-36 lg:shrink lg:[&~*]:shrink-[99] ${isBegun ? '' : 'lg:fades'}` // the log makes way for it, and its last row covers nothing
-            : 'lg:max-h-[40%] lg:shrink-0'
+            : `lg:shrink-0 ${decision ? 'lg:max-h-[40%]' : 'lg:max-h-1/2'}`
       }`}
       data-part="actions"
       // What happened on a long turn needs scrolling, and has nothing else in it to focus.
@@ -366,6 +374,15 @@ export function Table({ room, view: current }: { room: RoomState; view: PlayerVi
               onWatch={since ? () => lookBack(since.version, true) : null}
             />
           )}
+        {!isReading &&
+          !isChoosing &&
+          !past &&
+          !view.battle &&
+          !fought &&
+          own &&
+          isNewToTheTable(log, view.turn.number, own.seat) && (
+            <YourFaction id={own.faction} isCramped={isListed && !!decision} />
+          )}
         {!isPhone && shownHands}
         <Log
           hidden={isFighting}
@@ -410,9 +427,9 @@ function TopBar({ room, undo }: { room: RoomState; undo: ReactNode }) {
         <div
           id="links"
           popover="auto"
-          className="note fixed inset-auto top-14 right-3 w-80 max-h-[80dvh] max-w-[90vw] overflow-y-auto p-4 lg:top-auto lg:bottom-77 lg:max-h-[calc(100dvh-20rem)] text-ink shadow-lg"
+          className="note fixed inset-auto top-14 right-3 w-80 max-h-[80dvh] max-w-[90vw] overflow-y-auto p-4 lg:top-auto lg:bottom-80 lg:w-xl lg:max-h-[calc(100dvh-21rem)] lg:p-5 text-ink shadow-lg"
         >
-          <div className="grid gap-4">
+          <div className="grid gap-4 lg:grid-cols-2 lg:gap-6 lg:*:content-start">
             <HowToPlayButton className="btn w-fit lg:hidden" />
             <RoomLink code={room.code} />
             {room.you !== null && <PersonalLink code={room.code} />}

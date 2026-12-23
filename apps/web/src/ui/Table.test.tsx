@@ -668,3 +668,17 @@ describe('the lobby', () => {
     expect(button('Start the game').disabled).toBe(false);
   });
 });
+
+describe('how your faction plays', () => {
+  const sheet = () => screen.queryByRole('region', { name: 'Marquise de Cat' });
+  test('is there to read from the start, until it is closed', () => {
+    show(roomFor(realGame(), 0));
+    expect(sheet()?.textContent).toContain('Buildings score when you place them');
+    fireEvent.click(within(sheet() as HTMLElement).getByRole('button', { name: 'Show the log' }));
+    expect(sheet()).toBeNull();
+  });
+  test('is not shown to spectators', () => {
+    show(roomFor(realGame(), null));
+    expect(sheet()).toBeNull();
+  });
+});
