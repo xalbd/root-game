@@ -1,4 +1,4 @@
-import { CHARACTERS, type VagabondSummary } from '@root/engine';
+import { CHARACTERS, POINTS_FOR_AIDING_ALLY, STEPS, type VagabondSummary } from '@root/engine';
 import { count } from '../../lib/names.ts';
 import type { FactionUi } from '../types.ts';
 import { VagabondBoard } from './Board.tsx';
@@ -98,6 +98,16 @@ export const vagabond: FactionUi = {
   },
   explains,
   parts,
+  scores: [
+    { what: 'Quests of the same suit, 1st to 4th', points: [1, 2, 3, 4] },
+    { what: 'Each item from a ruin', points: [1] },
+    {
+      what: 'Each step up with a faction',
+      points: [STEPS.indifferent, STEPS.friendly1, STEPS.friendly2].map((step) => step?.points ?? 0),
+    },
+    { what: 'Each aid to an ally', points: [POINTS_FOR_AIDING_ALLY] },
+    { what: 'Each hostile piece you remove in battle on your turn', points: [1] },
+  ],
   basics: [
     {
       title: 'Points',

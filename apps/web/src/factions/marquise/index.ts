@@ -1,4 +1,4 @@
-import type { MarquiseSummary } from '@root/engine';
+import { MARQUISE_TRACKS, type MarquiseSummary } from '@root/engine';
 import type { FactionUi } from '../types.ts';
 import { MarquiseBoard } from './Board.tsx';
 import { explains, parts } from './explains.ts';
@@ -65,6 +65,11 @@ export const marquise: FactionUi = {
       : [{ name: 'The keep is gone', text: "Field Hospitals can't be used any more" }],
   explains,
   parts,
+  scores: (['sawmill', 'workshop', 'recruiter'] as const).map((name) => ({
+    what: { sawmill: 'Sawmills', workshop: 'Workshops', recruiter: 'Recruiters' }[name],
+    piece: { kind: 'building', name },
+    points: MARQUISE_TRACKS.points[name],
+  })),
   basics: [
     {
       title: 'Points',

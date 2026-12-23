@@ -6,7 +6,8 @@ import { BASICS } from './basics.ts';
 const LAW_CHAPTER = { marquise: '6', eyrie: '7', alliance: '8', vagabond: '9' } as Record<string, string>;
 
 test.each(OFFERED_FACTIONS)('the rules sheet says how the %s score, from their own chapter', (id) => {
-  const { basics = [] } = factionUi(id);
+  const { basics = [], scores = [] } = factionUi(id);
+  expect(scores.length).toBeGreaterThan(0);
   expect(basics.map((b) => b.title).slice(0, 3)).toEqual(['Points', 'Your turn', 'Good to know']);
   for (const { law } of basics) expect(law.split('.')[0]).toBe(LAW_CHAPTER[id]);
 });

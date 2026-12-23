@@ -1,4 +1,4 @@
-import type { AllianceSummary } from '@root/engine';
+import { type AllianceSummary, SYMPATHY_TRACK } from '@root/engine';
 import type { FactionUi } from '../types.ts';
 import { AllianceBoard } from './Board.tsx';
 import { AllianceDetails } from './Details.tsx';
@@ -69,6 +69,13 @@ export const alliance: FactionUi = {
   ],
   explains,
   parts,
+  scores: [
+    {
+      what: 'Sympathy',
+      piece: { kind: 'token', name: 'sympathy' },
+      points: SYMPATHY_TRACK.points,
+    },
+  ],
   basics: [
     {
       title: 'Points',
