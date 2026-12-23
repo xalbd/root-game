@@ -152,6 +152,10 @@ export function Table({ room, view: current }: { room: RoomState; view: PlayerVi
   const isLow = useIsLow();
   // Then the result is what matters, and the last battle makes way for it.
   const isOver = view.winners.length > 0 && !past;
+  // Nothing that was open for reading may cover how the game ended. It can be opened again.
+  useEffect(() => {
+    if (isOver) closeDetails();
+  }, [isOver]);
   // The piles stay low for as long as the battle is shown, so that what is below them keeps its room.
   const hasTray = !isPhone && !isOver && (view.battle !== null || fought !== null);
   const latest = groups.findLast((g) => g.kind !== 'turn');
@@ -207,8 +211,8 @@ export function Table({ room, view: current }: { room: RoomState; view: PlayerVi
       ref={dock}
       aria-label="Your actions"
       className={`note relative grid min-h-0 min-w-0 content-start gap-2 overflow-y-auto p-2.5 max-lg:border-ink ${
-        view.winners.length > 0 && !past
-          ? ''
+        isOver
+          ? 'lg:min-h-32' // who won and what next, also with a board open
           : isListed && decision
             ? `scroll-pb-14 lg:min-h-36 lg:shrink lg:[&~*]:shrink-[99] ${isBegun ? '' : 'lg:fades'}` // the log makes way for it, and its last row covers nothing
             : `lg:shrink-0 ${decision ? '' : 'lg:max-h-1/2'}`
