@@ -55,7 +55,7 @@ export function Recap({ log, you, seats, names, nearWins, onWatch, isCramped }: 
         </p>
       ))}
       {recap.losses && (
-        <p className="recap-line font-semibold" {...pointsAt(recap.losses.places)}>
+        <p className="recap-line" data-to-you {...pointsAt(recap.losses.places)}>
           {recap.losses.text}
         </p>
       )}
@@ -75,8 +75,8 @@ export function Recap({ log, you, seats, names, nearWins, onWatch, isCramped }: 
                 {did.length === 0 && <span className="text-muted">, nothing on the map</span>}
               </p>
               <ul>
-                {did.map(({ text, places }) => (
-                  <li key={text} className="recap-line" {...pointsAt(places)}>
+                {did.map(({ text, places, isToYou }) => (
+                  <li key={text} className="recap-line" data-to-you={isToYou} {...pointsAt(places)}>
                     <WithCards text={text} />
                   </li>
                 ))}

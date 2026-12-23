@@ -60,6 +60,11 @@ export function Board({
     [map, layout],
   );
   const [from, to] = [marks.arrow?.from, marks.arrow?.to].map((x) => (x ? clearingOfThing(x) : null));
+  // How many to take from each clearing is written where the tags of what changed would be.
+  const isTaking = [...marks.amounts.keys()].some((x) => x.startsWith('clearing:'));
+  const tags = isTaking ? null : changes;
+  // What changed since your last turn is written where the dice of a battle that is over still lie.
+  const dice = tags && battleAt === null ? null : fight;
   // Then the rest of the map steps back.
   const hasPlaces = [...marks.legal].some((x) => /^(clearing|forest):/.test(x));
   const isOpen = (id: ClearingId) =>
@@ -120,15 +125,14 @@ export function Board({
               chosen={marks.chosen.has(clearingThing(place.id))}
               amount={marks.amounts.get(clearingThing(place.id))}
               battle={place.id === battleAt}
-              thrown={place.id === fight?.at && fight.rolls !== null}
+              thrown={place.id === dice?.at && dice.rolls !== null}
               onChoose={() => onThing(clearingThing(place.id))}
             />
           )
         );
       })}
-      {/* How many to take from each clearing is written in the same place. */}
-      {changes && marks.amounts.size === 0 && <ChangeTags {...{ changes, view, layout }} />}
-      {fight && <ThrownDice {...{ fight, names }} at={layout.at(fight.at)} />}
+      {tags && <ChangeTags {...{ changes: tags, view, layout }} />}
+      {dice && <ThrownDice {...{ fight: dice, names }} at={layout.at(dice.at)} />}
       {deed && <DeedMoves {...{ deed, map, view, layout }} />}
       <Motions key={time} {...{ map, view, layout, log }} />
       {battleAt && <HitPieces {...{ view, names }} id={battleAt} at={layout.at(battleAt)} />}
