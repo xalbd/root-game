@@ -36,6 +36,8 @@
   --color-board-orange: #ee6f28;
   --color-board-blue: #263a8a;
   --color-board-green: #1f6e39;
+  /* The lines on the printed green are so light that they need more of the plain colour over them. */
+  --board-veil-green: 72%;
   --color-board-grey: #434d5a;
   --color-track: light-dark(#e9d9b4, #3f3728);
   --color-track-space: light-dark(#fbf6e9, #3f3728);
@@ -448,6 +450,15 @@ svg:not([data-in-forests]) > g > .forest-names {
   /* Two lines of what somebody did, and the one thing to do. */
   [data-squeeze~="3"] > [data-part="actions"]:has([data-just-now]) {
     min-height: 8rem;
+  }
+  /* Rather than half of a sentence. The card can be read by pointing at it, and the log has the rest. */
+  [data-squeeze~="3"] [data-just-now] {
+    p ~ p {
+      display: none;
+    }
+    img {
+      width: 3.25rem;
+    }
   }
 }
 /* Nor does what is left of one in a low window. */

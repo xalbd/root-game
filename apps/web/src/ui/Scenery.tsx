@@ -6,6 +6,7 @@ import {
   grovePines,
   groves,
   type Layout,
+  lakePoints,
   line,
   PATH_WIDTH,
   pebbles,
@@ -27,6 +28,8 @@ export function Scenery({ map, layout }: { map: MapInfo; layout: Layout }) {
   const forests = forestShapes(map, layout);
   const river = riverPoints(map, layout);
   const water = line(river);
+  const lake = lakePoints(map, layout);
+  const shore = lake.length > 0 ? `${line(lake)}z` : undefined;
   const ways = map.paths.map(([a, b]) => line([layout.at(a), layout.at(b)])).join('');
   const crags = rocks(map, layout);
   // Those in front of one hide its foot.
@@ -73,8 +76,19 @@ export function Scenery({ map, layout }: { map: MapInfo; layout: Layout }) {
       {groves(layout).map(({ x, y }) => (
         <use key={`${x},${y}`} href="#grove" x={x} y={y} />
       ))}
+      <path d={shore} stroke="var(--color-forest-edge)" strokeWidth={22} />
+      <path d={shore} stroke="var(--color-meadow)" strokeWidth={18} />
+      <path d={shore} stroke="var(--color-river-edge)" strokeWidth={4} />
       <path d={water} stroke="var(--color-river-edge)" strokeWidth={RIVER_WIDTH + 4} />
       <path d={water} stroke="var(--color-river)" strokeWidth={RIVER_WIDTH} />
+      <path d={shore} fill="var(--color-river)" />
+      {/* Ripples along the shore. */}
+      <path
+        d={line(beside(lake, () => 12))}
+        stroke="var(--color-river-light)"
+        strokeWidth={2}
+        strokeDasharray="26 34 48 22 12 60"
+      />
       {/* The current, near both banks. */}
       {[
         [-8, '38 24 10 60 22 34'],
