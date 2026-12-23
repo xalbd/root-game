@@ -2,6 +2,8 @@ import { type RefObject, useLayoutEffect } from 'react';
 
 /** Smaller than this, text can't be read. Then it scrolls. */
 const SMALLEST = 0.78;
+/** Down to here, reading is no effort. */
+const EASY = 0.87;
 
 /**
  * Marks an element with `data-tight` when what is in it doesn't fit, so that its parts can take less room. If that isn't
@@ -17,9 +19,15 @@ export function useTight(ref: RefObject<HTMLElement | null>) {
       el.style.removeProperty('--tight');
       if (!isCut()) return;
       el.dataset.tight = '';
-      for (let zoom = 0.97; isCut() && zoom >= SMALLEST; zoom -= 0.03)
-        el.style.setProperty('--tight', `${zoom}`);
-      if (isCut()) el.dataset.tight = 'most';
+      const shrinkTo = (smallest: number) => {
+        for (let zoom = 0.97; isCut() && zoom >= smallest; zoom -= 0.03)
+          el.style.setProperty('--tight', `${zoom}`);
+      };
+      shrinkTo(EASY);
+      if (!isCut()) return;
+      el.dataset.tight = 'most';
+      el.style.removeProperty('--tight');
+      shrinkTo(SMALLEST);
     };
     measure();
     addEventListener('resize', measure);

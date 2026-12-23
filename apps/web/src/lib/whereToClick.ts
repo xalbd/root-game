@@ -9,6 +9,9 @@ import { asksWhom, isOnTable } from './onTable.ts';
 const ownCards = (card: string, view: PlayerView) =>
   view.hand.includes(card) ? 'in your hand' : 'beside your hand';
 
+/** Without what follows a colon, which is what it leads to. */
+export const clickOnBoard = (label: string) => `Click “${label.split(':')[0]}” on your board.`;
+
 const ON_BOARD = 'what has a violet edge on your board';
 const PLACE = /^a (clearing|forest) with/;
 
@@ -54,7 +57,7 @@ export function whereToClick(d: Decision, view: PlayerView, names: Names): strin
   const [only] = options;
   const own = view.seats.find((s) => s.seat === view.you);
   if (options.length === 1 && only && own && factionUi(own.faction).onBoard?.includes(only.action))
-    return `Click “${only.label}” on your board.`;
+    return clickOnBoard(only.label);
   const from = [...new Set(options.map((o) => o.from?.at === 'clearing' && o.from.clearing))];
   const isMove = options.every((o) => o.subject?.type === 'warrior' && o.to?.at === 'clearing');
   if (isMove && from.length === 1 && from[0])

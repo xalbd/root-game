@@ -30,7 +30,7 @@ export const daylight: FrameHandler = {
       seat,
       kind: 'turn.action',
       lawRef: '9.5',
-      prompt: 'Exhaust items to take actions, or end your turn.',
+      prompt: 'Exhaust items (turn them face down) to act, or end your turn.',
       options: [...parts.flatMap((p) => p.options), { id: 'end', action: 'end', label: 'End turn' }],
       unavailable: parts.flatMap((p) => p.unavailable),
     });

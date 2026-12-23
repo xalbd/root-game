@@ -14,7 +14,7 @@ import { firstTurnHint, setupHint } from '../lib/firstTurn.ts';
 import type { Names } from '../lib/names.ts';
 import { isAnsweredOnTheTable, isThingOnTable, offTable } from '../lib/onTable.ts';
 import { isOnlyNextStep, promptOf } from '../lib/prompt.ts';
-import { whereToClick, whereToClickNext, whereToClickThem } from '../lib/whereToClick.ts';
+import { clickOnBoard, whereToClick, whereToClickNext, whereToClickThem } from '../lib/whereToClick.ts';
 import { Others, StageBody, title } from './Actions.tsx';
 import { cardText } from './CardFace.tsx';
 import { Mistake } from './Mistake.tsx';
@@ -50,7 +50,7 @@ export function Question(props: Props) {
     isBegun || stage.at === 'spread'
       ? null
       : listed.length === 0 && isOnlyNextStep(decision)
-        ? `Click “${decision.options[0]?.label}” on your board.`
+        ? clickOnBoard(decision.options[0]?.label ?? '')
         : whereToClick(decision, view, names);
   // The bar along the top asks it in large print, where there is room for that.
   const next =
