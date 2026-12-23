@@ -46,6 +46,7 @@ export const aid: TurnAction = {
   take(c, seat, o, param) {
     if (o.target === undefined) throw new Error(`${o.id} is not about a player`);
     exhaust(c, seat, pickedItems(readyItems(c, seat), 1, param));
+    c.emit({ type: 'named', seat, name: 'Aid' });
     giveCard(c, seat, subjectCard(o), { zone: 'hand', seat: o.target });
     c.push('vagabond.aid', 'item', { to: o.target } satisfies Aided);
   },

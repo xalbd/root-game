@@ -55,7 +55,7 @@ test('four players see how everyone stands, and the Vagabond slips out of the fo
 test('a whole game with all four factions', async ({ meet }) => {
   test.setTimeout(600_000);
   const { cats, players } = await startGameOfFour(meet);
-  const over = cats.page.getByRole('heading', { name: / won the game$/ });
+  const over = cats.page.getByRole('heading', { name: / won( the game)?$/ });
   const scoresFor = (p: Person) => Promise.all(NAMES.map((name) => scoreOf(p, name)));
 
   for (let i = 0; !(await over.isVisible()); i++) {

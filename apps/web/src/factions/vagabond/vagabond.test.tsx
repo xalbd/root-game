@@ -181,6 +181,6 @@ test('the log tells about aid and relationships', () => {
   const aid = decisionOf(game).options.find((o) => o.action === 'aid');
   if (!aid) throw new Error('nobody to aid');
   const lines = texts(act(game, aid.id, ['start-tea']));
-  expect(lines).toContain('Ana aided Ben.');
-  expect(lines).toContain('Ana and Ben: now Friendly 1.');
+  expect(lines.some((x) => /^Aid: Ana gave Ben .+\.$/.test(x))).toBe(true);
+  expect(lines).toContain("Ana's relationship with Ben is now Friendly 1.");
 });

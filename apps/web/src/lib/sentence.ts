@@ -40,6 +40,7 @@ export function sentence(e: PublicEvent, names: Names, previous?: PublicEvent): 
     case 'itemsChanged':
       return changeSentence(e, names);
     case 'ruinRemoved':
+      if (previous?.type === 'itemMoved' && previous.from.zone === 'ruin') return null;
       return `The ruin in ${clearing(e.at)} is gone.`;
     case 'cardCrafted':
       return `${seat(e.seat)} crafted ${card(e.card)}.`;
