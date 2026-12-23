@@ -64,7 +64,10 @@ export const alliance: FactionUi = {
     }
   },
   sentence,
-  ability: () => ({ name: 'Guerrilla War', text: 'Deals the higher roll when defending' }),
+  abilities: () => [
+    { name: 'Outrage', text: 'Others pay a card to enter or remove sympathy' },
+    { name: 'Guerrilla War', text: 'Deals the higher roll when defending' },
+  ],
   explains,
   basics: [
     {

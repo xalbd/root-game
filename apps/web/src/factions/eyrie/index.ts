@@ -57,9 +57,10 @@ export const eyrie: FactionUi = {
       : null,
   notable: (e) => (e.type === 'turmoil' ? 'Fell into turmoil' : null),
   sentence,
-  ability(summary) {
+  abilities(summary) {
     const { leader } = summary as EyrieSummary;
-    return leader && { name: LEADERS[leader].name, text: LEADERS[leader].ability };
+    const lords = { name: 'Lords of the Forest', text: 'Rules a clearing when tied for most' };
+    return leader ? [lords, { name: LEADERS[leader].name, text: LEADERS[leader].ability }] : [lords];
   },
   explains,
   basics: [

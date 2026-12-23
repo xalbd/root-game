@@ -168,8 +168,8 @@ function DecreeColumn({
         note={now?.obstacle}
       >
         <span className="grid flex-1 text-center leading-tight">
-          <span className="font-heading text-sm">{COLUMNS[column]}</span>
-          <span className="text-[0.6875rem] font-normal text-balance whitespace-normal">
+          <span className="font-heading text-sm leading-4.5">{COLUMNS[column]}</span>
+          <span className="text-[0.6875rem] leading-3 font-normal text-balance whitespace-normal">
             {now ? (now.obstacle ? '✕ Not possible now' : '✓ Possible now') : HOW[column]}
           </span>
         </span>

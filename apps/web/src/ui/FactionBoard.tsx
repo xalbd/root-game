@@ -18,9 +18,9 @@ export function FactionBoard({
   instead?: ReactNode;
 }) {
   const { seat } = props;
-  const { name, ability: abilityOf, Board } = factionUi(seat.faction);
+  const { name, abilities: abilitiesOf, Board } = factionUi(seat.faction);
   const way = wayToWin(seat, props.view, props.names);
-  const ability = abilityOf?.(seat.summary);
+  const abilities = abilitiesOf?.(seat.summary) ?? [];
   return (
     <>
       <div className="flex h-7 items-center gap-2 text-white">
@@ -48,10 +48,14 @@ export function FactionBoard({
             {way.text}
           </p>
         )}
-        {Board && !way && ability && (
-          <p className="line-clamp-2 min-w-0 text-[0.6875rem] leading-3.25" title={ability.text}>
-            <strong className="font-semibold">{ability.name}:</strong> {ability.text}
-          </p>
+        {Board && !way && (
+          <ul className="min-w-0 text-[0.6875rem] leading-3.25">
+            {abilities.map(({ name, text }) => (
+              <li key={name} className="truncate" title={text}>
+                <strong className="font-semibold">{name}:</strong> {text}
+              </li>
+            ))}
+          </ul>
         )}
         <Standing {...props} />
         <Score {...props} />

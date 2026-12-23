@@ -5,6 +5,7 @@ import { BoardPart } from '../../ui/board/BoardPart.tsx';
 import { BoardPiece } from '../../ui/board/BoardPiece.tsx';
 import { CraftedBox } from '../../ui/board/CraftedBox.tsx';
 import { Phase } from '../../ui/board/Phase.tsx';
+import { Step } from '../../ui/board/Step.tsx';
 import { spaceState, TrackSpace } from '../../ui/board/TrackSpace.tsx';
 import { useAsked } from '../../ui/board/useAsked.ts';
 import { SuitIcon } from '../../ui/icons.tsx';
@@ -34,21 +35,23 @@ export function MarquiseBoard({ seat, phase, onCard }: PanelProps) {
             <BoardAction action="craft" step="1st">
               Craft
             </BoardAction>
-            <BoardAction action="battle" step="2nd">
-              Battle
-            </BoardAction>
+            <span className="col-span-2 flex items-center gap-0.5">
+              <Step order="2nd" /> Up to 3 actions, in any order:
+            </span>
+            <BoardAction action="battle">Battle</BoardAction>
             <BoardAction action="move">March</BoardAction>
             <BoardAction action="recruit">Recruit</BoardAction>
             <BoardAction action="build">Build</BoardAction>
             <BoardAction action="overwork">Overwork</BoardAction>
             {isMarching ? (
-              // As high as the space for a card, which can't be used during a March.
-              <span className="col-span-3 grid *:justify-center">
+              // In the place of the space for a card, which can't be used during a March.
+              <span className="grid *:justify-center">
                 <MoveOn isTurn />
               </span>
             ) : (
-              <BoardAction action="extraAction" className="board-space col-span-3">
-                <SuitIcon suit="bird" className="size-4" /> Bird card here: 1 more action
+              <BoardAction action="extraAction" className="board-space">
+                <SuitIcon suit="bird" className="size-4" /> <span className="sr-only">Bird card: </span>+1
+                action
               </BoardAction>
             )}
           </div>
