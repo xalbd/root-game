@@ -1,8 +1,10 @@
 import type { ClearingId } from '@root/engine';
 import { memo } from 'react';
-import { CLEARING, chance } from './boardGeometry.ts';
+import { CLEARING, chance, type Point } from './boardGeometry.ts';
 
-const TUFTS = 11;
+const TUFTS = 13;
+/** Building slots, with a little room around them, lie in here. */
+const onSlots = ({ x, y }: Point) => y > 16 && Math.abs(x) < 74;
 /** Where the pieces stand there is bare earth: grass and stones are only along the rim. */
 const places = (id: ClearingId) =>
   Array.from({ length: TUFTS }, (_, i) => {
@@ -15,7 +17,7 @@ const places = (id: ClearingId) =>
       isStone: chance(seed + 3) < 0.35,
       size: 0.8 + chance(seed + 4) * 0.5,
     };
-  });
+  }).filter((place) => !onSlots(place));
 
 /** What grows in a clearing, so faint that it can't be taken for a piece. */
 export const Turf = memo(({ id }: { id: ClearingId }) => (

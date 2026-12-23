@@ -159,6 +159,7 @@ export function question(
     case 'action':
       return 'What do you want to do?';
     case 'from':
+      if (options.every((o) => o.from?.at === 'hand')) return `${label.replace(/ from$/, '')} from whom?`;
       return `${label}${to ? ` to ${to}` : ''} from which clearing?`;
     case 'to': {
       const card =
@@ -220,7 +221,7 @@ export function choiceLabel(
     case 'from':
     case 'to': {
       const place = example[facet];
-      if (facet === 'to' && place?.at === 'hand') return names.seat(place.seat);
+      if (place?.at === 'hand') return names.seat(place.seat);
       return place ? upper(placeName(place, names)) + noteOf(options) : example.label;
     }
     case 'target':

@@ -3,7 +3,7 @@ import { factionUi } from '../factions/index.ts';
 import type { Deed } from '../lib/lastDeed.ts';
 import { usePointedAt } from '../lib/pointedAt.ts';
 import type { Changes } from '../lib/recap.ts';
-import { besideForest, between, CLEARING, clearingRim, type Layout } from './boardGeometry.ts';
+import { besideForest, between, CLEARING, clearingRim, LABEL_HEIGHT, type Layout } from './boardGeometry.ts';
 import { PieceShape } from './PieceIcon.tsx';
 import { FigureShape } from './PlayerMark.tsx';
 
@@ -45,13 +45,24 @@ export function ChangeTags({ changes, view, layout }: { changes: Changes } & Pic
   const factionAt = (seat: Seat) => view.seats.find((s) => s.seat === seat)?.faction ?? '';
   return [...changes].map(([id, all]) => {
     const { x, y } = layout.at(id);
-    // Two rows may hide the name of the clearing below.
+    // One row leaves the name of the clearing below in sight.
     const perRow = all.length > 4 ? Math.ceil(all.length / 2) : all.length;
     const rows = Math.ceil(all.length / perRow);
     const [width, height] = [perRow * 56 + 4, rows * 26 + 2];
     // On the lower edge of the clearing, but never off the board.
     const left = Math.min(x - CLEARING.width / 2, layout.width - width - 2);
-    const top = Math.min(y + CLEARING.height / 2 - 10, layout.height - height - 3);
+    const low = Math.min(y + CLEARING.height / 2 - 10, layout.height - height - 3);
+    const isOverName = view.clearings.some(({ id: other }) => {
+      const name = layout.at(other);
+      const [nameLeft, nameTop] = [
+        name.x - CLEARING.width / 2,
+        name.y - CLEARING.height / 2 - LABEL_HEIGHT / 2,
+      ];
+      return (
+        nameTop > y && nameTop < low + height && nameLeft < left + width && nameLeft + LABEL_HEIGHT * 2 > left
+      );
+    });
+    const top = isOverName ? low - (rows - 1) * 26 : low;
     return (
       <g key={id} data-changed={id} transform={`translate(${left} ${top + 14})`} pointerEvents="none">
         <rect y={-14} width={width} height={height} rx={14} fill="#1c1c1c" stroke="#fff" strokeWidth={2} />
