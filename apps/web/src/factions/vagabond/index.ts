@@ -99,7 +99,7 @@ export const vagabond: FactionUi = {
   explains,
   parts,
   scores: [
-    { what: 'Quests of the same suit, 1st to 4th', points: [1, 2, 3, 4] },
+    { what: 'Quests of the same suit, or draw 2 cards', points: [1, 2, 3, 4] },
     { what: 'Each item from a ruin', points: [1] },
     {
       what: 'Each step up with a faction',

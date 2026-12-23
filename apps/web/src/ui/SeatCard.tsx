@@ -115,14 +115,15 @@ export function SeatName({
   isWide = false,
   isLong = false,
 }: Pick<SeatProps, 'seat' | 'view' | 'names' | 'onOpen'> & {
-  /** There may be room for twenty letters. If not, it gives way before what the board says. */
+  /** There may be room for twenty letters. If not, it gives way before what the board says, down to a few letters. */
   isLong?: boolean;
   /** The whole line around it can be clicked too. */
   isWide?: boolean;
 }) {
   const name = names.seat(seat.seat);
+  const givesWay = isLong && name.length > 7;
   return (
-    <h3 className={`min-w-0 leading-tight font-semibold ${isLong ? 'shrink-[99]' : 'shrink-0'}`}>
+    <h3 className={`leading-tight font-semibold ${givesWay ? 'min-w-14 shrink-[99]' : 'min-w-0 shrink-0'}`}>
       <button
         type="button"
         className={`${isLong ? 'max-w-full align-bottom' : 'max-w-28'} cursor-pointer truncate underline decoration-current/50 underline-offset-3 hover:decoration-current max-lg:min-h-8 max-lg:max-w-44 ${isWide ? 'after:absolute after:inset-0' : 'relative z-20'}`}
@@ -286,7 +287,7 @@ function Gain({ score }: { score: number }) {
       aria-hidden="true"
       // Not as text, which would run into the score for whatever reads that.
       data-by={signed(last.by)}
-      className="score-gain before:content-[attr(data-by)] absolute top-0 left-full ml-0.75 rounded-full bg-white px-1 text-sm/6 text-[#1c1c1c] shadow"
+      className="score-gain z-10 before:content-[attr(data-by)] absolute top-0 left-full ml-0.75 rounded-full bg-white px-1 text-sm/6 text-[#1c1c1c] shadow"
     />
   );
 }
