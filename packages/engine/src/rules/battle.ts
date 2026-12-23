@@ -126,6 +126,7 @@ function roll(c: Ctx, b: Battle) {
     defender: b.defender,
     dice,
     hits: { attacker: hits(b.sides.attacker), defender: hits(b.sides.defender) },
+    ...(defenseless && { defenseless }),
   });
 }
 

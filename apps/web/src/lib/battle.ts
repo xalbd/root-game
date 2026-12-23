@@ -7,28 +7,34 @@ export const STEPS = ['Ambush', 'Dice', 'Effects', 'Hits'] as const;
 const STEP_OF: Record<string, number> = { beforeRoll: 1, roll: 1, afterRoll: 2, count: 2, hits: 3, end: 3 };
 export const stepOf = ({ stage }: BattleView): number => STEP_OF[stage] ?? 0;
 
-/** A battle that is over, from the log. */
-export interface FoughtBattle {
+/** The last battle, from the log. */
+export interface LoggedBattle {
   attacker: Seat;
   defender: Seat;
   at: ClearingId;
-  /** Null if an ambush ended it before the roll. */
+  /** Null before the roll, or if an ambush ended the battle before it. */
   rolls: { attacker: SideRoll; defender: SideRoll } | null;
+  /** The defender could not fight back, which costs them an extra hit (Law 4.3.5.2). */
+  defenseless: boolean;
   events: PublicEvent[];
+  isOver: boolean;
+  /** The version it started with, which tells it from any other. */
+  begun: number;
 }
 
-/** The battle that ended with the last thing that happened, if one did. `played` is without what was taken back. */
-export function justFought(played: PublicLogEntry[]): FoughtBattle | null {
+/** The battle that goes on, or that ended with the last thing that happened. `played` is without what was taken back. */
+export function latestBattle(played: PublicLogEntry[]): LoggedBattle | null {
   const latest = positionsIn(played).at(-1);
   const events = played.flatMap((e) =>
     'events' in e ? e.events.map((event) => ({ event, version: e.version })) : [],
   );
-  const end = events.findLastIndex(({ event }) => event.type === 'battleEnded');
-  if (events[end]?.version !== latest) return null;
-  const start = events.findLastIndex(({ event }, i) => i < end && event.type === 'battleStarted');
+  const start = events.findLastIndex(({ event }) => event.type === 'battleStarted');
   const first = events[start]?.event;
   if (first?.type !== 'battleStarted') return null;
-  const during = events.slice(start, end).map(({ event }) => event);
+  const end = events.findIndex(({ event }, i) => i > start && event.type === 'battleEnded');
+  const isOver = end >= 0;
+  if (isOver && events[end]?.version !== latest) return null;
+  const during = events.slice(start, isOver ? end : undefined).map(({ event }) => event);
   const rolled = during.find((e) => e.type === 'diceRolled');
   const counted = during.find((e) => e.type === 'hitsCounted');
   const side = (name: 'attacker' | 'defender', roll: Omit<SideRoll, 'ignored'>): SideRoll => {
@@ -44,8 +50,25 @@ export function justFought(played: PublicLogEntry[]): FoughtBattle | null {
     rolls: rolled
       ? { attacker: side('attacker', rolled.hits.attacker), defender: side('defender', rolled.hits.defender) }
       : null,
+    defenseless: rolled?.defenseless ?? false,
     events: during,
+    isOver,
+    begun: events[start]?.version ?? 0,
   };
+}
+
+/** What a side of this battle has lost so far. */
+export function lossesOf({ events }: LoggedBattle, seat: Seat) {
+  const removed = events.flatMap((e) =>
+    e.type === 'piecesRemoved' && e.cause === 'battle' ? e.pieces.filter((p) => p.seat === seat) : [],
+  );
+  const pieces = [...Map.groupBy(removed, (p) => `${p.kind}:${p.name}`).values()].flatMap((same) =>
+    same[0] ? [{ ...same[0], count: same.reduce((n, p) => n + p.count, 0) }] : [],
+  );
+  const items = events.flatMap((e) =>
+    e.type === 'itemsChanged' && e.seat === seat && e.damaged ? e.ids : [],
+  ).length;
+  return { pieces, items };
 }
 
 export const hitsOf = ({ capped, extra, ignored }: SideRoll) => Math.max(0, capped + extra - ignored);

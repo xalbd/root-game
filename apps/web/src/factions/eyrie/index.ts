@@ -89,8 +89,10 @@ export const eyrie: FactionUi = {
       'You couldn’t carry out an order, so your Decree is emptied and your Daylight ends. A new leader puts a Loyal Vizier in two of its columns.',
   },
   soon: {
-    addToDecree:
-      'The cards from your last turns are still in the Decree, and all of it has to be done again. Add what you can do this turn and later ones.',
+    addToDecree: ({ summary }) =>
+      Object.values((summary as EyrieSummary).decree).some((orders) => orders.some((o) => o.card !== null))
+        ? 'The cards from your last turns are still in the Decree, and all of it has to be done again. Add what you can do this turn and later ones.'
+        : 'Your Decree starts again with only the Loyal Viziers. Add what you can do this turn and later ones.',
   },
   firstTurn: {
     'eyrie.add':

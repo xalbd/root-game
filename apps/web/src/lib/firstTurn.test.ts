@@ -27,6 +27,24 @@ test('in the two turns after it, the most important of what is new', () => {
   expect(firstTurnHint(asked('turn.action', 'spread'), viewAt(2, 15))).toBeNull();
 });
 
+test('what is worth knowing can depend on how things stand', () => {
+  const at = (seat: number, summary: object, options: object[]) => {
+    const view = viewAt(seat, seat + 5, seat);
+    Object.assign(view.seats[seat] as object, { summary });
+    return firstTurnHint({ kind: 'x', options } as unknown as Decision, view);
+  };
+  const decree = (...cards: (string | null)[]) => ({
+    decree: { recruit: cards.map((card) => ({ card, done: false })), move: [], battle: [], build: [] },
+  });
+  expect(at(1, decree(null), [{ action: 'addToDecree' }])).toContain('starts again');
+  expect(at(1, decree(null, 'sappers-1'), [{ action: 'addToDecree' }])).toContain('are still in the Decree');
+
+  const aid = (status: string) => at(3, { relationships: { 0: { status } } }, [{ action: 'aid', target: 0 }]);
+  expect(aid('indifferent')).toContain('scores 1 point');
+  expect(aid('friendly1')).toContain('in the same turn');
+  expect(aid('hostile')).toBeNull();
+});
+
 test('nothing about a question that explains itself', () => {
   expect(firstTurnHint(asked('hand.discard'), viewAt(2, 3))).toBeNull();
 });

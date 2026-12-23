@@ -122,7 +122,21 @@ export const vagabond: FactionUi = {
   soon: {
     quest: 'A quest scores 1 point for each quest of its suit you have done, or draws 2 cards.',
     explore: 'Exploring a ruin scores 1 point, and you keep the item you find.',
-    aid: 'Aid the same faction again to become friends and score. In return, you may take an item they crafted.',
+    // Law 9.2.9.1 and 9.2.9.3.3.
+    aid: ({ summary }, options) => {
+      const { relationships } = summary as VagabondSummary;
+      const sees = new Set(
+        options.flatMap((o) =>
+          o.target === undefined ? [] : [relationships[o.target]?.status ?? 'indifferent'],
+        ),
+      );
+      const item = 'You may also take an item they crafted.';
+      if (sees.has('indifferent'))
+        return `One Aid makes an indifferent faction friendly, and scores 1 point. ${item}`;
+      return sees.has('friendly1') || sees.has('friendly2')
+        ? `To improve a relationship further, Aid them several times in the same turn. ${item}`
+        : null;
+    },
   },
   firstTurn: {
     'vagabond.slip': 'You have only one piece, and you act where it stands.',

@@ -60,7 +60,12 @@ export function sentence(e: PublicEvent, names: Names, previous?: PublicEvent): 
       const [high, low] = [Math.max(...e.dice), Math.min(...e.dice)];
       return [
         `Dice: ${high} and ${low}.`,
-        hitSentence(`${seat(e.attacker)} attacks`, hasSwords(e.attacker), e.hits.attacker),
+        hitSentence(
+          `${seat(e.attacker)} attacks`,
+          hasSwords(e.attacker),
+          e.hits.attacker,
+          e.defenseless ? seat(e.defender) : undefined,
+        ),
         hitSentence(`${seat(e.defender)} defends`, hasSwords(e.defender), e.hits.defender),
       ].join(' ');
     }
@@ -188,11 +193,17 @@ function repeated(run: PublicEvent[], names: Names): string {
   return cards[0] ? cardSentence(cards[0], names, what) : '';
 }
 
-function hitSentence(who: string, isArmed: boolean, { rolled, capped, extra }: Hits): string {
+function hitSentence(
+  who: string,
+  isArmed: boolean,
+  { rolled, capped, extra }: Hits,
+  defenseless?: string,
+): string {
   const notes = [
     capped < rolled &&
       `only ${capped} of the ${rolled} rolled, limited by ${isArmed ? 'undamaged swords' : 'warriors there'}`,
-    extra > 0 && `includes ${extra} extra`,
+    extra > 0 &&
+      `includes ${extra} extra${defenseless ? `, ${extra > 1 ? '1 ' : ''}because ${defenseless} is defenseless` : ''}`,
   ].filter(Boolean);
   return `${who} for ${count(capped + extra, 'hit')}${notes.length ? ` (${notes.join('; ')})` : ''}.`;
 }

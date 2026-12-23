@@ -50,6 +50,15 @@ describe('sentences', () => {
       'Dice: 3 and 1. Ana attacks for 3 hits (only 2 of the 3 rolled, limited by warriors there; includes 1 extra). Ben defends for 1 hit.',
     );
   });
+  test('an extra hit says that the defender could not fight back', () => {
+    const hits = {
+      attacker: { rolled: 1, capped: 1, extra: 1 },
+      defender: { rolled: 0, capped: 0, extra: 0 },
+    };
+    expect(
+      say({ type: 'diceRolled', attacker: 0, defender: 1, dice: [1, 0], hits, defenseless: true }),
+    ).toContain('Ana attacks for 2 hits (includes 1 extra, because Ben is defenseless).');
+  });
   test('moving someone else’s warriors says whose they are', () => {
     expect(
       say({

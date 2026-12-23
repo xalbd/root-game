@@ -251,6 +251,7 @@ describe('a pawn that fights with items', () => {
   });
   test('law 9.2.4: without a sword he is defenseless', () => {
     expect(hits(duel(1, [0, 0], 'tea'))?.attacker.extra).toBe(2); // and birds always add one
+    expect(duel(1, [0, 0], 'tea').find('diceRolled')).toMatchObject([{ defenseless: true }]);
     expect(hits(duel(1, [0, 0], 'sword'))?.attacker.extra).toBe(1);
   });
   test('law 9.2.7: he chooses what is damaged, and ignores hits once nothing is left', () => {

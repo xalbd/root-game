@@ -19,5 +19,11 @@ export function firstTurnHint(d: Decision, view: PlayerView): string | null {
   const round = Math.ceil(number / view.seats.length);
   if (round === 1) return firstTurn?.[d.kind === 'turn.action' ? phase : d.kind] ?? null;
   if (round > LAST_ROUND) return null;
-  return Object.entries(soon).find(([action]) => d.options.some((o) => o.action === action))?.[1] ?? null;
+  for (const [action, hint] of Object.entries(soon)) {
+    const options = d.options.filter((o) => o.action === action);
+    if (options.length === 0) continue;
+    const text = typeof hint === 'string' ? hint : hint(own, options);
+    if (text !== null) return text;
+  }
+  return null;
 }

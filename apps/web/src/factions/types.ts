@@ -128,8 +128,8 @@ export interface FactionUi {
    * may use.
    */
   firstTurn?: Record<string, string>;
-  /** For the turns right after that: what is worth knowing about an action, the most important one first. */
-  soon?: Record<string, string>;
+  /** For the turns right after that: what is worth knowing about an action, the most important one first. Null for nothing. */
+  soon?: Record<string, string | ((seat: SeatView, options: Option[]) => string | null)>;
   /** What it can do that no other faction can, in a few words for its own board. */
   ability?: (summary: unknown) => { name: string; text: string } | null;
   /** Which one of its kind they play, to go with the faction's name. */

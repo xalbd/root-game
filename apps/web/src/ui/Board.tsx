@@ -1,6 +1,7 @@
 import type { ClearingId, MapInfo, PlayerView } from '@root/engine';
 import type { PublicLogEntry } from '@root/protocol';
 import { useMemo, useRef } from 'react';
+import type { LoggedBattle } from '../lib/battle.ts';
 import { clearingOfThing, clearingThing, type Marks, type Thing } from '../lib/choose.ts';
 import { MAP } from '../lib/drop.ts';
 import type { Deed } from '../lib/lastDeed.ts';
@@ -14,6 +15,7 @@ import { HitPieces } from './HitPieces.tsx';
 import { ChangeTags, DeedMoves, DeedPlaces, PointedPlaces } from './LastDeed.tsx';
 import { Motions } from './Motions.tsx';
 import { Paths, Scenery } from './Scenery.tsx';
+import { ThrownDice } from './ThrownDice.tsx';
 import { useDrop } from './useDrag.ts';
 import { useIsNarrow } from './useIsNarrow.ts';
 
@@ -23,6 +25,7 @@ interface Props {
   names: Names;
   marks: Marks;
   battleAt: ClearingId | null;
+  fight: LoggedBattle | null;
   /** False when there is nothing for this viewer to choose. */
   active: boolean;
   onThing: (thing: Thing) => void;
@@ -35,7 +38,19 @@ interface Props {
 /** Below this width in pixels, text on the landscape board would be too small to read. */
 const NARROW = 600;
 
-export function Board({ map, view, names, marks, battleAt, active, onThing, log, deed, changes }: Props) {
+export function Board({
+  map,
+  view,
+  names,
+  marks,
+  battleAt,
+  fight,
+  active,
+  onThing,
+  log,
+  deed,
+  changes,
+}: Props) {
   const ref = useRef<SVGSVGElement>(null);
   const narrow = useIsNarrow(ref, NARROW);
   const layout = useMemo(() => layoutFor(map, narrow), [map, narrow]);
@@ -81,6 +96,7 @@ export function Board({ map, view, names, marks, battleAt, active, onThing, log,
               chosen={marks.chosen.has(clearingThing(place.id))}
               amount={marks.amounts.get(clearingThing(place.id))}
               battle={place.id === battleAt}
+              thrown={place.id === fight?.at && fight.rolls !== null}
               onChoose={() => onThing(clearingThing(place.id))}
             />
           )
@@ -96,6 +112,7 @@ export function Board({ map, view, names, marks, battleAt, active, onThing, log,
       ))}
       {/* How many to take from each clearing is written in the same place. */}
       {changes && marks.amounts.size === 0 && <ChangeTags {...{ changes, view, layout }} />}
+      {fight && <ThrownDice {...{ fight, names }} at={layout.at(fight.at)} />}
       {deed && <DeedMoves {...{ deed, map, view, layout }} />}
       <Motions key={time} {...{ map, view, layout, log }} />
       {battleAt && <HitPieces {...{ view, names }} id={battleAt} at={layout.at(battleAt)} />}

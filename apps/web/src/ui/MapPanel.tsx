@@ -1,6 +1,7 @@
 import { type ClearingId, getMap, type PlayerView } from '@root/engine';
 import type { PublicLogEntry } from '@root/protocol';
 import { useEffect, useRef } from 'react';
+import type { LoggedBattle } from '../lib/battle.ts';
 import type { Marks, Thing } from '../lib/choose.ts';
 import type { Deed } from '../lib/lastDeed.ts';
 import { showMapAsText, useMapAsText } from '../lib/mapAsText.ts';
@@ -15,6 +16,8 @@ interface Props {
   names: Names;
   marks: Marks;
   battleAt: ClearingId | null;
+  /** The battle that goes on or just ended. */
+  fight: LoggedBattle | null;
   active: boolean;
   onThing: (thing: Thing) => void;
   log: PublicLogEntry[];
@@ -24,7 +27,18 @@ interface Props {
 }
 
 /** The map, drawn or as text. */
-export function MapPanel({ view, names, marks, battleAt, active, onThing, log, deed, changes }: Props) {
+export function MapPanel({
+  view,
+  names,
+  marks,
+  battleAt,
+  fight,
+  active,
+  onThing,
+  log,
+  deed,
+  changes,
+}: Props) {
   const asText = useMapAsText((s) => s.on);
   const map = getMap(view.mapId);
   const panel = useRef<HTMLElement>(null);
@@ -64,7 +78,10 @@ export function MapPanel({ view, names, marks, battleAt, active, onThing, log, d
         {asText ? (
           <MapTable map={map} view={view} names={names} />
         ) : (
-          <Board map={map} {...{ view, names, marks, battleAt, active, onThing, log, deed, changes }} />
+          <Board
+            map={map}
+            {...{ view, names, marks, battleAt, fight, active, onThing, log, deed, changes }}
+          />
         )}
       </div>
       <ScoreTrack view={view} names={names} />
