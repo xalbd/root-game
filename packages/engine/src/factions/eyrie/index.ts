@@ -6,7 +6,7 @@ import { score } from '../../rules/score.ts';
 import { birdsong } from './birdsong.ts';
 import { drawCount, eveningPoints } from './board.ts';
 import { daylight } from './daylight.ts';
-import { birdsIn, currentColumn, isDone, ordersIn } from './decree.ts';
+import { currentColumn, isDone, ordersIn } from './decree.ts';
 import { hooks, leadersLeft } from './leaders.ts';
 import { setup } from './setup.ts';
 import {
@@ -19,6 +19,7 @@ import {
   ownOf,
   redact,
 } from './state.ts';
+import { turmoilCost } from './turmoil.ts';
 
 /** Law 7.6. */
 const evening: FrameHandler = {
@@ -46,7 +47,7 @@ function summary(g: Game, seat: Seat): EyrieSummary {
     current: (now && currentColumn(g, seat)) || null,
     points: eveningPoints(g, seat),
     draw: drawCount(g, seat),
-    turmoilCost: birdsIn(g, seat),
+    turmoilCost: turmoilCost(g, seat),
   };
 }
 

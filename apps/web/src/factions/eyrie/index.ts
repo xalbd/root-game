@@ -52,7 +52,9 @@ export const eyrie: FactionUi = {
     return `This makes you fall into turmoil: ${turmoilText(summary as EyrieSummary)}`;
   },
   meaning: ({ options }, { summary }) =>
-    options.some((o) => o.action === 'turmoil') ? `Turmoil: ${turmoilText(summary as EyrieSummary)}` : null,
+    options.some((o) => o.action === 'turmoil')
+      ? `${options.every((o) => o.action === 'turmoil') ? 'Turmoil' : 'If you fall into turmoil'}: ${turmoilText(summary as EyrieSummary)}`
+      : null,
   notable: (e) => (e.type === 'turmoil' ? 'Fell into turmoil' : null),
   sentence,
   ability(summary) {

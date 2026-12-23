@@ -1,6 +1,7 @@
 import { getMap } from '@root/engine';
 import { describe, expect, test } from 'vitest';
 import {
+  besideFirst,
   besideForest,
   between,
   CLEARING,
@@ -14,6 +15,7 @@ import {
   pines,
   rimTrees,
   riverPoints,
+  spotFor,
 } from './boardGeometry.ts';
 
 const map = getMap('autumn');
@@ -98,4 +100,30 @@ test('an arrow from a forest starts at the pawn and stops at the rim', () => {
   expect(to.x).toBeCloseTo(300 - CLEARING.width / 2 - 10);
   // In a clearing that nearly touches it, there is no room for one.
   expect(besideForest({ x: 0, y: 0 }, { x: 40, y: 0 })[1]).toEqual({ x: 0, y: 0 });
+});
+
+describe('where warriors stand', () => {
+  const three = [0, 1, 2];
+  test('up to three of one army stand side by side', () => {
+    expect(besideFirst({ 2: 3 }, three)).toEqual(new Map([[2, [-36, -72]]]));
+    expect(besideFirst({ 1: 3 }, three)).toEqual(new Map([[1, [36, -36]]]));
+    expect(besideFirst({ 0: 1 }, three)).toEqual(new Map([[0, []]]));
+  });
+  test('more, or those without room beside another army, are a crowd with a number', () => {
+    expect(besideFirst({ 0: 4 }, three).has(0)).toBe(false);
+    const full = besideFirst({ 0: 2, 1: 1, 2: 2 }, three);
+    expect([full.has(0), full.has(1), full.has(2)]).toEqual([false, true, false]);
+  });
+  test('nobody stands on anybody else', () => {
+    for (const all of [[0, 1], three, [0, 1, 2, 3]])
+      for (let n = 0; n < 4 ** all.length; n++) {
+        const warriors = Object.fromEntries(all.map((s) => [s, Math.floor(n / 4 ** s) % 4]));
+        const beside = besideFirst(warriors, all);
+        const spots = all.flatMap((s) =>
+          warriors[s] ? [0, ...(beside.get(s) ?? [])].map((x) => x + spotFor(s, all).x) : [],
+        );
+        const sorted = spots.toSorted((a, b) => a - b);
+        for (const [i, x] of sorted.entries()) if (i) expect(x - (sorted[i - 1] ?? 0)).toBeGreaterThan(27);
+      }
+  });
 });

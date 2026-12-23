@@ -40,8 +40,16 @@ describe('turmoil', () => {
     expect(summaryOf(eyrieIn('birdsong', () => {})).current).toBeNull();
   });
   test('the cost is known before', () => {
-    const s = eyrieIn('daylight', (x) => order(x, 'build', 'armorers-1', 'make-tea-1'));
-    expect(summaryOf(s).turmoilCost).toBe(3);
+    const costWith = (score: number) =>
+      summaryOf(
+        eyrieIn('daylight', (x) => {
+          order(x, 'build', 'armorers-1', 'make-tea-1');
+          Object.assign(x.seats[0] ?? {}, { score });
+        }),
+      ).turmoilCost;
+    expect(costWith(10)).toBe(3);
+    // Nobody loses more than they have.
+    expect(costWith(2)).toBe(2);
   });
   test('the question doesn’t ask for what is impossible', () => {
     expect(eyrieIn('daylight', () => {}).decision().prompt).toBe(

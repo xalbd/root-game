@@ -6,6 +6,7 @@ import { actionSpot } from '../lib/drop.ts';
 import { clearingNumber, count, type Names, suitName, warriors } from '../lib/names.ts';
 import {
   armiesOf,
+  besideFirst,
   CLEARING,
   clearingRim,
   LABEL_HEIGHT,
@@ -63,6 +64,7 @@ export function Clearing({
   const dropping = drop['data-dropping'];
   const armies = armiesOf(view);
   const size = warriorSize(armies.length);
+  const apart = besideFirst(clearing.warriors, armies);
   const pawns = pawnsAt(view, clearing.id);
   const present = view.seats.flatMap(({ seat }) => {
     const pieces = piecesOf(clearing, seat, names);
@@ -130,6 +132,7 @@ export function Clearing({
                   count={n}
                   size={size}
                   lean={x > 0 ? -1 : 1}
+                  beside={apart.get(seat)}
                 />
               </Foe>
             )}
@@ -142,7 +145,8 @@ export function Clearing({
         const n = clearing.warriors[seat] ?? 0;
         const { x, y } = spotFor(seat, armies);
         return (
-          n > 1 && (
+          n > 1 &&
+          !apart.has(seat) && (
             <g key={seat} pointerEvents="none" transform={`translate(${x} ${y})`}>
               <Count n={n} size={size} />
             </g>
