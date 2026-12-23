@@ -75,7 +75,7 @@ export function sentence(e: PublicEvent, names: Names, previous?: PublicEvent): 
     case 'scored':
       return e.points < 0
         ? `${seat(e.seat)} lost ${count(-e.points, 'point')} to ${e.reason}.`
-        : `${seat(e.seat)} scored ${count(e.points, 'point')} for ${e.reason}.`;
+        : `${seat(e.seat)} scored ${count(e.points, 'point')} for ${e.reason}${e.reason.endsWith('!') ? '' : '.'}`;
     case 'victoryChanged':
       return e.victory.type === 'coalition'
         ? `${seat(e.seat)} formed a coalition with ${seat(e.victory.with)}.`
@@ -225,7 +225,7 @@ function changeSentence({ seat, ids, damaged, exhausted }: Of<'itemsChanged'>, n
   const [who, what] = [names.seat(seat), count(ids.length, 'item')];
   if (damaged) return `${who} damaged ${what}.`;
   if (damaged === false)
-    return `${who} repaired ${what}${exhausted === false ? ' and turned them face up' : ''}.`;
+    return `${who} repaired ${what}${exhausted === false ? ` and turned ${ids.length === 1 ? 'it' : 'them'} face up` : ''}.`;
   return exhausted === false ? `${who} turned ${what} face up.` : null;
 }
 function itemSentence({ item, from, to }: Of<'itemMoved'>, { seat, clearing }: Names): string | null {

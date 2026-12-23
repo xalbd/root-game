@@ -15,6 +15,16 @@ test('everyone is in sight on a laptop', async ({ meet }) => {
   }
 });
 
+test('against one opponent, their board says what they can do', async ({ meet }) => {
+  const { cats, birds } = await openGame(meet);
+  const { page } = cats;
+  await page.setViewportSize({ width: 1440, height: 900 });
+  const board = page.locator('[data-part="players"]');
+  await expect(board.getByText('Lords of the Forest:')).toBeVisible();
+  expect(await below(cats, '[data-part="players"]'), 'nothing cut off').toBeLessThanOrEqual(1);
+  await expect(birds.page.locator('[data-part="players"]').getByText('Field Hospitals:')).toBeVisible();
+});
+
 test('the log comes back when the window does', async ({ meet }) => {
   const { cats } = await openGame(meet);
   await cats.page.setViewportSize({ width: 1440, height: 900 });

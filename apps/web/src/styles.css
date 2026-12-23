@@ -334,6 +334,24 @@ svg:not([data-in-forests]) > g > .forest-names {
   --text-base: calc(1rem * var(--tight, 1));
   --text-2xl: calc(1.5rem * var(--tight, 1));
 }
+/* What is only said where there is room for it. */
+.if-roomy {
+  display: none;
+}
+@media (width >= 64rem) {
+  [data-roomy] .if-roomy:not(.crafted-text) {
+    display: grid;
+  }
+  [data-roomy="cards"] .crafted-list {
+    > :has(.crafted-text) {
+      flex-basis: 100%;
+    }
+    .crafted-text {
+      display: block;
+      padding: 0.125rem 0.375rem 0.25rem;
+    }
+  }
+}
 /* What the score above it says as well. */
 [data-tight] [data-way]:not([data-near]),
 [data-tight="most"] [data-way]:not([data-way="dominance"]) {

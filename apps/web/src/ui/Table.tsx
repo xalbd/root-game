@@ -117,7 +117,8 @@ export function Table({ room, view: current }: { room: RoomState; view: PlayerVi
   }, [step, isMine]);
   const dock = useRef<HTMLElement>(null);
   const seatList = useRef<HTMLOListElement>(null);
-  useTight(seatList);
+  // Always the same for four players, instead of coming and going.
+  useTight(seatList, view.seats.length < 4);
   const column = useRef<HTMLDivElement>(null);
   useSqueeze(column);
   useKeepFocus(dock, `${decision?.id} ${draft.look} ${draft.steps.length} ${draft.amount}`);

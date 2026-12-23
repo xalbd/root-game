@@ -1,4 +1,12 @@
-import type { CardId, HeldItem, PlayerView, Seat, SeatView, Suit } from '@root/engine';
+import {
+  type CardId,
+  findCard,
+  type HeldItem,
+  type PlayerView,
+  type Seat,
+  type SeatView,
+  type Suit,
+} from '@root/engine';
 import { useState } from 'react';
 import { factionUi } from '../factions/index.ts';
 import type { PanelProps } from '../factions/types.ts';
@@ -94,8 +102,24 @@ export function SeatCard(props: SeatProps) {
       </div>
       <div className="grid grid-cols-[minmax(0,1fr)] gap-1 overflow-clip rounded-md bg-parchment px-1.5 pb-1 lg:gap-0.75 lg:pb-0.5">
         <SeatFacts {...props} />
+        <Abilities {...props} />
       </div>
     </li>
+  );
+}
+
+/** What only this faction can do, where there is room to say it. */
+function Abilities({ seat, settingUp }: Pick<SeatProps, 'seat' | 'settingUp'>) {
+  const abilities = factionUi(seat.faction).abilities?.(seat.summary, settingUp) ?? [];
+  if (abilities.length === 0) return null;
+  return (
+    <ul className="if-roomy -mx-1.5 mt-0.5 border-t border-line px-1.75 pt-1 text-xs leading-snug">
+      {abilities.map(({ name, text }) => (
+        <li key={name}>
+          <strong className="font-semibold">{name}:</strong> {text}
+        </li>
+      ))}
+    </ul>
   );
 }
 
@@ -345,6 +369,7 @@ function CraftedList({ items, play, onCard }: Pick<SeatView, 'items' | 'play'> &
       {play.map((card) => (
         <li key={card} className="min-w-7">
           <CardChip card={card} onOpen={onCard} />
+          <span className="if-roomy crafted-text text-xs leading-snug">{findCard(card)?.text}</span>
         </li>
       ))}
     </ul>
