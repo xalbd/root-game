@@ -85,6 +85,7 @@
   /* As on the printed Autumn map: dark pines on brown earth, and clearings among trees in the colour of their suit. */
   --color-meadow: light-dark(#a98a62, #3a3024);
   --color-forest: light-dark(#35493f, #1a2822);
+  --color-forest-edge: light-dark(#5b5a3c, #141d18);
   --color-on-forest: #fff8ea;
   --color-pine: light-dark(#4d6f5e, #2c4539);
   --color-pine-dark: light-dark(#41604f, #263b31);

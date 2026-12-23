@@ -1,5 +1,6 @@
 import type { MapInfo, Suit } from '@root/engine';
 import {
+  clearingRim,
   forestShapes,
   grovePines,
   groves,
@@ -17,6 +18,9 @@ import {
   turnedTrees,
 } from './boardGeometry.ts';
 
+/** How much wider it is than what lies in it. */
+const EARTH = { path: 25, river: 21, clearing: 19 };
+
 const line = (points: Point[]) => `M${points.map((p) => `${p.x.toFixed(1)} ${p.y.toFixed(1)}`).join('L')}`;
 
 /** Everything on the board that never changes: forests, river and paths. */
@@ -24,6 +28,7 @@ export function Scenery({ map, layout }: { map: MapInfo; layout: Layout }) {
   const forests = forestShapes(map, layout);
   const river = riverPoints(map, layout);
   const water = line(river);
+  const ways = map.paths.map(([a, b]) => line([layout.at(a), layout.at(b)])).join('');
   const crags = rocks(map, layout);
   // Those in front of one hide its foot.
   const isBesideCrags = (p: Tree) =>
@@ -36,7 +41,30 @@ export function Scenery({ map, layout }: { map: MapInfo; layout: Layout }) {
           <path key={f.id} d={`${line(f.outline)}z`} />
         ))}
       </g>
+      {/* Bare earth between the woods, with a shadow at its edge: paths, banks and the surroundings of clearings. */}
+      {(['var(--color-forest-edge)', 'var(--color-meadow)'] as const).map((earth, i) => (
+        <g key={earth} stroke={earth} fill={earth} clipPath="url(#woods)">
+          <path d={ways} strokeWidth={PATH_WIDTH + EARTH.path - 5 * i} />
+          <path d={water} fill="none" strokeWidth={RIVER_WIDTH + EARTH.river - 5 * i} />
+          {map.clearings.map(({ id }) => {
+            const { x, y } = layout.at(id);
+            return (
+              <path
+                key={id}
+                d={clearingRim(id, EARTH.clearing - 2.5 * i)}
+                stroke="none"
+                transform={`translate(${x} ${y})`}
+              />
+            );
+          })}
+        </g>
+      ))}
       <defs>
+        <clipPath id="woods">
+          {forests.map((f) => (
+            <path key={f.id} d={`${line(f.outline)}z`} />
+          ))}
+        </clipPath>
         <g id="grove">
           <Crag x={70} y={90} size={1.1} />
           <Crag x={235} y={190} size={0.8} />
