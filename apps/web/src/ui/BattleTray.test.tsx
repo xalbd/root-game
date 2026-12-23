@@ -132,3 +132,17 @@ test('an ambush is named until the battle is over, with what it did', () => {
   expect(told(play(asked, 'ambush:ambush-fox-1'), 0)).toContain('Ben played an ambush, but you cancelled it');
   expect(told(play(asked, 'decline'), 0)).toContain('Ben played an ambush: 2 hits');
 });
+
+test('after an ambush, saving warriors is asked below a few lines', () => {
+  const start = structuredClone(realGame());
+  const place = start.state.board.c1;
+  if (!place) throw new Error('no such clearing');
+  place.warriors = { 0: 4, 1: 2 };
+  start.state.hands[1] = ['ambush-bird-1'];
+  const hit = play(play(play(play(start, 'recruit'), 'battle:c1:1'), 'ambush:ambush-bird-1'), 'decline');
+  expect(hit.state.pending[0]?.kind).toBe('marquise.hospitals');
+  show(roomFor(hit, 0));
+  expect(screen.getByRole('region', { name: 'Battle' }).textContent).toBe(
+    'You attack Ben in Fox 1Ben played an ambush: 2 hits.You lost 2 warriors.',
+  );
+});

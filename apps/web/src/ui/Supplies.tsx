@@ -1,4 +1,4 @@
-import { type CardId, findCard, type Item, itemSupply, type PlayerView } from '@root/engine';
+import { type CardId, findCard, type Item, type PlayerView } from '@root/engine';
 import type { ReactNode } from 'react';
 import { cardArt } from '../lib/art.ts';
 import { type Detail, toggleDetail } from '../lib/details.ts';
@@ -7,9 +7,9 @@ import { count, itemName } from '../lib/names.ts';
 import { CardBack } from './CardBack.tsx';
 import { reads } from './CardZoom.tsx';
 import { ItemIcon } from './icons.tsx';
+import { ITEMS } from './MapItems.tsx';
 import { useDrop } from './useDrag.ts';
 
-const ITEMS = Object.entries(itemSupply) as [Item, number][];
 /** Without its lower half while there is less room. */
 const CARD = 'h-26.5 w-19 rounded-md low:h-11.5 low:object-cover low:object-top';
 
@@ -30,7 +30,8 @@ export function Supplies({ view, low }: { view: PlayerView; low: boolean }) {
       </div>
       <ul
         aria-label="Items left to craft"
-        className="flex justify-between gap-1 px-3 py-1.5 max-lg:panel lg:rounded-lg lg:bg-[#0003]"
+        // A map with room for them has them, as printed.
+        className="lg:in-[:root:has([data-map-items])]:hidden flex justify-between gap-1 px-3 py-1.5 max-lg:panel lg:rounded-lg lg:bg-[#0003]"
       >
         {ITEMS.map(([item, start]) => (
           <Items

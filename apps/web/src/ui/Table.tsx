@@ -198,7 +198,7 @@ export function Table({ room, view: current }: { room: RoomState; view: PlayerVi
     />
   );
   // Then what is asked is about what came of it, such as saving warriors.
-  const isSettled = !view.battle || view.battle.stage === 'end';
+  const isSettled = !view.battle || ['afterAmbush', 'end'].includes(view.battle.stage);
   const tray = !isOver && (
     <BattleTray view={view} names={names} latest={battle} isBrief={isSettled && !!decision} />
   );
