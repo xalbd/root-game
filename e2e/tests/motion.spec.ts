@@ -46,14 +46,14 @@ test('a card that someone draws shows the others only its back', async ({ meet }
       }).observe(document.body, { childList: true, subtree: true });
     });
   }
-  const drawn = cats.log.getByText(/^You drew .*Only you see which|^Ann drew .*Only you see which/);
+  const drawn = cats.log.getByText(/^You drew .*Only you see which/);
   while ((await drawn.count()) === 0) {
     const next = await whoDecides(players);
     await change(players, () => choose(next));
   }
   await expect.poll(async () => (await motions(birds.page)).at(-1)).toBe('hidden');
   // Their own motion can begin a moment after the log has it.
-  const name = ((await drawn.last().textContent()) ?? '').replace(/^(You|Ann) drew (.*?) \(.*$/, '$2');
+  const name = ((await drawn.last().textContent()) ?? '').replace(/^You drew (.*?) \(.*$/, '$1');
   const slug = name
     .toLowerCase()
     .replace(/[^a-z -]/g, '')

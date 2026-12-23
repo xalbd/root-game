@@ -17,7 +17,9 @@ test('four players see how everyone stands, and the Vagabond slips out of the fo
   await change(players, () => map.getByRole('button', { name: /^Forest D\b/ }).click());
 
   for (const p of players) {
-    await expect(p.log).toContainText('Eve plays the Tinker, with boots, a torch, a bag, and a hammer.');
+    await expect(p.log).toContainText(
+      /(Eve plays|You play) the Tinker, with boots, a torch, a bag, and a hammer\./,
+    );
     for (const name of NAMES) await expect(p.seat(name)).toBeInViewport({ ratio: 1 });
     const eve = p.seat('Eve');
     await expect(eve.getByRole('list', { name: 'Open quests' }).getByRole('listitem')).toHaveCount(3);
@@ -38,13 +40,13 @@ test('four players see how everyone stands, and the Vagabond slips out of the fo
     await expect(p.banner).toContainText('Waiting on Eve: deciding whether to slip away');
   await change(players, () => loner.clearing('Fox 6').click());
   for (const p of players)
-    await expect(p.log).toContainText(/Eve moved their pawn from forest [A-G] to Fox 6\./);
+    await expect(p.log).toContainText(/(Eve|You) moved (their|your) pawn from forest [A-G] to Fox 6\./);
 
   await untilActing(loner, players);
   await change(players, () => loner.button(/^Explore the ruin/).click());
   for (const p of players) {
-    await expect(p.log).toContainText(/Eve took .+ from the ruin in Fox 6\./);
-    await expect(p.log).toContainText('Eve scored 1 point for exploring a ruin.');
+    await expect(p.log).toContainText(/(Eve|you) took .+ from the ruin in Fox 6\./);
+    await expect(p.log).toContainText(/(Eve|You) scored 1 point for exploring a ruin\./);
     if (p === loner)
       await expect(p.seat('Eve').getByRole('button', { name: 'Torch, face down' })).toBeVisible();
     else await expect(p.seat('Eve')).toContainText(/Face down\s*Torch/);

@@ -29,5 +29,5 @@ test('a game survives a crash of the server', async ({ meet }) => {
   await expect(cats.actions.getByRole('heading')).toContainText('2 left');
   await cats.button('End turn').click();
   await change(players, () => cats.button('End turn').click());
-  for (const p of players) await expect(p.log).toContainText('Ann drew');
+  for (const p of players) await expect(p.log).toContainText(/(Ann|You) drew/);
 });

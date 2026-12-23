@@ -47,7 +47,8 @@ test('warriors and cards can be dragged, and nobody else sees what is being held
     expect(birds.received.slice(before).filter((text) => text !== 'pong')).toEqual([]);
     await page.mouse.up();
   });
-  for (const p of players) await expect(p.log).toContainText(/Ann moved 1 warrior from Mouse 5 .*to Fox 6/);
+  for (const p of players)
+    await expect(p.log).toContainText(/(Ann|You) moved 1 warrior from Mouse 5 .*to Fox 6/);
 
   // Their hand can be dragged once they are asked for the Decree.
   const decree = birds.actions.getByRole('heading', { name: /card to the Decree/ });

@@ -30,8 +30,8 @@ test('the defender is asked about an ambush while the attacker only sees that th
   }
   await change(players, () => birds.button('No ambush').click());
   for (const p of players) {
-    await expect(p.logInBattle).toContainText('Ann attacked Bob in');
-    await expect(p.logInBattle).toContainText('Bob played no ambush.');
+    await expect(p.logInBattle).toContainText(/(Ann attacked (Bob|you)|You attacked Bob) in/);
+    await expect(p.logInBattle).toContainText(/(Bob|You) played no ambush\./);
     await expect(p.logInBattle).toContainText(/Dice: \d and \d\./);
     await expect(p.page.getByRole('region', { name: /^Battle/ })).toContainText(/(Deals|dealt) \d hits?/);
   }

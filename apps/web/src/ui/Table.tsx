@@ -96,7 +96,7 @@ export function Table({ room, view: current }: { room: RoomState; view: PlayerVi
     };
   }, []);
 
-  const groups = useMemo(() => groupLog(log, names), [log, names]);
+  const groups = useMemo(() => groupLog(log, names, view.you), [log, names, view.you]);
   const settingUp = useMemo(() => isSettingUp(log), [log]);
   const seats = useMemo(() => view.seats.map((s) => s.seat), [view.seats]);
   const isReading = useDetails((s) => s.open.length > 0);
@@ -180,7 +180,7 @@ export function Table({ room, view: current }: { room: RoomState; view: PlayerVi
     <UndoButton
       undo={room.undo}
       version={room.version}
-      action={wouldUndo(everything, view.you, names)?.did}
+      action={wouldUndo(everything, view.you, names, view.you)?.did}
       disabled={disabled}
     />
   );
@@ -318,7 +318,7 @@ export function Table({ room, view: current }: { room: RoomState; view: PlayerVi
             you={view.you}
             seats={view.seats.map((s) => s.seat)}
             names={names}
-            action={wouldUndo(everything, room.undo.request.by, names)}
+            action={wouldUndo(everything, room.undo.request.by, names, view.you)}
             disabled={disabled}
           />
         )}
