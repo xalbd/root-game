@@ -174,7 +174,11 @@ export function Clearing({
       })}
       {aside && <Ground id={clearing.id} grow={3} fill="#141a14" opacity={0.35} pointerEvents="none" />}
       <SuitLabel place={place} />
-      {ruler && <Ruler faction={ruler.faction} winsBy={winsBy} />}
+      {ruler && (
+        <g transform={`translate(${-LEFT - 5} ${TOP - 3}) scale(1.18)`}>
+          <RulerShield faction={ruler.faction} winsBy={winsBy} />
+        </g>
+      )}
       {battle && !thrown && <BattleMarker />}
       {amount && <Amount {...amount} />}
       <Ground
@@ -467,10 +471,10 @@ function SuitLabel({ place: { id, suit } }: { place: Place }) {
 const STAR = 'M0-9.5l2.8 6 6.5.8-4.8 4.5 1.3 6.5-5.8-3.2-5.8 3.2 1.3-6.5-4.8-4.5 6.5-.8z';
 const SHIELD = 'M-14-11h28v15q0 9-14 15q-14-6-14-15z';
 /** A shield with the ruler's figure under a crown, which nobody can take for one of their warriors. A star if it is about to win them the game. */
-function Ruler({ faction, winsBy }: { faction: string; winsBy: boolean | undefined }) {
+export function RulerShield({ faction, winsBy }: { faction: string; winsBy?: boolean | undefined }) {
   const color = `var(--color-player-${factionUi(faction).color})`;
   return (
-    <g transform={`translate(${-LEFT - 5} ${TOP - 3}) scale(1.18)`} strokeLinejoin="round">
+    <g strokeLinejoin="round">
       <path d={SHIELD} fill="#1c1c1c" stroke="#1c1c1c" strokeWidth={6.5} />
       <path d={SHIELD} fill="#fff8ea" stroke={color} strokeWidth={3.5} />
       <g transform="translate(0 2) scale(10)">

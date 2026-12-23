@@ -1,11 +1,12 @@
 import type { FactionId } from '@root/engine';
 import { type ToggleEvent, useRef } from 'react';
 import { factionUi } from '../factions/index.ts';
-import { AT_THIS_TABLE, BASICS, type Rule } from '../lib/basics.ts';
+import { AT_THIS_TABLE, BASICS, type Rule, type RulePictureId } from '../lib/basics.ts';
 import { BoardTitle } from './BoardHeads.tsx';
 import { boardColor } from './boardColor.ts';
 import { LawRef } from './LawRef.tsx';
 import { PlayerMark } from './PlayerMark.tsx';
+import { RulePicture } from './RulePicture.tsx';
 
 const ID = 'how-to-play';
 
@@ -24,7 +25,7 @@ export function HowToPlay({ factions }: { factions: FactionId[] }) {
       popover="auto"
       role="dialog"
       aria-labelledby="how-to-play-title"
-      className="note m-auto max-h-[90dvh] w-[70rem] max-w-[95vw] overflow-y-auto border-2 border-ink p-5 text-ink shadow-2xl backdrop:bg-black/45 max-lg:p-4"
+      className="note m-auto max-h-[90dvh] w-[70rem] max-w-[95vw] overflow-y-auto border-2 border-ink p-5 text-left text-ink shadow-2xl backdrop:bg-black/45 max-lg:p-4"
       onToggle={(e: ToggleEvent) => e.newState === 'open' && top.current?.focus()}
       // Only closes this, and not what is chosen on the table below.
       onKeyDown={(e) => e.key === 'Escape' && e.stopPropagation()}
@@ -65,12 +66,15 @@ export function HowToPlay({ factions }: { factions: FactionId[] }) {
   );
 }
 
-const Entry = ({ title, text, law }: Rule) => (
+const Entry = ({ title, text, law, picture }: Rule & { picture?: RulePictureId }) => (
   <div>
     <dt className="flex items-center justify-between font-semibold">
       {title} <LawRef rule={law} />
     </dt>
-    <dd className="text-sm">{text}</dd>
+    <dd className="text-sm">
+      {picture && <RulePicture id={picture} />}
+      {text}
+    </dd>
   </div>
 );
 
