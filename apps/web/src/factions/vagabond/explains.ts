@@ -56,19 +56,19 @@ export const parts: Record<string, Explained> = {
     law: '9.2.7',
   },
   quests: {
-    text: 'To complete one, stand in a clearing of its suit and exhaust the two items it shows. A new one takes its place.',
+    text: 'To complete one, stand in a clearing of its suit and exhaust the two items it shows. Then score 1 point for each quest of that suit you have completed, or draw 2 cards.',
     law: '9.5.5',
   },
   hostile: {
-    text: 'You removed one of their warriors. In battle in your turn you now score 1 point more for each piece of theirs you remove. Entering a clearing with their warriors takes one more boot. Aid doesn’t win them back.',
-    law: '9.2.9.III',
+    text: 'Players whose warrior you removed. In battle in your turn you score 1 point more for each piece of theirs you remove. Entering a clearing with their warriors takes one more boot. Aid doesn’t win them back.',
+    law: '9.2.9.3',
   },
   indifferent: {
     text: 'Where everybody starts. Aid a player in one turn as often as it says on the next space to move them there, and score its points.',
-    law: '9.2.9.I',
+    law: '9.2.9.1',
   },
   allied: {
     text: 'Aiding them scores 2 points every time. Their warriors can move with you and fight beside you against others.',
-    law: '9.2.9.II',
+    law: '9.2.9.2',
   },
 };

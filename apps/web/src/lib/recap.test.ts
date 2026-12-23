@@ -95,9 +95,13 @@ test('what was lost is added up by place, and paying a cost is no loss', () => {
   expect(recapFor(log, 0, [0, 1], names)).toEqual({
     turn: 2,
     isFirst: true,
-    losses: { text: 'You lost 3 warriors in Fox 1.', places: ['c1'] },
+    losses: { text: 'You lost 3 warriors in Fox 1.', places: ['c1'], isToYou: true },
     others: [
-      { seat: 1, points: '+2 points for testing', did: [{ text: 'Attacked you in Fox 1', places: ['c1'] }] },
+      {
+        seat: 1,
+        points: '+2 points for testing',
+        did: [{ text: 'Attacked you in Fox 1', places: ['c1'], isToYou: true }],
+      },
     ],
   });
   const undone = [...log, { type: 'undo' as const, version: 2, seat: 1, toVersion: 0, agreed: true }];
@@ -141,7 +145,7 @@ test('says what points were for, and what changed hands', () => {
     seat: 1,
     points: '+2 points: 4\u00a0for roosts, −2\u00a0for turmoil',
     did: [
-      { text: 'Took 2 cards and a sword from you', places: [] },
+      { text: 'Took 2 cards and a sword from you', places: [], isToYou: true },
       { text: `Gave ${names.seat(2)} ${names.card('ambush-bird-1')}`, places: [] },
     ],
   });
@@ -153,4 +157,40 @@ test('says what points were for, and what changed hands', () => {
 
 test('points in words', () => {
   expect([0, 1, 3, -1].map(pointsText)).toEqual(['no points', '+1 point', '+3 points', '−1 point']);
+});
+
+test('the others come in the order of their turns, with what they did to you first', () => {
+  const names = namesFor(newGame(3));
+  const placed = (kind: 'token' | 'building', name: string) => ({
+    type: 'piecesPlaced' as const,
+    seat: 2,
+    kind,
+    name,
+    at: 'c1',
+    count: 1,
+  });
+  const fight = (defender: number, at: string) => ({
+    type: 'battleStarted' as const,
+    attacker: 2,
+    defender,
+    at,
+  });
+  const began = (seat: number, number: number) => ({ type: 'turnStarted' as const, seat, number });
+  const events = [
+    began(2, 1),
+    placed('token', 'wood'),
+    placed('building', 'sawmill'),
+    fight(0, 'c2'),
+    fight(1, 'c3'),
+    began(0, 2),
+    began(1, 3),
+  ];
+  const others = recapFor([{ type: 'step', version: 1, seat: 2, events }], 1, [0, 1, 2], names)?.others ?? [];
+  expect(others.map((o) => o.seat)).toEqual([2, 0]);
+  expect(others[0]?.did.map((d) => [d.text.split(' ').slice(0, 3).join(' '), d.isToYou ?? false])).toEqual([
+    ['Attacked you in', true],
+    [`Attacked ${names.seat(0)} in`.split(' ').slice(0, 3).join(' '), false],
+    ['Placed a sawmill', false],
+    ['Placed a wood', false],
+  ]);
 });

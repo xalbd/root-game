@@ -38,7 +38,7 @@ export const parts: Record<string, Explained> = {
     law: '8.2.3',
   },
   bases: {
-    text: 'A revolt places one in a clearing of its suit. There you can recruit, train officers with cards of its suit, and draw 1 more card every Evening. If it is removed, you lose all supporters of its suit, birds too, and half of your officers.',
+    text: 'A revolt places one in a clearing of its suit. There you can recruit, train officers with cards of its suit, and draw 1 more card every Evening. If it is removed, you lose all supporters of its suit, birds too, and half of your officers, rounded up.',
     law: '8.2.4',
   },
   officers: {

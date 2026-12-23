@@ -38,7 +38,10 @@ export function AllianceStrip({ seat, places, clearing }: PanelProps) {
       </ul>
       <div className="flex items-center gap-1.5 text-xs">
         <SupplyPiece seat={seat.seat} faction="alliance" kind="token" name="sympathy" />
-        <span className="font-medium" title={parts.sympathy?.text}>
+        <span
+          className="font-medium"
+          title="Whoever moves warriors into a clearing with sympathy, or removes it, has to give this player a card."
+        >
           Sympathy
         </span>
         <span className="sr-only">

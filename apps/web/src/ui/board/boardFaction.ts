@@ -20,7 +20,7 @@ const PARTS: Record<string, Explained> = {
   },
   supply: {
     text: 'Pieces that are not on the map. They come back here when they are removed.',
-    law: '1.5.4',
+    law: '21.24',
   },
 };
 
