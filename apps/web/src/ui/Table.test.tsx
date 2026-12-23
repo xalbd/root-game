@@ -556,6 +556,18 @@ describe('a real game', () => {
     expect(screen.queryByRole('region', { name: 'Ben' })).toBeNull();
   });
 
+  test('closes what was open when the game ends, and lets it be opened again', () => {
+    const room = roomFor(realGame(), 0);
+    show(room);
+    click(/^Ben, open everything/);
+    const won = { ...room.view, winners: [0], decisions: [] };
+    serve({ ...room, version: room.version + 1, status: 'finished', view: won });
+    expect(screen.queryByRole('region', { name: "Ben's board" })).toBeNull();
+    expect(screen.getByRole('button', { name: 'Play again' })).toBeTruthy();
+    click(/^Ben, open everything/);
+    expect(screen.getByRole('region', { name: "Ben's board" })).toBeTruthy();
+  });
+
   test('keeps their board open while a card on it is read', () => {
     show(roomFor(realGame(), 1));
     click(/^Ana, open everything/);
