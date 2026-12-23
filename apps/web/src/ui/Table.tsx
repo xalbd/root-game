@@ -9,6 +9,7 @@ import { closeDetail, closeDetails, toggleDetail, useDetails } from '../lib/deta
 import { lastDeed } from '../lib/lastDeed.ts';
 import { groupLog, isSettingUp, type LogGroup, sinceLastTurn, wouldUndo } from '../lib/log.ts';
 import { makeNames } from '../lib/names.ts';
+import { nearWin } from '../lib/nearWin.ts';
 import { changesFor } from '../lib/recap.ts';
 import { backToNow, lookBack, playedLog, positionsIn } from '../lib/replay.ts';
 import { gesture, stopWatching, useRoom } from '../lib/store.ts';
@@ -332,6 +333,7 @@ export function Table({ room, view: current }: { room: RoomState; view: PlayerVi
           view.winners.length === 0 && (
             <Recap
               {...{ log, seats, names }}
+              nearWins={view.seats.flatMap((s) => nearWin(s, view, names) ?? [])}
               you={view.you}
               onWatch={since ? () => lookBack(since.version, true) : null}
             />

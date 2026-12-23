@@ -71,6 +71,8 @@
   --color-on-green: #ffffff;
   --color-on-grey: #ffffff;
 
+  /* Whoever may win soon. Always with ink on it. */
+  --color-near-win: #ffd24a;
   --color-suit-fox: #c0301f;
   --color-suit-rabbit: #f6e056;
   --color-suit-mouse: #f0a06a;
