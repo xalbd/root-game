@@ -338,6 +338,46 @@ describe('who decides', () => {
     expect(targets()).toEqual([2]);
     expect(battleOptions(s.g, 1).map((o) => o.target)).toEqual([2]);
   });
+  test('what is said before a battle is what the dice can do', () => {
+    // Birds have an extra hit when they attack, and mice always get the higher roll.
+    for (const [attacker, defender] of [
+      [1, 0],
+      [0, 2],
+      [3, 0],
+      [0, 3],
+    ] as const) {
+      const at = (dice: [number, number], fights = true) =>
+        new Scene(
+          ['cats', 'birds', 'mice', 'rogue'],
+          (x) => {
+            loadDice(x, ...dice);
+            put(x, 0, 'warrior', 'b2', 2);
+            put(x, 1, 'warrior', 'b2', 4);
+            put(x, 2, 'sympathy', 'b2');
+            put(x, 3, 'pawn', 'b2');
+          },
+          (c) => {
+            if (fights) startBattle(c, attacker, defender, 'b2');
+          },
+        );
+      const forecast = battleOptions(at([0, 0], false).g, attacker).find(
+        (o) => o.target === defender,
+      )?.battle;
+      if (!forecast) throw new Error('no forecast');
+      for (const [i, side] of (['attacker', 'defender'] as const).entries()) {
+        const total = (dice: [number, number]) => {
+          const s = at(dice);
+          if (!hits(s)) s.answer('alone'); // the rogue has an ally there
+          const dealt = hits(s)?.[side];
+          return dealt && dealt.capped + dealt.extra;
+        };
+        const certain =
+          forecast.extra[side].reduce((n, h) => n + h.count, 0) + (i === 0 && forecast.defenseless ? 1 : 0);
+        expect(total([0, 0])).toBe(certain);
+        expect(total([3, 3])).toBe(certain + forecast.rolled[side]);
+      }
+    }
+  });
   test('the battle in progress is public, and gone afterwards', () => {
     const s = fight((x) => {
       put(x, 0, 'warrior', 'b2', 2);

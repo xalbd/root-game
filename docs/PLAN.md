@@ -268,6 +268,8 @@ crafted effects, plus a strip designed for each faction:
   Pointing at any action on a faction board says what it does, also on somebody else's.
 - Gold means that somebody may win soon: their score, a line at the start of your turn, and the rims of the
   clearings that win it by dominance, which also have a star.
+- Before an attack, the attacker reads how many hits each side can deal, who gets the higher roll, which crafted cards
+  may change it, and what an ambush would do. It never hints whether one is held.
 - Whoever moves warriors reads beforehand who will rule both clearings, for the number that goes.
 - A red mark is on every order in a Decree that can't be carried out as things stand. While a card is being added, each
   column says whether that order is possible now.

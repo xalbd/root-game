@@ -1,7 +1,9 @@
+import type { BattleForecast } from '../core/decisions.ts';
+import type { NamedHits } from '../core/events.ts';
 import type { Battle, BattleSide, Ctx, Game, SideName } from '../core/module.ts';
 import type { ClearingId, GameState, Seat } from '../core/types.ts';
-import { first } from './hooks.ts';
-import { hasPawnAt, warriorsAt } from './queries.ts';
+import { first, some, sourcesOf } from './hooks.ts';
+import { handOf, hasPawnAt, warriorsAt } from './queries.ts';
 
 /** The innermost battle in progress, live: changing it changes the battle. */
 export function battleIn({ s }: { s: GameState }): Battle | null {
@@ -35,6 +37,38 @@ export function fightersFor(g: Game, b: Battle, side: SideName): number {
 /** The most hits that a side's die can deal (Law 4.3.3.1). */
 export const maxRolled = (g: Game, b: Battle, side: SideName): number =>
   first(g, b[side], (h, self) => h.maxRolledHits?.(g, self, b)) ?? fightersFor(g, b, side);
+/** Hits that a side adds for certain (Law 4.3.5.1). */
+export const certainHits = (g: Game, b: Battle, side: SideName): NamedHits[] =>
+  sourcesOf(g, b[side]).flatMap(({ hooks, self }) => hooks.extraHits?.(g, self, b) ?? []);
+/** Law 4.3.5.2. */
+export const isDefenseless = (g: Game, b: Battle): boolean =>
+  first(g, b.defender, (h, self) => h.isDefenseless?.(g, self, b)) ?? fightersFor(g, b, 'defender') === 0;
+/** Law 8.2.2. */
+export const highRollTaker = (g: Game, b: Battle): string | undefined =>
+  first(g, b.defender, (h, self) => h.takesHighRoll?.(g, self, b));
+export const ignoresAmbush = (g: Game, b: Battle): boolean =>
+  some(g, b.attacker, (h, self) => h.ignoresAmbush?.(g, self, b));
+
+/** The most that a die shows. */
+const HIGHEST = 3;
+export function forecastFor(g: Game, attacker: Seat, defender: Seat, at: ClearingId): BattleForecast {
+  const b = newBattle(attacker, defender, at);
+  const most = (side: SideName) => Math.min(HIGHEST, maxRolled(g, b, side));
+  return {
+    rolled: { attacker: most('attacker'), defender: most('defender') },
+    extra: { attacker: certainHits(g, b, 'attacker'), defender: certainHits(g, b, 'defender') },
+    defenseless: isDefenseless(g, b),
+    swappedBy: highRollTaker(g, b) ?? null,
+    mayAmbush: !ignoresAmbush(g, b),
+    held: handOf(g, defender).length,
+    cards: [attacker, defender].flatMap((seat) =>
+      sourcesOf(g, seat).flatMap(({ hooks, self }) =>
+        hooks.battleAction && self.card ? [{ seat, card: self.card }] : [],
+      ),
+    ),
+  };
+}
+
 /** Law 4.3.1.2. */
 export const attackersRemain = (g: Game, b: Battle): boolean =>
   fightersFor(g, b, 'attacker') > 0 || hasPawnAt(g, b.at, b.attacker);

@@ -74,7 +74,7 @@ export const vagabond: FactionUi = {
           : null;
       case 'battle':
         return isPeaceful
-          ? "Dice decide it, so you can't simply take it back. If you remove any warriors, this player turns hostile."
+          ? "You can't simply take this back. If you remove any warriors, this player turns hostile."
           : null;
       case 'end': {
         const left = items.filter((i) => !i.exhausted && !i.damaged && FOR_ACTIONS.includes(i.item)).length;

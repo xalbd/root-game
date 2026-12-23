@@ -5,8 +5,17 @@ import type { Frame, Seat } from '../core/types.ts';
 import { answerBattleAction, askForBattleAction } from './battleActions.ts';
 import { ASKED_ANYWAY, askForCard, discard, subjectCard } from './cards.ts';
 import { absorbers, assign, losses } from './hits.ts';
-import { allSources, first, some, sourcesOf } from './hooks.ts';
-import { addHits, attackersRemain, fightersFor, maxRolled, totalHits } from './inBattle.ts';
+import { allSources } from './hooks.ts';
+import {
+  addHits,
+  attackersRemain,
+  certainHits,
+  highRollTaker,
+  ignoresAmbush,
+  isDefenseless,
+  maxRolled,
+  totalHits,
+} from './inBattle.ts';
 import { removePieces } from './pieces.ts';
 import { matchesClearing } from './queries.ts';
 import { runTriggers } from './triggers.ts';
@@ -27,7 +36,7 @@ export const battle: FrameHandler = {
         return runTriggers(c, triggers, null);
       }
       case 'ambush': // 4.3.1
-        if (some(c, attacker, (h, self) => h.ignoresAmbush?.(c, self, b))) return c.goto('beforeRoll');
+        if (ignoresAmbush(c, b)) return c.goto('beforeRoll');
         return askForAmbush(c, b, defender, false) ? undefined : c.goto('beforeRoll');
       case 'foil': // 4.3.1.1
         return askForAmbush(c, b, attacker, true) ? undefined : c.goto('ambushHits');
@@ -106,21 +115,15 @@ function roll(c: Ctx, b: Battle) {
   const dice: [number, number] = [c.random(4), c.random(4)];
   b.dice = dice;
   const [low, high] = [Math.min(...dice), Math.max(...dice)];
-  const swappedBy = first(c, b.defender, (h, self) => h.takesHighRoll?.(c, self, b)); // 8.2.2
+  const swappedBy = highRollTaker(c, b);
   b.sides.attacker.rolled = swappedBy ? low : high;
   b.sides.defender.rolled = swappedBy ? high : low;
   for (const side of SIDES) {
     const own = b.sides[side];
-    const seat = b[side];
     own.capped = Math.min(own.rolled, maxRolled(c, b, side));
-    for (const { hooks, self } of sourcesOf(c, seat)) {
-      const more = hooks.extraHits?.(c, self, b);
-      if (more) addHits(b, seat, more.count, more.name);
-    }
+    for (const { count, name } of certainHits(c, b, side)) addHits(b, b[side], count, name);
   }
-  // 4.3.5.2
-  const defenseless =
-    first(c, b.defender, (h, self) => h.isDefenseless?.(c, self, b)) ?? fightersFor(c, b, 'defender') === 0;
+  const defenseless = isDefenseless(c, b);
   if (defenseless) b.sides.attacker.extra += 1;
   const hits = ({ rolled, capped, extra, from }: Battle['sides'][SideName]) => ({
     rolled,

@@ -1,3 +1,4 @@
+import type { NamedHits } from './events.ts';
 import type { CardId, ClearingId, Item, Json, Location, PieceKind, Seat } from './types.ts';
 
 /** The one input an option may need. Anything more complex is a follow-up decision. */
@@ -35,10 +36,28 @@ export interface Option {
   points?: number;
   /** Who will rule where, if that changes. One entry for each number of pieces from which on it is different. */
   rule?: RuleChange[];
+  /** For a battle: what the dice may bring, before anyone plays a card. */
+  battle?: BattleForecast;
   /** Choosing this makes the player fall into turmoil (Law 7.7), so a client should warn first. */
   causesTurmoil?: true;
   /** What else it will cost or set off, in whole sentences. Added to every option by the `foretells` hooks. */
   consequences?: string[];
+}
+export interface BattleForecast {
+  /** The most that a side's own die can deal (Law 4.3.3.1). */
+  rolled: { attacker: number; defender: number };
+  /** Hits that come on top for certain, by what gives them. */
+  extra: { attacker: NamedHits[]; defender: NamedHits[] };
+  /** One more hit for the attacker (Law 4.3.5.2). */
+  defenseless: boolean;
+  /** What gives the defender the higher roll (Law 8.2.2). */
+  swappedBy: string | null;
+  /** Whether the defender is allowed to play an ambush. Whether they hold one is nobody's business. */
+  mayAmbush: boolean;
+  /** Cards in the defender's hand, any of which might be one. */
+  held: number;
+  /** Crafted cards that either side may still use in it. */
+  cards: { seat: Seat; card: CardId }[];
 }
 export interface RuleChange {
   at: ClearingId;
