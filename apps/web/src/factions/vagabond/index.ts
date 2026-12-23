@@ -91,9 +91,10 @@ export const vagabond: FactionUi = {
     const { character } = summary as VagabondSummary;
     return character && CHARACTERS[character].name;
   },
-  ability(summary) {
+  abilities(summary) {
     const { character } = summary as VagabondSummary;
-    return character && SPECIAL[character];
+    const nimble = { name: 'Nimble', text: 'Moves no matter who rules' };
+    return character ? [nimble, SPECIAL[character]] : [nimble];
   },
   explains,
   basics: [
