@@ -2,6 +2,7 @@ import type { CardId, PublicEvent, Seat } from '@root/engine';
 import type { PublicLogEntry, RoomState } from '@root/protocol';
 import type { Names } from './names.ts';
 import { sentences } from './sentence.ts';
+import { touchedBy } from './touched.ts';
 
 /** Put the received part of the log in place. Null means we missed something and need the whole log again. */
 export function spliceLog(log: PublicLogEntry[], part: RoomState['log']): PublicLogEntry[] | null {
@@ -39,6 +40,8 @@ export interface LogLine {
   points?: number;
   /** Only what was paid with, or what happens to a card in the end. */
   isAside?: boolean;
+  /** The other players it was done to. */
+  touched?: Seat[];
 }
 /** One thing a player did, with everything that followed from it. */
 export interface LogGroup {
@@ -62,8 +65,8 @@ export function groupLog(log: PublicLogEntry[], names: Names): LogGroup[] {
     kind: LogGroup['kind'],
     text: string,
     isUndone: boolean,
-    crafted?: CardId,
-  ) => groups.push({ key: groups.length, version, seat, kind, lines: [{ text, undone: isUndone, crafted }] });
+    more: Pick<LogLine, 'crafted' | 'touched'> = {},
+  ) => groups.push({ key: groups.length, version, seat, kind, lines: [{ text, undone: isUndone, ...more }] });
 
   for (const entry of log) {
     version = entry.version;
@@ -95,10 +98,14 @@ export function groupLog(log: PublicLogEntry[], names: Names): LogGroup[] {
           undone: isUndone,
           isAside:
             event.type === 'cardMoved' && (event.to.zone === 'discard' || event.to.zone === 'available'),
+          touched: touchedBy(event, group.seat),
           points: event.type === 'scored' && event.seat === group.seat ? event.points : undefined,
         });
       else {
-        add(actor, 'action', text, isUndone, event.type === 'cardCrafted' ? event.card : undefined);
+        add(actor, 'action', text, isUndone, {
+          crafted: event.type === 'cardCrafted' ? event.card : undefined,
+          touched: touchedBy(event, actor),
+        });
         group = groups.at(-1);
       }
     }
