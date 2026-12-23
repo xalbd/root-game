@@ -33,7 +33,7 @@ test('the defender is asked about an ambush while the attacker only sees that th
     await expect(p.logInBattle).toContainText('Ann attacked Bob in');
     await expect(p.logInBattle).toContainText('Bob played no ambush.');
     await expect(p.logInBattle).toContainText(/Dice: \d and \d\./);
-    await expect(p.page.getByRole('region', { name: /^Battle/ })).toContainText(/Deals \d hits?/);
+    await expect(p.page.getByRole('region', { name: /^Battle/ })).toContainText(/(Deals|dealt) \d hits?/);
   }
 });
 

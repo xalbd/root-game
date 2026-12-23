@@ -15,10 +15,12 @@ interface Props {
   log: PublicLogEntry[];
   you: Seat | null;
   names: Names;
+  /** A choice needs the room. Then they are small, on one line, and pointing at them shows them whole. */
+  isBrief: boolean;
 }
 
 /** Cards that somebody had to show to you alone. They stay until you close them or have had a turn since, so that you can't miss them. */
-export function ShownHands({ code, log, you, names }: Props) {
+export function ShownHands({ code, log, you, names, isBrief }: Props) {
   const [seen, setSeen] = useState(() => loadSeen(code));
   const shown = useMemo(() => shownHands(log, you, seen), [log, you, seen]);
   const close = () => {
@@ -30,41 +32,75 @@ export function ShownHands({ code, log, you, names }: Props) {
   const open = (card: CardId) => toggleDetail({ type: 'card', card });
   // With Codebreakers it can be everybody's hand, and the map needs its room.
   const isShort = shown.length > 1;
-  const panel = shown.length > 0 && (
-    <section
-      aria-label="Shown to you"
-      data-shown-hands=""
-      className="panel relative flex shrink-0 items-start gap-3 border-2 border-ink py-1.5 pr-1.5 pl-3 max-lg:[grid-area:shown] lg:pl-2.5"
-    >
-      <ul className="flex min-w-0 flex-1 flex-wrap gap-x-5 gap-y-1.5">
-        {shown.map(({ seat, cards }) => (
-          <li key={seat} className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1.5 lg:w-full">
-            <PlayerMark faction={names.faction(seat)} className="size-7" />
-            {isShort ? (
-              <p className="text-sm font-semibold" title="Only you see these cards">
-                {names.seat(seat)}'s hand:
-              </p>
-            ) : (
-              <p className="text-sm max-lg:basis-[calc(100%-2.5rem)] lg:mr-16 lg:flex-1">
-                <strong className="font-semibold">{names.seat(seat)} showed you their hand.</strong>
-                <span className="lg:sr-only">
-                  {' '}
-                  Nobody else saw {cards.length === 1 ? 'this card' : 'these cards'}:
-                </span>
-              </p>
-            )}
-            {cards.length === 0 && <p className="text-sm">no cards</p>}
-            {isPhone
-              ? cards.map((card) => <CardChip key={card} card={card} onOpen={open} />)
-              : cards.length > 0 && <Fan cards={cards} onOpen={open} />}
-          </li>
-        ))}
-      </ul>
-      <button type="button" className="btn shrink-0 lg:absolute lg:top-1 lg:right-1" onClick={close}>
-        Close
-      </button>
-    </section>
-  );
+  const isRow = isBrief && !isPhone;
+  const panel =
+    shown.length > 0 &&
+    (isRow ? (
+      <section
+        aria-label="Shown to you"
+        data-shown-hands=""
+        className="panel flex shrink-0 items-center gap-2 border-2 border-ink py-1 pr-1.5 pl-2"
+      >
+        <ul className="flex min-w-0 flex-1 gap-2">
+          {shown.map(({ seat, cards }) => (
+            <li
+              key={seat}
+              className="flex min-w-0 items-center gap-1"
+              style={{ flex: `0 ${cards.length} auto` }}
+            >
+              <PlayerMark faction={names.faction(seat)} className="size-6" />
+              <p className="sr-only">{names.seat(seat)}'s hand:</p>
+              {cards.length === 0 ? (
+                <p className="text-xs">no cards</p>
+              ) : (
+                <Fan cards={cards} onOpen={open} isSmall />
+              )}
+            </li>
+          ))}
+        </ul>
+        <button
+          type="button"
+          className="btn shrink-0 lg:min-h-7 lg:px-2 lg:py-0.5 lg:text-xs"
+          onClick={close}
+        >
+          Close
+        </button>
+      </section>
+    ) : (
+      <section
+        aria-label="Shown to you"
+        data-shown-hands=""
+        className="panel relative flex shrink-0 items-start gap-3 border-2 border-ink py-1.5 pr-1.5 pl-3 max-lg:[grid-area:shown] lg:pl-2.5"
+      >
+        <ul className="flex min-w-0 flex-1 flex-wrap gap-x-5 gap-y-1.5">
+          {shown.map(({ seat, cards }) => (
+            <li key={seat} className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1.5 lg:w-full">
+              <PlayerMark faction={names.faction(seat)} className="size-7" />
+              {isShort ? (
+                <p className="text-sm font-semibold" title="Only you see these cards">
+                  {names.seat(seat)}'s hand:
+                </p>
+              ) : (
+                <p className="text-sm max-lg:basis-[calc(100%-2.5rem)] lg:mr-16 lg:flex-1">
+                  <strong className="font-semibold">{names.seat(seat)} showed you their hand.</strong>
+                  <span className="lg:sr-only">
+                    {' '}
+                    Nobody else saw {cards.length === 1 ? 'this card' : 'these cards'}:
+                  </span>
+                </p>
+              )}
+              {cards.length === 0 && <p className="text-sm">no cards</p>}
+              {isPhone
+                ? cards.map((card) => <CardChip key={card} card={card} onOpen={open} />)
+                : cards.length > 0 && <Fan cards={cards} onOpen={open} />}
+            </li>
+          ))}
+        </ul>
+        <button type="button" className="btn shrink-0 lg:absolute lg:top-1 lg:right-1" onClick={close}>
+          Close
+        </button>
+      </section>
+    ));
   // Always there, because screen readers only announce changes to what they know.
   return (
     <div aria-live="polite" className="contents">
@@ -74,16 +110,27 @@ export function ShownHands({ code, log, you, names }: Props) {
 }
 
 /** As real cards, side by side. Many of them lie on each other, with their suits in sight. */
-const Fan = ({ cards, onOpen }: { cards: CardId[]; onOpen: (card: CardId) => void }) => (
-  <ul className="flex w-full gap-1 pr-0.5">
+const Fan = ({
+  cards,
+  onOpen,
+  isSmall = false,
+}: {
+  cards: CardId[];
+  onOpen: (card: CardId) => void;
+  isSmall?: boolean;
+}) => (
+  <ul className={`flex min-w-0 gap-1 pr-0.5 ${isSmall ? '' : 'w-full'}`}>
     {cards.map((card) => {
       const info = findCard(card);
       return (
-        <li key={card} className="min-w-0 flex-[0_1_3.75rem] last:shrink-0">
+        <li
+          key={card}
+          className={`min-w-0 last:shrink-0 ${isSmall ? 'flex-[0_1_2rem]' : 'flex-[0_1_3.75rem]'}`}
+        >
           <button
             type="button"
             {...reads(card)}
-            className="block w-15 cursor-pointer rounded-sm shadow-md"
+            className={`block cursor-pointer rounded-sm shadow-md ${isSmall ? 'w-8' : 'w-15'}`}
             onClick={() => onOpen(card)}
           >
             <img src={cardArt(card)} alt="" draggable={false} className="w-full rounded-sm" />

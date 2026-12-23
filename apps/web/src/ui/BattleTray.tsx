@@ -73,7 +73,7 @@ export function BattleTray({ view, names, latest, isBrief }: Props) {
         )}
         {side('defender', defender)}
       </div>
-      {battle && (
+      {battle && battle.stage !== 'end' && (
         <ol
           aria-label="Steps of the battle"
           className="flex justify-between border-t border-line pt-1.5 text-xs"
@@ -103,7 +103,7 @@ function Brief({ battle, names }: { battle: LoggedBattle; names: Names }) {
   };
   return (
     <section
-      aria-label="Battle that just ended"
+      aria-label={battle.isOver ? 'Battle that just ended' : 'Battle'}
       className="panel shrink-0 px-2.5 py-1.5 text-xs leading-snug"
     >
       <h3 className="font-heading text-sm leading-tight">
@@ -203,15 +203,15 @@ function Losses({
     Array.from({ length: count }, (_, i) => ({ kind, name, key: `${kind} ${name} ${i}` })),
   );
   return (
-    <span className="after-roll mt-1 grid justify-items-center gap-0.5 font-semibold text-[#8f1d16]">
+    <span className="after-roll mt-0.5 flex flex-wrap items-center justify-center gap-x-1 font-semibold text-[#8f1d16]">
       {drawn.length > 0 && drawn.length <= DRAWN && (
         <span className="flex flex-wrap justify-center gap-0.5">
           {drawn.map(({ kind, name, key }) => (
             <span key={key} className="relative">
               {kind === 'warrior' ? (
-                <PlayerMark faction={faction} className="size-7" />
+                <PlayerMark faction={faction} className="size-6" />
               ) : (
-                <PieceIcon {...{ faction, kind, name }} className="size-7" />
+                <PieceIcon {...{ faction, kind, name }} className="size-6" />
               )}
               <svg viewBox="0 0 24 24" className="absolute inset-0" aria-hidden="true">
                 <path d="M3 21L21 3" stroke="#ffffff" strokeWidth={5} />

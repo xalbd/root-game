@@ -30,6 +30,8 @@ export interface LogLine {
   crafted?: CardId;
   /** Points that whoever acted scored, if this says only that. */
   points?: number;
+  /** Only what was paid with, or what happens to a card in the end. */
+  isAside?: boolean;
 }
 /** One thing a player did, with everything that followed from it. */
 export interface LogGroup {
@@ -84,6 +86,8 @@ export function groupLog(log: PublicLogEntry[], names: Names): LogGroup[] {
         group.lines.push({
           text,
           undone: isUndone,
+          isAside:
+            event.type === 'cardMoved' && (event.to.zone === 'discard' || event.to.zone === 'available'),
           points: event.type === 'scored' && event.seat === group.seat ? event.points : undefined,
         });
       else {
