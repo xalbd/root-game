@@ -134,16 +134,16 @@ export function CrowdCount({ seat, at, size, count }: Omit<Owned, 'faction'> & {
 export const CountPill = ({ n, color = '#1c1c1c' }: { n: number; color?: string }) => (
   <>
     <rect
-      x={n > 9 ? -14 : -11}
-      y={-9.5}
-      width={n > 9 ? 28 : 22}
-      height={19}
-      rx={9.5}
+      x={n > 9 ? -16 : -12}
+      y={-11}
+      width={n > 9 ? 32 : 24}
+      height={22}
+      rx={11}
       fill={color}
       stroke="#fff"
       strokeWidth={1.5}
     />
-    <text textAnchor="middle" dominantBaseline="central" fontSize={17} fontWeight={700} fill="#fff">
+    <text textAnchor="middle" dominantBaseline="central" fontSize={20} fontWeight={700} fill="#fff">
       {n}
     </text>
   </>
