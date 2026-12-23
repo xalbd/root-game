@@ -47,7 +47,7 @@ test('when your turn comes, you see what the others did, and are told if you wer
   // The list of choices needs the room.
   await expect(recap).toBeHidden();
   await cats.button('Hide the list of choices').click();
-  await expect(recap).toContainText(/Bob, (no points|[+−]\d+ points?)/);
+  await expect(recap).toContainText(/Bob, (no points|0 points in all|[+−]\d+ points?)/);
   // A line about places lights them on the map.
   const place = recap.getByText(/^(Moved to|Placed .* in|Attacked .* in) /).first();
   if (await place.isVisible()) {

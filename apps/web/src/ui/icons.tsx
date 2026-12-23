@@ -88,6 +88,14 @@ export const DamageMark = () => (
   </svg>
 );
 
+/** On whatever has been chosen, in the corner that no other mark uses. */
+export const ChosenMark = () => (
+  <svg viewBox="0 0 10 10" className="absolute -top-1.5 -left-1.5 size-4" aria-hidden="true">
+    <circle cx={5} cy={5} r={4.4} fill="var(--color-ink)" stroke="#fff" strokeWidth={1} />
+    <path d="M3 5.2l1.5 1.5 2.6-3.1" fill="none" stroke="#fff" strokeWidth={1.3} strokeLinecap="round" />
+  </svg>
+);
+
 /** `item-down` shows the other side of its tile, which is dark. */
 export function ItemIcon({ item, className = 'size-8' }: { item: Item; className?: string }) {
   return <img src={itemArt(item)} alt="" draggable={false} className={`shrink-0 ${className}`} />;

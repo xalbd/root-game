@@ -3,7 +3,7 @@ import { marksFor, mentions, noMarks, thingOf } from '../../lib/choose.ts';
 import { useHeld } from '../../lib/drag.ts';
 import { itemName } from '../../lib/names.ts';
 import { gesture } from '../../lib/store.ts';
-import { DamageMark, ItemIcon } from '../icons.tsx';
+import { ChosenMark, DamageMark, ItemIcon } from '../icons.tsx';
 import { useLookingOnly } from '../lookingOnly.ts';
 import { useIsCost } from '../useCosts.ts';
 import { useDrop, useGrab } from '../useDrag.ts';
@@ -46,11 +46,12 @@ export function BoardItem({
       aria-pressed={can || isChosen ? isChosen : undefined}
       title={label}
       data-cost={isCost || undefined}
-      className={`board-piece board-item relative ${can ? 'board-piece-can' : ''} ${isChosen ? 'board-item-on' : ''} ${isHeld ? 'opacity-35' : ''}`}
+      className={`board-piece board-item relative ${can && !isChosen ? 'board-piece-can' : ''} ${isChosen ? 'board-item-on' : ''} ${isHeld ? 'opacity-35' : ''}`}
       onClick={() => (can || isChosen) && gesture({ type: 'thing', thing })}
     >
       <ItemIcon item={item} className={`${className} ${exhausted ? 'item-down' : ''}`} />
       {damaged && <DamageMark />}
+      {isChosen && <ChosenMark />}
     </button>
   );
 }
