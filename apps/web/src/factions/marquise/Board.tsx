@@ -66,7 +66,7 @@ export function MarquiseBoard({ seat, phase, onCard }: PanelProps) {
         <CraftedBox seat={seat} onCard={onCard} />
         <BoardPart aria-label="Supply" className="board-box flex flex-col items-center gap-1 px-1.5 pb-2">
           <h3 className="font-heading text-sm leading-5">Supply</h3>
-          <div className="flex items-center gap-1.5">
+          <div className="flex flex-wrap items-center justify-center gap-x-1.5 gap-y-3 *:shrink-0">
             <BoardPiece
               {...own}
               piece="warrior"

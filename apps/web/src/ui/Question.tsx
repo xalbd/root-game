@@ -87,7 +87,7 @@ export function Question(props: Props) {
       </h3>
       {!hasNoChoice && leadLine}
       {possible.length > 0 && (
-        <p data-possible="" className="text-sm">
+        <p data-possible="" className="text-sm lg:[@media(height<45rem)]:hidden">
           <span className="text-muted">Possible now:</span> {possible.join(', ')}
         </p>
       )}

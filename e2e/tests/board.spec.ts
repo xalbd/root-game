@@ -134,9 +134,10 @@ test('the Alliance play a turn on their board and the map', async ({ meet }) => 
     const { choices } = rebels;
     await page.locator('[data-dropping][data-drop^="clearing:"]').first().click();
     // Which of them pays is asked only if there is a choice.
-    const pay = rebels.page.getByRole('region', { name: 'Your choice, here' });
+    const pay = rebels.actions;
     await expect(async () => {
-      if (rebels.choices === choices) await expect(pay).toBeVisible({ timeout: 100 });
+      if (rebels.choices === choices)
+        await expect(pay.getByRole('button', { name: /^Spread sympathy/ })).toBeVisible({ timeout: 100 });
     }).toPass();
     if (rebels.choices === choices) {
       const one = rebels.secrets('Your supporters').getByRole('listitem').getByRole('button');

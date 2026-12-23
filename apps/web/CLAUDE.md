@@ -68,7 +68,7 @@ React, Tailwind and an SVG board. The server's `PlayerView` is the only source o
   moment. `ui/HeldThing.tsx` captures the pointer instead, which also gives it its look.
 - Holding something, by dragging or by a click, picks the same options as the buttons, so don't tie a choice to a button.
   `lib/drop.ts` says where something can go, from the options alone, `lib/drag.ts` follows the pointer, and
-  `ui/OnTheSpot.tsx` asks what is still open, unless the map, the hand or the board can answer it. To make something draggable or a place to drop, spread
+  `ui/OnTheSpot.tsx` asks what is still open, unless the map, the hand or the board can answer it, or only cards in sight have to be chosen. To make something draggable or a place to drop, spread
   `useGrab` or `useDrop` (`ui/useDrag.ts`) onto its element.
 
 ## Adding a faction

@@ -1,8 +1,8 @@
 import type { Decision, PlayerView } from '@root/engine';
-import { type Draft, type Gesture, stageOf, type Warning } from '../lib/choose.ts';
+import { cardOfThing, type Draft, type Gesture, stageOf, type Warning } from '../lib/choose.ts';
 import { useHeld } from '../lib/drag.ts';
 import type { Names } from '../lib/names.ts';
-import { isAnsweredOnTheTable } from '../lib/onTable.ts';
+import { isAnsweredOnTheTable, isThingOnTable } from '../lib/onTable.ts';
 import { StageBody, title } from './Actions.tsx';
 import { aboveBoard, aboveCards, besideClearing } from './besidePoint.ts';
 import { useIsPhone } from './useIsPhone.ts';
@@ -23,7 +23,14 @@ export function useIsAskedOnTheSpot(decision: Decision | undefined, draft: Draft
   const isPhone = useIsPhone();
   if (isPhone || !putAt || held || !decision || draft.decisionId !== decision.id) return false;
   if (draft.steps.length === 0 && !draft.look) return false;
-  return !isAnsweredOnTheTable(stageOf(decision, draft), view);
+  const stage = stageOf(decision, draft);
+  // Cards to pay with lie in sight below the question beside the map. A list of them here would only cover the table.
+  if (
+    stage.at === 'spread' &&
+    stage.spread.every((s) => cardOfThing(s.thing) && isThingOnTable(s.thing, view))
+  )
+    return false;
+  return !isAnsweredOnTheTable(stage, view);
 }
 
 /** What is still open after a click or after something was put down, such as whether to battle, right where it was. */
