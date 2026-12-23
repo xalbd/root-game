@@ -4,6 +4,7 @@ import { useMemo, useState } from 'react';
 import type { Names } from '../lib/names.ts';
 import { pointsAt } from '../lib/pointedAt.ts';
 import { recapFor, type Told } from '../lib/recap.ts';
+import { LaurelIcon } from './board/Laurel.tsx';
 import { PlayerMark } from './PlayerMark.tsx';
 import { SHEET_BUTTON, SideSheet } from './SideSheet.tsx';
 import { WithCards } from './WithCards.tsx';
@@ -64,7 +65,9 @@ export function Recap({ log, you, seats, names, nearWins, onWatch, isCramped }: 
             <PlayerMark faction={names.faction(seat)} className="size-6" />
             <div className="min-w-0">
               <p>
-                <strong className="font-semibold">{names.seat(seat)}</strong>, {points}
+                <strong className="font-semibold">{names.seat(seat)}</strong>,{' '}
+                {/\d/.test(points) && <LaurelIcon />}
+                {points}
                 {did.length === 0 && <span className="text-muted">, nothing on the map</span>}
               </p>
               <ul>
