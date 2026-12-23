@@ -13,6 +13,7 @@ import { Clearing } from './Clearing.tsx';
 import { Forest } from './Forest.tsx';
 import { HitPieces } from './HitPieces.tsx';
 import { ChangeTags, DeedMoves, DeedPlaces, PointedPlaces } from './LastDeed.tsx';
+import { MapItems } from './MapItems.tsx';
 import { Motions } from './Motions.tsx';
 import { Paths, Scenery } from './Scenery.tsx';
 import { ThrownDice } from './ThrownDice.tsx';
@@ -86,6 +87,7 @@ export function Board({
     >
       <defs>{/* Around the outline of whatever can be picked up: white, then violet. */}</defs>
       {scenery}
+      <MapItems {...{ view, layout }} />
       {hasPlaces && (
         <path
           d={`M-900-900H2100V1700H-900z${forests

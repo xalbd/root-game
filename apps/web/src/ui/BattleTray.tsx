@@ -105,6 +105,8 @@ function Brief({ battle, names, you }: { battle: LoggedBattle; names: Names; you
   const { attacker, defender, at, rolls } = battle;
   const did = (seat: Seat, roll: SideRoll | undefined) => {
     const lost = lossText(battle, seat, names);
+    // After an ambush, the dice are still to come.
+    if (!lost && !roll && !battle.isOver) return null;
     const dealt = roll && `dealt ${count(hitsOf(roll), 'hit')}`;
     return spoken(`${to.seat(seat)} ${[dealt, lost || 'lost nothing'].filter(Boolean).join(' and ')}.`);
   };
@@ -114,11 +116,14 @@ function Brief({ battle, names, you }: { battle: LoggedBattle; names: Names; you
       className="note shrink-0 px-2.5 py-1.5 text-xs leading-snug"
     >
       <h3 className="font-heading text-sm leading-tight">
-        {spoken(`${to.seat(attacker)} attacked ${to.seat(defender)} in ${names.shortClearing(at)}`)}
+        {spoken(
+          `${to.seat(attacker)} ${battle.isOver ? 'attacked' : 'attacks'} ${to.seat(defender)} in ${names.shortClearing(at)}`,
+        )}
       </h3>
       {battle.ambush && <p>{ambushText(battle, to)}.</p>}
-      <p>{did(attacker, rolls?.attacker)}</p>
-      <p>{did(defender, rolls?.defender)}</p>
+      {[did(attacker, rolls?.attacker), did(defender, rolls?.defender)].map(
+        (line) => line && <p key={line}>{line}</p>,
+      )}
     </section>
   );
 }
