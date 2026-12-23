@@ -44,14 +44,14 @@ export function Home() {
         <HowToPlayButton />
         <HowToPlay factions={OFFERED_FACTIONS} />
       </header>
-      <section className="panel shadow-lg grid gap-3 p-4">
+      <section className="note shadow-lg grid gap-3 p-4">
         <h2 className="text-lg font-semibold">New game</h2>
         <p className="text-sm text-muted">Create a room, then send its link to one, two or three friends.</p>
         <button type="button" className="btn btn-main" disabled={creating} onClick={create}>
           {creating ? 'Creating…' : 'Create a room'}
         </button>
       </section>
-      <form className="panel shadow-lg grid gap-3 p-4" onSubmit={open}>
+      <form className="note shadow-lg grid gap-3 p-4" onSubmit={open}>
         <label htmlFor="code" className="text-lg font-semibold">
           Have a room code?
         </label>

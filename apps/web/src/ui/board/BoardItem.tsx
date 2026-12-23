@@ -31,7 +31,8 @@ export function BoardItem({
   const isHeld = useHeld(({ held: h }) => h?.grab.thing === thing && h.grab.from === from);
   const isCost = useIsCost(thing, from);
 
-  const isUseful = isReady && draft.steps.length === 0 && !!decision?.options.some((o) => mentions(o, thing));
+  const isBegun = draft.steps.length > 0 || marks.amounts.size > 0;
+  const isUseful = isReady && !isBegun && !!decision?.options.some((o) => mentions(o, thing));
   const can = isUseful || marks.legal.has(thing);
   const isChosen = marks.chosen.has(thing) || (marks.amounts.get(thing)?.value ?? 0) > 0;
   const label = [itemName(item), exhausted && 'face down', damaged && 'damaged'].filter(Boolean).join(', ');

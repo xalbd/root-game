@@ -30,7 +30,7 @@ export function Lobby({ room }: { room: RoomState }) {
     >
       {/* One column on a phone, with the factions in the middle of it. */}
       <div className={`contents ${isOpen ? 'lg:grid lg:w-88 lg:shrink-0 lg:gap-3' : ''}`}>
-        <header className="panel flex flex-wrap items-baseline justify-between gap-2 px-4 py-2">
+        <header className="note flex flex-wrap items-baseline justify-between gap-2 px-4 py-2">
           <h1 className="text-xl font-bold">
             Room <span className="tracking-widest">{room.code}</span>
           </h1>
@@ -42,9 +42,9 @@ export function Lobby({ room }: { room: RoomState }) {
         <Players room={room} />
         {isOpen && joined && <Start room={room} />}
         {room.status !== 'lobby' && !room.view && (
-          <p className="panel p-4 font-medium">The board can't be shown either.</p>
+          <p className="note p-4 font-medium">The board can't be shown either.</p>
         )}
-        <section className="panel order-3 grid gap-4 p-4">
+        <section className="note order-3 grid gap-4 p-4">
           <RoomLink code={room.code} />
           {joined && <PersonalLink code={room.code} />}
         </section>
@@ -57,7 +57,7 @@ export function Lobby({ room }: { room: RoomState }) {
 function Welcome({ room, watching }: { room: RoomState; watching: boolean }) {
   if (room.status !== 'lobby') {
     return (
-      <section className="panel grid gap-3 p-4">
+      <section className="note grid gap-3 p-4">
         <h2 className="text-lg font-semibold">
           {room.status === 'finished' ? 'This game is over' : 'This game has already started'}
         </h2>
@@ -73,7 +73,7 @@ function Welcome({ room, watching }: { room: RoomState; watching: boolean }) {
   }
   const full = room.players.length >= SEATS;
   return (
-    <section className="panel grid gap-3 p-4">
+    <section className="note grid gap-3 p-4">
       <h2 className="text-lg font-semibold">
         {watching ? 'You are watching' : full ? 'All seats are taken' : 'Join this game'}
       </h2>
@@ -134,7 +134,7 @@ function Players({ room }: { room: RoomState }) {
   const canRemove = (p: RoomState['players'][number]) =>
     room.you !== null && room.status === 'lobby' && !room.readOnly && (p.id === room.you || !p.connected);
   return (
-    <section className="panel grid gap-2 p-4">
+    <section className="note grid gap-2 p-4">
       <h2 className="text-lg font-semibold">
         Players ({room.players.length} of {SEATS})
       </h2>

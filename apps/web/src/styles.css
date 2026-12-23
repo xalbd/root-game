@@ -136,6 +136,18 @@
 @utility panel {
   @apply rounded-lg border border-track-edge bg-parchment shadow-[0_1px_0_#fff8_inset,0_3px_0_#0004,0_6px_12px_#0006];
 }
+/* A sheet of the parchment that is printed on the boards, lying on the table. */
+@utility note {
+  @apply panel;
+  @media (width >= 64rem) {
+    border-radius: 0;
+    border-image: var(--torn) 10 fill / 6px / 2px round;
+    background: none;
+    box-shadow:
+      0 3px 3px -1px #0006,
+      0 7px 14px -2px #0007;
+  }
+}
 
 /* A list that scrolls fades where there is more of it. Browsers without scroll timelines cut it off, as usual. */
 @property --more-above {

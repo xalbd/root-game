@@ -39,7 +39,7 @@ export function ShownHands({ code, log, you, names, isBrief }: Props) {
       <section
         aria-label="Shown to you"
         data-shown-hands=""
-        className="panel flex shrink-0 items-center gap-2 border-2 border-ink py-1 pr-1.5 pl-2"
+        className="note flex shrink-0 items-center gap-2 border-2 border-ink py-1 pr-1.5 pl-2"
       >
         <ul className="flex min-w-0 flex-1 flex-wrap gap-x-2 gap-y-1">
           {shown.map(({ seat, cards }) => (
@@ -66,7 +66,7 @@ export function ShownHands({ code, log, you, names, isBrief }: Props) {
       <section
         aria-label="Shown to you"
         data-shown-hands=""
-        className="panel relative flex shrink-0 items-start gap-3 border-2 border-ink py-1.5 pr-1.5 pl-3 max-lg:[grid-area:shown] lg:pl-2.5"
+        className="note relative flex shrink-0 items-start gap-3 border-2 border-ink py-1.5 pr-1.5 pl-3 max-lg:[grid-area:shown] lg:pl-2.5"
       >
         <ul className="flex min-w-0 flex-1 flex-wrap gap-x-5 gap-y-1.5">
           {shown.map(({ seat, cards }) => (
