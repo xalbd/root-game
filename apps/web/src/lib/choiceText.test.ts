@@ -26,6 +26,22 @@ test('giving a card asks for a player, not for a hand', () => {
   expect(choices.map((c) => choiceLabel('to', c, names, 'vagabond'))).toEqual(['Ann', 'Bob']);
 });
 
+test('stealing a card asks for a player', () => {
+  const label = 'Steal a random card from';
+  const choices = [0, 1].map((seat): Choice => {
+    const option = {
+      id: `${seat}`,
+      action: 'steal',
+      label,
+      from: { at: 'hand', seat },
+      target: seat,
+    } as Option;
+    return { picks: { from: `hand:${seat}` }, options: [option] };
+  });
+  expect(question('from', {}, choices, label, names)).toBe('Steal a random card from whom?');
+  expect(choices.map((c) => choiceLabel('from', c, names, 'vagabond'))).toEqual(['Ann', 'Bob']);
+});
+
 test('a column of the Decree that was clicked first is named', () => {
   const option = {
     id: '0',

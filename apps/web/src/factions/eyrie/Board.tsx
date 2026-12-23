@@ -177,8 +177,8 @@ function DecreeColumn({
       >
         {orders.map((order, i) => (
           // biome-ignore lint/suspicious/noArrayIndexKey: a column only grows, or is emptied
-          <li key={i} className={hasNames ? 'min-w-0' : ''}>
-            <Order {...order} {...{ hasNames, onCard }} />
+          <li key={i} className={hasNames ? 'h-6 min-h-4.5 min-w-0 shrink' : ''}>
+            <Order {...order} {...{ hasNames, onCard }} isTight={orders.length === ROOM_FOR_NAMES} />
           </li>
         ))}
       </ScrollList>
@@ -219,10 +219,12 @@ interface OrderProps {
   done: boolean;
   stuck: boolean;
   hasNames: boolean;
+  /** The edges may be too low for two lines. */
+  isTight: boolean;
   onCard: (card: CardId) => void;
 }
 /** The top edge of a card, which is what shows of it. */
-function Order({ card, suit, done, stuck, hasNames, onCard }: OrderProps) {
+function Order({ card, suit, done, stuck, hasNames, isTight, onCard }: OrderProps) {
   const name = (card && findCard(card)?.name) ?? 'Loyal Vizier';
   const isLong = card !== null && name.length > 7;
   const words = `${name}, ${suitName(suit)}${done ? ', done' : stuck ? `, ${STUCK}` : ''}`;
@@ -234,7 +236,7 @@ function Order({ card, suit, done, stuck, hasNames, onCard }: OrderProps) {
         <span
           className={
             isLong
-              ? 'line-clamp-2 min-w-0 flex-1 text-left text-[0.625rem] leading-[0.6875rem] tracking-tighter'
+              ? `${isTight ? 'truncate' : 'line-clamp-2'} min-w-0 flex-1 text-left text-[0.625rem] leading-[0.6875rem] tracking-tighter`
               : 'truncate'
           }
         >
@@ -244,7 +246,7 @@ function Order({ card, suit, done, stuck, hasNames, onCard }: OrderProps) {
       <span className="sr-only">{words}</span>
     </>
   );
-  const look = `relative flex h-6 w-full items-center rounded-t-md border border-b-0 border-[#23201a] ${isLong ? 'gap-0.75 pl-0.75' : 'gap-1.5 px-1'} text-xs font-semibold text-[#23201a] ${done ? 'bg-[#9fb4cf]' : 'bg-[#fffdf8]'}`;
+  const look = `relative flex ${hasNames ? 'h-full' : 'h-6'} w-full items-center rounded-t-md border border-b-0 border-[#23201a] ${isLong ? 'gap-0.75 pl-0.75' : 'gap-1.5 px-1'} text-xs font-semibold text-[#23201a] ${done ? 'bg-[#9fb4cf]' : 'bg-[#fffdf8]'}`;
   if (!card) {
     return (
       <span className={look} title={words}>
