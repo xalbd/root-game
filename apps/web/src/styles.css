@@ -112,6 +112,7 @@
   --color-path: light-dark(#c39f74, #5d4d38);
   --color-path-edge: light-dark(#6d5236, #241c13);
   --color-path-stone: light-dark(#fffaf0, #cbbd9f);
+  --color-trodden: light-dark(#fffdf455, #ffe9c008);
   --color-ground-fox: light-dark(#f2dccb, #46291f);
   --color-ground-rabbit: light-dark(#f7ebbd, #40391a);
   --color-ground-mouse: light-dark(#fae1c4, #48321f);

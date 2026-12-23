@@ -22,7 +22,7 @@ export const LaurelIcon = () => (
 
 /** Points, as printed on the boards. */
 export const Laurel = ({ children, isCurrent = false }: { children: ReactNode; isCurrent?: boolean }) => (
-  <span className="relative grid size-9 place-content-center text-xs font-bold">
+  <span className="relative grid size-[calc(2.25rem*var(--grow,1))] place-content-center text-xs font-bold">
     <svg viewBox="-17 -17 34 34" className="absolute inset-0" aria-hidden="true">
       {isCurrent && <circle r={12} fill="#ffe08a" />}
       <path
