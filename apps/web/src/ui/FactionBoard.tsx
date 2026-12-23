@@ -59,7 +59,7 @@ export function FactionBoard({
             ))}
           </ul>
         )}
-        <Score {...props} />
+        <Score {...props} isFull />
         {end}
       </div>
       {Board ? (

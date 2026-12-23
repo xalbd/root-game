@@ -25,6 +25,12 @@ test('both ends of a card that changed hands', () => {
   expect(touchedBy(given, 1)).toEqual([2]);
 });
 
+test('not whoever plays a card in the turn of another, but whoever gets one', () => {
+  const hand = { zone: 'hand', seat: 1 } as const;
+  expect(touchedBy({ type: 'cardMoved', card: null, from: hand, to: { zone: 'discard' } }, 0)).toEqual([]);
+  expect(touchedBy({ type: 'cardMoved', card: null, from: { zone: 'deck' }, to: hand }, 0)).toEqual([1]);
+});
+
 test('whoever is attacked', () => {
   expect(touchedBy({ type: 'battleStarted', attacker: 0, defender: 1, at: 'c1' }, 0)).toEqual([1]);
 });

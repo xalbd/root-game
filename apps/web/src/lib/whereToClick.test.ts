@@ -1,6 +1,7 @@
 import { type Option, type Session, viewFor } from '@root/engine';
 import { expect, test } from 'vitest';
 import { act, decisionOf, namesFor, realGame, vagabondGame } from '../test/fixtures.ts';
+import { possibleNow } from './choiceText.ts';
 import { offTable } from './onTable.ts';
 import { whereToClick, whereToClickThem } from './whereToClick.ts';
 
@@ -91,4 +92,12 @@ test('a question about players is answered on their faction boards', () => {
   const view = viewFor(game.state, 0);
   expect(whereToClick(d, view, namesFor(game))).toBe('Click a faction board with a violet edge.');
   expect(offTable(d, view)).toEqual([]);
+});
+
+test('what can be done now has a name, in the order of the board and without ending the turn', () => {
+  const { options } = decisionOf(realGame());
+  const names = possibleNow(options, 'marquise');
+  expect(names).toEqual(expect.arrayContaining(['March', 'Recruit']));
+  expect(names.indexOf('March')).toBeLessThan(names.indexOf('Recruit'));
+  expect(names.join()).not.toMatch(/End|Go to/);
 });

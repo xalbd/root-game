@@ -6,6 +6,7 @@ import {
   choiceLabel,
   describeOption,
   groupName,
+  inOrder,
   leftToChoose,
   lookLabel,
   question,
@@ -393,16 +394,6 @@ function SpreadChoice({
       </div>
     </>
   );
-}
-
-/** As on the faction board. Ending the turn stays last, so that it never moves to where another button just was. */
-function inOrder<T>(all: readonly T[], faction: string, actionOf: (x: T) => string): T[] {
-  const order = Object.keys(factionUi(faction).actions);
-  const rank = (action: string) => {
-    if (isWayOut(action)) return order.length + 1;
-    return order.includes(action) ? order.indexOf(action) : order.length;
-  };
-  return all.toSorted((a, b) => rank(actionOf(a)) - rank(actionOf(b)));
 }
 
 /** One button per action, always in the same order, with the actions that aren't possible and why. */

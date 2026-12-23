@@ -212,7 +212,13 @@ export function SeatFacts({
 /** The look of a prize, on whoever may win soon. */
 const NEAR_WIN = 'rounded-md bg-near-win px-1 text-[#1c1c1c] shadow-[0_0_0_1.5px_#1c1c1c]';
 
-export function Score({ seat, view, names }: Pick<SeatProps, 'seat' | 'view' | 'names'>) {
+/** `isFull` if there is no room to its left, where a change would cover something. */
+export function Score({
+  seat,
+  view,
+  names,
+  isFull = false,
+}: Pick<SeatProps, 'seat' | 'view' | 'names'> & { isFull?: boolean }) {
   const goal = goalOf(seat, view, names);
   const near = nearWin(seat, view, names);
   if (goal) {
@@ -256,7 +262,7 @@ export function Score({ seat, view, names }: Pick<SeatProps, 'seat' | 'view' | '
       })}
       <strong className="relative text-2xl/6 tabular-nums">
         {/* The same place may show another player next, whose score is no change of this one. */}
-        <Gain key={seat.seat} score={seat.score} />
+        <Gain key={seat.seat} score={seat.score} isFull={isFull} />
         {seat.score}
       </strong>
       <span className="text-sm opacity-80">
@@ -269,7 +275,7 @@ export function Score({ seat, view, names }: Pick<SeatProps, 'seat' | 'view' | '
 }
 
 /** By how much a score just changed, for a moment beside it. Looking back isn't something that happened. */
-function Gain({ score }: { score: number }) {
+function Gain({ score, isFull }: { score: number; isFull: boolean }) {
   const isPast = useRoom((s) => s.past !== null);
   const [last, setLast] = useState({ score, isPast, by: 0, nth: 0 });
   if (last.score !== score || last.isPast !== isPast)
@@ -280,7 +286,7 @@ function Gain({ score }: { score: number }) {
       aria-hidden="true"
       // Not as text, which would run into the score for whatever reads that.
       data-by={signed(last.by)}
-      className="score-gain before:content-[attr(data-by)] absolute top-0 right-full mr-1 rounded-full bg-white px-1.5 text-base/6 text-[#1c1c1c] shadow"
+      className={`score-gain before:content-[attr(data-by)] absolute top-0 rounded-full bg-white px-1.5 text-base/6 text-[#1c1c1c] shadow ${isFull ? 'left-full' : 'right-full mr-1'}`}
     />
   );
 }

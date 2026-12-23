@@ -58,6 +58,8 @@ export function groupLog(log: PublicLogEntry[], names: Names): LogGroup[] {
   const undone = undoneVersions(log);
   const groups: LogGroup[] = [];
   let inBattle = false;
+  // Until then everyone sets up their own side.
+  let isPlaying = false;
 
   let version = 0;
   const add = (
@@ -87,7 +89,9 @@ export function groupLog(log: PublicLogEntry[], names: Names): LogGroup[] {
     let group = inBattle ? groups.at(-1) : undefined;
     // What the end of a turn sets off belongs to the next player.
     let actor = entry.type === 'step' ? entry.seat : null;
+    isPlaying ||= entry.events.some((e) => e.type === 'phaseStarted');
     for (const { event, text } of sentences(entry.events, names)) {
+      const touched = isPlaying ? touchedBy(event, group?.seat ?? actor) : [];
       if (event.type === 'turnStarted') {
         add(event.seat, 'turn', text, isUndone);
         group = undefined;
@@ -98,13 +102,13 @@ export function groupLog(log: PublicLogEntry[], names: Names): LogGroup[] {
           undone: isUndone,
           isAside:
             event.type === 'cardMoved' && (event.to.zone === 'discard' || event.to.zone === 'available'),
-          touched: touchedBy(event, group.seat),
+          touched,
           points: event.type === 'scored' && event.seat === group.seat ? event.points : undefined,
         });
       else {
         add(actor, 'action', text, isUndone, {
           crafted: event.type === 'cardCrafted' ? event.card : undefined,
-          touched: touchedBy(event, actor),
+          touched,
         });
         group = groups.at(-1);
       }
