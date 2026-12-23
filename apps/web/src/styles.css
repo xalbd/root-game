@@ -93,6 +93,10 @@
   --color-crag-shade: light-dark(#57554f, #33322e);
   --color-pine-ink: light-dark(#1b2a25, #0e1713);
   --color-pine-shade: light-dark(#2c443b, #1a2a24);
+  --color-title-bird: #7fb9bb;
+  --color-title-mouse: #e08a4f;
+  --color-title-rabbit: #e8c23c;
+  --color-title-fox: #cf5440;
   --color-leaves-fox: light-dark(#bf4233, #7f3127);
   --color-leaves-rabbit: light-dark(#e0b040, #937728);
   --color-leaves-mouse: light-dark(#dd8c54, #8e5a31);

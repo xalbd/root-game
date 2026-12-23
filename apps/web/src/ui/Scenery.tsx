@@ -17,6 +17,7 @@ import {
   type Tree,
   turnedTrees,
 } from './boardGeometry.ts';
+import { MapTitle } from './MapTitle.tsx';
 
 /** How much wider it is than what lies in it. */
 const EARTH = { path: 25, river: 21, clearing: 19 };
@@ -96,6 +97,7 @@ export function Scenery({ map, layout }: { map: MapInfo; layout: Layout }) {
       {rimTrees(map, layout).map((t) => (
         <AutumnTree key={`${t.x},${t.y}`} {...t} />
       ))}
+      <MapTitle layout={layout} />
       <g
         className="forest-names"
         fill="var(--color-on-forest)"
