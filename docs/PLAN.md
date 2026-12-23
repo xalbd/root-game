@@ -99,7 +99,7 @@ Where the Law leaves room, this is what the app does. Change one if you play it 
 | Marquise, extra actions (6.5) | Spending a bird card ends crafting, as the first action does |
 | Field Hospitals (6.2.3) | With losses in several clearings, asks about the largest first. Also saves warriors the Marquise removes as a cost, as for Tax Collector |
 | Eyrie, new roost (7.4.3) | "Fewest warriors" counts everyone's, the Eyrie's own too. With fewer than three warriors left, all of them are placed |
-| Eyrie, certain turmoil (7.7) | Still waits for a click, because a card such as Tax Collector can prevent it |
+| Eyrie, certain turmoil (7.7) | Says what it costs and waits for one click, because a card such as Tax Collector can prevent it |
 | Alliance, full stack (8.2.3.1) | Mobilizing is allowed and Outrage is still paid. Either way the card is discarded face up |
 | Alliance, officers lost in Evening (8.6.1) | Operations already taken count against the new number of officers |
 | Outrage, forced moves (8.2.6, 1.5.5) | The owner of the warriors pays, so the Alliance never does |

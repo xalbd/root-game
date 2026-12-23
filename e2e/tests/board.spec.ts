@@ -110,10 +110,8 @@ test('the Eyrie play a turn on their board and the map', async ({ meet }) => {
 
   await test.step('an order that is impossible brings turmoil and a new leader', async () => {
     await expect(birds.actions).toContainText('so you fall into turmoil');
-    await button(/^Fall into turmoil/).click();
-    const question = page.getByRole('region', { name: 'Your choice, here' });
-    await expect(question).toContainText('a new leader takes over');
-    await change(players, () => question.getByRole('button', { name: /turmoil/ }).click());
+    await expect(birds.actions).toContainText('a new leader takes over');
+    await change(players, () => button(/^Fall into turmoil/).click());
     const leaders = board.getByRole('group', { name: 'Choose your leader' });
     await expect(leaders.getByRole('button')).toHaveCount(3);
     await change(players, () => leaders.getByRole('button', { name: /^Commander/ }).click());

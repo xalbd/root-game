@@ -1,13 +1,13 @@
 import type { FrameHandler, Game } from '../../core/module.ts';
 import type { Seat } from '../../core/types.ts';
-import { cardOptions, discard, giveCard, subjectCard } from '../../rules/cards.ts';
+import { cardOptions, discard, subjectCard } from '../../rules/cards.ts';
 import { craftCard, craftOptions } from '../../rules/craft.ts';
 import { sharedActions, takeShared } from '../../rules/phaseActions.ts';
 import { handOf, inSupply, matchesClearing } from '../../rules/queries.ts';
 import { basesOf } from './board.ts';
 import { type Choices, orElse, together, unavailable } from './choices.ts';
 import { trainOfficer } from './revolt.ts';
-import { gainZone, isFull } from './supporters.ts';
+import { addSupporter, gainZone, isFull } from './supporters.ts';
 
 /** Law 8.5: in any order and number. */
 export const daylight: FrameHandler = {
@@ -36,7 +36,7 @@ export const daylight: FrameHandler = {
       case 'craft':
         return craftCard(c, seat, o);
       case 'mobilize':
-        return giveCard(c, seat, subjectCard(o), gainZone(c, seat));
+        return addSupporter(c, seat, seat, subjectCard(o));
       case 'train':
         c.emit({ type: 'named', seat, name: 'Train' });
         discard(c, seat, subjectCard(o));

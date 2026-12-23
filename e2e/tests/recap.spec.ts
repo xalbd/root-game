@@ -44,6 +44,9 @@ test('when your turn comes, you see what the others did, and are told if you wer
     if (next === cats && isTheirs && (await cats.banner.getByText(/^Turn \d+/).innerText()) !== turn) break;
     await change(players, () => choose(next));
   }
+  // The list of choices needs the room.
+  await expect(recap).toBeHidden();
+  await cats.button('Hide the list of choices').click();
   await expect(recap).toContainText(/Bob, (no points|[+−]\d+ points?)/);
   // A line about places lights them on the map.
   const place = recap.getByText(/^(Moved to|Placed .* in|Attacked .* in) /).first();

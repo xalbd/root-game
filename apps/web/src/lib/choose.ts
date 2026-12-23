@@ -288,9 +288,9 @@ export type Warning = (o: Option) => string | null;
 export const isImmediate = (o: Option, warning: Warning) =>
   warning(o) === null && (o.param === undefined || onlyValue(o.param) !== undefined);
 
-/** Whether a card leaves the hand for it. */
+/** Whether a card leaves the hand for it. One in a pile, such as the Decree, is not lost that way. */
 const usesCard = (o: Option) =>
-  o.card !== undefined ||
+  (o.card !== undefined && o.from?.at !== 'pile') ||
   (o.spends?.length ?? 0) > 0 ||
   (o.subject?.type === 'card' && o.from?.at === 'hand');
 

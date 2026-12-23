@@ -42,15 +42,17 @@ interface Props {
   draft: Draft;
   names: Names;
   warning: Warning;
+  /** What a choice in this question means, if its name doesn't say so. */
+  meaning: string | null;
   disabled: boolean;
   /** Beside the title. */
   undo?: ReactNode;
   onGesture: (g: Gesture) => void;
 }
-type Body = Omit<Props, 'disabled' | 'draft' | 'undo'> & { faction: string };
+type Body = Omit<Props, 'meaning' | 'disabled' | 'draft' | 'undo'> & { faction: string };
 
 /** The current choice as a list of buttons. Everything the board and the hand offer can also be done from here. */
-export function Actions({ decision, draft, names, warning, disabled, undo, onGesture }: Props) {
+export function Actions({ decision, draft, names, warning, meaning, disabled, undo, onGesture }: Props) {
   // What is no use leaves the list as it was.
   const isDeadEnd = isBesideThePoint(decision, draft);
   const stage = stageOf(decision, isDeadEnd ? emptyDraft : draft);
@@ -66,6 +68,7 @@ export function Actions({ decision, draft, names, warning, disabled, undo, onGes
         {undo}
       </div>
       <Mistake {...{ decision, draft, names }} />
+      {isAsking && meaning && <p className="text-sm">{meaning}</p>}
       <fieldset disabled={disabled} className="grid gap-2">
         <legend className="sr-only">Your choices</legend>
         <StageBody {...{ stage, decision, names, warning, faction, onGesture }} />
@@ -87,7 +90,9 @@ export function Actions({ decision, draft, names, warning, disabled, undo, onGes
 }
 
 const Row = ({ children }: { children: ReactNode }) => (
-  <div className="relative -m-1 flex flex-wrap gap-2 p-1 lg:max-h-44 lg:overflow-y-auto">{children}</div>
+  <div className="relative -m-1 fades flex flex-wrap gap-2 p-1 lg:max-h-72 lg:overflow-y-auto">
+    {children}
+  </div>
 );
 
 export function title(stage: Stage, names: Names, faction: string): string {

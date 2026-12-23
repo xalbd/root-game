@@ -57,7 +57,13 @@ export const battleHooks: Hooks = {
     if (allies.length === 0) return [];
     const data = { seat, allies };
     return [
-      { because: seat, kind: 'vagabond.ally', step: 'ask', data, label: 'Fight together with an ally' },
+      {
+        because: seat,
+        kind: 'vagabond.ally',
+        step: 'ask',
+        data,
+        label: 'The Vagabond may fight together with an ally',
+      },
     ];
   },
   // 9.2.6: exhausted swords count too.

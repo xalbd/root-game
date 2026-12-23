@@ -10,7 +10,7 @@ export const turnsHostile = (seat: Seat, other: Seat): Trigger => ({
   kind: 'vagabond.hostile',
   step: 'turn',
   data: { seat, other },
-  label: 'Turning hostile',
+  label: 'The Vagabond makes an enemy',
   independent: true,
 });
 export const hostile: FrameHandler = {

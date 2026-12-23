@@ -67,6 +67,9 @@ test('someone who is refused is told, still sees no hand, and can ask again', as
   await eve.button('Just watch').click();
   await expect(eve.banner).toBeVisible();
   await expect(eve.hand).toHaveCount(0);
+  await eve.page.reload();
+  await expect(eve.banner).toBeVisible();
+  await expect(eve.hand).toHaveCount(0);
   await eve.button('Rejoin as a player').click();
   await eve.button('Rejoin as Bob').click();
   await expect(ann.rejoinPrompt).toBeVisible();

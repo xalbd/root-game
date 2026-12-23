@@ -10,10 +10,10 @@ import {
   type Trigger,
 } from '../../core/module.ts';
 import type { CardId, ClearingId, Frame, Seat } from '../../core/types.ts';
-import { askForCard, drawInto, giveCard, showHand, subjectCard } from '../../rules/cards.ts';
+import { askForCard, drawInto, showHand, subjectCard } from '../../rules/cards.ts';
 import { handOf, isEnemy, matchesClearing, placeName, suitsOf } from '../../rules/queries.ts';
 import { isSympathetic } from './board.ts';
-import { gainZone, isFull } from './supporters.ts';
+import { addSupporter, gainZone, isFull } from './supporters.ts';
 
 type Outrage = {
   /** The Alliance. */
@@ -125,7 +125,7 @@ export const outrage: FrameHandler = {
   answer(c, f, _d, o) {
     const { seat, payer } = f.data as Outrage;
     paid(c, f);
-    if (o.action === 'give') return giveCard(c, payer, subjectCard(o), gainZone(c, seat));
+    if (o.action === 'give') return addSupporter(c, seat, payer, subjectCard(o));
     c.emit({ type: 'named', seat, name: 'Outrage without a matching card' });
     showHand(c, payer, seat);
     drawInto(c, gainZone(c, seat));
