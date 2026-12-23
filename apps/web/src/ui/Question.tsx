@@ -33,6 +33,9 @@ interface Props {
   onGesture: (g: Gesture) => void;
 }
 
+/** On your turn, or at another step where the click on the table could mean one thing or another. */
+const doesSeveralThings = ({ kind, options }: Decision) =>
+  kind === 'turn.action' || new Set(options.map((o) => o.action).filter((x) => !isWayOut(x))).size > 1;
 const isForced = (d: Decision) => d.options.every((o) => isWayOut(o.action) || o.causesTurmoil);
 /** How to choose is no help to someone who can't. */
 const howToBegin = (d: Decision, view: PlayerView) => (isForced(d) ? null : firstTurnHint(d, view));
@@ -71,7 +74,7 @@ export function Question(props: Props) {
   );
   // The violet edges show where, and this says what they are for. The line above may name the only one.
   const possible =
-    !isBegun && decision.kind === 'turn.action' && !lead?.includes('“')
+    !isBegun && doesSeveralThings(decision) && !lead?.includes('“')
       ? possibleNow(decision.options, names.faction(decision.seat))
       : [];
   const help = !isBegun && hint && <p className="text-sm">{hint}</p>;

@@ -1,5 +1,6 @@
 import type { Decision, Option, PlayerView } from '@root/engine';
 import { factionUi } from '../factions/index.ts';
+import { verbOf } from './choiceText.ts';
 import { cardOfThing, isWayOut, type Stage, type Thing } from './choose.ts';
 import { join, type Names } from './names.ts';
 import { asksWhom, isOnTable } from './onTable.ts';
@@ -22,14 +23,16 @@ const PLACE = /^a (clearing|forest) with/;
 
 function placeOf(o: Option, view: PlayerView, names: Names): string {
   const own = view.seats.find((s) => s.seat === view.you);
-  const card = o.subject?.type === 'card' ? o.subject.card : (o.card ?? o.spends?.[0]);
+  // A card that lies beside the map is taken by clicking what pays for it.
+  const card = [o.subject?.type === 'card' ? o.subject.card : null, o.card, ...(o.spends ?? [])].find(
+    (x) => x && isOnTable({ id: o.id, action: '', label: '', card: x }, view),
+  );
   if (own?.play.some((x) => o.action === `use:${x}`))
     return 'a card with a violet edge under Crafted on your board';
   if (o.action === 'takeItem' && o.from?.at === 'items')
     return `an item with a violet edge beside ${names.seat(o.from.seat)}'s name`;
   if (own && factionUi(own.faction).onBoard?.includes(o.action)) return ON_BOARD;
-  if (card && isOnTable({ id: o.id, action: '', label: '', card }, view))
-    return `a card with a violet edge ${ownCards(card, view)}`;
+  if (card) return `a card with a violet edge ${ownCards(card, view)}`;
   if (o.subject?.type === 'item' || o.costs?.some((c) => c.subject.type === 'item'))
     return 'an item with a violet edge on your board';
   // A pawn moves by a click on where it goes.
@@ -69,12 +72,22 @@ export function whereToClick(d: Decision, view: PlayerView, names: Names): strin
     return `To move from ${names.shortClearing(from[0])}, click a clearing with a violet edge.`;
   const places = [...new Set(options.map((o) => placeOf(o, view, names)))];
   if (places.length === 2 && places.every((p) => PLACE.test(p)))
-    return 'Click a clearing or forest with a violet edge.';
+    return clickTo(options, view, 'a clearing or forest with a violet edge');
   if (places.length === 0) return null;
   // On your turn almost anything may do.
   if (d.kind === 'turn.action' || places.length > 2) return 'Click anything with a violet edge.';
-  if (places.length === 1 && places[0] === ON_BOARD) return 'Click one with a violet edge on your board.';
-  return `Click ${places.join(' or ')}.`;
+  if (places.length === 1 && places[0] === ON_BOARD)
+    return clickTo(options, view, 'one with a violet edge on your board');
+  return clickTo(options, view, places.join(' or '));
+}
+
+/** With what the click does, where everything does the same: "To recruit, click a clearing with a violet edge." */
+function clickTo(options: Option[], view: PlayerView, where: string): string {
+  const own = view.seats.find((s) => s.seat === view.you);
+  const [action, ...others] = new Set(options.map((o) => o.action));
+  const couldMeanAnything = /^(one|a (clearing|forest|card)) /.test(where);
+  const verb = own && action && others.length === 0 && couldMeanAnything ? verbOf(action, own.faction) : null;
+  return verb ? `To ${verb[0]?.toLowerCase()}${verb.slice(1)}, click ${where}.` : `Click ${where}.`;
 }
 
 /** For as many of these things as are asked for, all of them on the table. */
