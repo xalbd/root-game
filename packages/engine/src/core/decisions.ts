@@ -52,6 +52,8 @@ export interface BattleForecast {
   defenseless: boolean;
   /** What gives the defender the higher roll (Law 8.2.2). */
   swappedBy: string | null;
+  /** Whose warriors the attacker may treat as their own, and the most their die can then deal (Law 9.2.9.2.3). */
+  helpers: { seat: Seat; rolled: number }[];
   /** Whether the defender is allowed to play an ambush. Whether they hold one is nobody's business. */
   mayAmbush: boolean;
   /** Cards in the defender's hand, any of which might be one. */

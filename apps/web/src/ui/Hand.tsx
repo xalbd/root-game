@@ -1,5 +1,5 @@
 import { type CardId, getCard } from '@root/engine';
-import { type ReactNode, useState } from 'react';
+import { type CSSProperties, type ReactNode, useState } from 'react';
 import { cardArt } from '../lib/art.ts';
 import { cardThing, type Marks, type Thing } from '../lib/choose.ts';
 import { suitName } from '../lib/names.ts';
@@ -40,11 +40,12 @@ export function Hand({ cards, pile, header, marks, isUseful, disabled, onThing, 
       )}
       {cards.length === 0 && <p className="px-0.5 text-sm lg:text-on-wood">You have no {pile ?? 'cards'}.</p>}
       <ul className={`hand-cards flex px-1 pt-2 ${header ? 'hand-cards-low' : ''}`}>
-        {cards.map((card) => (
+        {cards.map((card, i) => (
           <HandCard
             key={card}
             {...{ card, marks, disabled, onThing, onRead }}
             useful={isUseful(cardThing(card))}
+            fan={fanned(i, cards.length)}
             movable={!pile}
           />
         ))}
@@ -53,10 +54,22 @@ export function Hand({ cards, pile, header, marks, isUseful, disabled, onThing, 
   );
 }
 
+/** Held like a real hand: the outer cards lean outwards and lie a little lower. Never so far that they are hard to read. */
+function fanned(i: number, cards: number): CSSProperties {
+  const middle = (cards - 1) / 2;
+  const fromMiddle = i - middle;
+  const lean = fromMiddle * Math.min(1.6, 3.5 / Math.max(middle, 1));
+  return {
+    '--lean': `${lean.toFixed(2)}deg`,
+    '--lower': `${((lean / 3.5) ** 2 * 7).toFixed(1)}px`,
+  } as CSSProperties;
+}
+
 function HandCard({
   card: id,
   marks,
   useful,
+  fan,
   movable,
   disabled,
   onThing,
@@ -64,6 +77,7 @@ function HandCard({
 }: Omit<HandProps, 'cards' | 'pile' | 'header' | 'isUseful'> & {
   card: CardId;
   useful: boolean;
+  fan: CSSProperties;
   movable: boolean;
 }) {
   const [failed, setFailed] = useState(false);
@@ -95,7 +109,7 @@ function HandCard({
     </>
   );
   return (
-    <li className="group relative min-w-0">
+    <li className="group relative min-w-0" style={fan}>
       <button
         type="button"
         data-card={thing}

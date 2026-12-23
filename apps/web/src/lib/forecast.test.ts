@@ -9,6 +9,7 @@ const none: BattleForecast = {
   extra: { attacker: [], defender: [] },
   defenseless: false,
   swappedBy: null,
+  helpers: [],
   mayAmbush: true,
   held: 0,
   cards: [],
@@ -21,6 +22,13 @@ test('says how many hits each side may deal', () => {
   expect(text(sure)).toEqual(['1 to 2 hits', '0 hits']);
   const commander = { attacker: [{ name: 'Commander', count: 1 }], defender: [] };
   expect(text({ ...sure, extra: commander })).toEqual(['2 to 3 hits', '0 hits']);
+});
+
+test('says what an ally would add', () => {
+  const alone = { ...none, rolled: { attacker: 1, defender: 1 }, defenseless: true };
+  expect(battleNotes({ ...alone, helpers: [{ seat: 2, rolled: 3 }] }, 0, 1, names)[0]).toBe(
+    'If Bob fights with you, you deal 1 to 4 hits.',
+  );
 });
 
 test('says what else counts, and never whether an ambush is held', () => {

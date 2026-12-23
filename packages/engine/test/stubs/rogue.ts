@@ -491,6 +491,7 @@ export const rogue: FactionModule<Own, Events> = {
       const borrowed = { type: 'piece', seat: b.ally, kind: 'warrior', name: 'warrior', count } as const;
       return [[...itemTargets(g, seat), borrowed]];
     },
+    mayBorrowFrom: (g, { seat }, b) => helpers(g, seat, b),
     onBattleStart(g, { seat }, b) {
       const allies = b.attacker === seat ? helpers(g, seat, b) : [];
       if (allies.length === 0) return [];

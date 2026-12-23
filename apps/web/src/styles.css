@@ -581,7 +581,9 @@ svg:not([data-in-forests]) > g > .forest-names {
 .hand-card {
   width: var(--card);
   aspect-ratio: 537 / 749;
-  transition: translate 120ms;
+  transition:
+    translate 120ms,
+    rotate 120ms;
 }
 .hand-card-useful {
   box-shadow:
@@ -617,6 +619,19 @@ svg:not([data-in-forests]) > g > .forest-names {
 @media (width >= 64rem) {
   .hand-cards {
     --card: 8.9rem;
+  }
+  .hand-card {
+    rotate: var(--lean);
+    translate: 0 var(--lower);
+  }
+  .hand-card:not(.hand-card-useful) {
+    box-shadow:
+      -3px 2px 7px #0007,
+      0 6px 10px #0006;
+  }
+  .hand-card-chosen {
+    rotate: 0deg;
+    translate: 0 -0.6rem;
   }
   /* Below tabs, which are higher than the title. */
   .hand-cards-low {

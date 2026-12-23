@@ -66,6 +66,7 @@ export const battleHooks: Hooks = {
       },
     ];
   },
+  mayBorrowFrom: (g, { seat }, b) => helpers(g, seat, b),
   // 9.2.6: exhausted swords count too.
   maxRolledHits: (g, { seat }, b) =>
     undamagedItems(g, seat, 'sword').length + (borrowed(g, seat, b)?.count ?? 0),
