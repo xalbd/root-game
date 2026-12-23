@@ -20,7 +20,7 @@ test('undo is free after recruiting, but after the dice were rolled everyone mus
   await attack(cats, birds, players);
   // Asked about an ambush or not, everyone's answers lead to a roll, unless an ambush ends the battle before it.
   // That was the other player's choice, so it can't be taken back freely either.
-  const past = /Dice: |Bob ambushed/;
+  const past = /Dice: |(Bob|You) ambushed/;
   while (!(await cats.logInBattle.getByText(past).count())) {
     const next = await whoDecides(players);
     await change(players, () => choose(next));
@@ -40,14 +40,14 @@ test('undo is free after recruiting, but after the dice were rolled everyone mus
   // It is the attack, or Ann's answer about an ambush if that came later.
   for (const p of players) {
     await expect(p.page.getByRole('region', { name: 'Request to undo' })).toContainText(
-      /(last action|after it)\. ?Ann .+\. ?Still/,
+      /(last action|after it)\. ?(Ann|You) .+\. ?Still/,
     );
   }
   await change(players, () => birds.button('Agree to undo').click());
 
   for (const p of players) {
     await expect(p.page.getByRole('region', { name: 'Request to undo' })).toHaveCount(0);
-    await expect(p.logInBattle).toContainText('Ann took back an action, and everyone agreed.');
+    await expect(p.logInBattle).toContainText(/(Ann|You) took back an action, and everyone agreed\./);
     // Versions never go back, so that an old message can't match.
     expect(p.version).toBe(version + 1);
   }

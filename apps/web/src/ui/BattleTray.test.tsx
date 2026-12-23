@@ -85,7 +85,7 @@ test('it takes a few lines only for whoever has to choose', () => {
   show(roomFor(s, 0));
   const tray = screen.getByRole('region', { name: 'Battle that just ended' });
   expect(tray.textContent).toMatch(
-    /^Ana attacked Cat in Fox 1Ana dealt \d hits? and lost nothing\.Cat dealt 0 hits and lost the fox base\.$/,
+    /^You attacked Cat in Fox 1You dealt \d hits? and lost nothing\.Cat dealt 0 hits and lost the fox base\.$/,
   );
 });
 

@@ -31,7 +31,10 @@ test('a player who drops out gets their seat, hand and open question back', asyn
 
   const everyone = [...players, phone];
   await change(everyone, () => phone.button(/^Despot/).click());
-  for (const p of everyone) await expect(p.log).toContainText('Bob chose the Despot as their leader.');
+  for (const p of everyone)
+    await expect(p.log).toContainText(
+      /(Bob chose the Despot as their|You chose the Despot as your) leader\./,
+    );
   await expect(second.banner.getByText('Set up your side')).toHaveCount(0);
 });
 

@@ -56,7 +56,8 @@ test('a march, a building and a battle take only clicks on the table', async ({ 
     const ruled = page.getByRole('button', { name: /^(Mouse 7|Fox 8|Mouse 11) .*Ann rules/ }).first();
     await pickUp(ruled.locator('[data-grab^="warrior:"]'));
     await putIn('Rabbit 12');
-    for (const p of players) await expect(p.log).toContainText(/Ann moved 1 warrior from .* to Rabbit 12/);
+    for (const p of players)
+      await expect(p.log).toContainText(/(Ann|You) moved 1 warrior from .* to Rabbit 12/);
   });
 
   await test.step('build', async () => {
@@ -81,6 +82,7 @@ test('a march, a building and a battle take only clicks on the table', async ({ 
     expect(mine?.x).toBeGreaterThan((asks?.x ?? 0) + (asks?.width ?? 0));
     expect(cats.choices).toBe(choices);
     await change(players, () => question.getByRole('button', { name: /^Battle/ }).click());
-    for (const p of players) await expect(p.logInBattle).toContainText('Ann attacked Bob in');
+    for (const p of players)
+      await expect(p.logInBattle).toContainText(/(Ann attacked (Bob|you)|You attacked Bob) in/);
   });
 });

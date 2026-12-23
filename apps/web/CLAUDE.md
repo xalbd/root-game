@@ -32,6 +32,7 @@ React, Tailwind and an SVG board. The server's `PlayerView` is the only source o
 - Official pictures are in `public/art`, and `lib/art.ts` finds them. The faction figures are traced into each `icons.ts`. Always have the same in words, for screen readers and in
   case a picture doesn't load.
 - `ui/JustNow.tsx` tells whoever is waiting what was done last, with a picture of the card it was about and the points it scored. `Gain` in `ui/SeatCard.tsx` shows a change beside the score.
+- The log calls its reader "you" (`lib/you.ts`). A new sentence in the present tense needs its verb there.
 - `lib/touched.ts` says to whom something was done. Those lines stand out for that player in the log and in "Just now" (`data-to-you`).
 - `lib/lastDeed.ts` finds where the last action on the map was, and `ui/LastDeed.tsx` marks it for whoever is waiting, for as long as the newest lines are about it.
 - `ui/Forest.tsx`: a forest is chosen anywhere between its paths, also across a river (Law 2.3). Pointing at its letter shows how far it goes.

@@ -49,13 +49,13 @@ for (const by of ['mouse', 'keyboard'] as const) {
     await expect(cats.banner).toContainText('from');
     await use(cats.clearing('Mouse 5'));
     await change(players, () => use(cats.clearing('Fox 6')));
-    await logged(/Ann moved 1 warrior from Mouse 5 to Fox 6/);
+    await logged(/(Ann|You) moved 1 warrior from Mouse 5 to Fox 6/);
     // The March is part of Daylight, so its end is too.
     const daylight = board.getByRole('group', { name: 'Daylight' });
     await change(players, () => use(daylight.getByRole('button', { name: 'End the March' })));
 
     await change(players, () => use(button('Recruit')));
-    await logged(/Ann .*recruit/i);
+    await logged(/(Ann|You) .*recruit/i);
 
     const sawmill = button(/^Sawmill: costs 1 wood/);
     await use(sawmill);
@@ -116,7 +116,8 @@ test('the Eyrie play a turn on their board and the map', async ({ meet }) => {
     const leaders = board.getByRole('group', { name: 'Choose your leader' });
     await expect(leaders.getByRole('button')).toHaveCount(3);
     await change(players, () => leaders.getByRole('button', { name: /^Commander/ }).click());
-    for (const p of players) await expect(p.log).toContainText('Bob chose the Commander as their leader.');
+    for (const p of players)
+      await expect(p.log).toContainText(/(Bob|You) chose the Commander as (their|your) leader\./);
   });
 });
 
@@ -163,7 +164,7 @@ test('the Alliance play a turn on their board and the map', async ({ meet }) => 
     await expect(rebels.secrets('Your supporters').getByRole('listitem')).toHaveCount(3);
     await expect(button('Train')).toHaveAttribute('aria-disabled', 'true');
     await change(players, () => button('Go to Evening').click());
-    await expect(rebels.log).toContainText('Dot drew');
+    await expect(rebels.log).toContainText('You drew');
   });
 });
 
@@ -192,7 +193,7 @@ test('the Vagabond plays a turn with their items', async ({ meet }) => {
     await loner.clearing('Fox 6').hover();
     await expect(page.locator('[data-tag]')).toContainText('+1 point');
     await change(players, () => loner.clearing('Fox 6').click());
-    await logged(/Eve took .+ from the ruin in Fox 6/);
+    await logged(/(Eve|you) took .+ from the ruin in Fox 6/);
     await expect(item('Torch, face down')).toHaveAttribute('aria-disabled', 'true');
   });
 
@@ -222,7 +223,7 @@ test('the Vagabond plays a turn with their items', async ({ meet }) => {
     await item('Boot').first().click();
     const lit = page.locator('[data-dropping][data-drop^="clearing:"]').first();
     await change(players, () => lit.click());
-    await logged(/Eve moved their pawn from Fox 6 to/);
+    await logged(/(Eve|You) moved (their|your) pawn from Fox 6 to/);
     await expect(item('Boot, face down')).toHaveCount(1);
   });
 

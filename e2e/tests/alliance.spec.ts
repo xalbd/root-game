@@ -21,7 +21,7 @@ test('three players, with sympathy, new supporters and an Outrage that each sees
   await rebels.button(/^Spread sympathy/).click();
   await change(players, () => choose(rebels));
   for (const p of players) {
-    await expect(p.log).toContainText(/Dot placed a sympathy token in \w+ \d+\./);
+    await expect(p.log).toContainText(/(Dot|You) placed a sympathy token in \w+ \d+\./);
     await expect(p.seat('Dot')).toContainText(/\D[12] of 5/);
   }
 
@@ -38,7 +38,7 @@ test('three players, with sympathy, new supporters and an Outrage that each sees
   await change(players, () =>
     rebels.actions.getByRole('button', { name: card, exact: true }).first().click(),
   );
-  await expect(rebels.log).toContainText(`Dot added ${card} to their supporters. Only you see which.`);
+  await expect(rebels.log).toContainText(`You added ${card} to your supporters. Only you see which.`);
   for (const p of others) await expect(p.log).toContainText('Dot added a card to their supporters.');
 
   await marchIntoSympathy(cats, players);

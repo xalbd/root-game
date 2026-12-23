@@ -4,6 +4,7 @@ import type { FactionUi } from '../factions/types.ts';
 import { hitsOf, type LoggedBattle, lossesOf, STEPS, stepOf } from '../lib/battle.ts';
 import { actionSpot } from '../lib/drop.ts';
 import { count, join, type Names, signed, warriors } from '../lib/names.ts';
+import { addressing, spoken } from '../lib/you.ts';
 import { Die } from './Die.tsx';
 import { PieceIcon } from './PieceIcon.tsx';
 import { PlayerMark } from './PlayerMark.tsx';
@@ -24,7 +25,8 @@ export function BattleTray({ view, names, latest, isBrief }: Props) {
   const { battle } = view;
   const { attacker, defender, at, rolls } = battle ?? (latest?.isOver ? latest : {});
   if (attacker === undefined || defender === undefined || at === undefined) return null;
-  if (isBrief && latest) return <Brief battle={latest} names={names} />;
+  if (isBrief && latest) return <Brief battle={latest} names={names} you={view.you} />;
+  const to = addressing(names, view.you);
   const step = battle ? stepOf(battle) : STEPS.length;
   const side = (role: 'attacker' | 'defender', seat: Seat) => (
     <Side
@@ -48,8 +50,9 @@ export function BattleTray({ view, names, latest, isBrief }: Props) {
       className="note grid shrink-0 gap-1.5 px-2.5 py-2"
     >
       <h3 className="text-center font-heading text-base leading-tight">
-        {names.seat(attacker)} {battle ? 'attacks' : 'attacked'} {names.seat(defender)} in{' '}
-        {names.shortClearing(at)}
+        {spoken(
+          `${to.seat(attacker)} ${battle ? 'attacks' : 'attacked'} ${to.seat(defender)} in ${names.shortClearing(at)}`,
+        )}
       </h3>
       <div className="grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-start gap-1.5 text-center">
         {side('attacker', attacker)}
@@ -94,12 +97,13 @@ export function BattleTray({ view, names, latest, isBrief }: Props) {
 }
 
 /** How it went, in a few lines. The dice still lie on the map. */
-function Brief({ battle, names }: { battle: LoggedBattle; names: Names }) {
+function Brief({ battle, names, you }: { battle: LoggedBattle; names: Names; you: Seat | null }) {
+  const to = addressing(names, you);
   const { attacker, defender, at, rolls } = battle;
   const did = (seat: Seat, roll: SideRoll | undefined) => {
     const lost = lossText(battle, seat, names);
     const dealt = roll && `dealt ${count(hitsOf(roll), 'hit')}`;
-    return `${names.seat(seat)} ${[dealt, lost || 'lost nothing'].filter(Boolean).join(' and ')}.`;
+    return spoken(`${to.seat(seat)} ${[dealt, lost || 'lost nothing'].filter(Boolean).join(' and ')}.`);
   };
   return (
     <section
@@ -107,7 +111,7 @@ function Brief({ battle, names }: { battle: LoggedBattle; names: Names }) {
       className="note shrink-0 px-2.5 py-1.5 text-xs leading-snug"
     >
       <h3 className="font-heading text-sm leading-tight">
-        {names.seat(attacker)} attacked {names.seat(defender)} in {names.shortClearing(at)}
+        {spoken(`${to.seat(attacker)} attacked ${to.seat(defender)} in ${names.shortClearing(at)}`)}
       </h3>
       <p>{did(attacker, rolls?.attacker)}</p>
       <p>{did(defender, rolls?.defender)}</p>

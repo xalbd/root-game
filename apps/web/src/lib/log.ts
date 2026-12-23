@@ -3,6 +3,7 @@ import type { PublicLogEntry, RoomState } from '@root/protocol';
 import type { Names } from './names.ts';
 import { sentences } from './sentence.ts';
 import { touchedBy } from './touched.ts';
+import { addressing, spoken } from './you.ts';
 
 /** Put the received part of the log in place. Null means we missed something and need the whole log again. */
 export function spliceLog(log: PublicLogEntry[], part: RoomState['log']): PublicLogEntry[] | null {
@@ -54,7 +55,9 @@ export interface LogGroup {
   lines: LogLine[];
 }
 
-export function groupLog(log: PublicLogEntry[], names: Names): LogGroup[] {
+/** To the player who reads it, or by name if nobody at the table does. */
+export function groupLog(log: PublicLogEntry[], of: Names, you: Seat | null = null): LogGroup[] {
+  const names = addressing(of, you);
   const undone = undoneVersions(log);
   const groups: LogGroup[] = [];
   let inBattle = false;
@@ -68,7 +71,14 @@ export function groupLog(log: PublicLogEntry[], names: Names): LogGroup[] {
     text: string,
     isUndone: boolean,
     more: Pick<LogLine, 'crafted' | 'touched'> = {},
-  ) => groups.push({ key: groups.length, version, seat, kind, lines: [{ text, undone: isUndone, ...more }] });
+  ) =>
+    groups.push({
+      key: groups.length,
+      version,
+      seat,
+      kind,
+      lines: [{ text: spoken(text), undone: isUndone, ...more }],
+    });
 
   for (const entry of log) {
     version = entry.version;
@@ -98,7 +108,7 @@ export function groupLog(log: PublicLogEntry[], names: Names): LogGroup[] {
         actor = event.seat;
       } else if (group)
         group.lines.push({
-          text,
+          text: spoken(text),
           undone: isUndone,
           isAside:
             event.type === 'cardMoved' && (event.to.zone === 'discard' || event.to.zone === 'available'),
@@ -123,12 +133,13 @@ export function wouldUndo(
   log: PublicLogEntry[],
   seat: Seat,
   names: Names,
+  you: Seat | null = null,
 ): { did: string; isLast: boolean } | null {
   const undone = undoneVersions(log);
   const steps = log.flatMap((e) => (e.type === 'step' && !undone.has(e.version) ? [e] : []));
   const last = steps.findLast((e) => e.seat === seat);
-  const [first] = last ? sentences(last.events, names) : [];
-  return last && first ? { did: first.text, isLast: last === steps.at(-1) } : null;
+  const [first] = last ? sentences(last.events, addressing(names, you)) : [];
+  return last && first ? { did: spoken(first.text), isLast: last === steps.at(-1) } : null;
 }
 
 function isInBattle(events: PublicEvent[], before: boolean): boolean {

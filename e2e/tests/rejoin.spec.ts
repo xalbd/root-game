@@ -43,7 +43,7 @@ test('a player whose browser is gone rejoins from the room link, and plays on', 
   await expect(ann.rejoinPrompt).toHaveCount(0);
   await expect(ann.seat('Bob')).not.toContainText('Away');
   for (const p of [ann, bobAgain]) {
-    await expect(p.log).toContainText('Bob rejoined on a new device, confirmed by Ann.');
+    await expect(p.log).toContainText(/(Bob|You) rejoined on a new device, confirmed by (Ann|you)\./);
   }
 
   await bobAgain.page.reload();
