@@ -87,7 +87,7 @@ export function MapItems({
   );
 }
 
-const TIP = { width: 200, picture: 110, height: 152 };
+const TIP = { width: 230, picture: 110, height: 152 };
 /** Below an item while it is pointed at. On a small screen those on the map are hard to tell apart. */
 const Large = ({ item, left }: { item: Item; left: number }) => (
   <g className="map-item-large" transform={`translate(${(SIZE - TIP.width) / 2} ${2 * STEP + 4})`}>

@@ -20,7 +20,9 @@ export function useSqueeze(ref: RefObject<HTMLElement | null>) {
       for (const [x, top] of scrolled) x.scrollTop = top;
     };
     const squeeze = () => {
-      const isCut = () => el.scrollHeight > el.clientHeight + 1;
+      // The list of choices shrinks and scrolls, but what matters less goes before any of it does.
+      const list = el.querySelector('[data-list]');
+      const isCut = () => [el, list].some((x) => x && x.scrollHeight > x.clientHeight + 1);
       delete el.dataset.squeeze;
       for (const level of LEVELS) {
         if (!isCut()) return;

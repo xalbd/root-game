@@ -394,10 +394,14 @@ svg:not([data-in-forests]) > g > .forest-names {
   }
   [data-part="log"][data-acted]:has([data-shown-hands]) > [data-recap],
   [data-part="log"]:has([data-shown-hands]) > [data-instead-of-log],
-  [data-part="log"]:not(:has([data-shown-hands])) > [data-instead-of-log] ~ [data-log],
+  [data-part="log"]:not(:has([data-shown-hands]))
+    > [data-instead-of-log]:not([data-squeeze] > [data-cramped])
+    ~ [data-log],
   /* A battle leaves no room for either. */
   [data-part="log"][data-fighting] > :has([data-shown-hands]),
-  [data-part="log"]:not([data-acted]) > [data-recap] ~ :is([data-log], :has([data-shown-hands])) {
+  [data-part="log"]:not([data-acted])
+    > [data-recap]:not([data-squeeze] > [data-cramped])
+    ~ :is([data-log], :has([data-shown-hands])) {
     display: none;
   }
 }
@@ -422,8 +426,13 @@ svg:not([data-in-forests]) > g > .forest-names {
 @media (width >= 64rem) {
   [data-squeeze~="1"] [data-side] > :first-child,
   [data-squeeze~="1"] [data-until-your-turn],
+  /* Then the log takes its place, if a few of its lines fit. */
+  [data-squeeze~="1"] > [data-cramped],
   [data-squeeze~="2"] > [data-log] {
     display: none;
+  }
+  [data-part="log"] > [data-cramped] ~ [data-log] {
+    min-height: 5.5rem;
   }
   /* The bar along the top asks the same. */
   [data-squeeze~="2"] [data-asked-above] {
