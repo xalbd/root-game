@@ -16,6 +16,9 @@ interface Props {
   isCurrent?: boolean;
 }
 
+/** Boards with more room set `--grow`. */
+const PIECE = 'size-[calc(2.25rem*var(--grow,1))]';
+
 /** One space of a track. Its piece leaves for the map, and uncovers what is printed below: its points on a faint picture of it. */
 export function TrackSpace({
   seat,
@@ -27,13 +30,16 @@ export function TrackSpace({
   isCurrent = false,
 }: Props) {
   return (
-    <span className="board-slot relative mx-auto grid size-10.5 place-content-center" title={label}>
+    <span
+      className="board-slot relative mx-auto grid size-[calc(2.625rem*var(--grow,1))] place-content-center"
+      title={label}
+    >
       {state === 'used' && (
         <>
           <PieceIcon
             faction={seat.faction}
             {...piece}
-            className="absolute inset-0 m-auto size-9 opacity-25"
+            className={`absolute inset-0 m-auto ${PIECE} opacity-25`}
           />
           {points > 0 || isCurrent ? (
             <Laurel isCurrent={isCurrent}>
@@ -44,8 +50,10 @@ export function TrackSpace({
           )}
         </>
       )}
-      {state === 'next' && <BoardPiece seat={seat.seat} faction={seat.faction} piece={piece} label={label} />}
-      {state === 'later' && <PieceIcon faction={seat.faction} {...piece} className="size-9" />}
+      {state === 'next' && (
+        <BoardPiece seat={seat.seat} faction={seat.faction} piece={piece} label={label} className={PIECE} />
+      )}
+      {state === 'later' && <PieceIcon faction={seat.faction} {...piece} className={PIECE} />}
       {state !== 'used' && (
         <span
           aria-hidden="true"

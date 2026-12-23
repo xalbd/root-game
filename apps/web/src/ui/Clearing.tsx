@@ -27,6 +27,7 @@ import { CROWN, suitPath } from './icons.tsx';
 import { CountPill, CrowdCount, Foe, MovablePawn, MovableWarriors, Stack } from './Movable.tsx';
 import { PieceShape } from './PieceIcon.tsx';
 import { FigureShape } from './PlayerMark.tsx';
+import { Turf } from './Turf.tsx';
 import { useIsCost } from './useCosts.ts';
 import { useDrop } from './useDrag.ts';
 
@@ -141,6 +142,10 @@ export function Clearing({
         grow={winsBy ? -13 : rulerLook ? -9.5 : -4}
         fill={`var(--color-ground-${clearing.suit})`}
       />
+      {/* Trodden in the middle, where the light falls. */}
+      <Ground id={clearing.id} grow={-20} fill="var(--color-trodden)" />
+      <Ground id={clearing.id} grow={-32} fill="var(--color-trodden)" />
+      <Turf id={clearing.id} />
       <Slots clearing={clearing} view={view} />
       {fromTheEdges(view, armies).map(({ seat, faction }) => {
         const n = clearing.warriors[seat] ?? 0;

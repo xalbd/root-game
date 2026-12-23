@@ -275,7 +275,7 @@ function RoostsTrack({ seat }: Pick<PanelProps, 'seat'>) {
           const draws = extraCard ? ' and draws 1 more card' : '';
           return (
             // biome-ignore lint/suspicious/noArrayIndexKey: the spaces of the board
-            <li key={i} className="flex-1 @min-[60rem]:*:[zoom:1.12]">
+            <li key={i} className="flex-1 @min-[60rem]:[--grow:1.12]">
               <TrackSpace
                 {...{ seat, points, extraCard }}
                 piece={{ kind: 'building', name: 'roost' }}
