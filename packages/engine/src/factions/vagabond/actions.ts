@@ -55,6 +55,7 @@ export const explore: TurnAction = {
     const [item] = at(c, here).ruin?.items ?? [];
     if (!item) throw new Error('nothing to find here');
     const from = { zone: 'ruin', clearing: here } as const;
+    c.emit({ type: 'named', seat, name: 'Explore' });
     c.emit({ type: 'itemMoved', item: { ...item }, from, to: { zone: 'seat', seat } });
     if (at(c, here).ruin?.items.length === 0) c.emit({ type: 'ruinRemoved', at: here });
     score(c, [{ seat, points: 1, reason: 'exploring a ruin' }]);

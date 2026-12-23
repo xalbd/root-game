@@ -34,12 +34,12 @@ export function sentence(event: FactionEvent, { seat, player }: Words): string |
       const { name, items } = CHARACTERS[e.character];
       return `${seat} plays the ${name}, with ${join(items.map((item) => ITEMS_IN_TEXT[item]))}.`;
     }
-    case 'aided':
-      return `${seat} aided ${player(e.seat)}.`;
     case 'relationshipChanged':
       return e.status === 'hostile'
         ? `${player(e.seat)} turned hostile to ${seat}.`
-        : `${seat} and ${player(e.seat)}: now ${RELATIONSHIPS[e.status]}.`;
+        : `${seat}'s relationship with ${player(e.seat)} is now ${RELATIONSHIPS[e.status]}.`;
+    // The card that was given already says it.
+    case 'aided':
     case 'aidsExpired':
       return null;
     default:

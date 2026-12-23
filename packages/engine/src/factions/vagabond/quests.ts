@@ -87,6 +87,7 @@ export const quest: TurnAction = {
       (itemsFor(c, seat, questInfo(card)) ?? []).map((i) => i.id),
     );
     const pile = (name: string) => ({ zone: 'pile', seat, pile: name }) as const;
+    c.emit({ type: 'named', seat, name: 'Quest' });
     c.emit({ type: 'cardMoved', card, from: pile(OPEN), to: pile(DONE) });
     if (o.id.endsWith(':points')) {
       score(c, [{ seat, points: doneOf(c, seat, suit), reason: 'completing a quest' }]);

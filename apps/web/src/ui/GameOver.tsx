@@ -48,7 +48,8 @@ export function GameOver({ room, view, names, log }: Props) {
           ))}
         <div className="flex min-w-0 flex-wrap items-baseline gap-x-2">
           <h3 tabIndex={-1} className="font-heading text-2xl leading-tight outline-none">
-            {join(view.winners.map(names.seat))} won the game
+            {/* Two names need the line for themselves. */}
+            {join(view.winners.map(names.seat))} won{view.winners.length === 1 && ' the game'}
           </h3>
           <p className="text-sm text-muted">{wonBy(view, names)}</p>
         </div>

@@ -32,7 +32,7 @@ export function ShownHands({ code, log, you, names, isBrief }: Props) {
   const open = (card: CardId) => toggleDetail({ type: 'card', card });
   // With Codebreakers it can be everybody's hand, and the map needs its room.
   const isShort = shown.length > 1;
-  const isRow = isBrief && !isPhone;
+  const isRow = (isBrief || shown.length > 2) && !isPhone;
   const panel =
     shown.length > 0 &&
     (isRow ? (
@@ -41,13 +41,9 @@ export function ShownHands({ code, log, you, names, isBrief }: Props) {
         data-shown-hands=""
         className="panel flex shrink-0 items-center gap-2 border-2 border-ink py-1 pr-1.5 pl-2"
       >
-        <ul className="flex min-w-0 flex-1 gap-2">
+        <ul className="flex min-w-0 flex-1 flex-wrap gap-x-2 gap-y-1">
           {shown.map(({ seat, cards }) => (
-            <li
-              key={seat}
-              className="flex min-w-0 items-center gap-1"
-              style={{ flex: `0 ${cards.length} auto` }}
-            >
+            <li key={seat} className="flex min-w-0 items-center gap-1" style={shareOf(cards.length)}>
               <PlayerMark faction={names.faction(seat)} className="size-6" />
               <p className="sr-only">{names.seat(seat)}'s hand:</p>
               {cards.length === 0 ? (
@@ -108,6 +104,12 @@ export function ShownHands({ code, log, you, names, isBrief }: Props) {
     </div>
   );
 }
+
+/** Enough of every card to point at, and an equal part of the room that is left. Then hands may need a second row. */
+const shareOf = (cards: number) => ({
+  flex: `${Math.max(0, cards - 1)} 1 ${4 + Math.max(0, cards - 1) * 0.9}rem`,
+  maxWidth: 'max-content',
+});
 
 /** As real cards, side by side. Many of them lie on each other, with their suits in sight. */
 const Fan = ({
