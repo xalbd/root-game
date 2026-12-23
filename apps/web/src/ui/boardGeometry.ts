@@ -457,11 +457,28 @@ export function groves({ width, height }: Layout): Point[] {
   return places;
 }
 
+/** The left end of each cliff on the printed map, in map coordinates. They run off the edge of the board. */
+const CLIFFS: Record<string, Point[]> = {
+  autumn: [
+    { x: 1018, y: 280 },
+    { x: 1016, y: 522 },
+  ],
+};
+export const CLIFF = { width: 170, up: 46, down: 40 };
+export const cliffs = (map: MapInfo, layout: Layout): Point[] => (CLIFFS[map.id] ?? []).map(layout.place);
+/** Whether something there would stand on the cliff. */
+export const isOnCliff = (p: Point, cliff: Point, room = 0) =>
+  p.x > cliff.x - room &&
+  p.x < cliff.x + CLIFF.width + room &&
+  p.y > cliff.y - CLIFF.up - room &&
+  p.y < cliff.y + CLIFF.down + room;
+
 /** Crags along the edge of the board, as on the printed one. Never in a forest, whose shape matters. */
 export function rocks(map: MapInfo, layout: Layout): Tree[] {
   const clearings = map.clearings.map((c) => layout.at(c.id));
   const isOpen = openGround(map, layout);
   const forests = forestShapes(map, layout);
+  const steep = cliffs(map, layout);
   const step = 46;
   const [cols, rows] = [Math.ceil(layout.width / step), Math.ceil(layout.height / step)];
   const found: Tree[] = [];
@@ -474,6 +491,7 @@ export function rocks(map: MapInfo, layout: Layout): Tree[] {
     const isFree =
       clearings.every((c) => distanceToClearing(p, c) > 38) &&
       isOpen(p, 26) &&
+      !steep.some((c) => isOnCliff(p, c, 25)) &&
       !forests.some((f) => isInside(p, f.outline)) &&
       found.every((r) => Math.hypot(p.x - r.x, p.y - r.y) > 70);
     if (isFree) found.push(p);

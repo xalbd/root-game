@@ -46,6 +46,13 @@ export const openOrders = (g: Game, seat: Seat, column: Column): Order[] =>
 export const currentColumn = (g: Game, seat: Seat): Column | undefined =>
   columns.find((column) => openOrders(g, seat, column).length > 0);
 
+/** That of the latest order, while a battle or anything else that it set off is still going on. */
+export function unsettledColumn(g: Game, seat: Seat): Column | undefined {
+  const asked = g.s.pending[0];
+  if (!asked || asked.kind.startsWith('eyrie.')) return;
+  return columns.findLast((column) => ordersIn(g, seat, column).some((o) => isDone(g, seat, o)));
+}
+
 /** Law 7.7.1. */
 export const birdsIn = (g: Game, seat: Seat): number =>
   columns.flatMap((column) => ordersIn(g, seat, column)).filter((o) => o.suit === 'bird').length;

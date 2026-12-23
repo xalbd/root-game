@@ -298,6 +298,22 @@ describe('Battle', () => {
     expect(doomed(none)).toEqual(['order:make-boot-2:turmoil']);
     expect(reasons(none)).toEqual(['7.5.2.3 You have no warriors in a fox clearing with an enemy.']);
   });
+  test('the column being resolved stays the same until its last battle is over', () => {
+    const s = battling((x) => {
+      put(x, 0, 'warrior', 'c3', 3);
+      put(x, 1, 'warrior', 'c3', 2);
+      deal(x, 1, 'make-hammer-1');
+      order(x, 'build', 'make-sword-1');
+      loadDice(x, 2, 0);
+    });
+    expect(summaryOf(s).current).toBe('battle');
+    s.answer('order:make-boot-2:battle:c3:1');
+    expect(s.asked).toEqual(['1 battle.ambush']);
+    expect(summaryOf(s, 1).current).toBe('battle');
+    s.answer('decline');
+    expect(s.asked).toEqual(['0 eyrie.decree']);
+    expect(summaryOf(s).current).toBe('build');
+  });
   test('law 7.5.2: effects on the other side are resolved before the next order is asked', () => {
     const s = battling((x) => {
       put(x, 0, 'warrior', 'c3', 3);
