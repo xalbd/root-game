@@ -104,7 +104,7 @@ function removalSentence({ cause, pieces }: Of<'piecesRemoved'>, names: Names): 
 }
 
 const locationName = (l: Location, { clearing }: Names) =>
-  l.at === 'clearing' ? clearing(l.clearing) : 'a forest';
+  l.at === 'clearing' ? clearing(l.clearing) : `forest ${l.forest}`;
 
 function moveSentence({ actor, from, to, pieces: moved }: Of<'piecesMoved'>, names: Names): string {
   const { seat } = names;

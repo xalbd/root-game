@@ -1,4 +1,4 @@
-import type { PlayerView } from '@root/engine';
+import type { PlayerView, Seat, SeatView } from '@root/engine';
 import type { PublicLogEntry, RoomState } from '@root/protocol';
 import { useState } from 'react';
 import { factionUi } from '../factions/index.ts';
@@ -22,6 +22,8 @@ interface Props {
 /** Who won and how, and where everybody's points came from. */
 export function GameOver({ room, view, names, log }: Props) {
   const [isGoing, setGoing] = useState(false);
+  /** Whose sources of points are all shown. */
+  const [open, setOpen] = useState<Seat | null>(null);
   const isLive = useRoom((s) => s.status === 'live');
   const going = isGoing || !isLive;
   const go = (where: () => Promise<void>) => () => {
@@ -79,23 +81,63 @@ export function GameOver({ room, view, names, log }: Props) {
       </div>
       <ol className="grid gap-2.5 lg:gap-1 lg:[@media(max-height:50rem)]:gap-0.5">
         {standings.map((s) => (
-          <li key={s.seat} className="flex items-start gap-2.5">
-            <PlayerMark faction={s.faction} className="size-9 lg:size-8" />
-            <div className="min-w-0 flex-1">
-              <p className="lg:leading-tight">
-                {names.seat(s.seat)}: <strong className="tabular-nums">{resultOf(s, view, names)}</strong>
-              </p>
-              <Bar
-                sources={pointsBySource(log, s.seat)}
-                color={factionUi(s.faction).color}
-                full={view.targetScore}
-              />
-              <Sources sources={pointsBySource(log, s.seat)} short={!!room.next} />
-            </div>
-          </li>
+          <Standing
+            key={s.seat}
+            {...{ seat: s, view, names, log }}
+            short={!!room.next || (open !== null && open !== s.seat)}
+            isOpen={open === s.seat}
+            onToggle={() => setOpen(open === s.seat ? null : s.seat)}
+          />
         ))}
       </ol>
     </div>
+  );
+}
+
+function Standing({
+  seat,
+  view,
+  names,
+  log,
+  short,
+  isOpen,
+  onToggle,
+}: Pick<Props, 'view' | 'names' | 'log'> & {
+  seat: SeatView;
+  short: boolean;
+  isOpen: boolean;
+  onToggle: () => void;
+}) {
+  const sources = pointsBySource(log, seat.seat);
+  const name = names.seat(seat.seat);
+  return (
+    <li className="flex items-start gap-2.5">
+      <PlayerMark faction={seat.faction} className="size-9 lg:size-8" />
+      <div className="relative min-w-0 flex-1">
+        <p className="pr-6 lg:leading-tight">
+          {name}: <strong className="tabular-nums">{resultOf(seat, view, names)}</strong>
+        </p>
+        {/* Whoever plays for dominance has no score any more (Law 3.3.1). */}
+        {seat.victory.type === 'points' && (
+          <Bar sources={sources} color={factionUi(seat.faction).color} full={view.targetScore} />
+        )}
+        <Sources sources={sources} short={short} isOpen={isOpen} />
+        {sources.length > 0 && (
+          <button
+            type="button"
+            aria-expanded={isOpen}
+            aria-label={`All points of ${name}`}
+            title={isOpen ? 'Show less' : 'Show where all points came from'}
+            className="absolute inset-0 cursor-pointer rounded-sm text-right leading-none hover:bg-ink/5"
+            onClick={onToggle}
+          >
+            <span aria-hidden="true" className="absolute top-0.5 right-1 text-sm">
+              {isOpen ? '▴' : '▾'}
+            </span>
+          </button>
+        )}
+      </div>
+    </li>
   );
 }
 
@@ -137,7 +179,15 @@ function Bar({
 }
 
 /** "Building a sawmill 7, crafting an item 4" */
-function Sources({ sources, short }: { sources: ReturnType<typeof pointsBySource>; short: boolean }) {
+function Sources({
+  sources,
+  short,
+  isOpen,
+}: {
+  sources: ReturnType<typeof pointsBySource>;
+  short: boolean;
+  isOpen: boolean;
+}) {
   const parts = sources
     .filter(({ points }) => points !== 0)
     .map(({ source, points }) => `${source} ${points > 0 ? points : `−${-points}`}`)
@@ -145,10 +195,11 @@ function Sources({ sources, short }: { sources: ReturnType<typeof pointsBySource
   if (!parts) return null;
   const all = parts[0]?.toUpperCase() + parts.slice(1);
   return (
-    // The most points come first. Everyone's score has to fit beside the map, so a low window cuts some off.
+    // The most points come first. Everyone's score has to fit beside the map, so the rest shows after a click.
     <p
-      title={all}
-      className={`text-xs leading-snug text-muted ${short ? 'lg:line-clamp-1' : 'lg:line-clamp-2 lg:[@media(max-height:50rem)]:line-clamp-1 lg:[@media(min-height:60rem)]:line-clamp-none'}`}
+      className={`text-xs leading-snug text-muted ${
+        isOpen ? '' : short ? 'lg:line-clamp-1' : 'lg:line-clamp-2 lg:[@media(max-height:50rem)]:line-clamp-1'
+      }`}
     >
       {all}
     </p>

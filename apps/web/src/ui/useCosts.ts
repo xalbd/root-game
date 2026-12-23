@@ -6,12 +6,14 @@ import { openDecision, useRoom } from '../lib/store.ts';
 
 /** The one option that the player is about to take, if there is only one. */
 function useAboutTo(): Option | null {
-  const held = useHeld((s) => s.held);
+  // Not all of it, which changes with every step of the pointer.
+  const grab = useHeld((s) => s.held?.grab);
+  const over = useHeld((s) => s.held?.over);
   const room = useRoom();
   const decision = openDecision(room);
   if (!decision) return null;
-  if (held) {
-    const ids = held.over ? droppedOn(decision, held.grab, held.over) : [];
+  if (grab) {
+    const ids = over ? droppedOn(decision, grab, over) : [];
     return ids.length === 1 ? (decision.options.find((o) => o.id === ids[0]) ?? null) : null;
   }
   const stage = stageOf(decision, room.draft);
