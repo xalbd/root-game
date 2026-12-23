@@ -62,7 +62,7 @@ export function ReplayBar({ past, played, names, settingUp, now }: Props) {
       className="flex min-h-12 flex-wrap items-center gap-x-3 gap-y-1 rounded-lg border-2 border-dashed border-ink bg-panel px-3 py-1 lg:h-10 lg:min-h-0 lg:flex-nowrap lg:py-0 lg:[&_.btn]:min-h-7.5 lg:[&_.btn]:py-0"
     >
       <h2 className="font-bold whitespace-nowrap lg:font-heading lg:text-xl lg:leading-none">Looking back</h2>
-      <p className="min-w-52 text-sm lg:truncate">{when}</p>
+      <p className="min-w-52 text-sm lg:min-w-40 lg:truncate">{when}</p>
       <div className="flex gap-1">
         <button
           type="button"
@@ -97,7 +97,7 @@ export function ReplayBar({ past, played, names, settingUp, now }: Props) {
         value={at}
         onChange={(e) => go(Number(e.target.value))}
       />
-      <p className="text-sm lg:whitespace-nowrap">
+      <p className="text-sm lg:min-w-0 lg:truncate">
         Now: <strong className="font-semibold">{now.title}</strong>
       </p>
       <button type="button" className="btn btn-main whitespace-nowrap" onClick={backToNow}>
