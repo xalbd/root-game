@@ -1,8 +1,8 @@
-import type { ClearingId, MovedGroup, PieceGroup, PublicEvent, Seat } from '@root/engine';
+import type { ClearingId, Item, MovedGroup, PieceGroup, PublicEvent, Seat } from '@root/engine';
 import type { PublicLogEntry } from '@root/protocol';
 import { factionUi } from '../factions/index.ts';
 import { undoneVersions } from './log.ts';
-import { count, ITEMS_IN_TEXT, join, type Names, warriors } from './names.ts';
+import { count, itemsInText, join, type Names, warriors } from './names.ts';
 
 /* What the others did since your last turn, short enough to read in one look. The log has the details. */
 
@@ -213,15 +213,16 @@ function tradesOf(
   you: Seat,
   names: Names,
 ): { text: string; isToYou: boolean }[] {
-  const trades: { way: string; what: string | null; isToYou: boolean }[] = [];
+  const trades: { way: string; what: string | null; item?: Item; isToYou: boolean }[] = [];
   let turn: Seat | null = null;
-  const add = (from: Seat, to: Seat, what: string | null) => {
+  const add = (from: Seat, to: Seat, what: string | null, item?: Item) => {
     if (turn !== seat || from === to || (from !== seat && to !== seat)) return;
     const other = from === seat ? to : from;
     const whom = other === you ? 'you' : names.seat(other);
     trades.push({
       way: from === seat ? `Gave ${whom} #` : `Took # from ${whom}`,
       what,
+      ...(item && { item }),
       isToYou: other === you,
     });
   };
@@ -230,14 +231,19 @@ function tradesOf(
     if (e.type === 'cardMoved' && e.from.zone === 'hand' && e.to.zone === 'hand')
       add(e.from.seat, e.to.seat, e.card === null ? null : names.card(e.card));
     if (e.type === 'itemMoved' && e.from.zone === 'seat' && e.to.zone === 'seat')
-      add(e.from.seat, e.to.seat, ITEMS_IN_TEXT[e.item.item]);
+      add(e.from.seat, e.to.seat, null, e.item.item);
   }
   return [...Map.groupBy(trades, (t) => t.way)].map(([way, same]) => {
     const known = same.flatMap(({ what }) => what ?? []);
-    const hidden = same.length - known.length;
+    const items = same.flatMap(({ item }) => item ?? []);
+    const hidden = same.length - known.length - items.length;
     const text = way.replace(
       '#',
-      join([...(hidden > 0 ? [hidden === 1 ? 'a card' : `${hidden} cards`] : []), ...known]),
+      join([
+        ...(hidden > 0 ? [hidden === 1 ? 'a card' : `${hidden} cards`] : []),
+        ...known,
+        ...itemsInText(items),
+      ]),
     );
     return { text, isToYou: same.some((t) => t.isToYou) };
   });

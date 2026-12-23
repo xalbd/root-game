@@ -138,6 +138,12 @@ test('says what points were for, and what changed hands', () => {
           from: { zone: 'seat' as const, seat: 0 },
           to: { zone: 'seat' as const, seat: 1 },
         },
+        {
+          type: 'itemMoved' as const,
+          item: { id: 'j', item: 'sword' as const },
+          from: { zone: 'seat' as const, seat: 0 },
+          to: { zone: 'seat' as const, seat: 1 },
+        },
         { type: 'cardMoved' as const, card: 'ambush-bird-1', from: hand(1), to: hand(2) },
         { type: 'turnStarted' as const, seat: 2, number: 2 },
         // Not on their own turn, so it says nothing about what they did.
@@ -148,7 +154,9 @@ test('says what points were for, and what changed hands', () => {
   ];
   const recap = recapFor(log, 0, [0, 1, 2], names);
   const [first, second] = recap?.others ?? [];
-  expect(recap?.toYou).toEqual([{ text: `${names.seat(1)} took 2 cards and a sword from you.`, places: [] }]);
+  expect(recap?.toYou).toEqual([
+    { text: `${names.seat(1)} took 2 cards and 2 swords from you.`, places: [] },
+  ]);
   expect(first).toEqual({
     seat: 1,
     points: '+2 points: 4\u00a0for roosts, −2\u00a0for turmoil',

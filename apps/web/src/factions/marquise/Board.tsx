@@ -4,6 +4,7 @@ import { BoardAction, MoveOn } from '../../ui/board/BoardAction.tsx';
 import { BoardPart } from '../../ui/board/BoardPart.tsx';
 import { BoardPiece } from '../../ui/board/BoardPiece.tsx';
 import { CraftedBox } from '../../ui/board/CraftedBox.tsx';
+import { DrawAndKeep } from '../../ui/board/DrawAndKeep.tsx';
 import { Heading } from '../../ui/board/Heading.tsx';
 import { Phase } from '../../ui/board/Phase.tsx';
 import { Step } from '../../ui/board/Step.tsx';
@@ -58,7 +59,11 @@ export function MarquiseBoard({ seat, phase, onCard }: PanelProps) {
           </div>
         </Phase>
         <Phase phase="evening" now={phase}>
-          <span className="flex-1">Draw {count(draw, 'card')}, keep 5</span>
+          <span className="flex-1">
+            <span className="inline-block first-letter:uppercase">
+              <DrawAndKeep {...{ seat, draw }} isTurn={phase !== null} />
+            </span>
+          </span>
           <MoveOn idle="End turn" isTurn={phase !== null && !isMarching} />
         </Phase>
       </div>

@@ -47,7 +47,7 @@ React, Tailwind and an SVG board. The server's `PlayerView` is the only source o
 - An item that is face down is a dark tile (`.item-down`), and a damaged one has a red mark in its corner.
 - `ui/Hand.tsx` holds the cards as a fan (`fanned`), on a desktop only. Large pictures and what is chosen stay upright.
 - `lib/recap.ts` sums up what the others did for the start of your turn. A faction's `notable` adds events of its own.
-  Pointing at a line lights its clearings (`lib/pointedAt.ts`). Until you act it stands in for the log and for a hand
+  Pointing at a line lights its clearings (`lib/pointedAt.ts`). It goes away once you act after your Birdsong. Until you act it stands in for the log and for a hand
   you were shown; a battle hides both of those (`[data-part="log"]` in `styles.css`).
   `changesFor` there gives the tags on the map: pieces gained and lost in each clearing since your last turn.
 - A card's name in the log leads to a picture, not to that copy of the card: `lib/cardsInText.ts` takes any copy.
