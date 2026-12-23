@@ -36,10 +36,13 @@ export function panelProps({
   onCard,
   settingUp = false,
 }: Pick<SeatProps, 'seat' | 'view' | 'names' | 'onCard'> & { settingUp?: boolean }): PanelProps {
+  const isPlaying = view.turn.seat === seat.seat && !settingUp && view.winners.length === 0;
+  const afterDrawing = ['hand.discard', ...(factionUi(seat.faction).afterDrawing ?? [])];
   return {
     seat,
     isTurn: view.turn.seat === seat.seat,
-    phase: view.turn.seat === seat.seat && !settingUp && view.winners.length === 0 ? view.turn.phase : null,
+    phase: isPlaying ? view.turn.phase : null,
+    willDraw: isPlaying && !view.waitingOn.some((w) => w.seat === seat.seat && afterDrawing.includes(w.kind)),
     onCard,
     clearing: names.shortClearing,
     places: view.clearings.flatMap((c) =>

@@ -316,7 +316,7 @@ steps, each playable by itself:
 4. **Done.** The boards of the Eyrie, the Alliance and the Vagabond. The Vagabond lifts an item and puts it down where they
    use it: a boot on a clearing, a torch on a ruin, a hammer on a damaged item.
 5. **Done.** A tray beside the map for battles: both sides, the most each can roll, twelve-sided dice that roll there and on the map, in their players' colours, the pieces lost, why the hits are what they are
-   and the four steps, and what was lost until something else happens. You answer on the table: an ambush goes into the
+   the four steps, an ambush and what was lost until something else happens. You answer on the table: an ambush goes into the
    tray, hits are taken by clicking your pieces or items, a crafted card is used by clicking it, a card for Field
    Hospitals goes on the keep, and an item taken for an Aid is clicked in the other player's panel.
 6. **Done.** The list of buttons, "All choices", is closed until you ask for it, and stays as you leave it. The panel then says

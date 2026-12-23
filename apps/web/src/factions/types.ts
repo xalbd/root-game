@@ -51,6 +51,8 @@ export interface PanelProps {
   isTurn: boolean;
   /** Which part of it, or null outside the seat's own turn. */
   phase: PlayerView['turn']['phase'] | null;
+  /** Their turn will still end with drawing cards. */
+  willDraw: boolean;
   onCard: (card: CardId) => void;
   clearing: (id: string) => string;
   /** Where each of the seat's buildings and tokens is. */
@@ -119,6 +121,8 @@ export interface FactionUi {
   explains?: Record<string, Explained>;
   /** What the parts of it are for, by the name that its `Heading` has. */
   parts?: Record<string, Explained>;
+  /** Decisions of its own that come after drawing cards in the Evening. */
+  afterDrawing?: string[];
   /** Actions that this board has a place for, besides whatever is about a card, an item or a place on the map. */
   onBoard?: string[];
   /** What to know about it before a first game, for the rules sheet. */

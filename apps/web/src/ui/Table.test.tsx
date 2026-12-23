@@ -197,9 +197,9 @@ describe('choosing', () => {
     show(roomFor(attacked, 1));
     expect(screen.getByRole('heading', { name: /^Ana attacks \S+ in Fox 6$/ })).toBeTruthy();
     const tray = within(screen.getByRole('region', { name: 'Battle' }));
-    expect(tray.getByText('Ana').parentElement?.textContent).toBe('Anaattacks: 2 warriorsRolls up to 2 hits');
+    expect(tray.getByText('Ana').parentElement?.textContent).toBe('Anaattacks: 2 warriorsUp to 2 hits');
     expect(tray.getByText('Ben (you)').parentElement?.textContent).toBe(
-      'Ben (you)defends: 2 warriorsRolls up to 2 hits',
+      'Ben (you)defends: 2 warriorsUp to 2 hits',
     );
     expect(tray.getByText('Ambush').getAttribute('aria-current')).toBe('step');
     click('No ambush');

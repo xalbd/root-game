@@ -90,7 +90,7 @@ export function VagabondBoard(props: PanelProps) {
 
 const BASE_REFRESH = 3;
 const REFRESH_PER_TEA = 2;
-function Phases({ seat, phase }: PanelProps) {
+function Phases({ seat, phase, willDraw }: PanelProps) {
   const { character, draw, itemLimit } = seat.summary as VagabondSummary;
   const teas = onTracks(seat.items).tea.length;
   return (
@@ -135,7 +135,7 @@ function Phases({ seat, phase }: PanelProps) {
       <Phase phase="evening" now={phase}>
         <span className="flex-1 leading-tight">
           <span className="inline-block first-letter:uppercase">
-            <DrawAndKeep {...{ seat, draw, itemLimit }} isTurn={phase !== null} />
+            <DrawAndKeep {...{ seat, draw, itemLimit, willDraw }} />
           </span>
         </span>
         <MoveOn idle="End turn" isTurn={phase !== null && phase !== 'birdsong'} />

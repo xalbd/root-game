@@ -21,7 +21,7 @@ const TRACKS = [
 ] as const;
 
 /** The same parts as the printed board, side by side. */
-export function MarquiseBoard({ seat, phase, onCard }: PanelProps) {
+export function MarquiseBoard({ seat, phase, willDraw, onCard }: PanelProps) {
   const { draw, turn } = seat.summary as MarquiseSummary;
   const { supply } = seat;
   const own = { seat: seat.seat, faction: seat.faction };
@@ -61,7 +61,7 @@ export function MarquiseBoard({ seat, phase, onCard }: PanelProps) {
         <Phase phase="evening" now={phase}>
           <span className="flex-1">
             <span className="inline-block first-letter:uppercase">
-              <DrawAndKeep {...{ seat, draw }} isTurn={phase !== null} />
+              <DrawAndKeep {...{ seat, draw, willDraw }} />
             </span>
           </span>
           <MoveOn idle="End turn" isTurn={phase !== null && !isMarching} />

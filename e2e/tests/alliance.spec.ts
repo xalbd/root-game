@@ -71,11 +71,15 @@ test('three players, with sympathy, new supporters and an Outrage that each sees
     expect(rest).toHaveLength(hand.length - 1);
     const given = hand.find((name, i) => rest[i] !== name);
     // Without a base the Alliance holds five supporters, and everybody sees what doesn't fit.
-    const known = isFull
-      ? `Ann discarded ${given}`
-      : `Ann added ${given} to Dot's supporters. Only the two of you see which.`;
-    for (const p of [cats, rebels]) await expect(p.log).toContainText(known);
-    await expect(birds.log).toContainText(isFull ? known : "Ann added a card to Dot's supporters.");
+    if (isFull) {
+      await expect(cats.log).toContainText(`you discarded ${given}`);
+      for (const p of [rebels, birds]) await expect(p.log).toContainText(`Ann discarded ${given}`);
+    } else {
+      const only = 'Only the two of you see which.';
+      await expect(cats.log).toContainText(`You added ${given} to Dot's supporters. ${only}`);
+      await expect(rebels.log).toContainText(`Ann added ${given} to your supporters. ${only}`);
+      await expect(birds.log).toContainText("Ann added a card to Dot's supporters.");
+    }
   }
 });
 
