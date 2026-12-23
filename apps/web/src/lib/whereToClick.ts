@@ -19,6 +19,7 @@ function ownCards(card: string, view: PlayerView): string {
 export const clickOnBoard = (label: string) => `Click “${label.split(':')[0]}” on your board.`;
 
 const ON_BOARD = 'what has a violet edge on your board';
+const ANYTHING = 'anything with a violet edge';
 const PLACE = /^a (clearing|forest) with/;
 
 function placeOf(o: Option, view: PlayerView, names: Names): string {
@@ -66,6 +67,8 @@ export function whereToClick(d: Decision, view: PlayerView, names: Names): strin
   const own = view.seats.find((s) => s.seat === view.you);
   if (options.length === 1 && only && own && factionUi(own.faction).onBoard?.includes(only.action))
     return clickOnBoard(only.label);
+  // On your turn an action, a piece or a card may begin it, and places have no violet edge yet.
+  if (options.length > 0 && d.kind === 'turn.action') return clickTo(options, view, ANYTHING);
   const from = [...new Set(options.map((o) => o.from?.at === 'clearing' && o.from.clearing))];
   const isMove = options.every((o) => o.subject?.type === 'warrior' && o.to?.at === 'clearing');
   if (isMove && from.length === 1 && from[0])
@@ -74,8 +77,7 @@ export function whereToClick(d: Decision, view: PlayerView, names: Names): strin
   if (places.length === 2 && places.every((p) => PLACE.test(p)))
     return clickTo(options, view, 'a clearing or forest with a violet edge');
   if (places.length === 0) return null;
-  // On your turn almost anything may do.
-  if (d.kind === 'turn.action' || places.length > 2) return 'Click anything with a violet edge.';
+  if (places.length > 2) return `Click ${ANYTHING}.`;
   if (places.length === 1 && places[0] === ON_BOARD)
     return clickTo(options, view, 'one with a violet edge on your board');
   return clickTo(options, view, places.join(' or '));
@@ -85,7 +87,7 @@ export function whereToClick(d: Decision, view: PlayerView, names: Names): strin
 function clickTo(options: Option[], view: PlayerView, where: string): string {
   const own = view.seats.find((s) => s.seat === view.you);
   const [action, ...others] = new Set(options.map((o) => o.action));
-  const couldMeanAnything = /^(one|a (clearing|forest|card)) /.test(where);
+  const couldMeanAnything = /^(anything|one|a (clearing|forest|card)) /.test(where);
   const verb = own && action && others.length === 0 && couldMeanAnything ? verbOf(action, own.faction) : null;
   return verb ? `To ${verb[0]?.toLowerCase()}${verb.slice(1)}, click ${where}.` : `Click ${where}.`;
 }
