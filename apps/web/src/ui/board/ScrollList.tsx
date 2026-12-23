@@ -13,7 +13,7 @@ export function ScrollList({ className = '', ...props }: ComponentProps<'ul'>) {
     <ul
       ref={list}
       tabIndex={isLong ? 0 : undefined}
-      className={`min-h-0 overflow-y-auto ${className}`}
+      className={`fades min-h-0 overflow-y-auto ${className}`}
       {...props}
     />
   );
