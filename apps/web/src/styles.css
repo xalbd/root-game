@@ -42,9 +42,9 @@
   --color-track-ten: light-dark(#dcc794, #5a4d33);
   --color-track-edge: light-dark(#8a6f4d, #7a6a4c);
   --color-track-ink: light-dark(#4d3d24, #efe3c8);
-  --color-die: #f6eedc;
-  --color-die-side: #d8c59b;
-  --color-die-edge: #6b4a24;
+  --color-die: #fdfcf8;
+  --color-die-side: #d9d8d2;
+  --color-die-edge: #2a2926;
 
   /* Whatever can be used now, and nothing else. No player, suit or phase has it. */
   --color-can: #6d28d9;
@@ -81,24 +81,25 @@
   --color-on-bird: #1c1c1c;
 
   /* As on the printed Autumn map: dark pines on brown earth, and clearings among trees in the colour of their suit. */
-  --color-meadow: light-dark(#a89468, #3a3324);
-  --color-forest: light-dark(#3f5a41, #1b2a20);
+  --color-meadow: light-dark(#a98a62, #3a3024);
+  --color-forest: light-dark(#35493f, #1a2822);
   --color-on-forest: #fff8ea;
-  --color-pine: light-dark(#5b7a5c, #2a4232);
-  --color-pine-dark: light-dark(#4c6a50, #24392c);
-  --color-pine-shade: light-dark(#324b3c, #1b2d22);
-  --color-leaves-fox: light-dark(#a8493c, #7d3229);
-  --color-leaves-rabbit: light-dark(#b59a43, #86712c);
-  --color-leaves-mouse: light-dark(#b27c50, #82552f);
-  --color-leaves-edge: light-dark(#0003, #0005);
-  --color-river: light-dark(#8fc3dc, #2f5f7c);
-  --color-river-edge: light-dark(#6ca5c1, #24475d);
-  --color-river-light: light-dark(#d8eef6, #5a8ba8);
+  --color-pine: light-dark(#4d6f5e, #2c4539);
+  --color-pine-dark: light-dark(#41604f, #263b31);
+  --color-pine-ink: light-dark(#1b2a25, #0e1713);
+  --color-pine-shade: light-dark(#2c443b, #1a2a24);
+  --color-leaves-fox: light-dark(#bf4233, #7f3127);
+  --color-leaves-rabbit: light-dark(#e0b040, #937728);
+  --color-leaves-mouse: light-dark(#dd8c54, #8e5a31);
+  --color-leaves-edge: light-dark(#4a2a16b0, #0008);
+  --color-river: light-dark(#86bdba, #2f5f68);
+  --color-river-edge: light-dark(#3d5f5e, #16292d);
+  --color-river-light: light-dark(#e4f4ef, #6fa3a4);
   --color-slot: light-dark(#5c451f, #e9d9b4);
   --color-ruin: light-dark(#7d776b, #9a958a);
-  --color-path: light-dark(#d9c698, #5d5340);
-  --color-path-edge: light-dark(#85724a, #29241a);
-  --color-path-stone: light-dark(#fff6dd, #8d8064);
+  --color-path: light-dark(#c39f74, #5d4d38);
+  --color-path-edge: light-dark(#6d5236, #241c13);
+  --color-path-stone: light-dark(#fffaf0, #cbbd9f);
   --color-ground-fox: light-dark(#f2dccb, #46291f);
   --color-ground-rabbit: light-dark(#f7ebbd, #40391a);
   --color-ground-mouse: light-dark(#fae1c4, #48321f);
