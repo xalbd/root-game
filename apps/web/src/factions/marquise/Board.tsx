@@ -30,9 +30,13 @@ export function MarquiseBoard({ seat, phase, onCard }: PanelProps) {
           Place 1 wood at each sawmill
         </Phase>
         <Phase phase="daylight" now={phase} aside={turn && <ActionsLeft n={turn.actionsLeft} />}>
-          <div className="grid w-full grid-cols-3 gap-1">
-            <BoardAction action="craft">Craft</BoardAction>
-            <BoardAction action="battle">Battle</BoardAction>
+          <div className="grid w-full grid-cols-[auto_auto_auto] gap-1">
+            <BoardAction action="craft" step="1st">
+              Craft
+            </BoardAction>
+            <BoardAction action="battle" step="2nd">
+              Battle
+            </BoardAction>
             <BoardAction action="move">March</BoardAction>
             <BoardAction action="recruit">Recruit</BoardAction>
             <BoardAction action="build">Build</BoardAction>

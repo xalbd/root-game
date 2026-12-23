@@ -11,6 +11,7 @@ import { SuitIcon } from '../../ui/icons.tsx';
 import { PieceIcon } from '../../ui/PieceIcon.tsx';
 import { useDrop } from '../../ui/useDrag.ts';
 import type { PanelProps } from '../types.ts';
+import { OrderSuit } from './OrderSuit.tsx';
 import { STUCK, StuckMark } from './StuckMark.tsx';
 import { COLUMNS, LEADERS } from './words.ts';
 
@@ -142,21 +143,7 @@ function Order({
   const label = `${COLUMNS[column]}: ${card ? suitName(suit) : 'Loyal Vizier, a bird'}${done ? ', done' : stuck ? `, ${STUCK}` : ''}`;
   const icon = (
     <span className="relative block">
-      <SuitIcon suit={suit} className={`size-5.5 ${done ? 'opacity-50' : ''}`} />
-      {done && (
-        <svg viewBox="0 0 24 24" className="absolute -right-1 -bottom-1 size-4" aria-hidden="true">
-          <circle
-            cx={12}
-            cy={12}
-            r={11}
-            fill="var(--color-ink)"
-            stroke="var(--color-panel)"
-            strokeWidth={2}
-          />
-          <path d="M6.5 12.5l4 4 7-8" fill="none" stroke="var(--color-panel)" strokeWidth={3.5} />
-        </svg>
-      )}
-      {stuck && <StuckMark className="absolute -right-1 -bottom-1 size-3.5" />}
+      <OrderSuit {...{ suit, done, stuck }} className="size-5.5" />
       <span className="sr-only">{label}</span>
     </span>
   );

@@ -27,8 +27,12 @@ export function AllianceBoard({ seat, phase, onCard }: PanelProps) {
         <div className="grid grid-cols-[1fr_1.15fr_1.3fr] gap-1.5">
           <Phase phase="birdsong" now={phase}>
             <div className="grid w-full gap-1">
-              <BoardAction action="revolt">Revolt</BoardAction>
-              <BoardAction action="spread">Spread sympathy</BoardAction>
+              <BoardAction action="revolt" step="1st">
+                Revolt
+              </BoardAction>
+              <BoardAction action="spread" step="2nd">
+                Spread sympathy
+              </BoardAction>
             </div>
           </Phase>
           <Phase phase="daylight" now={phase}>
@@ -38,7 +42,7 @@ export function AllianceBoard({ seat, phase, onCard }: PanelProps) {
               <BoardAction action="mobilize">Mobilize</BoardAction>
             </div>
           </Phase>
-          <Phase phase="evening" now={phase} aside={`Draw ${draw}, keep 5`}>
+          <Phase phase="evening" now={phase} aside={`Then draw ${draw}, keep 5`}>
             <div className="grid w-full grid-cols-2 gap-1">
               <BoardAction action="move">Move</BoardAction>
               <BoardAction action="battle">Battle</BoardAction>
@@ -191,11 +195,16 @@ function SympathyTrack({ seat }: { seat: SeatView }) {
       <ol className="flex flex-1">
         {allPoints.map((points, i) => {
           const cost = count(costs[i] ?? 0, 'card');
+          const isFirst = costs[i] !== costs[i - 1];
+          const isLast = costs[i] !== costs[i + 1];
           return (
             // biome-ignore lint/suspicious/noArrayIndexKey: the spaces of the board
             <li key={i} className="flex-1 text-center">
-              <span aria-hidden="true" className="block h-3.5 text-[0.625rem] leading-3.5 font-semibold">
-                {costs[i] !== costs[i - 1] && cost}
+              <span
+                aria-hidden="true"
+                className={`track-cost ${isFirst ? 'track-cost-first' : ''} ${isLast ? 'track-cost-last' : ''}`}
+              >
+                {isFirst && <span>{cost}</span>}
               </span>
               <TrackSpace
                 {...{ seat, points }}

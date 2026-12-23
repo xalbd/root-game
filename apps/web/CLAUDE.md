@@ -82,7 +82,7 @@ Shared code never names a faction. It asks `factions/index.ts`, which lists one 
 3. Add its id to `OFFERED_FACTIONS` in the engine. The lobby and the server follow.
 
 4. Add a `Board` for the player's own faction, 830 by 200 pixels, from the parts in `ui/board/`: `Phase`, `BoardAction` for
-   whatever is printed as an action (what it does goes into the faction's `explains.ts`), `BoardPiece`, `BoardItem` for the items a player holds, `TrackSpace`, `CraftedBox`,
+   whatever is printed as an action (with `step` where the printed board numbers it, what it does goes into the faction's `explains.ts`), `BoardPiece`, `BoardItem` for the items a player holds, `TrackSpace`, `CraftedBox`,
    `PickCard` for leaders and the like, and `MoveOn` for ending things, in the part of
    the turn it ends. Follow
    `factions/marquise/Board.tsx`. Without one, the player gets the `Strip`. A card can be put on a `BoardAction`

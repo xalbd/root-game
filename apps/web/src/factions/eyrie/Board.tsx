@@ -8,7 +8,7 @@ import {
   ROOSTS_TRACK,
 } from '@root/engine';
 import { cardArt } from '../../lib/art.ts';
-import { marksFor, type Thing, thingOf } from '../../lib/choose.ts';
+import { isNextStep, marksFor, type Thing, thingOf } from '../../lib/choose.ts';
 import { useHeld } from '../../lib/drag.ts';
 import { count, suitName } from '../../lib/names.ts';
 import { BoardAction, MoveOn } from '../../ui/board/BoardAction.tsx';
@@ -18,13 +18,14 @@ import { CraftedBox } from '../../ui/board/CraftedBox.tsx';
 import { Phase } from '../../ui/board/Phase.tsx';
 import { PickCard } from '../../ui/board/PickCard.tsx';
 import { ScrollList } from '../../ui/board/ScrollList.tsx';
+import { Step } from '../../ui/board/Step.tsx';
 import { spaceState, TrackSpace } from '../../ui/board/TrackSpace.tsx';
 import { useAction, useAsked } from '../../ui/board/useAsked.ts';
 import { reads } from '../../ui/CardZoom.tsx';
-import { SuitIcon } from '../../ui/icons.tsx';
 import { useDrop } from '../../ui/useDrag.ts';
 import type { PanelProps } from '../types.ts';
-import { STUCK, StuckMark } from './StuckMark.tsx';
+import { OrderSuit } from './OrderSuit.tsx';
+import { STUCK } from './StuckMark.tsx';
 import { COLUMNS, LEADERS } from './words.ts';
 
 const columns = Object.keys(COLUMNS) as Column[];
@@ -77,17 +78,25 @@ export function EyrieBoard({ seat, phase, onCard }: PanelProps) {
 
 function Turn({ seat, phase }: Pick<PanelProps, 'seat' | 'phase'>) {
   const { points, draw } = seat.summary as EyrieSummary;
+  const { decision } = useAsked();
+  const isResolved = decision?.kind === 'eyrie.end';
+  // The first card has to be added, the second is up to the player.
+  const hasAdded =
+    decision?.kind === 'eyrie.add' && decision.options.some((o) => isNextStep(decision, o.action));
   return (
     <div className="flex min-h-0 flex-col justify-between gap-1">
       <Phase phase="birdsong" now={phase}>
-        <span className="flex-1">Add 1 or 2, at most 1 bird</span>
+        <span className="flex-1">{hasAdded ? 'Add 1 more?' : 'Add 1 or 2, at most 1 bird'}</span>
         <MoveOn isTurn={phase === 'birdsong'} />
       </Phase>
       <Phase phase="daylight" now={phase}>
-        <BoardAction action="craft" className="flex-1">
+        <BoardAction action="craft" className="flex-1" step="1st">
           Craft
         </BoardAction>
-        <MoveOn idle="Resolve the Decree" isTurn={phase !== null && phase !== 'birdsong'} />
+        <span className={`flex ${isResolved ? '' : 'w-full'}`}>
+          {!isResolved && <Step order="2nd" />}
+          <MoveOn idle="Resolve the Decree" isTurn={phase !== null && phase !== 'birdsong'} />
+        </span>
       </Phase>
       <Phase phase="evening" now={phase}>
         Score {points}, draw {draw}, keep 5
@@ -197,23 +206,23 @@ function Order({ card, suit, done, stuck, hasNames, onCard }: OrderProps) {
   const words = `${name}, ${suitName(suit)}${done ? ', done' : stuck ? `, ${STUCK}` : ''}`;
   const edge = (
     <>
-      <SuitIcon suit={suit} className="size-4.5 shrink-0" />
+      <OrderSuit {...{ suit, done, stuck }} className="size-4.5" />
       {hasNames && (
         // A long name goes on two lines.
         <span
           className={
-            name.length > 8 && card ? 'line-clamp-2 text-[0.625rem] leading-[0.6875rem]' : 'truncate'
+            name.length > 8 && card
+              ? 'line-clamp-2 text-left text-[0.625rem] leading-[0.6875rem]'
+              : 'truncate'
           }
         >
           {card ? name : 'Vizier'}
         </span>
       )}
-      {done && <span className="ml-auto">✓</span>}
-      {stuck && <StuckMark />}
       <span className="sr-only">{words}</span>
     </>
   );
-  const look = `relative flex h-6 w-full items-center gap-1 rounded-t-md border border-b-0 border-[#23201a] px-1 text-[0.6875rem] font-semibold text-[#23201a] ${done ? 'bg-[#9fb4cf]' : 'bg-[#fffdf8]'}`;
+  const look = `relative flex h-6 w-full items-center gap-1.5 rounded-t-md border border-b-0 border-[#23201a] px-1 text-[0.6875rem] font-semibold text-[#23201a] ${done ? 'bg-[#9fb4cf]' : 'bg-[#fffdf8]'}`;
   if (!card) {
     return (
       <span className={look} title={words}>
