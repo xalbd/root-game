@@ -148,6 +148,26 @@ export function groupLog(log: PublicLogEntry[], of: Names, you: Seat | null = nu
   return groups;
 }
 
+/** To read, with the same thing done several times in a row as one. The last time may have led to more. */
+export function foldRepeats(groups: LogGroup[]): (LogGroup & { times: number })[] {
+  const folded: (LogGroup & { times: number })[] = [];
+  for (const group of groups) {
+    const before = folded.at(-1);
+    const [first, ...more] = before?.lines ?? [];
+    const again = group.lines[0];
+    const isSame =
+      before?.kind === 'action' &&
+      group.kind === 'action' &&
+      before.seat === group.seat &&
+      more.length === 0 &&
+      first?.text === again?.text &&
+      first?.undone === again?.undone;
+    if (isSame) folded[folded.length - 1] = { ...group, key: before.key, times: before.times + 1 };
+    else folded.push({ ...group, times: 1 });
+  }
+  return folded;
+}
+
 /** What an undo by this player would take back, and whether anything came after it. The server picks the same step. */
 export function wouldUndo(
   log: PublicLogEntry[],

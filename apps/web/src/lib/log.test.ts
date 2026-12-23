@@ -3,7 +3,16 @@ import type { PublicLogEntry } from '@root/protocol';
 import { describe, expect, test } from 'vitest';
 import { act, namesFor, newGame, publicLog, realGame } from '../test/fixtures.ts';
 import { lastDeed } from './lastDeed.ts';
-import { groupLog, isNewToTheTable, sinceLastTurn, spliceLog, undoneVersions, wouldUndo } from './log.ts';
+import {
+  foldRepeats,
+  groupLog,
+  isNewToTheTable,
+  type LogGroup,
+  sinceLastTurn,
+  spliceLog,
+  undoneVersions,
+  wouldUndo,
+} from './log.ts';
 import { sentence, sentences } from './sentence.ts';
 
 const names = namesFor(newGame(3));
@@ -248,6 +257,25 @@ describe('receiving part of the log', () => {
   test('refuses to leave a gap', () => {
     expect(spliceLog([entry(1)], { from: 2, entries: [entry(3)] })).toBeNull();
   });
+});
+
+test('the same thing several times in a row is one, up to where it led to more', () => {
+  const group = (key: number, seat: number, ...texts: string[]): LogGroup => ({
+    ...{ key, version: key, seat, kind: 'action' },
+    lines: texts.map((text) => ({ text, undone: false })),
+  });
+  const folded = foldRepeats([
+    group(0, 0, 'Recruits.'),
+    group(1, 0, 'Recruits.'),
+    group(2, 0, 'Recruits.', 'Draws a card.'),
+    group(3, 0, 'Recruits.'),
+    group(4, 1, 'Recruits.'),
+  ]);
+  expect(folded.map((g) => [g.key, g.version, g.times, g.lines.length])).toEqual([
+    [0, 2, 3, 2],
+    [3, 3, 1, 1],
+    [4, 4, 1, 1],
+  ]);
 });
 
 test('new to the table until the first turn is over', () => {
