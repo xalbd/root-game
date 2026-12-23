@@ -163,7 +163,7 @@ const Fan = ({
             />
             {isGone && <GoneMark />}
             <span className="sr-only">
-              {info?.name} ({info && suitName(info.suit)}){isGone && ', no longer in their hand'}, read the
+              {info?.name} ({info && suitName(info.suit)}){isGone && ', has left their hand since'}, read the
               card
             </span>
           </button>

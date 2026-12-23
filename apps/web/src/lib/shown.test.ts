@@ -30,6 +30,9 @@ test('cards that you see leave the hand are gone, until they come back', () => {
   expect(gone(spent, { type: 'cardMoved', card: 'a', from: discard, to: hand })).toEqual([[]]);
   expect(gone({ type: 'cardMoved', card: null, from: hand, to: hand })).toEqual([[]]);
   expect(gone(spent, shown)).toEqual([[]]);
+  // It left face down, and turns up in somebody else's hand.
+  const other: Zone = { zone: 'hand', seat: 2 };
+  expect(gone({ type: 'cardMoved', card: 'b', from: other, to: discard })).toEqual([['b']]);
 });
 test('seeing it again starts over', () => {
   expect(seats(turn(1), shows(1), turn(0), shows(1), turn(1))).toEqual([1]);
