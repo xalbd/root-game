@@ -21,8 +21,8 @@ export function resultOf(seat: SeatView, view: PlayerView, names: Names): string
   if (!goal) return `${seat.score}`;
   if (seat.victory.type !== 'dominance') return goal.short;
   const what = seat.victory.suit === 'bird' ? 'opposite corners' : `${seat.victory.suit} clearings`;
-  // "Rules 4 of 3" says nothing.
-  return `rules ${goal.isMet ? goal.ruled.length : goal.progress} ${what}`;
+  // "4 of 3" says nothing.
+  return `${goal.isMet ? goal.ruled.length : goal.progress} ${what}`;
 }
 
 /** How the game was won: by points, or by a dominance card, perhaps with an ally. */
