@@ -64,7 +64,9 @@ function Switcher({ hand, piles, ...rest }: Omit<Props, 'view'> & { hand: CardId
           data-pile={id}
           aria-pressed={id === open.id}
           className={`flex min-h-11 cursor-pointer items-center gap-2 rounded-md border px-2 text-sm font-semibold whitespace-nowrap pointer-fine:min-h-8 ${
-            id === open.id ? 'border-ink bg-paper' : 'border-line bg-panel text-muted hover:bg-paper'
+            id === open.id
+              ? 'border-ink bg-panel'
+              : 'border-white/45 bg-black/60 text-white hover:bg-black/75'
           }`}
           onClick={() => setOpen({ id, wanted, asked })}
         >
@@ -86,7 +88,7 @@ function Switcher({ hand, piles, ...rest }: Omit<Props, 'view'> & { hand: CardId
 export const SuitCounts = ({ cards }: { cards: CardId[] }) => (
   <span className="flex flex-wrap justify-center gap-x-1.5 text-xs">
     {bySuit(cards).map(({ suit, cards: { length } }) => (
-      <span key={suit} className="inline-flex items-center gap-0.5 text-ink">
+      <span key={suit} className="inline-flex items-center gap-0.5">
         <SuitIcon suit={suit} className="size-4.5" />
         <span className="sr-only">{suitName(suit)} </span>
         {length}

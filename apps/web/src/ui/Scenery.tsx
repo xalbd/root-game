@@ -119,9 +119,11 @@ export function Scenery({ map, layout }: { map: MapInfo; layout: Layout }) {
         // biome-ignore lint/suspicious/noArrayIndexKey: rows never change
         <Pines key={i} trees={row.filter(isInSight)} dark={i % 2 === 0} />
       ))}
-      {turnedTrees(map, layout).map((t) => (
-        <AutumnTree key={`${t.x},${t.y}`} {...t} />
-      ))}
+      {turnedTrees(map, layout)
+        .filter(isInSight)
+        .map((t) => (
+          <AutumnTree key={`${t.x},${t.y}`} {...t} />
+        ))}
       {rimTrees(map, layout).map((t) => (
         <AutumnTree key={`${t.x},${t.y}`} {...t} />
       ))}
