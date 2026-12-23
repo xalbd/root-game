@@ -181,19 +181,38 @@ export function question(
       if (facet === 'subject' && isBuilding && !to && options.every((o) => o.to?.at === 'clearing')) {
         return `${label}: which building, and in which clearing?`;
       }
-      const pile = known.to && example.to?.at === 'pile' ? ` (${placeName(example.to, names)})` : '';
+      const place = known.to && example.to?.at === 'pile' ? placeName(example.to, names) : '';
+      // Not "Mobilize a supporter (supporters)".
+      const pile = place && !label.includes(place.replace(/s$/, '')) ? ` (${place})` : '';
       return `${label}${to ? ` ${from ? 'to' : 'in'} ${to}` : pile}: ${isCard ? 'which card' : 'which one'}?`;
     }
-    default:
-      return `${label}: which way?`;
+    default: {
+      // "Errand: score 2 points, or draw 2 cards?"
+      const start = sharedStart(choices);
+      const ways = choices.map((c) => c.options[0].label.slice(start.length));
+      return start && ways.length === 2 ? `${start}${ways.join(', or ')}?` : `${label}: which way?`;
+    }
   }
+}
+
+/** "Errand: ", if that is how all of them start. The question says it, so the buttons don't have to. */
+export function sharedStart(choices: readonly Choice[]): string {
+  const labels = choices.flatMap((c) => c.options.map((o) => o.label));
+  const start = labels[0]?.match(/^[^:]+: /)?.[0] ?? '';
+  return labels.every((label) => label.startsWith(start)) ? start : '';
 }
 
 /** Only if it is true of all of them. */
 const noteOf = ([first, ...rest]: readonly Option[]) =>
   first?.note && rest.every((o) => o.note === first.note) ? ` (${first.note})` : '';
 
-export function choiceLabel(facet: Facet, { options }: Choice, names: Names, faction: string): string {
+export function choiceLabel(
+  facet: Facet,
+  { options }: Choice,
+  names: Names,
+  faction: string,
+  start = '',
+): string {
   const [example] = options;
   switch (facet) {
     case 'action':
@@ -211,7 +230,7 @@ export function choiceLabel(facet: Facet, { options }: Choice, names: Names, fac
     case 'card':
       return example.note ?? (example.card === undefined ? example.label : names.card(example.card));
     default:
-      return example.label;
+      return upper(example.label.slice(start.length));
   }
 }
 
