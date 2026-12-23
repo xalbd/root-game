@@ -22,7 +22,7 @@ export const SPECIAL: Record<Character, { name: string; text: string }> = {
   thief: { name: 'Steal', text: 'Takes a random card from a player with pieces in the same clearing.' },
   tinker: {
     name: 'Day Labor',
-    text: "Takes a card from the discard pile that is a bird or matches the clearing's suit.",
+    text: "Takes a card of the clearing's suit or a bird from the discard pile.",
   },
   ranger: { name: 'Hideout', text: 'Repairs three items, and Daylight ends.' },
 };

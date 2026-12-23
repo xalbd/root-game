@@ -38,6 +38,7 @@ export function VagabondBoard(props: PanelProps) {
   const { character } = seat.summary as VagabondSummary;
   const { options } = useAction('chooseCharacter');
   const { usable, rest } = usePlayed(seat.play);
+  const crafted = [...usable, ...rest];
   if (options.length > 0) {
     return (
       <BoardPart aria-label="Choose your character" className="flex min-h-0 flex-1 justify-center gap-1.5">
@@ -60,8 +61,14 @@ export function VagabondBoard(props: PanelProps) {
     );
   }
   return (
-    <div className="grid min-h-0 flex-1 grid-cols-[6.5rem_17rem_minmax(0,1fr)_8.25rem] gap-1.5">
-      <div className="flex min-h-0 flex-col gap-1">
+    <div
+      className={`grid min-h-0 flex-1 grid-cols-[6.5rem_17rem_minmax(0,1fr)_8.25rem] grid-rows-[auto_minmax(0,1fr)] gap-1.5 *:not-first:row-span-2 ${
+        crafted.length > 0
+          ? '@min-[60rem]:grid-cols-[9rem_17rem_minmax(0,1fr)_7rem_8.25rem]'
+          : '@min-[60rem]:grid-cols-[9rem_17rem_minmax(0,1fr)_8.25rem]'
+      }`}
+    >
+      <div className="@min-[60rem]:row-span-2">
         {character && (
           <img
             src={cardArt(character)}
@@ -70,19 +77,24 @@ export function VagabondBoard(props: PanelProps) {
             className="w-full rounded-md shadow"
           />
         )}
-        <ScrollList aria-label="Crafted" className="relative flex flex-col gap-1.5 p-1">
-          {[...usable, ...rest].map((card) => (
-            <li key={card} className="flex">
-              <PlayedCard card={card} onOpen={onCard} isLow={seat.play.length > 1} />
-            </li>
-          ))}
-        </ScrollList>
       </div>
       <Phases {...props} />
       <div className="flex min-h-0 flex-col gap-1.5">
         <Items seat={seat} />
         <Relationships {...props} />
       </div>
+      {crafted.length > 0 && (
+        // Below the character, or beside the items where the character takes the whole height.
+        <div className="col-start-1 row-start-2 row-end-2 flex min-h-0 flex-col @min-[60rem]:col-start-4 @min-[60rem]:row-start-1 @min-[60rem]:row-end-3">
+          <ScrollList aria-label="Crafted" className="relative flex flex-col gap-1.5 p-1">
+            {crafted.map((card) => (
+              <li key={card} className="flex">
+                <PlayedCard card={card} onOpen={onCard} isLow={crafted.length > 1} />
+              </li>
+            ))}
+          </ScrollList>
+        </div>
+      )}
       <Quests {...props} />
     </div>
   );

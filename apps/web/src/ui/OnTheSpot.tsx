@@ -6,6 +6,7 @@ import { isAnsweredOnTheTable, isThingOnTable } from '../lib/onTable.ts';
 import { StageBody, title } from './Actions.tsx';
 import { aboveBoard, aboveCards, besideClearing } from './besidePoint.ts';
 import { useIsPhone } from './useIsPhone.ts';
+import { WithPlaces } from './WithPlaces.tsx';
 
 interface Props {
   decision: Decision | undefined;
@@ -50,7 +51,11 @@ export function OnTheSpot({ decision, draft, view, names, warning, disabled, onG
       style={aboveCards(putAt, 4) ?? (usesItems ? aboveBoard(putAt, 4) : besideClearing(putAt, 4))}
     >
       {/* The button of a confirmation already says all of it. */}
-      {stage.at !== 'confirm' && <p className="text-sm font-semibold">{title(stage, names, faction)}</p>}
+      {stage.at !== 'confirm' && (
+        <p className="text-sm font-semibold">
+          <WithPlaces text={title(stage, names, faction)} />
+        </p>
+      )}
       <fieldset disabled={disabled} className="grid gap-2">
         <legend className="sr-only">Your choices</legend>
         <StageBody {...{ stage, decision, names, warning, faction, onGesture }} />

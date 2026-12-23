@@ -10,6 +10,7 @@ import { Fact, Facts, SupplyFact } from '../../ui/Facts.tsx';
 import { SuitIcon } from '../../ui/icons.tsx';
 import { PieceIcon } from '../../ui/PieceIcon.tsx';
 import { useDrop } from '../../ui/useDrag.ts';
+import { WithPlaces } from '../../ui/WithPlaces.tsx';
 import type { PanelProps } from '../types.ts';
 import { explains } from './explains.ts';
 import { OrderSuit } from './OrderSuit.tsx';
@@ -227,7 +228,9 @@ export function EyrieDetails({ seat, places, clearing, onCard }: PanelProps) {
       </section>
       <section>
         <h3 className="font-semibold">Roosts</h3>
-        <p>{roosts.length > 0 ? `In ${roosts.join(', ')}.` : 'None on the map.'}</p>
+        <p>
+          <WithPlaces text={roosts.length > 0 ? `In ${roosts.join(', ')}.` : 'None on the map.'} />
+        </p>
       </section>
     </>
   );

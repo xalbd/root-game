@@ -4,6 +4,7 @@ import { Fact, Facts } from '../../ui/Facts.tsx';
 import { CardIcon } from '../../ui/icons.tsx';
 import { Next } from '../../ui/Next.tsx';
 import { SupplyPiece } from '../../ui/PieceIcon.tsx';
+import { WithPlaces } from '../../ui/WithPlaces.tsx';
 import type { PanelProps } from '../types.ts';
 import { parts } from './explains.ts';
 
@@ -31,7 +32,7 @@ export function AllianceStrip({ seat, places, clearing }: PanelProps) {
                 className={`size-6 ${at ? '' : 'opacity-45'}`}
               />
               <span className="sr-only">{suitName(suit)} base: </span>
-              {at ? clearing(at) : <span className="sr-only">not built</span>}
+              {at ? <WithPlaces text={clearing(at)} /> : <span className="sr-only">not built</span>}
             </li>
           );
         })}

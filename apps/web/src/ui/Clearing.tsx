@@ -4,22 +4,24 @@ import { factionUi } from '../factions/index.ts';
 import { clearingThing, thingOf } from '../lib/choose.ts';
 import { actionSpot } from '../lib/drop.ts';
 import { goalOf } from '../lib/goal.ts';
-import { clearingNumber, count, type Names, suitName, warriors } from '../lib/names.ts';
+import { clearingNumber, count, type Names, warriors } from '../lib/names.ts';
 import {
   armiesOf,
   besideFirst,
   CLEARING,
   clearingRim,
+  FIGURE,
   LABEL_HEIGHT,
   middleOf,
   type Point,
+  pawnsAt,
   ranksOf,
   SLOT,
   slotSpots,
   spotFor,
+  standingIn,
   TOKEN,
   tokenSpots,
-  warriorSize,
 } from './boardGeometry.ts';
 import { CROWN, suitPath } from './icons.tsx';
 import { CountPill, CrowdCount, Foe, MovablePawn, MovableWarriors, Stack } from './Movable.tsx';
@@ -72,9 +74,9 @@ export function Clearing({
   const drop = useDrop(thing);
   const dropping = drop['data-dropping'];
   const armies = armiesOf(view);
-  const size = warriorSize(armies.length);
-  const apart = besideFirst(clearing.warriors, armies);
-  const ranks = ranksOf(clearing.warriors, armies);
+  const standing = standingIn(view, clearing);
+  const apart = besideFirst(standing, armies);
+  const ranks = ranksOf(standing, armies);
   const pawns = pawnsAt(view, clearing.id);
   const present = view.seats.flatMap(({ seat }) => {
     const pieces = piecesOf(clearing, seat, names);
@@ -151,17 +153,22 @@ export function Clearing({
                   {...{ seat, faction }}
                   at={thing}
                   count={n}
-                  size={size}
-                  lean={crowdLean(x, armies.length)}
+                  size={FIGURE}
+                  lean={crowdLean(x)}
                   beside={apart.get(seat)}
                   ranks={ranks.get(seat)}
                 />
               </Foe>
             )}
+            {pawns.includes(seat) && (
+              <Foe seat={seat} at={thing}>
+                <MovablePawn {...{ seat, faction }} at={thing} size={FIGURE} />
+              </Foe>
+            )}
           </g>
         );
       })}
-      <Tokens clearing={clearing} pawns={pawns} view={view} />
+      <Tokens clearing={clearing} view={view} />
       {/* Over the tokens, so that no number is ever hidden. */}
       {armies.map((seat) => {
         const n = clearing.warriors[seat] ?? 0;
@@ -170,7 +177,7 @@ export function Clearing({
           n > 1 &&
           !apart.has(seat) && (
             <g key={seat} pointerEvents="none" transform={`translate(${x + middleOf(ranks.get(seat))} ${y})`}>
-              <CrowdCount {...{ seat, size }} at={thing} count={n} />
+              <CrowdCount seat={seat} size={FIGURE} at={thing} count={n} />
             </g>
           )
         );
@@ -197,19 +204,12 @@ export function Clearing({
   );
 }
 
-/** Inwards, and only as far as the front figure of the next army, which is closer for two armies and in the middle. */
-const crowdLean = (x: number, armies: number) =>
-  x === 0 ? 0.5 : (x > 0 ? -1 : 1) * (armies === 2 ? 0.7 : 1);
+/** Inwards, and only as far as the front figure of the next army. */
+const crowdLean = (x: number) => (x > 0 ? -1 : 1);
 
 /** Crowds lean inwards, so the armies further in are drawn later: no front figure is ever covered. */
 const fromTheEdges = (view: PlayerView, armies: Seat[]) =>
   view.seats.toSorted((a, b) => Math.abs(spotFor(b.seat, armies).x) - Math.abs(spotFor(a.seat, armies).x));
-
-export const pawnsAt = (view: PlayerView, id: string): Seat[] =>
-  view.seats.flatMap(({ seat }) => {
-    const at = view.pawns[seat];
-    return at?.at === 'clearing' && at.clearing === id ? [seat] : [];
-  });
 
 type Group = { seat: Seat; name: string; count: number };
 /** Pieces of one kind and owner, which lie together. */
@@ -299,8 +299,10 @@ function Slots({
           strokeWidth={2}
           strokeDasharray="6 4"
         />
-        {!isRuin && !building && <House />}
-        {isRuin && <Ruin />}
+        <g transform={`scale(${SLOT / 34})`}>
+          {!isRuin && !building && <House />}
+          {isRuin && <Ruin />}
+        </g>
         {building && (
           <Foe seat={building.seat} at={clearingThing(id)}>
             <PieceShape
@@ -317,15 +319,13 @@ function Slots({
   });
 }
 
-function Tokens({ clearing, pawns, view }: { clearing: ClearingView; pawns: Seat[]; view: PlayerView }) {
+function Tokens({ clearing, view }: { clearing: ClearingView; view: PlayerView }) {
   const tokens = grouped(clearing.tokens);
-  const spots = tokenSpots([...tokens, ...pawns.map(() => ({ count: 1 }))]);
-  return spots.map(({ x, y }, i) => {
+  return tokenSpots(tokens).map(({ x, y }, i) => {
     const token = tokens[i];
-    const pawn = pawns[i - tokens.length];
     return (
-      <g key={token ? `${token.seat}:${token.name}` : `pawn ${pawn}`} transform={`translate(${x} ${y})`}>
-        {token && (
+      token && (
+        <g key={`${token.seat}:${token.name}`} transform={`translate(${x} ${y})`}>
           <Foe seat={token.seat} at={clearingThing(clearing.id)}>
             <Stack count={token.count}>
               <PieceShape kind="token" name={token.name} faction={factionAt(view, token.seat)} size={TOKEN} />
@@ -346,18 +346,8 @@ function Tokens({ clearing, pawns, view }: { clearing: ClearingView; pawns: Seat
               </g>
             )}
           </Foe>
-        )}
-        {pawn !== undefined && (
-          <Foe seat={pawn} at={clearingThing(clearing.id)}>
-            <MovablePawn
-              seat={pawn}
-              faction={factionAt(view, pawn)}
-              at={clearingThing(clearing.id)}
-              size={14}
-            />
-          </Foe>
-        )}
-      </g>
+        </g>
+      )
     );
   });
 }
@@ -439,33 +429,29 @@ function Ruin() {
   );
 }
 
-/** Width of each suit's name in the label. Text is set to exactly this, whatever font the device has. */
-const NAME_WIDTH = { fox: 36, rabbit: 63, mouse: 66 };
-
 function SuitLabel({ place: { id, suit } }: { place: Place }) {
   const number = clearingNumber(id);
-  const textWidth = NAME_WIDTH[suit] + 5 + number.length * 12;
   return (
-    <g transform={`translate(${LEFT} ${TOP})`} fill={`var(--color-on-${suit})`}>
+    <g transform={`translate(${LEFT - 4} ${TOP})`} fill={`var(--color-on-${suit})`}>
       <rect
         y={-LABEL_HEIGHT / 2}
-        width={textWidth + 36}
+        width={43 + number.length * 14}
         height={LABEL_HEIGHT}
         rx={LABEL_HEIGHT / 2}
         fill={`var(--color-suit-${suit})`}
         stroke="#1c1c1c"
         strokeWidth={2}
       />
-      <path d={suitPath(suit)} transform="translate(7 -9.5) scale(.8)" />
+      <path d={suitPath(suit)} transform="translate(8 -12) scale(1)" />
       <text
-        x={28}
+        x={36}
         dominantBaseline="central"
-        fontSize={20}
+        fontSize={24}
         fontWeight={700}
-        textLength={textWidth}
+        textLength={number.length * 14}
         lengthAdjust="spacingAndGlyphs"
       >
-        {suitName(suit)} {number}
+        {number}
       </text>
     </g>
   );

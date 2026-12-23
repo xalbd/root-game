@@ -6,6 +6,7 @@ import { boardColor } from './boardColor.ts';
 import { HowToPlayButton } from './HowToPlay.tsx';
 import { LawRef } from './LawRef.tsx';
 import { PlayerMark } from './PlayerMark.tsx';
+import { WithPlaces } from './WithPlaces.tsx';
 
 /** Says how things stand on the browser's tab, and in a notification. */
 export function useTabTitle({ tone, title, tab }: Headline, isAnswered = false) {
@@ -57,7 +58,7 @@ export function Banner({
       )}
       <h2 className="shrink-0 text-xl font-bold lg:font-heading lg:text-2xl lg:leading-none">
         {tone === 'you' && <span aria-hidden="true">▶ </span>}
-        {title}
+        <WithPlaces text={title} />
       </h2>
       <p
         // All of it is in the panel beside the map. Two small lines are as high as a large one with its margins, so the
@@ -65,7 +66,7 @@ export function Banner({
         title={detail}
         className={`lg:line-clamp-2 ${isLong ? 'text-base leading-snug lg:text-sm lg:leading-4' : 'text-base leading-snug'} ${tone === 'you' ? 'max-lg:hidden' : ''}`}
       >
-        {detail}
+        <WithPlaces text={detail ?? ''} />
       </p>
       {lawRef && (
         <span className="shrink-0 max-lg:hidden">

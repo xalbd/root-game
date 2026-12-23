@@ -1,5 +1,6 @@
 import {
   type ClearingId,
+  type ClearingView,
   forestOutline,
   type MapInfo,
   type PlayerView,
@@ -12,9 +13,9 @@ export interface Point {
   x: number;
   y: number;
 }
-export const CLEARING = { width: 160, height: 134 };
+export const CLEARING = { width: 186, height: 160 };
 /** The label with suit and number sits on the top edge, and sticks out by half of this. */
-export const LABEL_HEIGHT = 30;
+export const LABEL_HEIGHT = 34;
 export const PATH_WIDTH = 18;
 export const RIVER_WIDTH = 26;
 /** Kept free of trees, for its letter or a pawn. */
@@ -22,34 +23,42 @@ export const FOREST_SPOT = 26;
 /** The shortest arrow that still looks like one. */
 const ARROW = 32;
 
-/** Distance between neighbouring spots and the size of a figure, for up to three armies side by side, and for four. */
-const ARMIES = { few: { spot: 47, size: 21 }, many: { spot: 36, size: 18 } };
-const armies = (count: number) => (count > 3 ? ARMIES.many : ARMIES.few);
-/** Of a figure that stands for warriors. The number on it grows along. */
-export const warriorSize = (count: number) => armies(count).size;
-/** From top to bottom: warriors, a row for tokens and pawns, and building slots. */
-export const ROWS = { warriors: -27, tokens: 11, slots: 41 };
+/** Of a warrior or a pawn. */
+export const FIGURE = 24;
+/** Between neighbouring spots. There is room for four. */
+const SPOT = 42;
+/** From top to bottom: warriors and pawns, tokens, and building slots. */
+export const ROWS = { warriors: -36, tokens: 10, slots: 50 };
 
-/** Whoever has warriors. A faction with only a pawn needs no spot for them. */
-export const armiesOf = (view: PlayerView): Seat[] =>
-  view.seats.filter((s) => s.supply.warrior !== undefined).map((s) => s.seat);
+export const armiesOf = (view: PlayerView): Seat[] => view.seats.map((s) => s.seat);
+/** Who stands in a clearing, and how many of them. A pawn is one, on the spot of its player. */
+export function standingIn(view: PlayerView, { id, warriors }: ClearingView): Record<Seat, number> {
+  const pawns = pawnsAt(view, id);
+  return Object.fromEntries(
+    armiesOf(view).map((seat) => [seat, (warriors[seat] ?? 0) + (pawns.includes(seat) ? 1 : 0)]),
+  );
+}
+export const pawnsAt = (view: PlayerView, id: ClearingId): Seat[] =>
+  armiesOf(view).filter((seat) => {
+    const at = view.pawns[seat];
+    return at?.at === 'clearing' && at.clearing === id;
+  });
 /** Each army has a fixed spot in every clearing, so pieces never shuffle around when others come and go. */
 export const spotFor = (seat: Seat, all: Seat[]): Point => ({
-  x: (all.indexOf(seat) - (all.length - 1) / 2) * armies(all.length).spot,
+  x: (all.indexOf(seat) - (all.length - 1) / 2) * SPOT,
   y: ROWS.warriors,
 });
 
 /** Up to this many are told apart at a glance. More stand in a crowd with a number on it. */
 const APART = 3;
-/** Between figures of one army, and how far from the middle of a clearing they may stand. */
-const STEP = { figures: 36, edge: 50 };
+/** How far from the middle of a clearing they may stand. */
+const EDGE = 1.5 * SPOT;
 /**
  * Where the others of a small army stand beside its first figure, as on a real board, if there is room for all of them.
  * The first one never moves, whoever comes or goes. Armies that aren't in the result are drawn as a crowd.
  */
 export function besideFirst(warriors: Record<Seat, number | undefined>, all: Seat[]): Map<Seat, number[]> {
   const here = all.filter((seat) => (warriors[seat] ?? 0) > 0);
-  const step = (STEP.figures * warriorSize(all.length)) / ARMIES.few.size;
   const taken = here.map((seat) => spotFor(seat, all).x);
   const result = new Map<Seat, number[]>();
   for (const seat of here) {
@@ -57,10 +66,10 @@ export function besideFirst(warriors: Record<Seat, number | undefined>, all: Sea
     const inward = x > 0 ? -1 : 1;
     const others: number[] = [];
     for (const way of [inward, 2 * inward, -inward, -2 * inward]) {
-      const spot = x + way * step;
-      const isFree = Math.abs(spot) <= STEP.edge && taken.every((t) => Math.abs(t - spot) >= step - 1);
+      const spot = x + way * SPOT;
+      const isFree = Math.abs(spot) <= EDGE && !taken.includes(spot);
       if (isFree && others.length < (warriors[seat] ?? 0) - 1) {
-        others.push(way * step);
+        others.push(way * SPOT);
         taken.push(spot);
       }
     }
@@ -83,7 +92,6 @@ const RANKED = 9;
  */
 export function ranksOf(warriors: Record<Seat, number | undefined>, all: Seat[]): Map<Seat, Place[]> {
   const apart = besideFirst(warriors, all);
-  const step = (STEP.figures * warriorSize(all.length)) / ARMIES.few.size;
   const here = all.filter((seat) => (warriors[seat] ?? 0) > 0);
   const taken = here.flatMap((seat) => [0, ...(apart.get(seat) ?? [])].map((x) => x + spotFor(seat, all).x));
   const result = new Map<Seat, Place[]>();
@@ -94,9 +102,9 @@ export function ranksOf(warriors: Record<Seat, number | undefined>, all: Seat[])
     const front = [0];
     for (const way of x > 0 ? [-1, 1] : [1, -1]) {
       for (let i = 1; front.length < Math.min(n, APART); i++) {
-        const spot = x + way * i * step;
-        if (Math.abs(spot) > STEP.edge || taken.some((t) => Math.abs(t - spot) < step - 1)) break;
-        front.push(way * i * step);
+        const spot = x + way * i * SPOT;
+        if (Math.abs(spot) > EDGE || taken.includes(spot)) break;
+        front.push(way * i * SPOT);
         taken.push(spot);
       }
     }
@@ -104,7 +112,7 @@ export function ranksOf(warriors: Record<Seat, number | undefined>, all: Seat[])
     const between = front
       .toSorted((a, b) => a - b)
       .slice(1)
-      .map((right) => right - step / 2);
+      .map((right) => right - SPOT / 2);
     const places = [front, between, front].flatMap((xs, row) => xs.map((x) => ({ x, row })));
     result.set(seat, places.slice(1, n));
   }
@@ -116,11 +124,11 @@ export function middleOf(ranks: Place[] = []): number {
   return (Math.min(...front) + Math.max(...front)) / 2;
 }
 
-export const SLOT = 34;
+export const SLOT = 40;
 export const slotSpots = (slots: number): Point[] =>
-  Array.from({ length: slots }, (_, i) => ({ x: (i - (slots - 1) / 2) * (SLOT + 9), y: ROWS.slots }));
+  Array.from({ length: slots }, (_, i) => ({ x: (i - (slots - 1) / 2) * (SLOT + 7), y: ROWS.slots }));
 
-export const TOKEN = 30;
+export const TOKEN = 40;
 /** Extra width for the number beside several tokens of a kind. */
 const TOKEN_COUNT = 21;
 /** Side by side in the middle of their row. */
@@ -143,9 +151,16 @@ export interface Layout {
   at: (id: ClearingId) => Point;
 }
 
-/** Where a forest's letter would otherwise lie under a clearing on a narrow screen. */
+/** Where forests have the most room on a narrow screen. */
 const NARROW_FORESTS: Record<string, Record<string, Point>> = {
-  autumn: { G: { x: 354, y: 515 } },
+  autumn: {
+    A: { x: 376, y: 136 },
+    B: { x: 180, y: 276 },
+    D: { x: 188, y: 496 },
+    E: { x: 668, y: 480 },
+    F: { x: 908, y: 480 },
+    G: { x: 400, y: 548 },
+  },
 };
 
 /**
@@ -153,8 +168,8 @@ const NARROW_FORESTS: Record<string, Record<string, Point>> = {
  * keeps every path and forest as it is while leaving text large enough to read.
  */
 export function layoutFor(map: MapInfo, narrow: boolean): Layout {
-  const stretch = narrow ? { x: 0.56, y: 1.47 } : { x: 1, y: 1 };
-  const side = CLEARING.width / 2 + (narrow ? 6 : 20);
+  const stretch = narrow ? { x: 0.65, y: 1.7 } : { x: 1, y: 1 };
+  const side = CLEARING.width / 2 + (narrow ? 6 : 16);
   const top = (CLEARING.height + LABEL_HEIGHT) / 2 + 8;
   const bottom = CLEARING.height / 2 + 10;
   const xs = map.clearings.map((c) => c.x);
@@ -216,7 +231,7 @@ const OUTSIDE = 720;
 
 /** Places where the river would otherwise run behind a clearing that isn't on it. */
 const RIVER_BENDS: Record<string, Record<string, Point>> = {
-  autumn: { 'c11-c9': { x: 395, y: 536 } },
+  autumn: { 'c11-c9': { x: 390, y: 528 } },
 };
 
 /**

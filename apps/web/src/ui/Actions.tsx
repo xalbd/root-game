@@ -42,6 +42,7 @@ import { Mistake } from './Mistake.tsx';
 import { PieceIcon } from './PieceIcon.tsx';
 import { PlayerMark } from './PlayerMark.tsx';
 import { Reasons } from './Reasons.tsx';
+import { namesPlace, WithPlaces } from './WithPlaces.tsx';
 
 interface Props {
   decision: Decision;
@@ -69,7 +70,7 @@ export function Actions({ decision, draft, names, warning, meaning, disabled, un
     <div className="grid content-start gap-2">
       <div className="flex items-start justify-between gap-2">
         <h3 tabIndex={-1} className="text-base leading-snug font-semibold outline-none">
-          {isAsking ? promptOf(decision) : title(stage, names, faction)}
+          <WithPlaces text={isAsking ? promptOf(decision) : title(stage, names, faction)} />
         </h3>
         {undo}
       </div>
@@ -140,7 +141,7 @@ export function StageBody({ stage, ...body }: Body & { stage: Stage }) {
           <Row>
             {inOrder(stage.choices, faction, (c) => c.options[0].action).map((c) => (
               <ChoiceButton key={JSON.stringify(c.picks)} choice={c} onGesture={onGesture}>
-                {lookLabel(c, names, faction)}
+                <Label text={lookLabel(c, names, faction)} />
               </ChoiceButton>
             ))}
           </Row>
@@ -154,7 +155,7 @@ export function StageBody({ stage, ...body }: Body & { stage: Stage }) {
             {stage.choices.map((c) => (
               <ChoiceButton key={JSON.stringify(c.picks)} choice={c} onGesture={onGesture}>
                 <ChoiceIcon choice={c} facet={stage.facet} names={names} />
-                {choiceLabel(stage.facet, c, names, faction, sharedStart(stage.choices))}
+                <Label text={choiceLabel(stage.facet, c, names, faction, sharedStart(stage.choices))} />
                 {stage.facet === 'target' && <Danger option={c.options[0]} />}
               </ChoiceButton>
             ))}
@@ -170,7 +171,7 @@ export function StageBody({ stage, ...body }: Body & { stage: Stage }) {
         <>
           {ruleChanges(stage.option, body.decision.seat, names).map((text) => (
             <p key={text} className="text-sm">
-              {text}
+              <WithPlaces text={text} />
             </p>
           ))}
           <Amounts option={stage.option} param={stage.param} names={names} onGesture={onGesture} />
@@ -213,6 +214,13 @@ const ChoiceButton = ({
   </button>
 );
 
+/** In one piece, because a button sets its parts apart. */
+const Label = ({ text }: { text: string }) => (
+  <span>
+    <WithPlaces text={text} />
+  </span>
+);
+
 /** Ways out, such as declining. */
 export const Others = ({ options, names, onGesture }: Send & { options: Option[]; names: Names }) =>
   options.map((o) => (
@@ -222,7 +230,7 @@ export const Others = ({ options, names, onGesture }: Send & { options: Option[]
       className={`btn ${o.causesTurmoil ? '' : 'btn-main'}`}
       onClick={() => onGesture({ type: 'pick', picks: { id: o.id } })}
     >
-      {describeOption(o, names)}
+      <Label text={describeOption(o, names)} />
     </button>
   ));
 
@@ -290,10 +298,10 @@ function Amounts({
 
 /** Whether an item is face down decides if you can spare it, so that isn't cut off but goes below its name. */
 function TwoLines({ label }: { label: string }) {
-  const [, name = label, note] = label.match(/^(.*?) \((.*)\)$/) ?? [];
+  const [, name = label, note] = (!namesPlace(label) && label.match(/^(.*?) \((.*)\)$/)) || [];
   return (
     <span className="text-left leading-tight">
-      {name}
+      <WithPlaces text={name} />
       {note && <span className="block text-xs">{note}</span>}
     </span>
   );
@@ -352,7 +360,9 @@ function SpreadChoice({
               className="flex items-center gap-1 rounded-md border border-line py-0.5 pr-0.5 pl-2.5 text-sm"
             >
               {icon}
-              <span className="mr-1">{label}</span>
+              <span className="mr-1">
+                <WithPlaces text={label} />
+              </span>
               <button
                 type="button"
                 className="btn w-9 px-0"
@@ -386,7 +396,7 @@ function SpreadChoice({
           disabled={left > 0}
           onClick={() => onGesture({ type: 'confirm' })}
         >
-          {describeOption(option, names)}
+          <Label text={describeOption(option, names)} />
         </button>
         <Others options={others} names={names} onGesture={onGesture} />
         <p aria-live="polite" className="self-center text-sm">

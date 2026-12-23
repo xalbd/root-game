@@ -9,7 +9,7 @@ export const supplyOf = (item: Item) => `supply ${item}`;
 const SIZE = 39;
 const STEP = 43;
 /** Between the first two clearings, above the path. */
-const AT = { x: 214, y: 7 };
+const AT = { x: 222, y: 7 };
 
 /** The items left to craft, in two rows at the upper edge, where they are printed. Whoever crafts one leaves its outline. */
 export function MapItems({

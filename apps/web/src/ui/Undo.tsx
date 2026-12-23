@@ -3,6 +3,7 @@ import type { RoomState } from '@root/protocol';
 import type { wouldUndo } from '../lib/log.ts';
 import { join, type Names } from '../lib/names.ts';
 import { send } from '../lib/store.ts';
+import { WithPlaces } from './WithPlaces.tsx';
 
 export function UndoButton({
   undo: { mode, request },
@@ -70,7 +71,11 @@ export function UndoRequest({ request, you, seats, names, action, disabled }: Re
           {mine ? 'You asked' : `${names.seat(by)} asked`} to take back {mine ? 'your' : 'their'} last action
           {action?.isLast ? '.' : ' and everything after it.'}
         </p>
-        {action && <p>{action.did}</p>}
+        {action && (
+          <p>
+            <WithPlaces text={action.did} />
+          </p>
+        )}
         <p className="text-sm text-muted">
           {agreed.length > 0 && `Agreed: ${join(agreed)}. `}
           {undecided.length > 0 && `Still to answer: ${join(undecided)}. `}

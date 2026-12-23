@@ -13,6 +13,7 @@ import { besidePoint } from './besidePoint.ts';
 import { ItemIcon } from './icons.tsx';
 import { PieceIcon } from './PieceIcon.tsx';
 import { WhyNot } from './WhyNot.tsx';
+import { WithPlaces } from './WithPlaces.tsx';
 import { WoodenIcon } from './Wooden.tsx';
 
 /** Whatever is being held, under the pointer, and what putting it down there would do. */
@@ -87,10 +88,14 @@ function Tag({ held, view, names }: { held: Held; view: PlayerView; names: Names
       {meanings.map((text, i) => (
         <p key={text}>
           {i > 0 && <span className="text-muted">or </span>}
-          {text}
+          <WithPlaces text={text} />
         </p>
       ))}
-      {only?.obstacle && <p className="font-normal">{only.obstacle}</p>}
+      {only?.obstacle && (
+        <p className="font-normal">
+          <WithPlaces text={only.obstacle} />
+        </p>
+      )}
       {only && <CostsAndPoints option={only} names={names} />}
       {only?.battle && (
         <p className="font-normal">
@@ -98,13 +103,17 @@ function Tag({ held, view, names }: { held: Held; view: PlayerView; names: Names
           {rangeText(rangeOf(only.battle, 'defender'))}.
         </p>
       )}
-      {rule && <p className="font-normal">{rule}</p>}
+      {rule && (
+        <p className="font-normal">
+          <WithPlaces text={rule} />
+        </p>
+      )}
       {options.length > 0 &&
         options[0]?.consequences
           ?.filter((text) => options.every((o) => o.consequences?.includes(text)))
           .map((text) => (
             <p key={text} className="font-normal">
-              {text}
+              <WithPlaces text={text} />
             </p>
           ))}
     </div>
@@ -134,7 +143,7 @@ function CostsAndPoints({ option: { costs = [], points }, names }: { option: Opt
         );
         return (
           <span key={subject.name}>
-            Costs {names.pieces({ ...subject, count })} from {join(places)}
+            Costs {names.pieces({ ...subject, count })} from <WithPlaces text={join(places)} />
           </span>
         );
       })}

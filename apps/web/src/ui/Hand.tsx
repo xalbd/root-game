@@ -23,7 +23,7 @@ export interface HandProps {
   onRead: (card: CardId) => void;
 }
 
-/** All of your cards, whole and side by side, or overlapping if there are many. Pointing at one enlarges it. */
+/** All of your cards in little room, so they overlap. Pointing at one shows it large above them, and moving on the next one. */
 export function Hand({
   cards,
   pile,
@@ -43,12 +43,12 @@ export function Hand({
     >
       {header ?? (
         <div className="flex h-5 items-baseline justify-between gap-x-3 px-0.5 lg:text-on-wood">
-          <h2 className="font-heading text-lg leading-none">
+          <h2 className="shrink-0 font-heading text-lg leading-none">
             Your hand <span className="font-sans text-sm">({cards.length})</span>
           </h2>
           {cards.some((card) => isUseful(cardThing(card)) && !isChosen(marks, card)) && (
-            <p className="text-xs">
-              {isDiscarding ? 'Choose what to discard' : 'The cards with a violet edge can be used now'}
+            <p className="min-w-0 truncate text-xs">
+              {isDiscarding ? 'Choose what to discard' : 'Violet edge: can be used now'}
             </p>
           )}
         </div>
@@ -78,6 +78,7 @@ function fanned(i: number, cards: number): CSSProperties {
   const fromMiddle = i - middle;
   const lean = fromMiddle * Math.min(1.6, 3.5 / Math.max(middle, 1));
   return {
+    '--at': cards > 1 ? i / (cards - 1) : 0,
     '--lean': `${lean.toFixed(2)}deg`,
     '--lower': `${((lean / 3.5) ** 2 * 7).toFixed(1)}px`,
   } as CSSProperties;

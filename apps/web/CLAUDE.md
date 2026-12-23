@@ -50,7 +50,10 @@ React, Tailwind and an SVG board. The server's `PlayerView` is the only source o
   `log` that `Table` passes down, not the store's, for whatever belongs to the position on screen.
 - `lib/nearWin.ts` says who may win soon: gold on their score and on the rims of the clearings that win it, which also have a star, a line on their board, and one at the start of your turn. Nothing else is gold.
 - An item that is face down is a dark tile (`.item-down`), and a damaged one has a red mark in its corner.
-- `ui/Hand.tsx` holds the cards as a fan (`fanned`), on a desktop only. Large pictures and what is chosen stay upright.
+- `ui/Hand.tsx` holds the cards as a fan (`fanned`), on a desktop only, in a strip as wide as the column above it (`.own-place`). Pointing at a card shows it large above the strip, almost at once.
+- Your board gets the rest of that row. From 60rem on (`@container`), a leader or character card takes the whole height of a board.
+- Clearings are called by their icon and number everywhere. Put any text that may name one through `ui/WithPlaces.tsx` (or `WithCards`), which keeps the words for screen readers and tests.
+- On the map, a pawn is as large as a warrior and has a fixed spot in the same row (`standingIn` in `ui/boardGeometry.ts`). After changing a size or a clearing's position there, look at a full map: `boardGeometry.test.ts` only checks that nothing overlaps.
 - `lib/recap.ts` sums up what the others did for the start of your turn. A faction's `notable` adds events of its own.
   Pointing at a line lights its clearings (`lib/pointedAt.ts`). It goes away once you act after your Birdsong. Until you act it stands in for the log and for a hand
   you were shown; a battle hides both of those (`[data-part="log"]` in `styles.css`).

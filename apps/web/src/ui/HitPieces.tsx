@@ -8,17 +8,18 @@ import { useAsked } from './board/useAsked.ts';
 import {
   armiesOf,
   besideFirst,
+  FIGURE,
   middleOf,
   type Point,
   ranksOf,
   SLOT,
   slotSpots,
   spotFor,
+  standingIn,
   TOKEN,
   tokenSpots,
-  warriorSize,
 } from './boardGeometry.ts';
-import { grouped, pawnsAt } from './Clearing.tsx';
+import { grouped } from './Clearing.tsx';
 
 interface Props {
   view: PlayerView;
@@ -42,12 +43,12 @@ export function HitPieces({ view, names, id, at }: Props) {
     ) : null;
   };
   const armies = armiesOf(view);
-  const apart = besideFirst(clearing.warriors, armies);
-  const ranks = ranksOf(clearing.warriors, armies);
+  const apart = besideFirst(standingIn(view, clearing), armies);
+  const ranks = ranksOf(standingIn(view, clearing), armies);
   // Rings of figures side by side only just touch.
-  const size = warriorSize(armies.length) * 2 - (apart.size > 0 ? 8 : 0);
+  const size = FIGURE * 2 - (apart.size > 0 ? 8 : 0);
   const tokens = grouped(clearing.tokens);
-  const inRow = tokenSpots([...tokens, ...pawnsAt(view, id).map(() => ({ count: 1 }))]);
+  const inRow = tokenSpots(tokens);
   const slots = slotSpots(clearing.slots);
   return (
     <g transform={`translate(${at.x} ${at.y})`}>
