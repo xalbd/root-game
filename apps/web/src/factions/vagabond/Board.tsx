@@ -287,7 +287,7 @@ function Relationships({ seat, others }: PanelProps) {
               )}
             </Heading>
             <div className="flex min-h-8 items-center">
-              {step && <AidTag aids={step.aids} />}
+              {step && <AidTag aids={step.aids} isNarrow={here.length > 1} />}
               <ul className="flex min-w-0 flex-1 justify-center gap-0.5">
                 {here.map((x) => (
                   <Other
@@ -307,12 +307,12 @@ function Relationships({ seat, others }: PanelProps) {
 }
 
 /** The black number between two spaces of the printed chart, as an arrow, since they only move to the right. */
-const AidTag = ({ aids }: { aids: number }) => (
+const AidTag = ({ aids, isNarrow }: { aids: number; isNarrow: boolean }) => (
   <span
     aria-hidden="true"
-    className="grid h-6.5 w-7 shrink-0 content-center bg-[#23201a] pr-1.5 text-[0.6875rem] leading-2.75 font-semibold text-white [clip-path:polygon(0_0,76%_0,100%_50%,76%_100%,0_100%)]"
+    className={`grid h-6.5 shrink-0 content-center bg-ink text-[0.6875rem] leading-2.75 font-semibold text-paper [clip-path:polygon(0_0,76%_0,100%_50%,76%_100%,0_100%)] ${isNarrow ? 'w-4.5 pr-1' : 'w-7 pr-1.5'}`}
   >
-    <span>Aid</span>
+    {!isNarrow && <span>Aid</span>}
     <span>{aids}×</span>
   </span>
 );
@@ -338,13 +338,28 @@ function Other({
     <li
       {...drop}
       title={isUnderWay ? `${name}: aided ${aided} of ${needed} times this turn` : name}
-      className={`flex min-w-0 items-center rounded text-[0.6875rem] font-semibold ${isSmall ? 'flex-col justify-center leading-2.5 nth-3:-ml-2' : ''}`}
+      className={`flex min-w-0 items-center rounded text-[0.6875rem] font-semibold ${isSmall ? 'flex-col justify-center leading-2.5 nth-3:-ml-1.5' : ''}`}
     >
-      <PlayerMark faction={faction} className={isSmall ? 'size-4.5' : 'size-7'} />
+      <PlayerMark faction={faction} className={isNarrow ? 'size-4' : isSmall ? 'size-4.5' : 'size-5.5'} />
       <span className="sr-only">{name}</span>
-      {isUnderWay && (
+      {isUnderWay && !isNarrow && (
         <span>
           {aided}/{needed}
+        </span>
+      )}
+      {isUnderWay && isNarrow && (
+        <span className="mt-0.5 flex gap-0.5">
+          <span className="sr-only">
+            aided {aided} of {needed} times
+          </span>
+          {Array.from({ length: needed }, (_, i) => (
+            <span
+              // biome-ignore lint/suspicious/noArrayIndexKey: they only differ by their place
+              key={i}
+              aria-hidden="true"
+              className={`size-1 rounded-full border border-ink ${i < aided ? 'bg-ink' : ''}`}
+            />
+          ))}
         </span>
       )}
     </li>
