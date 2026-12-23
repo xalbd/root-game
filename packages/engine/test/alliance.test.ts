@@ -482,7 +482,10 @@ describe('spreading sympathy', () => {
         },
         ['birds', 'cats'],
       );
-      return (choices(s, 'spread:a1') as { size: number }).size;
+      const { size } = choices(s, 'spread:a1') as { size: number };
+      const { note } = s.decision().options.find((o) => o.id === 'spread:a1') as Option;
+      expect(note).toBe(size > 1 ? '1 extra supporter' : undefined);
+      return size;
     };
     expect(cost((x) => put(x, 1, 'warrior', 'a1', 2))).toBe(1);
     expect(cost((x) => put(x, 1, 'warrior', 'a1', 3))).toBe(2);

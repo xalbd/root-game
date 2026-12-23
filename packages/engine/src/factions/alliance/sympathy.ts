@@ -39,7 +39,8 @@ export function spreadChoices(g: Game, seat: Seat): Choices {
       {
         id: `spread:${at}`,
         action: 'spread',
-        label: `Spread sympathy${spending}${martial ? ' (martial law: 1 extra)' : ''}`,
+        label: `Spread sympathy${spending}`,
+        ...(martial ? { note: '1 extra supporter' } : {}),
         subject: { type: 'piece', seat, kind: 'token', name: 'sympathy' },
         from: { at: 'supply', seat },
         to: inClearing(at),

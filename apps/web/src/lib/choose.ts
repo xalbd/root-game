@@ -449,8 +449,26 @@ export interface Marks {
   arrow: { from: Thing; to: Thing } | null;
   /** How many of a subset or an allocation. */
   amounts: ReadonlyMap<Thing, { value: number; max: number }>;
+  /** What sets a place apart from the others, such as "1 extra boot". */
+  notes: ReadonlyMap<Thing, string>;
 }
-export const noMarks: Marks = { legal: new Set(), chosen: new Set(), arrow: null, amounts: new Map() };
+export const noMarks: Marks = {
+  legal: new Set(),
+  chosen: new Set(),
+  arrow: null,
+  amounts: new Map(),
+  notes: new Map(),
+};
+
+/** Only where every way to choose the place has the same. */
+function notesOn(options: readonly Option[]): Marks['notes'] {
+  const byPlace = Map.groupBy(options, (o) => facetOf(o, 'to'));
+  return new Map(
+    [...byPlace].flatMap(([place, [first, ...rest]]) =>
+      place && first?.note && rest.every((o) => o.note === first.note) ? [[place, first.note]] : [],
+    ),
+  );
+}
 
 type SpreadStage = Extract<Stage, { at: 'spread' }>;
 /** Another one instead, if there is only one to choose. */
@@ -490,7 +508,12 @@ export function marksFor(d: Decision, draft: Draft): Marks {
       // The only place there is has not been chosen yet, though only a card is left to choose.
       if (draft.steps.length === 0 && !place && facet === 'card' && isPlace(k.to))
         return { ...noMarks, legal: real([...legal, k.to]) };
-      return { ...noMarks, legal: real(legal), chosen: real([k.from, k.to, k.subject, k.card]) };
+      return {
+        ...noMarks,
+        legal: real(legal),
+        chosen: real([k.from, k.to, k.subject, k.card]),
+        notes: place === 'to' && facet !== 'action' ? notesOn(left) : noMarks.notes,
+      };
     }
     case 'spread':
       return {
