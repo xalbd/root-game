@@ -8,8 +8,9 @@ is about things for sale and doesn't mention apps.
 |---|---|---|
 | `cards` | [LederCards/cards](https://github.com/LederCards/cards), `content/card-images/root/en-US` | Card id without the number of the copy, quest id, leader or character |
 | `items` | The same, `content/card-symbols/root` | Item |
+| `boards` | [Learning to Play Root](https://ledergames.com/cdn/shop/files/Root_Base_Learn_to_Play_web_Oct_15_2020.pdf), headings of pages 10, 12, 14 and 17 | Faction, whole or only the animals (`-heads`) |
 
 The faction figures come from [LederCards/rules](https://github.com/LederCards/rules), `public/inicon`. They are traced, so that
 they stay sharp at any size: `FIGURE` in `src/factions/<id>/icons.ts`.
 
-Converted to WebP, otherwise unchanged. `src/lib/art.test.ts` checks that nothing is missing.
+Converted to WebP, otherwise unchanged. The strips in `boards` are cut to size. `src/lib/art.test.ts` checks that nothing is missing.

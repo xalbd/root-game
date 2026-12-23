@@ -6,6 +6,7 @@ import { joinRoom } from '../lib/api.ts';
 import { join as list } from '../lib/names.ts';
 import { notify, reconnect, send, useRoom, watch } from '../lib/store.ts';
 import { saveToken } from '../lib/token.ts';
+import { BoardTitle } from './BoardHeads.tsx';
 import { boardColor } from './boardColor.ts';
 import { HowToPlay, HowToPlayButton } from './HowToPlay.tsx';
 import { LawRef } from './LawRef.tsx';
@@ -207,7 +208,7 @@ function Factions({ room }: { room: RoomState }) {
               }`}
               style={boardColor({ faction: id })}
             >
-              <h3 className="text-center font-heading text-2xl leading-none text-(--on-board)">{name}</h3>
+              <BoardTitle faction={id} name={name} as="h3" />
               <div className="parchment grid grid-cols-[auto_minmax(0,1fr)] content-between gap-x-4 gap-y-3 rounded-sm p-4">
                 <WoodenIcon faction={id} className="size-16 lg:size-24" />
                 <div>
