@@ -25,3 +25,31 @@ export function nearWin(seat: SeatView, view: PlayerView, names: Names): string 
     ? `You win at the start of your next Birdsong if you still rule ${what}${together}`
     : `${who} wins at the start of their next Birdsong if they still rule ${what}${together}`;
 }
+
+/** The same in a few words for their board, and what is missing if they don't win by points. */
+export function wayToWin(
+  seat: SeatView,
+  view: PlayerView,
+  names: Names,
+): { text: string; isNear: boolean } | null {
+  const { victory, score } = seat;
+  if (view.winners.length > 0) return null;
+  const isYou = seat.seat === view.you;
+  const isNear = nearWin(seat, view, names) !== null;
+  if (victory.type === 'points')
+    return isNear ? { text: `${count(view.targetScore - score, 'point')} from winning`, isNear } : null;
+  if (victory.type === 'coalition') {
+    const ally = view.seats.find((s) => s.seat === victory.with);
+    return {
+      text: `${isYou ? 'You win' : 'Wins'} if ${victory.with === view.you ? 'you win' : `${names.seat(victory.with)} wins`}`,
+      isNear: ally !== undefined && nearWin(ally, view, names) !== null,
+    };
+  }
+  if (isNear)
+    return {
+      text: isYou ? 'You win when your next turn begins' : 'Wins when their next turn begins',
+      isNear,
+    };
+  const what = victory.suit === 'bird' ? 'two opposite corners' : `three ${victory.suit} clearings`;
+  return { text: isYou ? `Rule ${what} to win` : `Has to rule ${what} to win`, isNear };
+}

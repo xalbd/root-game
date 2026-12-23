@@ -4,7 +4,14 @@ import { startGameOfFour } from './play.ts';
 
 /** What a long game leads to. The server's answer is changed on its way, because playing that far takes minutes. */
 function late(message: RoomState) {
-  for (const seat of message.view?.seats ?? []) {
+  const seats = message.view?.seats ?? [];
+  const eyrie = seats.find((s) => s.faction === 'eyrie');
+  for (const seat of seats) {
+    // Everyone's board says how they may win.
+    if (seat === eyrie) seat.victory = { type: 'dominance', card: 'dominance-fox-1', suit: 'fox' };
+    else if (seat.faction === 'vagabond' && eyrie)
+      seat.victory = { type: 'coalition', card: 'dominance-mouse-1', with: eyrie.seat };
+    else seat.score = 27;
     seat.play = ['armorers-bird-1', 'tax-collector-fox-1'];
     if (seat.faction === 'alliance')
       seat.play.push('cobbler-rabbit-1', 'command-warren-rabbit-1', 'codebreakers-mouse-1');

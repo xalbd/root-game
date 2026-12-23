@@ -1,7 +1,7 @@
 import { type RefObject, useLayoutEffect } from 'react';
 
 /** Smaller than this, text can't be read. Then it scrolls. */
-const SMALLEST = 0.8;
+const SMALLEST = 0.78;
 
 /**
  * Marks an element with `data-tight` when what is in it doesn't fit, so that its parts can take less room. If that isn't

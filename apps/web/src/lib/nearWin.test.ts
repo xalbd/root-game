@@ -1,14 +1,22 @@
-import type { PlayerView, SeatView } from '@root/engine';
+import type { PlayerView } from '@root/engine';
 import { expect, test } from 'vitest';
 import type { Names } from './names.ts';
-import { nearWin } from './nearWin.ts';
+import { nearWin, wayToWin } from './nearWin.ts';
 
 const names = { seat: (n: number) => ['Ann', 'Bob', 'Eve'][n] } as Names;
 const points = { type: 'points' };
 const fox = { type: 'dominance', card: 'dominance-fox', suit: 'fox' };
 const withBob = { type: 'coalition', card: 'dominance-mouse', with: 1 };
-function near(seats: { score: number; victory: object }[], foxes = 3, winners: number[] = []) {
-  const view = {
+const ways = (...args: Parameters<typeof viewOf>) => {
+  const view = viewOf(...args);
+  return view.seats.map((s) => wayToWin(s, view, names));
+};
+const near = (...args: Parameters<typeof viewOf>) => {
+  const view = viewOf(...args);
+  return view.seats.map((s) => nearWin(s, view, names));
+};
+function viewOf(seats: { score: number; victory: object }[], foxes = 3, winners: number[] = []) {
+  return {
     you: 0,
     mapId: 'autumn',
     targetScore: 30,
@@ -16,7 +24,6 @@ function near(seats: { score: number; victory: object }[], foxes = 3, winners: n
     clearings: Array.from({ length: 4 }, (_, i) => ({ id: `${i}`, suit: 'fox', ruler: i < foxes ? 1 : 0 })),
     seats: seats.map((s, seat) => ({ ...s, seat })),
   } as unknown as PlayerView;
-  return view.seats.map((s: SeatView) => nearWin(s, view, names));
 }
 
 test('says who needs at most five points', () => {
@@ -45,4 +52,23 @@ test('law 3.3.1: says who wins by dominance if nothing changes, and with whom', 
     'Bob wins at the start of their next Birdsong if they still rule three fox clearings, together with Eve',
     null,
   ]);
+});
+
+test('in a few words, how somebody wins who is near it or no longer scores', () => {
+  const seats = [
+    { score: 29, victory: points },
+    { score: 28, victory: fox },
+    { score: 28, victory: withBob },
+  ];
+  expect(ways(seats)).toEqual([
+    { text: '1 point from winning', isNear: true },
+    { text: 'Wins when their next turn begins', isNear: true },
+    { text: 'Wins if Bob wins', isNear: true },
+  ]);
+  expect(ways([{ score: 24, victory: points }, ...seats.slice(1)], 2)).toEqual([
+    null,
+    { text: 'Has to rule three fox clearings to win', isNear: false },
+    { text: 'Wins if Bob wins', isNear: false },
+  ]);
+  expect(ways(seats, 3, [1])).toEqual([null, null, null]);
 });

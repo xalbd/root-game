@@ -6,7 +6,7 @@ import { stageOf, thingOf } from '../lib/choose.ts';
 import { seatSpot } from '../lib/drop.ts';
 import { alliesOf, goalOf } from '../lib/goal.ts';
 import { itemName, type Names, signed, suitName } from '../lib/names.ts';
-import { nearWin } from '../lib/nearWin.ts';
+import { nearWin, wayToWin } from '../lib/nearWin.ts';
 import { pointsAt } from '../lib/pointedAt.ts';
 import { gesture, useRoom } from '../lib/store.ts';
 import { useAsked } from './board/useAsked.ts';
@@ -158,8 +158,17 @@ export function SeatFacts({
   onCard,
 }: Pick<SeatProps, 'seat' | 'view' | 'names' | 'onCard'>) {
   const { Strip } = factionUi(seat.faction);
+  const way = wayToWin(seat, view, names);
   return (
     <>
+      {way && (
+        <p
+          data-way={seat.victory.type}
+          className={`-mx-1.5 -mb-1 truncate px-1.75 py-px text-xs font-semibold lg:-mb-0.75 ${way.isNear ? 'bg-near-win text-[#1c1c1c]' : 'border-b border-line'}`}
+        >
+          {way.text}
+        </p>
+      )}
       {/* The same for everybody, so that players can be compared. */}
       <div className="-mx-1.5 flex items-center gap-3 bg-track px-1.75 py-0.5">
         <Facts>

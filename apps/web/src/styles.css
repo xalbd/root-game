@@ -301,6 +301,10 @@ svg:not([data-in-forests]) > g > .forest-names {
   --text-base: calc(1rem * var(--tight, 1));
   --text-2xl: calc(1.5rem * var(--tight, 1));
 }
+/* What the score above it says as well. */
+[data-tight] [data-way]:not([data-way="dominance"]) {
+  display: none;
+}
 [data-tight] .crafted-list {
   flex-wrap: nowrap;
 }
