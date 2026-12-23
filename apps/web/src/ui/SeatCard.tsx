@@ -164,6 +164,7 @@ export function SeatFacts({
       {way && (
         <p
           data-way={seat.victory.type}
+          data-near={way.isNear || undefined}
           className={`-mx-1.5 -mb-1 truncate px-1.75 py-px text-xs font-semibold lg:-mb-0.75 ${way.isNear ? 'bg-near-win text-[#1c1c1c]' : 'border-b border-line'}`}
         >
           {way.text}

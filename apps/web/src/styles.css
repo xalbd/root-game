@@ -304,6 +304,7 @@ svg:not([data-in-forests]) > g > .forest-names {
   --text-2xl: calc(1.5rem * var(--tight, 1));
 }
 /* What the score above it says as well. */
+[data-tight] [data-way]:not([data-near]),
 [data-tight="most"] [data-way]:not([data-way="dominance"]) {
   display: none;
 }
@@ -364,6 +365,23 @@ svg:not([data-in-forests]) > g > .forest-names {
   [data-part="log"][data-fighting] > :has([data-shown-hands]),
   [data-part="log"]:not([data-acted]) > [data-recap] ~ :is([data-log], :has([data-shown-hands])) {
     display: none;
+  }
+}
+/* The stone edge that is printed round the board. */
+@media (width >= 64rem) {
+  [data-map] {
+    border: 5px solid;
+    border-image: repeating-linear-gradient(
+        118deg,
+        #c6cfcf 0 4px,
+        #a9b5b5 4px 6px,
+        #b6c1c1 6px 11px,
+        #9ba8a9 11px 12px,
+        #bcc6c6 12px 17px,
+        #a3afb0 17px 19px
+      )
+      5;
+    border-radius: 0;
   }
 }
 /* Beside the map, whatever matters least makes way until the rest fits (`ui/useSqueeze.ts`). */
