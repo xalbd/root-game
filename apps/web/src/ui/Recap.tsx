@@ -54,13 +54,17 @@ export function Recap({ log, you, seats, names, nearWins, onWatch, isCramped }: 
           {text}.
         </p>
       ))}
-      {recap.losses && (
-        <p className="recap-line" data-to-you {...pointsAt(recap.losses.places)}>
-          {recap.losses.text}
-        </p>
+      {recap.toYou.length > 0 && (
+        <ul aria-label="What was done to you">
+          {recap.toYou.map(({ text, places }) => (
+            <li key={text} className="recap-line ml-0!" data-to-you {...pointsAt(places)}>
+              <WithCards text={text} />
+            </li>
+          ))}
+        </ul>
       )}
       <ul className="grid gap-2.5 lg:gap-1.5">
-        {recap.others.map(({ seat, points, did }) => (
+        {recap.others.map(({ seat, points, did, wasIdle }) => (
           <li key={seat} className="flex gap-2">
             <PlayerMark faction={names.faction(seat)} className="size-6" />
             <div className="min-w-0">
@@ -72,11 +76,11 @@ export function Recap({ log, you, seats, names, nearWins, onWatch, isCramped }: 
                   </span>
                 )}
                 {points}
-                {did.length === 0 && <span className="text-muted">, nothing on the map</span>}
+                {wasIdle && <span className="text-muted">, nothing on the map</span>}
               </p>
               <ul>
-                {did.map(({ text, places, isToYou }) => (
-                  <li key={text} className="recap-line" data-to-you={isToYou} {...pointsAt(places)}>
+                {did.map(({ text, places }) => (
+                  <li key={text} className="recap-line" {...pointsAt(places)}>
                     <WithCards text={text} />
                   </li>
                 ))}
