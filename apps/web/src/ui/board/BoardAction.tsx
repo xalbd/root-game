@@ -7,6 +7,7 @@ import { gesture } from '../../lib/store.ts';
 import { useLookingOnly } from '../lookingOnly.ts';
 import { useDrop } from '../useDrag.ts';
 import { useExplained } from './boardFaction.ts';
+import { type Order, Step } from './Step.tsx';
 import { useAction, useAsked } from './useAsked.ts';
 
 const pick = (picks: { action: string } | { id: string }) => {
@@ -24,6 +25,7 @@ export function BoardAction({
   className = '',
   place,
   note,
+  step,
 }: {
   action: string;
   children: ReactNode;
@@ -32,6 +34,8 @@ export function BoardAction({
   place?: Thing;
   /** What to know before choosing it. */
   note?: string | undefined;
+  /** Its place in the order of this part of the turn, where the printed board numbers it. */
+  step?: Order;
 }) {
   const { options, why, isChosen: isActionChosen } = useAction(action);
   const { decision, draft } = useAsked();
@@ -46,6 +50,7 @@ export function BoardAction({
   if (looking) {
     return (
       <span className={`group/tip relative flex ${className}`}>
+        {step && <Step order={step} />}
         <span className="board-action board-action-printed flex-1">{children}</span>
         {explained && <Tip id={tip} explained={explained} />}
       </span>
@@ -53,6 +58,7 @@ export function BoardAction({
   }
   return (
     <span className={`group/tip relative flex ${className}`}>
+      {step && <Step order={step} />}
       <button
         type="button"
         {...(place === undefined ? drop : {})}
