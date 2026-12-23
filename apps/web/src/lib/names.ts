@@ -137,3 +137,6 @@ export const join = (items: string[]) => list.format(items);
 
 /** "+2" or "−1", with a real minus. */
 export const signed = (n: number) => (n < 0 ? `−${-n}` : `+${n}`);
+
+/** With a capital, to start a sentence. */
+export const upper = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);

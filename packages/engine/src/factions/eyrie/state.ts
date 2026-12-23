@@ -11,8 +11,11 @@ export type EyrieSummary = {
   leader: Leader | null;
   /** Face up, so still available (Law 7.7.3). */
   leadersLeft: Leader[];
-  /** `card` is null for a Loyal Vizier. `done` only during their Daylight. */
-  decree: Record<Column, { card: CardId | null; suit: CardSuit; done: boolean }[]>;
+  /**
+   * `card` is null for a Loyal Vizier. `done` only during their Daylight. `stuck` if the order can't be carried out
+   * in full as things stand, which an earlier order may still change.
+   */
+  decree: Record<Column, { card: CardId | null; suit: CardSuit; done: boolean; stuck: boolean }[]>;
   /** Where they are in it, during their Daylight. */
   current: Column | null;
   /** Points each Evening with the roosts now on the map. */

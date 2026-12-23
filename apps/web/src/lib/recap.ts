@@ -218,7 +218,9 @@ function pointsOf(events: PublicEvent[], seat: Seat): string {
   const [first, second] = reasons;
   if (!first) return total;
   if (!second) return `${total} for ${first.why}`;
-  return `${total}: ${reasons.map(({ why, n }) => `${n < 0 ? '−' : ''}${Math.abs(n)} for ${why}`).join(', ')}`;
+  // A no-break space, so that no number ends a line.
+  const parts = reasons.map(({ why, n }) => `${n < 0 ? '−' : ''}${Math.abs(n)}\u00a0for ${why}`);
+  return `${sum(scored) === 0 ? '0 points in all' : total}: ${parts.join(', ')}`;
 }
 
 /** "+3 points", "−1 point" */

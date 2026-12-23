@@ -118,6 +118,8 @@ test('says what points were for, and what changed hands', () => {
         scored(3, 'roosts'),
         scored(1, 'roosts'),
         scored(-2, 'turmoil'),
+        { ...scored(1, 'roosts'), seat: 2 },
+        { ...scored(-1, 'turmoil'), seat: 2 },
         { type: 'cardMoved' as const, card: null, from: hand(0), to: hand(1) },
         { type: 'cardMoved' as const, card: null, from: hand(0), to: hand(1) },
         {
@@ -137,13 +139,16 @@ test('says what points were for, and what changed hands', () => {
   const [first, second] = recapFor(log, 0, [0, 1, 2], names)?.others ?? [];
   expect(first).toEqual({
     seat: 1,
-    points: '+2 points: 4 for roosts, −2 for turmoil',
+    points: '+2 points: 4\u00a0for roosts, −2\u00a0for turmoil',
     did: [
       { text: 'Took 2 cards and a sword from you', places: [] },
       { text: `Gave ${names.seat(2)} ${names.card('ambush-bird-1')}`, places: [] },
     ],
   });
-  expect(second).toMatchObject({ points: 'no points', did: [{ text: `Took a card from ${names.seat(1)}` }] });
+  expect(second).toMatchObject({
+    points: '0 points in all: 1\u00a0for roosts, −1\u00a0for turmoil',
+    did: [{ text: `Took a card from ${names.seat(1)}` }],
+  });
 });
 
 test('points in words', () => {

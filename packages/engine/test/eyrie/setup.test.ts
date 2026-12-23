@@ -67,7 +67,9 @@ describe('setup', () => {
       expect(leadersLeft).toEqual(Object.keys(viziers).filter((x) => x !== leader));
       expect(turmoilCost).toBe(0); // they have no points to lose yet
       for (const [name, cards] of Object.entries(decree)) {
-        expect(cards).toEqual(columns.includes(name) ? [{ card: null, suit: 'bird', done: false }] : []);
+        expect(cards).toMatchObject(
+          columns.includes(name) ? [{ card: null, suit: 'bird', done: false }] : [],
+        );
       }
       expect(said(s)).toEqual([{ type: 'leaderChosen', leader }]);
     }

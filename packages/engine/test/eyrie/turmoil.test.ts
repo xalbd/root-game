@@ -68,7 +68,7 @@ describe('turmoil', () => {
     });
     expect(s.state.discard).toEqual(['make-tea-1', 'armorers-1']);
     s.answer('leader:despot');
-    expect(summaryOf(s).decree).toEqual({
+    expect(summaryOf(s).decree).toMatchObject({
       recruit: [],
       move: [{ card: null, suit: 'bird', done: false }],
       battle: [],

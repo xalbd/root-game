@@ -1,6 +1,6 @@
 import type { Option, Refused, Unavailable } from '../../core/decisions.ts';
 import type { Ctx, Game } from '../../core/module.ts';
-import type { ClearingId, Json, Seat } from '../../core/types.ts';
+import type { CardSuit, ClearingId, Json, Seat } from '../../core/types.ts';
 import { battleOptions, moveOptions, takeBattle, takeMove } from '../../rules/actions.ts';
 import { inClearing, placePieces } from '../../rules/pieces.ts';
 import { canPlace, clearingsOf, inSupply, ruledBy, warriorsAt } from '../../rules/queries.ts';
@@ -128,6 +128,12 @@ export function orderOptions(
     if (failure) unavailable.push({ action: column, ...failure });
   }
   return { options, unavailable };
+}
+
+/** Why an order of this suit could not be carried out in full as things stand, or null. */
+export function obstacleTo(g: Game, seat: Seat, column: Column, suit: CardSuit): string | null {
+  const order: Order = { key: '', column, card: null, suit };
+  return WAYS[column](g, seat, order).failure?.reason ?? null;
 }
 
 /** Why the other clearings won't do for any card that is left in this column. */

@@ -23,12 +23,15 @@ export function BoardAction({
   children,
   className = '',
   place,
+  note,
 }: {
   action: string;
   children: ReactNode;
   className?: string;
   /** Where a card can be put at other times. The place around this button says so itself. */
   place?: Thing;
+  /** What to know before choosing it. */
+  note?: string | undefined;
 }) {
   const { options, why, isChosen: isActionChosen } = useAction(action);
   const { decision, draft } = useAsked();
@@ -55,7 +58,7 @@ export function BoardAction({
         {...(place === undefined ? drop : {})}
         aria-disabled={!can}
         aria-pressed={isChosen}
-        aria-describedby={reason || explained ? tip : undefined}
+        aria-describedby={reason || note || explained ? tip : undefined}
         className={`board-action flex-1 ${isChosen ? 'board-action-on' : can ? 'board-action-can' : ''}`}
         onClick={() => {
           if (isChosen) gesture({ type: 'cancel' });
@@ -65,18 +68,29 @@ export function BoardAction({
       >
         {children}
       </button>
-      {(reason || explained) && <Tip {...{ id: tip, reason, explained }} />}
+      {(reason || note || explained) && <Tip {...{ id: tip, reason, note, explained }} />}
     </span>
   );
 }
 
 /** Why it can't be done comes at once. What it does waits a moment, so as not to be in the way of who knows. */
-function Tip({ id, reason, explained }: { id: string; reason?: Unavailable; explained?: Explained }) {
+function Tip({
+  id,
+  reason,
+  note,
+  explained,
+}: {
+  id: string;
+  reason?: Unavailable;
+  note?: string;
+  explained?: Explained;
+}) {
   return (
-    <span id={id} role="tooltip" className={`board-tip ${reason ? '' : 'board-tip-late'}`}>
+    <span id={id} role="tooltip" className={`board-tip ${reason || note ? '' : 'board-tip-late'}`}>
+      {note && <span className="block">{note}</span>}
       {reason && <TipLine text={reason.reason} law={reason.lawRef} />}
       {explained && (
-        <span className={reason ? 'font-normal text-muted' : ''}>
+        <span className={reason || note ? 'font-normal text-muted' : ''}>
           <TipLine {...explained} />
         </span>
       )}

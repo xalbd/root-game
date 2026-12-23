@@ -440,18 +440,26 @@ function SuitLabel({ place: { id, suit } }: { place: Place }) {
   );
 }
 
+const STAR = 'M0-9.5l2.8 6 6.5.8-4.8 4.5 1.3 6.5-5.8-3.2-5.8 3.2 1.3-6.5-4.8-4.5 6.5-.8z';
 const SHIELD = 'M-14-11h28v15q0 9-14 15q-14-6-14-15z';
-/** A shield with the ruler's figure under a crown, which nobody can take for one of their warriors. Gold if it is about to win them the game. */
+/** A shield with the ruler's figure under a crown, which nobody can take for one of their warriors. A star if it is about to win them the game. */
 function Ruler({ faction, winsBy }: { faction: string; winsBy: boolean | undefined }) {
   const color = `var(--color-player-${factionUi(faction).color})`;
   return (
     <g transform={`translate(${-LEFT - 14} ${TOP + 1}) scale(1.18)`} strokeLinejoin="round">
       <path d={SHIELD} fill="#1c1c1c" stroke="#1c1c1c" strokeWidth={6.5} />
-      <path d={SHIELD} fill={winsBy ? 'var(--color-near-win)' : '#fff8ea'} stroke={color} strokeWidth={3.5} />
+      <path d={SHIELD} fill="#fff8ea" stroke={color} strokeWidth={3.5} />
       <g transform="translate(0 2) scale(10)">
         <FigureShape faction={faction} />
       </g>
-      <path d={CROWN} transform="translate(0 -14)" fill={color} stroke="#1c1c1c" strokeWidth={1.2} />
+      {winsBy ? (
+        <g transform="translate(0 -17)" data-wins="">
+          <circle r={12} fill="#1c1c1c" stroke="#fffdf8" strokeWidth={1.5} />
+          <path d={STAR} fill="var(--color-near-win)" />
+        </g>
+      ) : (
+        <path d={CROWN} transform="translate(0 -14)" fill={color} stroke="#1c1c1c" strokeWidth={1.2} />
+      )}
     </g>
   );
 }

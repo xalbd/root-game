@@ -9,9 +9,7 @@ import {
   type Spread,
   type Thing,
 } from './choose.ts';
-import { itemName, type Names, warriors } from './names.ts';
-
-const upper = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
+import { itemName, type Names, upper, warriors } from './names.ts';
 
 /** Actions that every faction can have. A faction's own are in its registry entry. */
 const ACTIONS: Record<string, string> = {
