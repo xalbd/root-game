@@ -18,6 +18,7 @@ import { gesture } from '../../lib/store.ts';
 import { BoardAction, MoveOn } from '../../ui/board/BoardAction.tsx';
 import { BoardItem } from '../../ui/board/BoardItem.tsx';
 import { BoardPart } from '../../ui/board/BoardPart.tsx';
+import { DrawAndKeep } from '../../ui/board/DrawAndKeep.tsx';
 import { Heading } from '../../ui/board/Heading.tsx';
 import { Phase } from '../../ui/board/Phase.tsx';
 import { PickCard } from '../../ui/board/PickCard.tsx';
@@ -133,7 +134,9 @@ function Phases({ seat, phase }: PanelProps) {
       </Phase>
       <Phase phase="evening" now={phase}>
         <span className="flex-1 leading-tight">
-          Draw {draw}, keep 5 cards, {itemLimit} items
+          <span className="inline-block first-letter:uppercase">
+            <DrawAndKeep {...{ seat, draw, itemLimit }} isTurn={phase !== null} />
+          </span>
         </span>
         <MoveOn idle="End turn" isTurn={phase !== null && phase !== 'birdsong'} />
       </Phase>

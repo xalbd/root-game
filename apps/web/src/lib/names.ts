@@ -34,6 +34,21 @@ export const ITEMS_IN_TEXT: Record<Item, string> = {
   coins: 'coins',
   torch: 'a torch',
 };
+const SOME_ITEMS: Record<Item, string> = {
+  boot: 'boots',
+  bag: 'bags',
+  crossbow: 'crossbows',
+  hammer: 'hammers',
+  sword: 'swords',
+  tea: 'teas',
+  coins: 'coins',
+  torch: 'torches',
+};
+/** Each kind once: "2 bags", "tea". */
+export const itemsInText = (items: Item[]): string[] =>
+  [...Map.groupBy(items, (item) => item)].map(([item, { length }]) =>
+    length === 1 ? ITEMS_IN_TEXT[item] : `${length} ${SOME_ITEMS[item]}`,
+  );
 export const itemName = (item: Item) => ITEM_NAMES[item];
 /** Empty for an item that is face up and undamaged. Other factions' crafted items always are. */
 export const itemState = (item: Pick<HeldItem, 'exhausted' | 'damaged'> | undefined) =>

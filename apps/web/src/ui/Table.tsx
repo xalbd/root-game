@@ -144,7 +144,9 @@ export function Table({ room, view: current }: { room: RoomState; view: PlayerVi
 
   const news = useMemo(() => (view.you === null ? null : changesFor(log, view.you)), [log, view.you]);
   const changes = decision && !isChoosing && !settingUp && !past ? news : null;
-  const battle = useMemo(() => latestBattle(past ? log : played), [past, log, played]);
+  const lastBattle = useMemo(() => latestBattle(past ? log : played), [past, log, played]);
+  // At the start of your turn, the battle that ended the turn before makes way for what has changed since your last one.
+  const battle = lastBattle?.isOver && news && !past ? null : lastBattle;
   const fought = battle?.isOver ? battle : null;
   const isPhone = useIsPhone();
   const isLow = useIsLow();
@@ -363,6 +365,7 @@ export function Table({ room, view: current }: { room: RoomState; view: PlayerVi
               {...{ view, marks, disabled, onThing }}
               onRead={(card) => toggleDetail({ type: 'card', card })}
               isUseful={isUseful}
+              isDiscarding={decision?.kind === 'hand.discard'}
             />
           </div>
         </div>
@@ -389,6 +392,8 @@ export function Table({ room, view: current }: { room: RoomState; view: PlayerVi
           !past &&
           !view.battle &&
           !fought &&
+          // Once you are under way, the log has what you have done.
+          (news !== null || view.turn.phase === 'birdsong') &&
           view.winners.length === 0 && (
             <Recap
               isCramped={isListed && !isPhone}

@@ -6,6 +6,7 @@ import { BoardAction, MoveOn } from '../../ui/board/BoardAction.tsx';
 import { BoardPart } from '../../ui/board/BoardPart.tsx';
 import { BoardPiece } from '../../ui/board/BoardPiece.tsx';
 import { CraftedBox } from '../../ui/board/CraftedBox.tsx';
+import { DrawAndKeep } from '../../ui/board/DrawAndKeep.tsx';
 import { Heading } from '../../ui/board/Heading.tsx';
 import { Phase } from '../../ui/board/Phase.tsx';
 import { ExtraCardMark, spaceState, TrackSpace } from '../../ui/board/TrackSpace.tsx';
@@ -43,7 +44,15 @@ export function AllianceBoard({ seat, phase, onCard }: PanelProps) {
               <BoardAction action="mobilize">Mobilize</BoardAction>
             </div>
           </Phase>
-          <Phase phase="evening" now={phase} aside={`Then draw ${draw}, keep 5`}>
+          <Phase
+            phase="evening"
+            now={phase}
+            aside={
+              <span>
+                Then <DrawAndKeep {...{ seat, draw }} isTurn={phase !== null} />
+              </span>
+            }
+          >
             <div className="grid w-full grid-cols-2 gap-1">
               <BoardAction action="move">Move</BoardAction>
               <BoardAction action="battle">Battle</BoardAction>

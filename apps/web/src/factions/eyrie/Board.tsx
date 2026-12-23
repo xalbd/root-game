@@ -15,6 +15,7 @@ import { BoardAction, MoveOn } from '../../ui/board/BoardAction.tsx';
 import { BoardPart } from '../../ui/board/BoardPart.tsx';
 import { BoardPiece } from '../../ui/board/BoardPiece.tsx';
 import { CraftedBox } from '../../ui/board/CraftedBox.tsx';
+import { DrawAndKeep } from '../../ui/board/DrawAndKeep.tsx';
 import { Heading } from '../../ui/board/Heading.tsx';
 import { Phase } from '../../ui/board/Phase.tsx';
 import { PickCard } from '../../ui/board/PickCard.tsx';
@@ -106,7 +107,9 @@ function Turn({ seat, phase }: Pick<PanelProps, 'seat' | 'phase'>) {
         </span>
       </Phase>
       <Phase phase="evening" now={phase}>
-        Score {points}, draw {draw}, keep 5
+        <span>
+          Score {points}, <DrawAndKeep {...{ seat, draw }} isTurn={phase !== null} />
+        </span>
       </Phase>
       <Turmoil seat={seat} />
     </div>
