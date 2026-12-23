@@ -12,7 +12,9 @@ import {
   rimTrees,
   ripples,
   riverPoints,
+  rocks,
   type Tree,
+  turnedTrees,
 } from './boardGeometry.ts';
 
 const line = (points: Point[]) => `M${points.map((p) => `${p.x.toFixed(1)} ${p.y.toFixed(1)}`).join('L')}`;
@@ -22,6 +24,10 @@ export function Scenery({ map, layout }: { map: MapInfo; layout: Layout }) {
   const forests = forestShapes(map, layout);
   const river = riverPoints(map, layout);
   const water = line(river);
+  const crags = rocks(map, layout);
+  // Those in front of one hide its foot.
+  const isBesideCrags = (p: Tree) =>
+    crags.every((r) => Math.abs(p.x - r.x) > 30 * r.size || p.y < r.y - 28 * r.size || p.y > r.y + 14);
   return (
     // Many shapes, so none of them is looked at when something is dragged over them.
     <g strokeLinecap="round" strokeLinejoin="round" fill="none" pointerEvents="none">
@@ -32,6 +38,8 @@ export function Scenery({ map, layout }: { map: MapInfo; layout: Layout }) {
       </g>
       <defs>
         <g id="grove">
+          <Crag x={70} y={90} size={1.1} />
+          <Crag x={235} y={190} size={0.8} />
           <Pines trees={grovePines()} dark />
         </g>
       </defs>
@@ -49,9 +57,15 @@ export function Scenery({ map, layout }: { map: MapInfo; layout: Layout }) {
         strokeWidth={2}
       />
       <Paths paths={map.paths} layout={layout} />
+      {crags.map((r) => (
+        <Crag key={`${r.x},${r.y}`} {...r} />
+      ))}
       {pines(map, layout).map((row, i) => (
         // biome-ignore lint/suspicious/noArrayIndexKey: rows never change
-        <Pines key={i} trees={row} dark={i % 2 === 0} />
+        <Pines key={i} trees={row.filter(isBesideCrags)} dark={i % 2 === 0} />
+      ))}
+      {turnedTrees(map, layout).map((t) => (
+        <AutumnTree key={`${t.x},${t.y}`} {...t} />
       ))}
       {rimTrees(map, layout).map((t) => (
         <AutumnTree key={`${t.x},${t.y}`} {...t} />
@@ -74,6 +88,24 @@ export function Scenery({ map, layout }: { map: MapInfo; layout: Layout }) {
     </g>
   );
 }
+
+/** A rock with its light side to the left, hatched like the printed ones. */
+const Crag = ({ x, y, size }: Tree) => (
+  <g transform={`translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(${size.toFixed(2)})`}>
+    <path
+      d="M-31 11L-27-2L-18-7L-13-19L-4-15L3-28L10-13L18-11L23 0L32 11Q0 17-31 11z"
+      fill="var(--color-crag)"
+      stroke="var(--color-pine-ink)"
+      strokeWidth={1.8}
+    />
+    <path d="M3-28L10-13L18-11L23 0L32 11Q18 14 6 14L9-4z" fill="var(--color-crag-shade)" />
+    <path
+      d="M-18-7L-21 9M-13-19L-12 6M-4-15L-6 10M3-28L1-6M9-4L5 11M16-3L15 10M-27-2L-26 7"
+      stroke="var(--color-pine-ink)"
+      strokeWidth={1.3}
+    />
+  </g>
+);
 
 export const AutumnTree = ({ x, y, size, suit }: Tree & { suit: Suit }) => (
   <g transform={`translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(${size.toFixed(2)})`}>

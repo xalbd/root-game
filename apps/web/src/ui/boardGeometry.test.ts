@@ -15,6 +15,7 @@ import {
   pines,
   rimTrees,
   riverPoints,
+  rocks,
   spotFor,
 } from './boardGeometry.ts';
 
@@ -89,6 +90,7 @@ describe.each([
   test('grows trees, and the same ones every time', () => {
     expect(pines(map, layout).flat().length).toBeGreaterThan(300);
     expect(pines(map, layout)).toEqual(pines(map, layoutFor(map, narrow)));
+    expect(rocks(map, layout).length).toBeGreaterThan(2);
     const around = Map.groupBy(rimTrees(map, layout), (t) => t.suit);
     expect([...around.keys()].sort()).toEqual(['fox', 'mouse', 'rabbit']);
   });

@@ -47,7 +47,7 @@ export function wayToWin(
   }
   if (isNear)
     return {
-      text: isYou ? 'You win when your next turn begins' : 'Wins when their next turn begins',
+      text: isYou ? 'You win next turn unless stopped' : 'Wins next turn unless stopped',
       isNear,
     };
   const what = victory.suit === 'bird' ? 'two opposite corners' : `three ${victory.suit} clearings`;

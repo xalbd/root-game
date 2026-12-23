@@ -323,6 +323,40 @@ export function groves({ width, height }: Layout): Point[] {
   return places;
 }
 
+/** Crags along the edge of the board, as on the printed one. Never in a forest, whose shape matters. */
+export function rocks(map: MapInfo, layout: Layout): Tree[] {
+  const clearings = map.clearings.map((c) => layout.at(c.id));
+  const isOpen = openGround(map, layout);
+  const forests = forestShapes(map, layout);
+  const step = 46;
+  const [cols, rows] = [Math.ceil(layout.width / step), Math.ceil(layout.height / step)];
+  const found: Tree[] = [];
+  for (let i = 0; i <= cols * rows; i++) {
+    const p = {
+      x: ((i % cols) + chance(i * 5)) * step,
+      y: (Math.floor(i / cols) + chance(i * 5 + 1)) * step,
+      size: 0.75 + chance(i * 5 + 2) * 0.6,
+    };
+    const isFree =
+      clearings.every((c) => distanceToClearing(p, c) > 38) &&
+      isOpen(p, 26) &&
+      !forests.some((f) => isInside(p, f.outline)) &&
+      found.every((r) => Math.hypot(p.x - r.x, p.y - r.y) > 70);
+    if (isFree) found.push(p);
+  }
+  return found.sort((a, b) => a.y - b.y);
+}
+
+/** A few trees that have turned, deep in the forests. */
+export function turnedTrees(map: MapInfo, layout: Layout): (Tree & { suit: Suit })[] {
+  const clearings = map.clearings.map((c) => layout.at(c.id));
+  const suits: Suit[] = ['fox', 'mouse', 'rabbit'];
+  return pines(map, layout)
+    .flat()
+    .filter((p) => chance(p.y * 7) < 0.05 && clearings.every((c) => distanceToClearing(p, c) > 45))
+    .map((p, i) => ({ ...p, size: 0.6, suit: suits[i % suits.length] as Suit }));
+}
+
 /** The trees around a clearing, which have the colour of its suit. */
 export function rimTrees(map: MapInfo, layout: Layout): (Tree & { suit: Suit })[] {
   const clearings = map.clearings.map((c) => ({ id: c.id, ...layout.at(c.id) }));
