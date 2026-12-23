@@ -104,7 +104,10 @@ function candidates(o: Option): Element[] {
   return [
     ...all('[data-on-the-spot] button'),
     ...all('[data-part=actions] fieldset button'),
-    ...things.flatMap((thing) => all(`[data-drop="${thing}"], button[data-grab="${thing}"]`)),
+    ...things.flatMap((thing) =>
+      // A forest can be entered anywhere, but its letter is the button.
+      all(`[data-drop="${thing}"], [data-drop="${thing}"] [role=button], button[data-grab="${thing}"]`),
+    ),
     ...inHand,
     // Where one can begin.
     ...(isBegun ? [] : all('[data-board] button, [data-seat] button.board-piece-can')),

@@ -94,6 +94,8 @@ export type Place =
 /** An action the player might expect but can't take now, and why. */
 export interface Unavailable {
   action: string;
+  /** Which of several it is about, such as the card in the Decree. */
+  note?: string;
   reason: string;
   lawRef: string;
 }

@@ -1,7 +1,7 @@
 import type { Decision, Option, PlayerView } from '@root/engine';
 import { factionUi } from '../factions/index.ts';
 import { verbOf } from './choiceText.ts';
-import { cardOfThing, isWayOut, type Stage, type Thing } from './choose.ts';
+import { cardOfThing, isGivingUp, isWayOut, type Stage, type Thing } from './choose.ts';
 import { join, type Names } from './names.ts';
 import { asksWhom, isOnTable } from './onTable.ts';
 
@@ -62,10 +62,17 @@ export function whereToClickNext(stage: Stage, view: PlayerView): string {
 /** Null when only buttons will do. */
 export function whereToClick(d: Decision, view: PlayerView, names: Names): string | null {
   if (asksWhom(d)) return 'Click a faction board with a violet edge.';
-  const options = d.options.filter((o) => !isWayOut(o.action) && isOnTable(o, view));
+  const all = d.options.filter((o) => !isWayOut(o.action) && isOnTable(o, view));
+  // Giving up has a button of its own on the board, which needs no pointing out while something else will do.
+  const options = all.every(isGivingUp) ? all : all.filter((o) => !isGivingUp(o));
   const [only] = options;
   const own = view.seats.find((s) => s.seat === view.you);
-  if (options.length === 1 && only && own && factionUi(own.faction).onBoard?.includes(only.action))
+  if (
+    only &&
+    options.every((o) => o.label === only.label) &&
+    own &&
+    factionUi(own.faction).onBoard?.includes(only.action)
+  )
     return clickOnBoard(only.label);
   // On your turn an action, a piece or a card may begin it, and places have no violet edge yet.
   if (options.length > 0 && d.kind === 'turn.action') return clickTo(options, view, ANYTHING);
