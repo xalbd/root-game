@@ -165,3 +165,21 @@ test('an extra action begins with a verb too, so that it can follow "To"', () =>
     'Spend a bird card for an extra action',
   ]);
 });
+
+test('names the only crafted card that can be used', () => {
+  const card = 'tax-collector-fox-1';
+  const game = realGame((s) => {
+    const own = s.seats[0];
+    if (own) own.play = [card];
+  });
+  const use = (at: string): Option => ({
+    id: at,
+    action: `use:${card}`,
+    label: 'Use Tax Collector',
+    from: { at: 'clearing', clearing: at },
+  });
+  const d = { ...decisionOf(game), options: [use('c1'), use('c2')] };
+  expect(whereToClick(d, viewFor(game.state, 0), namesFor(game))).toBe(
+    'To use Tax Collector, click it under Crafted on your board.',
+  );
+});

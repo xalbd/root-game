@@ -1,6 +1,6 @@
-import type { Decision, Option, PlayerView } from '@root/engine';
+import { type Decision, findCard, type Option, type PlayerView } from '@root/engine';
 import { factionUi } from '../factions/index.ts';
-import { verbOf } from './choiceText.ts';
+import { usedCard, verbOf } from './choiceText.ts';
 import { cardOfThing, isGivingUp, isWayOut, type Stage, type Thing } from './choose.ts';
 import { join, type Names } from './names.ts';
 import { asksWhom, isOnTable } from './onTable.ts';
@@ -74,6 +74,9 @@ export function whereToClick(d: Decision, view: PlayerView, names: Names): strin
     factionUi(own.faction).onBoard?.includes(only.action)
   )
     return clickOnBoard(only.label);
+  const [card, ...others] = new Set(options.map((o) => usedCard(o.action)));
+  if (card && others.length === 0)
+    return `To use ${findCard(card)?.name}, click it under Crafted on your board.`;
   // On your turn an action, a piece or a card may begin it, and places have no violet edge yet.
   if (options.length > 0 && d.kind === 'turn.action') return clickTo(options, view, ANYTHING);
   const from = [...new Set(options.map((o) => o.from?.at === 'clearing' && o.from.clearing))];
