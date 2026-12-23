@@ -33,10 +33,18 @@ export interface Option {
   costs?: Cost[];
   /** Victory points it is certain to score. */
   points?: number;
+  /** Who will rule where, if that changes. One entry for each number of pieces from which on it is different. */
+  rule?: RuleChange[];
   /** Choosing this makes the player fall into turmoil (Law 7.7), so a client should warn first. */
   causesTurmoil?: true;
   /** What else it will cost or set off, in whole sentences. Added to every option by the `foretells` hooks. */
   consequences?: string[];
+}
+export interface RuleChange {
+  at: ClearingId;
+  /** If at least this many move. */
+  from: number;
+  ruler: Seat | null;
 }
 export interface Cost {
   subject: Subject;

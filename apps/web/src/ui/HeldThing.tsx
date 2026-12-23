@@ -6,6 +6,7 @@ import { cardOfThing, clearingOfThing, type Thing, thingOf } from '../lib/choose
 import { changeAmount, type Held, listenForDrags, RETURN_MS, useHeld } from '../lib/drag.ts';
 import { droppedOn } from '../lib/drop.ts';
 import { count, join, type Names } from '../lib/names.ts';
+import { ruleAfter } from '../lib/ruleChange.ts';
 import { whyNotThere } from '../lib/whyNot.ts';
 import { besidePoint } from './besidePoint.ts';
 import { ItemIcon } from './icons.tsx';
@@ -73,6 +74,7 @@ function Tag({ held, view, names }: { held: Held; view: PlayerView; names: Names
   const ids = droppedOn(decision, held.grab, held.over);
   const options = decision.options.filter((o) => ids.includes(o.id));
   const only = options.length === 1 ? options[0] : undefined;
+  const rule = only && ruleAfter(only, held.amount?.value ?? 1, decision.seat, names);
   const meanings = meaningsOf(options, names, names.faction(decision.seat), held.amount?.value);
   return (
     <div
@@ -87,7 +89,9 @@ function Tag({ held, view, names }: { held: Held; view: PlayerView; names: Names
           {text}
         </p>
       ))}
+      {only?.obstacle && <p className="font-normal">{only.obstacle}</p>}
       {only && <CostsAndPoints option={only} names={names} />}
+      {rule && <p className="font-normal">{rule}</p>}
       {options.length > 0 &&
         options[0]?.consequences
           ?.filter((text) => options.every((o) => o.consequences?.includes(text)))

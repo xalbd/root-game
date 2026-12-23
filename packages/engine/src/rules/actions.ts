@@ -1,10 +1,19 @@
-import type { Option } from '../core/decisions.ts';
+import type { Option, RuleChange } from '../core/decisions.ts';
 import type { Ctx, Game } from '../core/module.ts';
 import type { ClearingId, Json, Seat } from '../core/types.ts';
 import { first } from './hooks.ts';
 import { newBattle } from './inBattle.ts';
 import { inClearing, movePieces } from './pieces.ts';
-import { adjacentTo, clearingsOf, enemiesOf, hasPawnAt, isPresent, mayMove, warriorsAt } from './queries.ts';
+import {
+  adjacentTo,
+  clearingsOf,
+  enemiesOf,
+  hasPawnAt,
+  isPresent,
+  mayMove,
+  rulerOf,
+  warriorsAt,
+} from './queries.ts';
 
 /*
  * Moving and battling, as options for any menu and as what happens when one is chosen. Pass `from` or `where` to
@@ -20,16 +29,34 @@ export function moveOptions(g: Game, seat: Seat, from?: (at: ClearingId) => bool
     .flatMap((origin) =>
       adjacentTo(g, origin)
         .filter((to) => mayMove(g, seat, origin, to))
-        .map((to) => ({
-          id: `move:${origin}:${to}`,
-          action: 'move',
-          label: 'Move',
-          subject: { type: 'warrior', seat },
-          from: inClearing(origin),
-          to: inClearing(to),
-          param: { type: 'count', min: 1, max: warriorsAt(g, origin, seat) },
-        })),
+        .map(
+          (to): Option => ({
+            id: `move:${origin}:${to}`,
+            action: 'move',
+            label: 'Move',
+            subject: { type: 'warrior', seat },
+            from: inClearing(origin),
+            to: inClearing(to),
+            param: { type: 'count', min: 1, max: warriorsAt(g, origin, seat) },
+            ...ruleAfter(g, seat, origin, to),
+          }),
+        ),
     );
+}
+
+function ruleAfter(g: Game, seat: Seat, origin: ClearingId, to: ClearingId): Pick<Option, 'rule'> {
+  const changes = (at: ClearingId, sign: 1 | -1): RuleChange[] => {
+    const found: RuleChange[] = [];
+    let before = rulerOf(g, at);
+    for (let n = 1; n <= warriorsAt(g, origin, seat); n++) {
+      const ruler = rulerOf(g, at, { seat, count: sign * n });
+      if (ruler !== before) found.push({ at, from: n, ruler });
+      before = ruler;
+    }
+    return found;
+  };
+  const rule = [...changes(origin, -1), ...changes(to, 1)];
+  return rule.length > 0 ? { rule } : {};
 }
 
 /** Carry out a choice from `moveOptions`. */

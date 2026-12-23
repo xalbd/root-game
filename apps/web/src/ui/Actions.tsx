@@ -30,6 +30,7 @@ import {
 } from '../lib/choose.ts';
 import type { Names } from '../lib/names.ts';
 import { promptOf } from '../lib/prompt.ts';
+import { ruleChanges } from '../lib/ruleChange.ts';
 import { cardText, craftText } from './CardFace.tsx';
 import { ItemIcon, SuitIcon } from './icons.tsx';
 import { Mistake } from './Mistake.tsx';
@@ -159,7 +160,16 @@ export function StageBody({ stage, ...body }: Body & { stage: Stage }) {
         </>
       );
     case 'amount':
-      return <Amounts option={stage.option} param={stage.param} names={names} onGesture={onGesture} />;
+      return (
+        <>
+          {ruleChanges(stage.option, body.decision.seat, names).map((text) => (
+            <p key={text} className="text-sm">
+              {text}
+            </p>
+          ))}
+          <Amounts option={stage.option} param={stage.param} names={names} onGesture={onGesture} />
+        </>
+      );
     case 'spread':
       return <SpreadChoice {...{ stage, names, warning, onGesture }} />;
     case 'confirm':
