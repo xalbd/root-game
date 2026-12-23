@@ -162,7 +162,7 @@ function BuildingTracks({ seat }: Pick<PanelProps, 'seat'>) {
               </th>
               {MARQUISE_TRACKS.points[name].map((points, i) => (
                 // biome-ignore lint/suspicious/noArrayIndexKey: the columns of the board
-                <td key={i}>
+                <td key={i} className="@min-[60rem]:*:[zoom:1.16]">
                   <TrackSpace
                     {...{ seat, points }}
                     piece={{ kind: 'building', name }}

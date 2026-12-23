@@ -45,7 +45,8 @@ export function ChangeTags({ changes, view, layout }: { changes: Changes } & Pic
   const factionAt = (seat: Seat) => view.seats.find((s) => s.seat === seat)?.faction ?? '';
   return [...changes].map(([id, all]) => {
     const { x, y } = layout.at(id);
-    const perRow = all.length > 3 ? Math.ceil(all.length / 2) : all.length;
+    // Two rows may hide the name of the clearing below.
+    const perRow = all.length > 4 ? Math.ceil(all.length / 2) : all.length;
     const rows = Math.ceil(all.length / perRow);
     const [width, height] = [perRow * 56 + 4, rows * 26 + 2];
     // On the lower edge of the clearing, but never off the board.
