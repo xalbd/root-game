@@ -8,12 +8,14 @@ import {
   distanceToClearing,
   distanceToLine,
   FOREST_SPOT,
+  forestGround,
   LABEL_HEIGHT,
   layoutFor,
   middleOf,
   PATH_WIDTH,
   type Point,
   pines,
+  RIVER_WIDTH,
   ranksOf,
   rimTrees,
   riverPoints,
@@ -81,12 +83,25 @@ describe.each([
   });
   test('leaves room for a pawn in every forest', () => {
     for (const f of map.forests) {
-      const p = layout.place(f);
+      const p = layout.forest(f);
       const gaps = [
         ...clearings.map((c) => distanceToClearing(p, c)),
         ...map.paths.map(([a, b]) => distanceToLine(p, layout.at(a), layout.at(b)) - PATH_WIDTH / 2),
+        // A phone is too narrow for that.
+        ...(narrow ? [] : riverPoints(map, layout)).map(
+          (q) => Math.hypot(p.x - q.x, p.y - q.y) - RIVER_WIDTH / 2,
+        ),
       ];
       expect(Math.min(...gaps), f.id).toBeGreaterThan(FOREST_SPOT - 4);
+    }
+  });
+  test('marks each forest between its paths', () => {
+    for (const { id } of map.forests) {
+      const ground = forestGround(map, layout, id);
+      const gaps = ground.flatMap((p) =>
+        map.paths.map(([a, b]) => distanceToLine(p, layout.at(a), layout.at(b)) - PATH_WIDTH / 2),
+      );
+      expect(Math.min(...gaps), id).toBeGreaterThan(0);
     }
   });
   test('grows trees, and the same ones every time', () => {

@@ -5,8 +5,8 @@ import {
   grovePines,
   groves,
   type Layout,
+  line,
   PATH_WIDTH,
-  type Point,
   pebbles,
   pines,
   RIVER_WIDTH,
@@ -20,8 +20,6 @@ import {
 
 /** How much wider it is than what lies in it. */
 const EARTH = { path: 25, river: 21, clearing: 19 };
-
-const line = (points: Point[]) => `M${points.map((p) => `${p.x.toFixed(1)} ${p.y.toFixed(1)}`).join('L')}`;
 
 /** Everything on the board that never changes: forests, river and paths. */
 export function Scenery({ map, layout }: { map: MapInfo; layout: Layout }) {

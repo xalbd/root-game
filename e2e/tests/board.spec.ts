@@ -176,7 +176,10 @@ test('the Vagabond plays a turn with their items', async ({ meet }) => {
   const logged = async (words: RegExp) => {
     for (const p of players) await expect(p.log).toContainText(words);
   };
-  await change(players, () => loner.map.getByRole('button', { name: /^Forest D\b/ }).click());
+  // All of the forest can be clicked, not just its letter.
+  const middle = await loner.map.getByRole('button', { name: /^Forest D\b/ }).boundingBox();
+  if (!middle) throw new Error('Forest D has no place on the screen');
+  await change(players, () => page.mouse.click(middle.x + middle.width / 2, middle.y - middle.height));
   await untilActing(loner, players, 'Stay here');
   await change(players, () => loner.clearing('Fox 6').click());
   await untilActing(loner, players);

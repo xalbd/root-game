@@ -116,7 +116,7 @@ export function Motions({ map, view, layout, log }: Props) {
   function spotOf({ kind, name, seat }: Motion, at: Location): Point {
     if (at.at === 'forest') {
       const forest = map.forests.find((f) => f.id === at.forest);
-      return forest ? layout.place(forest) : { x: 0, y: 0 };
+      return forest ? layout.forest(forest) : { x: 0, y: 0 };
     }
     const middle = layout.at(at.clearing);
     const { x, y } = inside(kind, name, seat, at.clearing);

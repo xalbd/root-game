@@ -18,7 +18,7 @@ interface Props {
 export function DeedPlaces({
   deed: { places, moves },
   layout,
-}: Pick<Props, 'layout'> & { deed: Omit<Deed, 'seat'> }) {
+}: Pick<Props, 'layout'> & { deed: Omit<Deed, 'seat' | 'version'> }) {
   const reached = moves.flatMap(({ to }) => (to.at === 'clearing' ? [to.clearing] : []));
   return [...new Set([...places, ...reached])].map((id) => {
     const { x, y } = layout.at(id);
@@ -88,7 +88,7 @@ export function DeedMoves({ deed: { seat, moves }, map, view, layout }: Props) {
   const spot = (at: Location) => {
     if (at.at === 'clearing') return layout.at(at.clearing);
     const forest = map.forests.find((f) => f.id === at.forest);
-    return forest && layout.place(forest);
+    return forest && layout.forest(forest);
   };
   return (
     // biome-ignore lint/a11y/noAriaHiddenOnFocusable: nothing in it can have the focus
