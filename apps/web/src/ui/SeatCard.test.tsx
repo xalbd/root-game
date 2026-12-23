@@ -2,7 +2,7 @@ import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import { showAllChoices } from '../lib/allChoices.ts';
 import { FakeSocket } from '../test/fakeSocket.ts';
-import { realGame, roomFor } from '../test/fixtures.ts';
+import { allianceGame, realGame, roomFor } from '../test/fixtures.ts';
 import { Room } from './Room.tsx';
 
 beforeEach(() => {
@@ -43,4 +43,30 @@ test('a question about players is answered by a click on their faction board', (
   fireEvent.click(screen.getByRole('button', { name: /^Extra card for/ }));
   const sent = FakeSocket.last.sent.map((x) => JSON.parse(x)).at(-1);
   expect(sent.intent).toMatchObject({ decisionId: decision.id, optionId: `${others[0]}` });
+});
+
+test('only points that a player gained are shown as a change, not the difference to the board shown before', () => {
+  const room = roomFor(allianceGame([]), 0);
+  if (!room.view) throw new Error('no game');
+  const [, ben, cat] = room.view.seats;
+  if (!ben || !cat) throw new Error('too few players');
+  [ben.score, cat.score] = [3, 9];
+  render(<Room code={room.code} />);
+  act(() => FakeSocket.last.accept());
+  act(() => FakeSocket.last.receive(room));
+  const changes = () => document.querySelectorAll('.score-gain').length;
+  const open = (nth: number) =>
+    fireEvent.click(screen.getAllByRole('button', { name: /open everything$/ })[nth] as HTMLElement);
+
+  open(0);
+  open(1);
+  expect(document.querySelectorAll('.their-board')).toHaveLength(1);
+  expect(changes()).toBe(0);
+  const later = structuredClone(room);
+  const scorer = later.view?.seats[2];
+  if (scorer) scorer.score = 11;
+  later.version++;
+  act(() => FakeSocket.last.receive(later));
+  // On the small board and on the one that lies open.
+  expect(changes()).toBe(2);
 });
