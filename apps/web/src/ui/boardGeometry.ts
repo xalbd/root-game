@@ -218,6 +218,18 @@ export function clearingRim(id: ClearingId, grow = 0): string {
   return `M${middle(points.at(-1) as Point, points[0] as Point)}${curves.join('')}z`;
 }
 
+/** White stones along a path, up to three side by side. */
+export function pebbles(a: Point, b: Point): Point[] {
+  const length = Math.hypot(b.x - a.x, b.y - a.y);
+  const [dx, dy] = [(b.x - a.x) / length, (b.y - a.y) / length];
+  return Array.from({ length: Math.floor(length / 4.6) }, (_, i) => {
+    const seed = a.x + b.y + i * 7;
+    const along = (i + 0.5 + (chance(seed) - 0.5) * 0.7) * 4.6;
+    const aside = ((i % 3) - 1) * 3.4 + (chance(seed + 1) - 0.5) * 2.4;
+    return { x: a.x + dx * along - dy * aside, y: a.y + dy * along + dx * aside };
+  });
+}
+
 export interface Tree extends Point {
   size: number;
 }
