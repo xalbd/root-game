@@ -19,18 +19,20 @@ export function FactionBoard({
 }) {
   const { seat } = props;
   const { name, abilities: abilitiesOf, Board } = factionUi(seat.faction);
+  // Beside the button that closes it, there is only room for what the small board doesn't say.
+  const hasNumbers = Board && !end;
   const way = wayToWin(seat, props.view, props.names);
   const abilities = abilitiesOf?.(seat.summary, props.settingUp) ?? [];
   return (
     <>
       <div className="flex h-7 items-center gap-2 text-white">
         {who}
-        {Board && (
+        {hasNumbers && (
           <span className="text-xs whitespace-nowrap" title="Clearings ruled">
             Rules <strong className="font-semibold">{seat.clearingsRuled}</strong>
           </span>
         )}
-        {Board && (
+        {hasNumbers && (
           <span
             className="flex shrink-0 items-center gap-1 text-xs"
             title="Crafting pieces that can still be used this turn, by suit"
