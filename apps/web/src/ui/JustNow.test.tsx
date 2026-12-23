@@ -39,3 +39,22 @@ test('what it did to you comes before the rest, and stands out', () => {
   expect(lines[1]).toBe('Cat lost 2 warriors in Fox 1.');
   expect([...document.querySelectorAll('[data-to-you]')].map((p) => p.textContent)).toEqual([lines[1]]);
 });
+
+test('an action that somebody answered still says how it began', () => {
+  const group = {
+    key: 1,
+    version: 1,
+    seat: 0,
+    kind: 'action' as const,
+    began: 'Dot started a revolt in Fox 1!',
+    lines: [
+      { text: 'Dot placed the fox base in Fox 1.', undone: false },
+      { text: 'Dot gained 1 officer.', undone: false },
+    ],
+  };
+  render(<JustNow group={group} view={view} />);
+  expect([...document.querySelectorAll('p')].map((p) => p.textContent)).toEqual([
+    group.began,
+    ...group.lines.map((l) => l.text),
+  ]);
+});

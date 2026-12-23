@@ -283,5 +283,6 @@ test('an action goes on under the same name after somebody else had to answer', 
     ['action', 1, 1],
     ['action', 0, 1],
   ]);
+  expect(groupLog(log([gave as PublicEvent]), names).at(-1)?.began).toMatch(/placed 1 warrior in/);
   expect(lastDeed(log([]))).toMatchObject({ seat: 0, version: 2, places: ['c2'] });
 });

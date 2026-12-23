@@ -53,6 +53,8 @@ export interface LogGroup {
   seat: Seat | null;
   kind: 'turn' | 'action' | 'undo' | 'rejoin';
   lines: LogLine[];
+  /** How the action began, if somebody else had to answer in between. */
+  began?: string | undefined;
 }
 
 /** Whether this goes on with an action of whoever's turn it is, after somebody else had to answer first. */
@@ -105,6 +107,7 @@ export function groupLog(log: PublicLogEntry[], of: Names, you: Seat | null = nu
     let group = inBattle ? groups.at(-1) : undefined;
     // What the end of a turn sets off belongs to the next player.
     let actor = entry.type === 'step' ? entry.seat : null;
+    let began: string | undefined;
     isPlaying ||= entry.events.some((e) => e.type === 'phaseStarted');
     for (const { event, text } of sentences(entry.events, names)) {
       if (event.type === 'turnStarted') turn = event.seat;
@@ -113,6 +116,8 @@ export function groupLog(log: PublicLogEntry[], of: Names, you: Seat | null = nu
         const last = groups.at(-1);
         const isSame = last?.kind === 'action' && last.seat === turn && !last.lines[0]?.undone;
         group = isSame ? last : undefined;
+        const before = groups.findLast((g) => g.kind === 'turn' || (g.kind === 'action' && g.seat === turn));
+        if (!isSame && before?.kind === 'action') began = before.began ?? before.lines[0]?.text;
       }
       const touched = isPlaying ? touchedBy(event, group?.seat ?? actor) : [];
       if (event.type === 'turnStarted') {
@@ -134,6 +139,8 @@ export function groupLog(log: PublicLogEntry[], of: Names, you: Seat | null = nu
           touched,
         });
         group = groups.at(-1);
+        if (group && began) group.began = began;
+        began = undefined;
       }
     }
     inBattle = isInBattle(entry.events, inBattle);

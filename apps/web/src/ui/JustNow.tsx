@@ -17,10 +17,11 @@ export function JustNow({ group, view }: { group: LogGroup; view: PlayerView }) 
   if (!first) return null;
   const points = all.reduce((n, l) => n + (l.points ?? 0), 0);
   // Points are in the heading.
-  const rest = all.filter((l) => l !== first && !l.points);
+  const began: LogLine[] = group.began ? [{ text: group.began, undone: false }] : [];
+  const rest = [...began.map(() => first), ...all.filter((l) => l !== first)].filter((l) => !l.points);
   // What it did to you comes first, and what it cost last.
   const order = (l: LogLine) => (isToYou(l) ? 0 : l.isAside ? 2 : 1);
-  const lines = [first, ...rest.toSorted((a, b) => order(a) - order(b))];
+  const lines = [began[0] ?? first, ...rest.toSorted((a, b) => order(a) - order(b))];
   const card = lines
     .slice(0, 2)
     .flatMap((l) => cardsInText(l.text))
