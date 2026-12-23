@@ -41,6 +41,7 @@ React, Tailwind and an SVG board. The server's `PlayerView` is the only source o
   Pointing at a line lights its clearings (`lib/pointedAt.ts`). Until you act it stands in for the log and for a hand
   you were shown; a battle hides both of those (`[data-part="log"]` in `styles.css`).
   `changesFor` there gives the tags on the map: pieces gained and lost in each clearing since your last turn.
+- A card's name in the log leads to a picture, not to that copy of the card: `lib/cardsInText.ts` takes any copy.
 - Violet (`--color-can`, `.can-rim`) marks what can be used now, and black what is chosen. Nothing else is violet.
 - `ui/SeatCard.tsx` is the small board of another player. Its first row is the same for everybody; a faction's `Strip` adds the rest.
   Numbers are large with an icon (`ui/Facts.tsx`), and the words are in the tooltip and for screen readers.

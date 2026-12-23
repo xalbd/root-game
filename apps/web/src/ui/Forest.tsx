@@ -61,6 +61,11 @@ export function Forest({ id, at, view, names, marks, onThing }: Props) {
         <circle r={FOREST_SPOT} stroke="var(--color-can)" strokeWidth={14} />
         <circle r={FOREST_SPOT} stroke="#ffffff" strokeWidth={4} />
       </g>
+      {pawns.length === 0 && (
+        <text textAnchor="middle" dominantBaseline="central" fontSize={26} fontWeight={700} fill="#fff">
+          {id}
+        </text>
+      )}
       {pieces}
     </g>
   );

@@ -3,7 +3,7 @@ import type { ReactNode } from 'react';
 import { type Thing, thingOf } from '../lib/choose.ts';
 import { foeSpot } from '../lib/drop.ts';
 import { useDrop, useGrab } from './useDrag.ts';
-import { Pawn, WoodenShape } from './Wooden.tsx';
+import { Pawn, Rim, WoodenShape } from './Wooden.tsx';
 
 /* Pieces on the map that can be dragged, or that others can be dragged onto. For use within an SVG, around 0,0. */
 
@@ -29,28 +29,45 @@ export function MovableWarriors({
 }) {
   const grab = useGrab(thingOf({ type: 'warrior', seat }), at);
   const behind = CROWD.filter((from) => count >= from).length;
+  // From the back to the front.
+  const figures = Array.from({ length: behind + 1 }, (_, i) => {
+    const n = behind - i;
+    return { n, transform: `translate(${lean * n * 7} ${-n * 1.5}) scale(${size})` };
+  });
   return (
     <g {...grab}>
       <ellipse cx={lean * behind * 2} cy={size * 1.08} rx={size + behind * 3} ry={size / 4} fill="#0005" />
-      <g className={'data-grab' in grab ? 'can-rim' : undefined}>
-        {CROWD.map((_, i) => behind - i)
-          .filter((n) => n > 0)
-          .map((n) => (
-            <g
-              key={n}
-              transform={`translate(${lean * n * 7} ${-n * 1.5}) scale(${size})`}
-              style={{ filter: `brightness(${1 - n * 0.15})` }}
-            >
-              <WoodenShape faction={faction} isBehind />
-            </g>
-          ))}
-        <g transform={`scale(${size})`}>
-          <WoodenShape faction={faction} />
+      {'data-grab' in grab && (
+        <CanRim>
+          {(rim) =>
+            figures.map(({ n, transform }) => (
+              <g key={n} transform={transform}>
+                <Rim faction={faction} {...rim} />
+              </g>
+            ))
+          }
+        </CanRim>
+      )}
+      {figures.map(({ n, transform }) => (
+        <g
+          key={n}
+          transform={transform}
+          style={n > 0 ? { filter: `brightness(${1 - n * 0.15})` } : undefined}
+        >
+          <WoodenShape faction={faction} isBehind={n > 0} />
         </g>
-      </g>
+      ))}
     </g>
   );
 }
+
+/** Round whatever can be picked up now: violet, with white inside it to show on any ground. */
+const CanRim = ({ children }: { children: (rim: { color: string; width: number }) => ReactNode }) => (
+  <g className="can-rim">
+    {children({ color: 'var(--color-can)', width: 0.34 })}
+    {children({ color: '#fff', width: 0.16 })}
+  </g>
+);
 
 /** From how many warriors on another one stands behind, so that a few, several and many can be told apart at a glance. */
 const CROWD = [2, 4, 7];
@@ -103,9 +120,12 @@ export function MovablePawn({ seat, faction, at, size }: Owned) {
   return (
     <g {...grab}>
       <ellipse cy={size * 1.15} rx={size * 1.2} ry={size * 0.4} fill="#0005" />
-      <g className={'data-grab' in grab ? 'can-rim' : undefined}>
-        <Pawn faction={faction} size={size} />
-      </g>
+      {'data-grab' in grab && (
+        <g className="can-rim" transform={`scale(${size})`}>
+          <Rim faction={faction} color="var(--color-can)" width={0.42} />
+        </g>
+      )}
+      <Pawn faction={faction} size={size} />
     </g>
   );
 }
