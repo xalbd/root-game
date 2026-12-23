@@ -168,10 +168,18 @@ export function Table({ room, view: current }: { room: RoomState; view: PlayerVi
   const canClose = own !== undefined && factionUi(own.faction).Board !== undefined;
   const isListed = useAllChoices((s) => s.open) || !canClose;
   const shownHands = view.winners.length === 0 && (
-    <ShownHands code={room.code} log={everything} you={view.you} names={names} />
+    <ShownHands
+      code={room.code}
+      log={everything}
+      you={view.you}
+      names={names}
+      isBrief={!!decision && (isChoosing || isListed)}
+    />
   );
+  // Then what is asked is about what came of it, such as saving warriors.
+  const isSettled = !view.battle || view.battle.stage === 'end';
   const tray = !isOver && (
-    <BattleTray view={view} names={names} latest={battle} isBrief={!view.battle && !!decision} />
+    <BattleTray view={view} names={names} latest={battle} isBrief={isSettled && !!decision} />
   );
   const actions = (
     <section
@@ -181,7 +189,7 @@ export function Table({ room, view: current }: { room: RoomState; view: PlayerVi
         view.winners.length > 0 && !past
           ? ''
           : isListed && decision
-            ? 'scroll-pb-14 lg:shrink lg:[&~*]:shrink-[99]' // the log makes way for it, and its last row covers nothing
+            ? `scroll-pb-14 lg:min-h-36 lg:shrink lg:[&~*]:shrink-[99] ${isBegun ? '' : 'lg:fades'}` // the log makes way for it, and its last row covers nothing
             : 'lg:max-h-[40%] lg:shrink-0'
       }`}
       data-part="actions"

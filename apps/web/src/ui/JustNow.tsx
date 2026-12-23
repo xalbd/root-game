@@ -16,7 +16,9 @@ export function JustNow({ group, view }: { group: LogGroup; view: PlayerView }) 
   if (!first) return null;
   const points = all.reduce((n, l) => n + (l.points ?? 0), 0);
   // Points are in the heading.
-  const lines = all.filter((l) => l === first || !l.points);
+  const rest = all.filter((l) => l !== first && !l.points);
+  // What it did matters more than what it cost.
+  const lines = [first, ...rest.filter((l) => !l.isAside), ...rest.filter((l) => l.isAside)];
   const card = lines
     .slice(0, 2)
     .flatMap((l) => cardsInText(l.text))
