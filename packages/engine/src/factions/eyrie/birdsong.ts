@@ -8,6 +8,7 @@ import { inClearing, placePieces } from '../../rules/pieces.ts';
 import { canPlace, clearingsOf, handOf, warriorsAt } from '../../rules/queries.ts';
 import { roostsOf } from './board.ts';
 import { COLUMNS, columns, columnZone } from './decree.ts';
+import { obstacleTo } from './orders.ts';
 
 /** Law 7.4.2. */
 const MOST_ADDED = 2;
@@ -65,13 +66,16 @@ function askForOrder(c: Ctx, seat: Seat, { count, bird }: Added) {
     options: [
       ...columns.flatMap((column) => {
         const to = columnZone(seat, column);
-        return cardOptions(hand, 'addToDecree', 'Add', { zone: 'hand', seat }, to).map(
-          (o): Option => ({
+        return cardOptions(hand, 'addToDecree', 'Add', { zone: 'hand', seat }, to).map((o): Option => {
+          const card = subjectCard(o);
+          const obstacle = obstacleTo(c, seat, column, getCard(card).suit);
+          return {
             ...o,
-            id: `add:${column}:${subjectCard(o)}`,
+            id: `add:${column}:${card}`,
             label: `${o.label} to ${COLUMNS[column]}`,
-          }),
-        );
+            ...(obstacle ? { note: 'not possible now', obstacle } : {}),
+          };
+        });
       }),
       ...shared.options,
       ...(first ? [] : [{ id: 'done', action: 'done', label: 'Add no more' }]),

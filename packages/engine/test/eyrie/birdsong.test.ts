@@ -74,9 +74,28 @@ describe('adding to the Decree', () => {
     const two = start().answer('add:build:make-tea-1');
     expect(two.asked).toEqual(['0 eyrie.craft']);
     expect(summaryOf(two).decree.build).toEqual([
-      { card: 'make-tea-2', suit: 'rabbit', done: false },
-      { card: 'make-tea-1', suit: 'mouse', done: false },
+      { card: 'make-tea-2', suit: 'rabbit', done: false, stuck: true },
+      { card: 'make-tea-1', suit: 'mouse', done: false, stuck: true },
     ]);
+  });
+  test('says what could not be carried out as things stand', () => {
+    // A roost and three warriors in fox clearing a1, and nobody to fight.
+    const s = eyrieIn('birdsong', (x) => {
+      nested(x);
+      put(x, 0, 'warrior', 'a1', 3);
+      deal(x, 0, 'ambush-fox-0', 'make-tea-1');
+    });
+    const obstacle = (column: string, card: string) =>
+      s.decision().options.find((o) => o.id === `add:${column}:${card}`)?.obstacle;
+    expect(COLUMNS.map((column) => obstacle(column, 'ambush-fox-0'))).toEqual([
+      undefined,
+      undefined,
+      'You have no warriors in a fox clearing with an enemy.',
+      'There is a roost in every matching clearing you rule.',
+    ]);
+    expect(obstacle('recruit', 'make-tea-1')).toBe('You have no roost in a mouse clearing.');
+    s.answer('add:recruit:make-tea-1');
+    expect(summaryOf(s, 1).decree.recruit.map((o) => o.stuck)).toEqual([false, true]);
   });
   test('law 7.4.2: only one of them may be a bird card', () => {
     const birdFirst = holding('make-tea-1', 'armorers-1', 'sappers-1').answer('add:move:armorers-1');

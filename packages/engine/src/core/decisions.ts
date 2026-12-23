@@ -22,6 +22,8 @@ export interface Option {
   target?: Seat;
   /** What sets it apart from others that look the same, such as "costs an extra boot". */
   note?: string;
+  /** Why what this leads to could not be done as things stand, in a whole sentence. It may still be chosen. */
+  obstacle?: string;
   /** A card this spends or gives, when that isn't the subject. */
   card?: CardId;
   /** Cards this costs when there is no choice between them. With a choice, they are in `param`. */

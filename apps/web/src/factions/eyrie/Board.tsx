@@ -8,7 +8,8 @@ import {
   ROOSTS_TRACK,
 } from '@root/engine';
 import { cardArt } from '../../lib/art.ts';
-import { thingOf } from '../../lib/choose.ts';
+import { marksFor, type Thing, thingOf } from '../../lib/choose.ts';
+import { useHeld } from '../../lib/drag.ts';
 import { count, suitName } from '../../lib/names.ts';
 import { BoardAction, MoveOn } from '../../ui/board/BoardAction.tsx';
 import { BoardPart } from '../../ui/board/BoardPart.tsx';
@@ -18,11 +19,12 @@ import { Phase } from '../../ui/board/Phase.tsx';
 import { PickCard } from '../../ui/board/PickCard.tsx';
 import { ScrollList } from '../../ui/board/ScrollList.tsx';
 import { spaceState, TrackSpace } from '../../ui/board/TrackSpace.tsx';
-import { useAction } from '../../ui/board/useAsked.ts';
+import { useAction, useAsked } from '../../ui/board/useAsked.ts';
 import { reads } from '../../ui/CardZoom.tsx';
 import { SuitIcon } from '../../ui/icons.tsx';
 import { useDrop } from '../../ui/useDrag.ts';
 import type { PanelProps } from '../types.ts';
+import { STUCK, StuckMark } from './StuckMark.tsx';
 import { COLUMNS, LEADERS } from './words.ts';
 
 const columns = Object.keys(COLUMNS) as Column[];
@@ -136,6 +138,7 @@ function DecreeColumn({
   const place = thingOf({ at: 'pile', seat: seat.seat, pile: column });
   const drop = useDrop(place);
   const orders = (seat.summary as EyrieSummary).decree[column];
+  const now = useForecast(place);
   const hasNames = orders.length <= ROOM_FOR_NAMES;
   return (
     <div {...drop} className="flex min-h-0 flex-col justify-end rounded-md">
@@ -149,27 +152,49 @@ function DecreeColumn({
           </li>
         ))}
       </ScrollList>
-      <BoardAction action={column} place={place} className={`decree-column ${isCurrent ? 'decree-now' : ''}`}>
+      <BoardAction
+        action={column}
+        place={place}
+        className={`decree-column ${isCurrent ? 'decree-now' : ''}`}
+        note={now?.obstacle}
+      >
         <span className="grid flex-1 text-center leading-tight">
           <span className="font-heading text-sm">{COLUMNS[column]}</span>
-          <span className="text-[0.6875rem] font-normal text-balance whitespace-normal">{HOW[column]}</span>
+          <span className="text-[0.6875rem] font-normal text-balance whitespace-normal">
+            {now ? (now.obstacle ? '✕ Not possible now' : '✓ Possible now') : HOW[column]}
+          </span>
         </span>
       </BoardAction>
     </div>
   );
 }
 
+/** Whether the card that is being added could be carried out here as things stand. Null while there is no such card. */
+function useForecast(place: Thing): { obstacle: string | undefined } | null {
+  const { decision, draft } = useAsked();
+  const held = useHeld((s) => s.held?.grab.thing);
+  if (!decision) return null;
+  const { chosen } = marksFor(decision, draft);
+  const option = decision.options.find((o) => {
+    const card =
+      o.action === 'addToDecree' && o.to && thingOf(o.to) === place && o.subject && thingOf(o.subject);
+    return card && (card === held || chosen.has(card));
+  });
+  return option ? { obstacle: option.obstacle } : null;
+}
+
 interface OrderProps {
   card: CardId | null;
   suit: CardSuit;
   done: boolean;
+  stuck: boolean;
   hasNames: boolean;
   onCard: (card: CardId) => void;
 }
 /** The top edge of a card, which is what shows of it. */
-function Order({ card, suit, done, hasNames, onCard }: OrderProps) {
+function Order({ card, suit, done, stuck, hasNames, onCard }: OrderProps) {
   const name = (card && findCard(card)?.name) ?? 'Loyal Vizier';
-  const words = `${name}, ${suitName(suit)}${done ? ', done' : ''}`;
+  const words = `${name}, ${suitName(suit)}${done ? ', done' : stuck ? `, ${STUCK}` : ''}`;
   const edge = (
     <>
       <SuitIcon suit={suit} className="size-4.5 shrink-0" />
@@ -184,6 +209,7 @@ function Order({ card, suit, done, hasNames, onCard }: OrderProps) {
         </span>
       )}
       {done && <span className="ml-auto">✓</span>}
+      {stuck && <StuckMark />}
       <span className="sr-only">{words}</span>
     </>
   );

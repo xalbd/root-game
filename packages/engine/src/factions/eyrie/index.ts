@@ -8,6 +8,7 @@ import { drawCount, eveningPoints } from './board.ts';
 import { daylight } from './daylight.ts';
 import { currentColumn, isDone, ordersIn } from './decree.ts';
 import { hooks, leadersLeft } from './leaders.ts';
+import { obstacleTo } from './orders.ts';
 import { setup } from './setup.ts';
 import {
   type Column,
@@ -34,7 +35,10 @@ const evening: FrameHandler = {
 function summary(g: Game, seat: Seat): EyrieSummary {
   const now = g.s.turn.seat === seat && g.s.turn.phase === 'daylight';
   const column = (name: Column) =>
-    ordersIn(g, seat, name).map((o) => ({ card: o.card, suit: o.suit, done: now && isDone(g, seat, o) }));
+    ordersIn(g, seat, name).map((o) => {
+      const done = now && isDone(g, seat, o);
+      return { card: o.card, suit: o.suit, done, stuck: !done && obstacleTo(g, seat, name, o.suit) !== null };
+    });
   return {
     leader: ownOf(g, seat).leader,
     leadersLeft: leadersLeft(g, seat),

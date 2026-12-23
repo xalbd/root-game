@@ -1,6 +1,6 @@
 import type { Hits, ItemZone, Location, PublicEvent, Seat, Zone } from '@root/engine';
 import { factionUi } from '../factions/index.ts';
-import { count, ITEMS_IN_TEXT, join, type Names, warriors } from './names.ts';
+import { count, ITEMS_IN_TEXT, join, type Names, upper, warriors } from './names.ts';
 
 type Of<T extends PublicEvent['type']> = Extract<PublicEvent, { type: T }>;
 
@@ -271,5 +271,3 @@ function cardSentence(
 }
 const pileName = ({ seat, pile }: Extract<Zone, { zone: 'pile' }>, names: Names) =>
   factionUi(names.faction(seat)).piles[pile] ?? pile;
-
-const upper = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
