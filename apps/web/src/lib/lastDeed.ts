@@ -1,6 +1,6 @@
 import type { ClearingId, Location, PublicEvent, Seat } from '@root/engine';
 import type { PublicLogEntry } from '@root/protocol';
-import { type LogGroup, undoneVersions } from './log.ts';
+import { isGoingOn, type LogGroup, undoneVersions } from './log.ts';
 
 /** Where the last action on the map was, for someone who looked away. A battle counts as one, with all its answers. */
 export interface Deed {
@@ -20,7 +20,14 @@ export const isAbout = (deed: Deed, newest: LogGroup | undefined) =>
 
 export function lastDeed(log: PublicLogEntry[]): Deed | null {
   const undone = undoneVersions(log);
-  const steps = log.flatMap((e): Step[] => (e.type === 'step' && !undone.has(e.version) ? turnsIn(e) : []));
+  let turn: Seat | null = null;
+  const steps = log.flatMap((e): Step[] => {
+    if (!('events' in e) || undone.has(e.version)) return [];
+    const before = turn;
+    turn = e.events.findLast((x) => x.type === 'turnStarted')?.seat ?? turn;
+    if (e.type !== 'step') return [];
+    return turnsIn(e.events.some((x) => isGoingOn(x, before)) ? { ...e, seat: before ?? e.seat } : e);
+  });
   const last = steps.findLastIndex(({ events }) => isOnMap(deedOf(events)));
   const step = steps[last];
   if (!step) return null;

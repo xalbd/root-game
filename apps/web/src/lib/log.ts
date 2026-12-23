@@ -55,6 +55,11 @@ export interface LogGroup {
   lines: LogLine[];
 }
 
+/** Whether this goes on with an action of whoever's turn it is, after somebody else had to answer first. */
+export const isGoingOn = (e: PublicEvent, turn: Seat | null) =>
+  turn !== null &&
+  ((e.type === 'piecesPlaced' && e.seat === turn) || (e.type === 'piecesMoved' && e.actor === turn));
+
 /** To the player who reads it, or by name if nobody at the table does. */
 export function groupLog(log: PublicLogEntry[], of: Names, you: Seat | null = null): LogGroup[] {
   const names = addressing(of, you);
@@ -63,6 +68,7 @@ export function groupLog(log: PublicLogEntry[], of: Names, you: Seat | null = nu
   let inBattle = false;
   // Until then everyone sets up their own side.
   let isPlaying = false;
+  let turn: Seat | null = null;
 
   let version = 0;
   const add = (
@@ -101,6 +107,13 @@ export function groupLog(log: PublicLogEntry[], of: Names, you: Seat | null = nu
     let actor = entry.type === 'step' ? entry.seat : null;
     isPlaying ||= entry.events.some((e) => e.type === 'phaseStarted');
     for (const { event, text } of sentences(entry.events, names)) {
+      if (event.type === 'turnStarted') turn = event.seat;
+      if (!inBattle && actor !== null && actor !== turn && isGoingOn(event, turn)) {
+        actor = turn;
+        const last = groups.at(-1);
+        const isSame = last?.kind === 'action' && last.seat === turn && !last.lines[0]?.undone;
+        group = isSame ? last : undefined;
+      }
       const touched = isPlaying ? touchedBy(event, group?.seat ?? actor) : [];
       if (event.type === 'turnStarted') {
         add(event.seat, 'turn', text, isUndone);

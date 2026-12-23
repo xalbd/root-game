@@ -2,6 +2,7 @@ import { answerUndo, logRejoin, type PublicEvent, requestUndo, type Session } fr
 import type { PublicLogEntry } from '@root/protocol';
 import { describe, expect, test } from 'vitest';
 import { act, namesFor, newGame, publicLog, realGame } from '../test/fixtures.ts';
+import { lastDeed } from './lastDeed.ts';
 import { groupLog, isNewToTheTable, sinceLastTurn, spliceLog, undoneVersions, wouldUndo } from './log.ts';
 import { sentence, sentences } from './sentence.ts';
 
@@ -254,4 +255,33 @@ test('new to the table until the first turn is over', () => {
   expect(isNewToTheTable(log, 1, 0)).toBe(true);
   expect(isNewToTheTable(log, 2, 0)).toBe(false);
   expect(isNewToTheTable(log, 2, 1)).toBe(true);
+});
+
+test('an action goes on under the same name after somebody else had to answer', () => {
+  const placed = (at: string) =>
+    ({ type: 'piecesPlaced', seat: 0, kind: 'warrior', name: 'warrior', count: 1, at }) as PublicEvent;
+  const log = (answer: PublicEvent[]): PublicLogEntry[] => [
+    { type: 'start', version: 0, events: [{ type: 'turnStarted', seat: 0, number: 1 }] },
+    { type: 'step', version: 1, seat: 0, events: [placed('c1')] },
+    { type: 'step', version: 2, seat: 1, events: [...answer, placed('c2')] },
+  ];
+  const said = (answer: PublicEvent[]) =>
+    groupLog(log(answer), names)
+      .slice(-2)
+      .map((g) => [g.kind, g.seat, g.lines.length]);
+  expect(said([])).toEqual([
+    ['turn', 0, 1],
+    ['action', 0, 2],
+  ]);
+  const gave = {
+    type: 'cardMoved',
+    card: null,
+    from: { zone: 'hand', seat: 1 },
+    to: { zone: 'hand', seat: 2 },
+  };
+  expect(said([gave as PublicEvent])).toEqual([
+    ['action', 1, 1],
+    ['action', 0, 1],
+  ]);
+  expect(lastDeed(log([]))).toMatchObject({ seat: 0, version: 2, places: ['c2'] });
 });
