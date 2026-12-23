@@ -171,10 +171,10 @@ test('refreshing says which items are damaged', () => {
 
   // What has been chosen looks different from what still can be.
   const boot = screen.getByRole('button', { name: 'Boot, face down' });
-  const looks = () => ['board-item-on', 'board-piece-can'].filter((x) => boot.classList.contains(x));
+  const looks = () => ['board-piece-on', 'board-piece-can'].filter((x) => boot.classList.contains(x));
   expect(looks()).toEqual(['board-piece-can']);
   fireEvent.click(boot);
-  expect(looks()).toEqual(['board-item-on']);
+  expect(looks()).toEqual(['board-piece-on']);
 });
 
 test('others read what the Vagabond is deciding', () => {

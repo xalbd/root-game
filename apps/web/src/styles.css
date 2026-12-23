@@ -593,6 +593,10 @@ svg:not([data-in-forests]) > g > .forest-names {
 }
 .hand-card-chosen {
   translate: 0 -0.6rem;
+  box-shadow:
+    0 0 0 2px white,
+    0 0 0 6px var(--color-ink),
+    0 8px 12px #0009;
 }
 .hand-zoom {
   position: absolute;
@@ -623,7 +627,7 @@ svg:not([data-in-forests]) > g > .forest-names {
     rotate: var(--lean);
     translate: 0 var(--lower);
   }
-  .hand-card:not(.hand-card-useful) {
+  .hand-card:not(.hand-card-useful, .hand-card-chosen) {
     box-shadow:
       -3px 2px 7px #0007,
       0 6px 10px #0006;
@@ -785,7 +789,9 @@ svg:not([data-in-forests]) > g > .forest-names {
     0 0 0 4.5px #fff,
     0 0 3px 5px #b98cff;
 }
-.board-item-on {
+.board-piece-on {
+  /* Over the white around its neighbours. */
+  z-index: 1;
   cursor: pointer;
   outline: 3px solid var(--color-ink);
   outline-offset: 2.5px;

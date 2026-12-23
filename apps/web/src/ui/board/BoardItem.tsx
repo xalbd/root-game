@@ -46,7 +46,7 @@ export function BoardItem({
       aria-pressed={can || isChosen ? isChosen : undefined}
       title={label}
       data-cost={isCost || undefined}
-      className={`board-piece board-item relative ${can && !isChosen ? 'board-piece-can' : ''} ${isChosen ? 'board-item-on' : ''} ${isHeld ? 'opacity-35' : ''}`}
+      className={`board-piece board-item relative ${can && !isChosen ? 'board-piece-can' : ''} ${isChosen ? 'board-piece-on' : ''} ${isHeld ? 'opacity-35' : ''}`}
       onClick={() => (can || isChosen) && gesture({ type: 'thing', thing })}
     >
       <ItemIcon item={item} className={`${className} ${exhausted ? 'item-down' : ''}`} />

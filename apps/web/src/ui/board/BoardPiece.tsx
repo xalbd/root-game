@@ -2,6 +2,7 @@ import type { FactionId, Seat, Subject } from '@root/engine';
 import { mentions, thingOf } from '../../lib/choose.ts';
 import { useHeld } from '../../lib/drag.ts';
 import { gesture } from '../../lib/store.ts';
+import { ChosenMark } from '../icons.tsx';
 import { useLookingOnly } from '../lookingOnly.ts';
 import { PieceIcon } from '../PieceIcon.tsx';
 import { useGrab } from '../useDrag.ts';
@@ -55,7 +56,7 @@ export function BoardPiece({ seat, faction, piece, label, count, className = 'si
       aria-disabled={!can}
       aria-pressed={can ? isChosen : undefined}
       title={label}
-      className={`board-piece relative ${can ? 'board-piece-can' : ''} ${isHeld ? 'opacity-35' : ''}`}
+      className={`board-piece relative ${can && isChosen ? 'board-piece-on' : can ? 'board-piece-can' : ''} ${isHeld ? 'opacity-35' : ''}`}
       style={piece === 'warrior' ? { marginLeft: ROW_STEP * behind.length } : undefined}
       onClick={() => can && gesture({ type: 'thing', thing })}
     >
@@ -81,6 +82,7 @@ export function BoardPiece({ seat, faction, piece, label, count, className = 'si
           {count}
         </span>
       )}
+      {can && isChosen && <ChosenMark />}
     </button>
   );
 }
