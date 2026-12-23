@@ -62,24 +62,24 @@ export function VagabondBoard(props: PanelProps) {
   }
   return (
     <div
-      className={`grid min-h-0 flex-1 grid-cols-[6.5rem_17rem_minmax(0,1fr)_8.25rem] grid-rows-[auto_minmax(0,1fr)] gap-1.5 *:not-first:row-span-2 ${
+      className={`grid min-h-0 flex-1 grid-cols-[6.5rem_17rem_minmax(0,1fr)_8.25rem] grid-rows-[auto_minmax(0,1fr)] gap-1.5 ${
         crafted.length > 0
-          ? '@min-[60rem]:grid-cols-[9rem_17rem_minmax(0,1fr)_7rem_8.25rem]'
+          ? '@min-[60rem]:grid-cols-[9rem_17rem_minmax(0,1fr)_8rem_8.25rem]'
           : '@min-[60rem]:grid-cols-[9rem_17rem_minmax(0,1fr)_8.25rem]'
       }`}
     >
-      <div className="@min-[60rem]:row-span-2">
+      <div className="col-start-1 row-start-1 @min-[60rem]:row-end-3">
         {character && (
           <img
             src={cardArt(character)}
             alt={`${CHARACTERS[character].name}. ${SPECIAL[character].name}: ${SPECIAL[character].text}`}
-            title={SPECIAL[character].text}
+            {...reads(character)}
             className="w-full rounded-md shadow"
           />
         )}
       </div>
       <Phases {...props} />
-      <div className="flex min-h-0 flex-col gap-1.5">
+      <div className="col-start-3 row-span-full flex min-h-0 flex-col gap-1.5">
         <Items seat={seat} />
         <Relationships {...props} />
       </div>
@@ -95,7 +95,9 @@ export function VagabondBoard(props: PanelProps) {
           </ScrollList>
         </div>
       )}
-      <Quests {...props} />
+      <div className="-col-start-2 row-span-full flex min-h-0 flex-col">
+        <Quests {...props} />
+      </div>
     </div>
   );
 }
@@ -106,7 +108,7 @@ function Phases({ seat, phase, willDraw }: PanelProps) {
   const { character, draw, itemLimit } = seat.summary as VagabondSummary;
   const teas = onTracks(seat.items).tea.length;
   return (
-    <div className="flex min-h-0 flex-col justify-between">
+    <div className="col-start-2 row-span-full flex min-h-0 flex-col justify-between">
       <Phase phase="birdsong" now={phase}>
         <span className="flex-1">Turn {BASE_REFRESH + REFRESH_PER_TEA * teas} items face up, then slip</span>
         <MoveOn isTurn={phase === 'birdsong'} />
@@ -381,7 +383,7 @@ function Other({
 function Quests({ seat, onCard }: PanelProps) {
   const { quests } = seat.summary as VagabondSummary;
   return (
-    <BoardPart aria-label="Quests" className="board-box flex min-h-0 flex-col gap-1 px-1.5 pb-1.5">
+    <BoardPart aria-label="Quests" className="board-box flex min-h-0 flex-1 flex-col gap-1 px-1.5 pb-1.5">
       <Heading part="quests" className="flex items-baseline justify-between text-sm leading-5">
         Quests
         <span className="font-sans text-[0.6875rem] font-medium">{quests.done.length} done</span>

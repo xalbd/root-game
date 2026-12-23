@@ -54,7 +54,7 @@ export function Hand({
         </div>
       )}
       {cards.length === 0 && <p className="px-0.5 text-sm lg:text-on-wood">You have no {pile ?? 'cards'}.</p>}
-      <ul className={`hand-cards flex px-1 pt-2 ${header ? 'hand-cards-low' : ''}`}>
+      <ul className={`hand-cards relative flex w-fit max-w-full px-1 pt-2 ${header ? 'hand-cards-low' : ''}`}>
         {cards.map((card, i) => (
           <HandCard
             key={card}
@@ -128,22 +128,24 @@ function HandCard({
     </>
   );
   return (
-    <li className="group relative min-w-0" style={fan}>
-      <button
-        type="button"
-        data-card={thing}
-        {...(useful && movable ? grab : {})}
-        disabled={useful && disabled}
-        aria-pressed={useful ? chosen : undefined}
-        className={`hand-card block cursor-pointer overflow-hidden rounded-lg shadow-md disabled:cursor-not-allowed ${
-          chosen ? 'hand-card-chosen' : useful ? 'hand-card-useful' : ''
-        }`}
-        onClick={() => (useful ? onThing(thing) : onRead(id))}
-      >
-        {face}
-        {!useful && <span className="sr-only">, read the card</span>}
-      </button>
-      {chosen && <ChosenMark className="-top-5 -left-2 size-6" />}
+    <li className="group min-w-0" style={fan}>
+      <div className="relative">
+        <button
+          type="button"
+          data-card={thing}
+          {...(useful && movable ? grab : {})}
+          disabled={useful && disabled}
+          aria-pressed={useful ? chosen : undefined}
+          className={`hand-card block cursor-pointer overflow-hidden rounded-lg shadow-md disabled:cursor-not-allowed ${
+            chosen ? 'hand-card-chosen' : useful ? 'hand-card-useful' : ''
+          }`}
+          onClick={() => (useful ? onThing(thing) : onRead(id))}
+        >
+          {face}
+          {!useful && <span className="sr-only">, read the card</span>}
+        </button>
+        {chosen && <ChosenMark className="-top-5 -left-2 size-6" />}
+      </div>
       {!failed && (
         <span aria-hidden="true" className="hand-zoom">
           <img src={cardArt(id)} alt="" className="w-full rounded-xl" />

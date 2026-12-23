@@ -54,7 +54,7 @@ export function EyrieStrip({ seat, onCard }: PanelProps) {
         ))}
       </section>
       <Facts>
-        <div title={leader ? LEADERS[leader].ability : undefined} className="text-sm font-bold">
+        <div {...(leader && reads(leader))} className="text-sm font-bold">
           <dt className="sr-only">Leader</dt>
           <dd>{leader ? LEADERS[leader].name : 'No leader yet'}</dd>
         </div>
