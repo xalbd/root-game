@@ -188,10 +188,13 @@ const PICTURES: Record<RulePictureId, () => ReactNode> = {
   ),
   battle: () => (
     <>
-      <Warrior faction={ONE} x={36} y={39} />
-      <Rolled x={92} faction={ONE} value={3} />
-      <Rolled x={148} faction={TWO} value={1} />
-      <Warrior faction={TWO} x={204} y={39} />
+      {/* As many as their dice say: nobody rolls more hits than they have warriors (Law 4.3.3.1). */}
+      {[20, 46, 72].map((x) => (
+        <Warrior key={x} faction={ONE} x={x} y={39} />
+      ))}
+      <Rolled x={117} faction={ONE} value={3} />
+      <Rolled x={173} faction={TWO} value={1} />
+      <Warrior faction={TWO} x={220} y={39} />
     </>
   ),
   ambush: () => (
