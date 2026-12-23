@@ -1,6 +1,7 @@
 import type { PlayerView } from '@root/engine';
 import type { PublicLogEntry, RoomState } from '@root/protocol';
 import { useState } from 'react';
+import { factionUi } from '../factions/index.ts';
 import { pointsBySource, resultOf, wonBy } from '../lib/ending.ts';
 import { join, type Names, playerName } from '../lib/names.ts';
 import { goToNext, playAgain } from '../lib/nextGame.ts';
@@ -8,6 +9,7 @@ import { lookBack } from '../lib/replay.ts';
 import { navigate } from '../lib/router.ts';
 import { useRoom } from '../lib/store.ts';
 import { PlayerMark } from './PlayerMark.tsx';
+import { WoodenIcon } from './Wooden.tsx';
 
 interface Props {
   room: RoomState;
@@ -32,11 +34,22 @@ export function GameOver({ room, view, names, log }: Props) {
   );
   return (
     <div className="grid content-start gap-3 lg:gap-2 lg:[@media(max-height:50rem)]:gap-1">
-      <div className="flex flex-wrap items-baseline gap-x-2">
-        <h3 tabIndex={-1} className="font-heading text-2xl leading-tight outline-none">
-          {join(view.winners.map(names.seat))} won the game
-        </h3>
-        <p className="text-sm text-muted">{wonBy(view, names)}</p>
+      <div className="flex items-center gap-2">
+        {standings
+          .filter((s) => view.winners.includes(s.seat))
+          .map((s) => (
+            <WoodenIcon
+              key={s.seat}
+              faction={s.faction}
+              className="size-10 lg:[@media(max-height:50rem)]:hidden"
+            />
+          ))}
+        <div className="flex min-w-0 flex-wrap items-baseline gap-x-2">
+          <h3 tabIndex={-1} className="font-heading text-2xl leading-tight outline-none">
+            {join(view.winners.map(names.seat))} won the game
+          </h3>
+          <p className="text-sm text-muted">{wonBy(view, names)}</p>
+        </div>
       </div>
       {room.next && (
         <p role="status" className="text-sm font-medium lg:[@media(max-height:50rem)]:sr-only">
@@ -68,15 +81,57 @@ export function GameOver({ room, view, names, log }: Props) {
         {standings.map((s) => (
           <li key={s.seat} className="flex items-start gap-2.5">
             <PlayerMark faction={s.faction} className="size-9 lg:size-8" />
-            <div className="min-w-0">
+            <div className="min-w-0 flex-1">
               <p className="lg:leading-tight">
                 {names.seat(s.seat)}: <strong className="tabular-nums">{resultOf(s, view, names)}</strong>
               </p>
+              <Bar
+                sources={pointsBySource(log, s.seat)}
+                color={factionUi(s.faction).color}
+                full={view.targetScore}
+              />
               <Sources sources={pointsBySource(log, s.seat)} short={!!room.next} />
             </div>
           </li>
         ))}
       </ol>
+    </div>
+  );
+}
+
+/** As long as the points a player has, out of what it takes to win, with a part for each source. */
+function Bar({
+  sources,
+  color,
+  full,
+}: {
+  sources: ReturnType<typeof pointsBySource>;
+  color: string;
+  full: number;
+}) {
+  const gained = sources.filter(({ points }) => points > 0);
+  const total = gained.reduce((n, { points }) => n + points, 0);
+  // Points that were lost again make every part shorter.
+  const kept = Math.max(
+    0,
+    sources.reduce((n, { points }) => n + points, 0),
+  );
+  return (
+    <div
+      aria-hidden="true"
+      className="mt-0.5 flex h-1.5 gap-px rounded-xs bg-line lg:[@media(max-height:50rem)]:hidden"
+    >
+      {gained.map(({ source, points }) => (
+        <span
+          key={source}
+          title={`${source}: ${points}`}
+          className="first:rounded-l-xs last:rounded-r-xs"
+          style={{
+            width: `${(100 * points * kept) / (total * Math.max(full, kept))}%`,
+            background: `var(--color-wooden-${color})`,
+          }}
+        />
+      ))}
     </div>
   );
 }
@@ -90,10 +145,10 @@ function Sources({ sources, short }: { sources: ReturnType<typeof pointsBySource
   if (!parts) return null;
   const all = parts[0]?.toUpperCase() + parts.slice(1);
   return (
-    // The most points come first. Everyone's score has to fit beside the map.
+    // The most points come first. Everyone's score has to fit beside the map, so a low window cuts some off.
     <p
       title={all}
-      className={`text-xs leading-snug text-muted ${short ? 'lg:line-clamp-1' : 'lg:line-clamp-2 lg:[@media(max-height:50rem)]:line-clamp-1'}`}
+      className={`text-xs leading-snug text-muted ${short ? 'lg:line-clamp-1' : 'lg:line-clamp-2 lg:[@media(max-height:50rem)]:line-clamp-1 lg:[@media(min-height:60rem)]:line-clamp-none'}`}
     >
       {all}
     </p>

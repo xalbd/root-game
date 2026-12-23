@@ -47,8 +47,9 @@ React, Tailwind and an SVG board. The server's `PlayerView` is the only source o
   Numbers are large with an icon (`ui/Facts.tsx`), and the words are in the tooltip and for screen readers.
   When the boards don't fit, `ui/useTight.ts` shortens the names of crafted cards, then makes everything smaller.
 - The bar on top asks the question. `ui/Question.tsx` beside the map starts with where to click.
+- `ui/GameOver.tsx` has to fit beside the map with four players on a small laptop; `vagabond.spec.ts` checks it.
 - `ui/boardGeometry.ts` decides where each army stands in a clearing and how large. `ui/Movable.tsx` draws its pile and number.
-  On the table, warriors and pawns are the wooden pieces of `ui/Wooden.tsx`, drawn after the real ones. Beside names and in
+  On the table, warriors and pawns are the wooden pieces of `ui/Wooden.tsx`, drawn after the real ones. They also stand on the start page (`ui/TitleScene.tsx`) and in the lobby. Beside names and in
   the log a player is their official figure (`ui/PlayerMark.tsx`).
 - A hand that was shown to you stays in sight until you close it or have had a whole turn since (`ui/ShownHands.tsx`). It lies in the column with
   the log, because the map keeps its size.
