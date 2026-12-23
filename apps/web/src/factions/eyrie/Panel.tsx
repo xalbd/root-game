@@ -3,6 +3,7 @@ import type { ReactNode } from 'react';
 import { cardArt } from '../../lib/art.ts';
 import { thingOf } from '../../lib/choose.ts';
 import { suitName } from '../../lib/names.ts';
+import { LaurelIcon } from '../../ui/board/Laurel.tsx';
 import { CardChip } from '../../ui/CardChip.tsx';
 import { reads } from '../../ui/CardZoom.tsx';
 import { Fact, Facts, SupplyFact } from '../../ui/Facts.tsx';
@@ -65,7 +66,8 @@ export function EyrieStrip({ seat, onCard }: PanelProps) {
         <Fact
           label="Every Evening"
           title="Points scored each Evening for roosts on the map"
-          unit="each Evening"
+          icon={<LaurelIcon />}
+          unit="per turn"
         >
           +{points}
         </Fact>
