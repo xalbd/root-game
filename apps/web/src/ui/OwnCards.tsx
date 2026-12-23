@@ -65,7 +65,7 @@ function Switcher({ hand, piles, ...rest }: Omit<Props, 'view'> & { hand: CardId
           aria-pressed={id === open.id}
           className={`flex min-h-11 cursor-pointer items-center gap-2 rounded-md border px-2 text-sm font-semibold whitespace-nowrap pointer-fine:min-h-8 ${
             id === open.id
-              ? 'border-ink bg-panel'
+              ? 'border-white bg-white text-black'
               : 'border-white/45 bg-black/60 text-white hover:bg-black/75'
           }`}
           onClick={() => setOpen({ id, wanted, asked })}
