@@ -45,7 +45,7 @@ export function Banner({
         loud
           ? 'phases-on-ink border-ink bg-ink text-panel'
           : who
-            ? 'faction-board phases-on-board border-[#0005] text-white'
+            ? 'faction-board phases-on-board border-[#0005] text-(--on-board)'
             : 'border-track-edge bg-parchment'
       }`}
       style={who && !loud ? boardColor(who) : undefined}

@@ -29,14 +29,14 @@
   --color-ink: light-dark(#23201a, #efebe2);
   --color-muted: light-dark(#5c564a, #b1b7bd);
 
-  /* The table and what lies on it. White text can be read on the boards. */
+  /* The table and what lies on it. What can be read on a board is `--color-on-*`. */
   --color-wood: light-dark(#7f452b, #321e16);
   --color-on-wood: #fff8ea;
   --color-parchment: light-dark(#f8eed6, #2a2620);
-  --color-board-orange: #b45f06;
-  --color-board-blue: #1d3f7d;
+  --color-board-orange: #ee6f28;
+  --color-board-blue: #263a8a;
   --color-board-green: #1f6e39;
-  --color-board-grey: #555b66;
+  --color-board-grey: #434d5a;
   --color-track: light-dark(#e9d9b4, #3f3728);
   --color-track-space: light-dark(#fbf6e9, #3f3728);
   --color-track-ten: light-dark(#dcc794, #5a4d33);
