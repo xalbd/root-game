@@ -3,7 +3,7 @@ import type { RoomState } from '@root/protocol';
 import { type ReactNode, useEffect, useMemo, useRef, useState } from 'react';
 import { factionUi } from '../factions/index.ts';
 import { showAllChoices, useAllChoices } from '../lib/allChoices.ts';
-import { justFought } from '../lib/battle.ts';
+import { latestBattle } from '../lib/battle.ts';
 import { marksFor, mentions, noMarks, stageOf, type Thing } from '../lib/choose.ts';
 import { closeDetail, closeDetails, toggleDetail, useDetails } from '../lib/details.ts';
 import { lastDeed } from '../lib/lastDeed.ts';
@@ -132,7 +132,8 @@ export function Table({ room, view: current }: { room: RoomState; view: PlayerVi
   const deed = useMemo(() => lastDeed(log), [log]);
   const news = useMemo(() => (view.you === null ? null : changesFor(log, view.you)), [log, view.you]);
   const changes = decision && !isChoosing && !settingUp && !past ? news : null;
-  const fought = useMemo(() => justFought(played), [played]);
+  const battle = useMemo(() => latestBattle(played), [played]);
+  const fought = battle?.isOver ? battle : null;
   const isPhone = useIsPhone();
   // Then the result is what matters, and the last battle makes way for it.
   const isOver = view.winners.length > 0 && !past;
@@ -169,7 +170,7 @@ export function Table({ room, view: current }: { room: RoomState; view: PlayerVi
   const shownHands = view.winners.length === 0 && (
     <ShownHands code={room.code} log={everything} you={view.you} names={names} />
   );
-  const tray = !isOver && <BattleTray view={view} names={names} fought={fought} />;
+  const tray = !isOver && <BattleTray view={view} names={names} latest={battle} />;
   const actions = (
     <section
       ref={dock}
@@ -304,6 +305,7 @@ export function Table({ room, view: current }: { room: RoomState; view: PlayerVi
         deed={decision || (!past && deed?.seat === view.you) ? null : deed}
         changes={changes}
         battleAt={view.battle?.at ?? null}
+        fight={isOver ? null : battle}
         active={!!decision && !room.readOnly}
       />
       {read && <TheirBoard {...seatProps(read)} />}

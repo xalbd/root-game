@@ -73,6 +73,16 @@ test('how a battle went stays in sight until something else happens', () => {
   expect(tray.getByRole('heading').textContent).toBe('Ana attacked Cat in Fox 1');
   expect(tray.getAllByText(/^Deals \d hits?$/)).toHaveLength(2);
   expect(tray.getByText('Lost the fox base')).toBeTruthy();
+  expect(tray.getByText('+1, Cat is defenseless')).toBeTruthy();
+});
+
+test('the dice lie on the map too, in the colours of their players', () => {
+  const s = fight((x) => x.state.pending[0]?.kind === 'battle.hits');
+  show(roomFor(s, 0));
+  const dice = document.querySelector('[data-dice]');
+  const { rolls } = roomFor(s, 0).view?.battle ?? {};
+  expect(dice?.textContent).toBe(`${rolls?.attacker.rolled}${rolls?.defender.rolled}`);
+  expect(dice?.innerHTML).toMatch(/player-orange.*player-green/s);
 });
 
 test('without an ambush card, the defender reads first why they are asked', () => {

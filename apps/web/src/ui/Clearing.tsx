@@ -37,6 +37,8 @@ interface Props {
   aside: boolean;
   chosen: boolean;
   battle: boolean;
+  /** Then its dice lie where the swords were. */
+  thrown: boolean;
   /** How much of what is being chosen comes from here. */
   amount: { value: number; max: number } | undefined;
   active: boolean;
@@ -55,6 +57,7 @@ export function Clearing({
   aside,
   chosen,
   battle,
+  thrown,
   amount,
   active,
   onChoose,
@@ -156,7 +159,7 @@ export function Clearing({
       {aside && <Ground id={clearing.id} grow={3} fill="#141a14" opacity={0.35} pointerEvents="none" />}
       <SuitLabel place={place} />
       {ruler && <Ruler faction={ruler.faction} />}
-      {battle && <BattleMarker />}
+      {battle && !thrown && <BattleMarker />}
       {amount && <Amount {...amount} />}
       <Ground
         id={clearing.id}

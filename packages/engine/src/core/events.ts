@@ -73,6 +73,8 @@ export type GameEvent =
       defender: Seat;
       dice: [number, number];
       hits: { attacker: Hits; defender: Hits };
+      /** One of the attacker's extra hits is because the defender could not fight back (Law 4.3.5.2). */
+      defenseless?: boolean;
     }
   /** Totals dealt, if effects changed them after the roll. */
   | { type: 'hitsCounted'; attacker: Seat; defender: Seat; hits: { attacker: number; defender: number } }

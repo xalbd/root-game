@@ -1,38 +1,41 @@
-import type { ClearingId, PlayerView, PublicEvent, Seat, SideRoll } from '@root/engine';
+import type { ClearingId, PlayerView, Seat, SideRoll } from '@root/engine';
 import { factionUi } from '../factions/index.ts';
-import { type FoughtBattle, hitsOf, STEPS, stepOf } from '../lib/battle.ts';
+import type { FactionUi } from '../factions/types.ts';
+import { hitsOf, type LoggedBattle, lossesOf, STEPS, stepOf } from '../lib/battle.ts';
 import { actionSpot } from '../lib/drop.ts';
 import { count, join, type Names, warriors } from '../lib/names.ts';
 import { Die } from './Die.tsx';
+import { PieceIcon } from './PieceIcon.tsx';
 import { PlayerMark } from './PlayerMark.tsx';
 import { useDrop } from './useDrag.ts';
 
 interface Props {
   view: PlayerView;
   names: Names;
-  /** The battle that just ended, shown until something else happens. */
-  fought: FoughtBattle | null;
+  /** From the log. One that is over stays in sight until something else happens. */
+  latest: LoggedBattle | null;
 }
 
 /** Both sides, the dice and how far the battle is. An ambush can be put down here. */
-export function BattleTray({ view, names, fought }: Props) {
+export function BattleTray({ view, names, latest }: Props) {
   const drop = useDrop(actionSpot('ambush'));
   const { battle } = view;
-  const { attacker, defender, at, rolls } = battle ?? fought ?? {};
+  const { attacker, defender, at, rolls } = battle ?? (latest?.isOver ? latest : {});
   if (attacker === undefined || defender === undefined || at === undefined) return null;
   const step = battle ? stepOf(battle) : STEPS.length;
   const side = (role: 'attacker' | 'defender', seat: Seat) => (
     <Side
       {...{ seat, view, names }}
-      isOver={!battle}
       role={role === 'attacker' ? 'attacks' : 'defends'}
       roll={rolls?.[role]}
+      // Once the dice are rolled, what is left there would look like what they rolled with.
       force={
-        battle
-          ? forceOf(view, names, seat, at, role === 'attacker' ? battle.ally : null)
-          : lossesOf(fought?.events ?? [], seat, names)
+        battle && !rolls ? forceOf(view, names, seat, at, role === 'attacker' ? battle.ally : null) : null
       }
       most={battle?.most[role]}
+      defenseless={role === 'attacker' && latest?.defenseless ? names.seat(defender) : null}
+      latest={latest}
+      isOver={!battle}
     />
   );
   return (
@@ -51,9 +54,9 @@ export function BattleTray({ view, names, fought }: Props) {
           <div className="grid justify-items-center gap-0.5 pt-1">
             <p className="flex gap-1.5">
               <span className="sr-only">{rolls ? 'Dice: ' : 'The dice are not rolled yet: '}</span>
-              <Die value={rolls?.attacker.rolled} />
+              <Die value={rolls?.attacker.rolled} faction={names.faction(attacker)} />
               <span className="sr-only"> and </span>
-              <Die value={rolls?.defender.rolled} />
+              <Die value={rolls?.defender.rolled} faction={names.faction(defender)} />
             </p>
             {rolls && rolls.attacker.rolled !== rolls.defender.rolled && (
               <p className="after-roll max-w-24 text-xs leading-tight text-muted">
@@ -94,13 +97,17 @@ function Side({
   roll,
   force,
   most,
+  defenseless,
+  latest,
   isOver,
-}: Pick<Props, 'view' | 'names'> & {
+}: Props & {
   seat: Seat;
   role: string;
   roll: SideRoll | undefined;
-  force: string;
+  force: string | null;
   most: number | undefined;
+  /** Who takes an extra hit because they can't fight back. */
+  defenseless: string | null;
   isOver: boolean;
 }) {
   return (
@@ -111,11 +118,15 @@ function Side({
         {seat === view.you && ' (you)'}
       </strong>
       <span className="sr-only">{role}: </span>
-      <span className={isOver ? 'order-last' : 'text-muted'}>{force}</span>
+      {force && <span className="text-muted">{force}</span>}
       {roll ? (
         <span className="after-roll grid">
-          <strong className="font-semibold">Deals {count(hitsOf(roll), 'hit')}</strong>
-          <span className="text-muted">{reasonFor(roll, factionUi(names.faction(seat)).unarmed)}</span>
+          <strong className="text-sm leading-tight font-semibold">Deals {count(hitsOf(roll), 'hit')}</strong>
+          {reasonsFor(roll, factionUi(names.faction(seat)), defenseless).map((reason) => (
+            <span key={reason} className="text-muted">
+              {reason}
+            </span>
+          ))}
         </span>
       ) : (
         most !== undefined && (
@@ -124,7 +135,57 @@ function Side({
           </span>
         )
       )}
+      {latest && <Losses {...{ seat, names, isOver }} battle={latest} />}
     </div>
+  );
+}
+
+/** More of them are only counted. */
+const DRAWN = 6;
+/** What a side lost, struck out, and in words. */
+function Losses({
+  battle,
+  seat,
+  names,
+  isOver,
+}: {
+  battle: LoggedBattle;
+  seat: Seat;
+  names: Names;
+  isOver: boolean;
+}) {
+  const { pieces, items } = lossesOf(battle, seat);
+  const faction = names.faction(seat);
+  if (pieces.length === 0 && items === 0)
+    return isOver ? <span className="after-roll mt-1 text-muted">Lost nothing</span> : null;
+  const text = [
+    pieces.length > 0 && `Lost ${join(pieces.map((p) => names.pieces(p)))}`,
+    items > 0 && `Damaged ${count(items, 'item')}`,
+  ];
+  const drawn = pieces.flatMap(({ kind, name, count }) =>
+    Array.from({ length: count }, (_, i) => ({ kind, name, key: `${kind} ${name} ${i}` })),
+  );
+  return (
+    <span className="after-roll mt-1 grid justify-items-center gap-0.5 font-semibold text-[#8f1d16]">
+      {drawn.length > 0 && drawn.length <= DRAWN && (
+        <span className="flex flex-wrap justify-center gap-0.5">
+          {drawn.map(({ kind, name, key }) => (
+            <span key={key} className="relative">
+              {kind === 'warrior' ? (
+                <PlayerMark faction={faction} className="size-7" />
+              ) : (
+                <PieceIcon {...{ faction, kind, name }} className="size-7" />
+              )}
+              <svg viewBox="0 0 24 24" className="absolute inset-0" aria-hidden="true">
+                <path d="M3 21L21 3" stroke="#ffffff" strokeWidth={5} />
+                <path d="M3 21L21 3" stroke="#b3261e" strokeWidth={2.5} />
+              </svg>
+            </span>
+          ))}
+        </span>
+      )}
+      {text.filter(Boolean).join('. ')}
+    </span>
   );
 }
 
@@ -136,31 +197,20 @@ function forceOf(view: PlayerView, names: Names, seat: Seat, at: ClearingId, all
   return ally === null ? force : `${force} and ${here[ally] ?? 0} of ${names.seat(ally)}`;
 }
 
-function lossesOf(events: PublicEvent[], seat: Seat, names: Names): string {
-  const pieces = events.flatMap((e) =>
-    e.type === 'piecesRemoved' && e.cause === 'battle' ? e.pieces.filter((p) => p.seat === seat) : [],
-  );
-  const items = events.flatMap((e) =>
-    e.type === 'itemsChanged' && e.seat === seat && e.damaged ? e.ids : [],
-  );
-  const lost = [...Map.groupBy(pieces, (p) => `${p.kind}:${p.name}`).values()].map((same) =>
-    names.pieces({ ...(same[0] as (typeof pieces)[number]), count: sum(same) }),
-  );
-  const parts = [
-    lost.length > 0 && `Lost ${join(lost)}`,
-    items.length > 0 && `Damaged ${count(items.length, 'item')}`,
-  ];
-  return parts.filter(Boolean).join('. ') || 'Lost nothing';
-}
-const sum = (groups: { count: number }[]) => groups.reduce((n, g) => n + g.count, 0);
-
 /** Why it isn't simply what was rolled. */
-function reasonFor({ rolled, capped, extra, ignored }: SideRoll, unarmed = 'No warriors'): string | null {
-  const parts = [
+function reasonsFor(
+  { rolled, capped, extra, ignored }: SideRoll,
+  { strength, unarmed = 'No warriors' }: FactionUi,
+  defenseless: string | null,
+): string[] {
+  const other = extra - (defenseless ? 1 : 0);
+  return [
     capped === 0 && rolled > 0 && `${unarmed}, so no rolled hits`,
-    0 < capped && capped < rolled && `Rolled ${rolled}, only ${capped} can hit`,
-    extra > 0 && `+${extra} extra`,
+    0 < capped &&
+      capped < rolled &&
+      `Rolled ${rolled}, but only ${count(capped, strength ? 'sword' : 'warrior')}`,
+    defenseless && `+1, ${defenseless} is defenseless`,
+    other > 0 && `+${other} extra`,
     ignored > 0 && `−${ignored} ignored`,
-  ].filter(Boolean);
-  return parts.length > 0 ? parts.join(', ') : null;
+  ].filter((reason) => typeof reason === 'string');
 }
