@@ -56,7 +56,7 @@ export function whereToClickNext(stage: Stage, view: PlayerView): string {
     ? `Click a card with a violet edge ${ownCards(card, view)}.`
     : options.every((o) => o.to?.at === 'clearing') && !stage.known.to
       ? 'Click a building on your board, or a clearing, with a violet edge.'
-      : 'Click what has a violet edge on your board.';
+      : `Click ${options.every((o) => o.subject?.type === 'piece' && o.subject.kind === 'building') ? 'a building with' : 'what has'} a violet edge on your board.`;
 }
 
 /** Null when only buttons will do. */
