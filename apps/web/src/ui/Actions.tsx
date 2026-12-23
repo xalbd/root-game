@@ -186,7 +186,7 @@ export function StageBody({ stage, ...body }: Body & { stage: Stage }) {
           <Forecast option={stage.option} you={body.decision.seat} names={names} />
           {warning(stage.option) && <p className="text-sm">{warning(stage.option)}</p>}
           <button type="button" className="btn btn-main w-fit" onClick={() => onGesture({ type: 'confirm' })}>
-            {describeOption(stage.option, names, stage.amount ?? undefined)}
+            <Label text={describeOption(stage.option, names, stage.amount ?? undefined)} />
           </button>
           <ForecastNotes option={stage.option} you={body.decision.seat} names={names} />
         </>
@@ -435,7 +435,7 @@ function ActionList({ decision, names, faction, warning, onGesture }: Body) {
               className={`btn ${isWayOut(action) && byAction.size > 1 ? '' : 'btn-main'}`}
               onClick={() => onGesture({ type: 'pick', picks: { action } })}
             >
-              {says ? describeOption(first, names) : startName(group, faction)}
+              <Label text={says ? describeOption(first, names) : startName(group, faction)} />
             </button>
           );
         })}

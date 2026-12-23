@@ -145,8 +145,8 @@ test('an arrow from a forest starts at the pawn and stops at the rim', () => {
 describe('where warriors stand', () => {
   const three = [0, 1, 2];
   test('up to three of one army stand side by side', () => {
-    expect(besideFirst({ 2: 3 }, three)).toEqual(new Map([[2, [-42, -84]]]));
-    expect(besideFirst({ 1: 3 }, three)).toEqual(new Map([[1, [42, -42]]]));
+    expect(besideFirst({ 2: 3 }, three)).toEqual(new Map([[2, [-39, -78]]]));
+    expect(besideFirst({ 1: 3 }, three)).toEqual(new Map([[1, [39, -39]]]));
     expect(besideFirst({ 0: 1 }, three)).toEqual(new Map([[0, []]]));
   });
   test('more, or those without room beside another army, are a crowd with a number', () => {
@@ -163,7 +163,7 @@ describe('where warriors stand', () => {
     expect(rows(5)).toEqual([0, 0, 1, 1]);
     expect(rows(20)).toEqual([0, 0, 1, 1, 2, 2, 2]);
     expect(rows(3)).toBeUndefined();
-    expect(middleOf(ranksOf({ 0: 5 }, three).get(0))).toBe(42);
+    expect(middleOf(ranksOf({ 0: 5 }, three).get(0))).toBe(39);
   });
   test('a large army leaves the spots of others alone', () => {
     for (const others of [{ 1: 1 }, { 1: 5 }, { 2: 1 }, { 1: 2, 2: 6 }]) {

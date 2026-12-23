@@ -3,7 +3,7 @@ import type { ReactNode } from 'react';
 import { useArrivingAt } from '../lib/arriving.ts';
 import { clearingOfThing, type Thing, thingOf } from '../lib/choose.ts';
 import { foeSpot } from '../lib/drop.ts';
-import type { Place } from './boardGeometry.ts';
+import { type Place, SPOT } from './boardGeometry.ts';
 import { useDrop, useGrab, useHeldFrom } from './useDrag.ts';
 import { Pawn, Rim, WoodenShape } from './Wooden.tsx';
 
@@ -53,7 +53,6 @@ export function MovableWarriors({
   });
   const places = beside?.map((x) => ({ x, row: 0 })) ?? ranks ?? [];
   const front = places.slice(0, Math.max(0, here - 1)).filter((p) => p.row === 0);
-  const ends = [0, ...front.map((p) => p.x)];
   const figures = [
     // Those furthest from the first go first, and arrive last.
     ...places
@@ -72,16 +71,11 @@ export function MovableWarriors({
       {front.map(({ x }) => (
         <ellipse key={x} cx={x} cy={size * 1.08} rx={size} ry={size / 4} fill="#0005" />
       ))}
-      {front.length > 0 && (
-        // Also between them.
-        <rect
-          x={Math.min(...ends)}
-          y={-size}
-          width={Math.max(...ends) - Math.min(...ends)}
-          height={2 * size}
-          fill="transparent"
-        />
-      )}
+      {/* Also beside them, but not over whoever stands between them. */}
+      {front.length > 0 &&
+        [0, ...front.map((p) => p.x)].map((x) => (
+          <rect key={x} x={x - SPOT / 2} y={-size} width={SPOT} height={2 * size} fill="transparent" />
+        ))}
       <ellipse cx={lean * behind * 2} cy={size * 1.08} rx={size + behind * 3} ry={size / 4} fill="#0005" />
       {'data-grab' in grab && (
         <CanRim>
