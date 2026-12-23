@@ -16,6 +16,7 @@ import {
 import {
   type Choice,
   type CountParam,
+  canPress,
   cardOfThing,
   type Draft,
   emptyDraft,
@@ -297,13 +298,14 @@ function TwoLines({ label }: { label: string }) {
 }
 
 function SpreadChoice({
-  stage: { option, param, spread, left, others },
+  stage,
   names,
   warning,
   onGesture,
 }: Pick<Props, 'names' | 'warning' | 'onGesture'> & {
   stage: Extract<Stage, { at: 'spread' }>;
 }) {
+  const { option, param, spread, left, others } = stage;
   const add = (key: string, by: 1 | -1) => onGesture({ type: 'add', key, by });
   // A long list, such as a hand of cards, goes in two columns, so that little of it is out of sight.
   const isLong = spread.length > 4 && spread.every((s) => s.max === 1);
@@ -327,7 +329,7 @@ function SpreadChoice({
                 aria-label={label}
                 className={`btn ${s.value ? 'btn-main' : ''} ${isLong ? 'justify-start' : ''}`}
                 aria-pressed={s.value === 1}
-                disabled={!s.value && left === 0}
+                disabled={!canPress(stage, s)}
                 onClick={() => add(s.key, s.value ? -1 : 1)}
               >
                 {icon}

@@ -34,9 +34,11 @@ export function fightersFor(g: Game, b: Battle, side: SideName): number {
   const own = warriorsAt(g, b.at, b[side]);
   return own + (side === 'attacker' && b.ally !== null ? warriorsAt(g, b.at, b.ally) : 0);
 }
+/** The most that a die shows. */
+const HIGHEST = 3;
 /** The most hits that a side's die can deal (Law 4.3.3.1). */
 export const maxRolled = (g: Game, b: Battle, side: SideName): number =>
-  first(g, b[side], (h, self) => h.maxRolledHits?.(g, self, b)) ?? fightersFor(g, b, side);
+  Math.min(HIGHEST, first(g, b[side], (h, self) => h.maxRolledHits?.(g, self, b)) ?? fightersFor(g, b, side));
 /** Hits that a side adds for certain (Law 4.3.5.1). */
 export const certainHits = (g: Game, b: Battle, side: SideName): NamedHits[] =>
   sourcesOf(g, b[side]).flatMap(({ hooks, self }) => hooks.extraHits?.(g, self, b) ?? []);
@@ -55,19 +57,16 @@ export const battleActionsOf = (g: Game, b: Battle, seat: Seat) =>
     action && (!action.side || b[action.side] === seat) ? [{ action, self }] : [],
   );
 
-/** The most that a die shows. */
-const HIGHEST = 3;
 export function forecastFor(g: Game, attacker: Seat, defender: Seat, at: ClearingId): BattleForecast {
   const b = newBattle(attacker, defender, at);
-  const most = (side: SideName, battle = b) => Math.min(HIGHEST, maxRolled(g, battle, side));
   return {
-    rolled: { attacker: most('attacker'), defender: most('defender') },
+    rolled: { attacker: maxRolled(g, b, 'attacker'), defender: maxRolled(g, b, 'defender') },
     extra: { attacker: certainHits(g, b, 'attacker'), defender: certainHits(g, b, 'defender') },
     defenseless: isDefenseless(g, b),
     swappedBy: highRollTaker(g, b) ?? null,
     helpers: (first(g, attacker, (h, self) => h.mayBorrowFrom?.(g, self, b)) ?? []).map((seat) => ({
       seat,
-      rolled: most('attacker', { ...b, ally: seat }),
+      rolled: maxRolled(g, { ...b, ally: seat }, 'attacker'),
     })),
     mayAmbush: !ignoresAmbush(g, b),
     held: handOf(g, defender).length,

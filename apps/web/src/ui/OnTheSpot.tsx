@@ -4,7 +4,7 @@ import { useHeld } from '../lib/drag.ts';
 import type { Names } from '../lib/names.ts';
 import { isAnsweredOnTheTable } from '../lib/onTable.ts';
 import { StageBody, title } from './Actions.tsx';
-import { aboveBoard, besideClearing } from './besidePoint.ts';
+import { aboveBoard, aboveCards, besideClearing } from './besidePoint.ts';
 import { useIsPhone } from './useIsPhone.ts';
 
 interface Props {
@@ -40,7 +40,7 @@ export function OnTheSpot({ decision, draft, view, names, warning, disabled, onG
       data-asks=""
       data-on-the-spot=""
       className="fixed z-40 grid w-max max-w-72 gap-2 rounded-lg border-2 border-ink bg-parchment p-2.5 shadow-lg"
-      style={usesItems ? aboveBoard(putAt, 4) : besideClearing(putAt, 4)}
+      style={aboveCards(putAt, 4) ?? (usesItems ? aboveBoard(putAt, 4) : besideClearing(putAt, 4))}
     >
       {/* The button of a confirmation already says all of it. */}
       {stage.at !== 'confirm' && <p className="text-sm font-semibold">{title(stage, names, faction)}</p>}

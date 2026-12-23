@@ -142,14 +142,16 @@ export async function choose(player: Person) {
   for (let click = 0; click < MAX_CLICKS && player.choices === choices; click++) {
     let names: string[] = [];
     await expect(async () => {
-      names = await actions.getByRole('button').evaluateAll((buttons) =>
-        buttons
-          .filter((b) => !b.matches(':disabled, [aria-pressed=true]'))
+      names = await actions.getByRole('button').evaluateAll((buttons) => {
+        // When enough has been chosen, another click would only exchange it.
+        const isDone = buttons.some((b) => /All chosen\./.test(b.closest('fieldset')?.textContent ?? ''));
+        return buttons
+          .filter((b) => !b.matches(`:disabled, ${isDone ? '[aria-pressed]' : '[aria-pressed=true]'}`))
           .map((b) => b.getAttribute('aria-label') ?? b.textContent ?? '')
           .filter(
             (name) => !/^(Undo|Ask to undo|Back|Cancel|Fewer: .*|Hide the list of choices)$/.test(name),
-          ),
-      );
+          );
+      });
       expect(names.length > 0 || player.choices > choices, 'something to press').toBe(true);
     })
       .toPass({ timeout: 15_000 })

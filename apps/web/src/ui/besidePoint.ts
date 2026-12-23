@@ -31,6 +31,14 @@ export function besideClearing(point: Point, gap: number): CSSProperties {
   return besidePoint(point, gap);
 }
 
+/** Beside the map and above the player's cards, because they are what is asked about. Null for any other point. */
+export function aboveCards(point: Point, gap: number): CSSProperties | null {
+  const cards = document.querySelector('[data-part="cards"]')?.getBoundingClientRect();
+  if (!cards || !contains(cards, point)) return null;
+  const beside = (theMap()?.right ?? 0) + 2 * gap;
+  return { left: Math.min(beside, innerWidth - 8 - widest()), bottom: innerHeight - cards.top + gap };
+}
+
 /** Above the player's own board, because the answer is on it. */
 export function aboveBoard(point: Point, gap: number): CSSProperties {
   const board = document.querySelector('[data-own-board]')?.getBoundingClientRect();

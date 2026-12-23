@@ -391,6 +391,14 @@ describe('who decides', () => {
     ]);
     expect(battleOptions(s.g, 1)[0]?.battle?.cards).toEqual([{ seat: 0, card: 'sappers-1' }]);
   });
+  test('a large army still rolls at most 3, which is what everybody reads', () => {
+    const s = fight((x) => {
+      put(x, 0, 'warrior', 'b2', 6);
+      put(x, 1, 'warrior', 'b2', 2);
+      deal(x, 1, 'make-sword-1');
+    });
+    expect(s.view(null).battle?.most).toEqual({ attacker: 3, defender: 2 });
+  });
   test('the battle in progress is public, and gone afterwards', () => {
     const s = fight((x) => {
       put(x, 0, 'warrior', 'b2', 2);
