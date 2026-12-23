@@ -11,7 +11,9 @@ import {
   CLEARING,
   clearingRim,
   LABEL_HEIGHT,
+  middleOf,
   type Point,
+  ranksOf,
   SLOT,
   slotSpots,
   spotFor,
@@ -69,6 +71,7 @@ export function Clearing({
   const armies = armiesOf(view);
   const size = warriorSize(armies.length);
   const apart = besideFirst(clearing.warriors, armies);
+  const ranks = ranksOf(clearing.warriors, armies);
   const pawns = pawnsAt(view, clearing.id);
   const present = view.seats.flatMap(({ seat }) => {
     const pieces = piecesOf(clearing, seat, names);
@@ -148,6 +151,7 @@ export function Clearing({
                   size={size}
                   lean={crowdLean(x, armies.length)}
                   beside={apart.get(seat)}
+                  ranks={ranks.get(seat)}
                 />
               </Foe>
             )}
@@ -162,7 +166,7 @@ export function Clearing({
         return (
           n > 1 &&
           !apart.has(seat) && (
-            <g key={seat} pointerEvents="none" transform={`translate(${x} ${y})`}>
+            <g key={seat} pointerEvents="none" transform={`translate(${x + middleOf(ranks.get(seat))} ${y})`}>
               <CrowdCount {...{ seat, size }} at={thing} count={n} />
             </g>
           )

@@ -69,6 +69,53 @@ export function besideFirst(warriors: Record<Seat, number | undefined>, all: Sea
   }
   return result;
 }
+
+/** Where a warrior stands from the first of its army. Row 0 is in front, and those behind look between its figures. */
+export interface Place {
+  x: number;
+  row: number;
+}
+/** Everyone past this many is only in the number: the clearing is full by then. */
+const RANKED = 9;
+/**
+ * The others of an army that is too large to tell apart, in rows over the free spots beside its first figure, so that
+ * ten warriors look like more than four. The largest army chooses first. One without a free spot isn't in the result.
+ */
+export function ranksOf(warriors: Record<Seat, number | undefined>, all: Seat[]): Map<Seat, Place[]> {
+  const apart = besideFirst(warriors, all);
+  const step = (STEP.figures * warriorSize(all.length)) / ARMIES.few.size;
+  const here = all.filter((seat) => (warriors[seat] ?? 0) > 0);
+  const taken = here.flatMap((seat) => [0, ...(apart.get(seat) ?? [])].map((x) => x + spotFor(seat, all).x));
+  const result = new Map<Seat, Place[]>();
+  for (const seat of here.toSorted((a, b) => (warriors[b] ?? 0) - (warriors[a] ?? 0))) {
+    const n = Math.min(warriors[seat] ?? 0, RANKED);
+    if (apart.has(seat)) continue;
+    const { x } = spotFor(seat, all);
+    const front = [0];
+    for (const way of x > 0 ? [-1, 1] : [1, -1]) {
+      for (let i = 1; front.length < Math.min(n, APART); i++) {
+        const spot = x + way * i * step;
+        if (Math.abs(spot) > STEP.edge || taken.some((t) => Math.abs(t - spot) < step - 1)) break;
+        front.push(way * i * step);
+        taken.push(spot);
+      }
+    }
+    if (front.length === 1) continue;
+    const between = front
+      .toSorted((a, b) => a - b)
+      .slice(1)
+      .map((right) => right - step / 2);
+    const places = [front, between, front].flatMap((xs, row) => xs.map((x) => ({ x, row })));
+    result.set(seat, places.slice(1, n));
+  }
+  return result;
+}
+/** Where the number of such an army goes: in the middle of its front row. */
+export function middleOf(ranks: Place[] = []): number {
+  const front = [0, ...ranks.filter((p) => p.row === 0).map((p) => p.x)];
+  return (Math.min(...front) + Math.max(...front)) / 2;
+}
+
 export const SLOT = 34;
 export const slotSpots = (slots: number): Point[] =>
   Array.from({ length: slots }, (_, i) => ({ x: (i - (slots - 1) / 2) * (SLOT + 9), y: ROWS.slots }));
