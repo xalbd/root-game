@@ -29,6 +29,7 @@ React, Tailwind and an SVG board. The server's `PlayerView` is the only source o
 - `src/art` has our own drawings for styles: the torn parchment of `.board-box`, and the twigs in the bars of a turn.
 - Official pictures are in `public/art`, and `lib/art.ts` finds them. The faction figures are traced into each `icons.ts`. Always have the same in words, for screen readers and in
   case a picture doesn't load.
+- `ui/JustNow.tsx` tells whoever is waiting what was done last, with a picture of the card it was about.
 - `lib/lastDeed.ts` finds where the last action on the map was, and `ui/LastDeed.tsx` marks it for whoever is waiting.
 - `ui/Motions.tsx` draws pieces, and `ui/CardMotions.tsx` cards, on their way over a table that already shows the result. `lib/motion.ts` gets them from the
   log, from which the server has taken what this viewer may not know. Never fill in a hidden card from anywhere else.

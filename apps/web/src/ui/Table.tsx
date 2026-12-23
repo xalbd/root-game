@@ -24,6 +24,7 @@ import { GameOver } from './GameOver.tsx';
 import { HeldThing } from './HeldThing.tsx';
 import { HowToPlay, HowToPlayButton } from './HowToPlay.tsx';
 import { Inspector } from './Inspector.tsx';
+import { JustNow } from './JustNow.tsx';
 import { PersonalLink, RoomLink } from './Links.tsx';
 import { Log } from './Log.tsx';
 import { MapPanel } from './MapPanel.tsx';
@@ -34,7 +35,6 @@ import { OnTheSpot } from './OnTheSpot.tsx';
 import { OwnBoard } from './OwnBoard.tsx';
 import { OwnCards } from './OwnCards.tsx';
 import { PhoneTabs, type Tab } from './PhoneTabs.tsx';
-import { PlayerMark } from './PlayerMark.tsx';
 import { Question } from './Question.tsx';
 import { Recap } from './Recap.tsx';
 import { canRejoin, RejoinPrompt, RejoinWaiting } from './Rejoin.tsx';
@@ -50,7 +50,6 @@ import { useIsPhone } from './useIsPhone.ts';
 import { useKeepFocus } from './useKeepFocus.ts';
 import { useTight } from './useTight.ts';
 import { WhyNotHere } from './WhyNot.tsx';
-import { WithCards } from './WithCards.tsx';
 
 const onThing = (thing: Thing) => gesture({ type: 'thing', thing });
 
@@ -137,6 +136,8 @@ export function Table({ room, view: current }: { room: RoomState; view: PlayerVi
   const isOver = view.winners.length > 0 && !past;
   // The piles stay low for as long as the battle is shown, so that what is below them keeps its room.
   const hasTray = !isPhone && !isOver && (view.battle !== null || fought !== null);
+  const latest = groups.findLast((g) => g.kind !== 'turn');
+  const justNow = !settingUp && !hasTray && latest?.lines.some((l) => !l.undone) ? latest : null;
   // The battle and the question then fill the column. The tray says what the log would.
   const isFighting = hasTray && view.battle !== null && decision !== undefined;
   const own = isPhone ? undefined : view.seats.find((s) => s.seat === view.you);
@@ -210,13 +211,17 @@ export function Table({ room, view: current }: { room: RoomState; view: PlayerVi
         </>
       ) : (
         <div className="flex flex-wrap items-start justify-between gap-2">
-          {!settingUp && !hasTray && (
-            <JustNow group={groups.findLast((g) => g.kind !== 'turn')} view={view} />
-          )}
+          {justNow && <JustNow group={justNow} view={view} />}
           <p tabIndex={-1} className="text-sm text-muted outline-none">
             {view.you === null
               ? 'You are watching this game.'
-              : `Nothing for you to do right now.${settingUp ? '' : untilYourTurn(view, names)}`}
+              : [
+                  // The news needs the room, and the bar on top says who plays.
+                  <span key="now" className={justNow ? 'lg:sr-only' : ''}>
+                    Nothing for you to do right now.
+                  </span>,
+                  settingUp ? '' : untilYourTurn(view, names),
+                ]}
           </p>
           {isPhone && undo}
           {view.you !== null && view.turn.seat !== view.you && !settingUp && (
@@ -394,29 +399,6 @@ function TopBar({ room, undo }: { room: RoomState; undo: ReactNode }) {
         </div>
       </div>
     </header>
-  );
-}
-
-/** What somebody did last, in large print for whoever is waiting. The map shows where. */
-function JustNow({ group, view }: { group: LogGroup | undefined; view: PlayerView }) {
-  if (!group) return null;
-  const faction = view.seats.find((s) => s.seat === group.seat)?.faction;
-  const lines = group.lines.filter((l) => !l.undone);
-  if (lines.length === 0) return null;
-  return (
-    <div data-just-now="" className="flex w-full items-start gap-2">
-      {faction && <PlayerMark faction={faction} className="size-8" />}
-      <div className="grid min-w-0 flex-1 gap-0.5">
-        <h3 className="text-xs font-semibold text-muted">Just now</h3>
-        {/* A long battle has a tray of its own, and the log has the rest. */}
-        {lines.slice(0, 3).map(({ text }, i) => (
-          // biome-ignore lint/suspicious/noArrayIndexKey: two lines can say the same
-          <p key={i} className={i === 0 ? 'leading-snug font-semibold' : 'line-clamp-2 text-sm leading-snug'}>
-            <WithCards text={text} />
-          </p>
-        ))}
-      </div>
-    </div>
   );
 }
 

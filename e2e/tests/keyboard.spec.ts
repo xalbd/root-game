@@ -30,7 +30,7 @@ test('after each choice the keyboard focus is on the next question', async ({ me
   await expect(cats.actions).toContainText('You have 2 actions left.');
   await expect(title).toBeFocused();
   await change(players, () => press('End turn'));
-  await expect(cats.actions.getByText('Nothing for you to do right now.')).toBeFocused();
+  await expect(cats.actions.locator('p', { hasText: 'Nothing for you to do right now.' })).toBeFocused();
   // The other player's focus was never in the panel, so it stays where it was.
   await expect(birds.banner).toContainText('Your turn');
 });
