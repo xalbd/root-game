@@ -7,6 +7,7 @@ import { gesture } from '../lib/store.ts';
 import { useAsked } from './board/useAsked.ts';
 import {
   armiesOf,
+  besideFirst,
   type Point,
   SLOT,
   slotSpots,
@@ -39,14 +40,20 @@ export function HitPieces({ view, names, id, at }: Props) {
     ) : null;
   };
   const armies = armiesOf(view);
+  const apart = besideFirst(clearing.warriors, armies);
+  // Rings of figures side by side only just touch.
+  const size = warriorSize(armies.length) * 2 - (apart.size > 0 ? 8 : 0);
   const tokens = grouped(clearing.tokens);
   const inRow = tokenSpots([...tokens, ...pawnsAt(view, id).map(() => ({ count: 1 }))]);
   const slots = slotSpots(clearing.slots);
   return (
     <g transform={`translate(${at.x} ${at.y})`}>
-      {armies.map((seat) =>
-        target({ type: 'warrior', seat }, spotFor(seat, armies), warriorSize(armies.length) * 2, null),
-      )}
+      {armies.flatMap((seat) => {
+        const [spot, others] = [spotFor(seat, armies), apart.get(seat)];
+        const at = (x: number, nth: number | null) =>
+          target({ type: 'warrior', seat }, { x: spot.x + x, y: spot.y }, size, nth);
+        return others ? [0, ...others].map(at) : [at(0, null)];
+      })}
       {tokens.map(({ seat, name }, i) =>
         target({ type: 'piece', seat, kind: 'token', name }, inRow[i], TOKEN, null),
       )}

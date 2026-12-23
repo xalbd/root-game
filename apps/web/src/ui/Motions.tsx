@@ -3,7 +3,17 @@ import type { PublicLogEntry } from '@root/protocol';
 import { type CSSProperties, useEffect, useRef, useState } from 'react';
 import { wasDropped } from '../lib/drag.ts';
 import { type Motion, motionsSince } from '../lib/motion.ts';
-import { armiesOf, type Layout, type Point, ROWS, SLOT, slotSpots, spotFor, TOKEN } from './boardGeometry.ts';
+import {
+  armiesOf,
+  besideFirst,
+  type Layout,
+  type Point,
+  ROWS,
+  SLOT,
+  slotSpots,
+  spotFor,
+  TOKEN,
+} from './boardGeometry.ts';
 import { Count } from './Movable.tsx';
 import { PieceShape } from './PieceIcon.tsx';
 import { Pawn, WoodenShape } from './Wooden.tsx';
@@ -69,7 +79,11 @@ export function Motions({ map, view, layout, log }: Props) {
               className={`motion-${type}`}
               style={style}
             >
-              <Moving motion={motion} faction={view.seats.find((s) => s.seat === seat)?.faction ?? ''} />
+              <Moving
+                motion={motion}
+                faction={view.seats.find((s) => s.seat === seat)?.faction ?? ''}
+                beside={besideFirst({ [seat]: motion.count }, armiesOf(view)).get(seat)}
+              />
             </g>
           );
         });
@@ -98,15 +112,23 @@ export function Motions({ map, view, layout, log }: Props) {
 
 const inClearing = (clearing: string): Location => ({ at: 'clearing', clearing });
 
-function Moving({ motion: { kind, name, count }, faction }: { motion: Motion; faction: string }) {
+interface MovingProps {
+  motion: Motion;
+  faction: string;
+  /** Where the others of a few warriors go, next to the first. */
+  beside: number[] | undefined;
+}
+function Moving({ motion: { kind, name, count }, faction, beside }: MovingProps) {
   switch (kind) {
     case 'warrior':
       return (
         <>
-          <g transform="scale(21)">
-            <WoodenShape faction={faction} />
-          </g>
-          {count > 1 && <Count n={count} size={21} />}
+          {[...(beside ?? []), 0].map((x) => (
+            <g key={x} transform={`translate(${x} 0) scale(21)`}>
+              <WoodenShape faction={faction} />
+            </g>
+          ))}
+          {count > 1 && !beside && <Count n={count} size={21} />}
         </>
       );
     case 'pawn':

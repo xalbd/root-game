@@ -14,6 +14,12 @@ export function useGrab(thing: Thing, from: Thing | null = null) {
   return can && !looking ? { 'data-grab': thing, 'data-from': from ?? undefined } : {};
 }
 
+/** How many of these are in the player's hand, so that they don't seem to be here as well. */
+export const useHeldFrom = (thing: Thing, from: Thing) =>
+  useHeld(({ held }) =>
+    held?.grab.thing === thing && held.grab.from === from ? (held.amount?.value ?? 1) : 0,
+  );
+
 /** Whether what is held can go here, and whether it is right above. */
 export const useDropState = (spot: Spot) =>
   useHeld(({ held }) => (held?.over === spot ? 'over' : held?.spots.has(spot) ? 'legal' : undefined));
