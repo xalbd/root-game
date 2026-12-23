@@ -203,7 +203,15 @@ export function question(
       const pile = place && !saysPile(label, place) ? ` (${place})` : '';
       const isPiece = example.subject?.type === 'piece' || example.subject?.type === 'warrior';
       const isQuest = example.subject?.type === 'card' && findQuest(example.subject.card) !== undefined;
-      const which = isQuest ? 'which quest' : isCard ? 'which card' : isPiece ? 'which piece' : 'which one';
+      const which = isQuest
+        ? 'which quest'
+        : isCard
+          ? 'which card'
+          : isBuilding
+            ? 'which building'
+            : isPiece
+              ? 'which piece'
+              : 'which one';
       return `${bare(label)}${to ? ` ${from ? 'to' : 'in'} ${to}` : pile}: ${which}?`;
     }
     default: {

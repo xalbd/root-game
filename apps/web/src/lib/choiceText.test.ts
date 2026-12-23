@@ -83,7 +83,7 @@ test('a building asks for its clearing too, unless that was clicked first', () =
   );
   const known = { to: 'clearing:c1' };
   const named = { ...names, clearing: () => 'Fox 1' } as unknown as Names;
-  expect(question('subject', known, choices, 'Revolt', named)).toBe('Revolt in Fox 1: which one?');
+  expect(question('subject', known, choices, 'Revolt', named)).toBe('Revolt in Fox 1: which building?');
 });
 
 test('two ways of the same thing are asked in the question, and the buttons are short', () => {
