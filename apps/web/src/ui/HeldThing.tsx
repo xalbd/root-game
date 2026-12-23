@@ -27,9 +27,13 @@ export function HeldThing({ view, names }: { view: PlayerView; names: Names }) {
   return (
     <>
       <div
+        // The pointer then has the look of this. A style for everything on the page takes long to apply.
+        ref={(it) => {
+          if (it && held.pointer !== null && !returning) capture(it, held.pointer);
+        }}
         aria-hidden="true"
         data-held={returning ? undefined : grab.thing}
-        className="pointer-events-none fixed top-0 left-0 z-50 will-change-transform motion-reduce:transition-none!"
+        className="pointer-events-none fixed top-0 left-0 z-50 cursor-grabbing will-change-transform motion-reduce:transition-none!"
         style={{
           transform: `translate(${at.x}px, ${at.y}px)`,
           transition: returning ? `transform ${RETURN_MS}ms ease-out` : undefined,
@@ -51,6 +55,15 @@ export function HeldThing({ view, names }: { view: PlayerView; names: Names }) {
       {!returning && held.byClick && <AmountControl held={held} />}
     </>
   );
+}
+
+function capture(it: Element, pointer: number) {
+  if (it.hasPointerCapture?.(pointer)) return;
+  try {
+    it.setPointerCapture?.(pointer);
+  } catch {
+    // It was let go in the meantime.
+  }
 }
 
 function Tag({ held, view, names }: { held: Held; view: PlayerView; names: Names }) {

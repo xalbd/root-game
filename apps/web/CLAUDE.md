@@ -54,6 +54,8 @@ React, Tailwind and an SVG board. The server's `PlayerView` is the only source o
 - A hand that was shown to you stays in sight until you close it or have had a whole turn since (`ui/ShownHands.tsx`). It lies in the column with
   the log, because the map keeps its size.
 - `index.html` says so and reloads the page for up to a minute and a half if a script or style is missing, which happens for a moment while a new version goes live.
+- Never style `*`, or everything on the page, while something is held: with thousands of shapes on the map that stops the browser for a
+  moment. `ui/HeldThing.tsx` captures the pointer instead, which also gives it its look.
 - Holding something, by dragging or by a click, picks the same options as the buttons, so don't tie a choice to a button.
   `lib/drop.ts` says where something can go, from the options alone, `lib/drag.ts` follows the pointer, and
   `ui/OnTheSpot.tsx` asks what is still open, unless the map, the hand or the board can answer it. To make something draggable or a place to drop, spread

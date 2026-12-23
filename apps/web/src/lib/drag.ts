@@ -20,6 +20,8 @@ export interface Held {
   over: Spot | null;
   /** By a click, so that no button is held down. */
   byClick: boolean;
+  /** The mouse, pen or finger that drags it. */
+  pointer: number | null;
   /** How many of them, if there is a choice. */
   amount: { value: number; min: number; max: number } | null;
   /** Where it was picked up, on the screen. */
@@ -102,7 +104,7 @@ export function listenForDrags(): () => void {
     if (useRoom.getState().draft !== before) useRoom.setState({ draft: before });
   };
   /** False if it can't go anywhere. */
-  const pickUp = (grab: Grab, start: Point, at: Point, byClick: boolean): boolean => {
+  const pickUp = (grab: Grab, start: Point, at: Point, pointer: number | null): boolean => {
     const decision = openDecision();
     const spots = decision && spotsFor(decision, grab);
     if (!decision || !spots?.size) return false;
@@ -112,8 +114,20 @@ export function listenForDrags(): () => void {
     const amounts = amountsOf(decision, grab);
     // All of them, as when a hand sweeps up a stack.
     const amount = amounts && { ...amounts, value: amounts.max };
+    const byClick = pointer === null;
     const over = byClick ? null : spotAt(at, spots);
-    hold({ grab, decisionId: decision.id, spots, over, start, at, byClick, amount, returning: false });
+    hold({
+      grab,
+      decisionId: decision.id,
+      spots,
+      over,
+      start,
+      at,
+      byClick,
+      pointer,
+      amount,
+      returning: false,
+    });
     return true;
   };
   const putDown = (held: Held, spot: Spot, at: Point) => {
@@ -166,7 +180,7 @@ export function listenForDrags(): () => void {
       }
     }
     // The click goes on, to say what else can be done with it.
-    if (grab) pickUp(grab, start, at, true);
+    if (grab) pickUp(grab, start, at, null);
   };
 
   const onDown = (e: PointerEvent) => {
@@ -188,7 +202,8 @@ export function listenForDrags(): () => void {
     const { grab, start, isTouch } = pressed;
     if (Math.hypot(at.x - start.x, at.y - start.y) < MIN_DISTANCE) return;
     // Fingers scroll the hand instead.
-    if (!grab || (isTouch && cardOfThing(grab.thing)) || !pickUp(grab, start, at, false)) pressed = null;
+    if (!grab || (isTouch && cardOfThing(grab.thing)) || !pickUp(grab, start, at, e.pointerId))
+      pressed = null;
   };
   const onUp = (e: PointerEvent) => {
     if (e.pointerId !== pressed?.pointer) return;

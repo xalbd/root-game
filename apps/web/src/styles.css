@@ -320,6 +320,7 @@ svg:not([data-in-forests]) > g > .forest-names {
 /* Whatever can be dragged. Fingers scroll the hand, so there only pieces can be dragged. */
 [data-grab]:not(:disabled) {
   cursor: grab;
+  user-select: none;
 }
 [data-grab]:not([data-grab^="card:"]) {
   touch-action: none;
@@ -334,11 +335,6 @@ svg:not([data-in-forests]) > g > .forest-names {
 }
 [data-dropping="over"]:not(svg, svg *) {
   background: light-dark(#ffffff, #33404b);
-}
-body:has([data-held]) *,
-body:has([data-held]) [data-grab] {
-  cursor: grabbing;
-  user-select: none;
 }
 
 .phase-now {

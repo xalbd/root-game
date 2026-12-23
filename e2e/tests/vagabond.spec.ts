@@ -37,7 +37,8 @@ test('four players see how everyone stands, and the Vagabond slips out of the fo
   for (const p of others)
     await expect(p.banner).toContainText('Waiting on Eve: deciding whether to slip away');
   await change(players, () => loner.clearing('Fox 6').click());
-  for (const p of players) await expect(p.log).toContainText('Eve moved their pawn from a forest to Fox 6.');
+  for (const p of players)
+    await expect(p.log).toContainText(/Eve moved their pawn from forest [A-G] to Fox 6\./);
 
   await untilActing(loner, players);
   await change(players, () => loner.button(/^Explore the ruin/).click());
