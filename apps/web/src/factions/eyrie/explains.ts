@@ -23,3 +23,11 @@ export const explains: Record<string, Explained> = {
     law: '7.5.2.4',
   },
 };
+
+/** What the parts of the board are for. */
+export const parts: Record<string, Explained> = {
+  roosts: {
+    text: 'Every Evening you score the number on the last space without a roost. Each roost on the map uncovers one more. A clearing holds only one.',
+    law: '7.6.1',
+  },
+};

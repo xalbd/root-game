@@ -6,6 +6,7 @@ import { BoardAction, MoveOn } from '../../ui/board/BoardAction.tsx';
 import { BoardPart } from '../../ui/board/BoardPart.tsx';
 import { BoardPiece } from '../../ui/board/BoardPiece.tsx';
 import { CraftedBox } from '../../ui/board/CraftedBox.tsx';
+import { Heading } from '../../ui/board/Heading.tsx';
 import { Phase } from '../../ui/board/Phase.tsx';
 import { ExtraCardMark, spaceState, TrackSpace } from '../../ui/board/TrackSpace.tsx';
 import { CardBack } from '../../ui/CardBack.tsx';
@@ -63,7 +64,9 @@ export function AllianceBoard({ seat, phase, onCard }: PanelProps) {
           aria-label="Supply"
           className="board-box flex items-center justify-evenly px-1.5 pt-0.5 pb-1.5"
         >
-          <h3 className="font-heading text-sm">Supply</h3>
+          <Heading part="supply" className="text-sm">
+            Supply
+          </Heading>
           <BoardPiece
             seat={seat.seat}
             faction={seat.faction}
@@ -97,7 +100,9 @@ function Supporters({ seat }: { seat: SeatView }) {
       aria-label="Supporters"
       className="board-box flex flex-col items-center justify-between px-1 pb-1.5 text-xs"
     >
-      <h3 className="font-heading text-sm leading-5">Supporters</h3>
+      <Heading part="supporters" className="text-sm leading-5">
+        Supporters
+      </Heading>
       <p title={capacity === null ? 'With a base there is no limit' : 'More fit once you have a base'}>
         {held}
         {capacity !== null && ` of ${capacity}`}
@@ -128,7 +133,9 @@ function Supporters({ seat }: { seat: SeatView }) {
 function Bases({ seat }: { seat: SeatView }) {
   return (
     <BoardPart aria-label="Bases" className="board-box flex items-center gap-2.5 px-2 py-1">
-      <h3 className="font-heading text-sm">Bases</h3>
+      <Heading part="bases" className="text-sm">
+        Bases
+      </Heading>
       {SUITS.map((suit) => {
         const name = `base-${suit}`;
         const isLeft = (seat.supply[name] ?? 0) > 0;
@@ -164,10 +171,11 @@ function Officers({ seat, left }: { seat: SeatView; left: number | null }) {
     <BoardPart
       {...drop}
       aria-label="Officers"
-      title="Each allows one military operation every Evening"
       className="board-box flex min-w-0 items-center gap-2 px-2 py-1 text-xs"
     >
-      <h3 className="font-heading text-sm">Officers</h3>
+      <Heading part="officers" className="text-sm">
+        Officers
+      </Heading>
       <span className="sr-only">
         {seat.boxed}
         {left !== null && `, operations left: ${left}`}
@@ -191,7 +199,9 @@ function SympathyTrack({ seat }: { seat: SeatView }) {
   const { cost: costs, points: allPoints } = SYMPATHY_TRACK;
   return (
     <BoardPart aria-label="Sympathy" className="board-box flex items-center py-0.5 pr-1 pl-2">
-      <h3 className="w-16 font-heading text-sm">Sympathy</h3>
+      <Heading part="sympathy" className="w-16 text-sm">
+        Sympathy
+      </Heading>
       <ol className="flex flex-1">
         {allPoints.map((points, i) => {
           const cost = count(costs[i] ?? 0, 'card');

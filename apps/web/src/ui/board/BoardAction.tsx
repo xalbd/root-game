@@ -1,6 +1,4 @@
-import type { Unavailable } from '@root/engine';
 import { type ReactNode, useId } from 'react';
-import type { Explained } from '../../factions/types.ts';
 import { isNextStep, type Thing, thingOf } from '../../lib/choose.ts';
 import { actionSpot } from '../../lib/drop.ts';
 import { gesture } from '../../lib/store.ts';
@@ -8,6 +6,7 @@ import { useLookingOnly } from '../lookingOnly.ts';
 import { useDrop } from '../useDrag.ts';
 import { useExplained } from './boardFaction.ts';
 import { type Order, Step } from './Step.tsx';
+import { Tip } from './Tip.tsx';
 import { useAction, useAsked } from './useAsked.ts';
 
 const pick = (picks: { action: string } | { id: string }) => {
@@ -78,37 +77,6 @@ export function BoardAction({
     </span>
   );
 }
-
-/** Why it can't be done comes at once. What it does waits a moment, so as not to be in the way of who knows. */
-function Tip({
-  id,
-  reason,
-  note,
-  explained,
-}: {
-  id: string;
-  reason?: Unavailable;
-  note?: string;
-  explained?: Explained;
-}) {
-  return (
-    <span id={id} role="tooltip" className={`board-tip ${reason || note ? '' : 'board-tip-late'}`}>
-      {note && <span className="block">{note}</span>}
-      {reason && <TipLine text={reason.reason} law={reason.lawRef} />}
-      {explained && (
-        <span className={reason || note ? 'font-normal text-muted' : ''}>
-          <TipLine {...explained} />
-        </span>
-      )}
-    </span>
-  );
-}
-
-const TipLine = ({ text, law }: Explained) => (
-  <span className="block">
-    {text} {/^\d/.test(law) && <span className="whitespace-nowrap opacity-80">(Law {law})</span>}
-  </span>
-);
 
 /** Whatever goes on with the turn without doing anything else, such as ending it. */
 export function MoveOn({

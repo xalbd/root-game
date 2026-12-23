@@ -23,3 +23,12 @@ test.each(OFFERED_FACTIONS)('what the actions of the %s do is explained, from th
     expect(law.split('.')[0]).toBe(LAW_CHAPTER[id]);
   }
 });
+
+test.each(OFFERED_FACTIONS)(
+  'what the parts of the board of the %s are for is explained, with its Law',
+  (id) => {
+    const { parts = {} } = factionUi(id);
+    expect(Object.keys(parts)).not.toEqual([]);
+    for (const { law } of Object.values(parts)) expect(['4', LAW_CHAPTER[id]]).toContain(law.split('.')[0]);
+  },
+);

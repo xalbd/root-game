@@ -5,6 +5,7 @@ import { CardIcon } from '../../ui/icons.tsx';
 import { Next } from '../../ui/Next.tsx';
 import { SupplyPiece } from '../../ui/PieceIcon.tsx';
 import type { PanelProps } from '../types.ts';
+import { parts } from './explains.ts';
 
 export const SUITS: Suit[] = ['fox', 'rabbit', 'mouse'];
 
@@ -14,7 +15,7 @@ export function AllianceStrip({ seat, places, clearing }: PanelProps) {
   const total = sympathy.placed + (seat.supply.sympathy ?? 0);
   return (
     <div className="grid grid-cols-[minmax(0,1fr)] gap-1">
-      <ul aria-label="Bases" className="flex gap-1 text-xs">
+      <ul aria-label="Bases" title={parts.bases?.text} className="flex gap-1 text-xs">
         {SUITS.map((suit) => {
           const at = places.find((p) => p.name === `base-${suit}`)?.at;
           return (
@@ -37,7 +38,9 @@ export function AllianceStrip({ seat, places, clearing }: PanelProps) {
       </ul>
       <div className="flex items-center gap-1.5 text-xs">
         <SupplyPiece seat={seat.seat} faction="alliance" kind="token" name="sympathy" />
-        <span className="font-medium">Sympathy</span>
+        <span className="font-medium" title={parts.sympathy?.text}>
+          Sympathy
+        </span>
         <span className="sr-only">
           {sympathy.placed} of {total} placed
         </span>

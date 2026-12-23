@@ -1,7 +1,7 @@
 import type { MarquiseSummary } from '@root/engine';
 import type { FactionUi } from '../types.ts';
 import { MarquiseBoard } from './Board.tsx';
-import { explains } from './explains.ts';
+import { explains, parts } from './explains.ts';
 import { ANVIL, CASTLE, FIGURE, HANDSHAKE, LOGS, SAW, WOODEN } from './icons.ts';
 import { MarquiseDetails, MarquiseStrip } from './Panel.tsx';
 
@@ -64,6 +64,7 @@ export const marquise: FactionUi = {
         ]
       : [{ name: 'The keep is gone', text: "Field Hospitals can't be used any more" }],
   explains,
+  parts,
   basics: [
     {
       title: 'Points',

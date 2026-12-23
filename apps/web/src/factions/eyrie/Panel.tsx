@@ -11,6 +11,7 @@ import { SuitIcon } from '../../ui/icons.tsx';
 import { PieceIcon } from '../../ui/PieceIcon.tsx';
 import { useDrop } from '../../ui/useDrag.ts';
 import type { PanelProps } from '../types.ts';
+import { explains } from './explains.ts';
 import { OrderSuit } from './OrderSuit.tsx';
 import { STUCK, StuckMark } from './StuckMark.tsx';
 import { COLUMNS, LEADERS } from './words.ts';
@@ -33,7 +34,9 @@ export function EyrieStrip({ seat, onCard }: PanelProps) {
             isCurrent={column === current}
             isDone={decree[column].length > 0 && decree[column].every((o) => o.done)}
           >
-            <h4 className="text-center text-xs leading-tight font-semibold">{COLUMNS[column]}</h4>
+            <h4 title={explains[column]?.text} className="text-center text-xs leading-tight font-semibold">
+              {COLUMNS[column]}
+            </h4>
             {decree[column].length > ROOM_FOR_ORDERS ? (
               <Tally orders={decree[column]} />
             ) : (

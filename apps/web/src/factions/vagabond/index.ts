@@ -3,7 +3,7 @@ import { count } from '../../lib/names.ts';
 import type { FactionUi } from '../types.ts';
 import { VagabondBoard } from './Board.tsx';
 import { VagabondDetails } from './Details.tsx';
-import { explains } from './explains.ts';
+import { explains, parts } from './explains.ts';
 import { FIGURE, WOODEN } from './icons.ts';
 import { VagabondStrip } from './Strip.tsx';
 import { SPECIAL, sentence } from './words.ts';
@@ -97,6 +97,7 @@ export const vagabond: FactionUi = {
     return character ? [nimble, SPECIAL[character]] : [nimble];
   },
   explains,
+  parts,
   basics: [
     {
       title: 'Points',

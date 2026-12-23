@@ -22,3 +22,17 @@ export const explains: Record<string, Explained> = {
   },
   extraAction: { text: 'Spend a bird card to take one more action this turn.', law: '6.5' },
 };
+
+/** What the parts of the board are for. */
+export const parts: Record<string, Explained> = {
+  cost: { text: 'The wood it takes to place a building from the column below.', law: '6.5.4' },
+  sawmill: {
+    text: 'Each places 1 wood in its clearing at the start of your turn. Wood pays for buildings.',
+    law: '6.4',
+  },
+  workshop: { text: 'Each works once a turn when you craft, for the suit of its clearing.', law: '6.2.1' },
+  recruiter: {
+    text: 'Recruiting places a warrior at each. With enough of them on the map you also draw more cards in the Evening.',
+    law: '6.5.3',
+  },
+};

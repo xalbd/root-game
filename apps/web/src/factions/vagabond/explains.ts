@@ -40,3 +40,35 @@ export const explains: Record<string, Explained> = {
     ]),
   ),
 };
+
+/** What the parts of the board are for. */
+export const parts: Record<string, Explained> = {
+  crafted: {
+    text: 'Crafted cards with a lasting effect, at most one of each. Items go to the satchel.',
+    law: '4.1.3',
+  },
+  satchel: {
+    text: 'The items you can use. Using one turns it face down, and some turn up again every Birdsong.',
+    law: '9.2.5',
+  },
+  damaged: {
+    text: 'Every hit you take damages an item. It is of no use until you repair it with a hammer, or rest in a forest.',
+    law: '9.2.7',
+  },
+  quests: {
+    text: 'To complete one, stand in a clearing of its suit and exhaust the two items it shows. A new one takes its place.',
+    law: '9.5.5',
+  },
+  hostile: {
+    text: 'You removed one of their warriors. In battle in your turn you now score 1 point more for each piece of theirs you remove. Entering a clearing with their warriors takes one more boot. Aid doesn’t win them back.',
+    law: '9.2.9.III',
+  },
+  indifferent: {
+    text: 'Where everybody starts. Aid a player in one turn as often as it says on the next space to move them there, and score its points.',
+    law: '9.2.9.I',
+  },
+  allied: {
+    text: 'Aiding them scores 2 points every time. Their warriors can move with you and fight beside you against others.',
+    law: '9.2.9.II',
+  },
+};

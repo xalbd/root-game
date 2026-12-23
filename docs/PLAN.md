@@ -265,7 +265,7 @@ crafted effects, plus a strip designed for each faction:
   chosen with tabs. The map scrolls by itself, to what can be chosen. Pressing the open tab again folds it away.
 - Alerts state facts, not advice: "Eyrie: no legal target for Move (Fox)", "rules 2 of 3 Fox clearings".
 - Pick an action to see legal pieces, or a piece to see legal actions. Disabled actions say why, with the rule number.
-  Pointing at any action on a faction board says what it does, also on somebody else's.
+  Pointing at any action or heading on a faction board says what it does or is for, also on somebody else's.
 - Gold means that somebody may win soon: their score, a line at the start of your turn, and the rims of the
   clearings that win it by dominance, which also have a star.
 - Before an attack, the attacker reads how many hits each side can deal, who gets the higher roll, which crafted cards
