@@ -268,17 +268,16 @@ function Relationships({ seat, others }: PanelProps) {
   return (
     <BoardPart
       aria-label="Relationships"
-      className="board-box grid grid-cols-[1fr_1.65fr_0.75fr_0.75fr_1.2fr] text-center"
+      className="board-box grid grid-cols-[0.95fr_1.4fr_1.05fr_1.05fr_1.25fr] text-center"
     >
       {(Object.keys(RELATIONSHIPS) as Relationship[]).map((status) => {
         const step = stepTo(status);
         const points = step?.points ?? (status === 'allied' ? POINTS_FOR_AIDING_ALLY : null);
         const here = others.filter((x) => (relationships[x.seat]?.status ?? 'indifferent') === status);
-        const aids = step && count(step.aids, 'aid');
         return (
           <div
             key={status}
-            title={aids && `Reached with ${aids} in one turn (Law 9.2.9.1)`}
+            title={step && `Aid them ${count(step.aids, 'time')} in one turn to move them here (Law 9.2.9.1)`}
             className={`min-w-0 border-[#c9a86a] not-last:border-r ${status === 'hostile' ? 'bg-[#e9bfb4] text-[#23201a]' : ''}`}
           >
             <Heading part={status} as="h4" className="text-xs leading-4.5 whitespace-nowrap">
@@ -287,25 +286,36 @@ function Relationships({ seat, others }: PanelProps) {
                 <span className="font-sans text-[0.6875rem] font-semibold"> +{points}</span>
               )}
             </Heading>
-            <ul className="flex min-h-8 justify-center gap-0.5">
-              {here.map((x) => (
-                <Other
-                  key={x.seat}
-                  {...x}
-                  {...relationships[x.seat]}
-                  isNarrow={here.length > 1 && status !== 'indifferent'}
-                />
-              ))}
-              {here.length === 0 && aids && (
-                <li className="self-center text-[0.6875rem] whitespace-nowrap">{aids}</li>
-              )}
-            </ul>
+            <div className="flex min-h-8 items-center">
+              {step && <AidTag aids={step.aids} />}
+              <ul className="flex min-w-0 flex-1 justify-center gap-0.5">
+                {here.map((x) => (
+                  <Other
+                    key={x.seat}
+                    {...x}
+                    {...relationships[x.seat]}
+                    isNarrow={here.length > 1 && status !== 'indifferent'}
+                  />
+                ))}
+              </ul>
+            </div>
           </div>
         );
       })}
     </BoardPart>
   );
 }
+
+/** The black number between two spaces of the printed chart, as an arrow, since they only move to the right. */
+const AidTag = ({ aids }: { aids: number }) => (
+  <span
+    aria-hidden="true"
+    className="grid h-6.5 w-7 shrink-0 content-center bg-[#23201a] pr-1.5 text-[0.6875rem] leading-2.75 font-semibold text-white [clip-path:polygon(0_0,76%_0,100%_50%,76%_100%,0_100%)]"
+  >
+    <span>Aid</span>
+    <span>{aids}×</span>
+  </span>
+);
 
 /** Putting a card on them aids them, as on their panel. */
 function Other({
@@ -323,13 +333,14 @@ function Other({
 }) {
   const drop = useDrop(seatSpot(seat));
   const isUnderWay = aided > 0 && needed !== null;
+  const isSmall = isNarrow || isUnderWay;
   return (
     <li
       {...drop}
       title={isUnderWay ? `${name}: aided ${aided} of ${needed} times this turn` : name}
-      className={`flex min-w-0 items-center rounded text-[0.6875rem] font-semibold ${isNarrow ? 'flex-col justify-center leading-2.5 nth-3:-ml-2' : ''}`}
+      className={`flex min-w-0 items-center rounded text-[0.6875rem] font-semibold ${isSmall ? 'flex-col justify-center leading-2.5 nth-3:-ml-2' : ''}`}
     >
-      <PlayerMark faction={faction} className={isNarrow ? 'size-4.5' : isUnderWay ? 'size-6' : 'size-7'} />
+      <PlayerMark faction={faction} className={isSmall ? 'size-4.5' : 'size-7'} />
       <span className="sr-only">{name}</span>
       {isUnderWay && (
         <span>
