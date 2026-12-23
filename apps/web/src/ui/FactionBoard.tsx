@@ -25,7 +25,7 @@ export function FactionBoard({
   const abilities = abilitiesOf?.(seat.summary, props.settingUp) ?? [];
   return (
     <>
-      <div className="flex h-7 items-center gap-2 text-white">
+      <div className="flex h-7 items-center gap-2 text-(--on-board)">
         {who}
         {hasNumbers && (
           <span className="text-xs whitespace-nowrap" title="Clearings ruled">

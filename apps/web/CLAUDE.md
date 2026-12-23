@@ -41,6 +41,7 @@ React, Tailwind and an SVG board. The server's `PlayerView` is the only source o
   log, from which the server has taken what this viewer may not know. Never fill in a hidden card from anywhere else.
 - Points are always in or after the printed laurel wreath (`Laurel` and `LaurelIcon` in `ui/board/Laurel.tsx`), as on the cards.
 - Factions and suits have a shape or icon as well as a colour. Everything works by keyboard.
+- `boardColor()` colours a faction board after the printed one, and sets `--on-board`: what can be read on it (dark on the Marquise's orange, white on the others).
   `e2e/tests/accessibility.spec.ts` scans every screen: add new ones to it.
 - `ui/OwnCards.tsx` shows the hand and a faction's `secretPiles`, one at a time. What is asked about comes up by itself.
 - `lib/replay.ts` looks back. `Table` then draws `past.view` and the log up to there, and `openDecision` gives nothing. Use the

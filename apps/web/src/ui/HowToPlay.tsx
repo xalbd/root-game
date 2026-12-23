@@ -80,7 +80,7 @@ function Faction({ id }: { id: FactionId }) {
       className="faction-board grid grid-rows-[auto_1fr] gap-2 rounded-lg p-2"
       style={boardColor({ faction: id })}
     >
-      <h4 className="text-center font-heading text-lg leading-none text-white">{name}</h4>
+      <h4 className="text-center font-heading text-lg leading-none text-(--on-board)">{name}</h4>
       <div className="parchment grid grid-cols-[auto_minmax(0,1fr)] gap-3 rounded-sm p-3">
         <PlayerMark faction={id} className="size-12" />
         <dl className="grid content-start gap-1.5">
