@@ -159,6 +159,9 @@ export function Table({ room, view: current }: { room: RoomState; view: PlayerVi
   const isFighting = hasTray && view.battle !== null && decision !== undefined;
   const own = isPhone ? undefined : view.seats.find((s) => s.seat === view.you);
   const read = isPhone ? undefined : view.seats.find((s) => s.seat === openSeat && s !== own);
+  // Whoever watches has the board of the player whose turn it is in front of them, or the one they click on.
+  const watched =
+    isPhone || view.you !== null ? undefined : (read ?? view.seats.find((s) => s.seat === view.turn.seat));
   // As at a real table: from the player after you on, in turn order.
   const others = own ? [...view.seats.slice(own.seat + 1), ...view.seats.slice(0, own.seat)] : view.seats;
   const seatProps = (s: SeatView) => ({
@@ -277,6 +280,7 @@ export function Table({ room, view: current }: { room: RoomState; view: PlayerVi
       data-version={room.version}
       data-tab={folded ? undefined : tab}
       data-seated={own !== undefined || undefined}
+      data-watching={watched !== undefined || undefined}
       className="table-grid mx-auto max-w-[120rem] gap-2 p-2 max-lg:gap-1.5 max-lg:p-1.5 lg:p-2.5"
     >
       <ScoreStrip view={view} names={names} onOpen={(seat) => toggleDetail({ type: 'seat', seat })} />
@@ -338,8 +342,14 @@ export function Table({ room, view: current }: { room: RoomState; view: PlayerVi
         fight={isOver ? null : battle}
         active={!!decision && !room.readOnly}
       />
-      {read && <TheirBoard {...seatProps(read)} />}
+      {read && !watched && <TheirBoard {...seatProps(read)} />}
       {isPhone && actions}
+      {watched && (
+        <div className="flex min-h-0 gap-2.5 [grid-area:dock]">
+          <TheirBoard {...seatProps(watched)} isInFront canClose={watched === read} />
+          <Watching room={room} />
+        </div>
+      )}
       {view.you !== null && (
         <div data-asks="" className="max-lg:contents lg:flex lg:min-h-0 lg:gap-2.5 lg:[grid-area:dock]">
           {own && <OwnBoard {...seatProps(own)} />}
@@ -365,7 +375,7 @@ export function Table({ room, view: current }: { room: RoomState; view: PlayerVi
         <Supplies view={view} low={hasTray || isOver} />
         {!isPhone && tray}
         {!isPhone && actions}
-        {view.you === null && <Watching room={room} />}
+        {view.you === null && !watched && <Watching room={room} />}
         <Inspector view={view} names={names} />
         {/* A battle takes its place for as long as it is there, and so does a choice that is being made. */}
         {!isReading &&
@@ -478,8 +488,11 @@ function WhatHappened({ group }: { group: LogGroup | undefined }) {
 
 function Watching({ room }: { room: RoomState }) {
   return (
-    <section className="note p-3 text-sm text-muted">
-      <p>Hands are hidden from you, and players can't tell what you are looking at.</p>
+    <section className="note self-start p-3 text-sm text-muted">
+      <p>
+        You see the board of whoever has the turn. Click a player to see theirs instead. Hands are hidden from
+        you, and players can't tell what you are looking at.
+      </p>
       {canRejoin(room) && (
         <button type="button" className="btn mt-2" onClick={stopWatching}>
           Rejoin as a player
