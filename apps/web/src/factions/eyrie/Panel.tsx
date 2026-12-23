@@ -33,7 +33,7 @@ export function EyrieStrip({ seat, onCard }: PanelProps) {
             isCurrent={column === current}
             isDone={decree[column].length > 0 && decree[column].every((o) => o.done)}
           >
-            <h4 className="text-center text-[0.6875rem] leading-tight font-semibold">{COLUMNS[column]}</h4>
+            <h4 className="text-center text-xs leading-tight font-semibold">{COLUMNS[column]}</h4>
             {decree[column].length > ROOM_FOR_ORDERS ? (
               <Tally orders={decree[column]} />
             ) : (

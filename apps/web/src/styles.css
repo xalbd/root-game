@@ -820,7 +820,7 @@ svg:not([data-in-forests]) > g > .forest-names {
   padding: 0 0.4rem;
   border: 1.5px solid transparent;
   border-radius: 4px;
-  font-size: 0.78rem;
+  font-size: 0.8125rem;
   font-weight: 600;
   white-space: nowrap;
   color: var(--color-muted);
@@ -867,7 +867,7 @@ svg:not([data-in-forests]) > g > .forest-names {
 }
 .vagabond-actions .board-action {
   padding: 0 0.25rem;
-  font-size: 0.72rem;
+  font-size: 0.75rem;
 }
 .board-space .board-action:not(.board-action-on) {
   border-style: dashed;
@@ -896,7 +896,7 @@ svg:not([data-in-forests]) > g > .forest-names {
   padding: 0 0.25rem;
   border-radius: 3px;
   background: #23201a;
-  font-size: 0.625rem;
+  font-size: 0.6875rem;
   font-weight: 600;
   line-height: 0.875rem;
   white-space: nowrap;

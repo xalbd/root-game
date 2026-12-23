@@ -164,7 +164,7 @@ function Act({
         <>
           <span
             aria-hidden="true"
-            className="rounded-sm border border-current px-0.5 text-[0.625rem] leading-3.5"
+            className="rounded-sm border border-current px-0.5 text-[0.6875rem] leading-3.5"
           >
             {any}
           </span>
@@ -319,7 +319,7 @@ function Other({
     <li
       {...drop}
       title={isUnderWay ? `${name}: aided ${aided} of ${needed} times this turn` : name}
-      className={`flex min-w-0 items-center rounded text-[0.625rem] font-semibold ${isNarrow ? 'flex-col justify-center leading-2.5 nth-3:-ml-2' : ''}`}
+      className={`flex min-w-0 items-center rounded text-[0.6875rem] font-semibold ${isNarrow ? 'flex-col justify-center leading-2.5 nth-3:-ml-2' : ''}`}
     >
       <PlayerMark faction={faction} className={isNarrow ? 'size-4.5' : isUnderWay ? 'size-6' : 'size-7'} />
       <span className="sr-only">{name}</span>
@@ -372,7 +372,7 @@ function OpenQuest({ id, onRead }: { id: string; onRead: () => void }) {
         gesture({ type: 'pick', picks: { action: 'quest', subject: cardThing(id) } });
       }}
     >
-      <span className="w-full truncate text-[0.6875rem] font-semibold">{name}</span>
+      <span className="w-full truncate text-xs font-semibold">{name}</span>
       <span className="flex items-center gap-1">
         <SuitIcon suit={suit} className="size-4.5" />
         {items.map((item, i) => (

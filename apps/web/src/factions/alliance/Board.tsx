@@ -113,12 +113,12 @@ function Supporters({ seat }: { seat: SeatView }) {
             {backs}
           </button>
           <SuitCounts cards={cards} />
-          <p className="text-[0.625rem] whitespace-nowrap text-muted">Only you see which</p>
+          <p className="text-[0.6875rem] tracking-tight whitespace-nowrap text-muted">Only you see which</p>
         </>
       ) : (
         <>
           <div className="relative h-22 w-18">{backs}</div>
-          <p className="text-center text-[0.625rem] text-muted">Only their player sees which</p>
+          <p className="text-center text-[0.6875rem] text-muted">Only their player sees which</p>
         </>
       )}
     </BoardPart>
