@@ -3,6 +3,7 @@ import type { KeyboardEvent, SVGProps } from 'react';
 import { factionUi } from '../factions/index.ts';
 import { clearingThing, thingOf } from '../lib/choose.ts';
 import { actionSpot } from '../lib/drop.ts';
+import { goalOf } from '../lib/goal.ts';
 import { clearingNumber, count, type Names, suitName, warriors } from '../lib/names.ts';
 import {
   armiesOf,
@@ -75,10 +76,14 @@ export function Clearing({
     return pieces.length > 0 ? [`${names.seat(seat)}: ${pieces.join(', ')}`] : [];
   });
   const activated = [...clearing.buildings, ...clearing.tokens].filter((p) => p.activated).length;
+  const ruler = view.seats.find((s) => s.seat === clearing.ruler);
+  const goal = ruler && goalOf(ruler, view, names);
+  const winsBy = goal?.isMet && goal.ruled.includes(clearing.id);
   const label = [
     names.clearing(clearing.id),
     present.length ? present.join('. ') : 'no pieces',
     clearing.ruler === null ? 'no one rules' : `${names.seat(clearing.ruler)} rules`,
+    winsBy && 'this may win them the game by dominance',
     slotText(clearing),
     activated > 0 && `${count(activated, 'piece')} here already crafted this turn`,
     battle && 'battle here now',
@@ -88,7 +93,6 @@ export function Clearing({
   ]
     .filter(Boolean)
     .join('. ');
-  const ruler = view.seats.find((s) => s.seat === clearing.ruler);
   const rulerLook = ruler && factionUi(ruler.faction);
 
   function onKeyDown(e: KeyboardEvent) {
@@ -121,8 +125,14 @@ export function Clearing({
         id={clearing.id}
         fill={rulerLook ? `var(--color-player-${rulerLook.color})` : 'var(--color-path-edge)'}
       />
-      {rulerLook && <Ground id={clearing.id} grow={-8} fill="#1c1c1c" />}
-      <Ground id={clearing.id} grow={rulerLook ? -9.5 : -4} fill={`var(--color-ground-${clearing.suit})`} />
+      {rulerLook && <Ground id={clearing.id} grow={winsBy ? -4 : -8} fill="#1c1c1c" />}
+      {winsBy && <Ground id={clearing.id} grow={-5.5} fill="var(--color-near-win)" />}
+      {winsBy && <Ground id={clearing.id} grow={-11.5} fill="#1c1c1c" />}
+      <Ground
+        id={clearing.id}
+        grow={winsBy ? -13 : rulerLook ? -9.5 : -4}
+        fill={`var(--color-ground-${clearing.suit})`}
+      />
       <Slots clearing={clearing} view={view} />
       {fromTheEdges(view, armies).map(({ seat, faction }) => {
         const n = clearing.warriors[seat] ?? 0;
@@ -160,7 +170,7 @@ export function Clearing({
       })}
       {aside && <Ground id={clearing.id} grow={3} fill="#141a14" opacity={0.35} pointerEvents="none" />}
       <SuitLabel place={place} />
-      {ruler && <Ruler faction={ruler.faction} />}
+      {ruler && <Ruler faction={ruler.faction} winsBy={winsBy} />}
       {battle && !thrown && <BattleMarker />}
       {amount && <Amount {...amount} />}
       <Ground
@@ -431,13 +441,13 @@ function SuitLabel({ place: { id, suit } }: { place: Place }) {
 }
 
 const SHIELD = 'M-14-11h28v15q0 9-14 15q-14-6-14-15z';
-/** A shield with the ruler's figure under a crown, which nobody can take for one of their warriors. */
-function Ruler({ faction }: { faction: string }) {
+/** A shield with the ruler's figure under a crown, which nobody can take for one of their warriors. Gold if it is about to win them the game. */
+function Ruler({ faction, winsBy }: { faction: string; winsBy: boolean | undefined }) {
   const color = `var(--color-player-${factionUi(faction).color})`;
   return (
     <g transform={`translate(${-LEFT - 14} ${TOP + 1}) scale(1.18)`} strokeLinejoin="round">
       <path d={SHIELD} fill="#1c1c1c" stroke="#1c1c1c" strokeWidth={6.5} />
-      <path d={SHIELD} fill="#fff8ea" stroke={color} strokeWidth={3.5} />
+      <path d={SHIELD} fill={winsBy ? 'var(--color-near-win)' : '#fff8ea'} stroke={color} strokeWidth={3.5} />
       <g transform="translate(0 2) scale(10)">
         <FigureShape faction={faction} />
       </g>

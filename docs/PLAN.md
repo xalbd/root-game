@@ -266,6 +266,8 @@ crafted effects, plus a strip designed for each faction:
 - Alerts state facts, not advice: "Eyrie: no legal target for Move (Fox)", "rules 2 of 3 Fox clearings".
 - Pick an action to see legal pieces, or a piece to see legal actions. Disabled actions say why, with the rule number.
   Pointing at any action on a faction board says what it does, also on somebody else's.
+- Gold means that somebody may win soon: their score, a line at the start of your turn, and the rims and shields of the
+  clearings that win it by dominance.
 - When your turn begins, a recap says what you lost, and what each of the others scored for, did, gave and took. Pointing at
   a line of it lights its clearings on the map. Until you act, it stands in for the log. Tags on the map count every piece
   gained and lost there. The log can also be cut

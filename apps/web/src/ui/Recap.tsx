@@ -3,7 +3,7 @@ import type { PublicLogEntry } from '@root/protocol';
 import { useMemo, useState } from 'react';
 import type { Names } from '../lib/names.ts';
 import { pointsAt } from '../lib/pointedAt.ts';
-import { recapFor } from '../lib/recap.ts';
+import { recapFor, type Told } from '../lib/recap.ts';
 import { PlayerMark } from './PlayerMark.tsx';
 import { WithCards } from './WithCards.tsx';
 
@@ -13,7 +13,7 @@ interface Props {
   seats: Seat[];
   names: Names;
   /** Who may win soon. */
-  nearWins: string[];
+  nearWins: Told[];
   /** Shows it on the table, if it can. */
   onWatch: (() => void) | null;
   /** The list of all choices is open, and needs the room unless the window is high. */
@@ -58,8 +58,12 @@ export function Recap({ log, you, seats, names, nearWins, onWatch, isCramped }: 
         tabIndex={0}
         className="fades relative grid min-h-0 content-start gap-2.5 overflow-y-auto p-3 text-sm lg:gap-1.5 lg:px-2.5 lg:py-1.5"
       >
-        {nearWins.map((text) => (
-          <p key={text} className="rounded-sm bg-near-win px-1.5 py-0.5 font-semibold text-[#1c1c1c]">
+        {nearWins.map(({ text, places }) => (
+          <p
+            key={text}
+            {...pointsAt(places)}
+            className="rounded-sm bg-near-win px-1.5 py-0.5 font-semibold text-[#1c1c1c]"
+          >
             {text}.
           </p>
         ))}
