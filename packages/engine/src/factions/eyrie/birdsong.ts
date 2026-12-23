@@ -24,7 +24,10 @@ export const birdsong: FrameHandler = {
         if (handOf(c, seat).length === 0) offerEffects(c, 'start', true);
         return;
       case 'emergency': // 7.4.1
-        if (handOf(c, seat).length === 0) drawCards(c, seat);
+        if (handOf(c, seat).length === 0) {
+          c.emit({ type: 'named', seat, name: 'Empty hand' });
+          drawCards(c, seat);
+        }
         return c.goto('add', { count: 0, bird: false } satisfies Added);
       case 'add': {
         const added = f.data as Added;
@@ -128,6 +131,7 @@ function newRoost(c: Ctx, seat: Seat) {
 }
 /** With fewer than three warriors left, all of them come (Law 1.5.4). */
 function found(c: Ctx, seat: Seat, at: ClearingId) {
+  c.emit({ type: 'named', seat, name: 'No roosts left' });
   placePieces(c, seat, 'roost', at);
   placePieces(c, seat, 'warrior', at, FLOCK);
   c.pop();

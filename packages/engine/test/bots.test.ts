@@ -94,6 +94,7 @@ test('random players finish every game, and nothing is lost, leaked or stuck on 
 const EVENTS = new Set(
   Object.keys({
     abilityUsed: 0,
+    named: 0,
     ambushDeclined: 0,
     ambushPlayed: 0,
     battleEnded: 0,

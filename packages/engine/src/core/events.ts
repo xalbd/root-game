@@ -60,6 +60,8 @@ export type GameEvent =
   | { type: 'cardCrafted'; seat: Seat; card: CardId }
   /** Counts as used until the end of the turn. `card` is set if a crafted card did it. */
   | { type: 'abilityUsed'; seat: Seat; key: string; card: CardId | null }
+  /** The action or rule that what follows comes from, where the events themselves don't show it. */
+  | { type: 'named'; seat: Seat; name: string }
   | { type: 'battleStarted'; attacker: Seat; defender: Seat; at: ClearingId }
   /** The attacker treats this seat's warriors as its own. */
   | { type: 'battleJoined'; seat: Seat; attacker: Seat; at: ClearingId }

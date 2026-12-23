@@ -6,7 +6,8 @@ import { startGameOfFour } from './play.ts';
 function late(message: RoomState) {
   for (const seat of message.view?.seats ?? []) {
     seat.play = ['armorers-bird-1', 'tax-collector-fox-1'];
-    if (seat.faction === 'alliance') seat.play.push('cobbler-rabbit-1');
+    if (seat.faction === 'alliance')
+      seat.play.push('cobbler-rabbit-1', 'command-warren-rabbit-1', 'codebreakers-mouse-1');
     seat.crafting = { fox: 2, rabbit: 1, mouse: 2 };
     const kinds =
       seat.faction === 'vagabond'

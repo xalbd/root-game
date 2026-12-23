@@ -150,6 +150,7 @@ export const drawAndDiscardFrame: FrameHandler = {
   },
   answer(c, f, _d, _o, param: Json | undefined) {
     const { seat } = f.data as Hand;
+    c.emit({ type: 'named', seat, name: `More than ${HAND_LIMIT} cards` });
     for (const card of param as CardId[]) discard(c, seat, card);
     c.pop();
   },

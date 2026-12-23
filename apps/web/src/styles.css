@@ -261,6 +261,45 @@ svg:not([data-in-forests]) > g > .forest-names {
 [data-tight] .crafted-list > :has(button) {
   min-width: 1.75rem;
 }
+/* One letter of a name says nothing, so where there are many, each shows its picture. */
+[data-tight] .crafted-list[data-many] {
+  /* Items may then lie on each other. */
+  > * {
+    min-width: 0.6rem;
+    flex-shrink: 1;
+  }
+  > :has(button) {
+    min-width: 1.5rem;
+    flex-shrink: 0;
+  }
+  :has(> .chip-art) {
+    position: relative;
+    gap: 0;
+    padding: 0;
+    overflow: hidden;
+    border-radius: 0.25rem;
+  }
+  .chip-art {
+    display: block;
+    width: 1.5rem;
+    height: 1.375rem;
+    object-fit: cover;
+    object-position: 50% 40%;
+  }
+  svg:has(~ .chip-art) {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 0.8rem;
+    height: 0.8rem;
+  }
+  .chip-name {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    clip-path: inset(50%);
+  }
+}
 /* Until you do something, the summary of what the others did stands in for the log and a hand shown before. */
 @media (width >= 64rem) {
   [data-part="log"][data-acted] > [data-recap] {

@@ -38,6 +38,7 @@ export const daylight: FrameHandler = {
       case 'mobilize':
         return giveCard(c, seat, subjectCard(o), gainZone(c, seat));
       case 'train':
+        c.emit({ type: 'named', seat, name: 'Train' });
         discard(c, seat, subjectCard(o));
         return trainOfficer(c, seat);
       default:

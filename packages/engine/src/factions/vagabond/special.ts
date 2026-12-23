@@ -26,6 +26,7 @@ const steal: TurnAction = {
   otherwise: () => 'No other player here has any cards.',
   take(c, seat, o) {
     if (o.target === undefined) throw new Error(`${o.id} is not about a player`);
+    c.emit({ type: 'named', seat, name: 'Steal' });
     takeRandomCard(c, o.target, { zone: 'hand', seat });
   },
 };
@@ -45,13 +46,15 @@ const dayLabor: TurnAction = {
       { zone: 'hand', seat },
     ),
   otherwise: () => "No card in the discard pile matches your clearing's suit.",
-  take: (c, seat, o) =>
+  take(c, seat, o) {
+    c.emit({ type: 'named', seat, name: 'Day Labor' });
     c.emit({
       type: 'cardMoved',
       card: subjectCard(o),
       from: { zone: 'discard' },
       to: { zone: 'hand', seat },
-    }),
+    });
+  },
 };
 
 /** "Repair three items. Then, immediately end Daylight." With fewer, all of them (Law 1.5.4). */
@@ -74,6 +77,7 @@ const hideout: TurnAction = {
   otherwise: () => 'You have no damaged items.',
   take(c, seat, _o, param) {
     const ids = pickedItems(damagedItems(c, seat), HIDEOUT_REPAIRS, param);
+    c.emit({ type: 'named', seat, name: 'Hideout' });
     c.emit({ type: 'itemsChanged', seat, ids, damaged: false });
     endPhase(c);
   },

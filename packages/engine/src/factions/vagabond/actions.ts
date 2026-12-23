@@ -88,6 +88,7 @@ export const strike: TurnAction = {
     const here = hereOf(c, seat);
     const piece = piecesAt(c, here, o.target ?? -1).find((p) => o.id === `strike:${p.seat}:${p.name}`);
     if (!piece) throw new Error(`${o.id} hits nothing`);
+    c.emit({ type: 'named', seat, name: 'Strike' });
     removePieces(c, 'effect', [{ ...piece, count: 1, at: here, by: seat }]);
   },
 };

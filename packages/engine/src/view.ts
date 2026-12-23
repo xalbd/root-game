@@ -181,6 +181,7 @@ export function redactEvent(
     case 'craftersActivated':
     case 'cardCrafted':
     case 'abilityUsed':
+    case 'named':
     case 'battleStarted':
     case 'battleJoined':
     case 'ambushPlayed':

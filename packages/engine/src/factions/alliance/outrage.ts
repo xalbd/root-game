@@ -118,6 +118,7 @@ export const outrage: FrameHandler = {
     // An empty hand is no secret, and there is nothing to show.
     if (!asked) {
       paid(c, f);
+      c.emit({ type: 'named', seat, name: 'Outrage without a card to give' });
       drawInto(c, gainZone(c, seat));
     }
   },
@@ -125,6 +126,7 @@ export const outrage: FrameHandler = {
     const { seat, payer } = f.data as Outrage;
     paid(c, f);
     if (o.action === 'give') return giveCard(c, payer, subjectCard(o), gainZone(c, seat));
+    c.emit({ type: 'named', seat, name: 'Outrage without a matching card' });
     showHand(c, payer, seat);
     drawInto(c, gainZone(c, seat));
   },

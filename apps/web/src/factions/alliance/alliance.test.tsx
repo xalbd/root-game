@@ -266,8 +266,8 @@ describe('the log', () => {
     const card = game.state.hands[0]?.[0];
     game = act(game, `mobilize:${card}`);
     expect(texts(game, 1).slice(-3)).toEqual([
-      'Ana discarded Anvil (Fox) from their supporters.',
       'Ana placed a sympathy token in Fox 6.',
+      'Ana discarded Anvil (Fox) from their supporters.',
       'Ana added a card to their supporters.',
     ]);
     expect(texts(game, 0).at(-1)).toMatch(/^Ana added .+ to their supporters\. Only you see which\.$/);
@@ -297,11 +297,11 @@ describe('the log', () => {
     }
     const shown = act(none, 'decline');
     expect(texts(shown, 2).slice(-2)).toEqual([
-      'Ben showed Ana their hand.',
+      'Outrage without a matching card: Ben showed Ana their hand.',
       'Ana drew a card for their supporters.',
     ]);
     expect(texts(shown, 0).at(-2)).toBe(
-      "Ben showed Ana their hand: Smuggler's Trail (Rabbit) and Scouting Party (Mouse).",
+      "Outrage without a matching card: Ben showed Ana their hand: Smuggler's Trail (Rabbit) and Scouting Party (Mouse).",
     );
   });
 

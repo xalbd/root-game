@@ -47,7 +47,7 @@ React, Tailwind and an SVG board. The server's `PlayerView` is the only source o
 - Violet (`--color-can`, `.can-rim`) marks what can be used now, and black what is chosen. Nothing else is violet.
 - `ui/SeatCard.tsx` is the small board of another player. Its first row is the same for everybody; a faction's `Strip` adds the rest.
   Numbers are large with an icon (`ui/Facts.tsx`), and the words are in the tooltip and for screen readers.
-  When the boards don't fit, `ui/useTight.ts` shortens the names of crafted cards, then makes everything smaller.
+  When the boards don't fit, `ui/useTight.ts` shortens the names of crafted cards (or shows pictures, if there are many), then makes everything smaller.
 - The bar on top asks the question. `ui/Question.tsx` beside the map starts with where to click.
 - `ui/GameOver.tsx` has to fit beside the map with four players on a small laptop; `vagabond.spec.ts` checks it.
 - `ui/boardGeometry.ts` decides where each army stands in a clearing and how large. `ui/Movable.tsx` draws its pile and number.

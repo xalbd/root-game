@@ -89,6 +89,7 @@ export function evolve(rules: Rules, s: GameState, e: GameEvent): void {
       return;
     }
     case 'handShown':
+    case 'named':
     case 'cardCrafted':
     case 'battleStarted':
     case 'battleJoined':
