@@ -1,6 +1,7 @@
 import type { Locator } from '@playwright/test';
+import type { RoomState } from '@root/protocol';
 import { expect, test } from './fixtures.ts';
-import { change, startGame, untilActing } from './play.ts';
+import { change, startGame, startGameOfFour, untilActing } from './play.ts';
 
 test('a march, a building and a battle take only clicks on the table', async ({ meet }) => {
   const { cats, players } = await startGame(meet);
@@ -101,4 +102,40 @@ test('a march, a building and a battle take only clicks on the table', async ({ 
     for (const p of players)
       await expect(p.logInBattle).toContainText(/(Ann attacked (Bob|you)|You attacked Bob) in/);
   });
+});
+
+test('whoever stands between two of another army can be picked up', async ({ meet }) => {
+  const { loner } = await startGameOfFour(meet);
+  const { page } = loner;
+  await page.routeWebSocket(/./, (socket) => {
+    socket.connectToServer().onMessage((text) => {
+      const message = JSON.parse(String(text)) as RoomState;
+      const { view } = message;
+      const clearing = view?.clearings.find((c) => c.id === 'c7');
+      const eve = view?.seats.find((s) => s.faction === 'vagabond');
+      if (view && clearing && eve) {
+        // Second in the row, with a free spot on both sides.
+        const [first, ...others] = view.seats.filter((s) => s !== eve);
+        if (first) {
+          view.seats = [first, eve, ...others];
+          view.pawns[eve.seat] = { at: 'clearing', clearing: 'c7' };
+          clearing.warriors = { [first.seat]: 2 };
+        }
+      }
+      socket.send(JSON.stringify(message));
+    });
+  });
+  await page.reload();
+  await expect(loner.clearing('Mouse 7')).toHaveAccessibleName(/their pawn/);
+  // Every figure is on top where it stands.
+  const covered = await loner.clearing('Mouse 7').evaluate(
+    (clearing) =>
+      [...clearing.querySelectorAll('ellipse')].filter((shadow) => {
+        const { x, y, width } = shadow.getBoundingClientRect();
+        const owner = shadow.closest('[data-drop*="/"]');
+        return !owner?.contains(document.elementFromPoint(x + width / 2, y - 8));
+      }).length,
+  );
+  expect(covered).toBe(0);
+  await expect(loner.clearing('Mouse 7').locator('ellipse')).toHaveCount(3);
 });

@@ -788,10 +788,9 @@ svg:not([data-in-forests]) > g > .forest-names {
   position: absolute;
   /* Above the hand, so that the next card is in sight. --at is 0 for the first card and 1 for the last. */
   bottom: calc(100% + 0.75rem);
-  left: calc(var(--at) * 100%);
+  left: calc(var(--at) * (100% - 17rem));
   z-index: 30;
   width: 17rem;
-  translate: calc(var(--at) * -100%);
   filter: drop-shadow(0 6px 14px #000a);
   pointer-events: none;
   opacity: 0;

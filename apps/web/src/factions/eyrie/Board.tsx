@@ -45,10 +45,15 @@ export function EyrieBoard({ seat, phase, willDraw, onCard }: PanelProps) {
   const { options } = useAction('chooseLeader');
   const warriors = seat.supply.warrior ?? 0;
   return (
-    <div className="grid min-h-0 flex-1 grid-cols-[5.75rem_minmax(0,1fr)_12.25rem_6.5rem] gap-1.5 @min-[60rem]:grid-cols-[9rem_minmax(0,1fr)_13rem_7.5rem]">
-      <LeaderCard leader={leader} />
+    <div className="grid min-h-0 flex-1 grid-cols-[5.75rem_minmax(0,1fr)_12.25rem_6.5rem] grid-rows-[minmax(0,1fr)_auto] gap-1.5 @min-[60rem]:grid-cols-[9rem_minmax(0,1fr)_auto_13rem_8rem]">
+      <div className="col-start-1 row-start-1 @min-[60rem]:row-end-3">
+        <LeaderCard leader={leader} />
+      </div>
       {options.length > 0 ? (
-        <BoardPart aria-label="Choose your leader" className="col-span-2 flex min-h-0 justify-center gap-1.5">
+        <BoardPart
+          aria-label="Choose your leader"
+          className="col-start-2 -col-end-2 row-span-full flex min-h-0 justify-center gap-1.5"
+        >
           {options.map((o) => {
             const id = o.id.replace('leader:', '') as Leader;
             const { name, viziers, ability } = LEADERS[id];
@@ -59,10 +64,11 @@ export function EyrieBoard({ seat, phase, willDraw, onCard }: PanelProps) {
           })}
         </BoardPart>
       ) : (
-        <div className="grid min-h-0 grid-rows-[minmax(0,1fr)_auto] gap-1.5">
+        <>
           <Decree {...{ seat, onCard }} />
-          <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2">
-            <RoostsTrack seat={seat} />
+          <RoostsTrack seat={seat} />
+          {/* Below the leader, or beside the roosts where the leader takes the whole height. */}
+          <div className="col-start-1 row-start-2 grid place-items-center @min-[60rem]:col-start-3">
             <BoardPiece
               seat={seat.seat}
               faction={seat.faction}
@@ -71,10 +77,12 @@ export function EyrieBoard({ seat, phase, willDraw, onCard }: PanelProps) {
               label={`${count(warriors, 'warrior')} not on the map`}
             />
           </div>
-        </div>
+          <Turn {...{ seat, phase, willDraw }} />
+        </>
       )}
-      {options.length === 0 && <Turn {...{ seat, phase, willDraw }} />}
-      <CraftedBox seat={seat} onCard={onCard} />
+      <div className="-col-start-2 row-span-full flex min-h-0 min-w-0">
+        <CraftedBox seat={seat} onCard={onCard} />
+      </div>
     </div>
   );
 }
@@ -88,7 +96,7 @@ function Turn({ seat, phase, willDraw }: Pick<PanelProps, 'seat' | 'phase' | 'wi
   const hasAdded =
     decision?.kind === 'eyrie.add' && decision.options.some((o) => isNextStep(decision, o.action));
   return (
-    <div className="flex min-h-0 flex-col justify-between gap-1">
+    <div className="-col-start-3 row-span-full flex min-h-0 flex-col justify-between gap-1">
       <Phase phase="birdsong" now={phase}>
         <span className="flex-1">{hasAdded ? 'Add 1 more?' : 'Add 1 or 2, at most 1 bird'}</span>
         <MoveOn isTurn={phase === 'birdsong'} />
@@ -129,7 +137,7 @@ function LeaderCard({ leader }: { leader: Leader | null }) {
     <img
       src={cardArt(leader)}
       alt={`${name}. ${ability}`}
-      title={ability}
+      {...reads(leader)}
       className="w-full rounded-md shadow"
     />
   );
@@ -139,7 +147,10 @@ function LeaderCard({ leader }: { leader: Leader | null }) {
 function Decree({ seat, onCard }: Pick<PanelProps, 'seat' | 'onCard'>) {
   const { current } = seat.summary as EyrieSummary;
   return (
-    <BoardPart aria-label="Decree" className="grid min-h-0 grid-cols-4 gap-1.5">
+    <BoardPart
+      aria-label="Decree"
+      className="col-start-2 row-start-1 grid @min-[60rem]:col-end-4 min-h-0 grid-cols-4 gap-1.5"
+    >
       {columns.map((column) => (
         <DecreeColumn key={column} {...{ seat, column, onCard }} isCurrent={column === current} />
       ))}
@@ -251,7 +262,10 @@ function Order({ card, suit, done, stuck, hasNames, onCard }: OrderProps) {
 function RoostsTrack({ seat }: Pick<PanelProps, 'seat'>) {
   const placed = ROOSTS_TRACK.points.length - (seat.supply.roost ?? 0);
   return (
-    <BoardPart aria-label="Roosts" className="board-box flex items-center py-1 pr-1 pl-2">
+    <BoardPart
+      aria-label="Roosts"
+      className="board-box col-start-2 row-start-2 flex items-center py-1 pr-1 pl-2"
+    >
       <Heading part="roosts" className="w-13 text-sm">
         Roosts
       </Heading>

@@ -42,7 +42,7 @@ export function CraftedBox({ seat, onCard }: { seat: SeatView; onCard: (card: Ca
       {...drop}
       aria-label="Crafted"
       data-zone={craftedOf(seat.seat)}
-      className="board-box flex min-h-0 flex-1 flex-col items-center px-0.5 pb-1"
+      className="board-box flex min-h-0 min-w-0 flex-1 flex-col items-center px-0.5 pb-1"
     >
       <div className="flex w-full items-center justify-center gap-1 px-0.5">
         <Heading part="crafted" className="text-sm leading-5">
