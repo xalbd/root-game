@@ -88,6 +88,10 @@ export const eyrie: FactionUi = {
     'eyrie.turmoil':
       'You couldn’t carry out an order, so your Decree is emptied and your Daylight ends. A new leader puts a Loyal Vizier in two of its columns.',
   },
+  soon: {
+    addToDecree:
+      'The cards from your last turns are still in the Decree, and all of it has to be done again. Add what you can do this turn and later ones.',
+  },
   firstTurn: {
     'eyrie.add':
       'Click a card in your hand, then a column of the Decree. It stays there, and you must do everything in the Decree every turn, so choose what you can keep doing.',

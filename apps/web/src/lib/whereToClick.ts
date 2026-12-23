@@ -56,7 +56,7 @@ export function whereToClick(d: Decision, view: PlayerView, names: Names): strin
   const from = [...new Set(options.map((o) => o.from?.at === 'clearing' && o.from.clearing))];
   const isMove = options.every((o) => o.subject?.type === 'warrior' && o.to?.at === 'clearing');
   if (isMove && from.length === 1 && from[0])
-    return `Click where to move from ${names.shortClearing(from[0])}: a clearing with a violet edge.`;
+    return `To move from ${names.shortClearing(from[0])}, click a clearing with a violet edge.`;
   const places = [...new Set(options.map((o) => placeOf(o, view, names)))];
   if (places.length === 2 && places.every((p) => PLACE.test(p)))
     return 'Click a clearing or forest with a violet edge.';

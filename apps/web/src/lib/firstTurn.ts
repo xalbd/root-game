@@ -7,10 +7,17 @@ export function setupHint(d: Decision, view: PlayerView): string | null {
   return (own && factionUi(own.faction).setup?.[d.kind]) ?? null;
 }
 
-/** How to begin, for a player's first turn of the game. */
+/** By then everyone has seen the most important actions. */
+const LAST_ROUND = 3;
+
+/** How to begin, for a player's first turn of the game, and what is new in the two after it. */
 export function firstTurnHint(d: Decision, view: PlayerView): string | null {
   const { seat, number, phase } = view.turn;
   const own = view.seats.find((s) => s.seat === view.you);
-  if (!own || seat !== own.seat || number > view.seats.length) return null;
-  return factionUi(own.faction).firstTurn?.[d.kind === 'turn.action' ? phase : d.kind] ?? null;
+  if (!own || seat !== own.seat) return null;
+  const { firstTurn, soon = {} } = factionUi(own.faction);
+  const round = Math.ceil(number / view.seats.length);
+  if (round === 1) return firstTurn?.[d.kind === 'turn.action' ? phase : d.kind] ?? null;
+  if (round > LAST_ROUND) return null;
+  return Object.entries(soon).find(([action]) => d.options.some((o) => o.action === action))?.[1] ?? null;
 }

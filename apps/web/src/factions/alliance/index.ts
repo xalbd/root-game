@@ -83,6 +83,16 @@ export const alliance: FactionUi = {
       law: '8.2.6',
     },
   ],
+  soon: {
+    revolt:
+      'A revolt costs 2 supporters. It removes every enemy piece in that clearing, and brings you a base, warriors and an officer.',
+    train: 'Each officer is one more operation every Evening: move, battle, recruit or organize.',
+    organize:
+      'Organize turns a warrior into a sympathy token, which scores. No supporters are needed for it.',
+    recruit: 'Recruit places a warrior in a clearing with a base. Later you can organize with it.',
+    spread:
+      'You need sympathy in a clearing before you can revolt there. Later tokens cost more supporters and score more.',
+  },
   firstTurn: {
     birdsong:
       'Click Spread sympathy on your board, then a clearing. Your supporters pay for it, with cards of that clearing’s suit. The more sympathy, the more points.',

@@ -324,7 +324,7 @@ describe('field hospitals', () => {
     );
     expect(s.asked).toEqual(['0 triggers.order']);
     expect(s.decision().options.map((o) => o.label)).toEqual([
-      'Field Hospitals: warriors may go back to the keep',
+      'Field Hospitals (warriors may go back to the keep)',
       'Outrage in b1',
     ]);
   });

@@ -1,6 +1,7 @@
 import type { FactionId, Seat } from '@root/engine';
 import type { ReactNode } from 'react';
-import { type Thing, thingOf } from '../lib/choose.ts';
+import { useArrivingAt } from '../lib/arriving.ts';
+import { clearingOfThing, type Thing, thingOf } from '../lib/choose.ts';
 import { foeSpot } from '../lib/drop.ts';
 import { useDrop, useGrab, useHeldFrom } from './useDrag.ts';
 import { Pawn, Rim, WoodenShape } from './Wooden.tsx';
@@ -32,9 +33,11 @@ export function MovableWarriors({
 }) {
   const grab = useGrab(thingOf({ type: 'warrior', seat }), at);
   const held = useHeldFrom(thingOf({ type: 'warrior', seat }), at);
-  const left = count - held;
+  const arriving = useArrivingAt(seat, clearingOfThing(at));
+  const here = count - arriving;
+  const left = here - held;
   // Once all of them are held, the whole crowd is faint.
-  const behind = beside ? 0 : CROWD.filter((from) => (left || count) >= from).length;
+  const behind = beside ? 0 : CROWD.filter((from) => (left || here) >= from).length;
   // From the back to the front.
   const crowd = Array.from({ length: behind + 1 }, (_, i) => {
     const n = behind - i;
@@ -45,17 +48,18 @@ export function MovableWarriors({
     };
   });
   const figures = [
-    // Those furthest from the first go first.
-    ...(beside ?? []).map((x, i) => ({
+    // Those furthest from the first go first, and arrive last.
+    ...(beside ?? []).slice(0, Math.max(0, here - 1)).map((x, i) => ({
       n: 0,
       isHeld: i + 1 >= left,
       transform: `translate(${x} 0) scale(${size})`,
     })),
     ...crowd,
   ];
+  if (here < 1) return null;
   return (
     <g {...grab}>
-      {beside?.map((x) => (
+      {beside?.slice(0, here - 1).map((x) => (
         <ellipse key={x} cx={x} cy={size * 1.08} rx={size} ry={size / 4} fill="#0005" />
       ))}
       {beside && beside.length > 0 && (
@@ -117,7 +121,8 @@ export const Count = ({ n, size }: { n: number; size: number }) => (
 /** How many warriors are left of a crowd while some are held, over everything else in the clearing. */
 export function CrowdCount({ seat, at, size, count }: Omit<Owned, 'faction'> & { count: number }) {
   const held = useHeldFrom(thingOf({ type: 'warrior', seat }), at);
-  return <Count n={count - held || count} size={size} />;
+  const here = count - useArrivingAt(seat, clearingOfThing(at));
+  return here > 1 ? <Count n={here - held || here} size={size} /> : null;
 }
 
 export const CountPill = ({ n, color = '#1c1c1c' }: { n: number; color?: string }) => (
