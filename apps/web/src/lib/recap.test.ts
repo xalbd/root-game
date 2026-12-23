@@ -20,7 +20,7 @@ function twoTurns() {
 test('tells what the others did, only on your own turn', () => {
   const { recap } = twoTurns();
   expect(recap(0)).toMatchObject({
-    losses: null,
+    toYou: [],
     others: [{ seat: 1, did: [{ text: 'Moved to Fox 1', places: ['c1'] }] }],
   });
   expect(recap(1)).toBeNull();
@@ -87,6 +87,7 @@ test('what was lost is added up by place, and paying a cost is no loss', () => {
         removed('battle', 2),
         removed('battle', 1),
         removed('cost', 4),
+        { type: 'itemsChanged' as const, seat: 0, ids: ['i1', 'i2'], damaged: true },
         { type: 'scored' as const, seat: 1, points: 2, reason: 'testing' },
         { type: 'turnStarted' as const, seat: 0, number: 2 },
       ],
@@ -95,12 +96,17 @@ test('what was lost is added up by place, and paying a cost is no loss', () => {
   expect(recapFor(log, 0, [0, 1], names)).toEqual({
     turn: 2,
     isFirst: true,
-    losses: { text: 'You lost 3 warriors in Fox 1.', places: ['c1'], isToYou: true },
+    toYou: [
+      { text: 'You lost 3 warriors in Fox 1.', places: ['c1'] },
+      { text: '2 items of yours got damaged.', places: [] },
+      { text: `${names.seat(1)} attacked you in Fox 1.`, places: ['c1'] },
+    ],
     others: [
       {
         seat: 1,
         points: '+2 points for testing',
-        did: [{ text: 'Attacked you in Fox 1', places: ['c1'], isToYou: true }],
+        did: [],
+        wasIdle: false,
       },
     ],
   });
@@ -140,14 +146,14 @@ test('says what points were for, and what changed hands', () => {
       ],
     },
   ];
-  const [first, second] = recapFor(log, 0, [0, 1, 2], names)?.others ?? [];
+  const recap = recapFor(log, 0, [0, 1, 2], names);
+  const [first, second] = recap?.others ?? [];
+  expect(recap?.toYou).toEqual([{ text: `${names.seat(1)} took 2 cards and a sword from you.`, places: [] }]);
   expect(first).toEqual({
     seat: 1,
     points: '+2 points: 4\u00a0for roosts, −2\u00a0for turmoil',
-    did: [
-      { text: 'Took 2 cards and a sword from you', places: [], isToYou: true },
-      { text: `Gave ${names.seat(2)} ${names.card('ambush-bird-1')}`, places: [] },
-    ],
+    did: [{ text: `Gave ${names.seat(2)} ${names.card('ambush-bird-1')}`, places: [] }],
+    wasIdle: false,
   });
   expect(second).toMatchObject({
     points: '0 points in all: 1\u00a0for roosts, −1\u00a0for turmoil',
@@ -159,7 +165,7 @@ test('points in words', () => {
   expect([0, 1, 3, -1].map(pointsText)).toEqual(['no points', '+1 point', '+3 points', '−1 point']);
 });
 
-test('the others come in the order of their turns, with what they did to you first', () => {
+test('the others come in the order of their turns, and what they did to you comes before all', () => {
   const names = namesFor(newGame(3));
   const placed = (kind: 'token' | 'building', name: string) => ({
     type: 'piecesPlaced' as const,
@@ -185,12 +191,17 @@ test('the others come in the order of their turns, with what they did to you fir
     began(0, 2),
     began(1, 3),
   ];
-  const others = recapFor([{ type: 'step', version: 1, seat: 2, events }], 1, [0, 1, 2], names)?.others ?? [];
-  expect(others.map((o) => o.seat)).toEqual([2, 0]);
-  expect(others[0]?.did.map((d) => [d.text.split(' ').slice(0, 3).join(' '), d.isToYou ?? false])).toEqual([
-    ['Attacked you in', true],
-    [`Attacked ${names.seat(0)} in`.split(' ').slice(0, 3).join(' '), false],
-    ['Placed a sawmill', false],
-    ['Placed a wood', false],
+  const recap = recapFor([{ type: 'step', version: 1, seat: 2, events }], 1, [0, 1, 2], names);
+  expect(recap?.toYou).toEqual([
+    { text: `${names.seat(2)} attacked you in ${names.shortClearing('c3')}.`, places: ['c3'] },
+  ]);
+  expect(recap?.others.map((o) => [o.seat, o.wasIdle])).toEqual([
+    [2, false],
+    [0, true],
+  ]);
+  expect(recap?.others[0]?.did.map((d) => d.text)).toEqual([
+    `Attacked ${names.seat(0)} in ${names.shortClearing('c2')}`,
+    `Placed a sawmill in ${names.shortClearing('c1')}`,
+    `Placed a wood in ${names.shortClearing('c1')}`,
   ]);
 });

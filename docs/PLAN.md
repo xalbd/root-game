@@ -273,7 +273,7 @@ crafted effects, plus a strip designed for each faction:
 - Whoever moves warriors reads beforehand who will rule both clearings, for the number that goes.
 - A red mark is on every order in a Decree that can't be carried out as things stand. While a card is being added, each
   column says whether that order is possible now.
-- When your turn begins, a recap says what you lost, and what each of the others scored for, did, gave and took, in the order of their turns. What was done to you comes first and stands out. Pointing at
+- When your turn begins, a recap says what you lost, and what was done to you, and then what each of the others scored for, did, gave and took, in the order of their turns. Pointing at
   a line of it lights its clearings on the map. Until you act, it stands in for the log. Tags on the map count every piece
   gained and lost there. The log can also be cut
   down to the same time.

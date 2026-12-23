@@ -10,19 +10,17 @@ import { count, ITEMS_IN_TEXT, join, type Names, warriors } from './names.ts';
 export interface Told {
   text: string;
   places: ClearingId[];
-  /** Somebody else did this to you. */
-  isToYou?: boolean;
 }
 export interface Recap {
   /** The number of the turn that it leads up to. */
   turn: number;
   /** You haven't had a turn before it. */
   isFirst: boolean;
-  /** What you lost, or null. */
-  losses: Told | null;
+  /** What you lost, and what each of the others did to you. */
+  toYou: Told[];
   /** `points` says what they were for. */
   /** In the order in which they had their turns. */
-  others: { seat: Seat; points: string; did: Told[] }[];
+  others: { seat: Seat; points: string; did: Told[]; wasIdle: boolean }[];
 }
 
 /** Everything between your last turn and the one that has just begun. Null outside your turn, or with nothing to tell. */
@@ -99,29 +97,44 @@ export function recapFor(log: PublicLogEntry[], you: Seat, seats: Seat[], names:
   if (!found) return null;
   const { turn, isFirst, events } = found;
   const began = (seat: Seat) => events.findIndex((e) => e.type === 'turnStarted' && e.seat === seat);
+  const others = seats
+    // Before your first turn, whoever comes after you hasn't had one either.
+    .filter((seat) => seat !== you && began(seat) >= 0)
+    .sort((a, b) => began(a) - began(b))
+    .map((seat) => ({ seat, points: pointsOf(events, seat), deeds: deedsOf(events, seat, you, names) }));
   return {
     turn,
     isFirst,
-    losses: lossesOf(events, you, names),
-    others: seats
-      // Before your first turn, whoever comes after you hasn't had one either.
-      .filter((seat) => seat !== you && began(seat) >= 0)
-      .sort((a, b) => began(a) - began(b))
-      .map((seat) => ({
-        seat,
-        points: pointsOf(events, seat),
-        did: deedsOf(events, seat, you, names),
-      })),
+    toYou: [
+      ...lossesOf(events, you, names),
+      ...others.flatMap(({ seat, deeds }) =>
+        deeds.toYou.map(({ text, places }) => ({
+          text: `${names.seat(seat)} ${text.charAt(0).toLowerCase()}${text.slice(1)}.`,
+          places,
+        })),
+      ),
+    ],
+    others: others.map(({ seat, points, deeds: { toYou, rest } }) => ({
+      seat,
+      points,
+      did: rest,
+      wasIdle: toYou.length + rest.length === 0,
+    })),
   };
 }
 
 const unique = <T>(all: T[]): T[] => [...new Set(all)];
 
-function lossesOf(events: PublicEvent[], you: Seat, names: Names): Told | null {
+function lossesOf(events: PublicEvent[], you: Seat, names: Names): Told[] {
+  const damaged = events.reduce(
+    (n, e) => n + (e.type === 'itemsChanged' && e.damaged && e.seat === you ? e.ids.length : 0),
+    0,
+  );
+  const items = damaged > 0 ? [{ text: `${count(damaged, 'item')} of yours got damaged.`, places: [] }] : [];
   const lost = events
     .flatMap((e) => (e.type === 'piecesRemoved' && e.cause !== 'cost' ? e.pieces : []))
     .filter((p) => p.seat === you);
-  if (lost.length === 0) return null;
+  if (lost.length === 0) return items;
   const places = [...Map.groupBy(lost, (p) => p.at)].map(([at, here]) => {
     const kinds = [...Map.groupBy(here, (p) => p.name).values()].map((same) => {
       const [first] = same as [(typeof same)[number]];
@@ -129,18 +142,21 @@ function lossesOf(events: PublicEvent[], you: Seat, names: Names): Told | null {
     });
     return `${join(kinds)} in ${names.shortClearing(at)}`;
   });
-  return { text: `You lost ${join(places)}.`, places: unique(lost.map((p) => p.at)), isToYou: true };
+  return [{ text: `You lost ${join(places)}.`, places: unique(lost.map((p) => p.at)) }, ...items];
 }
 
-/** What they did to you comes first. */
-function deedsOf(events: PublicEvent[], seat: Seat, you: Seat, names: Names): Told[] {
-  const deeds: Told[] = [];
+function deedsOf(
+  events: PublicEvent[],
+  seat: Seat,
+  you: Seat,
+  names: Names,
+): { toYou: Told[]; rest: Told[] } {
+  const deeds: { toYou: Told[]; rest: Told[] } = { toYou: [], rest: [] };
   const tell = (text: string, places: ClearingId[] = [], isToYou = false) => {
     const all = unique(places);
-    deeds.push({
+    deeds[isToYou ? 'toYou' : 'rest'].push({
       text: all.length > 0 ? `${text} ${join(all.map(names.shortClearing))}` : text,
       places: all,
-      ...(isToYou && { isToYou }),
     });
   };
 
@@ -187,7 +203,7 @@ function deedsOf(events: PublicEvent[], seat: Seat, you: Seat, names: Names): To
 
   const crafted = events.flatMap((e) => (e.type === 'cardCrafted' && e.seat === seat ? [e.card] : []));
   if (crafted.length > 0) tell(`Crafted ${join(crafted.map(names.card))}`);
-  return deeds.sort((a, b) => Number(b.isToYou ?? false) - Number(a.isToYou ?? false));
+  return deeds;
 }
 
 /** Cards and items that went from one player to another on this player's turn, such as "Gave you Root Tea". */
