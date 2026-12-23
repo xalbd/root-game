@@ -1,6 +1,6 @@
 import { expect, test } from './fixtures.ts';
 import type { Person } from './person.ts';
-import { attack, change, choose, startGame, startGameOfFour, untilActing } from './play.ts';
+import { attack, change, choose, openGame, startGame, startGameOfFour, untilActing } from './play.ts';
 
 /** How far this part of the page can be scrolled further down. */
 const below = ({ page }: Person, selector: string) =>
@@ -13,6 +13,17 @@ test('everyone is in sight on a laptop', async ({ meet }) => {
     await player.page.setViewportSize({ width: 1280, height: 720 });
     await expect.poll(() => below(player, '[data-part="players"]'), 'players cut off').toBeLessThanOrEqual(1);
   }
+});
+
+test('the log comes back when the window does', async ({ meet }) => {
+  const { cats } = await openGame(meet);
+  await cats.page.setViewportSize({ width: 1440, height: 900 });
+  await expect(cats.log).toBeVisible();
+  // Here the items lie beside the map, not on it.
+  await cats.page.setViewportSize({ width: 1100, height: 1000 });
+  await expect(cats.page.getByRole('list', { name: 'Items left to craft' }).first()).toBeVisible();
+  await cats.page.setViewportSize({ width: 1440, height: 900 });
+  await expect(cats.log).toBeVisible();
 });
 
 test('in a battle, everything beside the map is in sight', async ({ meet }) => {
