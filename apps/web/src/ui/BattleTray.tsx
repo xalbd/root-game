@@ -45,7 +45,7 @@ export function BattleTray({ view, names, latest, isBrief }: Props) {
     <section
       {...drop}
       aria-label={battle ? 'Battle' : 'Battle that just ended'}
-      className="panel grid shrink-0 gap-1.5 px-2.5 py-2"
+      className="note grid shrink-0 gap-1.5 px-2.5 py-2"
     >
       <h3 className="text-center font-heading text-base leading-tight">
         {names.seat(attacker)} {battle ? 'attacks' : 'attacked'} {names.seat(defender)} in{' '}
@@ -104,7 +104,7 @@ function Brief({ battle, names }: { battle: LoggedBattle; names: Names }) {
   return (
     <section
       aria-label={battle.isOver ? 'Battle that just ended' : 'Battle'}
-      className="panel shrink-0 px-2.5 py-1.5 text-xs leading-snug"
+      className="note shrink-0 px-2.5 py-1.5 text-xs leading-snug"
     >
       <h3 className="font-heading text-sm leading-tight">
         {names.seat(attacker)} attacked {names.seat(defender)} in {names.shortClearing(at)}

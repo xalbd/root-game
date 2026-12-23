@@ -35,7 +35,7 @@ export function Room({ code }: { code: string }) {
   if (!room) {
     return (
       <main className="before-game grid min-h-dvh place-content-center gap-3 p-4">
-        <div className="panel grid justify-items-center gap-2 px-8 py-5 shadow-lg">
+        <div className="note grid justify-items-center gap-2 px-8 py-5 shadow-lg">
           <h1 className="text-xl font-semibold">Opening room {code}</h1>
           <ConnectionStatus />
         </div>

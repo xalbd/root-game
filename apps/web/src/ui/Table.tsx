@@ -122,9 +122,9 @@ export function Table({ room, view: current }: { room: RoomState; view: PlayerVi
   const isBegun = decision?.id === draft.decisionId && draft.steps.length > 0;
   const isChoosing = isBegun || (decision?.id === draft.decisionId && draft.look !== null);
   const asking = isBegun && title(stageOf(decision, draft), names, names.faction(decision.seat));
-  // Before anything is begun, whatever could be part of a choice. After that, only what fits.
+  // Before anything is begun, whatever could be part of a choice. After that, or if the only choice is which ones, what fits.
   const isUseful = (thing: Thing) =>
-    isBegun
+    isBegun || marks.amounts.size > 0
       ? marks.legal.has(thing) || marks.chosen.has(thing)
       : (decision?.options.some((o) => mentions(o, thing)) ?? false);
   const previous = positionsIn(played).at(-2);
@@ -186,7 +186,7 @@ export function Table({ room, view: current }: { room: RoomState; view: PlayerVi
     <section
       ref={dock}
       aria-label="Your actions"
-      className={`panel relative grid min-h-0 min-w-0 content-start gap-2 overflow-y-auto p-2.5 max-lg:border-ink ${
+      className={`note relative grid min-h-0 min-w-0 content-start gap-2 overflow-y-auto p-2.5 max-lg:border-ink ${
         view.winners.length > 0 && !past
           ? ''
           : isListed && decision
@@ -393,7 +393,7 @@ function TopBar({ room, undo }: { room: RoomState; undo: ReactNode }) {
   return (
     <header
       data-part="room"
-      className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1 px-1 [grid-area:top] lg:panel lg:p-1 lg:pl-2.5"
+      className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1 px-1 [grid-area:top] lg:note lg:p-1 lg:pl-2.5"
     >
       <h1 className="text-sm lg:sr-only">
         Room <strong className="tracking-wider">{room.code}</strong>
@@ -410,7 +410,7 @@ function TopBar({ room, undo }: { room: RoomState; undo: ReactNode }) {
         <div
           id="links"
           popover="auto"
-          className="panel fixed inset-auto top-14 right-3 w-80 max-h-[80dvh] max-w-[90vw] overflow-y-auto p-4 lg:top-auto lg:bottom-77 lg:max-h-[calc(100dvh-20rem)] text-ink shadow-lg"
+          className="note fixed inset-auto top-14 right-3 w-80 max-h-[80dvh] max-w-[90vw] overflow-y-auto p-4 lg:top-auto lg:bottom-77 lg:max-h-[calc(100dvh-20rem)] text-ink shadow-lg"
         >
           <div className="grid gap-4">
             <HowToPlayButton className="btn w-fit lg:hidden" />
@@ -444,7 +444,7 @@ function WhatHappened({ group }: { group: LogGroup | undefined }) {
 
 function Watching({ room }: { room: RoomState }) {
   return (
-    <section className="panel p-3 text-sm text-muted">
+    <section className="note p-3 text-sm text-muted">
       <p>Hands are hidden from you, and players can't tell what you are looking at.</p>
       {canRejoin(room) && (
         <button type="button" className="btn mt-2" onClick={stopWatching}>

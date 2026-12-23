@@ -23,7 +23,7 @@ export function HowToPlay({ factions }: { factions: FactionId[] }) {
       popover="auto"
       role="dialog"
       aria-labelledby="how-to-play-title"
-      className="panel m-auto max-h-[90dvh] w-[70rem] max-w-[95vw] overflow-y-auto border-2 border-ink p-5 text-ink shadow-2xl backdrop:bg-black/45 max-lg:p-4"
+      className="note m-auto max-h-[90dvh] w-[70rem] max-w-[95vw] overflow-y-auto border-2 border-ink p-5 text-ink shadow-2xl backdrop:bg-black/45 max-lg:p-4"
       onToggle={(e: ToggleEvent) => e.newState === 'open' && top.current?.focus()}
       // Only closes this, and not what is chosen on the table below.
       onKeyDown={(e) => e.key === 'Escape' && e.stopPropagation()}

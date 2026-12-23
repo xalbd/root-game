@@ -36,7 +36,7 @@ export function Recap({ log, you, seats, names, nearWins, onWatch, isCramped }: 
     <section
       aria-labelledby="recap-title"
       data-recap=""
-      className={`panel flex min-h-0 flex-col border-2 border-ink max-lg:shrink-0 lg:min-h-28 lg:[@media(min-height:50rem)]:min-h-32 ${isCramped ? 'lg:[@media(max-height:70rem)]:hidden' : ''}`}
+      className={`note flex min-h-0 flex-col border-2 border-ink max-lg:shrink-0 lg:min-h-28 lg:[@media(min-height:50rem)]:min-h-32 ${isCramped ? 'lg:[@media(max-height:70rem)]:hidden' : ''}`}
     >
       <header className="flex items-center justify-between gap-2 border-b border-line py-1 pr-1 pl-3 lg:h-7.5 lg:py-0 lg:pr-3">
         <h2 id="recap-title" className="text-sm font-semibold lg:font-heading lg:text-base">

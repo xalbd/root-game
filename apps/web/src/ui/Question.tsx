@@ -69,6 +69,8 @@ export function Question(props: Props) {
   const reasons = !isBegun && decision.kind !== 'turn.action' && (
     <Reasons unavailable={decision.unavailable} faction={names.faction(decision.seat)} />
   );
+  const help = !isBegun && hint && <p className="text-sm">{hint}</p>;
+  const about = !isBegun && meaning && <p className="text-sm">{meaning}</p>;
   return (
     <div className="grid content-start gap-2">
       <h3
@@ -81,10 +83,10 @@ export function Question(props: Props) {
       <Mistake {...{ decision, draft, names }} isElsewhere={isDeadEnd} />
       {isDeadEnd && <p className="text-sm">{promptOf(decision)}</p>}
       {(!isBegun || isDeadEnd) && <Effects decision={decision} />}
-      {!isBegun && hint && <p className="text-sm">{hint}</p>}
+      {them === null && help}
       {/* With nothing to choose, why comes first. */}
       {hasNoChoice && reasons}
-      {!isBegun && meaning && <p className="text-sm">{meaning}</p>}
+      {them === null && about}
       {hasNoChoice && leadLine}
       <fieldset disabled={disabled} className="grid gap-2">
         <legend className="sr-only">Your choices</legend>
@@ -95,6 +97,9 @@ export function Question(props: Props) {
           </button>
         )}
       </fieldset>
+      {/* Below the button that everything on the table leads to, which may never be out of sight. */}
+      {them !== null && help}
+      {them !== null && about}
       {!hasNoChoice && reasons}
     </div>
   );
