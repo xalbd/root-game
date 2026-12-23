@@ -51,10 +51,28 @@ export function TrackSpace({
 export const spaceState = (index: number, used: number) =>
   index < used ? 'used' : index === used ? 'next' : 'later';
 
-/** Printed where a piece that leaves lets its player draw one card more. */
+/** Printed where a piece that leaves lets its player draw one card more: a card of all four suits with a plus. */
 export const ExtraCardMark = () => (
-  <span
+  <svg
+    viewBox="0 0 12 16"
     aria-hidden="true"
-    className="pointer-events-none absolute -top-1 -right-1 h-3.5 w-2.5 rounded-xs border-2 border-[#7a2f1d] bg-[#f3c27a]"
-  />
+    className="pointer-events-none absolute -top-1.5 -right-1.5 h-4.5 w-3.5"
+  >
+    <path d="M1 1H6V8H1z" fill="#e08a4f" />
+    <path d="M6 1H11V8H6z" fill="#7fb9bb" />
+    <path d="M1 8H6V15H1z" fill="#c9402d" />
+    <path d="M6 8H11V15H6z" fill="#ecc83c" />
+    <rect
+      x={0.8}
+      y={0.8}
+      width={10.4}
+      height={14.4}
+      rx={1.5}
+      fill="none"
+      stroke="#23201a"
+      strokeWidth={1.4}
+    />
+    <path d="M6 4.6V11.4M2.9 8H9.1" stroke="#23201a" strokeWidth={3.4} />
+    <path d="M6 5V11M3.3 8H8.7" stroke="#fff" strokeWidth={1.7} />
+  </svg>
 );
