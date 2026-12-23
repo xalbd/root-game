@@ -1,4 +1,13 @@
-import type { CardId, ClearingId, Location, PublicEvent, Seat, Zone } from '@root/engine';
+import type {
+  CardId,
+  ClearingId,
+  ItemPiece,
+  ItemZone,
+  Location,
+  PublicEvent,
+  Seat,
+  Zone,
+} from '@root/engine';
 import type { PublicLogEntry } from '@root/protocol';
 
 /*
@@ -61,11 +70,17 @@ export interface CardMotion {
   from: Zone;
   to: Zone;
 }
-/** The same for cards. */
-export const cardMotionsSince = (log: PublicLogEntry[], seen: number): CardMotion[] =>
-  eventsSince(log, seen).flatMap((e) =>
-    e.type === 'cardMoved' ? [{ card: e.card, from: e.from, to: e.to }] : [],
-  );
+export interface ItemMotion {
+  item: ItemPiece;
+  from: ItemZone;
+  to: ItemZone;
+}
+/** The same for cards and items, which go from one part of the table to another. */
+export const flightsSince = (log: PublicLogEntry[], seen: number): (CardMotion | ItemMotion)[] =>
+  eventsSince(log, seen).flatMap((e): (CardMotion | ItemMotion)[] => {
+    if (e.type === 'cardMoved') return [{ card: e.card, from: e.from, to: e.to }];
+    return e.type === 'itemMoved' ? [{ item: e.item, from: e.from, to: e.to }] : [];
+  });
 
 const eventsSince = (log: PublicLogEntry[], seen: number): PublicEvent[] =>
   seen === 0 || log.length - seen > MAX_ENTRIES

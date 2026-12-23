@@ -4,6 +4,8 @@ import { count, itemName } from '../lib/names.ts';
 import type { Layout } from './boardGeometry.ts';
 
 export const ITEMS = Object.entries(itemSupply) as [Item, number][];
+/** Where cards and items are on the page, for whatever flies there. */
+export const supplyOf = (item: Item) => `supply ${item}`;
 const SIZE = 39;
 const STEP = 43;
 /** Between the first two clearings, above the path. */
@@ -27,8 +29,13 @@ export function MapItems({ view, layout }: { view: PlayerView; layout: Layout })
           <g key={item} transform={`translate(${column * STEP} 0)`}>
             <title>{`${itemName(item)}: ${count(left, 'left', 'left')} to craft`}</title>
             {Array.from({ length: start }, (_, row) => (
-              // biome-ignore lint/suspicious/noArrayIndexKey: places on the map
-              <g key={row} transform={`translate(0 ${row * STEP})`}>
+              <g
+                // biome-ignore lint/suspicious/noArrayIndexKey: places on the map
+                key={row}
+                // Where the next one is taken from, or where the last one was.
+                data-zone={row === Math.min(left, start - 1) ? supplyOf(item) : undefined}
+                transform={`translate(0 ${row * STEP})`}
+              >
                 {row < left ? (
                   <>
                     <rect x={1} y={2.5} width={SIZE} height={SIZE} rx={6} fill="#0007" />

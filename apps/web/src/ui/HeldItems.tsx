@@ -27,6 +27,7 @@ export function HeldItems({ items }: { items: HeldItem[] }) {
               {group.map(({ id, item, damaged, exhausted }) => (
                 <span
                   key={id}
+                  data-item={id}
                   title={`${itemName(item)}${damaged && exhausted ? ' (face down too)' : ''}`}
                   className={`relative grid size-5.5 place-content-center lg:size-5 rounded border ${look}`}
                 >
