@@ -29,7 +29,7 @@ export function HeldThing({ view, names }: { view: PlayerView; names: Names }) {
       <div
         aria-hidden="true"
         data-held={returning ? undefined : grab.thing}
-        className="pointer-events-none fixed top-0 left-0 z-50 motion-reduce:transition-none!"
+        className="pointer-events-none fixed top-0 left-0 z-50 will-change-transform motion-reduce:transition-none!"
         style={{
           transform: `translate(${at.x}px, ${at.y}px)`,
           transition: returning ? `transform ${RETURN_MS}ms ease-out` : undefined,

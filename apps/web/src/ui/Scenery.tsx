@@ -23,7 +23,8 @@ export function Scenery({ map, layout }: { map: MapInfo; layout: Layout }) {
   const river = riverPoints(map, layout);
   const water = line(river);
   return (
-    <g strokeLinecap="round" strokeLinejoin="round" fill="none">
+    // Many shapes, so none of them is looked at when something is dragged over them.
+    <g strokeLinecap="round" strokeLinejoin="round" fill="none" pointerEvents="none">
       <g fill="var(--color-forest)">
         {forests.map((f) => (
           <path key={f.id} d={`${line(f.outline)}z`} />

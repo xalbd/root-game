@@ -62,22 +62,7 @@ export function Board({ map, view, names, marks, battleAt, active, onThing, log,
       data-choosing={hasPlaces || undefined}
       className="size-full rounded-lg bg-meadow select-none"
     >
-      <defs>
-        {/* Around the outline of whatever can be picked up: white, then violet. */}
-        <filter id="can-rim" x="-40%" y="-40%" width="180%" height="180%">
-          <feMorphology in="SourceAlpha" operator="dilate" radius={2.6} result="inner" />
-          <feMorphology in="SourceAlpha" operator="dilate" radius={4.8} result="outer" />
-          <feFlood floodColor="var(--color-can)" />
-          <feComposite in2="outer" operator="in" result="violet" />
-          <feFlood floodColor="#fff" />
-          <feComposite in2="inner" operator="in" result="white" />
-          <feMerge>
-            <feMergeNode in="violet" />
-            <feMergeNode in="white" />
-            <feMergeNode in="SourceGraphic" />
-          </feMerge>
-        </filter>
-      </defs>
+      <defs>{/* Around the outline of whatever can be picked up: white, then violet. */}</defs>
       {scenery}
       {hasPlaces && <rect x={-900} y={-900} width="3000" height="2600" fill="#141a14" opacity={0.35} />}
       {hasPlaces && <OpenPaths map={map} layout={layout} isOpen={isOpen} />}

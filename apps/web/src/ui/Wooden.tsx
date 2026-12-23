@@ -32,24 +32,26 @@ export function WoodenShape({
   );
 }
 
-/** A pawn, with a white rim so that nobody takes it for a warrior and it stands out in a forest. For use within an SVG. */
-export function Pawn({ faction, size }: { faction: FactionId; size: number }) {
-  const { wooden } = factionUi(faction);
-  const rim = { stroke: '#fff', strokeWidth: 0.4, strokeLinejoin: 'round', fill: '#fff' } as const;
+/** An edge round a piece, to be drawn under it. As thick as `width` where the piece leaves it in sight. */
+export function Rim({ faction, color, width }: { faction: FactionId; color: string; width: number }) {
+  const { wooden, figure } = factionUi(faction);
+  const look = { stroke: color, fill: color, strokeWidth: 2 * width, strokeLinejoin: 'round' } as const;
+  if (!wooden) return <path d={figure.path} {...look} />;
   return (
-    <g transform={`scale(${size})`}>
-      {wooden ? (
-        <>
-          <path d={wooden.body} {...rim} />
-          <path d={wooden.body} transform={`translate(0 ${THICKNESS})`} {...rim} />
-        </>
-      ) : (
-        <circle r={1.2} {...rim} />
-      )}
-      <WoodenShape faction={faction} />
-    </g>
+    <>
+      <path d={wooden.body} {...look} />
+      <path d={wooden.body} transform={`translate(0 ${THICKNESS})`} {...look} />
+    </>
   );
 }
+
+/** A pawn, with a white rim so that nobody takes it for a warrior and it stands out in a forest. For use within an SVG. */
+export const Pawn = ({ faction, size }: { faction: FactionId; size: number }) => (
+  <g transform={`scale(${size})`}>
+    <Rim faction={faction} color="#fff" width={0.2} />
+    <WoodenShape faction={faction} />
+  </g>
+);
 
 /** The same outside the map. Say what it is in text beside it. */
 export function WoodenIcon({ faction, className = 'size-9' }: { faction: FactionId; className?: string }) {

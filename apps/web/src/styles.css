@@ -30,7 +30,7 @@
   --color-muted: light-dark(#5c564a, #b1b7bd);
 
   /* The table and what lies on it. White text can be read on the boards. */
-  --color-wood: light-dark(#6a4d36, #2b211a);
+  --color-wood: light-dark(#7a4b31, #2f2019);
   --color-on-wood: #fff8ea;
   --color-parchment: light-dark(#f8eed6, #2a2620);
   --color-board-orange: #b45f06;
@@ -150,7 +150,11 @@
 @utility bare-table {
   background:
     radial-gradient(ellipse at 50% 45%, #0000 45%, #0006) fixed,
-    var(--color-wood) repeating-linear-gradient(91deg, #0000 0 118px, #0002 118px 120px);
+    /* Planks: seams, a little light beside them, boards of three shades, and the grain. */
+    repeating-linear-gradient(90deg, #0006 0 2px, #fff1 2px 3px, #0000 3px 150px),
+    repeating-linear-gradient(90deg, #0000 0 150px, #0002 150px 300px, #fff1 300px 450px),
+    repeating-linear-gradient(90.4deg, #0000 0 7px, #0001 7px 8px, #0000 8px 19px, #0001 19px 21px),
+    var(--color-wood);
 }
 @utility btn-main {
   &:not(:disabled) {
@@ -229,12 +233,9 @@
 svg:not([data-in-forests]) > g > .forest-names {
   opacity: 0.45;
 }
-/* Can be picked up now (ui/Board.tsx has the filter). */
-.can-rim {
-  filter: url(#can-rim);
-}
+/* What can be picked up doesn't matter while a place is being chosen. */
 [data-choosing] .can-rim {
-  filter: none;
+  display: none;
 }
 /* Where the last action was. */
 .deed-place {
@@ -450,14 +451,6 @@ body:has([data-held]) [data-grab] {
   box-shadow:
     inset 0 0 0 2px var(--color-parchment),
     inset 0 0 0 3px #c9a86a;
-}
-.card-back {
-  background: conic-gradient(
-    var(--color-suit-fox) 0 25%,
-    var(--color-suit-rabbit) 0 50%,
-    var(--color-suit-mouse) 0 75%,
-    #4b8f8a 0
-  );
 }
 .card-stack {
   box-shadow:

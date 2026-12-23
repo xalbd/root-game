@@ -62,5 +62,7 @@ test('a card that someone draws shows the others only its back', async ({ meet }
   const own = cats.states.at(-1)?.view?.hand.findLast((card) => card.startsWith(slug)) ?? '';
   expect(own).not.toBe('');
   await expect.poll(() => motions(cats.page)).toContain(own);
-  expect(await birds.page.content()).not.toContain(own);
+  expect(await motions(birds.page)).not.toContain(own);
+  // Not the page: a name in its log leads to a picture, which another copy of the card shares.
+  expect(birds.received.join()).not.toContain(own);
 });
