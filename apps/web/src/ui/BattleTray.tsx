@@ -38,7 +38,7 @@ export function BattleTray({ view, names, latest, isBrief }: Props) {
         battle && !rolls ? forceOf(view, names, seat, at, role === 'attacker' ? battle.ally : null) : null
       }
       most={battle?.most[role]}
-      defenseless={role === 'attacker' && latest?.defenseless ? names.seat(defender) : null}
+      defenseless={role === 'attacker' && latest?.defenseless ? to.seat(defender) : null}
       latest={latest}
       isOver={!battle}
     />
@@ -54,6 +54,9 @@ export function BattleTray({ view, names, latest, isBrief }: Props) {
           `${to.seat(attacker)} ${battle ? 'attacks' : 'attacked'} ${to.seat(defender)} in ${names.shortClearing(at)}`,
         )}
       </h3>
+      {latest?.ambush && (
+        <p className="text-center text-sm leading-tight font-semibold">{ambushText(latest, to)}</p>
+      )}
       <div className="grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-start gap-1.5 text-center">
         {side('attacker', attacker)}
         {battle || rolls ? (
@@ -113,10 +116,18 @@ function Brief({ battle, names, you }: { battle: LoggedBattle; names: Names; you
       <h3 className="font-heading text-sm leading-tight">
         {spoken(`${to.seat(attacker)} attacked ${to.seat(defender)} in ${names.shortClearing(at)}`)}
       </h3>
+      {battle.ambush && <p>{ambushText(battle, to)}.</p>}
       <p>{did(attacker, rolls?.attacker)}</p>
       <p>{did(defender, rolls?.defender)}</p>
     </section>
   );
+}
+
+/** Why somebody loses pieces before any dice are rolled (Law 4.3.1). */
+function ambushText({ ambush, attacker }: LoggedBattle, to: Names): string {
+  if (!ambush) return '';
+  const effect = ambush.isFoiled ? `, but ${to.seat(attacker)} cancelled it` : ': 2 hits';
+  return spoken(`${to.seat(ambush.by)} played an ambush${effect}`);
 }
 
 /** "lost 2 warriors and a sawmill", or nothing. */
@@ -147,7 +158,7 @@ function Side({
   roll: SideRoll | undefined;
   force: string | null;
   most: number | undefined;
-  /** Who takes an extra hit because they can't fight back. */
+  /** Who takes an extra hit because they can't fight back, still to be `spoken`. */
   defenseless: string | null;
   isOver: boolean;
 }) {
@@ -171,9 +182,7 @@ function Side({
         </span>
       ) : (
         most !== undefined && (
-          <span className="text-muted">
-            {most === 0 ? 'Rolls no hits' : `Rolls up to ${count(most, 'hit')}`}
-          </span>
+          <span className="text-muted">{most === 0 ? 'Rolls no hits' : `Up to ${count(most, 'hit')}`}</span>
         )
       )}
       {latest && <Losses {...{ seat, names, isOver }} battle={latest} />}
@@ -252,7 +261,7 @@ function reasonsFor(
     0 < capped &&
       capped < rolled &&
       `Rolled ${rolled}, but only ${count(capped, strength ? 'sword' : 'warrior')}`,
-    defenseless && `+1, ${defenseless} is defenseless`,
+    defenseless && spoken(`+1, ${defenseless} is defenseless`),
     ...from.map((x) => `${signed(x.count)}, ${x.name}`),
     more > 0 && `+${more} extra`,
     fewer > 0 && `−${fewer} ignored`,

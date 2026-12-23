@@ -16,7 +16,7 @@ React, Tailwind and an SVG board. The server's `PlayerView` is the only source o
   its own has to ask `useLookingOnly` too.
 - Nothing but the board lies on the map. The map as a table (`ui/MapTable.tsx`) is in the options, and a button for it comes up
   when the keyboard gets to the map.
-- `ui/BattleTray.tsx` shows a battle, who gets the higher roll, and how it went until the next thing happens (`lib/battle.ts`, from the log). For whoever has the next choice open, that takes only three lines, and hands they were shown one row: what is asked always comes first.
+- `ui/BattleTray.tsx` shows a battle, an ambush, who gets the higher roll, and how it went until the next thing happens (`lib/battle.ts`, from the log). For whoever has the next choice open, that takes only three lines, and hands they were shown one row: what is asked always comes first.
   `ui/Die.tsx` draws and rolls the dice, in rings of their players' colours. `ui/ThrownDice.tsx` puts the same two on
   the lower corners of the clearing, where nothing else lies.
   In a battle that asks you something, `Table` lowers the piles and hides the log, so that nothing beside the map scrolls.
@@ -24,6 +24,7 @@ React, Tailwind and an SVG board. The server's `PlayerView` is the only source o
   use it. A piece on the map that takes a card says so with `takesCardFor` in its `PieceLook`.
 - The list of buttons (`ui/Actions.tsx`) is closed at first. `ui/Question.tsx` stands in for it, with buttons only for what
   `lib/onTable.ts` finds no place for. A new action that a board offers itself goes into its faction's `onBoard`.
+  A question that comes after drawing cards goes into `afterDrawing`, or the board would promise the draw again.
   `lib/whereToClick.ts` says where on the table the answer is. What the choices before the game are about is in each
   faction's `setup`, and how to begin a first turn in its `firstTurn`. For the two turns after that, `soon` says what matters about an action. Until your first turn, `ui/YourFaction.tsx` has your faction's `basics` beside the map; it and the recap are both a `SideSheet`. When that column doesn't fit, `ui/useSqueeze.ts` marks it and `styles.css` takes away what matters least, in three levels: never cut off a question. In most windows (`useIsLow`) a shown hand is one row. The rules sheet (`ui/HowToPlay.tsx`) takes its words from `lib/basics.ts` and each faction's `basics`. `ui/reach.test.tsx` plays random games to find choices that can't be reached. It takes most of a minute.
 - On a phone, `ui/PhoneTabs.tsx` chooses which `data-part` is under the map (`styles.css`). Desktops come first.

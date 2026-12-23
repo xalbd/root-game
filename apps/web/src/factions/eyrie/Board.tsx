@@ -40,7 +40,7 @@ const HOW: Record<Column, string> = {
 };
 
 /** The same parts as the printed board, side by side. */
-export function EyrieBoard({ seat, phase, onCard }: PanelProps) {
+export function EyrieBoard({ seat, phase, willDraw, onCard }: PanelProps) {
   const { leader } = seat.summary as EyrieSummary;
   const { options } = useAction('chooseLeader');
   const warriors = seat.supply.warrior ?? 0;
@@ -73,13 +73,13 @@ export function EyrieBoard({ seat, phase, onCard }: PanelProps) {
           <RoostsTrack seat={seat} />
         </div>
       )}
-      {options.length === 0 && <Turn {...{ seat, phase }} />}
+      {options.length === 0 && <Turn {...{ seat, phase, willDraw }} />}
       <CraftedBox seat={seat} onCard={onCard} />
     </div>
   );
 }
 
-function Turn({ seat, phase }: Pick<PanelProps, 'seat' | 'phase'>) {
+function Turn({ seat, phase, willDraw }: Pick<PanelProps, 'seat' | 'phase' | 'willDraw'>) {
   const { points, draw } = seat.summary as EyrieSummary;
   const { decision } = useAsked();
   const looking = useLookingOnly();
@@ -108,7 +108,7 @@ function Turn({ seat, phase }: Pick<PanelProps, 'seat' | 'phase'>) {
       </Phase>
       <Phase phase="evening" now={phase}>
         <span>
-          Score {points}, <DrawAndKeep {...{ seat, draw }} isTurn={phase !== null} />
+          Score {points}, <DrawAndKeep {...{ seat, draw, willDraw }} />
         </span>
       </Phase>
       <Turmoil seat={seat} />

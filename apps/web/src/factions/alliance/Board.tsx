@@ -19,7 +19,7 @@ import type { PanelProps } from '../types.ts';
 import { SUITS } from './Strip.tsx';
 
 /** The same parts as the printed board, side by side. */
-export function AllianceBoard({ seat, phase, onCard }: PanelProps) {
+export function AllianceBoard({ seat, phase, willDraw, onCard }: PanelProps) {
   const { operationsLeft, draw } = seat.summary as AllianceSummary;
   const warriors = seat.supply.warrior ?? 0;
   return (
@@ -49,7 +49,7 @@ export function AllianceBoard({ seat, phase, onCard }: PanelProps) {
             now={phase}
             aside={
               <span>
-                Then <DrawAndKeep {...{ seat, draw }} isTurn={phase !== null} />
+                Then <DrawAndKeep {...{ seat, draw, willDraw }} />
               </span>
             }
           >

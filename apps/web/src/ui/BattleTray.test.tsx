@@ -45,6 +45,7 @@ test('hits are taken by clicking the pieces', () => {
   show(roomFor(s, 2));
   const tray = within(screen.getByRole('region', { name: 'Battle' }));
   expect(tray.getByText('Hits').getAttribute('aria-current')).toBe('step');
+  expect(tray.getByText('+1, you are defenseless')).toBeTruthy();
   const map = within(screen.getByRole('group', { name: 'Map' }));
   const piece = (name: RegExp) => map.getByRole('button', { name });
   fireEvent.click(piece(/Sympathy.*: takes a hit$/));
@@ -110,4 +111,24 @@ test('without an ambush card, the defender reads first why they are asked', () =
   const asked = screen.getByRole('region', { name: 'Your actions' }).textContent ?? '';
   expect(asked).toContain('so that nobody can tell');
   expect(asked.indexOf('so that nobody can tell')).toBeLessThan(asked.indexOf('No ambush'));
+});
+
+test('an ambush is named until the battle is over, with what it did', () => {
+  const start = structuredClone(realGame());
+  const place = start.state.board.c1;
+  if (!place) throw new Error('no such clearing');
+  place.warriors[1] = 2;
+  start.state.hands[0] = ['ambush-fox-1'];
+  start.state.hands[1] = ['ambush-bird-1'];
+  const asked = play(play(play(start, 'recruit'), 'battle:c1:1'), 'ambush:ambush-bird-1');
+  const told = (s: Session, seat: number) => {
+    show(roomFor(s, seat));
+    const text = screen.getByRole('region', { name: /^Battle/ }).textContent;
+    cleanup();
+    return text;
+  };
+  expect(told(asked, 0)).toContain('Ben played an ambush: 2 hits');
+  expect(told(play(asked, 'ambush:ambush-fox-1'), 1)).toContain('You played an ambush, but Ana cancelled it');
+  expect(told(play(asked, 'ambush:ambush-fox-1'), 0)).toContain('Ben played an ambush, but you cancelled it');
+  expect(told(play(asked, 'decline'), 0)).toContain('Ben played an ambush: 2 hits');
 });

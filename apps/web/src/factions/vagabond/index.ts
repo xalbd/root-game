@@ -147,6 +147,7 @@ export const vagabond: FactionUi = {
       'Every action uses up items from your satchel. Boots move you, and a torch finds an item in a ruin, for 1 point. You also score for quests, and when aid improves how others see you.',
   },
   Board: VagabondBoard,
+  afterDrawing: ['vagabond.capacity'],
   onBoard: ['chooseCharacter'],
   Strip: VagabondStrip,
   Details: VagabondDetails,
