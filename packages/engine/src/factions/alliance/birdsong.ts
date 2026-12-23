@@ -1,6 +1,6 @@
 import type { FrameHandler } from '../../core/module.ts';
 import { sharedActions, takeShared } from '../../rules/phaseActions.ts';
-import { together, unavailable } from './choices.ts';
+import { together, unavailable } from '../choices.ts';
 import { revoltChoices, takeRevolt } from './revolt.ts';
 import { refusedSpreads, spreadChoices, takeSpread } from './sympathy.ts';
 

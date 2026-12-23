@@ -12,6 +12,8 @@ export { validParam } from './core/runtime.ts';
 export type * from './core/types.ts';
 export { SYMPATHY_TRACK } from './factions/alliance/board.ts';
 export type { AllianceEvent, AllianceSummary } from './factions/alliance/index.ts';
+export { GARDENS_TRACK } from './factions/cult/board.ts';
+export type { CultEvent, CultSummary } from './factions/cult/index.ts';
 export { ROOSTS_TRACK } from './factions/eyrie/board.ts';
 export type { Column, EyrieEvent, EyrieSummary, Leader } from './factions/eyrie/state.ts';
 export { OFFERED_FACTIONS, TOY_FACTIONS } from './factions/index.ts';

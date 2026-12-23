@@ -1,4 +1,4 @@
-import type { Option, Unavailable } from '../../core/decisions.ts';
+import type { Option, Unavailable } from '../core/decisions.ts';
 
 /** One part of a menu. */
 export type Choices = { options: Option[]; unavailable: Unavailable[] };

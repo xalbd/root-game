@@ -1,6 +1,7 @@
 import type { FactionModule } from '../core/module.ts';
 import type { FactionId } from '../core/types.ts';
 import { alliance } from './alliance/index.ts';
+import { cult } from './cult/index.ts';
 import { eyrie } from './eyrie/index.ts';
 import { marquise } from './marquise/index.ts';
 import { practiceFaction } from './practice/index.ts';
@@ -19,4 +20,5 @@ export const factions: FactionModule[] = [
   eyrie,
   alliance,
   vagabond,
+  cult,
 ];

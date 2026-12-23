@@ -5,8 +5,8 @@ import { inClearing, placePieces } from '../../rules/pieces.ts';
 import { adjacentTo, canPlace, clearingsOf, warriorsAt } from '../../rules/queries.ts';
 import { because, cannotPlace, refusedPlaces } from '../../rules/refusals.ts';
 import { score } from '../../rules/score.ts';
+import { type Choices, orElse, unavailable } from '../choices.ts';
 import { isSympathetic, nextSympathy, sympathetic } from './board.ts';
-import { type Choices, orElse, unavailable } from './choices.ts';
 import { payment, spendSupporters, supportersOf } from './supporters.ts';
 
 /** Law 8.4.2.2.1. The warriors must belong to one player. */

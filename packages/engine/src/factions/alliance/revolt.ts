@@ -3,8 +3,8 @@ import type { Ctx, FrameHandler, Game } from '../../core/module.ts';
 import type { ClearingId, Json, Seat, Suit } from '../../core/types.ts';
 import { inClearing, placePieces, removeAllEnemies } from '../../rules/pieces.ts';
 import { inSupply, suitsOf } from '../../rules/queries.ts';
+import { type Choices, orElse, unavailable } from '../choices.ts';
 import { baseName, basesOf, SUITS, sympathetic } from './board.ts';
-import { type Choices, orElse, unavailable } from './choices.ts';
 import { payment, spendSupporters } from './supporters.ts';
 
 const REVOLT_COST = 2;
