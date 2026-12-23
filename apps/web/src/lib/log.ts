@@ -1,4 +1,4 @@
-import type { PublicEvent, Seat } from '@root/engine';
+import type { CardId, PublicEvent, Seat } from '@root/engine';
 import type { PublicLogEntry, RoomState } from '@root/protocol';
 import type { Names } from './names.ts';
 import { sentences } from './sentence.ts';
@@ -26,6 +26,8 @@ export function undoneVersions(log: PublicLogEntry[]): Set<number> {
 export interface LogLine {
   text: string;
   undone: boolean;
+  /** The card that was crafted, if this says so. */
+  crafted?: CardId;
 }
 /** One thing a player did, with everything that followed from it. */
 export interface LogGroup {
@@ -44,8 +46,13 @@ export function groupLog(log: PublicLogEntry[], names: Names): LogGroup[] {
   let inBattle = false;
 
   let version = 0;
-  const add = (seat: Seat | null, kind: LogGroup['kind'], text: string, isUndone: boolean) =>
-    groups.push({ key: groups.length, version, seat, kind, lines: [{ text, undone: isUndone }] });
+  const add = (
+    seat: Seat | null,
+    kind: LogGroup['kind'],
+    text: string,
+    isUndone: boolean,
+    crafted?: CardId,
+  ) => groups.push({ key: groups.length, version, seat, kind, lines: [{ text, undone: isUndone, crafted }] });
 
   for (const entry of log) {
     version = entry.version;
@@ -73,7 +80,7 @@ export function groupLog(log: PublicLogEntry[], names: Names): LogGroup[] {
         actor = event.seat;
       } else if (group) group.lines.push({ text, undone: isUndone });
       else {
-        add(actor, 'action', text, isUndone);
+        add(actor, 'action', text, isUndone, event.type === 'cardCrafted' ? event.card : undefined);
         group = groups.at(-1);
       }
     }

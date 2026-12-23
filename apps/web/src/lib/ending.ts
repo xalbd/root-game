@@ -19,7 +19,7 @@ export function pointsBySource(log: PublicLogEntry[], seat: Seat): { source: str
 export function resultOf(seat: SeatView, view: PlayerView, names: Names): string {
   const goal = goalOf(seat, view, names);
   if (!goal) return `${seat.score}`;
-  return goal.progress ? `Dominance, ${goal.progress} ${goal.short}` : goal.short;
+  return goal.progress ? `${goal.progress} ${goal.short}` : goal.short;
 }
 
 /** How the game was won: by points, or by a dominance card, perhaps with an ally. */

@@ -1,0 +1,44 @@
+import { getCard, type PlayerView } from '@root/engine';
+import { cardArt } from '../lib/art.ts';
+import { cardsInText } from '../lib/cardsInText.ts';
+import type { LogGroup } from '../lib/log.ts';
+import { cardText } from './CardFace.tsx';
+import { reads } from './CardZoom.tsx';
+import { PlayerMark } from './PlayerMark.tsx';
+import { WithCards } from './WithCards.tsx';
+
+/** What somebody did last, in large print for whoever is waiting. The map shows where. */
+export function JustNow({ group, view }: { group: LogGroup; view: PlayerView }) {
+  const faction = view.seats.find((s) => s.seat === group.seat)?.faction;
+  const lines = group.lines.filter((l) => !l.undone);
+  const [first] = lines;
+  if (!first) return null;
+  const card = cardsInText(first.text).find((part) => part.card)?.card;
+  const crafted = first.crafted && getCard(first.crafted);
+  return (
+    <div data-just-now="" className="flex w-full items-start gap-2">
+      {faction && <PlayerMark faction={faction} className="size-8" />}
+      <div className="min-w-0 flex-1 space-y-0.5">
+        {card && (
+          <img
+            {...reads(card)}
+            src={cardArt(card)}
+            alt=""
+            draggable={false}
+            className="float-right mb-1 ml-2 w-16 rounded-md shadow-md max-lg:hidden"
+          />
+        )}
+        <h3 className="text-xs font-semibold text-muted">Just now</h3>
+        {/* A long battle has a tray of its own, and the log has the rest. */}
+        {lines.slice(0, card ? 2 : 3).map(({ text }, i) => (
+          // biome-ignore lint/suspicious/noArrayIndexKey: two lines can say the same
+          <p key={i} className={i === 0 ? 'leading-snug font-semibold' : 'line-clamp-2 text-sm leading-snug'}>
+            <WithCards text={text} />
+          </p>
+        ))}
+        {/* What it does from now on. An item is in the log line after it. */}
+        {crafted && crafted.kind !== 'item' && <p className="text-sm leading-snug">{cardText(crafted)}</p>}
+      </div>
+    </div>
+  );
+}
