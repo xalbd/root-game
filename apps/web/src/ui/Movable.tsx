@@ -22,26 +22,46 @@ export function MovableWarriors({
   size,
   count,
   lean,
+  beside,
 }: Owned & {
   count: number;
   /** To which side the others stand behind the first: 1 is right. */
   lean: 1 | -1;
+  /** Where each of the others stands next to the first, if there is room for all of them. */
+  beside: number[] | undefined;
 }) {
   const grab = useGrab(thingOf({ type: 'warrior', seat }), at);
-  const behind = CROWD.filter((from) => count >= from).length;
+  const behind = beside ? 0 : CROWD.filter((from) => count >= from).length;
   // From the back to the front.
-  const figures = Array.from({ length: behind + 1 }, (_, i) => {
+  const crowd = Array.from({ length: behind + 1 }, (_, i) => {
     const n = behind - i;
     return { n, transform: `translate(${lean * n * 7} ${-n * 1.5}) scale(${size})` };
   });
+  const figures = [
+    ...(beside ?? []).map((x) => ({ n: 0, transform: `translate(${x} 0) scale(${size})` })),
+    ...crowd,
+  ];
   return (
     <g {...grab}>
+      {beside?.map((x) => (
+        <ellipse key={x} cx={x} cy={size * 1.08} rx={size} ry={size / 4} fill="#0005" />
+      ))}
+      {beside && beside.length > 0 && (
+        // Also between them.
+        <rect
+          x={Math.min(0, ...beside)}
+          y={-size}
+          width={Math.max(0, ...beside) - Math.min(0, ...beside)}
+          height={2 * size}
+          fill="transparent"
+        />
+      )}
       <ellipse cx={lean * behind * 2} cy={size * 1.08} rx={size + behind * 3} ry={size / 4} fill="#0005" />
       {'data-grab' in grab && (
         <CanRim>
           {(rim) =>
-            figures.map(({ n, transform }) => (
-              <g key={n} transform={transform}>
+            figures.map(({ transform }) => (
+              <g key={transform} transform={transform}>
                 <Rim faction={faction} {...rim} />
               </g>
             ))
@@ -50,7 +70,7 @@ export function MovableWarriors({
       )}
       {figures.map(({ n, transform }) => (
         <g
-          key={n}
+          key={transform}
           transform={transform}
           style={n > 0 ? { filter: `brightness(${1 - n * 0.15})` } : undefined}
         >

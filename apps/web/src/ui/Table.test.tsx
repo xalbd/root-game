@@ -614,7 +614,7 @@ describe('a real game', () => {
     if (!decision) throw new Error('nothing to decide');
     decision.options = [{ id: 't', action: 'turmoil', label: 'Fall into turmoil', causesTurmoil: true }];
     show(room);
-    expect(screen.getByText(/^Turmoil: you lose [23] points/)).toBeTruthy();
+    expect(screen.getByText(/^Turmoil: you lose no points, your Decree is emptied/)).toBeTruthy();
     click('Fall into turmoil');
     expect(sent()[0].intent).toMatchObject({ optionId: 't' });
   });

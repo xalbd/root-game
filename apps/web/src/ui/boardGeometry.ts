@@ -38,6 +38,37 @@ export const spotFor = (seat: Seat, all: Seat[]): Point => ({
   x: (all.indexOf(seat) - (all.length - 1) / 2) * armies(all.length).spot,
   y: ROWS.warriors,
 });
+
+/** Up to this many are told apart at a glance. More stand in a crowd with a number on it. */
+const APART = 3;
+/** Between figures of one army, and how far from the middle of a clearing they may stand. */
+const STEP = { figures: 36, edge: 50 };
+/**
+ * Where the others of a small army stand beside its first figure, as on a real board, if there is room for all of them.
+ * The first one never moves, whoever comes or goes. Armies that aren't in the result are drawn as a crowd.
+ */
+export function besideFirst(warriors: Record<Seat, number | undefined>, all: Seat[]): Map<Seat, number[]> {
+  const here = all.filter((seat) => (warriors[seat] ?? 0) > 0);
+  const step = (STEP.figures * warriorSize(all.length)) / ARMIES.few.size;
+  const taken = here.map((seat) => spotFor(seat, all).x);
+  const result = new Map<Seat, number[]>();
+  for (const seat of here) {
+    const { x } = spotFor(seat, all);
+    const inward = x > 0 ? -1 : 1;
+    const others: number[] = [];
+    for (const way of [inward, 2 * inward, -inward, -2 * inward]) {
+      const spot = x + way * step;
+      const isFree = Math.abs(spot) <= STEP.edge && taken.every((t) => Math.abs(t - spot) >= step - 1);
+      if (isFree && others.length < (warriors[seat] ?? 0) - 1) {
+        others.push(way * step);
+        taken.push(spot);
+      }
+    }
+    if (warriors[seat] === others.length + 1 && others.length < APART) result.set(seat, others);
+    else taken.splice(taken.length - others.length, others.length);
+  }
+  return result;
+}
 export const SLOT = 34;
 export const slotSpots = (slots: number): Point[] =>
   Array.from({ length: slots }, (_, i) => ({ x: (i - (slots - 1) / 2) * (SLOT + 9), y: ROWS.slots }));

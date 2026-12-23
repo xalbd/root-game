@@ -65,7 +65,7 @@ describe('setup', () => {
       const { decree, leadersLeft, turmoilCost, ...rest } = summaryOf(s);
       expect(rest).toEqual({ leader, points: 0, draw: 1, current: null });
       expect(leadersLeft).toEqual(Object.keys(viziers).filter((x) => x !== leader));
-      expect(turmoilCost).toBe(2);
+      expect(turmoilCost).toBe(0); // they have no points to lose yet
       for (const [name, cards] of Object.entries(decree)) {
         expect(cards).toEqual(columns.includes(name) ? [{ card: null, suit: 'bird', done: false }] : []);
       }

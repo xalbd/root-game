@@ -7,7 +7,7 @@ import { type Connection, connect, type Status } from './connection.ts';
 import { errorText, REJOIN_GONE, rejoinEndText } from './errors.ts';
 import { spliceLog } from './log.ts';
 import { playerName } from './names.ts';
-import { reloadIfOutdated } from './newVersion.ts';
+import { watchForNewVersion } from './newVersion.ts';
 import {
   forgetPending,
   forgetToken,
@@ -63,6 +63,7 @@ const initial: RoomStore = {
 export const useRoom = create<RoomStore>(() => initial);
 const set = useRoom.setState;
 let connection: Connection | null = null;
+let versions: ReturnType<typeof watchForNewVersion> | null = null;
 /** What the current socket said hello with. Another tab may have stored a newer token since. */
 let usedToken: string | null = null;
 /** The current socket's token for a request to rejoin, until somebody agrees. Never set together with `usedToken`. */
@@ -73,6 +74,11 @@ export function enterRoom(code: string) {
   set({ code, watching: isWatching(code) });
   const { protocol, host } = location;
   let wasLost = false;
+  // Not in the middle of a choice, or of looking back.
+  versions = watchForNewVersion(() => {
+    const { draft, lookingAt } = useRoom.getState();
+    return draft.steps.length === 0 && draft.look === null && lookingAt === null;
+  });
   connection = connect({
     url: `${protocol === 'https:' ? 'wss:' : 'ws:'}//${host}/api/rooms/${code}/ws`,
     token: () => {
@@ -83,7 +89,7 @@ export function enterRoom(code: string) {
     onMessage: (m) => receive(code, m),
     onStatus: (status) => {
       set(status === 'live' ? { status } : { status, busy: false, asking: false, askedFor: null });
-      if (status === 'live' && wasLost) reloadIfOutdated();
+      if (status === 'live' && wasLost) versions?.onReconnect();
       wasLost = status === 'waiting' || (wasLost && status === 'connecting');
     },
     onRefused: async () => {
@@ -93,6 +99,8 @@ export function enterRoom(code: string) {
 }
 
 function disconnect() {
+  versions?.stop();
+  versions = null;
   connection?.stop();
   connection = null;
 }

@@ -19,7 +19,7 @@ export type EyrieSummary = {
   points: number;
   /** Cards drawn each Evening. */
   draw: number;
-  /** Points lost if they fell into turmoil now (before the floor of zero). */
+  /** Points lost if they fell into turmoil now. */
   turmoilCost: number;
 };
 

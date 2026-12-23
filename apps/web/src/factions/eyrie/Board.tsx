@@ -237,7 +237,7 @@ function Turmoil({ seat }: Pick<PanelProps, 'seat'>) {
     <div className="board-box flex min-h-6 items-center px-1.5 text-xs">
       {options.length > 0 ? (
         <BoardAction action="turmoil" className="flex-1">
-          Fall into turmoil: −{turmoilCost}
+          Fall into turmoil{turmoilCost > 0 && `: −${turmoilCost}`}
         </BoardAction>
       ) : (
         <span title="If an order can't be carried out. One point for each bird card in the Decree.">
