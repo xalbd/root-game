@@ -16,6 +16,9 @@ const APART = 120;
 /** So many at once only happen when a whole pile goes. */
 const MOST = 12;
 
+/** Where a player's crafted items are, as long as their board has a box for them. */
+export const craftedOf = (seat: Seat) => `crafted ${seat}`;
+
 interface Flight {
   key: string;
   /** Null for the back of a card. */
@@ -98,7 +101,11 @@ function itemPlace(zone: ItemZone, item: Item, id?: string): Element | null {
     case 'ruin':
       return find('data-drop', clearingThing(zone.clearing));
     case 'seat':
-      return (id && find('data-item', id)) || find('data-drop', seatSpot(zone.seat));
+      return (
+        (id && find('data-item', id)) ||
+        find('data-zone', craftedOf(zone.seat)) ||
+        find('data-drop', seatSpot(zone.seat))
+      );
     case 'box':
       return null;
   }

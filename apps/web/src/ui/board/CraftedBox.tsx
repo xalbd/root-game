@@ -1,6 +1,7 @@
 import type { CardId, SeatView } from '@root/engine';
 import { actionSpot } from '../../lib/drop.ts';
 import { itemName } from '../../lib/names.ts';
+import { craftedOf } from '../Flights.tsx';
 import { ItemIcon } from '../icons.tsx';
 import { PlayedCard, usePlayed } from '../PlayedCard.tsx';
 import { useDrop } from '../useDrag.ts';
@@ -40,6 +41,7 @@ export function CraftedBox({ seat, onCard }: { seat: SeatView; onCard: (card: Ca
     <BoardPart
       {...drop}
       aria-label="Crafted"
+      data-zone={craftedOf(seat.seat)}
       className="board-box flex min-h-0 flex-1 flex-col items-center px-0.5 pb-1"
     >
       <div className="flex w-full items-center justify-center gap-1 px-0.5">

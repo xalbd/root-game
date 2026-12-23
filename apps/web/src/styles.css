@@ -519,6 +519,17 @@ svg:not([data-in-forests]) > g > .forest-names {
     visibility: hidden;
   }
 }
+/* As late as a card that is shown large. */
+.map-item-large {
+  pointer-events: none;
+  opacity: 0;
+  visibility: hidden;
+}
+.map-item:hover > .map-item-large {
+  opacity: 1;
+  visibility: visible;
+  transition: opacity 100ms 250ms;
+}
 .score-marker {
   transition: left 700ms ease-in-out;
 }

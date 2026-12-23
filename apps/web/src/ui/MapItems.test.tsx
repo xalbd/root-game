@@ -14,7 +14,7 @@ test('the items left to craft are on the map, and one that is gone leaves its pl
     view.itemSupply.findIndex((x) => x.item === 'tea'),
     1,
   );
-  const pictures = () => document.querySelectorAll('image:not(.grayscale)').length;
+  const pictures = () => document.querySelectorAll('image:not(.grayscale, .map-item-large *)').length;
   const { rerender } = render(
     <svg aria-hidden="true">
       <MapItems view={view} layout={layout} />

@@ -29,9 +29,12 @@ export function ScoreTrack({ view, names }: { view: PlayerView; names: Names }) 
             </li>
           ))}
         </ol>
-        {scoring.map((seat, nth) => {
+        {scoring.map((seat) => {
           const points = spaceOf(seat);
-          const i = scoring.slice(0, nth).filter((s) => spaceOf(s) === points).length;
+          const same = scoring.filter((s) => spaceOf(s) === points);
+          const i = same.indexOf(seat);
+          // Everyone's face stays in sight.
+          const step = same.length > 3 ? 17 : 21;
           return (
             <span
               key={seat.seat}
@@ -39,8 +42,8 @@ export function ScoreTrack({ view, names }: { view: PlayerView; names: Names }) 
               className="score-marker absolute"
               style={{
                 left: `${((points + 0.5) / spaces) * 100}%`,
-                bottom: -1 + i * 13,
-                translate: `calc(-50% + ${(i % 2) * 5}px)`,
+                bottom: -2 + i * step,
+                translate: `calc(-50% + ${(i % 2) * 3}px)`,
                 zIndex: 9 - i,
               }}
             >
@@ -53,13 +56,13 @@ export function ScoreTrack({ view, names }: { view: PlayerView; names: Names }) 
   );
 }
 
-/** A square of cardboard, as in the box. */
+/** A square of cardboard, as in the box. The printed laurels are left out: this small, they hide whose it is. */
 const ScoreMarker = ({ faction }: { faction: FactionId }) => (
   <span
-    className="grid size-6 place-content-center rounded-sm border border-white shadow-[0_2px_0_#0008]"
+    className="grid size-6.5 place-content-center rounded-sm border border-white shadow-[0_2px_0_#0008]"
     style={{ background: `var(--color-tile-${factionUi(faction).color})` }}
   >
-    <svg viewBox="-1.15 -1.15 2.3 2.3" className="size-4.5" aria-hidden="true">
+    <svg viewBox="-1.15 -1.15 2.3 2.3" className="size-5" aria-hidden="true">
       <FigureShape faction={faction} onTile />
     </svg>
   </span>

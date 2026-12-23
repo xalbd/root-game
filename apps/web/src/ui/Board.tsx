@@ -87,7 +87,6 @@ export function Board({
     >
       <defs>{/* Around the outline of whatever can be picked up: white, then violet. */}</defs>
       {scenery}
-      <MapItems {...{ view, layout }} />
       {hasPlaces && (
         <path
           d={`M-900-900H2100V1700H-900z${forests
@@ -97,6 +96,7 @@ export function Board({
           fill="#141a14"
           fillRule="evenodd"
           opacity={0.35}
+          pointerEvents="none"
         />
       )}
       {hasPlaces && <OpenPaths map={map} layout={layout} isOpen={isOpen} />}
@@ -131,6 +131,8 @@ export function Board({
           )
         );
       })}
+      {/* Above the clearings, because the large picture of an item is. */}
+      <MapItems {...{ view, layout }} aside={hasPlaces} />
       {tags && <ChangeTags {...{ changes: tags, view, layout }} />}
       {fight && <ThrownDice {...{ fight, names }} at={layout.at(fight.at)} />}
       {deed && <DeedMoves {...{ deed, map, view, layout }} />}
