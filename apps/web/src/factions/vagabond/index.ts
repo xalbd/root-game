@@ -4,7 +4,7 @@ import type { FactionUi } from '../types.ts';
 import { VagabondBoard } from './Board.tsx';
 import { VagabondDetails } from './Details.tsx';
 import { explains } from './explains.ts';
-import { WOODEN } from './icons.ts';
+import { FIGURE, WOODEN } from './icons.ts';
 import { VagabondStrip } from './Strip.tsx';
 import { SPECIAL, sentence } from './words.ts';
 
@@ -15,7 +15,7 @@ export const vagabond: FactionUi = {
   id: 'vagabond',
   name: 'Vagabond',
   color: 'grey',
-  figure: { width: 224, height: 252 },
+  figure: FIGURE,
   wooden: WOODEN,
   motif: 'M-2-9h4l-.7 6.3 6.7-.7v4l-6.7-.7.7 9.1h-4l.7-9.1-6.7.7v-4l6.7.7z',
   intro: {

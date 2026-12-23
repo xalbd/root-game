@@ -2,14 +2,14 @@ import type { MarquiseSummary } from '@root/engine';
 import type { FactionUi } from '../types.ts';
 import { MarquiseBoard } from './Board.tsx';
 import { explains } from './explains.ts';
-import { ANVIL, CASTLE, HANDSHAKE, LOGS, SAW, WOODEN } from './icons.ts';
+import { ANVIL, CASTLE, FIGURE, HANDSHAKE, LOGS, SAW, WOODEN } from './icons.ts';
 import { MarquiseDetails, MarquiseStrip } from './Panel.tsx';
 
 export const marquise: FactionUi = {
   id: 'marquise',
   name: 'Marquise de Cat',
   color: 'orange',
-  figure: { width: 238, height: 218 },
+  figure: FIGURE,
   wooden: WOODEN,
   motif: 'M-9-5l4.5 3.5 4.5-6.5 4.5 6.5 4.5-3.5-1.5 8h-15zM-7.5 4.5h15v2h-15z',
   intro: {

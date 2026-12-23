@@ -141,10 +141,9 @@ export function Clearing({
       {armies.map((seat) => {
         const n = clearing.warriors[seat] ?? 0;
         const { x, y } = spotFor(seat, armies);
-        const raised = clearing.tokens.length + pawns.length > 0 ? 9 : 0;
         return (
           n > 1 && (
-            <g key={seat} pointerEvents="none" transform={`translate(${x} ${y - raised})`}>
+            <g key={seat} pointerEvents="none" transform={`translate(${x} ${y})`}>
               <Count n={n} size={size} />
             </g>
           )
@@ -280,8 +279,12 @@ function Tokens({ clearing, pawns, view }: { clearing: ClearingView; pawns: Seat
             <CardSpot {...token} faction={factionAt(view, token.seat)} />
             <CostRing {...token} at={clearingThing(clearing.id)} />
             {token.count > 1 && (
-              <g transform={`translate(${TOKEN / 2 + 9} 4)`}>
-                <CountPill n={token.count} />
+              // In the colour of the token, unlike the numbers of warriors.
+              <g transform={`translate(${TOKEN / 2 + 8} 3)`}>
+                <CountPill
+                  n={token.count}
+                  color={`var(--color-tile-${factionUi(factionAt(view, token.seat)).color})`}
+                />
               </g>
             )}
           </Foe>

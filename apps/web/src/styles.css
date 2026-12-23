@@ -53,7 +53,7 @@
   --color-player-blue: #1f5fbf;
   --color-player-green: #1f7a3d;
   --color-player-grey: #5d6470;
-  /* The same on wooden pieces, and on cardboard ones, where white can be read on all but the last. */
+  /* The same on wooden pieces, and on cardboard ones, with what is printed on those. */
   --color-wooden-orange: #f47a20;
   --color-wooden-blue: #2b74d8;
   --color-wooden-green: #62bd45;
@@ -62,6 +62,10 @@
   --color-tile-blue: #2351b5;
   --color-tile-green: #2f7a3c;
   --color-tile-grey: #dcdde6;
+  --color-on-tile-orange: #fff;
+  --color-on-tile-blue: #fff;
+  --color-on-tile-green: #fff;
+  --color-on-tile-grey: #3b3d45;
   --color-on-orange: #201300;
   --color-on-blue: #ffffff;
   --color-on-green: #ffffff;
@@ -549,9 +553,9 @@ body:has([data-held]) [data-grab] {
   }
 }
 .board-box {
-  border: 2px solid transparent;
+  border: 1px solid transparent;
   /* The parchment and its torn edge. */
-  border-image: var(--torn) 10 fill / 7px / 1px round;
+  border-image: var(--torn) 10 fill / 7px / 2px round;
 }
 .board-now {
   outline: 3px solid #fffdf8;

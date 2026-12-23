@@ -2,7 +2,7 @@ import type { FactionId, PlayerView } from '@root/engine';
 import { factionUi } from '../factions/index.ts';
 import { goalOf } from '../lib/goal.ts';
 import type { Names } from '../lib/names.ts';
-import { PlayerMark } from './PlayerMark.tsx';
+import { FigureShape } from './PlayerMark.tsx';
 
 /** Along the edge of the map, as printed on it. In words, every player's score is in their own panel. */
 export function ScoreTrack({ view, names }: { view: PlayerView; names: Names }) {
@@ -46,6 +46,8 @@ const ScoreMarker = ({ faction }: { faction: FactionId }) => (
     className="grid size-6 place-content-center rounded-sm border border-white shadow-[0_2px_0_#0008]"
     style={{ background: `var(--color-tile-${factionUi(faction).color})` }}
   >
-    <PlayerMark faction={faction} className="size-4.5" />
+    <svg viewBox="-1.15 -1.15 2.3 2.3" className="size-4.5" aria-hidden="true">
+      <FigureShape faction={faction} onTile />
+    </svg>
   </span>
 );

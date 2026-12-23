@@ -38,7 +38,7 @@ export function MovableWarriors({
           .map((n) => (
             <g
               key={n}
-              transform={`translate(${lean * n * 7} ${-n * 3}) scale(${size})`}
+              transform={`translate(${lean * n * 7} ${-n * 1.5}) scale(${size})`}
               style={{ filter: `brightness(${1 - n * 0.15})` }}
             >
               <WoodenShape faction={faction} isBehind />
@@ -55,26 +55,26 @@ export function MovableWarriors({
 /** From how many warriors on another one stands behind, so that a few, several and many can be told apart at a glance. */
 const CROWD = [2, 4, 7];
 
-/** At the lower right, as on the supply. One warrior has none, so that every number says something. */
+/** On the front figure, below its face, so that it can't belong to anything else. One warrior has none. */
 export const Count = ({ n, size }: { n: number; size: number }) => (
-  <g transform={`translate(${size * 0.63} ${size * 0.74})`}>
+  <g transform={`translate(0 ${size * 0.72})`}>
     <CountPill n={n} />
   </g>
 );
 
-export const CountPill = ({ n }: { n: number }) => (
+export const CountPill = ({ n, color = '#1c1c1c' }: { n: number; color?: string }) => (
   <>
     <rect
       x={n > 9 ? -14 : -11}
-      y={-10.5}
+      y={-9.5}
       width={n > 9 ? 28 : 22}
-      height={21}
-      rx={10.5}
-      fill="#1c1c1c"
+      height={19}
+      rx={9.5}
+      fill={color}
       stroke="#fff"
       strokeWidth={1.5}
     />
-    <text textAnchor="middle" dominantBaseline="central" fontSize={18} fontWeight={700} fill="#fff">
+    <text textAnchor="middle" dominantBaseline="central" fontSize={17} fontWeight={700} fill="#fff">
       {n}
     </text>
   </>

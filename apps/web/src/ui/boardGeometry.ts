@@ -28,7 +28,7 @@ const armies = (count: number) => (count > 3 ? ARMIES.many : ARMIES.few);
 /** Of a figure that stands for warriors. The number on it grows along. */
 export const warriorSize = (count: number) => armies(count).size;
 /** From top to bottom: warriors, a row for tokens and pawns, and building slots. */
-export const ROWS = { warriors: -25, tokens: 10, slots: 41 };
+export const ROWS = { warriors: -27, tokens: 11, slots: 41 };
 
 /** Whoever has warriors. A faction with only a pawn needs no spot for them. */
 export const armiesOf = (view: PlayerView): Seat[] =>

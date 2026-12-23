@@ -3,14 +3,10 @@ import type { ComponentType } from 'react';
 import type { Rule } from '../lib/basics.ts';
 
 /** Drawn around 0,0 with a radius of about 1. */
-export interface Shape {
-  path: string;
-}
-
-/** A picture in public/art, by its size in pixels. */
 export interface Figure {
-  width: number;
-  height: number;
+  path: string;
+  /** Its official colour, which it has together with a black outline. */
+  fill?: string;
 }
 
 /** A piece cut from wood: its outline, and the face printed on it as thin lines and filled areas. Around 0,0 as well. */
@@ -66,7 +62,7 @@ export interface FactionUi {
   /** Matches the --color-player-*, --color-wooden-* and --color-tile-* tokens. */
   color: 'orange' | 'blue' | 'green' | 'grey';
   /** Its official figure, or a shape for a faction without one. */
-  figure: Figure | Shape;
+  figure: Figure;
   /** Its warriors or pawn on the table. Without it, the figure stands for them. */
   wooden?: Wooden;
   /** The sign printed all over its board, about 18 wide, around 0,0. */

@@ -25,13 +25,16 @@ test('three players, with sympathy, new supporters and an Outrage that each sees
     await expect(p.seat('Dot')).toContainText(/Supporters\s*[12] of 5/);
   }
 
-  while (await rebels.button('Go to Daylight').isVisible()) {
-    await change(players, () => rebels.button('Go to Daylight').click());
-  }
+  // Between two questions neither button is there for a moment.
+  const [onward, mobilize] = [rebels.button('Go to Daylight'), rebels.button('Mobilize a supporter')];
+  await expect(async () => {
+    if (await onward.isVisible()) await change(players, () => onward.click());
+    await expect(mobilize).toBeVisible({ timeout: 1000 });
+  }).toPass();
   const before = await rebels.secrets('Your supporters').or(rebels.hand).getByRole('listitem').count();
   expect(before).toBe(3);
   const [card] = await rebels.cards();
-  await rebels.button('Mobilize a supporter').click();
+  await mobilize.click();
   await change(players, () =>
     rebels.actions.getByRole('button', { name: card, exact: true }).first().click(),
   );
