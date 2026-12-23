@@ -9,7 +9,7 @@ const hide = (e: { currentTarget: HTMLElement }) => {
 export const BoardHeads = ({ faction }: { faction: FactionId }) => (
   <span
     aria-hidden="true"
-    className="fades-out pointer-events-none -mb-1.5 flex h-8.5 min-w-0 shrink-[99] items-end justify-center self-end"
+    className="fades-out pointer-events-none -mb-1.5 flex h-8.5 min-w-0 shrink-[9999] items-end justify-center self-end"
   >
     <img src={headsArt(faction)} alt="" draggable={false} onError={hide} className="h-full max-w-none" />
   </span>

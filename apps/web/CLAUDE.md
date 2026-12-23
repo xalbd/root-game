@@ -28,7 +28,7 @@ React, Tailwind and an SVG board. The server's `PlayerView` is the only source o
   `lib/whereToClick.ts` says where on the table the answer is. What the choices before the game are about is in each
   faction's `setup`, and how to begin a first turn in its `firstTurn`. For the two turns after that, `soon` says what matters about an action. Until your first turn, `ui/YourFaction.tsx` has your faction's `basics` beside the map; it and the recap are both a `SideSheet`. When that column doesn't fit, `ui/useSqueeze.ts` marks it and `styles.css` takes away what matters least, in three levels: never cut off a question. In most windows (`useIsLow`) a shown hand is one row. The rules sheet (`ui/HowToPlay.tsx`) takes its words from `lib/basics.ts` and each faction's `basics`. `ui/reach.test.tsx` plays random games to find choices that can't be reached. It takes most of a minute.
 - On a phone, `ui/PhoneTabs.tsx` chooses which `data-part` is under the map (`styles.css`). Desktops come first.
-- `src/art` has our own drawings for styles: the torn parchment of `.board-box` and of every sheet that lies on the table (`note`), and the twigs in the bars of a turn.
+- `src/art` has our own drawings for styles: the torn parchment of `.board-box` and of every sheet that lies on the table (`note`). The painted bars of a turn and what the boards are printed on are Leder's, in `public/art`.
 - The map is drawn after the printed one (`ui/Scenery.tsx`), with the items left to craft at its upper edge (`ui/MapItems.tsx`, large when pointed at; a narrow map has them beside it). Only pieces, suits and what can be done are in full colour: an empty building slot has a faint house.
 - Official pictures are in `public/art`, and `lib/art.ts` finds them. The faction figures are traced into each `icons.ts`. Always have the same in words, for screen readers and in
   case a picture doesn't load.
@@ -79,7 +79,7 @@ React, Tailwind and an SVG board. The server's `PlayerView` is the only source o
 
 Shared code never names a faction. It asks `factions/index.ts`, which lists one `FactionUi` per folder:
 
-1. Make `factions/<id>/` with a `FactionUi` (see `factions/types.ts`): name, colour, figure, wooden piece, the `motif` printed all over its board, pieces, words for its
+1. Make `factions/<id>/` with a `FactionUi` (see `factions/types.ts`): name, colour, figure, wooden piece, what its board is printed on (`hasBack` with a picture in `public/art/boards`, or a `motif`), pieces, words for its
    decisions and actions, and `sentence` for its own log events. The order of `actions` is the order of the buttons.
 2. Add a `Strip` for the panel that is always open, and `Details` for the rest. In the `Strip`, use `SupplyPiece` and
    `SupplyFact` for pieces in the supply, so that they can be dragged onto the map. Both read the summary type that the
