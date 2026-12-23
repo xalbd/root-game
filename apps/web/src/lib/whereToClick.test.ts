@@ -1,6 +1,6 @@
 import { type Option, type Session, viewFor } from '@root/engine';
 import { expect, test } from 'vitest';
-import { act, decisionOf, namesFor, realGame, vagabondGame } from '../test/fixtures.ts';
+import { act, allianceGame, decisionOf, namesFor, realGame, vagabondGame } from '../test/fixtures.ts';
 import { possibleNow } from './choiceText.ts';
 import { offTable } from './onTable.ts';
 import { whereToClick, whereToClickThem } from './whereToClick.ts';
@@ -100,4 +100,13 @@ test('what can be done now has a name, in the order of the board and without end
   expect(names).toEqual(expect.arrayContaining(['March', 'Recruit']));
   expect(names.indexOf('March')).toBeLessThan(names.indexOf('Recruit'));
   expect(names.join()).not.toMatch(/End|Go to/);
+});
+
+test('supporters are not looked for beside the hand', () => {
+  const supporter = 'anvil-fox-1';
+  const game = allianceGame([supporter, 'root-tea-mouse-1', 'root-tea-rabbit-1']);
+  const view = viewFor(game.state, 0);
+  expect(whereToClickThem([{ thing: `card:${supporter}` }], view, 2)).toBe(
+    'Click 2 cards among your supporters.',
+  );
 });

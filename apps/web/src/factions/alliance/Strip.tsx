@@ -59,7 +59,7 @@ export function AllianceStrip({ seat, places, clearing }: PanelProps) {
           <Fact
             label="Operations left"
             title="Military operations left this Evening, one for each officer"
-            unit="operations left"
+            unit={operationsLeft === 1 ? 'operation left' : 'operations left'}
           >
             <span className="rounded bg-ink px-1.5 text-panel">{operationsLeft}</span>
           </Fact>

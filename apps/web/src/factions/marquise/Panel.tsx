@@ -65,7 +65,7 @@ export function MarquiseStrip({ seat, places }: PanelProps) {
           <Fact
             label="Actions left"
             title="Actions left. Bird cards can be spent for more"
-            unit="actions left"
+            unit={turn.actionsLeft === 1 ? 'action left' : 'actions left'}
           >
             <span className="rounded bg-ink px-1.5 text-panel">{turn.actionsLeft}</span>
           </Fact>
