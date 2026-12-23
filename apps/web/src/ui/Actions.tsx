@@ -1,4 +1,4 @@
-import { type Decision, findCard, findQuest, type Option, type Subject } from '@root/engine';
+import { type Decision, findCard, findQuest, getCard, type Option, type Subject } from '@root/engine';
 import type { ReactNode } from 'react';
 import { factionUi } from '../factions/index.ts';
 import {
@@ -331,7 +331,11 @@ function SpreadChoice({
                 onClick={() => add(s.key, s.value ? -1 : 1)}
               >
                 {icon}
-                {card ? <span className="truncate">{label}</span> : <TwoLines label={label} />}
+                {card ? (
+                  <span className="text-left leading-tight">{getCard(card).name}</span>
+                ) : (
+                  <TwoLines label={label} />
+                )}
               </button>
             );
           }

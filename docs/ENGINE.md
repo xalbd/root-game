@@ -166,7 +166,7 @@ Names in *italics* are hooks.
 | Cobbler | *phaseAction* Evening `start`, `moveOptions`, `takeMove` |
 | Favor of the Foxes, Mice, Rabbits | `craft`, `removeAllEnemies` |
 
-*battleAction* also has `beforeRoll`, for Law 4.3.2. No base card needs it.
+*battleAction* also has `side`, for a card that only the attacker or the defender can use, and `beforeRoll`, for Law 4.3.2. No base card needs it.
 
 ## Test it
 

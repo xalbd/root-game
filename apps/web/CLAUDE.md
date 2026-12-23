@@ -40,6 +40,7 @@ React, Tailwind and an SVG board. The server's `PlayerView` is the only source o
 - `lib/replay.ts` looks back. `Table` then draws `past.view` and the log up to there, and `openDecision` gives nothing. Use the
   `log` that `Table` passes down, not the store's, for whatever belongs to the position on screen.
 - `lib/nearWin.ts` says who may win soon: gold on their score and on the rims of the clearings that win it, which also have a star, and a line at the start of your turn. Nothing else is gold.
+- An item that is face down is a dark tile (`.item-down`), and a damaged one has a red mark in its corner.
 - `ui/Hand.tsx` holds the cards as a fan (`fanned`), on a desktop only. Large pictures and what is chosen stay upright.
 - `lib/recap.ts` sums up what the others did for the start of your turn. A faction's `notable` adds events of its own.
   Pointing at a line lights its clearings (`lib/pointedAt.ts`). Until you act it stands in for the log and for a hand

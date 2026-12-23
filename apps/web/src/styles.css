@@ -776,6 +776,16 @@ svg:not([data-in-forests]) > g > .forest-names {
   display: block;
   border-radius: 6px;
 }
+.item-down {
+  border-radius: 20%;
+  filter: grayscale(1) invert(1) brightness(1.5);
+}
+/* Lists of items cut off what is far outside. */
+.board-item.board-piece-can {
+  box-shadow:
+    0 0 0 4.5px #fff,
+    0 0 3px 5px #b98cff;
+}
 .board-item-on {
   outline: 3px solid var(--color-ink);
   box-shadow: 0 0 0 6px #ffe08a;

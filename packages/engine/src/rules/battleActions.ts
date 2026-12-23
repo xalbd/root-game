@@ -2,7 +2,7 @@ import type { Option } from '../core/decisions.ts';
 import type { Battle, Ctx } from '../core/module.ts';
 import type { Seat } from '../core/types.ts';
 import { own, ownOptions, type Usable } from './abilities.ts';
-import { sourcesOf } from './hooks.ts';
+import { battleActionsOf } from './inBattle.ts';
 
 type When = 'beforeRoll' | 'afterRoll';
 const DONE: Option = { id: 'done', action: 'done', label: 'Continue' };
@@ -10,9 +10,8 @@ const DEFER: Option = { id: 'defer', action: 'defer', label: 'Let the defender g
 
 function usable(c: Ctx, b: Battle, seat: Seat, when: When): Usable[] {
   if (b.passed.includes(seat)) return [];
-  return sourcesOf(c, seat).flatMap(({ hooks, self }) => {
-    const action = hooks.battleAction;
-    if (action?.when !== when) return [];
+  return battleActionsOf(c, b, seat).flatMap(({ action, self }) => {
+    if (action.when !== when) return [];
     const u = own(self, action.options(c, self, b));
     return u.options.length > 0 && !b.used.includes(u.key) ? [u] : [];
   });
@@ -53,9 +52,7 @@ export function answerBattleAction(c: Ctx, b: Battle, seat: Seat, o: Option) {
     b.deferred = true;
     return;
   }
-  for (const { hooks, self } of sourcesOf(c, seat)) {
-    const action = hooks.battleAction;
-    if (!action) continue;
+  for (const { action, self } of battleActionsOf(c, b, seat)) {
     const u = own(self, action.options(c, self, b));
     const chosen = u.options[ownOptions(u).findIndex((x) => x.id === o.id)];
     if (!chosen) continue;

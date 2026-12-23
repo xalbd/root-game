@@ -80,6 +80,15 @@ export function SuitIcon({ suit, className = 'size-5' }: { suit: CardSuit | 'any
 }
 
 /** Say which item it is in text beside it. */
+/** Over a damaged item, in a corner, so that it can still be seen what it is. */
+export const DamageMark = () => (
+  <svg viewBox="0 0 10 10" className="absolute -right-0.5 -bottom-0.5 size-[45%]" aria-hidden="true">
+    <circle cx={5} cy={5} r={4.5} fill="#b3261e" stroke="#fff" strokeWidth={0.9} />
+    <path d="M3.2 3.2l3.6 3.6M6.8 3.2l-3.6 3.6" stroke="#fff" strokeWidth={1.5} strokeLinecap="round" />
+  </svg>
+);
+
+/** `item-down` shows the other side of its tile, which is dark. */
 export function ItemIcon({ item, className = 'size-8' }: { item: Item; className?: string }) {
   return <img src={itemArt(item)} alt="" draggable={false} className={`shrink-0 ${className}`} />;
 }

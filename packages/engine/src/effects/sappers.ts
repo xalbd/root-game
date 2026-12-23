@@ -7,7 +7,8 @@ export const sappers: EffectModule = {
   hooks: {
     battleAction: {
       when: 'afterRoll',
-      options: (_g, self, b) => (b.defender === self.seat ? [discardOption(self, 'Deal an extra hit')] : []),
+      side: 'defender',
+      options: (_g, self) => [discardOption(self, 'Deal an extra hit')],
       use(c, self, b) {
         discardSelf(c, self);
         addHits(b, self.seat, 1, 'Sappers');

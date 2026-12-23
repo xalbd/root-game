@@ -378,6 +378,19 @@ describe('who decides', () => {
       }
     }
   });
+  test('of the crafted cards, only those that a side can use are mentioned beforehand', () => {
+    const s = new Scene(['cats', 'birds'], (x) => {
+      put(x, 0, 'warrior', 'b2', 2);
+      put(x, 1, 'warrior', 'b2', 2);
+      craftFor(x, 0, 'sappers-1', 'brutal-1');
+      craftFor(x, 1, 'sappers-2');
+    });
+    expect(battleOptions(s.g, 0)[0]?.battle?.cards).toEqual([
+      { seat: 0, card: 'brutal-1' },
+      { seat: 1, card: 'sappers-2' },
+    ]);
+    expect(battleOptions(s.g, 1)[0]?.battle?.cards).toEqual([{ seat: 0, card: 'sappers-1' }]);
+  });
   test('the battle in progress is public, and gone afterwards', () => {
     const s = fight((x) => {
       put(x, 0, 'warrior', 'b2', 2);

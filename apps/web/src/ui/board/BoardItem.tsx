@@ -3,7 +3,7 @@ import { marksFor, mentions, noMarks, thingOf } from '../../lib/choose.ts';
 import { useHeld } from '../../lib/drag.ts';
 import { itemName } from '../../lib/names.ts';
 import { gesture } from '../../lib/store.ts';
-import { ItemIcon } from '../icons.tsx';
+import { DamageMark, ItemIcon } from '../icons.tsx';
 import { useLookingOnly } from '../lookingOnly.ts';
 import { useIsCost } from '../useCosts.ts';
 import { useDrop, useGrab } from '../useDrag.ts';
@@ -49,12 +49,8 @@ export function BoardItem({
       className={`board-piece board-item relative ${can ? 'board-piece-can' : ''} ${isChosen ? 'board-item-on' : ''} ${isHeld ? 'opacity-35' : ''}`}
       onClick={() => (can || isChosen) && gesture({ type: 'thing', thing })}
     >
-      <ItemIcon item={item} className={`${className} ${exhausted ? 'opacity-45 grayscale' : ''}`} />
-      {damaged && (
-        <svg viewBox="0 0 10 10" className="absolute inset-0 size-full" aria-hidden="true">
-          <path d="M1 9l8-8" stroke="#b3261e" strokeWidth={1.2} />
-        </svg>
-      )}
+      <ItemIcon item={item} className={`${className} ${exhausted ? 'item-down' : ''}`} />
+      {damaged && <DamageMark />}
     </button>
   );
 }
