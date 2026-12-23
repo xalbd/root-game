@@ -13,9 +13,9 @@ const asked = (game: Session) => {
 test('names the part of the table that answers a question', () => {
   const daylight = realGame();
   expect(asked(daylight)).toBe('Click anything with a violet edge.');
-  expect(asked(vagabondGame())).toBe('Click a clearing or forest with a violet edge.');
+  expect(asked(vagabondGame())).toBe('To slip, click a clearing or forest with a violet edge.');
   const move = decisionOf(daylight).options.find((o) => o.action === 'move');
-  expect(asked(act(daylight, move?.id ?? '', 1))).toBe('Click a clearing with a violet edge.');
+  expect(asked(act(daylight, move?.id ?? '', 1))).toBe('To march, click a clearing with a violet edge.');
 });
 
 test('says where a move starts if it can only start there', () => {
@@ -44,7 +44,7 @@ test('a pawn in a clearing can go to a forest', () => {
   const options = [slip({ at: 'clearing', clearing: 'c5' }), slip({ at: 'forest', forest: 'A' })];
   const d = { ...decisionOf(game), kind: 'vagabond.slip', options };
   expect(whereToClick(d, viewFor(game.state, 0), namesFor(game))).toBe(
-    'Click a clearing or forest with a violet edge.',
+    'To slip, click a clearing or forest with a violet edge.',
   );
 });
 
@@ -108,5 +108,24 @@ test('supporters are not looked for beside the hand', () => {
   const view = viewFor(game.state, 0);
   expect(whereToClickThem([{ thing: `card:${supporter}` }], view, 2)).toBe(
     'Click 2 cards among your supporters.',
+  );
+});
+
+test('a dominance card beside the map is taken by clicking the card that pays for it', () => {
+  const game = realGame((s) => {
+    s.hands[0] = ['cobbler-rabbit-1'];
+  });
+  const view = viewFor(game.state, 0);
+  const take: Option = {
+    id: 'take',
+    action: 'takeDominance',
+    label: '',
+    subject: { type: 'card', card: 'dominance-rabbit' },
+    from: { at: 'available' },
+    card: 'cobbler-rabbit-1',
+  };
+  const d = { ...decisionOf(game), kind: 'eyrie.craft', options: [take] };
+  expect(whereToClick(d, view, namesFor(game))).toBe(
+    'To take a dominance card, click a card with a violet edge in your hand.',
   );
 });

@@ -28,12 +28,15 @@ export const usedCard = (action: string): CardId | null => {
   return id !== null && findCard(id) ? id : null;
 };
 
+/** Null for what has only its label. */
+export const verbOf = (action: string, faction: string): string | null =>
+  factionUi(faction).actions[action] ?? ACTIONS[action] ?? null;
+
 /** For a button that covers several options, and for actions that are listed as unavailable. */
 export function actionName(action: string, faction: string): string {
   const card = usedCard(action);
   if (card) return findCard(card)?.name ?? '';
-  const name = factionUi(faction).actions[action] ?? ACTIONS[action];
-  return name ?? upper(action.replace(/([A-Z])/g, (letter) => ` ${letter.toLowerCase()}`));
+  return verbOf(action, faction) ?? upper(action.replace(/([A-Z])/g, (letter) => ` ${letter.toLowerCase()}`));
 }
 export function groupName(options: readonly Option[], faction: string): string {
   const [first] = options;

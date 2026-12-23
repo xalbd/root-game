@@ -57,9 +57,10 @@ export function ShownHands({ code, log, you, names, isBrief }: Props) {
                 <p
                   aria-hidden="true"
                   title="Only you see these cards"
-                  className="mr-1 max-w-28 truncate text-xs font-semibold"
+                  className="mr-1 max-w-24 shrink-0 text-xs leading-tight font-semibold"
                 >
-                  {names.seat(seat)}'s hand:
+                  <span className="block truncate">{names.seat(seat)}'s</span>
+                  hand:
                 </p>
               )}
               {cards.length === 0 ? (
