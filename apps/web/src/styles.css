@@ -300,6 +300,15 @@ svg:not([data-in-forests]) > g > .forest-names {
 [data-choosing] .can-rim {
   display: none;
 }
+/* What somebody else's action did to you, in the log and beside the map. */
+[data-to-you] {
+  margin-left: -0.375rem;
+  border-left: 3px solid var(--your-color, var(--color-ink));
+  border-radius: 2px;
+  background: color-mix(in srgb, var(--your-color, var(--color-ink)) 12%, transparent);
+  padding-inline: 0.3rem 0.25rem;
+  font-weight: 600;
+}
 /* Where the last action was. */
 .deed-place {
   fill: #fff;

@@ -6,7 +6,7 @@ import { JustNow } from './JustNow.tsx';
 
 afterEach(cleanup);
 
-const view = { seats: [{ seat: 0, faction: 'alliance' }] } as unknown as PlayerView;
+const view = { you: 2, seats: [{ seat: 0, faction: 'alliance' }] } as unknown as PlayerView;
 const shown = (...lines: Omit<LogLine, 'undone'>[]) => {
   const group = { key: 1, version: 1, seat: 0, kind: 'action' as const };
   render(<JustNow group={{ ...group, lines: lines.map((l) => ({ ...l, undone: false })) }} view={view} />);
@@ -27,4 +27,15 @@ test('what an action did comes before what it cost, and points are in the headin
     'Dot placed the fox base in Fox 1.',
   ]);
   expect(document.querySelector('h3')?.textContent).toBe('Just now+2 points');
+});
+
+test('what it did to you comes before the rest, and stands out', () => {
+  const lines = shown(
+    { text: 'Dot started a revolt in Fox 1!' },
+    { text: 'Ann lost 1 warrior in Fox 1.', touched: [1] },
+    { text: 'Dot placed the fox base in Fox 1.' },
+    { text: 'Cat lost 2 warriors in Fox 1.', touched: [2] },
+  );
+  expect(lines[1]).toBe('Cat lost 2 warriors in Fox 1.');
+  expect([...document.querySelectorAll('[data-to-you]')].map((p) => p.textContent)).toEqual([lines[1]]);
 });

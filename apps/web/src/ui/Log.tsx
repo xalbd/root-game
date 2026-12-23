@@ -93,6 +93,7 @@ export function Log({ groups, seats, you, shown: isShown, hidden, onLookBack, on
             <Group
               key={g.key}
               group={g}
+              you={you}
               onLookBack={onLookBack}
               faction={seats.find((s) => s.seat === g.seat)?.faction}
             />
@@ -106,10 +107,12 @@ export function Log({ groups, seats, you, shown: isShown, hidden, onLookBack, on
 function Group({
   group: { kind, lines, version },
   faction,
+  you,
   onLookBack,
 }: {
   group: LogGroup;
   faction: string | undefined;
+  you: Seat | null;
   onLookBack: (version: number) => void;
 }) {
   const turn = kind === 'turn';
@@ -123,10 +126,14 @@ function Group({
     >
       {!turn && faction && <PlayerMark faction={faction} className="size-6" />}
       <div className={`grid gap-0.5 ${kind === 'undo' || kind === 'rejoin' ? 'italic' : ''}`}>
-        {lines.map(({ text, undone }, i) => (
+        {lines.map(({ text, undone, touched }, i) => (
           // Lines are only ever added at the end.
-          // biome-ignore lint/suspicious/noArrayIndexKey: the position is the identity
-          <p key={i} className={undone ? 'text-muted' : ''}>
+          <p
+            // biome-ignore lint/suspicious/noArrayIndexKey: the position is the identity
+            key={i}
+            className={undone ? 'text-muted' : ''}
+            data-to-you={(!undone && you !== null && touched?.includes(you)) || undefined}
+          >
             {undone ? (
               <>
                 <span className="sr-only">Taken back: </span>

@@ -1,6 +1,6 @@
 import type { CardId, PlayerView, Seat, SeatView } from '@root/engine';
 import type { RoomState } from '@root/protocol';
-import { type ReactNode, useEffect, useMemo, useRef, useState } from 'react';
+import { type CSSProperties, type ReactNode, useEffect, useMemo, useRef, useState } from 'react';
 import { factionUi } from '../factions/index.ts';
 import { showAllChoices, useAllChoices } from '../lib/allChoices.ts';
 import { latestBattle } from '../lib/battle.ts';
@@ -158,7 +158,8 @@ export function Table({ room, view: current }: { room: RoomState; view: PlayerVi
   const justNow = !settingUp && !hasTray && latest?.lines.some((l) => !l.undone) ? latest : null;
   // The battle and the question then fill the column. The tray says what the log would.
   const isFighting = hasTray && view.battle !== null && decision !== undefined;
-  const own = isPhone ? undefined : view.seats.find((s) => s.seat === view.you);
+  const you = view.seats.find((s) => s.seat === view.you);
+  const own = isPhone ? undefined : you;
   const read = isPhone ? undefined : view.seats.find((s) => s.seat === openSeat && s !== own);
   // Whoever watches has the board of the player whose turn it is in front of them, or the one they click on.
   const watched =
@@ -279,6 +280,9 @@ export function Table({ room, view: current }: { room: RoomState; view: PlayerVi
   return (
     <main
       data-version={room.version}
+      style={
+        you && ({ '--your-color': `var(--color-player-${factionUi(you.faction).color})` } as CSSProperties)
+      }
       data-tab={folded ? undefined : tab}
       data-seated={own !== undefined || undefined}
       data-watching={watched !== undefined || undefined}
