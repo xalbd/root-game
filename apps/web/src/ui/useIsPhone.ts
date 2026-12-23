@@ -12,5 +12,5 @@ const watch = (media: string) => {
 /** Where styles.css changes from tabs below the map to everything on one screen. */
 export const useIsPhone = watch('(width < 64rem)');
 
-/** A small laptop, where what is beside the map has to be short. */
-export const useIsLow = watch('(height < 50rem)');
+/** On most laptops, what is beside the map has to be short. */
+export const useIsLow = watch('(height < 62rem)');
