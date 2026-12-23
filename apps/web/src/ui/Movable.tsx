@@ -3,6 +3,7 @@ import type { ReactNode } from 'react';
 import { useArrivingAt } from '../lib/arriving.ts';
 import { clearingOfThing, type Thing, thingOf } from '../lib/choose.ts';
 import { foeSpot } from '../lib/drop.ts';
+import type { Place } from './boardGeometry.ts';
 import { useDrop, useGrab, useHeldFrom } from './useDrag.ts';
 import { Pawn, Rim, WoodenShape } from './Wooden.tsx';
 
@@ -24,12 +25,15 @@ export function MovableWarriors({
   count,
   lean,
   beside,
+  ranks,
 }: Owned & {
   count: number;
   /** To which side the others stand behind the first, and how far: 1 is right. */
   lean: number;
   /** Where each of the others stands next to the first, if there is room for all of them. */
   beside: number[] | undefined;
+  /** Where each of the others stands if the army is too large for that, but has room on a side. */
+  ranks?: Place[] | undefined;
 }) {
   const grab = useGrab(thingOf({ type: 'warrior', seat }), at);
   const held = useHeldFrom(thingOf({ type: 'warrior', seat }), at);
@@ -37,7 +41,7 @@ export function MovableWarriors({
   const here = count - arriving;
   const left = here - held;
   // Once all of them are held, the whole crowd is faint.
-  const behind = beside ? 0 : CROWD.filter((from) => (left || here) >= from).length;
+  const behind = beside || ranks ? 0 : CROWD.filter((from) => (left || here) >= from).length;
   // From the back to the front.
   const crowd = Array.from({ length: behind + 1 }, (_, i) => {
     const n = behind - i;
@@ -47,27 +51,33 @@ export function MovableWarriors({
       transform: `translate(${lean * n * CROWD_STEP} ${-n * 1.5}) scale(${size})`,
     };
   });
+  const places = beside?.map((x) => ({ x, row: 0 })) ?? ranks ?? [];
+  const front = places.slice(0, Math.max(0, here - 1)).filter((p) => p.row === 0);
+  const ends = [0, ...front.map((p) => p.x)];
   const figures = [
     // Those furthest from the first go first, and arrive last.
-    ...(beside ?? []).slice(0, Math.max(0, here - 1)).map((x, i) => ({
-      n: 0,
-      isHeld: i + 1 >= left,
-      transform: `translate(${x} 0) scale(${size})`,
-    })),
+    ...places
+      .slice(0, Math.max(0, here - 1))
+      .map(({ x, row }, i) => ({
+        n: row,
+        isHeld: i + 1 >= left,
+        transform: `translate(${x} ${row * ROW_BEHIND}) scale(${size})`,
+      }))
+      .toSorted((a, b) => b.n - a.n),
     ...crowd,
   ];
   if (here < 1) return null;
   return (
     <g {...grab}>
-      {beside?.slice(0, here - 1).map((x) => (
+      {front.map(({ x }) => (
         <ellipse key={x} cx={x} cy={size * 1.08} rx={size} ry={size / 4} fill="#0005" />
       ))}
-      {beside && beside.length > 0 && (
+      {front.length > 0 && (
         // Also between them.
         <rect
-          x={Math.min(0, ...beside)}
+          x={Math.min(...ends)}
           y={-size}
-          width={Math.max(0, ...beside) - Math.min(0, ...beside)}
+          width={Math.max(...ends) - Math.min(...ends)}
           height={2 * size}
           fill="transparent"
         />
@@ -108,6 +118,8 @@ const CanRim = ({ children }: { children: (rim: { color: string; width: number }
 
 /** How far they stand apart at most. */
 const CROWD_STEP = 7;
+/** How far a row shows over the one before it. */
+const ROW_BEHIND = -7;
 /** From how many warriors on another one stands behind, so that a few, several and many can be told apart at a glance. */
 const CROWD = [2, 4, 7];
 

@@ -10,9 +10,11 @@ import {
   FOREST_SPOT,
   LABEL_HEIGHT,
   layoutFor,
+  middleOf,
   PATH_WIDTH,
   type Point,
   pines,
+  ranksOf,
   rimTrees,
   riverPoints,
   rocks,
@@ -115,6 +117,27 @@ describe('where warriors stand', () => {
     expect(besideFirst({ 0: 4 }, three).has(0)).toBe(false);
     const full = besideFirst({ 0: 2, 1: 1, 2: 2 }, three);
     expect([full.has(0), full.has(1), full.has(2)]).toEqual([false, true, false]);
+  });
+  test('a large army fills the free spots beside it, and those behind look between the figures in front', () => {
+    const rows = (n: number) =>
+      ranksOf({ 0: n }, three)
+        .get(0)
+        ?.map((p) => p.row);
+    expect(rows(4)).toEqual([0, 0, 1]);
+    expect(rows(5)).toEqual([0, 0, 1, 1]);
+    expect(rows(20)).toEqual([0, 0, 1, 1, 2, 2, 2]);
+    expect(rows(3)).toBeUndefined();
+    expect(middleOf(ranksOf({ 0: 5 }, three).get(0))).toBe(36);
+  });
+  test('a large army leaves the spots of others alone', () => {
+    for (const others of [{ 1: 1 }, { 1: 5 }, { 2: 1 }, { 1: 2, 2: 6 }]) {
+      for (const [seat, ranks] of ranksOf({ 0: 5, ...others }, three)) {
+        const own = ranks.map((p) => p.x + spotFor(seat, three).x);
+        for (const s of Object.keys(others).map(Number).concat(0))
+          if (s !== seat) for (const p of own) expect(Math.abs(p - spotFor(s, three).x)).toBeGreaterThan(17);
+      }
+    }
+    expect(ranksOf({ 0: 5, 1: 1 }, three).has(0)).toBe(false);
   });
   test('nobody stands on anybody else', () => {
     for (const all of [[0, 1], three, [0, 1, 2, 3]])
