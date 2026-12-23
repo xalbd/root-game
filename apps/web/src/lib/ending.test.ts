@@ -74,7 +74,7 @@ test('someone who played for dominance has no score', () => {
   ];
   const view = ended(seats, [1]);
   expect(view.seats.map((s) => resultOf(s, view, names))).toEqual([
-    'rules 0 of 3 fox clearings',
+    '0 of 3 fox clearings',
     '30',
     'With Bob',
   ]);

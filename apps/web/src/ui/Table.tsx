@@ -212,12 +212,13 @@ export function Table({ room, view: current }: { room: RoomState; view: PlayerVi
       aria-label="Your actions"
       className={`note relative grid min-h-0 min-w-0 content-start gap-2 overflow-y-auto p-2.5 max-lg:border-ink ${
         isOver
-          ? 'lg:min-h-32' // who won and what next, also with a board open
+          ? ''
           : isListed && decision
             ? `scroll-pb-14 lg:min-h-36 lg:shrink lg:[&~*]:shrink-[99] ${isBegun ? '' : 'lg:fades'}` // the log makes way for it, and its last row covers nothing
             : `lg:shrink-0 ${decision ? '' : 'lg:max-h-1/2'}`
       }`}
       data-part="actions"
+      data-over={isOver || undefined}
       data-list={(isListed && !!decision) || undefined}
       // What happened on a long turn needs scrolling, and has nothing else in it to focus.
       tabIndex={past ? 0 : undefined}
