@@ -105,8 +105,10 @@ export async function whoDecides(players: Person[]): Promise<Person> {
   let asked: boolean[] = [];
   await expect(async () => {
     asked = await Promise.all(players.map((p) => p.mustDecide()));
-    expect(asked.filter(Boolean).length, 'players who must decide').toBeGreaterThan(0);
-  }).toPass();
+    expect(asked.filter(Boolean).length, 'players who must decide, unless somebody has won').toBeGreaterThan(
+      0,
+    );
+  }).toPass({ timeout: 30_000 });
   return players[asked.indexOf(true)] as Person;
 }
 
