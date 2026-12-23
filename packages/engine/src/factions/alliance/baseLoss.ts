@@ -25,8 +25,10 @@ export const baseLoss: FrameHandler = {
     if (f.step === 'losses') {
       c.goto('capacity');
       for (const at of clearings) {
-        for (const card of matchingSupporters(c, seat, at)) discard(c, seat, card, stackOf(seat));
+        const lost = matchingSupporters(c, seat, at);
         const officers = Math.ceil(seatOf(c, seat).boxed / 2);
+        if (lost.length + officers > 0) c.emit({ type: 'named', seat, name: 'Base lost' });
+        for (const card of lost) discard(c, seat, card, stackOf(seat));
         if (officers > 0) c.emit({ type: 'warriorsBoxed', seat, count: -officers });
       }
       return;
@@ -54,6 +56,7 @@ export const baseLoss: FrameHandler = {
   },
   answer(c, _f, { seat }, _o, param) {
     c.pop();
+    c.emit({ type: 'named', seat, name: 'Too many supporters without a base' });
     for (const card of param as CardId[]) discard(c, seat, card, stackOf(seat));
   },
 };

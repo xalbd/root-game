@@ -27,8 +27,10 @@ export function CardZoom({ view }: { view: PlayerView }) {
       current = null;
       setShown(null);
     };
+    const cardAt = (target: EventTarget | null) =>
+      target instanceof Element ? target.closest<HTMLElement>('[data-reads]') : null;
     const look = (target: EventTarget | null) => {
-      const from = target instanceof Element ? target.closest<HTMLElement>('[data-reads]') : null;
+      const from = cardAt(target);
       if (from === current) return;
       hide();
       const card = from?.dataset.reads;
@@ -42,19 +44,31 @@ export function CardZoom({ view }: { view: PlayerView }) {
         setShown({ card, from, style: besideCard(from.getBoundingClientRect(), screen, rem) });
       }, DELAY);
     };
-    const onPointer = (e: PointerEvent) => e.pointerType === 'mouse' && look(e.target);
+    // A card that appears under a resting pointer isn't being pointed at, though browsers send an event for it.
+    let at = '';
+    const onPointer = (e: PointerEvent) => {
+      if (e.pointerType !== 'mouse' || at === `${e.clientX},${e.clientY}`) return;
+      at = `${e.clientX},${e.clientY}`;
+      look(e.target);
+    };
+    /** Stays closed until something else was pointed at. */
+    const close = (from: Element | null) => {
+      hide();
+      current = from;
+    };
+    const onDown = (e: PointerEvent) => close(cardAt(e.target));
     const onFocus = (e: FocusEvent) =>
       e.target instanceof Element && e.target.matches(':focus-visible') ? look(e.target) : hide();
-    const onKey = (e: globalThis.KeyboardEvent) => e.key === 'Escape' && hide();
-    document.addEventListener('pointerover', onPointer);
-    document.addEventListener('pointerdown', hide);
+    const onKey = (e: globalThis.KeyboardEvent) => e.key === 'Escape' && close(current);
+    document.addEventListener('pointermove', onPointer);
+    document.addEventListener('pointerdown', onDown);
     document.addEventListener('focusin', onFocus);
     document.addEventListener('keydown', onKey);
     document.addEventListener('scroll', hide, true);
     return () => {
       window.clearTimeout(timer);
-      document.removeEventListener('pointerover', onPointer);
-      document.removeEventListener('pointerdown', hide);
+      document.removeEventListener('pointermove', onPointer);
+      document.removeEventListener('pointerdown', onDown);
       document.removeEventListener('focusin', onFocus);
       document.removeEventListener('keydown', onKey);
       document.removeEventListener('scroll', hide, true);

@@ -3,7 +3,7 @@ import type { PublicLogEntry } from '@root/protocol';
 import { describe, expect, test } from 'vitest';
 import { act, namesFor, newGame, publicLog, realGame } from '../test/fixtures.ts';
 import { groupLog, sinceLastTurn, spliceLog, undoneVersions, wouldUndo } from './log.ts';
-import { sentence } from './sentence.ts';
+import { sentence, sentences } from './sentence.ts';
 
 const names = namesFor(newGame(3));
 const say = (e: PublicEvent) => sentence(e, names);
@@ -105,6 +105,40 @@ describe('a real game', () => {
 const ambushed = newGame(2, (s) => {
   s.hands = [['anvil-fox-1'], ['ambush-fox-1']];
   s.board.c6 = { warriors: { 0: 4, 1: 4 }, buildings: [], tokens: [], ruin: null };
+});
+
+describe('reasons', () => {
+  const fox = {
+    type: 'cardMoved',
+    card: 'anvil-fox-1',
+    from: { zone: 'hand', seat: 0 },
+    to: { zone: 'discard' },
+  };
+  const mouse = { ...fox, card: 'ambush-mouse-1' };
+  const wood = (cause: string) => ({
+    type: 'piecesRemoved',
+    cause,
+    pieces: [{ seat: 0, kind: 'token', name: 'wood', count: 1, at: 'c1', by: 0 }],
+  });
+  const placed = { type: 'piecesPlaced', seat: 0, kind: 'building', name: 'sawmill', count: 1, at: 'c1' };
+  const told = (...events: object[]) => sentences(events as PublicEvent[], names).map((l) => l.text);
+
+  test('the name of an action goes in front of its first sentence only', () => {
+    expect(told({ type: 'named', seat: 0, name: 'Overwork' }, fox, placed)).toEqual([
+      'Overwork: Ana discarded Anvil (Fox).',
+      'Ana placed a sawmill in Fox 1.',
+    ]);
+  });
+  test('cards discarded together are one sentence', () => {
+    expect(told(fox, mouse)).toEqual(['Ana discarded Anvil (Fox) and Ambush! (Mouse).']);
+  });
+  test('what was paid comes after what it paid for, but a loss stays where it is', () => {
+    expect(told(wood('cost'), placed)).toEqual([
+      'Ana placed a sawmill in Fox 1.',
+      expect.stringMatching(/^Ana spent .*wood from Fox 1\.$/),
+    ]);
+    expect(told(wood('effect'), placed)[0]).toMatch(/^Ana lost/);
+  });
 });
 
 describe('grouping', () => {

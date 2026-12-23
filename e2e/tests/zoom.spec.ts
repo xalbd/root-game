@@ -51,4 +51,23 @@ test('pointing at a small card or quest shows it whole, beside it', async ({ mee
   await expect(zoom).toBeVisible();
   await page.keyboard.press('Escape');
   await expect(zoom).toHaveCount(0);
+
+  // One that comes up under a pointer at rest stays small until the pointer moves.
+  const box = await cats.clearing('Rabbit 2').boundingBox();
+  if (!box) throw new Error('no clearing');
+  const [x, y] = [box.x + box.width / 2, box.y + box.height / 2];
+  await page.mouse.move(x, y);
+  await page.evaluate(
+    ([left, top]) => {
+      const card = document.createElement('div');
+      card.dataset.reads = 'anvil-fox-1';
+      card.style.cssText = `position:fixed;z-index:99;width:40px;height:40px;left:${left}px;top:${top}px`;
+      document.body.append(card);
+    },
+    [x - 20, y - 20],
+  );
+  await page.waitForTimeout(600);
+  await expect(zoom).toHaveCount(0);
+  await page.mouse.move(x + 3, y);
+  await expect(zoom).toBeVisible();
 });

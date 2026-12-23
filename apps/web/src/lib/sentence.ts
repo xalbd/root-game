@@ -76,6 +76,7 @@ export function sentence(e: PublicEvent, names: Names, previous?: PublicEvent): 
         : `${seat(e.seat)} no longer scores points, and wins by dominance.`;
     case 'gameWon':
       return `${join(e.winners.map(seat))} won the game!`;
+    case 'named': // goes in front of the next sentence
     case 'phaseStarted':
     case 'battleEnded':
     case 'startingClearing':
@@ -86,7 +87,9 @@ export function sentence(e: PublicEvent, names: Names, previous?: PublicEvent): 
     case 'faction':
       return factionUi(e.faction).sentence(e.event, { seat: seat(e.seat), player: seat, card, clearing });
     default:
-      return e satisfies never;
+      // A page that was open before an update can get events that it doesn't know.
+      e satisfies never;
+      return null;
   }
 }
 
@@ -115,31 +118,58 @@ function moveSentence({ actor, from, to, pieces: moved }: Of<'piecesMoved'>, nam
   return `${seat(actor)} moved ${join(what)} from ${locationName(from, names)} to ${locationName(to, names)}.`;
 }
 
+/** What was paid for a piece comes before it in the rules, but whoever reads wants to know first what was done. */
+function costsLast(events: PublicEvent[]): PublicEvent[] {
+  const sorted: PublicEvent[] = [];
+  for (let i = 0; i < events.length; ) {
+    const paid = countWhile(events, i, isCost);
+    const placed = paid > 0 ? countWhile(events, i + paid, (e) => e.type === 'piecesPlaced') : 0;
+    const end = i + paid + placed;
+    sorted.push(...events.slice(i + paid, end), ...events.slice(i, i + paid));
+    if (end === i) sorted.push(events[i] as PublicEvent);
+    i = Math.max(end, i + 1);
+  }
+  return sorted;
+}
+const isCost = (e: PublicEvent) => isFromPile(e) || (e.type === 'piecesRemoved' && e.cause === 'cost');
+function countWhile(events: PublicEvent[], from: number, is: (e: PublicEvent) => boolean): number {
+  const end = events.findIndex((e, i) => i >= from && !is(e));
+  return (end < 0 ? events.length : end) - from;
+}
+
 /** Setup and drawing repeat one thing many times over, which is easier to read as one sentence. */
-export function sentences(events: PublicEvent[], long: Names): { event: PublicEvent; text: string }[] {
+export function sentences(happened: PublicEvent[], long: Names): { event: PublicEvent; text: string }[] {
   const names = { ...long, clearing: long.shortClearing };
+  const events = costsLast(happened);
   const lines: { event: PublicEvent; text: string }[] = [];
+  let why = '';
   for (let i = 0; i < events.length; i++) {
     const event = events[i] as PublicEvent;
     const run = [event];
     while (isRepeat(event, events[i + run.length])) run.push(events[i + run.length] as PublicEvent);
     const text = run.length > 1 ? repeated(run, names) : sentence(event, names, events[i - 1]);
-    if (text) lines.push({ event, text });
+    if (event.type === 'named') why = `${event.name}: `;
+    if (text) {
+      lines.push({ event, text: why + text });
+      why = '';
+    }
     i += run.length - 1;
   }
   return lines;
 }
 const isDraw = (e: PublicEvent): e is Of<'cardMoved'> =>
   e.type === 'cardMoved' && e.from.zone === 'deck' && (e.to.zone === 'hand' || e.to.zone === 'pile');
-const isFromPile = (e: PublicEvent): e is Of<'cardMoved'> =>
-  e.type === 'cardMoved' && e.from.zone === 'pile' && e.to.zone === 'discard';
+const isDiscard = (e: PublicEvent): e is Of<'cardMoved'> => e.type === 'cardMoved' && e.to.zone === 'discard';
+/** Dominance cards go beside the map instead. */
+const isFromPile = (e: PublicEvent) =>
+  e.type === 'cardMoved' && e.from.zone === 'pile' && (e.to.zone === 'discard' || e.to.zone === 'available');
 const same = (a: Zone, b: Zone) => JSON.stringify(a) === JSON.stringify(b);
 function isRepeat(a: PublicEvent, b: PublicEvent | undefined): boolean {
   if (a.type === 'piecesPlaced' && b?.type === 'piecesPlaced') {
     return a.seat === b.seat && a.name === b.name && a.count === b.count;
   }
   if (!b) return false;
-  if (isFromPile(a) && isFromPile(b)) return same(a.from, b.from);
+  if (isDiscard(a) && isDiscard(b)) return same(a.from, b.from);
   return isDraw(a) && isDraw(b) && same(a.to, b.to) && (a.card === null) === (b.card === null);
 }
 function repeated(run: PublicEvent[], names: Names): string {

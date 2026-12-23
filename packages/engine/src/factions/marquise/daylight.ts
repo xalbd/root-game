@@ -49,6 +49,7 @@ export const daylight: FrameHandler = {
     const day = f.data as Day;
     if (o.action === 'extraAction') {
       c.goto('act', { ...day, actionsLeft: day.actionsLeft + 1, mayCraft: false });
+      c.emit({ type: 'named', seat, name: 'Extra action for a bird card' });
       return discard(c, seat, subjectCard(o));
     }
     c.goto('act', {
@@ -78,6 +79,7 @@ function takeAction(c: Ctx, seat: Seat, o: Option, param: Json | undefined) {
       return takeBuild(c, seat, o, param);
     case 'overwork':
       if (o.to?.at !== 'clearing') throw new Error(`${o.id} has no clearing`);
+      c.emit({ type: 'named', seat, name: 'Overwork' });
       discard(c, seat, subjectCard(o));
       placePieces(c, seat, 'wood', o.to.clearing);
       return;

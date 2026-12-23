@@ -54,6 +54,7 @@ export const hospitals: FrameHandler = {
     c.goto('next', { seat, wounded: later } satisfies Hospitals);
     const keep = keepOf(c, seat);
     if (o.action === 'decline' || !now || keep === undefined) return;
+    c.emit({ type: 'named', seat, name: 'Field Hospitals' });
     discard(c, seat, subjectCard(o));
     placePieces(c, seat, 'warrior', keep, now.count);
   },

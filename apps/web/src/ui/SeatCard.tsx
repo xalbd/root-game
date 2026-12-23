@@ -275,13 +275,14 @@ function Crafted({ seat: { faction, items: held, play }, onCard }: Pick<SeatProp
 /** From this many items on, they are drawn smaller. */
 const MANY = 7;
 
-/** The same items lie on each other. Names are always whole, because they say what a player can do. */
+/** The same items lie on each other. Names are whole while there is room, because they say what a player can do. */
 function CraftedList({ items, play, onCard }: Pick<SeatView, 'items' | 'play'> & Pick<SeatProps, 'onCard'>) {
   const sorted = items.toSorted((a, b) => a.item.localeCompare(b.item));
   const size = items.length < MANY ? 'size-5.5' : 'size-5';
   return (
     <ul
       aria-label="Crafted"
+      data-many={play.length + new Set(items.map((i) => i.item)).size / 2 > 4 || undefined}
       className="crafted-list relative z-20 flex max-w-full flex-wrap items-center gap-x-1 gap-y-0.5"
     >
       {sorted.map(({ id, item }, i) => (

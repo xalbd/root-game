@@ -65,6 +65,7 @@ function takeOperation(c: Ctx, seat: Seat, o: Option, param: Json | undefined) {
   const at = o.to.clearing;
   if (o.action === 'recruit') placePieces(c, seat, 'warrior', at);
   else if (o.action === 'organize') {
+    c.emit({ type: 'named', seat, name: 'Organize' });
     c.push('alliance.organize', 'place', { seat, at });
     payPieces(c, [{ seat, kind: 'warrior', name: 'warrior', count: 1, at }]);
   } else throw new Error(`unknown action ${o.id}`);

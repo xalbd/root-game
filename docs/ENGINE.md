@@ -8,6 +8,8 @@ factions and cards in `packages/engine/test/stubs`.
 ## How a game runs
 
 - The state is plain JSON. Only **events** change it: `c.emit(e)` applies and records one.
+- If the events of an action don't show what it was, such as a discarded card, emit `named` first: "Overwork" goes in front
+  of the next line of the log.
 - Rules in progress are **frames** on a stack: `{ kind, step, data }`. The top frame's `enter` runs until something is
   asked. `c.push` starts a nested frame, `c.goto` changes the step of your own, and `c.pop` ends it.
 - `c.ask` puts a decision to one seat. The answer goes to `answer` of the frame that asked, then `enter` runs again.

@@ -1,4 +1,5 @@
 import { type CardId, findCard } from '@root/engine';
+import { cardArt } from '../lib/art.ts';
 import { suitName } from '../lib/names.ts';
 import { reads } from './CardZoom.tsx';
 import { SuitIcon } from './icons.tsx';
@@ -15,7 +16,9 @@ export function CardChip({ card, onOpen }: { card: CardId; onOpen: (card: CardId
       onClick={() => onOpen(card)}
     >
       <SuitIcon suit={info.suit} className="size-4.5" />
-      <span className="truncate">{info.name}</span>
+      {/* Where there is no room for the name. */}
+      <img src={cardArt(card)} alt="" draggable={false} loading="lazy" className="chip-art hidden" />
+      <span className="chip-name truncate">{info.name}</span>
       <span className="sr-only"> ({suitName(info.suit)}), read the card</span>
     </button>
   );

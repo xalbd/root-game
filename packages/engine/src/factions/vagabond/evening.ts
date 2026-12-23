@@ -32,7 +32,9 @@ export const evening: FrameHandler = {
 /** Law 9.6.1. Only damaged items: others stay exhausted. */
 function rest(c: Ctx, seat: Seat) {
   const ids = damagedItems(c, seat).map((i) => i.id);
-  if (ids.length > 0) c.emit({ type: 'itemsChanged', seat, ids, damaged: false, exhausted: false });
+  if (ids.length === 0) return;
+  c.emit({ type: 'named', seat, name: 'Rest in the forest' });
+  c.emit({ type: 'itemsChanged', seat, ids, damaged: false, exhausted: false });
 }
 
 /** Law 9.6.4. Removing items never changes the limit, because those on a track can't be chosen. */
@@ -61,6 +63,7 @@ function removeItems(c: Ctx, seat: Seat, param: Json | undefined) {
   c.pop();
   const { carried, over } = overLimit(c, seat);
   const chosen = pickedItems(carried, over, param);
+  if (chosen.length > 0) c.emit({ type: 'named', seat, name: 'Too many items to carry' });
   for (const { id, item } of itemsOf(c, seat).filter((i) => chosen.includes(i.id))) {
     c.emit({ type: 'itemMoved', item: { id, item }, from: { zone: 'seat', seat }, to: { zone: 'box' } });
   }

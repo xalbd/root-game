@@ -13,7 +13,10 @@ export function JustNow({ group, view }: { group: LogGroup; view: PlayerView }) 
   const lines = group.lines.filter((l) => !l.undone);
   const [first] = lines;
   if (!first) return null;
-  const card = cardsInText(first.text).find((part) => part.card)?.card;
+  const card = lines
+    .slice(0, 2)
+    .flatMap((l) => cardsInText(l.text))
+    .find((part) => part.card)?.card;
   const crafted = first.crafted && getCard(first.crafted);
   return (
     <div data-just-now="" className="flex w-full items-start gap-2">
