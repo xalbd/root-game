@@ -470,7 +470,7 @@ const SHIELD = 'M-14-11h28v15q0 9-14 15q-14-6-14-15z';
 function Ruler({ faction, winsBy }: { faction: string; winsBy: boolean | undefined }) {
   const color = `var(--color-player-${factionUi(faction).color})`;
   return (
-    <g transform={`translate(${-LEFT - 14} ${TOP + 1}) scale(1.18)`} strokeLinejoin="round">
+    <g transform={`translate(${-LEFT - 5} ${TOP - 3}) scale(1.18)`} strokeLinejoin="round">
       <path d={SHIELD} fill="#1c1c1c" stroke="#1c1c1c" strokeWidth={6.5} />
       <path d={SHIELD} fill="#fff8ea" stroke={color} strokeWidth={3.5} />
       <g transform="translate(0 2) scale(10)">
