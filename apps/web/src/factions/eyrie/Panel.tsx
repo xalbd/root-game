@@ -111,7 +111,7 @@ function DecreeColumn({
   return (
     <div
       {...drop}
-      className={`rounded border-2 bg-panel p-0.5 lg:py-0 ${isCurrent ? 'border-ink' : 'border-transparent'} ${isDone && !isCurrent ? 'opacity-55' : ''}`}
+      className={`rounded border-2 p-0.5 lg:py-0 ${isCurrent ? 'border-ink' : 'border-transparent'} ${isDone && !isCurrent ? 'bg-panel/40 text-muted' : 'bg-panel'}`}
     >
       {isCurrent && <span className="sr-only">Now: </span>}
       {children}

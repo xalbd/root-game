@@ -132,7 +132,7 @@ function Phases({ seat, phase }: PanelProps) {
       </Phase>
       <Phase phase="evening" now={phase}>
         <span className="flex-1 leading-tight">
-          Draw {draw}, keep 5 cards and {itemLimit} items
+          Draw {draw}, keep 5 cards, {itemLimit} items
         </span>
         <MoveOn idle="End turn" isTurn={phase !== null && phase !== 'birdsong'} />
       </Phase>

@@ -7,7 +7,7 @@ import { SHAPES } from './shapes.ts';
 import type { FactionUi } from './types.ts';
 import { vagabond } from './vagabond/index.ts';
 
-export type { FactionUi, Figure, PanelProps, PieceLook, Shape } from './types.ts';
+export type { FactionUi, Figure, PanelProps, PieceLook } from './types.ts';
 
 /** A new faction needs a folder like these and a place in this list. */
 const factions: FactionUi[] = [marquise, eyrie, alliance, vagabond, ...practice];

@@ -1,6 +1,6 @@
-import type { Shape } from './types.ts';
+import type { Figure } from './types.ts';
 
-const shape = (path: string): Shape => ({ path });
+const shape = (path: string): Figure => ({ path });
 
 /** Different enough to be told apart without their colours, and sized to look equally heavy. */
 export const SHAPES = {

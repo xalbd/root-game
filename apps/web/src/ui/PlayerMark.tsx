@@ -1,19 +1,27 @@
 import type { FactionId } from '@root/engine';
 import { factionUi } from '../factions/index.ts';
-import { factionArt } from '../lib/art.ts';
-
-/** How far the longest side of a figure reaches, next to shapes with a radius of about 1. */
-const REACH = 1.12;
 
 /** Around 0,0. */
-export function FigureShape({ faction }: { faction: FactionId }) {
+export function FigureShape({
+  faction,
+  onTile = false,
+}: {
+  faction: FactionId;
+  /** Printed on cardboard of the same colour, where its own could hardly be seen. */
+  onTile?: boolean;
+}) {
   const { figure, color } = factionUi(faction);
-  if ('path' in figure) {
-    return <path d={figure.path} fill={`var(--color-player-${color})`} stroke="white" strokeWidth={0.12} />;
-  }
-  const scale = (2 * REACH) / Math.max(figure.width, figure.height);
-  const [width, height] = [figure.width * scale, figure.height * scale];
-  return <image href={factionArt(faction)} x={-width / 2} y={-height / 2} width={width} height={height} />;
+  const { path, fill } = figure;
+  if (onTile) return <path d={path} fill={`var(--color-on-tile-${color})`} />;
+  return (
+    <path
+      d={path}
+      fill={fill ?? `var(--color-player-${color})`}
+      stroke={fill ? '#000' : 'white'}
+      strokeWidth={fill ? 0.04 : 0.12}
+      strokeLinejoin="round"
+    />
+  );
 }
 
 /** Stands for a player wherever their name is. */

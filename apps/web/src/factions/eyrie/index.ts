@@ -2,7 +2,7 @@ import type { EyrieSummary } from '@root/engine';
 import type { FactionUi } from '../types.ts';
 import { EyrieBoard } from './Board.tsx';
 import { explains } from './explains.ts';
-import { BRANCH, WOODEN } from './icons.ts';
+import { BRANCH, FIGURE, WOODEN } from './icons.ts';
 import { EyrieDetails, EyrieStrip } from './Panel.tsx';
 import { LEADERS, sentence } from './words.ts';
 
@@ -10,7 +10,7 @@ export const eyrie: FactionUi = {
   id: 'eyrie',
   name: 'Eyrie Dynasties',
   color: 'blue',
-  figure: { width: 236, height: 242 },
+  figure: FIGURE,
   wooden: WOODEN,
   motif: 'M0-9l3 5-2 3 3-2 5 3-5 3-3-2 2 3-3 5-3-5 2-3-3 2-5-3 5-3 3 2-2-3z',
   intro: {

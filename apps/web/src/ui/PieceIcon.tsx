@@ -38,7 +38,12 @@ export function PieceShape({
       {outline({ transform: `translate(0 ${size / 11})`, fill })}
       {outline({ transform: `translate(0 ${size / 11})`, fill: '#0009' })}
       {outline({ fill, stroke: 'white', strokeWidth: size / (kind === 'building' ? 17 : 14) })}
-      <path d={icon} transform={`scale(${scale}) translate(-12 -12)`} fill="white" fillRule="evenodd" />
+      <path
+        d={icon}
+        transform={`scale(${scale}) translate(-12 -12)`}
+        fill={`var(--color-on-tile-${color})`}
+        fillRule="evenodd"
+      />
       {suit && (
         <g transform={`scale(${scale}) translate(0 1.5)`}>
           <circle r={7} fill={`var(--color-suit-${suit})`} />

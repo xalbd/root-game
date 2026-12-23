@@ -68,7 +68,7 @@ export function AllianceBoard({ seat, phase, onCard }: PanelProps) {
             label={`${count(warriors, 'warrior')} neither on the map nor officers`}
           />
         </BoardPart>
-        <div className="board-box flex flex-col p-1 [&>*]:justify-center">
+        <div className="board-box flex flex-col p-1 empty:hidden [&>*]:justify-center">
           <MoveOn idle="End turn" isTurn={phase !== null} />
         </div>
       </div>

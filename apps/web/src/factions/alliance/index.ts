@@ -3,7 +3,7 @@ import type { FactionUi } from '../types.ts';
 import { AllianceBoard } from './Board.tsx';
 import { AllianceDetails } from './Details.tsx';
 import { explains } from './explains.ts';
-import { BANNER, FIST, WOODEN } from './icons.ts';
+import { BANNER, FIGURE, FIST, WOODEN } from './icons.ts';
 import { AllianceStrip } from './Strip.tsx';
 import { sentence } from './words.ts';
 
@@ -14,7 +14,7 @@ export const alliance: FactionUi = {
   id: 'alliance',
   name: 'Woodland Alliance',
   color: 'green',
-  figure: { width: 207, height: 251 },
+  figure: FIGURE,
   wooden: WOODEN,
   motif:
     'M0-9q2 2 1.5 4q2-2 4.5-1q-.5 3-2.5 3.5q3-.5 4.5 2q-3 2.5-7 1.5v7h-2v-7q-4 1-7-1.5q1.5-2.5 4.5-2q-2-.5-2.5-3.5q2.5-1 4.5 1q-.5-2 1.5-4z',
