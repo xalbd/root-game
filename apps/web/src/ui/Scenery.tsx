@@ -202,11 +202,11 @@ export function Paths({ paths, layout }: { paths: MapInfo['paths']; layout: Layo
 
 /** Half of a pine from its top: three tiers of branches, as x and y of each corner. */
 const BRANCHES = [
-  [3.6, 7],
-  [2, 6.6],
-  [6, 14.4],
-  [3.6, 14],
-  [8, 23],
+  [2.6, 7],
+  [1.5, 6.6],
+  [4.3, 14.4],
+  [2.6, 14],
+  [5.8, 23],
 ] as const;
 
 /** A row of pines as two shapes, since there are many hundreds on the board. */
@@ -226,7 +226,7 @@ export function Pines({ trees, dark }: { trees: Tree[]; dark: boolean }) {
         d={shape([...BRANCHES, ...left])}
         fill={dark ? 'var(--color-pine-dark)' : 'var(--color-pine)'}
         stroke="var(--color-pine-ink)"
-        strokeWidth={1.6}
+        strokeWidth={1}
       />
       <path d={shape([...BRANCHES, [0, 23]])} fill="var(--color-pine-shade)" />
     </>

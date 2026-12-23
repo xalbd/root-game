@@ -400,23 +400,27 @@ function openGround(map: MapInfo, layout: Layout) {
     river.every((b, i) => i === 0 || distanceToLine(p, river[i - 1] as Point, b) > RIVER_WIDTH / 2 + room);
 }
 
-/** Decoration only: pines wherever there is room, close together in forests and thinner elsewhere. By row. */
+/** Outside of the forests, woods and bare earth take turns, as on the printed map. */
+const isWooded = ({ x, y }: Point) =>
+  Math.sin(x / 41 + Math.sin(y / 67) * 1.7) + Math.sin(y / 33 + Math.sin(x / 83) * 2) > -0.15;
+
+/** Decoration only: pines close together in the forests, and in clumps elsewhere. By row. */
 export function pines(map: MapInfo, layout: Layout): Tree[][] {
   const clearings = map.clearings.map((c) => layout.at(c.id));
   const isOpen = openGround(map, layout);
   const forests = forestShapes(map, layout);
-  const [stepX, stepY] = [17, 12];
+  const [stepX, stepY] = [12.5, 10];
   return Array.from({ length: Math.ceil(layout.height / stepY) + 1 }, (_, row) =>
     Array.from({ length: Math.ceil(layout.width / stepX) + 1 }, (_, col) => {
       const n = row * 211 + col * 3;
       return {
-        x: (col + (row % 2) / 2) * stepX + (chance(n) - 0.5) * 9,
+        x: (col + (row % 2) / 2) * stepX + (chance(n) - 0.5) * 8,
         y: (row + 0.6) * stepY + (chance(n + 1) - 0.5) * 7,
-        size: 0.85 + chance(n + 2) * 0.45,
+        size: 0.8 + chance(n + 2) * 0.45,
       };
     }).filter(
       (p) =>
-        (chance(p.x) < 0.5 || forests.some((f) => isInside(p, f.outline))) &&
+        (isWooded(p) || forests.some((f) => isInside(p, f.outline))) &&
         clearings.every((c) => distanceToClearing(p, c) > 27) &&
         isOpen(p, 13) &&
         forests.every((f) => Math.hypot(p.x - f.at.x, p.y - f.at.y) > FOREST_SPOT + 4),
@@ -427,11 +431,15 @@ export function pines(map: MapInfo, layout: Layout): Tree[][] {
 export const GROVE = { width: 340, height: 240 };
 /** A piece of woodland to repeat around the board. */
 export const grovePines = (): Tree[] =>
-  Array.from({ length: 200 }, (_, i) => ({
-    x: ((i % 20) + (Math.floor(i / 20) % 2) / 2 + chance(i * 3) * 0.6) * 17,
-    y: (Math.floor(i / 20) + 0.6 + chance(i * 3 + 1) * 0.5) * 24,
-    size: 0.85 + chance(i * 3 + 2) * 0.45,
-  })).filter((p) => chance(p.x) < 0.55);
+  Array.from({ length: 24 * 26 }, (_, i) => ({
+    x: ((i % 26) + (Math.floor(i / 26) % 2) / 2 + chance(i * 3) * 0.6) * 13,
+    y: (Math.floor(i / 26) + 0.6 + chance(i * 3 + 1) * 0.5) * 10,
+    size: 0.8 + chance(i * 3 + 2) * 0.45,
+  })).filter(({ x, y }) => {
+    // The same at opposite edges, so that one piece runs into the next.
+    const [across, down] = [(x / GROVE.width) * 2 * Math.PI, (y / GROVE.height) * 2 * Math.PI];
+    return Math.sin(2 * across + Math.sin(down) * 1.5) + Math.sin(2 * down + Math.sin(across) * 2) > 0.35;
+  });
 
 /** Where the pieces of woodland go: everywhere around the board, but not on it. */
 export function groves({ width, height }: Layout): Point[] {
@@ -479,7 +487,7 @@ export function turnedTrees(map: MapInfo, layout: Layout): (Tree & { suit: Suit 
   const suits: Suit[] = ['fox', 'mouse', 'rabbit'];
   return pines(map, layout)
     .flat()
-    .filter((p) => chance(p.y * 7) < 0.05 && clearings.every((c) => distanceToClearing(p, c) > 45))
+    .filter((p) => chance(p.y * 7) < 0.03 && clearings.every((c) => distanceToClearing(p, c) > 45))
     .map((p, i) => ({ ...p, size: 0.6, suit: suits[i % suits.length] as Suit }));
 }
 
