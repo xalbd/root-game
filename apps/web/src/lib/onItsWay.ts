@@ -2,9 +2,9 @@ import type { Decision, Option } from '@root/engine';
 import { type Draft, stageOf, thingOf } from './choose.ts';
 import type { Grab } from './drop.ts';
 
-/** The army or pawn that the player has chosen to move from one place, if all that is asked now is where it goes. */
+/** The army or pawn that moves from one place, if all that is asked now is where it goes. */
 export function onItsWay(decision: Decision | null, draft: Draft): Grab | null {
-  if (!decision || draft.decisionId !== decision.id || draft.steps.length === 0) return null;
+  if (!decision) return null;
   const stage = stageOf(decision, draft);
   if (stage.at !== 'choose' || stage.facet !== 'to') return null;
   const grabs = stage.choices.flatMap((c) => c.options.map(grabOf));

@@ -69,4 +69,6 @@ jobs:
       - run: bun run build
       - run: bunx playwright install --with-deps ${{ matrix.browser }}
         working-directory: e2e
+        # It takes one minute, but hung for twenty once.
+        timeout-minutes: 5
       - run: bun run test:e2e lobby board drag pickup battle fits players items undo

@@ -24,7 +24,7 @@ export interface Held {
   aim: Aim;
   /** By a click, so that no button is held down. */
   byClick: boolean;
-  /** Only because the player said with buttons what to move, so nothing has to be put back. */
+  /** Not by the player's own hand: the question already is where this goes. So nothing has to be put back. */
   implied: boolean;
   /** The mouse, pen or finger that drags it. */
   pointer: number | null;
@@ -136,6 +136,8 @@ function isOneOfSeveral(target: Element): boolean {
   const name = thing.getAttribute('data-grab') ?? thing.getAttribute('data-card');
   return stage.at === 'spread' && stage.spread.some((s) => s.thing === name);
 }
+/** Until they point at a place, nothing the player does is about what is only on its way. */
+export const isInHand = (held: Held) => !held.implied || held.aim !== null;
 const isSame = (a: Grab, b: Grab) => a.thing === b.thing && a.from === b.from;
 
 /** Returns how to stop. */
@@ -187,7 +189,7 @@ export function listenForDrags(): () => void {
     stopAiming();
     const { held } = useHeld.getState();
     if (!canHold(held)) return;
-    if (held.implied) return hold(null);
+    if (held.implied) return hold(aimAt({ ...held, over: null }, null));
     hold({ ...held, returning: true, over: null, aim: null, spots: new Set(), at: held.start });
     timer = setTimeout(() => {
       hold(null);
@@ -206,8 +208,9 @@ export function listenForDrags(): () => void {
     if (!decision || !spots?.size) return false;
     clearTimeout(timer);
     stopAiming();
-    if (!canHold(useHeld.getState().held)) before = useRoom.getState().draft;
-    getSelection()?.removeAllRanges();
+    const last = useHeld.getState().held;
+    if (!canHold(last) || last.implied) before = useRoom.getState().draft;
+    if (!implied) getSelection()?.removeAllRanges();
     const amounts = amountsOf(decision, grab);
     // All of them, as when a hand sweeps up a stack.
     const amount = amounts && { ...amounts, value: amounts.max, rest: amounts.max };
@@ -246,11 +249,13 @@ export function listenForDrags(): () => void {
   /** As many as the number right there says, however fast the pointer came. */
   const putDownAt = (held: Held, spot: Spot, at: Point) =>
     putDown(held, spot, at, withNumberAt(held, at).amount?.value);
-  /** Whatever the player says with buttons is held too, so that the map shows where it can go. */
+  /** What is on its way is held too, so that the map shows where it can go. */
   const followDraft = () => {
     const { held } = useHeld.getState();
-    const grab = onItsWay(openDecision(), useRoom.getState().draft);
-    if (canHold(held) && held.implied && !(grab && isSame(grab, held.grab))) {
+    const decision = openDecision();
+    const grab = onItsWay(decision, useRoom.getState().draft);
+    const isStill = grab && isSame(grab, held?.grab ?? grab) && held?.decisionId === decision?.id;
+    if (canHold(held) && held.implied && !isStill) {
       stopAiming();
       hold(null);
     }
@@ -384,7 +389,7 @@ export function listenForDrags(): () => void {
       pressedAt(e.target, { x: left, y: bottom });
     }
     if (!canHold(held)) return;
-    if (e.key === '+' || e.key === '-') return changeAmount(e.key === '+' ? 1 : -1);
+    if (isInHand(held) && (e.key === '+' || e.key === '-')) return changeAmount(e.key === '+' ? 1 : -1);
     if (e.key !== 'Escape') return;
     // First only the numbers go. A drag ends at once.
     const isAiming = held.byClick && held.aim !== null;
@@ -394,7 +399,8 @@ export function listenForDrags(): () => void {
     else putBack();
   };
   const onWheel = (e: WheelEvent) => {
-    if (!useHeld.getState().held?.amount) return;
+    const { held } = useHeld.getState();
+    if (!held?.amount || !isInHand(held)) return;
     e.preventDefault();
     if (e.deltaY !== 0) changeAmount(e.deltaY < 0 ? 1 : -1);
   };
@@ -413,7 +419,7 @@ export function listenForDrags(): () => void {
   // The question can go away while something is held, for example when somebody takes an action back.
   const stopWatching = useRoom.subscribe(() => {
     const { held } = useHeld.getState();
-    if (canHold(held) && openDecision()?.id !== held.decisionId) letGo();
+    if (canHold(held) && !held.implied && openDecision()?.id !== held.decisionId) letGo();
     followDraft();
   });
   return () => {

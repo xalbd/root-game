@@ -23,6 +23,7 @@ export function HeldThing({ view, names }: { view: PlayerView; names: Names }) {
   useEffect(listenForDrags, []);
   const { held } = useHeld();
   if (!held) return null;
+  if (held.implied) return <Destination view={view} names={names} />;
   const { at, returning, grab, amount } = held;
   // A card that was clicked would cover its own text.
   const isAtHome =
