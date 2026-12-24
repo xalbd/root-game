@@ -25,10 +25,10 @@ export function Landmarks({
   view: PlayerView;
   names: Names;
 }) {
-  return landmarkSpots(map, layout).map(({ id, at, isBelow, x, y, width, height }) => (
+  return landmarkSpots(map, layout).map(({ id, at, isRow, x, y, width, height }) => (
     <Landmark key={id} {...{ id, at, names }} place={{ x, y }} size={{ width, height }}>
       {id === 'blackmarket' && view.market && (
-        <Market cards={view.market} names={names} you={view.you} {...{ isBelow, width, height }} />
+        <Market cards={view.market} names={names} you={view.you} {...{ isRow, width, height }} />
       )}
     </Landmark>
   ));
@@ -73,20 +73,19 @@ function Market({
   cards,
   names,
   you,
-  isBelow,
+  isRow,
   width,
   height,
 }: {
   cards: NonNullable<PlayerView['market']>;
   names: Names;
   you: number | null;
-  isBelow: boolean;
+  isRow: boolean;
   width: number;
   height: number;
 }) {
-  // Below a clearing they lie in a row with the piece, or they would seem to belong to the next clearing.
-  const y = isBelow ? -CARD.height / 2 : -height / 2 - CARD.height - 4;
-  const middle = isBelow ? -width / 2 - EDGE - 1.5 * CARD.step : 0;
+  const y = isRow ? -CARD.height / 2 : -height / 2 - CARD.height - 4;
+  const middle = isRow ? -width / 2 - EDGE - 1.5 * CARD.step : 0;
   return cards.map(({ by, card }, slot) => (
     <MarketCard
       // biome-ignore lint/suspicious/noArrayIndexKey: places next to the landmark
