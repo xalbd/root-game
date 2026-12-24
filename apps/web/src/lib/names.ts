@@ -45,7 +45,7 @@ const SOME_ITEMS: Record<Item, string> = {
   torch: 'torches',
 };
 /** Each kind once: "2 bags", "tea". */
-export const itemsInText = (items: Item[]): string[] =>
+export const itemsInText = (items: readonly Item[]): string[] =>
   [...Map.groupBy(items, (item) => item)].map(([item, { length }]) =>
     length === 1 ? ITEMS_IN_TEXT[item] : `${length} ${SOME_ITEMS[item]}`,
   );

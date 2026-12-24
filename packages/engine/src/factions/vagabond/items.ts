@@ -2,15 +2,24 @@ import type { Cost, Param } from '../../core/decisions.ts';
 import type { Ctx, Game } from '../../core/module.ts';
 import type { HeldItem, Item, Json, Seat } from '../../core/types.ts';
 import { seatOf } from '../../rules/hooks.ts';
+import { ownOf, record } from './state.ts';
 
 const TRACK_SPACES = 3;
 const BASE_LIMIT = 6;
 const LIMIT_PER_BAG = 2;
 
 export const itemsOf = (g: Game, seat: Seat): HeldItem[] => seatOf(g, seat).items;
-/** Face up and undamaged, so that they can be exhausted (Law 9.2.5). */
-export const readyItems = (g: Game, seat: Seat, item?: Item): HeldItem[] =>
-  undamagedItems(g, seat, item).filter((i) => !i.exhausted);
+/** The id of a card that counts as an item for one action (Law 26.12.2). It is nowhere but among the ready items. */
+export const COERCED = 'coerced';
+/** Face up and undamaged, so that they can be exhausted (Law 9.2.5). A card that counts as one comes first. */
+export function readyItems(g: Game, seat: Seat, item?: Item): HeldItem[] {
+  const { coerced } = ownOf(g, seat);
+  const card: HeldItem[] =
+    coerced && (item === undefined || item === coerced)
+      ? [{ id: COERCED, item: coerced, exhausted: false, damaged: false }]
+      : [];
+  return [...card, ...undamagedItems(g, seat, item).filter((i) => !i.exhausted)];
+}
 export const undamagedItems = (g: Game, seat: Seat, item?: Item): HeldItem[] =>
   itemsOf(g, seat).filter((i) => !i.damaged && (item === undefined || i.item === item));
 export const damagedItems = (g: Game, seat: Seat): HeldItem[] => itemsOf(g, seat).filter((i) => i.damaged);
@@ -33,7 +42,9 @@ export const itemLimit = (g: Game, seat: Seat): number =>
 export const drawCount = (g: Game, seat: Seat): number => 1 + onTrack(g, seat, 'coins').length;
 
 export function exhaust(c: Ctx, seat: Seat, ids: string[]) {
-  if (ids.length > 0) c.emit({ type: 'itemsChanged', seat, ids, exhausted: true });
+  if (ids.includes(COERCED)) record(c, seat, { type: 'coercedUsed' });
+  const own = ids.filter((id) => id !== COERCED);
+  if (own.length > 0) c.emit({ type: 'itemsChanged', seat, ids: own, exhausted: true });
 }
 /** Exhaust this many of an item. It makes no difference which, since they are all face up. */
 export function pay(c: Ctx, seat: Seat, item: Item, count = 1) {
@@ -65,3 +76,21 @@ export function pickItems(items: HeldItem[], size: number): { param?: Param } {
 /** The answer to `pickItems`, or the only one there is. */
 export const pickedItems = (items: HeldItem[], size: number, param: Json | undefined): string[] =>
   isForced(items, size) ? items.slice(0, size).map((i) => i.id) : (param as string[]);
+
+/** A card that counts as an item is always among those that are exhausted. */
+const split = (items: HeldItem[]) => ({
+  card: items.filter((i) => i.id === COERCED),
+  rest: items.filter((i) => i.id !== COERCED),
+});
+/** What to show and ask for an option that exhausts `size` of any items. */
+export function payAny(seat: Seat, items: HeldItem[], size: number): { param?: Param; costs?: Cost[] } {
+  const { card, rest } = split(items);
+  const choice = pickItems(rest, size - card.length);
+  if (!choice.param) return { costs: costOf(seat, items.slice(0, size)) };
+  return { ...choice, ...(card.length > 0 && { costs: costOf(seat, card) }) };
+}
+/** The answer to `payAny`. */
+export function paidItems(items: HeldItem[], size: number, param: Json | undefined): string[] {
+  const { card, rest } = split(items);
+  return [...card.map((i) => i.id), ...pickedItems(rest, size - card.length, param)];
+}

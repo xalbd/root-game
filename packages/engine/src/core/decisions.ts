@@ -56,6 +56,8 @@ export interface Option {
   consequences?: string[];
 }
 export interface BattleForecast {
+  /** Who attacks, if it isn't whoever decides (Law 26.4.2). */
+  attacker?: Seat;
   /** The most that a side's own die can deal (Law 4.3.3.1). */
   rolled: { attacker: number; defender: number };
   /** Hits that come on top for certain, by what gives them. */
@@ -72,6 +74,8 @@ export interface BattleForecast {
   joins?: { seat: Seat; side: 'attacker' | 'defender'; count: number }[];
   /** Hits move the defender's warriors and do nothing else, and the defender rolls none (Law 17.6.1.1). */
   banishes?: true;
+  /** Whom the defender may enlist, and the most their die can then deal (Law 26.5.2). */
+  enlists?: { seat: Seat; rolled: number }[];
   /** Whether the defender is allowed to play an ambush. Whether they hold one is nobody's business. */
   mayAmbush: boolean;
   /** Cards in the defender's hand, any of which might be one. */

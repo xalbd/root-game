@@ -5,12 +5,14 @@ import { aided } from './aid.ts';
 import { askAlly, battleHooks } from './battle.ts';
 import { birdsong } from './birdsong.ts';
 import { type Character, type Relationship, STEPS } from './board.ts';
+import { coerce } from './coerce.ts';
 import { daylight } from './daylight.ts';
 import { evening } from './evening.ts';
 import { damage, hostile, removalHooks } from './hostility.ts';
 import { drawCount, exhaust, itemLimit, readyItems } from './items.ts';
 import { DECK, DONE, OPEN, questsIn } from './quests.ts';
 import { setup } from './setup.ts';
+import { instigated } from './special.ts';
 import {
   characterOf,
   clearingOf,
@@ -77,6 +79,8 @@ export const vagabond: FactionModule<Own, OwnEvent> = {
     'vagabond.evening': evening,
     'vagabond.aid': aided,
     'vagabond.ally': askAlly,
+    'vagabond.instigate': instigated,
+    'vagabond.coerce': coerce,
     'vagabond.hostile': hostile,
     'vagabond.damage': damage,
   },

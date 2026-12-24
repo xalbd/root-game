@@ -198,6 +198,11 @@ Names in *italics* are hooks.
 | 18.2.5 Captains | `champions` with `fallLast` |
 | 18.2.6, 18.2.7 Prisoners, and getting away | *divertsHits*: a lost warrior goes to a forest instead (`battle.flee`) |
 | 18.5.1.3 Filch | *itemPoints* |
+| 26.4.2 Instigate | `startBattle(…, instigator)`: buildings and tokens count as removed by them. `battle.attacker` in a forecast says who attacks if somebody else decides |
+| 26.5.2 Protector | *forDefender*: who can be enlisted by any defender, by how much that raises the most hits they can roll, and what they get for it |
+| 26.6.2 Scorched Earth | The event `clearingScorched`. `canPlace`, `mayMove` and `waysOut` know about it; any other rule that puts a piece somewhere has to ask `isScorched` |
+| 26.11.2 Duel | `forgiven` on what is removed: nobody turns hostile |
+| 26.12.2 Coerce | `factions/vagabond/coerce.ts` asks for the usual actions in a game where the card already counts as an item |
 
 | Card | Uses |
 |---|---|

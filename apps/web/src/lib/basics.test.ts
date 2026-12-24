@@ -35,7 +35,8 @@ test.each(OFFERED_FACTIONS)('what the actions of the %s do is explained, from th
   expect(Object.keys(explains).length).toBeGreaterThan(4);
   for (const [action, { law }] of Object.entries(explains)) {
     expect(actions).toHaveProperty(action);
-    expect(law.split('.')[0]).toBe(LAW_CHAPTER[id]);
+    // The characters of the Vagabond have one of their own.
+    if (id !== 'vagabond' || !law.startsWith('26.')) expect(law.split('.')[0]).toBe(LAW_CHAPTER[id]);
   }
 });
 

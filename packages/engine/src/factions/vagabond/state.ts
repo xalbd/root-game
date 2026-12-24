@@ -1,6 +1,6 @@
 import type { FactionEvent } from '../../core/events.ts';
 import { type Ctx, clearingAt, type Game } from '../../core/module.ts';
-import type { ClearingId, Seat } from '../../core/types.ts';
+import type { ClearingId, Item, Seat } from '../../core/types.ts';
 import { seatOf } from '../../rules/hooks.ts';
 import { pawnAt, warriorsAt } from '../../rules/queries.ts';
 import type { Character, Relationship } from './board.ts';
@@ -11,11 +11,18 @@ export type Own = {
   character: Character | null;
   /** Indifferent if missing (Law 9.3.6). */
   relations: Record<Seat, Relation>;
+  /** The number of the turn in which an action that is limited to once per turn was last taken. */
+  usedIn?: number;
+  /** Law 26.12.2: the item that a card counts as, until it is exhausted. */
+  coerced?: Item;
 };
 export type OwnEvent =
   | { type: 'characterChosen'; character: Character }
   | { type: 'aided'; seat: Seat; count: number }
   | { type: 'relationshipChanged'; seat: Seat; status: Relationship }
+  | { type: 'specialUsed'; turn: number }
+  | { type: 'coerced'; item: Item }
+  | { type: 'coercedUsed' }
   /** Aids only add up within a turn. */
   | { type: 'aidsExpired' };
 
@@ -29,6 +36,15 @@ export function evolve(own: Own, e: OwnEvent): void {
       return;
     case 'relationshipChanged':
       own.relations[e.seat] = { status: e.status, aided: 0 };
+      return;
+    case 'specialUsed':
+      own.usedIn = e.turn;
+      return;
+    case 'coerced':
+      own.coerced = e.item;
+      return;
+    case 'coercedUsed':
+      delete own.coerced;
       return;
     case 'aidsExpired':
       for (const relation of Object.values(own.relations)) relation.aided = 0;
@@ -44,6 +60,9 @@ export function redact(e: OwnEvent): FactionEvent {
     case 'characterChosen':
     case 'aided':
     case 'relationshipChanged':
+    case 'specialUsed':
+    case 'coerced':
+    case 'coercedUsed':
     case 'aidsExpired':
       return e;
     default:
@@ -53,8 +72,12 @@ export function redact(e: OwnEvent): FactionEvent {
 }
 export const record = (c: Ctx, seat: Seat, event: OwnEvent) => c.emit({ type: 'faction', seat, event });
 
-const ownOf = (g: Game, seat: Seat) => seatOf(g, seat).own as Own;
+export const ownOf = (g: Game, seat: Seat) => seatOf(g, seat).own as Own;
 export const characterOf = (g: Game, seat: Seat): Character | null => ownOf(g, seat).character;
+/** For what a character can do once per turn. */
+export const isSpent = (g: Game, seat: Seat): boolean => ownOf(g, seat).usedIn === g.s.turn.number;
+export const ONCE = 'You have done that this turn.';
+export const useUp = (c: Ctx, seat: Seat) => record(c, seat, { type: 'specialUsed', turn: c.s.turn.number });
 export const relationOf = (g: Game, seat: Seat, to: Seat): Relation =>
   ownOf(g, seat).relations[to] ?? { status: 'indifferent', aided: 0 };
 export const isHostile = (g: Game, seat: Seat, to: Seat): boolean =>

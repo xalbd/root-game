@@ -6,7 +6,8 @@ import { giveCard, subjectCard } from '../../rules/cards.ts';
 import { factionOf } from '../../rules/hooks.ts';
 import { handOf, hasRivers, inSupply, isPresent } from '../../rules/queries.ts';
 import { type Choices, together, unavailable } from '../choices.ts';
-import { costOf, exhaust, pickedItems, pickItems, readyItems } from '../vagabond/items.ts';
+import { cardsToCoerce, coerceOptions, endCoerce, pretend, startCoerce } from '../vagabond/coerce.ts';
+import { exhaust, paidItems, payAny, readyItems } from '../vagabond/items.ts';
 import { postsOf, SERVICES, type Service } from './board.ts';
 import { PAYMENTS, payIn } from './funds.ts';
 import { hirerOf, ownOf } from './state.ts';
@@ -20,7 +21,15 @@ const paysWithItems = (g: Game, buyer: Seat): boolean => !factionOf(g, buyer).pi
 const means = (g: Game, buyer: Seat): number =>
   paysWithItems(g, buyer) ? readyItems(g, buyer).length : inSupply(g, buyer, 'warrior');
 
-type Sale = { seat: Seat; buyer: Seat; left: number };
+type Sale = {
+  seat: Seat;
+  buyer: Seat;
+  left: number;
+  /** A Jailor has spent a card that counts as an item, so they have to buy something now (26.12.2). */
+  coerced?: true;
+};
+/** Any item will do to pay with, so it makes no difference which one the card stands for. */
+const ANY = 'coins';
 
 /** Law 11.2.6. */
 export const opensShop = (g: Game, seat: Seat, buyer: Seat): Trigger[] =>
@@ -38,26 +47,48 @@ export const opensShop = (g: Game, seat: Seat, buyer: Seat): Trigger[] =>
 
 export const shop: FrameHandler = {
   enter(c, f) {
-    const { seat, buyer, left } = f.data as Sale;
+    const { seat, buyer, left, coerced } = f.data as Sale;
+    if (f.step === 'after') {
+      endCoerce(c, buyer);
+      return c.goto('ask', { seat, buyer, left } satisfies Sale);
+    }
     const { options, unavailable: missing } = offers(c, seat, buyer);
-    if (left === 0 || options.length === 0) return c.pop();
+    const cards = coerced ? [] : coercing(c, seat, buyer);
+    if (left === 0 || options.length + cards.length === 0) return c.pop();
     c.ask({
       seat: buyer,
       kind: 'riverfolk.services',
       lawRef: '11.2.6',
-      prompt: `Buy services of the Riverfolk? You can buy ${left === 1 ? 'one' : left}. You pay with ${
-        paysWithItems(c, buyer) ? 'items that you exhaust' : 'warriors from your supply'
-      }.`,
-      options: [...options, { id: 'continue', action: 'continue', label: 'Go on' }],
+      prompt: coerced
+        ? 'What do you buy? Your card counts as one of the items. You lose 1 point afterwards.'
+        : `Buy services of the Riverfolk? You can buy ${left === 1 ? 'one' : left}. You pay with ${
+            paysWithItems(c, buyer) ? 'items that you exhaust' : 'warriors from your supply'
+          }.`,
+      options: coerced
+        ? options
+        : [...options, ...cards, { id: 'continue', action: 'continue', label: 'Go on' }],
       unavailable: missing,
     });
   },
   answer(c, f, _d, o, param) {
     if (o.action === 'continue') return c.pop();
     const sale = f.data as Sale;
-    c.goto('ask', { ...sale, left: sale.left - 1 } satisfies Sale);
+    if (o.action === 'coerce') {
+      startCoerce(c, sale.buyer, subjectCard(o), ANY);
+      return c.goto('ask', { ...sale, coerced: true } satisfies Sale);
+    }
+    c.goto(sale.coerced ? 'after' : 'ask', { ...sale, left: sale.left - 1 } satisfies Sale);
     buy(c, sale, o, param);
   },
+};
+
+/** Law 26.12.2. */
+const coercing = (g: Game, seat: Seat, buyer: Seat): Option[] => {
+  if (!paysWithItems(g, buyer)) return [];
+  const cards = cardsToCoerce(g, buyer).filter(
+    (card) => offers(pretend(g, buyer, card, ANY), seat, buyer).options.length > 0,
+  );
+  return coerceOptions(cards, buyer);
 };
 
 function offers(g: Game, seat: Seat, buyer: Seat): Choices {
@@ -113,9 +144,7 @@ function payment(g: Game, buyer: Seat, cost: number): Pick<Option, 'costs' | 'pa
       ],
     };
   }
-  const items = readyItems(g, buyer);
-  const choice = pickItems(items, cost);
-  return choice.param ? choice : { costs: costOf(buyer, items.slice(0, cost)) };
+  return payAny(buyer, readyItems(g, buyer), cost);
 }
 
 function buy(c: Ctx, { seat, buyer }: Sale, o: Option, param: Json | undefined) {
@@ -128,7 +157,7 @@ function buy(c: Ctx, { seat, buyer }: Sale, o: Option, param: Json | undefined) 
     event: { type: 'serviceBought', service, by: buyer, cost, turn: c.s.turn.number },
   });
   if (paysWithItems(c, buyer)) {
-    exhaust(c, buyer, pickedItems(readyItems(c, buyer), cost, param));
+    exhaust(c, buyer, paidItems(readyItems(c, buyer), cost, param));
     payIn(c, seat, cost);
   } else {
     c.emit({ type: 'warriorsKept', seat, owner: buyer, count: cost, from: null, to: PAYMENTS });

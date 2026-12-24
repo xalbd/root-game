@@ -209,58 +209,78 @@ export const testReach = (tables: [string[], number][]) =>
   test.each(tables)(
     'every kind of choice can be made on the table by %s',
     (factions, games) => {
-      const found = new Map<string, number>();
-      const lost: string[] = [];
-      const listed = new Set<string>();
-      for (let seed = 1; seed <= games; seed++) {
-        const pick = dice(seed * 7919);
-        let game: Session = startSession(setUp(factions, [seed, 2, 3, 4]));
-        for (let i = 0; i < STEPS && game.state.winners.length === 0; i++) {
-          const d = any(game.state.pending, pick);
-          const byAction = Map.groupBy(d.options, (o) => o.action);
-          for (const [action, options] of byAction) {
-            const faction = game.state.seats[d.seat]?.faction;
-            const kind = `${faction} ${game.state.turn.phase} ${d.kind} ${action.startsWith('use:') ? 'use' : action}`;
-            const times = found.get(kind) ?? 0;
-            if (times >= TIMES) continue;
-            found.set(kind, times + 1);
-            const o = any(options, pick);
-            const room = roomFor(game, d.seat);
-            cleanup();
-            render(<Room code={room.code} />);
-            act(() => FakeSocket.last.accept());
-            FakeSocket.last.readyState = FakeSocket.OPEN;
-            act(() => FakeSocket.last.receive({ ...room, log: { from: 0, entries: PLAYING } }));
-            const question = [...document.querySelectorAll('[data-part=actions] fieldset .btn')].map(
-              (b) => b.textContent,
-            );
-            if (!isWayOut(action) && !isSpread(o.param) && question.length > 0 && question.includes(o.label))
-              listed.add(`${d.kind} ${action}`);
-            const only = d.options.length === 1 && isSpread(o.param);
-            const took = only && fill(d, o) ? 1 : find(d, o);
-            if (took === null) lost.push(`${kind}: ${o.id}`);
-          }
-          const o = any(any([...byAction.values()], pick), pick);
-          const param = randomParam(o.param, pick);
-          const r = applyIntent(game, d.seat, {
-            decisionId: d.id,
-            optionId: o.id,
-            ...(param === undefined ? {} : { param }),
-          });
-          if (!r.ok) throw new Error(`${o.id}: ${r.error}`);
-          game = r.session;
-        }
-      }
-      expect(found.size).toBeGreaterThan(factions.length > 3 ? 90 : 60);
-      // These have no place on the table, so each has a button. The two piles to draw from have both, because they
-      // lie far from where one was looking.
-      expect(
-        [...listed].filter(
-          (x) =>
-            !/^(triggers\.|better-burrow-bank |corvid\.expose |card\.draw |hundreds\.(loot|trade) )/.test(x),
-        ),
-      ).toEqual([]);
-      expect(lost).toEqual([]);
+      const found = playAndFind(factions, games);
+      expect(found).toBeGreaterThan(factions.length > 3 ? 90 : 60);
     },
     300_000,
   );
+
+/** The same for a Vagabond who is one character after the other, but only for what they do that isn't in `tables`. */
+export const testCharacters = (characters: string[], factions: string[], action: RegExp) =>
+  test.each(characters)(
+    'every kind of choice can be made on the table by the %s',
+    (character) => {
+      expect(playAndFind(factions, 2, { character, action })).toBeGreaterThan(0);
+    },
+    300_000,
+  );
+
+interface Focus {
+  character: string;
+  action: RegExp;
+}
+/** Returns how many kinds of choices came up. */
+function playAndFind(factions: string[], games: number, focus?: Focus): number {
+  const found = new Map<string, number>();
+  const lost: string[] = [];
+  const listed = new Set<string>();
+  for (let seed = 1; seed <= games; seed++) {
+    const pick = dice(seed * 7919);
+    let game: Session = startSession(setUp(factions, [seed, 2, 3, 4]));
+    for (let i = 0; i < STEPS && game.state.winners.length === 0; i++) {
+      const d = any(game.state.pending, pick);
+      const byAction = Map.groupBy(d.options, (o) => o.action);
+      for (const [action, options] of byAction) {
+        const faction = game.state.seats[d.seat]?.faction;
+        const kind = `${faction} ${game.state.turn.phase} ${d.kind} ${action.startsWith('use:') ? 'use' : action}`;
+        const times = found.get(kind) ?? 0;
+        if (times >= TIMES || (focus && !focus.action.test(`${d.kind} ${action}`))) continue;
+        found.set(kind, times + 1);
+        const o = any(options, pick);
+        const room = roomFor(game, d.seat);
+        cleanup();
+        render(<Room code={room.code} />);
+        act(() => FakeSocket.last.accept());
+        FakeSocket.last.readyState = FakeSocket.OPEN;
+        act(() => FakeSocket.last.receive({ ...room, log: { from: 0, entries: PLAYING } }));
+        const question = [...document.querySelectorAll('[data-part=actions] fieldset .btn')].map(
+          (b) => b.textContent,
+        );
+        if (!isWayOut(action) && !isSpread(o.param) && question.length > 0 && question.includes(o.label))
+          listed.add(`${d.kind} ${action}`);
+        const only = d.options.length === 1 && isSpread(o.param);
+        const took = only && fill(d, o) ? 1 : find(d, o);
+        if (took === null) lost.push(`${kind}: ${o.id}`);
+      }
+      const chosen = focus && d.options.find((x) => x.id === focus.character);
+      const o = chosen ?? any(any([...byAction.values()], pick), pick);
+      const param = randomParam(o.param, pick);
+      const r = applyIntent(game, d.seat, {
+        decisionId: d.id,
+        optionId: o.id,
+        ...(param === undefined ? {} : { param }),
+      });
+      if (!r.ok) throw new Error(`${o.id}: ${r.error}`);
+      game = r.session;
+    }
+  }
+  // These have no place on the table, so each has a button. The two piles to draw from have both, because they
+  // lie far from where one was looking.
+  expect(
+    [...listed].filter(
+      (x) => !/^(triggers\.|better-burrow-bank |corvid\.expose |card\.draw |hundreds\.(loot|trade) )/.test(x),
+    ),
+  ).toEqual([]);
+  expect(lost).toEqual([]);
+  return found.size;
+}

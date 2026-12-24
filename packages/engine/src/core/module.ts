@@ -257,6 +257,14 @@ export interface Hooks {
     use(c: Ctx, self: Self, b: Battle, o: Option): void;
   };
 
+  /** Whom the defender of somebody else's battle may enlist before the roll, or null (Law 26.5.2). */
+  forDefender?: {
+    /** By how much it raises the most hits that the defender can roll. */
+    raises(g: Game, self: Self, b: Pick<Battle, 'attacker' | 'defender' | 'at'>): number | null;
+    label: string;
+    enlist(c: Ctx, self: Self): void;
+  };
+
   /* Reactions. They are asked right after the event, and what they return is resolved one after another. */
   onRemoved?(g: Game, self: Self, r: Removal): Trigger[];
   onMoved?(g: Game, self: Self, m: Movement): Trigger[];
@@ -357,6 +365,10 @@ export type Battle = {
    * are ignored (Law 17.6.1.1).
    */
   banishes?: true;
+  /** Who made the attacker fight. Buildings and tokens count as removed by them (Law 26.4.2). */
+  instigator?: Seat;
+  /** Who was enlisted by the defender, and by how much that raises the most hits they can roll (Law 26.5.2). */
+  enlisted?: { seat: Seat; count: number };
   dice: [number, number] | null;
   sides: Record<SideName, BattleSide>;
   /** Battle actions already used, and who has finished with the current ones. */

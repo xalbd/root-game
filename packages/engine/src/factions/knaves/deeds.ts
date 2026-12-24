@@ -173,7 +173,7 @@ export const dash: FrameHandler = {
   enter(c, f) {
     const { seat } = c.s.turn;
     const { left } = f.data as { left: number };
-    const moves = left > 0 ? captainMoves(c, seat, true) : [];
+    const moves = left > 0 ? captainMoves(c, seat, true).map((o) => as('dash', o)) : [];
     if (moves.length === 0) return c.pop();
     c.ask({
       seat,

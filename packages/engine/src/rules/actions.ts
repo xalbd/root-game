@@ -140,6 +140,7 @@ export function takeBanish(c: Ctx, seat: Seat, o: Option) {
 }
 
 /** Whoever attacks and defends makes all decisions in the battle, whoever's turn it is (Law 1.5.5.1). */
-export function startBattle(c: Ctx, attacker: Seat, defender: Seat, at: ClearingId) {
-  c.push('battle', 'start', newBattle(c, attacker, defender, at));
+export function startBattle(c: Ctx, attacker: Seat, defender: Seat, at: ClearingId, instigator?: Seat) {
+  const b = newBattle(c, attacker, defender, at);
+  c.push('battle', 'start', { ...b, ...(instigator !== undefined && { instigator }) });
 }

@@ -247,7 +247,7 @@ export function SeatName({
     <h3 className={`leading-tight font-semibold ${givesWay ? 'min-w-14 shrink-[99]' : 'min-w-0 shrink-0'}`}>
       <button
         type="button"
-        className={`${isLong ? 'max-w-full align-bottom' : 'max-w-28'} cursor-pointer truncate underline decoration-current/50 underline-offset-3 hover:decoration-current max-lg:min-h-8 max-lg:max-w-44 relative z-20`}
+        className={`${isLong ? 'max-w-full align-bottom' : 'max-w-28 min-h-6 min-w-6'} cursor-pointer truncate underline decoration-current/50 underline-offset-3 hover:decoration-current max-lg:min-h-8 max-lg:max-w-44 relative z-20`}
         aria-expanded={isExpanded}
         title={`${name}: ${does}`}
         onClick={onOpen}

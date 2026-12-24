@@ -42,7 +42,12 @@ export function Destination({ view, names }: { view: PlayerView; names: Names })
   const rules = numbers.map((n) => (only ? ruleAfter(only, n, decision.seat, names) : null));
   const rule = rules[numbers.indexOf(value)];
   // Then the numbers are those of the others.
-  const led = only?.subject?.type === 'piece' ? names.pieces({ ...only.subject, count: 1 }) : null;
+  // A plain move and a Dash can lead to the same place.
+  const [subject] = options.map((o) => o.subject);
+  const isLed =
+    subject?.type === 'piece' &&
+    options.every((o) => o.subject?.type === 'piece' && o.subject.name === subject.name);
+  const led = isLed ? names.pieces({ ...subject, count: 1 }) : null;
   const goes = amount && (led ? withLeader(led, value, amount.max) : howMany(value, amount.max));
   const crowned = only && firstToRule(only, clearingOfThing(aim), decision.seat);
   const faction = names.faction(decision.seat);

@@ -1,19 +1,11 @@
-import {
-  CAPTAINS,
-  type Captain,
-  isCaptain,
-  type KnavesSummary,
-  type Option,
-  type SeatView,
-} from '@root/engine';
+import { CAPTAINS, isCaptain, type KnavesSummary, type Option, type SeatView } from '@root/engine';
 import { cardArt } from '../../lib/art.ts';
-import { ITEMS_IN_TEXT, itemName, join } from '../../lib/names.ts';
 import { gesture } from '../../lib/store.ts';
 import { BoardPart } from '../../ui/board/BoardPart.tsx';
 import { Heading } from '../../ui/board/Heading.tsx';
+import { SmallChoice } from '../../ui/board/SmallChoice.tsx';
 import { useAction } from '../../ui/board/useAsked.ts';
 import { reads } from '../../ui/CardZoom.tsx';
-import { ItemIcon } from '../../ui/icons.tsx';
 import { WoodenIcon } from '../../ui/Wooden.tsx';
 import { CAPTAIN_WORDS, captainCard } from './words.ts';
 
@@ -104,41 +96,20 @@ export function CaptainChoice({ seat, options }: { seat: SeatView; options: Opti
         ))}
       </div>
       <div className="grid min-h-0 flex-1 auto-rows-fr grid-cols-6 gap-1">
-        {options.map(({ id }) => isCaptain(id) && <Choice key={id} captain={id} />)}
+        {options.map((option) => {
+          const { id } = option;
+          if (!isCaptain(id)) return null;
+          const { name, items } = CAPTAINS[id];
+          return (
+            <SmallChoice
+              key={id}
+              {...{ option, name, items }}
+              card={captainCard(id)}
+              {...CAPTAIN_WORDS[id]}
+            />
+          );
+        })}
       </div>
     </BoardPart>
-  );
-}
-
-function Choice({ captain }: { captain: Captain }) {
-  const { name, items } = CAPTAINS[captain];
-  const { short, text } = CAPTAIN_WORDS[captain];
-  return (
-    <button
-      type="button"
-      aria-label={`${name}, with ${join(items.map((item) => ITEMS_IN_TEXT[item]))}. ${text}`}
-      {...reads(captainCard(captain))}
-      className="board-piece board-piece-can min-w-0 overflow-hidden bg-[#fffdf8] text-[#23201a]"
-      onClick={() => gesture({ type: 'pick', picks: { id: captain } })}
-    >
-      <span className="flex h-full w-full">
-        {/* The animal on the card. */}
-        <span
-          className="h-full w-11 shrink-0 bg-size-[210%] bg-[52%_38%]"
-          style={{ backgroundImage: `url("${cardArt(captainCard(captain))}")` }}
-        />
-        <span className="min-w-0 flex-1 px-0.5 pt-0.5 text-center text-[0.6875rem] leading-3">
-          <strong className="block font-heading text-sm leading-4 font-normal">{name}</strong>
-          <span className="flex justify-center gap-0.5">
-            {items.map((item) => (
-              <span key={item} title={itemName(item)}>
-                <ItemIcon item={item} className="size-5" />
-              </span>
-            ))}
-          </span>
-          {short}
-        </span>
-      </span>
-    </button>
   );
 }

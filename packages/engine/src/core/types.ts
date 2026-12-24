@@ -114,6 +114,8 @@ export interface GameState {
   forests?: Record<ForestId, { seat: Seat; name: string }[]>;
   /** Warriors in forests (Law 18.2.4). Only once there were any. Zero counts are removed. */
   camps?: Record<ForestId, Record<Seat, number>>;
+  /** Clearings with the Scoundrel's torch, where nothing can be placed or moved any more (Law 26.6.2). */
+  scorched?: ClearingId[];
   pawns: Record<Seat, Location>;
   /** Items that can be crafted. */
   items: ItemPiece[];

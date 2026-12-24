@@ -20,6 +20,10 @@ export function sentence(e: PublicEvent, names: Names, previous?: PublicEvent): 
       return previous?.type === 'pondOpened' ? null : 'The discarded cards were shuffled into a new deck.';
     case 'pondOpened':
       return `The ${e.cards.length} frog cards were shuffled into the deck.`;
+    case 'pileShuffled':
+      return `${seat(e.seat)}'s ${pileName({ zone: 'pile', ...e }, names)} was shuffled.`;
+    case 'clearingScorched':
+      return `${seat(e.seat)} left the torch in ${clearing(e.at)}. Nothing can be placed or moved there any more.`;
     case 'handShown': {
       const what = e.cards === null ? '' : `: ${e.cards.length ? join(e.cards.map(card)) : 'no cards'}`;
       return `${seat(e.seat)} showed ${seat(e.to)} their hand${what}.`;
@@ -44,7 +48,9 @@ export function sentence(e: PublicEvent, names: Names, previous?: PublicEvent): 
     }
     case 'tokenTurned': {
       const side = (name: string) => names.pieces({ seat: e.seat, kind: 'token', name, count: 1 });
-      return `${seat(e.seat)} turned over ${side(e.from)} in ${locationName(e.at, names)}: it is ${side(e.to)}.`;
+      const what =
+        e.by === undefined ? side(e.from) : `${seat(e.seat)}'s ${side(e.from).replace(/^an? /, '')}`;
+      return `${seat(e.by ?? e.seat)} turned over ${what} in ${locationName(e.at, names)}: it is ${side(e.to)}.`;
     }
     case 'piecesMoved':
       return moveSentence(e, names);
@@ -171,7 +177,9 @@ function moveSentence({ actor, from, to, pieces: moved }: Of<'piecesMoved'>, nam
   const what = moved.map((p) => {
     if (p.kind === 'pawn') return p.seat === actor ? 'their pawn' : `${seat(p.seat)}'s pawn`;
     if (p.name) return names.pieces({ ...p, name: p.name });
-    return p.seat === actor ? warriors(p.count) : `${p.count} of ${seat(p.seat)}'s warriors`;
+    return p.seat === actor
+      ? names.pieces({ ...p, kind: 'warrior', name: 'warrior' })
+      : `${p.count} of ${seat(p.seat)}'s warriors`;
   });
   return `${seat(actor)} moved ${join(what)} from ${locationName(from, names)} to ${locationName(to, names)}.`;
 }

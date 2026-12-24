@@ -8,8 +8,10 @@ import {
   adjacentForests,
   adjacentTo,
   clearingsAround,
+  clearingsOf,
   followersAt,
   forestsAt,
+  isScorched,
   mayMove,
   pawnAt,
   warriorsAt,
@@ -22,7 +24,7 @@ const inForest = (forest: string): Location => ({ at: 'forest', forest });
 
 function clearingsNextTo(g: Game, seat: Seat, place: Location): Location[] {
   const next = place.at === 'forest' ? clearingsAround(g, place.forest) : adjacentTo(g, place.clearing, seat);
-  return next.map(inClearing);
+  return next.filter((at) => !isScorched(g, at)).map(inClearing);
 }
 function forestsNextTo(g: Game, place: Location): Location[] {
   const next = place.at === 'forest' ? adjacentForests(g, place.forest) : forestsAt(g, place.clearing);
@@ -81,6 +83,22 @@ export function slipOptions(g: Game, seat: Seat): Option[] {
   return waysTo(g, seat, [...clearingsNextTo(g, seat, pawn), ...forestsNextTo(g, pawn)], 'slip', 'Slip');
 }
 export const takeSlip = go;
+
+/** Law 26.8.2: alone, to any clearing on the map. */
+export function glideOptions(g: Game, seat: Seat): Option[] {
+  const from = pawnAt(g, seat);
+  if (!from || (from.at === 'clearing' && whatForbidsLeaving(g, seat, from.clearing))) return [];
+  return clearingsOf(g)
+    .filter((at) => !isScorched(g, at) && !(from.at === 'clearing' && from.clearing === at))
+    .map((at) => ({
+      id: `glide:${at}`,
+      action: 'glide',
+      label: 'Glide',
+      subject: { type: 'pawn', seat },
+      from,
+      to: inClearing(at),
+    }));
+}
 
 /** Law 9.2.9.3.2. */
 export const extraBoots = (g: Game, seat: Seat, to: ClearingId): number =>

@@ -1,6 +1,6 @@
 import { CHARACTERS, type Character } from '@root/engine';
 import type { Explained } from '../types.ts';
-import { SPECIAL } from './words.ts';
+import { SPECIAL, specialAction } from './words.ts';
 
 /** What the actions on the board do, for whoever points at one. */
 export const explains: Record<string, Explained> = {
@@ -34,10 +34,10 @@ export const explains: Record<string, Explained> = {
     law: '9.5.8',
   },
   ...Object.fromEntries(
-    Object.entries(CHARACTERS).map(([id, { action }]) => [
-      action,
-      { text: `Exhaust a torch. ${SPECIAL[id as Character].text}`, law: '9.5.9' },
-    ]),
+    (Object.keys(CHARACTERS) as Character[]).map((id) => {
+      const { text, law, cost } = SPECIAL[id];
+      return [specialAction(id), { text: cost === 'torch' ? `Exhaust a torch. ${text}` : text, law }];
+    }),
   ),
 };
 

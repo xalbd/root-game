@@ -7,9 +7,11 @@ import {
   clearingsFor,
   clearingsOf,
   hasRivers,
+  isScorched,
   mayMove,
   openSlots,
   pieceKind,
+  SCORCHED,
   warriorsAt,
   whatForbidsChanges,
   whatForbidsLeaving,
@@ -68,7 +70,8 @@ export function refusedMoves(
         { action, from: origin, ...because('You rule neither it nor any clearing next to it.', '4.2.1') },
       ];
     const why = because('You must rule the clearing you leave or the one you enter.', '4.2.1');
-    return closed.map((at) => ({ action, from: origin, at, ...why }));
+    const burnt = because('The torch of the Scoundrel lets nothing move in.', SCORCHED.lawRef);
+    return closed.map((at) => ({ action, from: origin, at, ...(isScorched(g, at) ? burnt : why) }));
   });
   return [
     ...refused,

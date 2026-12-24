@@ -33,7 +33,7 @@ test('a Captain leads a Skunk out of the forest, and everybody sees who acts and
   });
   for (const p of [cats, birds]) {
     await expect(p.log).toContainText('Nell readied the Thief, who acts this turn.');
-    await expect(p.log).toContainText(/Nell moved 1 warrior and the Thief from forest B to Fox 6/);
+    await expect(p.log).toContainText(/Nell moved 1 Skunk and the Thief from forest B to Fox 6/);
     await expect(p.clearing('Fox 6')).toHaveAccessibleName(/the Thief/);
   }
 });

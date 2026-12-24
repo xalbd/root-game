@@ -9,6 +9,7 @@ import type {
 } from '@root/engine';
 import type { KeyboardEvent, SVGProps } from 'react';
 import { factionUi } from '../factions/index.ts';
+import { itemArt } from '../lib/art.ts';
 import { clearingThing, thingOf } from '../lib/choose.ts';
 import { actionSpot } from '../lib/drop.ts';
 import { goalOf } from '../lib/goal.ts';
@@ -113,6 +114,7 @@ export function Clearing({
     };
   };
   const pawns = pawnsAt(view, clearing.id);
+  const isScorched = isScorchedIn(view, clearing.id);
   const present = view.seats.flatMap(({ seat }) => {
     const pieces = piecesOf(clearing, seat, names, championsIn(view, seat, here));
     if (pawns.includes(seat)) pieces.push('their pawn');
@@ -128,6 +130,7 @@ export function Clearing({
     present.length ? present.join('. ') : 'no pieces',
     clearing.ruler === null ? 'no one rules' : `${names.seat(clearing.ruler)} rules`,
     winsBy && 'this may win them the game by dominance',
+    isScorched && 'burned down, so nothing can be placed or moved here',
     slotText(clearing),
     activated > 0 && `${count(activated, 'piece')} here already crafted this turn`,
     battle && 'battle here now',
@@ -176,12 +179,14 @@ export function Clearing({
         id={clearing.id}
         grow={winsBy ? -13 : rulerLook ? -9.5 : -4}
         // Law 16.2.1.1: a Militant enclave covers the suit.
-        fill={`var(--color-ground-${covering(clearing) ?? clearing.suit})`}
+        fill={
+          isScorched ? 'var(--color-scorched)' : `var(--color-ground-${covering(clearing) ?? clearing.suit})`
+        }
       />
       {/* Trodden in the middle, where the light falls. */}
       <Ground id={clearing.id} grow={-20} fill="var(--color-trodden)" />
       <Ground id={clearing.id} grow={-32} fill="var(--color-trodden)" />
-      <Turf id={clearing.id} />
+      {!isScorched && <Turf id={clearing.id} />}
       <Slots clearing={clearing} view={view} />
       {fromTheEdges(view, armies).map(({ seat, faction }) => {
         const { x, y, lean, n, stand } = armyOf(seat);
@@ -230,6 +235,7 @@ export function Clearing({
           <RulerShield faction={ruler.faction} winsBy={winsBy} />
         </g>
       )}
+      {isScorched && <Torch />}
       {battle && !thrown && <BattleMarker />}
       {amount && <Amount {...amount} />}
       <Ground
@@ -605,6 +611,17 @@ export function RulerShield({ faction, winsBy }: { faction: string; winsBy?: boo
     </g>
   );
 }
+
+/** Law 26.6.2. */
+export const isScorchedIn = (view: PlayerView, id: ClearingId): boolean => !!view.scorched?.includes(id);
+/** The Scoundrel's torch on the rim, on its item tile. */
+const Torch = () => (
+  <g transform={`translate(${LEFT + 12} ${-TOP - 4})`} data-scorched="">
+    <title>Burned down: nothing can be placed or moved here (Law 26.6.2)</title>
+    <rect x={-17} y={-17} width={34} height={34} rx={6} fill="#fffdf8" stroke="#1c1c1c" strokeWidth={3} />
+    <image href={itemArt('torch')} x={-14} y={-14} width={28} height={28} />
+  </g>
+);
 
 /** Crossed swords on the rim, where they cover neither pieces nor labels. */
 function BattleMarker() {

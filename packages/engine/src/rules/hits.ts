@@ -106,7 +106,10 @@ export function losses(g: Game, b: Battle, side: SideName, taken: Record<string,
     const count = taken[targetKey(t)] ?? 0;
     if (count === 0) continue;
     if (t.type === 'item') items.push(t.id);
-    else pieces.push({ seat: t.seat, kind: t.kind, name: t.name, count, at: b.at, by: b[other(side)] });
+    else {
+      const by = t.kind === 'warrior' ? b[other(side)] : (b.instigator ?? b[other(side)]); // 26.4.2
+      pieces.push({ seat: t.seat, kind: t.kind, name: t.name, count, at: b.at, by });
+    }
   }
   return { pieces, items };
 }

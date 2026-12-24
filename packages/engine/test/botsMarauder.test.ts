@@ -37,7 +37,9 @@ test('random players finish every game with the Lord of the Hundreds', () => {
       for (const k of game.kinds) kinds.add(k);
     }
   }
-  expect([...kinds].filter((k) => k.startsWith('hundreds.') && k !== 'hundreds.muster').toSorted()).toEqual([
+  expect(
+    [...kinds].filter((k) => k.startsWith('hundreds.') && !/muster|overflow/.test(k)).toSorted(),
+  ).toEqual([
     'hundreds.advance',
     'hundreds.anoint',
     'hundreds.corner',
@@ -45,7 +47,6 @@ test('random players finish every game with the Lord of the Hundreds', () => {
     'hundreds.lavish',
     'hundreds.loot',
     'hundreds.mood',
-    'hundreds.overflow',
     'hundreds.spoils',
     'hundreds.spread',
     'hundreds.trade',

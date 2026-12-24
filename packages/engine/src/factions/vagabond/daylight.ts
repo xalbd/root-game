@@ -1,12 +1,14 @@
-import type { Option, Unavailable } from '../../core/decisions.ts';
-import type { FrameHandler, Game } from '../../core/module.ts';
-import type { Seat } from '../../core/types.ts';
+import type { Option } from '../../core/decisions.ts';
+import type { Ctx, FrameHandler, Game } from '../../core/module.ts';
+import type { Json, Seat } from '../../core/types.ts';
 import { craftCard, craftOptions } from '../../rules/craft.ts';
 import { sharedActions, takeShared } from '../../rules/phaseActions.ts';
+import { type Choices, together } from '../choices.ts';
 import type { TurnAction } from './action.ts';
 import { battle, explore, move, repair, strike } from './actions.ts';
 import { aid } from './aid.ts';
 import { CHARACTERS } from './board.ts';
+import { coercing, takeCoerce } from './coerce.ts';
 import { costOf, pay, readyItems } from './items.ts';
 import { quest } from './quests.ts';
 import { SPECIAL } from './special.ts';
@@ -17,36 +19,44 @@ function actionsOf(g: Game, seat: Seat): Record<string, TurnAction> {
   const character = characterOf(g, seat);
   const special = character && CHARACTERS[character].action;
   const common = { move, battle, explore, aid, quest, strike, repair };
-  return special ? { ...common, [special]: SPECIAL[special] } : common;
+  return special && special !== 'coerce' ? { ...common, [special]: SPECIAL[special] } : common;
+}
+
+/** Everything but ending the turn. */
+export function menu(g: Game, seat: Seat): Choices {
+  const own = Object.entries(actionsOf(g, seat)).map(([name, action]) => choices(g, seat, name, action));
+  return together([...own, coercing(g, seat), crafting(g, seat), sharedActions(g, seat)]);
+}
+/** Carry out a choice from `menu`. */
+export function perform(c: Ctx, seat: Seat, o: Option, param: Json | undefined) {
+  if (takeShared(c, seat, o, param)) return;
+  if (o.action === 'craft') return craftCard(c, seat, o);
+  if (o.action === 'coerce') return takeCoerce(c, o);
+  const action = actionsOf(c, seat)[o.action];
+  if (!action) throw new Error(`unknown action ${o.id}`);
+  if (action.pays && !action.paysLater) pay(c, seat, action.pays);
+  action.take(c, seat, o, param);
 }
 
 /** Law 9.5: as many actions as there are items for, in any order. */
 export const daylight: FrameHandler = {
   enter(c) {
     const { seat } = c.s.turn;
-    const own = Object.entries(actionsOf(c, seat)).map(([name, action]) => choices(c, seat, name, action));
-    const parts = [...own, crafting(c, seat), sharedActions(c, seat)];
+    const { options, unavailable } = menu(c, seat);
     c.ask({
       seat,
       kind: 'turn.action',
       lawRef: '9.5',
       prompt: 'Exhaust items (turn them face down) to act, or end your turn.',
-      options: [...parts.flatMap((p) => p.options), { id: 'end', action: 'end', label: 'End turn' }],
-      unavailable: parts.flatMap((p) => p.unavailable),
+      options: [...options, { id: 'end', action: 'end', label: 'End turn' }],
+      unavailable,
     });
   },
   answer(c, _f, { seat }, o, param) {
-    if (takeShared(c, seat, o, param)) return;
     if (o.action === 'end') return c.pop();
-    if (o.action === 'craft') return craftCard(c, seat, o);
-    const action = actionsOf(c, seat)[o.action];
-    if (!action) throw new Error(`unknown action ${o.id}`);
-    if (action.pays) pay(c, seat, action.pays);
-    action.take(c, seat, o, param);
+    perform(c, seat, o, param);
   },
 };
-
-type Choices = { options: Option[]; unavailable: Unavailable[] };
 
 const IN_FOREST = "You're in a forest. Move into a clearing first.";
 
