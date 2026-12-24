@@ -45,7 +45,7 @@ export const hospitals: FrameHandler = {
       kind: 'marquise.hospitals',
       lawRef: '6.2.3',
       prompt:
-        `Spend a ${suits} or bird card to bring ${warriors(now.count)} from ${placeName(c, now.at)} back to your keep?` +
+        `Return ${warriors(now.count)} from ${placeName(c, now.at)} to your keep for a ${suits} or bird card?` +
         (rest && ` You will be asked about these next: ${rest}.`),
       action: 'heal',
       verb: 'Spend',

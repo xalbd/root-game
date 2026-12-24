@@ -745,9 +745,7 @@ describe('outrage', () => {
     );
     expect(s.asked).toEqual(['0 alliance.outrage']);
     expect(s.options()).toEqual([`give:${fox1}`, `give:${bird1}`]);
-    expect(s.decision().prompt).toBe(
-      'Outrage! You moved warriors into Fox a1. Give the Alliance a fox or bird card.',
-    );
+    expect(s.decision().prompt).toBe('Outrage! You entered Fox a1. Give the Alliance a fox or bird card.');
     expect(option(s, `give:${fox1}`)?.to).toEqual({ at: 'pile', seat: 1, pile: 'supporters' });
     expect(s.find('faction').map((e) => e.event)).toEqual([{ type: 'outrage', payer: 0, at: 'a1' }]);
     s.answer(`give:${bird1}`);
@@ -830,7 +828,7 @@ describe('outrage', () => {
     expect(s.options()).toEqual(['decline']);
     expect(reason(s, 'give')).toBe('You have no fox or bird card.');
     expect(s.decision().prompt).toBe(
-      'Outrage in Fox a1! You have no fox or bird card, so you must show the Alliance your hand.',
+      'Outrage in Fox a1! No fox or bird card, so show the Alliance your hand.',
     );
     s.answer('decline');
     expect(s.find('handShown')).toEqual([{ type: 'handShown', seat: 0, to: 1, cards: [rabbit1, mouse1] }]);
@@ -944,7 +942,7 @@ describe('outrage', () => {
     expect(score(s)).toBe(3);
     expect(s.asked).toEqual(['0 alliance.outrage']);
     s.answer(`give:${bird1}`);
-    expect(s.decision().prompt).toContain('You removed sympathy from Fox b2.');
+    expect(s.decision().prompt).toContain('You removed sympathy in Fox b2.');
     s.answer(`give:${fox1}`);
     expect(s.options()).toEqual(['decline']);
     s.answer('decline');

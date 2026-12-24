@@ -94,8 +94,11 @@ export function whereToClick(d: Decision, view: PlayerView, names: Names): strin
   if (card && others.length === 0)
     return `To use ${findCard(card)?.name}, click ${isOnMap ? 'a clearing with a violet edge' : 'it under Crafted on your board'}.`;
   // On your turn an action, a piece or a card may begin it, and places have no violet edge yet.
-  if (options.length > 0 && d.kind === 'turn.action')
-    return clickTo(options, view, isOnMap ? 'a clearing with a violet edge' : ANYTHING);
+  if (options.length > 0 && d.kind === 'turn.action') {
+    const isFromHand = options.every((o) => o.subject?.type === 'card' && view.hand.includes(o.subject.card));
+    const elsewhere = isFromHand ? 'a card with a violet edge in your hand' : ANYTHING;
+    return clickTo(options, view, isOnMap ? 'a clearing with a violet edge' : elsewhere);
+  }
   const from = [...new Set(options.map((o) => o.from?.at === 'clearing' && o.from.clearing))];
   const isMove = options.every((o) => o.subject?.type === 'warrior' && o.to?.at === 'clearing');
   if (isMove && from.length === 1 && from[0])
