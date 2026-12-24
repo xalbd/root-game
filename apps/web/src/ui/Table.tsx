@@ -55,6 +55,7 @@ import { ConnectionStatus, Notice } from './Status.tsx';
 import { Supplies } from './Supplies.tsx';
 import { TheirBoard } from './TheirBoard.tsx';
 import { UndoButton, UndoRequest } from './Undo.tsx';
+import { useWhereTo } from './useDrag.ts';
 import { useIsLow, useIsPhone } from './useIsPhone.ts';
 import { useKeepFocus } from './useKeepFocus.ts';
 import { useSqueeze } from './useSqueeze.ts';
@@ -147,7 +148,8 @@ export function Table({ room, view: current }: { room: RoomState; view: PlayerVi
   // What they have begun is asked at the top too, for when they click on the table instead of the buttons.
   const isBegun = decision?.id === draft.decisionId && draft.steps.length > 0;
   const isChoosing = isBegun || (decision?.id === draft.decisionId && draft.look !== null);
-  const asking = isBegun && title(stageOf(decision, draft), names, names.faction(decision.seat));
+  const whereTo = useWhereTo();
+  const asking = whereTo ?? (isBegun && title(stageOf(decision, draft), names, names.faction(decision.seat)));
   // Before anything is begun, whatever could be part of a choice. After that, or if the only choice is which ones, what fits.
   const isUseful = (thing: Thing) =>
     isBegun || marks.amounts.size > 0
