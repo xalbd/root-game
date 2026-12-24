@@ -82,7 +82,19 @@ const LOOKS: Record<HirelingId, Look> = {
       },
     },
   },
-  exile: { color: 'umber', figure: wood.outlineOf(wood.BEAR, '#6e4630'), wooden: wood.BEAR },
+  exile: {
+    color: 'umber',
+    figure: wood.outlineOf(wood.BEAR, '#6e4630'),
+    wooden: wood.BEAR,
+    more: {
+      actions: {
+        'use:exile.0': 'Move and battle with the Exile',
+        'use:exile.9': 'Give the Exile an item',
+        'use:brigand.0': 'The Brigand: take an item from a ruin',
+        'use:brigand.1': 'The Brigand: take a random card',
+      },
+    },
+  },
 };
 
 const uis = HIRELINGS.flatMap(({ id, front, demoted }) => {

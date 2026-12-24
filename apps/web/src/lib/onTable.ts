@@ -12,7 +12,7 @@ import {
   type Thing,
   thingOf,
 } from './choose.ts';
-import { isMine } from './hirelings.ts';
+import { isMine, isOneOfSeveral } from './hirelings.ts';
 
 /*
  * What can be answered by touching the table itself. Whatever can't gets a button, so nothing is ever out of reach.
@@ -78,7 +78,9 @@ export function isOnTable(o: Option, view: PlayerView): boolean {
   if (onOwnBoard(view).includes(o.action) || whoseBoard(view, o.action)) return true;
   // Somebody else's crafted card, on their board.
   if (o.from?.at === 'play' && o.from.seat !== view.you) return true;
-  if (isMine(view, o.action) || o.hireling !== undefined) return true;
+  if (o.hireling !== undefined) return true;
+  // A click on its card can only mean one thing.
+  if (isMine(view, o.action)) return !isOneOfSeveral(view, o.action);
   if (own.play.some((card) => o.action === `use:${card}`) || o.action === 'takeItem') return true;
   const cards = [o.card, ...(o.spends ?? [])].flatMap((card) => (card ? [cardThing(card)] : []));
   const places = [o.from, o.to].flatMap((p) =>

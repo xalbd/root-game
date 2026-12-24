@@ -202,15 +202,25 @@ export const brigand = hireling({
       },
     },
   },
-  // One of them, since both are on the same card.
+  // Each of them once.
   controls: [
     {
       phaseAction: {
         phase: 'daylight',
         at: 'any',
-        options: (g, self) => [...searches(g, self), ...robberies(g, self)],
+        options: (g, self) => searches(g, self),
         use(c, { seat }, o) {
-          if (o.to?.at === 'clearing') return search(c, seat, o.to.clearing);
+          if (o.to?.at !== 'clearing') throw new Error(`${o.id} is nowhere`);
+          search(c, seat, o.to.clearing);
+        },
+      },
+    },
+    {
+      phaseAction: {
+        phase: 'daylight',
+        at: 'any',
+        options: (g, self) => robberies(g, self),
+        use(c, { seat }, o) {
           if (o.subject?.type !== 'item' || o.target === undefined) throw new Error(`${o.id} robs nobody`);
           c.emit({ type: 'itemsChanged', seat, ids: [o.subject.id], exhausted: true });
           takeRandomCard(c, o.target, { zone: 'hand', seat });

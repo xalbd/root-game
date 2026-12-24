@@ -22,6 +22,14 @@ export const isMine = (view: PlayerView, action: string): boolean =>
   view.you !== null &&
   (view.hirelings?.some((h) => h.controller === view.you && isUseOf(action, h.id)) ?? false);
 
+/** Whether the same card can do something else as well right now. Then each has a button. */
+export const isOneOfSeveral = (view: PlayerView, action: string): boolean => {
+  const id = USE.exec(action)?.[1];
+  return view.decisions.some((d) =>
+    d.options.some((o) => o.action !== action && id !== undefined && USE.exec(o.action)?.[1] === id),
+  );
+};
+
 export const controlText = ({ controller, left }: Pick<HirelingView, 'controller' | 'left'>, names: Names) =>
   controller === null
     ? 'Nobody has hired them yet.'

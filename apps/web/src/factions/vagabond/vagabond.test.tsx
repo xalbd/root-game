@@ -139,6 +139,16 @@ describe('moving', () => {
   });
 });
 
+test('the Adventurer can begin at the quest that is completed with another item (Law 26.7.2)', () => {
+  const game = inFox6('adventurer', (s) => {
+    if (s.seats[0]) s.seats[0].piles.quests = ['give-a-speech-fox'];
+  });
+  show(roomFor(game, 0));
+  const quests = screen.getAllByRole('list', { name: 'Open quests' })[0] as HTMLElement;
+  fireEvent.click(within(quests).getByRole('button', { name: /Complete the quest with other items$/ }));
+  expect(heading()).toMatch(/^Give a Speech, without the tea: /);
+});
+
 describe('second looks', () => {
   test('a battle with someone who is not hostile yet', () => {
     show(roomFor(inFox6(), 0));

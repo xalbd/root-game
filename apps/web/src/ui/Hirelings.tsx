@@ -73,7 +73,8 @@ function Hireling({ hireling: h, view, names, onCard }: Props & { hireling: Hire
   const chosen = decision?.options.find((o) => o.hireling === h.seat);
   const [use] = uses;
   const isChosen = draft.steps.some((s) => s.action !== undefined && s.action === use?.action);
-  const picks = chosen ? { id: chosen.id } : use ? { action: use.action } : null;
+  const isOne = uses.every((o) => o.action === use?.action);
+  const picks = chosen ? { id: chosen.id } : use && isOne ? { action: use.action } : null;
   const card = hirelingCard(h.id);
   const by = view.seats.find((s) => s.seat === h.controller);
   const isFree = by === undefined;
@@ -81,7 +82,7 @@ function Hireling({ hireling: h, view, names, onCard }: Props & { hireling: Hire
     <button
       type="button"
       {...reads(card)}
-      aria-pressed={use ? isChosen : undefined}
+      aria-pressed={use && isOne ? isChosen : undefined}
       data-hireling={h.id}
       className={`grid cursor-pointer content-between gap-0.5 rounded-md border border-edge p-1 text-left ${
         isChosen ? 'board-piece-on bg-ink text-panel' : `bg-parchment ${picks ? 'board-piece-can' : ''}`

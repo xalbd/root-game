@@ -67,7 +67,7 @@ export function actionName(action: string, faction: string): string {
   const landmark = usedLandmark(action);
   if (landmark) return landmark.name;
   const hireling = usedHireling(action);
-  if (hireling) return hireling.name;
+  if (hireling) return factionUi(hireling.id).actions[action] ?? hireling.name;
   return verbOf(action, faction) ?? upper(action.replace(/([A-Z])/g, (letter) => ` ${letter.toLowerCase()}`));
 }
 export function groupName(options: readonly Option[], faction: string): string {
