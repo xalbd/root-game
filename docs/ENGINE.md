@@ -184,6 +184,13 @@ Names in *italics* are hooks.
 
 *battleAction* also has `side`, for a card that only the attacker or the defender can use, and `beforeRoll`, for Law 4.3.2. No base card needs it.
 
+## Bots
+
+`decide` in `src/bot` answers for a computer player. It deals out again whatever the seat can't see (`imagine.ts`), tries
+each option on such tables, plays on at random until the turn is over (`choices.ts`), and compares how the seat stands
+(`worth.ts`). It never asks which faction it is, so a new faction needs nothing here but a place in
+`test/computer.test.ts`. That test also proves that nothing hidden changes what a bot does.
+
 ## Test it
 
 - `test/scene.ts` sets up one situation: `new Scene(factions, arrange, run)`. Name tests after the Law, as in

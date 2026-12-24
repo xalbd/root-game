@@ -1,0 +1,74 @@
+import { runDurableObjectAlarm } from 'cloudflare:test';
+import { expect, test } from 'vitest';
+import { createRoom, joinRoom, stubOf, Tab } from './helpers.ts';
+
+async function against(...factions: string[]) {
+  const code = await createRoom();
+  const { token } = await joinRoom(code, 'Ann');
+  const tab = await Tab.enter(code, token);
+  tab.chooseFaction('orange');
+  for (const faction of factions) tab.send({ type: 'addComputer', faction });
+  await tab.state((s) => s.players.length === factions.length + 1);
+  return { code, tab };
+}
+
+test('a computer player takes a seat with a faction, and can be removed', async () => {
+  const { tab } = await against('blue', 'green');
+  expect(tab.latest.players.slice(1)).toEqual([
+    { id: 2, name: 'Bot Hazel', seat: null, faction: 'blue', connected: true, computer: true },
+    { id: 3, name: 'Bot Clover', seat: null, faction: 'green', connected: true, computer: true },
+  ]);
+  tab.send({ type: 'addComputer', faction: 'green' });
+  expect(await tab.error()).toMatchObject({ error: 'refused', detail: 'faction-taken' });
+  tab.send({ type: 'removePlayer', playerId: 2 });
+  expect((await tab.state((s) => s.players.length === 2)).players[1]?.id).toBe(3);
+});
+
+test('computer players answer one question at a time, and stop when a person has to', async () => {
+  const { code, tab } = await against('blue');
+  tab.send({ type: 'start' });
+  let state = await tab.state((s) => s.status === 'playing');
+  const mine = () => state.view?.decisions.length ?? 0;
+  for (let i = 0; i < 30 && mine() === 0; i++) {
+    const { version } = state;
+    expect(await runDurableObjectAlarm(stubOf(code))).toBe(true);
+    state = await tab.state((s) => s.version > version);
+    expect(state.version).toBe(version + 1);
+  }
+  expect(mine()).toBeGreaterThan(0);
+  const { version } = state;
+  await runDurableObjectAlarm(stubOf(code));
+  tab.send({ type: 'declineAmbushes', on: false });
+  expect((await tab.state()).version).toBe(version);
+});
+
+test('bots agree to every undo, so only people are asked', async () => {
+  const { code, tab } = await against('blue');
+  tab.send({ type: 'start' });
+  let state = await tab.state((s) => s.status === 'playing');
+  const answer = () => {
+    const [d] = state.view?.decisions ?? [];
+    if (d) tab.send({ type: 'intent', intent: { decisionId: d.id, optionId: 'end' } });
+    return d !== undefined;
+  };
+  // Until a bot has moved after a turn of ours.
+  for (let i = 0; i < 60 && state.undo.mode !== 'ask'; i++) {
+    const { version } = state;
+    if (!answer()) await runDurableObjectAlarm(stubOf(code));
+    state = await tab.state((s) => s.version > version);
+  }
+  const { version } = state;
+  tab.send({ type: 'undo', expectedVersion: version, mode: 'ask' });
+  state = await tab.state((s) => s.version > version);
+  expect(state.undo.request).toBeNull();
+  expect(state.view?.decisions).toHaveLength(1);
+});
+
+test('nobody can take the place of a computer player', async () => {
+  const { code, tab } = await against('blue');
+  tab.send({ type: 'start' });
+  await tab.state((s) => s.status === 'playing');
+  const stranger = await Tab.enter(code);
+  stranger.send({ type: 'askToRejoin', playerId: 2 });
+  expect(await stranger.error()).toMatchObject({ error: 'refused', detail: 'no-such-player' });
+});

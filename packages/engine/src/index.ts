@@ -1,4 +1,5 @@
 /// <reference path="./globals.d.ts" />
+export { decide } from './bot/index.ts';
 export { itemSupply } from './content/baseDeck.ts';
 export { adjacentForests, forestOutline } from './content/forests.ts';
 export { allCards, findCard, getCard, getMap } from './content/index.ts';

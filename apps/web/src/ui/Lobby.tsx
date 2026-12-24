@@ -134,7 +134,10 @@ function JoinForm({ code }: { code: string }) {
 function Players({ room }: { room: RoomState }) {
   const { status, busy } = useRoom();
   const canRemove = (p: RoomState['players'][number]) =>
-    room.you !== null && room.status === 'lobby' && !room.readOnly && (p.id === room.you || !p.connected);
+    room.you !== null &&
+    room.status === 'lobby' &&
+    !room.readOnly &&
+    (p.id === room.you || p.computer || !p.connected);
   return (
     <section className="note grid gap-2 p-4">
       <h2 className="text-lg font-semibold">
@@ -162,7 +165,7 @@ function Players({ room }: { room: RoomState }) {
               </span>
             </span>
             <span className="flex items-center gap-3 text-sm text-muted">
-              {p.connected ? 'Here' : 'Away'}
+              {!p.computer && (p.connected ? 'Here' : 'Away')}
               {canRemove(p) && (
                 <button
                   type="button"
@@ -223,6 +226,17 @@ function Factions({ room }: { room: RoomState }) {
                       {isMine ? 'You play this' : `${owner.name} plays this`}
                     </p>
                   )}
+                  {me && !owner && room.players.length < SEATS && (
+                    <button
+                      type="button"
+                      className="btn"
+                      aria-label={`Add a bot as ${name}`}
+                      disabled={busy || status !== 'live'}
+                      onClick={() => send({ type: 'addComputer', faction: id })}
+                    >
+                      Add a bot
+                    </button>
+                  )}
                   {me && (!owner || isMine) && (
                     <button
                       type="button"
@@ -251,7 +265,7 @@ function Start({ room }: { room: RoomState }) {
   const isReady = room.players.length >= MIN_PLAYERS && undecided.length === 0;
   const text =
     room.players.length < MIN_PLAYERS
-      ? `Waiting for at least ${MIN_PLAYERS} players.`
+      ? 'You need someone to play against. Share the link, or let a bot play a faction.'
       : undecided.length > 0
         ? `Waiting for ${list(undecided.map((p) => p.name))} to choose a faction.`
         : 'Nobody can join after the start. Turn order is random.';
