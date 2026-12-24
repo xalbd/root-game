@@ -38,7 +38,7 @@ export async function playAgain() {
     send({ type: 'nextRoom', code: created.code });
     const next = await nextRoom(code);
     if (!next) return;
-    // Whoever opened the room brings the map and the bots, or they would come once for every player.
+    // Whoever opened the room brings the map, the deck and the bots, or they would come once for every player.
     if (next.code === created.code) bringTable(next.code);
     await goToNext();
   } catch (error) {
@@ -46,12 +46,13 @@ export async function playAgain() {
   }
 }
 
-/** The same map and the same bots there. */
+/** The same map, deck and bots there. */
 function bringTable(code: string) {
   const { room } = useRoom.getState();
   if (!room) return;
   sendThere(code, [
     ...(room.map === STANDARD.map ? [] : [{ type: 'chooseMap' as const, map: room.map }]),
+    ...(room.deck === STANDARD.deck ? [] : [{ type: 'chooseDeck' as const, deck: room.deck }]),
     ...room.players.flatMap((p) =>
       p.computer && p.faction ? [{ type: 'addComputer' as const, faction: p.faction }] : [],
     ),

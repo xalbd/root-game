@@ -46,6 +46,7 @@ export const clientMessage = z.discriminatedUnion('type', [
   z.object({ type: z.literal('chooseFaction'), faction: z.string().max(40).nullable() }),
   /** Before the start only, for everybody. */
   z.object({ type: z.literal('chooseMap'), map: z.string().max(40) }),
+  z.object({ type: z.literal('chooseDeck'), deck: z.string().max(40) }),
   /** Before the start only: a computer player, with a faction that nobody has. */
   z.object({ type: z.literal('addComputer'), faction: z.string().max(40) }),
   /** Before the start only: yourself, a computer player, or a player who isn't connected. */
@@ -98,6 +99,8 @@ export interface RoomState {
   players: PlayerInfo[];
   /** The id of the map that is played on. Any player can choose another before the start. */
   map: string;
+  /** The same for the deck. */
+  deck: string;
   /** Your player id, or null for a spectator. */
   you: number | null;
   version: number;

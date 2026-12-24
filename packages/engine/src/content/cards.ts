@@ -2,7 +2,12 @@ import type { CardId, CardInfo, CardSuit, CraftCost, Item } from '../core/types.
 
 /* How the decks write down their cards. */
 
-export const slug = (name: string) => name.toLowerCase().replace(/['!]/g, '').replace(/\W+/g, '-');
+export const slug = (name: string) =>
+  name
+    .normalize('NFD')
+    .toLowerCase()
+    .replace(/['!]|\p{M}/gu, '')
+    .replace(/\W+/g, '-');
 
 /** Every id ends in suit and copy, so that no id is part of another one: "root-tea-fox-1". */
 const idOf = (name: string, suit: CardSuit, copy = 1): CardId => `${slug(name)}-${suit}-${copy}`;

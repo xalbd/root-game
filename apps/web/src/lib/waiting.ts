@@ -21,6 +21,11 @@ const DECIDING: Record<string, string> = {
   'triggers.side': 'choosing what is resolved first',
   'turn.effect': 'deciding whether to use an effect',
   'better-burrow-bank': 'choosing who draws a card',
+  'swap-meet': 'choosing a card to give back',
+  informants: 'drawing cards or taking an ambush',
+  'eyrie-emigre': 'moving and battling at the end of Birdsong',
+  'league-of-adventurous-mice': 'moving or battling',
+  'propaganda-bureau': 'choosing a card to spend',
   'card.draw': 'drawing from the deck or the Pond',
   'frogs.settlers': 'choosing a move for the Diaspora',
   'frogs.agitators': 'choosing a battle for the Diaspora',
@@ -66,7 +71,7 @@ export function headline(
   if (mine) {
     const isTurn = myTurn && !mine.kind.startsWith('battle.');
     const title = settingUp ? 'Set up your side' : isTurn ? 'Your turn' : 'Your decision';
-    return { tone: 'you', title, detail: promptOf(mine), lawRef: mine.lawRef, tab: `▶ ${title}` };
+    return { tone: 'you', title, detail: promptOf(mine, names), lawRef: mine.lawRef, tab: `▶ ${title}` };
   }
   const waiting = view.waitingOn.map((w) => `${names.seat(w.seat)}: ${deciding(w.kind)}`);
   return {

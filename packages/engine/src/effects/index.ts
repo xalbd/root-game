@@ -5,6 +5,7 @@ import { brutalTactics } from './brutalTactics.ts';
 import { cobbler } from './cobbler.ts';
 import { codebreakers } from './codebreakers.ts';
 import { commandWarren } from './commandWarren.ts';
+import { exilesEffects } from './exiles/index.ts';
 import { favors } from './favor.ts';
 import { frogEffects } from './frogs/index.ts';
 import { royalClaim } from './royalClaim.ts';
@@ -27,5 +28,6 @@ export const effects: EffectModule[] = [
   scoutingParty,
   standAndDeliver,
   taxCollector,
+  ...exilesEffects,
   ...frogEffects,
 ];

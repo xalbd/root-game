@@ -455,6 +455,7 @@ describe('arriving', () => {
     version: 0,
     view: null,
     map: 'autumn',
+    deck: 'base',
     declinesAmbushes: false,
     log: { from: 0, entries: [] },
     undo: { mode: 'none', request: null },
@@ -731,6 +732,7 @@ describe('the lobby', () => {
     version: 0,
     view: null,
     map: 'autumn',
+    deck: 'base',
     declinesAmbushes: false,
     log: { from: 0, entries: [] },
     undo: { mode: 'none', request: null },
@@ -762,9 +764,18 @@ describe('the lobby', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Play on the Winter map', hidden: true }));
     expect(sent()).toEqual([{ type: 'chooseMap', map: 'winter' }]);
   });
-  test('whoever only watches can read about the maps', () => {
+  test('shows the deck, which any player can change', () => {
+    show(lobby(1, null, 'eyrie'));
+    expect(screen.getByRole('heading', { name: 'Standard deck' })).toBeTruthy();
+    fireEvent.click(
+      screen.getByRole('button', { name: 'Play with the Exiles & Partisans deck', hidden: true }),
+    );
+    expect(sent()).toEqual([{ type: 'chooseDeck', deck: 'exiles' }]);
+  });
+  test('whoever only watches can read about the maps and decks', () => {
     show(lobby(null, null, 'eyrie'));
     expect(button('See maps')).toBeTruthy();
+    expect(button('See decks')).toBeTruthy();
     expect(screen.queryByRole('button', { name: /^Play on/, hidden: true })).toBeNull();
   });
   test('warns of factions that rarely meet, but lets them play', () => {

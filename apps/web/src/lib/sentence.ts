@@ -2,6 +2,7 @@ import type { Hits, ItemZone, Location, PublicEvent, Seat, Zone } from '@root/en
 import { factionUi } from '../factions/index.ts';
 import { isDiscarded, isDiscardPile } from './discards.ts';
 import { count, ITEMS_IN_TEXT, join, type Names, upper, warriors } from './names.ts';
+import { cardOfBox } from './onCards.ts';
 
 type Of<T extends PublicEvent['type']> = Extract<PublicEvent, { type: T }>;
 
@@ -145,10 +146,20 @@ const wordsFor = (of: Seat, { seat, card, clearing }: Names) => ({
   card,
   clearing,
 });
-const keptSentence = (run: Of<'warriorsKept'>[], names: Names, previous?: PublicEvent): string | null =>
-  run[0]
-    ? (factionUi(names.faction(run[0].seat)).kept?.(run, wordsFor(run[0].seat, names), previous) ?? null)
-    : null;
+function keptSentence(run: Of<'warriorsKept'>[], names: Names, previous?: PublicEvent): string | null {
+  const [first] = run;
+  if (!first) return null;
+  const onCard = cardOfBox(first.to ?? first.from);
+  if (onCard) {
+    const what = count(
+      run.reduce((n, e) => n + e.count, 0),
+      'warrior',
+    );
+    const card = `${names.seat(first.seat)}'s ${onCard}`;
+    return first.to === null ? `${what} on ${card} went back to the supply.` : `${what} went onto ${card}.`;
+  }
+  return factionUi(names.faction(first.seat)).kept?.(run, wordsFor(first.seat, names), previous) ?? null;
+}
 
 /** One sentence for each player: "Ana lost 2 warriors and a sawmill in Fox 1." */
 function removalSentence({ cause, pieces }: Of<'piecesRemoved'>, names: Names): string {
@@ -244,7 +255,12 @@ function isRepeat(a: PublicEvent, b: PublicEvent | undefined, { faction }: Names
   }
   if (!b) return false;
   if (a.type === 'warriorsKept' && b.type === 'warriorsKept')
-    return a.seat === b.seat && a.to === b.to && (a.from === null) === (b.from === null);
+    return (
+      a.seat === b.seat &&
+      a.to === b.to &&
+      (a.from === null) === (b.from === null) &&
+      cardOfBox(a.from) === cardOfBox(b.from)
+    );
   if (isDiscarded(a, faction) && isDiscarded(b, faction)) return same(a.from, b.from) && same(a.to, b.to);
   if (isTakenBack(a) && isTakenBack(b)) return true;
   return isDraw(a) && isDraw(b) && same(a.to, b.to) && (a.card === null) === (b.card === null);

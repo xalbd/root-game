@@ -42,8 +42,8 @@ function played(factions: FactionId[], seed: number, moves: number): GameState {
 }
 
 /** Until somebody wins. */
-function finish(factions: FactionId[], map = STANDARD.map) {
-  let { state } = begin(setUp(factions, [7, 7, 7, 7], { ...STANDARD, map }), 0, rules);
+function finish(factions: FactionId[], table: Partial<typeof STANDARD> = {}) {
+  let { state } = begin(setUp(factions, [7, 7, 7, 7], { ...STANDARD, ...table }), 0, rules);
   const used = new Set<string>();
   let version = 0;
   while (state.winners.length === 0 && version < 900) {
@@ -74,11 +74,15 @@ test.each([
 ])(
   'and on the %s map, where they use what is there',
   (map, sign) => {
-    const used = finish(['marquise', 'vagabond', 'eyrie'], map);
+    const used = finish(['marquise', 'vagabond', 'eyrie'], { map });
     if (sign) expect(used).toContain(sign);
   },
   180_000,
 );
+
+test('and with the Exiles and Partisans deck', () => {
+  finish(['marquise', 'alliance', 'eyrie', 'vagabond'], { deck: 'exiles' });
+}, 180_000);
 
 test('every faction on offer is played in one of these games', () => {
   expect(new Set(TABLES.flat())).toEqual(new Set(OFFERED_FACTIONS));

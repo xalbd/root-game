@@ -14,6 +14,7 @@ import { cardArt } from '../../lib/art.ts';
 import { cardThing } from '../../lib/choose.ts';
 import { seatSpot } from '../../lib/drop.ts';
 import { count, itemName, join, suitName } from '../../lib/names.ts';
+import { countOn } from '../../lib/onCards.ts';
 import { gesture } from '../../lib/store.ts';
 import { BoardAction, MoveOn } from '../../ui/board/BoardAction.tsx';
 import { BoardItem } from '../../ui/board/BoardItem.tsx';
@@ -96,7 +97,12 @@ export function VagabondBoard(props: PanelProps) {
           <ScrollList className="relative w-full flex flex-col gap-1.5 p-1">
             {crafted.map((card) => (
               <li key={card} className="flex">
-                <PlayedCard card={card} onOpen={onCard} isLow={crafted.length > 1} />
+                <PlayedCard
+                  card={card}
+                  onOpen={onCard}
+                  isLow={crafted.length > 1}
+                  holds={countOn(seat, card)}
+                />
               </li>
             ))}
           </ScrollList>

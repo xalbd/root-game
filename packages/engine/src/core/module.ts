@@ -154,6 +154,10 @@ export interface EffectModule {
   /** For a lasting effect, in force while the card is in the play area (Law 4.1.3). */
   hooks?: Hooks;
   frames?: Handlers;
+  /** Warriors that lie on the card are kept in this box of its owner. */
+  box?: string;
+  /** When the card leaves the play area, whoever makes it. */
+  leave?(c: Ctx, seat: Seat): void;
 }
 
 /** `name` begins a sentence, such as "The Marquise's keep". */
@@ -187,6 +191,10 @@ export interface Hooks {
   forbidsChanges?(g: Game, self: Self, who: Seat, at: ClearingId): Forbidder | null;
   /** What stops another seat from moving any piece out of here (Law 13.7.2), or null. A Slip ignores it (9.4.2). */
   forbidsLeaving?(g: Game, self: Self, who: Seat, at: ClearingId): Forbidder | null;
+  /** How much each of the owner's tokens counts towards rule. Without this, it doesn't. */
+  tokensRule?: number;
+  /** Clearings with the owner's crafting pieces are adjacent for them. */
+  linksCrafters?: true;
   /** Rivers are paths for `who` now (Law 11.2.2, 11.2.7.2). Asked of every seat, whoever `who` is. */
   makesRiversPaths?(g: Game, self: Self, who: Seat): boolean;
   /** Needs no rule to move along a river (Law 11.2.2). */
@@ -209,6 +217,12 @@ export interface Hooks {
   frogsAreWild?: true;
   /** What crafting an item scores, instead of the printed points (Law 7.2.3, 7.8.1). */
   itemPoints?(g: Game, self: Self, printed: number): number;
+  /** Points for crafting any item, on top of the others (Law 7.2.3, 14.2.3). */
+  itemBonus?: { points: number; reason: string };
+  /** After another player, `who`, has crafted an item. */
+  onOthersItem?(g: Game, self: Self, who: Seat): Trigger[];
+  /** What the owner may do instead of drawing these cards into their hand, or null. */
+  insteadOfDrawing?(g: Game, self: Self, count: number): Pick<Trigger, 'kind' | 'step' | 'data'> | null;
   /** Does something else with a crafted item than taking it for its points (Law 14.2.3). It is still in the supply. */
   onItemCrafted?(c: Ctx, self: Self, item: ItemPiece, printed: number): void;
   /** A dominance card joins another player instead of setting a goal of its own (Law 9.2.8). */
@@ -267,6 +281,8 @@ export interface Hooks {
 
   /* Reactions. They are asked right after the event, and what they return is resolved one after another. */
   onRemoved?(g: Game, self: Self, r: Removal): Trigger[];
+  /** The same, but only once everything else that the removal set off is done. */
+  afterRemoved?(g: Game, self: Self, r: Removal): Pick<Trigger, 'kind' | 'step' | 'data'> | null;
   onMoved?(g: Game, self: Self, m: Movement): Trigger[];
   /** Before the defender may ambush (Law 9.2.9.2.3). */
   onBattleStart?(g: Game, self: Self, b: Battle): Trigger[];
@@ -295,6 +311,9 @@ export interface Hooks {
 
   /** At the very start of Birdsong of any turn (Law 11.2.6). */
   onTurnStart?(g: Game, self: Self, who: Seat): Trigger[];
+
+  /** When a phase of the owner's turn ends, after everything else in it. */
+  onPhaseEnd?(g: Game, self: Self, phase: Phase): Trigger[];
 
   /* The owner's turn */
   /** Something the player may choose to do, once per turn, at the start of a phase or at any time in it. */

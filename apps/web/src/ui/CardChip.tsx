@@ -3,9 +3,19 @@ import { cardArt } from '../lib/art.ts';
 import { suitName } from '../lib/names.ts';
 import { reads } from './CardZoom.tsx';
 import { SuitIcon } from './icons.tsx';
+import { OnCard } from './PlayedCard.tsx';
 
 /** A card by its suit and name. Pressing it opens the whole card. */
-export function CardChip({ card, onOpen }: { card: CardId; onOpen: (card: CardId) => void }) {
+export function CardChip({
+  card,
+  onOpen,
+  holds = 0,
+}: {
+  card: CardId;
+  onOpen: (card: CardId) => void;
+  /** Warriors that lie on it. */
+  holds?: number;
+}) {
   const info = findCard(card);
   if (!info) return <span className="text-xs">{card}</span>;
   return (
@@ -19,6 +29,7 @@ export function CardChip({ card, onOpen }: { card: CardId; onOpen: (card: CardId
       {/* Where there is no room for the name. */}
       <img src={cardArt(card)} alt="" draggable={false} loading="lazy" className="chip-art hidden" />
       <span className="chip-name truncate">{info.name}</span>
+      {holds > 0 && <OnCard n={holds} />}
       <span className="sr-only"> ({suitName(info.suit)}), read the card</span>
     </button>
   );

@@ -27,7 +27,11 @@ test('the Keepers encamp, move out and gather a Retinue, with the relics in sigh
   // Those beside the waystation, because the others may have attacked in Mouse 5 by now.
   await page.locator('[data-grab^="warrior:"][data-from="clearing:c9"]').first().click();
   await page.locator('[data-arrow]').first().hover();
-  await change(players, () => page.locator('[data-destination] [data-amount]').first().click());
+  // One warrior alone has no numbers to choose from.
+  const way = page.locator('[data-destination]').first();
+  await expect(way).toBeVisible();
+  const amount = way.locator('[data-amount]').first();
+  await change(players, async () => ((await amount.isVisible()) ? amount : way).click());
   await expect(cats.log).toContainText(/Kai used a Faithful Retainer to move\./);
 
   await untilActing(badgers, players, 'End turn');

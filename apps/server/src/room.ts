@@ -3,6 +3,7 @@ import {
   answerUndo,
   applyIntent,
   clashIn,
+  DECKS,
   decide,
   type FactionId,
   type GameState,
@@ -21,6 +22,7 @@ import {
   STANDARD,
   setUp,
   startSession,
+  type Table,
   undoStatus,
   viewFor,
 } from '@root/engine';
@@ -79,6 +81,8 @@ export interface Room {
   players: Player[];
   /** Chosen in the lobby. Without one, it is the standard one. */
   map?: string;
+  /** The same for the deck. */
+  deck?: string;
   /** Never reused, or the open tab of a player who left would speak for whoever joined next. */
   nextPlayerId: number;
   /** Open requests, oldest first. */
@@ -160,6 +164,7 @@ export function act(
   if (action.type === 'start') return start(room);
   if (action.type === 'chooseFaction') return chooseFaction(room, player, action.faction);
   if (action.type === 'chooseMap') return chooseMap(room, action.map);
+  if (action.type === 'chooseDeck') return chooseDeck(room, action.deck);
   if (action.type === 'addComputer') return addComputer(room, action.faction);
   if (action.type === 'removePlayer') return remove(room, player.id, action.playerId, connected);
   const { session } = room;
@@ -283,6 +288,12 @@ function chooseMap(room: Room, map: string): Outcome {
   return { ok: true, room: { ...room, map } };
 }
 
+function chooseDeck(room: Room, deck: string): Outcome {
+  if (room.session) return refuse('already-started');
+  if (!DECKS.some((d) => d.id === deck)) return refuse('refused', 'no-such-deck');
+  return { ok: true, room: { ...room, deck } };
+}
+
 function addComputer(room: Room, faction: FactionId): Outcome {
   if (room.session) return refuse('already-started');
   if (room.players.length >= seatsIn()) return refuse('room-full');
@@ -329,7 +340,7 @@ function withConsent(result: SessionResult, players: Player[], now: number): Ses
   return agreed;
 }
 
-const tableOf = ({ map = STANDARD.map }: Room) => ({ ...STANDARD, map });
+const tableOf = ({ map = STANDARD.map, deck = STANDARD.deck }: Room): Table => ({ map, deck });
 
 function start(room: Room): Outcome {
   if (room.session) return refuse('already-started');
@@ -474,7 +485,8 @@ export function roomState(
       connected: p.computer ?? connected.has(p.id),
       ...(p.computer && { computer: true as const }),
     })),
-    map: session?.state.setup.map ?? tableOf(room).map,
+    map: (session?.state.setup ?? tableOf(room)).map,
+    deck: (session?.state.setup ?? tableOf(room)).deck,
     you: you?.id ?? null,
     version: session?.version ?? 0,
     view,

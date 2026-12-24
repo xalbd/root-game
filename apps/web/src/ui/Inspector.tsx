@@ -4,7 +4,8 @@ import { factionUi } from '../factions/index.ts';
 import { cardArt } from '../lib/art.ts';
 import { closeDetail, type Detail, openWithin, useDetails } from '../lib/details.ts';
 import { goalOf } from '../lib/goal.ts';
-import { itemName, itemState, type Names, upper } from '../lib/names.ts';
+import { count, itemName, itemState, join, type Names, upper } from '../lib/names.ts';
+import { warriorsOn } from '../lib/onCards.ts';
 import { CardChip } from './CardChip.tsx';
 import { CardFace, QuestFace } from './CardFace.tsx';
 import { ItemIcon } from './icons.tsx';
@@ -174,6 +175,16 @@ function SeatDetails({ seat, view, names }: { seat: SeatView; view: PlayerView; 
           </ul>
         )}
         {seat.play.length > 0 && <Cards cards={seat.play} />}
+        {seat.play.map((card) => {
+          const on = warriorsOn(seat, card);
+          if (on.length === 0) return null;
+          return (
+            <p key={card}>
+              On {findCard(card)?.name}:{' '}
+              {join(on.map(([owner, n]) => `${count(n, 'warrior')} of ${names.seat(owner)}`))}.
+            </p>
+          );
+        })}
       </section>
       {Details ? (
         <Details {...panelProps({ seat, view, names, onCard: openCard })} />

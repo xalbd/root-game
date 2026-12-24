@@ -44,6 +44,10 @@ export function removePieces(
   if (removed.length > 0) c.emit({ type: 'piecesRemoved', cause, pieces: removed });
   const removal: Removal = { cause, pieces: removed, ...(wiped ? { wiped } : {}) };
   score(c, [...basePoints(c, removal), ...extraPoints(c, removal)]);
+  for (const { hooks, self } of allSources(c)) {
+    const last = hooks.afterRemoved?.(c, self, removal);
+    if (last) c.push(last.kind, last.step, last.data); // Below what follows, so it runs after that.
+  }
   react(c, cause === 'battle' ? 'battle' : 'turn', (h, self) => h.onRemoved?.(c, self, removal));
 }
 

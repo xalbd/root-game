@@ -74,7 +74,9 @@ export function Actions({ decision, draft, names, warning, meaning, disabled, un
     <div className="grid content-start gap-2">
       <div className="flex items-start justify-between gap-2">
         <h3 tabIndex={-1} className="text-base leading-snug font-semibold outline-none">
-          <WithPlaces text={whereTo ?? (isAsking ? promptOf(decision) : title(stage, names, faction))} />
+          <WithPlaces
+            text={whereTo ?? (isAsking ? promptOf(decision, names) : title(stage, names, faction))}
+          />
         </h3>
         {undo}
       </div>

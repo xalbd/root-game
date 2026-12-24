@@ -1,6 +1,9 @@
 import {
   applyIntent,
   type Decision,
+  findCard,
+  type GameState,
+  getDeck,
   type Json,
   type Option,
   type Param,
@@ -8,6 +11,7 @@ import {
   STANDARD,
   setUp,
   startSession,
+  type Table,
 } from '@root/engine';
 import type { PublicLogEntry } from '@root/protocol';
 import { act, cleanup, fireEvent, render } from '@testing-library/react';
@@ -237,7 +241,31 @@ export const testMaps = (tables: [string, string[]][]) =>
     'every kind of choice that the %s map adds can be made on the table by %s',
     (map, factions) => {
       const isAsked = (_: Decision, o: Option) => o.ferry === true || o.action === 'openPath';
-      expect(playAndFind(factions, 2, { map, isAsked })).toBeGreaterThan(0);
+      expect(playAndFind(factions, 2, { table: { map }, isAsked })).toBeGreaterThan(0);
+    },
+    300_000,
+  );
+
+/** The same for the crafted cards of a deck, which all lie in front of somebody from the start. */
+export const testDecks = (tables: [string, string[]][]) =>
+  test.each(tables)(
+    'every kind of choice that the %s deck adds can be made on the table by %s',
+    (deck, factions) => {
+      const base = new Set(getDeck(STANDARD.deck).map((card) => card.id));
+      const isNew = (card: string) => !base.has(card);
+      const effects = getDeck(deck).flatMap((c) => (c.kind === 'effect' && isNew(c.id) ? [c.effect] : []));
+      const arrange = (s: GameState) => {
+        s.deck = s.deck.filter((card, i) => {
+          if (findCard(card)?.kind !== 'effect') return true;
+          s.seats[i % factions.length]?.play.push(card);
+          return false;
+        });
+      };
+      const isAsked = (d: Decision, o: Option) =>
+        effects.includes(d.kind) || (o.action.startsWith('use:') && isNew(o.action.slice('use:'.length)));
+      expect(playAndFind(factions, 1, { table: { deck }, arrange, byCard: true, isAsked })).toBeGreaterThan(
+        9,
+      );
     },
     300_000,
   );
@@ -245,7 +273,10 @@ export const testMaps = (tables: [string, string[]][]) =>
 interface Focus {
   /** The id of an option to take whenever it is there. */
   prefer?: string;
-  map?: string;
+  table?: Partial<Table>;
+  arrange?: (s: GameState) => void;
+  /** Each card is a kind of choice, whoever uses it. */
+  byCard?: true;
   isAsked: (d: Decision, o: Option) => boolean;
 }
 /** Returns how many kinds of choices came up. */
@@ -255,16 +286,18 @@ function playAndFind(factions: string[], games: number, focus?: Focus): number {
   const listed = new Set<string>();
   for (let seed = 1; seed <= games; seed++) {
     const pick = dice(seed * 7919);
-    let game: Session = startSession(
-      setUp(factions, [seed, 2, 3, 4], { ...STANDARD, map: focus?.map ?? STANDARD.map }),
-    );
+    const start = setUp(factions, [seed, 2, 3, 4], { ...STANDARD, ...focus?.table });
+    focus?.arrange?.(start);
+    let game: Session = startSession(start);
     for (let i = 0; i < STEPS && game.state.winners.length === 0; i++) {
       const d = any(game.state.pending, pick);
       const byAction = Map.groupBy(d.options, (o) => o.action);
       for (const [action, all] of byAction) {
         const options = focus ? all.filter((o) => focus.isAsked(d, o)) : all;
         const faction = game.state.seats[d.seat]?.faction;
-        const kind = `${faction} ${game.state.turn.phase} ${d.kind} ${action.startsWith('use:') ? 'use' : action}`;
+        const kind = focus?.byCard
+          ? `${d.kind} ${action.replace(/-\d+$/, '')}`
+          : `${faction} ${game.state.turn.phase} ${d.kind} ${action.startsWith('use:') ? 'use' : action}`;
         const times = found.get(kind) ?? 0;
         if (times >= TIMES || options.length === 0) continue;
         found.set(kind, times + 1);
@@ -300,7 +333,10 @@ function playAndFind(factions: string[], games: number, focus?: Focus): number {
   // lie far from where one was looking.
   expect(
     [...listed].filter(
-      (x) => !/^(triggers\.|better-burrow-bank |corvid\.expose |card\.draw |hundreds\.(loot|trade) )/.test(x),
+      (x) =>
+        !/^(triggers\.|better-burrow-bank |corvid\.expose |card\.draw |informants |hundreds\.(loot|trade) )/.test(
+          x,
+        ),
     ),
   ).toEqual([]);
   expect(lost).toEqual([]);

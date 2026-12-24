@@ -86,6 +86,7 @@ export function roomFor(s: Session, viewer: Seat | null): RoomState {
       connected: true,
     })),
     map: s.state.setup.map,
+    deck: s.state.setup.deck,
     you: viewer === null ? null : viewer + 1,
     version: s.version,
     view,

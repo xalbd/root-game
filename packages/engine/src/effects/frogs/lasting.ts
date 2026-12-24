@@ -2,12 +2,10 @@ import type { Crafter, EffectModule, FrameHandler, Game } from '../../core/modul
 import type { CardId, Seat, Suit } from '../../core/types.ts';
 import { diasporaIn, peacefulIn, SUITS } from '../../factions/diaspora/board.ts';
 import {
-  addHits,
   craftCard,
   craftOptions,
   discard,
   doesRule,
-  getCard,
   handOf,
   mayChange,
   score,
@@ -67,29 +65,6 @@ function laborers(suit: Suit): EffectModule {
 }
 
 export const companions: EffectModule = { id: 'companions', hooks: { frogsAreWild: true } };
-
-export const frogPartisans: EffectModule = {
-  id: 'frog-partisans',
-  hooks: {
-    battleAction: {
-      when: 'afterRoll',
-      options: (g, _self, b) =>
-        suitsOf(g, b.at).includes('frog')
-          ? [
-              {
-                id: 'use',
-                action: 'use',
-                label: 'Deal an extra hit, then discard all your cards except frogs',
-              },
-            ]
-          : [],
-      use(c, { seat }, b) {
-        addHits(b, seat, 1, 'Frog Partisans');
-        for (const card of [...handOf(c, seat)]) if (getCard(card).suit !== 'frog') discard(c, seat, card);
-      },
-    },
-  },
-};
 
 const ADVOCATES = 'frogs.advocates';
 type Advocacy = { seat: Seat; card: CardId };

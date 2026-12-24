@@ -14,6 +14,7 @@ import {
   type Rules,
   redactEvent,
   type Seat,
+  STANDARD,
   viewFor,
 } from '../src/index.ts';
 import { autumnGame, realCardRules, stubGame, stubRules } from './stubs/index.ts';
@@ -45,6 +46,12 @@ export interface World {
 const stubWorld: World = { rules: sceneRules, game: stubGame };
 /** The Autumn map with the base deck and the effects of the app. */
 export const autumnWorld: World = { rules: withLab(realCardRules), game: autumnGame };
+
+/** The same with the Exiles and Partisans deck. */
+export const exilesWorld: World = {
+  rules: autumnWorld.rules,
+  game: (factions) => autumnGame(factions, 1, { ...STANDARD, deck: 'exiles' }),
+};
 
 export class Scene {
   state: GameState;

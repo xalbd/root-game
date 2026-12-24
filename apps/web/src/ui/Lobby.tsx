@@ -11,11 +11,11 @@ import { boardColor } from './boardColor.ts';
 import { HowToPlay, HowToPlayButton } from './HowToPlay.tsx';
 import { LawRef } from './LawRef.tsx';
 import { PersonalLink, RoomLink } from './Links.tsx';
-import { MapChoice } from './MapChoice.tsx';
 import { PlayerMark } from './PlayerMark.tsx';
 import { Portrait } from './Portrait.tsx';
 import { canRejoin, RejoinChoices, RejoinWaiting } from './Rejoin.tsx';
 import { ConnectionStatus, Notice } from './Status.tsx';
+import { TableChoice } from './TableChoice.tsx';
 import { WoodenIcon } from './Wooden.tsx';
 
 /** Everybody plays a different faction, so there are no more seats than factions to choose from. */
@@ -45,7 +45,7 @@ export function Lobby({ room }: { room: RoomState }) {
         {room.rejoin.mine && <RejoinWaiting room={room} request={room.rejoin.mine} />}
         {!joined && (room.view || !room.readOnly) && <Welcome room={room} watching={watching} />}
         <Players room={room} />
-        {isOpen && <MapChoice room={room} />}
+        {isOpen && <TableChoice room={room} />}
         {isOpen && joined && <Start room={room} />}
         {room.status !== 'lobby' && !room.view && (
           <p className="note p-4 font-medium">The board can't be shown either.</p>

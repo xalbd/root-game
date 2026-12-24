@@ -47,7 +47,11 @@ Make `effects/<effect>.ts` with an `EffectModule`, and add it to `effects/index.
 - **Immediate:** `craft(c, self)`. The card is discarded after everything it starts. If it removes every
   enemy piece from some clearings, name them in `clears`, so that players are told beforehand what that sets off.
 - **Lasting:** `hooks`, which apply while the card is in the play area. `self` is the owner and the card. If the card
-  says to discard it, do so in `use`: `discard(c, self.seat, card, { zone: 'play', seat })`.
+  says to discard it, do so in `use`: `discard(c, self.seat, card, { zone: 'play', seat })`. Warriors can lie on it, in the
+  `box` that the module names; `leave` returns them when the card goes.
+
+A deck is a file in `content`, named in `DECKS`. A new one also needs its pictures, a line in `apps/web/src/lib/decks.ts`,
+a test like `test/botsExiles.test.ts`, and a place in `apps/web/src/ui/reachDecks.test.tsx`.
 
 A card whose effect has no module can't be crafted.
 
@@ -78,7 +82,8 @@ Hooks return triggers. They never emit or ask.
 
 **No tells.** Whether someone is asked, and what others see of it, may depend only on public facts. Use `askForCard`,
 which asks whenever the hand isn't empty. Offer crafting whenever the player holds a card, even if nothing can be
-crafted. `phaseAction.options` and `battleAction.options` must not look at hidden cards.
+crafted. `phaseAction.options` and `battleAction.options` must not look at hidden cards, except for `at: 'any'` in Daylight, when
+everybody is asked in any case.
 
 ## Add a hidden pile
 

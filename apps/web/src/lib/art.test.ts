@@ -17,14 +17,11 @@ import {
 import { ITEMS_IN_TEXT } from './names.ts';
 
 test('there is a picture of every card, quest, leader, character, minister, mood, Captain, item, landmark and faction board, and no other', () => {
-  const { hands, deck, seats } = vagabondGame().state;
-  const cards = [...hands.flat(), ...deck];
+  const { seats } = vagabondGame().state;
   const quests = ['questDeck', 'quests'].flatMap((pile) => seats[0]?.piles[pile] ?? []);
-  expect(cards).toHaveLength(54);
   expect(quests).toHaveLength(15);
   const needed = [
     ...[
-      ...cards,
       ...quests,
       ...Object.keys(LEADERS),
       ...Object.keys(CHARACTERS),
@@ -34,9 +31,7 @@ test('there is a picture of every card, quest, leader, character, minister, mood
       'faithful-retainer',
       'pond',
       'back-frog',
-      ...allCards()
-        .filter((card) => card.suit === 'frog')
-        .map((card) => card.id),
+      ...allCards().map((card) => card.id),
     ].map(cardArt),
     ...(Object.keys(ITEMS_IN_TEXT) as (keyof typeof ITEMS_IN_TEXT)[]).map(itemArt),
     ...OFFERED_FACTIONS.flatMap((id) => [stripArt(id), headsArt(id), portraitArt(id)]),
