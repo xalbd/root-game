@@ -12,7 +12,9 @@ import {
   setUp,
   validParam,
 } from '../src/index.ts';
+import { meetsGoal } from '../src/rules/dominance.ts';
 import { dice, randomOption, randomParam } from './bot.ts';
+import { put, Scene, sceneRules } from './scene.ts';
 
 const TABLES: FactionId[][] = [
   ['marquise', 'eyrie', 'alliance', 'vagabond'],
@@ -56,6 +58,26 @@ test.each(TABLES)(
 
 test('every faction on offer is played in one of these games', () => {
   expect(new Set(TABLES.flat())).toEqual(new Set(OFFERED_FACTIONS));
+});
+
+test("a computer player breaks a dominance goal that would be met at its owner's next turn", () => {
+  const { state } = new Scene(['marquise', 'birds', 'mice'], (s) => {
+    put(s, 0, 'warrior', 'b2', 8);
+    for (const at of ['a2', 'c1', 'b3'] as const) put(s, 1, 'warrior', at);
+    const rival = s.seats[1];
+    if (rival) rival.victory = { type: 'dominance', card: 'dominance-mouse', suit: 'mouse' };
+    s.stack = [{ id: 0, kind: 'turn', step: 'begin', data: { phase: 'daylight', since: 0 } }];
+  });
+  let s = state;
+  expect(meetsGoal({ s, rules: sceneRules }, 1)).toBe(true);
+  for (let version = 0; s.turn.number === state.turn.number && version < 60; version++) {
+    const seat = s.pending[0]?.seat ?? 0;
+    const intent = decide(s, seat, [version, 1, 2, 3], { rules: sceneRules });
+    const r = intent && step(s, version, seat, intent, sceneRules);
+    if (!r?.ok) throw new Error(r?.error);
+    s = r.state;
+  }
+  expect(meetsGoal({ s, rules: sceneRules }, 1)).toBe(false);
 });
 
 test('what a computer player imagines does not depend on anything hidden', () => {

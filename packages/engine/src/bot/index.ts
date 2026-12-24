@@ -19,9 +19,13 @@ const PARAMS = 4;
 
 interface Try {
   intent: Intent;
-  sum: number;
+  /** What it led to when much else was tried after it, and when the turn was ended soon after it. */
+  sums: { busy: number; brief: number };
   times: number;
 }
+
+/** What follows is the player's own choice, so the better way to go on counts. */
+const worthSoFar = ({ sums, times }: Try) => Math.max(sums.busy, sums.brief) / times;
 
 /**
  * What a computer player does. It tries each option several times on tables that look the same to its seat, plays on
@@ -49,12 +53,14 @@ export function decide(
   while (left.length > 1 && spent < effort) {
     const table = imagine(s, seat, rules, newSeed());
     for (const t of left) {
-      const { value, steps } = playOut(table, seat, t.intent, rules, pick);
-      t.sum += value;
+      for (const way of ['busy', 'brief'] as const) {
+        const { value, steps } = playOut(table, seat, t.intent, rules, pick, way);
+        t.sums[way] += value;
+        spent += steps;
+      }
       t.times++;
-      spent += steps;
     }
-    left.sort((a, b) => b.sum / b.times - a.sum / a.times);
+    left.sort((a, b) => worthSoFar(b) - worthSoFar(a));
     if ((left[0]?.times ?? 0) >= 2) left = left.slice(0, Math.max(2, Math.ceil(left.length / 2)));
   }
   return left[0]?.intent ?? null;
@@ -69,14 +75,21 @@ function waysToAnswer(d: PendingDecision, pick: Pick): Try[] {
     }
     return [...params.values()].map((param) => ({
       intent: { decisionId: d.id, optionId: o.id, ...(param === undefined ? {} : { param }) },
-      sum: 0,
+      sums: { busy: 0, brief: 0 },
       times: 0,
     }));
   });
 }
 
 /** Answers like this, then plays on until this turn is over, or the seat's first if the game is being set up. */
-function playOut(table: GameState, seat: Seat, first: Intent, rules: Rules, pick: Pick) {
+function playOut(
+  table: GameState,
+  seat: Seat,
+  first: Intent,
+  rules: Rules,
+  pick: Pick,
+  way: 'busy' | 'brief',
+) {
   const { number } = table.turn;
   let s = table;
   let intent = first;
@@ -95,7 +108,7 @@ function playOut(table: GameState, seat: Seat, first: Intent, rules: Rules, pick
       fiddles =
         d !== undefined && d.kind === kind && d.seat === seat && option !== undefined && goesOn(option);
     if (!d || s.turn.number !== number || steps === FAR_ENOUGH) break;
-    const o = likelyOption(d, pick);
+    const o = likelyOption(d, pick, way === 'brief' && d.seat === seat);
     const param = anyParam(o.param, pick);
     intent = { decisionId: d.id, optionId: o.id, ...(param === undefined ? {} : { param }) };
     by = d.seat;
