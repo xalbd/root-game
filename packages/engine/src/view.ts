@@ -59,6 +59,7 @@ export function viewFor(s: GameState, viewer: Seat | null, rules: Rules = appRul
     ...(s.camps && {
       camps: Object.fromEntries(Object.entries(s.camps).map(([id, here]) => [id, { ...here }])),
     }),
+    ...(s.terrain && { terrain: s.terrain }),
     ...(s.scorched && { scorched: [...s.scorched] }),
     pawns: { ...s.pawns },
     itemSupply: s.items.map(({ id, item }) => ({ id, item })),
@@ -251,6 +252,8 @@ export function redactEvent(
     case 'warriorsCamped':
     case 'tokenTurned':
     case 'piecesMoved':
+    case 'ferryMoved':
+    case 'pathOpened':
     case 'piecesRemoved':
     case 'pawnPlaced':
     case 'warriorsBoxed':

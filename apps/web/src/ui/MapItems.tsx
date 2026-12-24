@@ -28,7 +28,7 @@ export function MapItems({
       data-map-items=""
       role="img"
       aria-label={`Items left to craft: ${ITEMS.map(([item]) => `${itemName(item)} ${leftOf(item)}`).join(', ')}`}
-      transform={`translate(${SUPPLY.x} ${SUPPLY.y})`}
+      transform={`translate(${layout.supply.x} ${layout.supply.y})`}
     >
       {ITEMS.map(([item, start], column) => {
         const left = leftOf(item);

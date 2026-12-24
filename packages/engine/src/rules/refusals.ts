@@ -8,6 +8,7 @@ import {
   clearingsOf,
   hasRivers,
   isScorched,
+  mapOf,
   mayMove,
   openSlots,
   pieceKind,
@@ -17,6 +18,7 @@ import {
   whatForbidsLeaving,
   whatForbidsPlacing,
 } from './queries.ts';
+import { ferriesFor } from './terrain.ts';
 
 /* Why a place that a player might try won't do. Only for the player who is asked, like the options. */
 
@@ -48,6 +50,11 @@ export const refusedPlaces = (
     return no ? [{ action, piece, at, ...no }] : [];
   });
 
+const behindClosedPaths = (g: Game, from: ClearingId): ClearingId[] =>
+  (mapOf(g).closed ?? [])
+    .flatMap(([a, b]) => (a === from ? [b] : b === from ? [a] : []))
+    .filter((at) => clearingsOf(g).includes(at));
+
 /** Law 4.2, for whoever moves warriors. `from` is why they can't leave a clearing, apart from the shared rules. */
 export function refusedMoves(
   g: Game,
@@ -64,14 +71,23 @@ export function refusedMoves(
     if (holder)
       return [{ action, from: origin, ...because(`${holder.name} stops you from leaving.`, holder.lawRef) }];
     const next = adjacentTo(g, origin, seat);
-    const closed = next.filter((at) => !mayMove(g, seat, origin, at));
-    if (closed.length === next.length)
+    const ferried = ferriesFor(g, seat, origin);
+    const closed = next.filter((at) => !mayMove(g, seat, origin, at) && !ferried.includes(at));
+    if (ferried.length === 0 && closed.length === next.length)
       return [
         { action, from: origin, ...because('You rule neither it nor any clearing next to it.', '4.2.1') },
       ];
     const why = because('You must rule the clearing you leave or the one you enter.', '4.2.1');
+    const shut = mapOf(g).bends
+      ? because('This path is flooded.', '25.5.2.1')
+      : because('This path is closed.', '25.4.2');
     const burnt = because('The torch of the Scoundrel lets nothing move in.', SCORCHED.lawRef);
-    return closed.map((at) => ({ action, from: origin, at, ...(isScorched(g, at) ? burnt : why) }));
+    return [
+      ...closed.map((at) => ({ action, from: origin, at, ...(isScorched(g, at) ? burnt : why) })),
+      ...behindClosedPaths(g, origin)
+        .filter((at) => !next.includes(at) && !ferried.includes(at))
+        .map((at) => ({ action, from: origin, at, ...shut })),
+    ];
   });
   return [
     ...refused,

@@ -1,4 +1,4 @@
-import { clashIn, MAX_PLAYERS, MIN_PLAYERS, OFFERED_FACTIONS, reachCheck, reachOf } from '@root/engine';
+import { clashIn, MAPS, MAX_PLAYERS, MIN_PLAYERS, OFFERED_FACTIONS, reachCheck, reachOf } from '@root/engine';
 import type { RoomState } from '@root/protocol';
 import { type SubmitEvent, useState } from 'react';
 import { factionUi } from '../factions/index.ts';
@@ -11,6 +11,7 @@ import { boardColor } from './boardColor.ts';
 import { HowToPlay, HowToPlayButton } from './HowToPlay.tsx';
 import { LawRef } from './LawRef.tsx';
 import { PersonalLink, RoomLink } from './Links.tsx';
+import { MapChoice } from './MapChoice.tsx';
 import { PlayerMark } from './PlayerMark.tsx';
 import { Portrait } from './Portrait.tsx';
 import { canRejoin, RejoinChoices, RejoinWaiting } from './Rejoin.tsx';
@@ -44,6 +45,7 @@ export function Lobby({ room }: { room: RoomState }) {
         {room.rejoin.mine && <RejoinWaiting room={room} request={room.rejoin.mine} />}
         {!joined && (room.view || !room.readOnly) && <Welcome room={room} watching={watching} />}
         <Players room={room} />
+        {isOpen && <MapChoice room={room} />}
         {isOpen && joined && <Start room={room} />}
         {room.status !== 'lobby' && !room.view && (
           <p className="note p-4 font-medium">The board can't be shown either.</p>
@@ -208,7 +210,7 @@ function Factions({ room }: { room: RoomState }) {
         </h2>
         <HowToPlayButton />
       </div>
-      <HowToPlay factions={OFFERED_FACTIONS} />
+      <HowToPlay factions={OFFERED_FACTIONS} map={MAPS.find((m) => m.id === room.map)} />
       <ul className={`grid gap-3 lg:grid-cols-3 ${isPacked ? 'xl:grid-cols-5 xl:gap-2' : 'xl:grid-cols-4'}`}>
         {OFFERED_FACTIONS.map((id) => {
           const { name, intro } = factionUi(id);

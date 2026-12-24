@@ -1,3 +1,4 @@
+import { STANDARD } from '@root/engine';
 import type { NextRoom } from '@root/protocol';
 import { createRoom, joinRoom } from './api.ts';
 import { navigate, roomPath } from './router.ts';
@@ -37,21 +38,24 @@ export async function playAgain() {
     send({ type: 'nextRoom', code: created.code });
     const next = await nextRoom(code);
     if (!next) return;
-    // Whoever opened the room brings the bots, or they would come once for every player.
-    if (next.code === created.code) bringBots(next.code);
+    // Whoever opened the room brings the map and the bots, or they would come once for every player.
+    if (next.code === created.code) bringTable(next.code);
     await goToNext();
   } catch (error) {
     notify((error as Error).message);
   }
 }
 
-/** Adds the same bots there. */
-function bringBots(code: string) {
-  const players = useRoom.getState().room?.players ?? [];
-  sendThere(
-    code,
-    players.flatMap((p) => (p.computer && p.faction ? [{ type: 'addComputer', faction: p.faction }] : [])),
-  );
+/** The same map and the same bots there. */
+function bringTable(code: string) {
+  const { room } = useRoom.getState();
+  if (!room) return;
+  sendThere(code, [
+    ...(room.map === STANDARD.map ? [] : [{ type: 'chooseMap' as const, map: room.map }]),
+    ...room.players.flatMap((p) =>
+      p.computer && p.faction ? [{ type: 'addComputer' as const, faction: p.faction }] : [],
+    ),
+  ]);
 }
 
 /** Players take a seat there under the same name. Whoever watched can choose there. */

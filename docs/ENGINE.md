@@ -224,6 +224,14 @@ Names in *italics* are hooks.
 
 *battleAction* also has `side`, for a card that only the attacker or the defender can use, and `beforeRoll`, for Law 4.3.2. No base card needs it.
 
+## Maps
+
+A map is a file in `content/maps`: clearings, paths, rivers, forests with their `ring`, and what is special about it, such as
+`closed` paths, a `coast` with its `ferry`, or a `tower`. `dealTerrain` deals its suits and floods before the game, and
+`rules/terrain.ts` has the rules of the Ferry, closed paths and the Tower (Law 25). The Ferry is part of a move (`ferry` on the
+option and the movement), so every faction that moves by its own rules offers it with `ferriesFor` and `byFerry`.
+Then add it to `test/maps.test.ts`, `test/botsMaps.test.ts` and, on the web side, `boardGeometry.test.ts`, `lib/names.ts` and `lib/maps.ts`.
+
 ## Bots
 
 `decide` in `src/bot` answers for a computer player. It deals out again whatever the seat can't see (`imagine.ts`), tries

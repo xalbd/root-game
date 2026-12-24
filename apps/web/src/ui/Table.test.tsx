@@ -454,6 +454,7 @@ describe('arriving', () => {
     you: null,
     version: 0,
     view: null,
+    map: 'autumn',
     declinesAmbushes: false,
     log: { from: 0, entries: [] },
     undo: { mode: 'none', request: null },
@@ -729,6 +730,7 @@ describe('the lobby', () => {
     you,
     version: 0,
     view: null,
+    map: 'autumn',
     declinesAmbushes: false,
     log: { from: 0, entries: [] },
     undo: { mode: 'none', request: null },
@@ -752,6 +754,18 @@ describe('the lobby', () => {
     serve(lobby(1, 'marquise', 'eyrie'));
     click('Start the game');
     expect(sent()).toEqual([{ type: 'chooseFaction', faction: null }, { type: 'start' }]);
+  });
+  test('shows the map, which any player can change', () => {
+    show({ ...lobby(1, null, 'eyrie'), map: 'lake' });
+    expect(screen.getByRole('heading', { name: 'Lake map' })).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Play on the Lake map', hidden: true })).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Play on the Winter map', hidden: true }));
+    expect(sent()).toEqual([{ type: 'chooseMap', map: 'winter' }]);
+  });
+  test('whoever only watches can read about the maps', () => {
+    show(lobby(null, null, 'eyrie'));
+    expect(button('See maps')).toBeTruthy();
+    expect(screen.queryByRole('button', { name: /^Play on/, hidden: true })).toBeNull();
   });
   test('warns of factions that rarely meet, but lets them play', () => {
     show(lobby(1, 'vagabond', 'eyrie'));

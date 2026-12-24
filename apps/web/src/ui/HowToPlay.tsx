@@ -1,7 +1,8 @@
-import type { FactionId } from '@root/engine';
+import { type FactionId, type MapInfo, STANDARD } from '@root/engine';
 import { type ToggleEvent, useRef } from 'react';
 import { factionUi } from '../factions/index.ts';
 import { AT_THIS_TABLE, BASICS, type Rule, type RulePictureId } from '../lib/basics.ts';
+import { MAP_INTROS } from '../lib/maps.ts';
 import { BoardTitle } from './BoardHeads.tsx';
 import { boardColor } from './boardColor.ts';
 import { LawRef } from './LawRef.tsx';
@@ -18,8 +19,9 @@ export const HowToPlayButton = ({ className = 'btn' }: { className?: string }) =
 );
 
 /** A rules sheet laid over everything: what you need for a first game. Once per page, for any number of buttons. */
-export function HowToPlay({ factions }: { factions: FactionId[] }) {
+export function HowToPlay({ factions, map }: { factions: FactionId[]; map?: MapInfo }) {
   const top = useRef<HTMLHeadingElement>(null);
+  const special = map && map.id !== STANDARD.map ? MAP_INTROS[map.id] : undefined;
   return (
     <div
       id={ID}
@@ -49,6 +51,14 @@ export function HowToPlay({ factions }: { factions: FactionId[] }) {
           <Entry key={rule.title} {...rule} />
         ))}
       </dl>
+      {map && special && (
+        <>
+          <h3 className="mt-5 mb-1 flex items-center gap-3 font-heading text-xl">
+            The {map.name} map <LawRef rule={special.law} />
+          </h3>
+          <p className="text-sm">{special.text}</p>
+        </>
+      )}
       <h3 className="mt-5 mb-2 font-heading text-xl">
         {factions.length > 1 ? 'The factions' : 'Your faction'}
       </h3>

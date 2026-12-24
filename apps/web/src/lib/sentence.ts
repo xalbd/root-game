@@ -115,6 +115,10 @@ export function sentence(e: PublicEvent, names: Names, previous?: PublicEvent): 
       return e.victory.type === 'coalition'
         ? `${seat(e.seat)} formed a coalition with ${seat(e.victory.with)}.`
         : `${seat(e.seat)} no longer scores points, and wins by dominance.`;
+    case 'pathOpened': {
+      const [a = '', b = ''] = e.path.split('-');
+      return `${seat(e.seat)} opened the path between ${clearing(a)} and ${clearing(b)}.`;
+    }
     case 'gameWon':
       return `${join(e.winners.map(seat))} won the game!`;
     case 'named': // goes in front of the next sentence
@@ -124,6 +128,7 @@ export function sentence(e: PublicEvent, names: Names, previous?: PublicEvent): 
     case 'craftersActivated':
     case 'pileFilled':
     case 'ruinsFilled':
+    case 'ferryMoved': // said with the move
       return null;
     case 'faction':
       return factionUi(e.faction).sentence(e.event, wordsFor(e.seat, names));
@@ -172,7 +177,7 @@ function removalSentence({ cause, pieces }: Of<'piecesRemoved'>, names: Names): 
 const locationName = (l: Location, { clearing }: Names) =>
   l.at === 'clearing' ? clearing(l.clearing) : `forest ${l.forest}`;
 
-function moveSentence({ actor, from, to, pieces: moved }: Of<'piecesMoved'>, names: Names): string {
+function moveSentence({ actor, from, to, pieces: moved, ferry }: Of<'piecesMoved'>, names: Names): string {
   const { seat } = names;
   const what = moved.map((p) => {
     if (p.kind === 'pawn') return p.seat === actor ? 'their pawn' : `${seat(p.seat)}'s pawn`;
@@ -181,7 +186,7 @@ function moveSentence({ actor, from, to, pieces: moved }: Of<'piecesMoved'>, nam
       ? names.pieces({ ...p, kind: 'warrior', name: 'warrior' })
       : `${p.count} of ${seat(p.seat)}'s warriors`;
   });
-  return `${seat(actor)} moved ${join(what)} from ${locationName(from, names)} to ${locationName(to, names)}.`;
+  return `${seat(actor)} moved ${join(what)} from ${locationName(from, names)} to ${locationName(to, names)}${ferry ? ' with the Ferry' : ''}.`;
 }
 
 /** What was paid for a piece comes before it in the rules, but whoever reads wants to know first what was done. */

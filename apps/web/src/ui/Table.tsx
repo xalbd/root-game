@@ -1,4 +1,4 @@
-import type { CardId, PlayerView, Seat, SeatView } from '@root/engine';
+import { type CardId, mapFor, type PlayerView, type Seat, type SeatView } from '@root/engine';
 import type { RoomState } from '@root/protocol';
 import { type CSSProperties, type ReactNode, useEffect, useMemo, useRef, useState } from 'react';
 import { factionUi } from '../factions/index.ts';
@@ -79,10 +79,10 @@ export function Table({ room, view: current }: { room: RoomState; view: PlayerVi
       makeNames(
         room.players,
         view.seats.map((s) => s.faction),
-        view.mapId,
+        view,
         view.seats.flatMap((s) => s.items),
       ),
-    [room.players, view.seats, view.mapId],
+    [room.players, view],
   );
   /** Whose board beside the map says all it can. */
   const [expanded, setExpanded] = useState<Seat | null>(null);
@@ -467,7 +467,10 @@ export function Table({ room, view: current }: { room: RoomState; view: PlayerVi
       {/* A phone has the actions on screen already, and this would cover the map. */}
       {!isPhone && <OnTheSpot {...{ decision, draft, view, names, warning, disabled }} onGesture={gesture} />}
       <WhyNotHere {...{ decision, draft }} />
-      <HowToPlay factions={(own ? [own, ...others] : others).map((s) => s.faction)} />
+      <HowToPlay
+        factions={(own ? [own, ...others] : others).map((s) => s.faction)}
+        map={mapFor(view.mapId, view.terrain)}
+      />
       <HeldThing view={view} names={names} />
       <CardZoom view={view} />
     </main>

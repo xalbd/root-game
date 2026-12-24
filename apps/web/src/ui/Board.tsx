@@ -9,11 +9,12 @@ import type { Deed } from '../lib/lastDeed.ts';
 import type { Names } from '../lib/names.ts';
 import type { Changes } from '../lib/recap.ts';
 import { useRoom } from '../lib/store.ts';
-import { campsIn, forestGround, type Layout, layoutFor, line } from './boardGeometry.ts';
+import { campsIn, forestGround, type Layout, layoutFor, line, wayBetween } from './boardGeometry.ts';
 import { campsRoom } from './Camps.tsx';
 import { Clearing } from './Clearing.tsx';
 import { Forest } from './Forest.tsx';
 import { HitPieces } from './HitPieces.tsx';
+import { Landmarks } from './Landmarks.tsx';
 import { ChangeTags, DeedForests, DeedMoves, DeedPlaces, PointedPlaces } from './LastDeed.tsx';
 import { arrowEnds, MapArrow } from './MapArrow.tsx';
 import { MapItems } from './MapItems.tsx';
@@ -21,6 +22,7 @@ import { Motions } from './Motions.tsx';
 import { MoveArrows } from './MoveArrows.tsx';
 import { NoteTags } from './NoteTags.tsx';
 import { OffMapClearing } from './OffMapClearing.tsx';
+import { PathMarkers } from './PathMarkers.tsx';
 import { PickPieces } from './PickPieces.tsx';
 import { Paths, Scenery } from './Scenery.tsx';
 import { ThrownDice } from './ThrownDice.tsx';
@@ -146,6 +148,7 @@ export function Board({
           />
         ))}
         <PointedPlaces layout={layout} />
+        <PathMarkers {...{ map, layout, names }} />
         {map.clearings.map((place) => {
           const clearing = view.clearings.find((c) => c.id === place.id);
           return (
@@ -182,6 +185,7 @@ export function Board({
         })}
         {/* Above the clearings, because the large picture of an item is. */}
         <MapItems {...{ view, layout }} aside={hasPlaces} />
+        <Landmarks {...{ map, layout }} />
         <NoteTags notes={marks.notes} layout={layout} />
         {tags && <ChangeTags {...{ changes: tags, view, layout }} />}
         {fight && <ThrownDice {...{ fight, names }} at={layout.at(fight.at)} />}
@@ -211,6 +215,9 @@ const OpenPaths = ({
   isOpen: (id: ClearingId) => boolean;
 }) => (
   <g strokeLinecap="round" fill="none">
-    <Paths paths={map.paths.filter((ends) => ends.every(isOpen))} layout={layout} />
+    <Paths
+      paths={map.paths.filter((ends) => ends.every(isOpen)).flatMap(([a, b]) => wayBetween(map, a, b))}
+      layout={layout}
+    />
   </g>
 );

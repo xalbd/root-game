@@ -27,6 +27,7 @@ const ACTIONS: Record<string, string> = {
   takeDominance: 'Take a dominance card',
   activateDominance: 'Activate a dominance card',
   formCoalition: 'Form a coalition',
+  openPath: 'Open a path',
   move: 'Move',
   battle: 'Battle',
   flee: 'Move into a forest',
@@ -106,6 +107,10 @@ export function subjectName(s: Subject, names: Names): string {
       return `${names.seat(s.seat)}'s warriors`;
     case 'pawn':
       return `${names.seat(s.seat)}'s pawn`;
+    case 'path': {
+      const [a = '', b = ''] = s.path.split('-');
+      return `The path between ${names.shortClearing(a)} and ${names.shortClearing(b)}`;
+    }
     case 'piece':
       return upper(names.pieces({ ...s, count: 1 }).replace(/^an? /, ''));
   }
@@ -115,6 +120,7 @@ export function subjectName(s: Subject, names: Names): string {
 export function sortOf(options: readonly Option[], names: Names): string | null {
   const sorts = options.map(({ subject }) => {
     if (subject?.type === 'warrior') return 'piece';
+    if (subject?.type === 'path') return 'path';
     if (subject?.type !== 'piece') return null;
     return (
       factionUi(names.faction(subject.seat)).pieces[subject.name]?.sort ??
@@ -143,6 +149,8 @@ export function describeOption(o: Option, names: Names, amount?: number): string
     const what = o.subject.type === 'warrior' ? 'warrior' : subjectName(o.subject, names).toLowerCase();
     return `${o.label} ${names.seat(o.subject.seat)}'s ${what} in ${placeName(o.to, names)}`;
   }
+  if (o.subject?.type === 'path')
+    return `Open ${subjectName(o.subject, names).replace('The', 'the')}${o.card ? ` with ${names.card(o.card)}` : ''}`;
   const from = isOnMap(o.from) && placeName(o.from, names);
   const to = isOnMap(o.to) && placeName(o.to, names);
   const isGift = o.from?.at === 'hand' && o.to && 'seat' in o.to && o.to.seat !== o.from.seat;
@@ -333,6 +341,7 @@ export function thingName(thing: Thing, names: Names): string {
   if (card) return names.card(card);
   const [type, kind = '', name = '', seat] = thing.split(':');
   if (type === 'forest') return `Forest ${kind}`;
+  if (type === 'path') return subjectName({ type: 'path', path: kind }, names);
   if (type === 'item') return itemName(name as Item);
   if (type === 'pile') return upper(factionUi(names.faction(Number(name))).piles[kind] ?? kind);
   return type === 'piece' ? upper(names.pieces({ seat: Number(seat), kind, name, count: 1 })) : 'This';

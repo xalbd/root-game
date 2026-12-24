@@ -5,7 +5,7 @@ import { MapItems } from './MapItems.tsx';
 
 afterEach(cleanup);
 
-const layout = { width: 1160 } as Parameters<typeof MapItems>[0]['layout'];
+const layout = { width: 1160, supply: { x: 200, y: 10 } } as Parameters<typeof MapItems>[0]['layout'];
 
 test('the items left to craft are on the map, and one that is gone leaves its place', () => {
   const { view } = roomFor(realGame(), 0);

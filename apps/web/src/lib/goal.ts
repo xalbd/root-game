@@ -1,4 +1,4 @@
-import { type CardSuit, type ClearingId, getMap, type PlayerView, type SeatView } from '@root/engine';
+import { type CardSuit, type ClearingId, mapFor, type PlayerView, type SeatView } from '@root/engine';
 import { type Names, suitName } from './names.ts';
 
 /** `ruled` are the clearings that bring the player closer. */
@@ -28,7 +28,7 @@ export function goalOf(seat: SeatView, view: PlayerView, names: Names): Goal | n
   }
   const rules = (id: string) => view.clearings.find((c) => c.id === id)?.ruler === seat.seat;
   if (victory.suit === 'bird') {
-    const pairs = getMap(view.mapId).opposites.map((pair) => pair.filter(rules));
+    const pairs = mapFor(view.mapId, view.terrain).opposites.map((pair) => pair.filter(rules));
     const most = Math.max(...pairs.map((ruled) => ruled.length));
     return {
       short: 'Corners',
@@ -44,7 +44,7 @@ export function goalOf(seat: SeatView, view: PlayerView, names: Names): Goal | n
     .map((c) => c.id);
   if (suit === 'frog') {
     // Law 16.2.2.1. Only an enclave makes a frog clearing.
-    const river = getMap(view.mapId).rivers.flat();
+    const river = mapFor(view.mapId, view.terrain).rivers.flat();
     const enclaves = ruled.filter((id) => river.includes(id));
     return {
       short: 'River',

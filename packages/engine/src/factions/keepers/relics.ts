@@ -16,6 +16,7 @@ import {
   warriorsAt,
 } from '../../rules/queries.ts';
 import { score } from '../../rules/score.ts';
+import { isFerried } from '../../rules/terrain.ts';
 import { type Relic, relicName, relicOf, SET_POINTS } from './board.ts';
 import { dismiss, helperOf, nameOf } from './retinue.ts';
 import { ownOf, relicsAt, say, setsOf, valuesLeft, waysAt } from './state.ts';
@@ -200,12 +201,18 @@ export const recover: FrameHandler = {
 
 /* Relics that go along, Law 15.2.4 */
 
-type Carry = { seat: Seat; from: ClearingId; to: ClearingId; count: number };
+type Carry = { seat: Seat; from: ClearingId; to: ClearingId; count: number; ferry?: true };
 export const ownMoves: NonNullable<Hooks['ownMoves']> = {
   options: (g, { seat }, from) => plainMoves(g, seat, from),
   take(c, { seat }, o, param) {
     if (o.from?.at !== 'clearing' || o.to?.at !== 'clearing') throw new Error(`${o.id} is not a move`);
-    const move: Carry = { seat, from: o.from.clearing, to: o.to.clearing, count: Number(param) };
+    const move: Carry = {
+      seat,
+      from: o.from.clearing,
+      to: o.to.clearing,
+      count: Number(param),
+      ...isFerried(o),
+    };
     if (relicsAt(c, seat, move.from).length === 0) return go(c, move, {});
     c.push('keepers.carry', 'ask', move);
   },
@@ -248,7 +255,7 @@ export const carry: FrameHandler = {
     go(c, f.data as Carry, o.action === 'carry' ? (param as Record<string, number>) : {});
   },
 };
-const go = (c: Ctx, { seat, from, to, count }: Carry, relics: Record<string, number>) =>
+const go = (c: Ctx, { seat, from, to, count, ferry }: Carry, relics: Record<string, number>) =>
   movePieces(c, {
     actor: seat,
     from: inClearing(from),
@@ -257,6 +264,7 @@ const go = (c: Ctx, { seat, from, to, count }: Carry, relics: Record<string, num
       { seat, kind: 'warrior', count },
       ...Object.entries(relics).map(([name, n]) => ({ seat, kind: 'token' as const, name, count: n })),
     ],
+    ...(ferry && { ferry }),
   });
 
 /* Prized Trophies, Law 15.2.5 */
