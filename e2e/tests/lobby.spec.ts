@@ -11,10 +11,10 @@ test('friends join by link, someone who joined twice is removed, and with factio
 
   const bob = await meet('Bob');
   await bob.open(link);
-  await expect(bob.page.getByRole('heading', { name: 'Players (1 of 4)' })).toBeVisible();
+  await expect(bob.page.getByRole('heading', { name: 'Players (1 of 6)' })).toBeVisible();
   await expect(bob.page.getByRole('heading', { name: 'Join this game' })).toBeVisible();
   await expect(bob.button('Start the game')).toHaveCount(0);
-  await expect(ann.page.getByRole('heading', { name: 'Players (1 of 4)' })).toBeVisible();
+  await expect(ann.page.getByRole('heading', { name: 'Players (1 of 6)' })).toBeVisible();
   const dot = await meet('Dot');
   await dot.open(link);
   await dot.join();
@@ -25,13 +25,14 @@ test('friends join by link, someone who joined twice is removed, and with factio
   const phone = await meet('Bobby');
   await phone.open(link);
   await phone.join();
-  await expect(ann.page.getByRole('heading', { name: 'Players (4 of 4)' })).toBeVisible();
+  for (const bot of ['Lizard Cult', 'Corvid Conspiracy']) await ann.button(`Add a bot as ${bot}`).click();
+  await expect(ann.page.getByRole('heading', { name: 'Players (6 of 6)' })).toBeVisible();
   await expect(bob.page.getByRole('heading', { name: 'All seats are taken' })).toBeVisible();
   await expect(ann.button('Remove Bobby')).toHaveCount(0);
   await phone.closeTab();
   await ann.button('Remove Bobby').click();
   for (const p of [ann, bob]) {
-    await expect(p.page.getByRole('heading', { name: 'Players (3 of 4)' })).toBeVisible();
+    await expect(p.page.getByRole('heading', { name: 'Players (5 of 6)' })).toBeVisible();
     await expect(p.page.getByText('Bobby')).toHaveCount(0);
   }
   await bob.join();
@@ -39,6 +40,7 @@ test('friends join by link, someone who joined twice is removed, and with factio
   await expect(phone.page.getByRole('alert')).toContainText("personal link doesn't work");
   await expect(phone.page.getByRole('heading', { name: 'All seats are taken' })).toBeVisible();
 
+  for (const bot of ['Hazel', 'Clover']) await ann.button(`Remove Bot ${bot}`).click();
   // Each faction can be chosen once, and nobody can start before everyone has one.
   await ann.button('Play Eyrie Dynasties').click();
   await expect(bob.button('Play Eyrie Dynasties')).toHaveCount(0);

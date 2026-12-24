@@ -47,7 +47,7 @@ test('a whole game, with the same scores and result for everyone', async ({ meet
   await cat.button('Go to the next game').click();
   for (const p of [cats, birds, cat]) {
     await expect(p.page).toHaveURL(birds.page.url());
-    await expect(p.page.getByRole('heading', { name: 'Players (2 of 4)' })).toBeVisible();
+    await expect(p.page.getByRole('heading', { name: 'Players (2 of 6)' })).toBeVisible();
   }
   await expect(cat.button('Join')).toBeVisible();
 });

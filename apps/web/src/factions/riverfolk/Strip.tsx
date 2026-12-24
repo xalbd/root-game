@@ -136,7 +136,12 @@ function OpenHand({ cards, onCard }: { cards: CardId[]; onCard: PanelProps['onCa
               className={`relative block w-9 cursor-pointer rounded-sm shadow-md ${option ? 'board-piece-can' : ''}`}
               onClick={() => (option ? gesture({ type: 'pick', picks: { id: option.id } }) : onCard(card))}
             >
-              <img src={cardArt(card)} alt="" draggable={false} className="w-full rounded-sm" />
+              <img
+                src={cardArt(card)}
+                alt=""
+                draggable={false}
+                className="aspect-[537/749] w-full rounded-sm"
+              />
               <span className="sr-only">
                 {option && 'Buy '}
                 {info?.name} ({info && suitName(info.suit)}){!option && ', read the card'}

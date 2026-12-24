@@ -71,19 +71,19 @@ test('an unknown room is refused everywhere and leaves nothing behind', async ()
   });
 });
 
-test('a fifth player is turned away', async () => {
+test('a seventh player is turned away', async () => {
   const code = await createRoom();
-  for (const name of ['A', 'B', 'C', 'D']) await joinRoom(code, name);
-  const reply = await post(`/api/rooms/${code}/players`, { name: 'E' });
+  for (const name of ['A', 'B', 'C', 'D', 'E', 'F']) await joinRoom(code, name);
+  const reply = await post(`/api/rooms/${code}/players`, { name: 'G' });
   expect(reply.status).toBe(409);
   expect(await reply.json()).toEqual({ error: 'room-full' });
 });
 
-test('five people joining at the same moment still get four places', async () => {
+test('seven people joining at the same moment still get six places', async () => {
   using _slow = slowHashing();
   const code = await createRoom();
-  const replies = await Promise.all(['A', 'B', 'C', 'D', 'E'].map((name) => joinRoom(code, name)));
-  expect(replies.filter((r) => 'token' in r).map((r) => r.playerId)).toEqual([1, 2, 3, 4]);
+  const replies = await Promise.all(['A', 'B', 'C', 'D', 'E', 'F', 'G'].map((name) => joinRoom(code, name)));
+  expect(replies.filter((r) => 'token' in r).map((r) => r.playerId)).toEqual([1, 2, 3, 4, 5, 6]);
 });
 
 test('nobody can join, or start again, after the start', async () => {

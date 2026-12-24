@@ -49,6 +49,12 @@ test('the Knaves and the Vagabond are never in one game, whoever plays them (Law
   expect(await tab.error()).toMatchObject({ error: 'refused', detail: 'faction-clash' });
 });
 
+test('a game with five factions that start in corners is refused (Law 5)', async () => {
+  const { tab } = await against('marquise', 'eyrie', 'duchy', 'cult', 'council');
+  tab.send({ type: 'start' });
+  expect(await tab.error()).toMatchObject({ error: 'refused', detail: 'corners-taken' });
+});
+
 test('computer players answer one question at a time, and stop when a person has to', async () => {
   const { code, tab } = await against('blue');
   tab.send({ type: 'start' });

@@ -34,7 +34,7 @@ React, Tailwind and an SVG board. The server's `PlayerView` is the only source o
 - On a phone, `ui/PhoneTabs.tsx` chooses which `data-part` is under the map (`styles.css`). Desktops come first.
 - `src/art` has our own drawings for styles: the torn parchment of `.board-box` and of every sheet that lies on the table (`note`). The page uses the `.webp`, a lossless picture of the `.svg` at four times its size, because Safari is slow with the SVG: make it again after changing that. The painted bars of a turn and what the boards are printed on are Leder's, in `public/art`.
 - A click on a player's board beside the map expands it (`SeatCard`): abilities, `more` from the `FactionUi`, card texts
-  and scoring. `useTight` folds the others to two rows if there is no room. Buttons in it keep their own use. While a click on the boards is an
+  and scoring. `useTight` folds the others to two rows if there is no room, and with five opponents also those who don't fit. Buttons in it keep their own use. While a click on the boards is an
   answer (`playersAsked`, or an item to take), none is expanded.
 - With one or two opponents, `useTight` marks their list `data-roomy` while more fits: `.if-roomy` then says what their
   abilities and crafted cards do.

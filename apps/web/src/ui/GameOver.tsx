@@ -20,6 +20,9 @@ interface Props {
   log: PublicLogEntry[];
 }
 
+/** With more players than this, each has one line, so that all of them fit. */
+const ROOMY = 4;
+
 /** Who won and how, and where everybody's points came from. */
 export function GameOver({ room, view, names, log }: Props) {
   const [isGoing, setGoing] = useState(false);
@@ -86,7 +89,7 @@ export function GameOver({ room, view, names, log }: Props) {
           <Standing
             key={s.seat}
             {...{ seat: s, view, names, log }}
-            short={!!room.next || (open !== null && open !== s.seat)}
+            short={!!room.next || standings.length > ROOMY || (open !== null && open !== s.seat)}
             isOpen={open === s.seat}
             onToggle={() => setOpen(open === s.seat ? null : s.seat)}
           />

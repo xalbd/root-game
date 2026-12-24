@@ -151,28 +151,30 @@ function Players({ room }: { room: RoomState }) {
     room.status === 'lobby' &&
     !room.readOnly &&
     (p.id === room.you || p.computer || !p.connected);
+  // So that the button to start stays in sight.
+  const isLong = room.players.length > 4;
   return (
-    <section className="note grid gap-2 p-4">
+    <section className={`note grid px-4 ${isLong ? 'gap-1 py-2.5' : 'gap-2 py-4'}`}>
       <h2 className="text-lg font-semibold">
         Players ({room.players.length} of {SEATS})
       </h2>
       {room.players.length === 0 && <p className="text-sm text-muted">Nobody has joined yet.</p>}
       <ul className="divide-y divide-line">
         {room.players.map((p) => (
-          <li key={p.id} className="flex items-center justify-between gap-3 py-2">
+          <li key={p.id} className={`flex items-center justify-between gap-3 ${isLong ? 'py-0.5' : 'py-2'}`}>
             <span className="flex items-center gap-2">
               {p.faction ? (
                 <PlayerMark faction={p.faction} />
               ) : (
                 <span aria-hidden="true" className="size-8 rounded-full border-2 border-dashed border-edge" />
               )}
-              <span className="leading-tight">
+              <span className={`leading-tight ${isLong ? 'text-sm' : ''}`}>
                 <strong className="font-medium">
                   {p.name}
                   {p.id === room.you && ' (you)'}
                 </strong>
                 <br />
-                <span className="text-sm text-muted">
+                <span className={`text-muted ${isLong ? 'text-xs' : 'text-sm'}`}>
                   {p.faction ? factionUi(p.faction).name : 'No faction yet'}
                 </span>
               </span>

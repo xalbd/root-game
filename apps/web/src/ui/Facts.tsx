@@ -29,7 +29,7 @@ export function Fact({ label, title, icon, unit, children, grab }: FactProps) {
         {icon}
         <span className="text-base leading-5 font-bold tabular-nums">{children}</span>
         {unit && (
-          <span aria-hidden="true" className="text-muted in-data-tight:hidden">
+          <span aria-hidden="true" className={`text-muted ${icon ? 'in-data-tight:hidden' : ''}`}>
             {unit}
           </span>
         )}
