@@ -248,11 +248,15 @@ function mainQuestion(d: Decision): { main: Option[]; others: Option[] } | null 
   const isQuestion = (group: Option[]) => group.length > 1 || isSpread(group[0]?.param);
   const [main, another] = groups.filter(isQuestion);
   if (!main || another) return null;
-  const action = main[0]?.action;
-  if (d.unavailable.some((u) => u.action !== action)) return null;
+  // Why other actions can't be done has to be read first, unless the map can show at once where this one can.
+  const isPlace = (o: Option) => o.to?.at === 'clearing' || o.to?.at === 'forest';
+  if (!main.every(isPlace) && d.unavailable.some((u) => u.action !== main[0]?.action)) return null;
   const others = groups.flatMap((group) => (group === main ? [] : group));
   return others.every((o) => isWayOut(o.action) || o.causesTurmoil) ? { main, others } : null;
 }
+
+/** Whether there is only one kind of thing to do, so that nothing has to be begun first. */
+export const isOneQuestion = (d: Decision): boolean => mainQuestion(d) !== null;
 
 export function stageOf(d: Decision, before: Draft): Stage {
   const draft = before.decisionId === d.id ? before : emptyDraft;

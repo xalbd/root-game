@@ -108,7 +108,7 @@ describe('supporters', () => {
 
   test('are chosen by clicking them', () => {
     show(roomFor(allianceGame(CARDS), 0));
-    click('Spread sympathy');
+    // Nothing else can be done yet, so the map asks where at once.
     click('Fox 6 (centre left)');
     expect(actions().getByRole('heading').textContent).toBe(
       'Spread sympathy in Fox 6 (centre left): choose which supporter to spend',
