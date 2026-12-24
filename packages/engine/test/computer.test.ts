@@ -19,7 +19,7 @@ import { put, Scene, sceneRules } from './scene.ts';
 const TABLES: FactionId[][] = [
   ['marquise', 'eyrie', 'alliance', 'vagabond'],
   ['cult', 'riverfolk', 'duchy', 'corvid'],
-  ['hundreds', 'keepers', 'council'],
+  ['hundreds', 'keepers', 'council', 'diaspora'],
 ];
 
 /** The position after this many random decisions. */
@@ -54,7 +54,7 @@ test.each(TABLES)(
     }
     expect(state.winners).not.toEqual([]);
   },
-  60_000,
+  180_000,
 );
 
 test('every faction on offer is played in one of these games', () => {

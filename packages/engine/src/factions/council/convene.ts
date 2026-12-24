@@ -5,7 +5,7 @@ import type { CardId, ClearingId, Seat } from '../../core/types.ts';
 import { banishOptions, takeBanish } from '../../rules/actions.ts';
 import { discard } from '../../rules/cards.ts';
 import { inClearing, payPieces } from '../../rules/pieces.ts';
-import { doesRule, matchesClearing, placeName, warriorsAt } from '../../rules/queries.ts';
+import { doesRule, isOfClearing, placeName, warriorsAt } from '../../rules/queries.ts';
 import { score } from '../../rules/score.ts';
 import { type Choices, orElse, together, unavailable } from '../choices.ts';
 import { assembliesOf, CLOSED, GOVERNING, isGoverning } from './board.ts';
@@ -17,7 +17,7 @@ const LAW = { banish: '17.6.1.1', agitate: '17.6.1.2', empower: '17.6.1.3' };
 /** Law 17.6.1: what a card that comes back lets them do. */
 export function convenings(g: Game, seat: Seat, card: CardId): Choices {
   const isBird = getCard(card).suit === 'bird';
-  const places = assembliesOf(g, seat).filter((at) => isBird || matchesClearing(g, card, at));
+  const places = assembliesOf(g, seat).filter((at) => isBird || isOfClearing(g, card, at));
   if (isBird) return empowerments(g, seat, places);
   if (places.length === 0) return unavailable('agitate', 'You have no assembly of its suit.', LAW.agitate);
   return together([

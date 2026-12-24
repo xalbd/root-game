@@ -9,6 +9,7 @@ import { useAsked } from './board/useAsked.ts';
 import type { Layout, Point } from './boardGeometry.ts';
 import { forestTokenSpots, SLOT, slotSpots, TOKEN, tokenSpots } from './boardGeometry.ts';
 import { grouped } from './Clearing.tsx';
+import { ForestLetter } from './Forest.tsx';
 
 type Piece = { subject: Extract<Subject, { type: 'piece' }>; thing: Thing; spot: Point; size: number };
 interface Props {
@@ -51,8 +52,8 @@ export function PickPieces({ view, names, layout, forests }: Props) {
   const options = stage.choices.flatMap((c) => c.options);
   if (!options.every(isPieceOnMap)) return null;
   const places = new Map(options.flatMap(({ from }) => (from ? [[thingOf(from), from as Location]] : [])));
-  return [...places].flatMap(([from, place]) =>
-    piecesIn(place).map((piece, i) => {
+  return [...places].flatMap(([from, place]) => [
+    ...piecesIn(place).map((piece, i) => {
       const { thing } = piece;
       if (
         !options.some((o) => o.from && thingOf(o.from) === from && o.subject && thingOf(o.subject) === thing)
@@ -74,8 +75,21 @@ export function PickPieces({ view, names, layout, forests }: Props) {
         />
       );
     }),
-  );
+    // The ring would hide it.
+    place.at === 'forest' && letterOf(place.forest),
+  ]);
 
+  function letterOf(id: string) {
+    const forest = forests.find((f) => f.id === id);
+    if (!forest) return null;
+    const { x, y } = layout.forest(forest);
+    const [first] = forestTokenSpots(grouped(view.forests?.[id] ?? []));
+    return (
+      <g key={`letter ${id}`} transform={`translate(${x} ${y})`} pointerEvents="none">
+        <ForestLetter {...{ id, first }} legal />
+      </g>
+    );
+  }
   function nameOf({ subject }: Piece): string {
     return `${names.seat(subject.seat)}: ${subjectName(subject, names)}`;
   }

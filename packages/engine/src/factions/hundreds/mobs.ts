@@ -2,7 +2,7 @@ import { getCard } from '../../content/index.ts';
 import type { Option, Refused } from '../../core/decisions.ts';
 import type { Ctx, FrameHandler, Game } from '../../core/module.ts';
 import type { ClearingId, Seat, Suit } from '../../core/types.ts';
-import { discard } from '../../rules/cards.ts';
+import { consequence, helperNote, spend } from '../../rules/cards.ts';
 import { inClearing, placePieces, removePieces } from '../../rules/pieces.ts';
 import {
   adjacentTo,
@@ -122,6 +122,7 @@ export function inciteOptions(g: Game, seat: Seat): Choices {
         ...mobTo(seat, at),
         label: `Incite a mob for ${getCard(card).name}`,
         card,
+        ...consequence(helperNote(g, seat, card, suitsOf(g, at))),
       })),
   );
   return orElse(options, () =>
@@ -148,7 +149,7 @@ export function takeIncite(c: Ctx, seat: Seat, o: Option) {
   if (hasMood(c, seat, 'jubilant') && warlordAt(c, seat) === at)
     c.push('hundreds.jubilant', 'ask', { seat, left: ROLLS });
   c.emit({ type: 'named', seat, name: 'Incite' });
-  discard(c, seat, o.card);
+  spend(c, seat, o.card, suitsOf(c, at));
   placePieces(c, seat, MOB, at);
 }
 export const jubilant: FrameHandler = {

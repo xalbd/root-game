@@ -255,7 +255,7 @@ function recruits(g: Game, seat: Seat): Choices {
 function posts(g: Game, seat: Seat): Choices {
   const options = clearingsOf(g).flatMap((at): Option[] => {
     const ruler = rulerOf(g, at);
-    return suitsOf(g, at).flatMap((suit): Option[] => {
+    return SUITS.flatMap((suit): Option[] => {
       if (ruler === null || whyNoPost(g, seat, at, suit)) return [];
       return [
         {

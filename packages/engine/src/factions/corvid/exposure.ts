@@ -1,9 +1,17 @@
 import type { Option } from '../../core/decisions.ts';
 import type { Ctx, FrameHandler, Game, Hooks } from '../../core/module.ts';
 import type { ClearingId, Seat } from '../../core/types.ts';
-import { giveCard } from '../../rules/cards.ts';
+import { giveCard, useHelper } from '../../rules/cards.ts';
 import { inClearing, removePieces } from '../../rules/pieces.ts';
-import { handOf, isEnemy, isPresent, matchesClearing, mayChange, placeName } from '../../rules/queries.ts';
+import {
+  handOf,
+  isEnemy,
+  isPresent,
+  matchesClearing,
+  mayChange,
+  placeName,
+  suitsOf,
+} from '../../rules/queries.ts';
 import { PLOT, PLOTS, type Plot } from './board.ts';
 import { say } from './plots.ts';
 import { faceDown, plotAt } from './state.ts';
@@ -83,6 +91,7 @@ export const expose: FrameHandler = {
 function resolve(c: Ctx, { seat, by, at }: Exposing, guess: Plot, card: string) {
   const isRight = plotAt(c, seat, at)?.plot === guess;
   say(c, seat, { type: 'exposed', at, by, guess, isRight, card });
+  if (!isRight) giveCard(c, by, card, { zone: 'hand', seat });
+  useHelper(c, by, card, suitsOf(c, at));
   if (isRight) removePieces(c, 'effect', [{ seat, kind: 'token', name: PLOT, count: 1, at, by }]);
-  else giveCard(c, by, card, { zone: 'hand', seat });
 }

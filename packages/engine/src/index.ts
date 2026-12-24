@@ -29,6 +29,7 @@ export {
 } from './factions/council/index.ts';
 export { GARDENS_TRACK } from './factions/cult/board.ts';
 export type { CultEvent, CultSummary } from './factions/cult/index.ts';
+export { type DiasporaSummary, ENCLAVE_COUNT } from './factions/diaspora/index.ts';
 export {
   type DuchyEvent,
   type DuchySummary,

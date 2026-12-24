@@ -19,6 +19,8 @@ is about things for sale and doesn't mention apps.
 | `boards/hundreds`, `figures/hundreds` | [Learning to Play the Marauder Expansion](https://ledergames.com/pages/resources), pages 2 to 6, cut out | Faction |
 | `boards/keepers`, `figures/keepers` | The same, pages 7 to 11, cut out | Faction |
 | `boards/council`, `figures/council` | [Learning to Play the Homeland Expansion](https://ledergames.com/pages/resources), pages 8 and 9, cut out | Faction |
+| `boards/diaspora`, `figures/diaspora` | The same, pages 2 and 5, cut out | Faction |
+| `cards/back-frog`, `cards/pond` | The same, page 3: the back of the frog cards, and what they are discarded onto | |
 | `phases` | Learning to Play Root, page 7. Evening is made as dark as on the real boards | Phase |
 
 The faction figures come from [LederCards/rules](https://github.com/LederCards/rules), `public/inicon`. They are traced, so that

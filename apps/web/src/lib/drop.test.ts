@@ -2,7 +2,17 @@ import type { Decision, Option } from '@root/engine';
 import { describe, expect, test } from 'vitest';
 import { act, allianceGame, decisionOf, newGame, realGame, vagabondGame } from '../test/fixtures.ts';
 import { emptyDraft, perform, stageOf, thingOf } from './choose.ts';
-import { actionSpot, amountsOf, DISCARD, droppedOn, type Grab, MAP, type Spot, spotsFor } from './drop.ts';
+import {
+  actionSpot,
+  amountsOf,
+  DISCARD,
+  droppedOn,
+  type Grab,
+  isOnlyForBoard,
+  MAP,
+  type Spot,
+  spotsFor,
+} from './drop.ts';
 import { warningFor } from './warning.ts';
 
 const drop = (d: Decision, grab: Grab, spot: Spot, draft = emptyDraft, amount?: number) => {
@@ -202,4 +212,18 @@ test('dragging replaces an action it has nothing to do with', () => {
     started,
   );
   expect(chosen?.optionId ?? (stage.at === 'amount' && stage.option.id)).toBe(o.id);
+});
+
+test('a piece that can only go to its own board needs no second question', () => {
+  const relic: Grab = { thing: 'piece:token:figure-2:0', from: 'clearing:c1' };
+  const subject = { type: 'piece', seat: 0, kind: 'token', name: 'figure-2' } as const;
+  const option = (id: string, to: Option['to']): Option => ({
+    ...{ id, action: id, label: id, subject, to },
+    from: { at: 'clearing', clearing: 'c1' },
+  });
+  const recover = option('recover', { at: 'box', seat: 0, box: 'relics' });
+  const d = { ...decisionOf(realGame()), seat: 0 };
+  expect(isOnlyForBoard({ ...d, options: [recover] }, relic)).toBe(true);
+  const move = option('move', { at: 'clearing', clearing: 'c2' });
+  expect(isOnlyForBoard({ ...d, options: [recover, move] }, relic)).toBe(false);
 });

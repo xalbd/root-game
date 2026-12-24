@@ -327,20 +327,24 @@ describe('daylight', () => {
       put(x, 0, 'garden-rabbit', 'c2', 2);
       deal(x, 0, fox1, fox2, rabbit1, mouse1, bird1);
     });
-    expect(starting(s, 'ritual')).toEqual([fox1, fox2, rabbit1].map((card) => `ritual:${card}`));
-    expect(option(s, `ritual:${fox1}`)?.points).toBe(2);
-    s.answer(`ritual:${fox1}`);
+    expect(starting(s, 'ritual')).toEqual([
+      `ritual:fox:${fox1}`,
+      `ritual:fox:${fox2}`,
+      `ritual:rabbit:${rabbit1}`,
+    ]);
+    expect(option(s, `ritual:fox:${fox1}`)?.points).toBe(2);
+    s.answer(`ritual:fox:${fox1}`);
     expect(s.state.seats[0]?.score).toBe(2);
     expect(pile(s, 'lostSouls')).toEqual([fox1]);
-    expect(starting(s, 'ritual')).toEqual([`ritual:${rabbit1}`]);
+    expect(starting(s, 'ritual')).toEqual([`ritual:rabbit:${rabbit1}`]);
   });
   test('law 10.5.3: one garden is worth nothing, but the card may still be spent', () => {
     const s = day((x) => {
       put(x, 0, 'garden-fox', 'b2');
       deal(x, 0, fox1, mouse1);
     });
-    expect(starting(s, 'ritual')).toEqual([`ritual:${fox1}`]);
-    s.answer(`ritual:${fox1}`);
+    expect(starting(s, 'ritual')).toEqual([`ritual:fox:${fox1}`]);
+    s.answer(`ritual:fox:${fox1}`);
     expect([s.state.seats[0]?.score, pile(s, 'lostSouls')]).toEqual([0, [fox1]]);
   });
   test('law 10.5.4: only a bird card makes an acolyte', () => {
@@ -395,7 +399,7 @@ describe('evening', () => {
       put(x, 0, 'garden-fox', 'b2', 2);
       deal(x, 0, fox3);
     });
-    s.answer(`ritual:${fox3}`).answer('end');
+    s.answer(`ritual:fox:${fox3}`).answer('end');
     expect(s.state.turn.seat).toBe(1);
   });
 });

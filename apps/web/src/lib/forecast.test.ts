@@ -32,7 +32,7 @@ test('says what an ally would add', () => {
 });
 
 test('says who else fights, and what banishing means', () => {
-  const guarded = { ...none, joins: { seat: 2, side: 'defender' as const, count: 2 } };
+  const guarded = { ...none, joins: [{ seat: 2, side: 'defender' as const, count: 2 }] };
   expect(battleNotes(guarded, 0, 1, names)[0]).toBe(
     '2 warriors of Bob must defend Bob too, and take hits last.',
   );

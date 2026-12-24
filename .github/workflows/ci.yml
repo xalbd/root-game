@@ -14,9 +14,14 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  # Whole games take minutes, so the web app's tests run beside the others.
   test:
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [rules, web]
     steps:
       - uses: actions/checkout@v7
         with:
@@ -28,8 +33,12 @@ jobs:
         with:
           bun-version-file: package.json
       - run: bun install --frozen-lockfile
-      - run: bun run check
-      - run: bun run test
+      - if: matrix.part == 'rules'
+        run: bun run check
+      - if: matrix.part == 'rules'
+        run: bun run --filter '@root/engine' --filter '@root/server' test
+      - if: matrix.part == 'web'
+        run: bun run --filter '@root/web' test
 
   # Beside the others, because all of it together takes longer than a job should.
   browser:

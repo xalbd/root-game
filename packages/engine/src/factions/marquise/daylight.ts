@@ -3,7 +3,7 @@ import type { Option, Unavailable } from '../../core/decisions.ts';
 import type { Ctx, FrameHandler, Game } from '../../core/module.ts';
 import type { CardId, Json, Seat } from '../../core/types.ts';
 import { battleOptions, moveOptions, takeBattle, takeMove } from '../../rules/actions.ts';
-import { cardOptions, discard, subjectCard } from '../../rules/cards.ts';
+import { cardOptions, consequence, helperNote, spend, subjectCard } from '../../rules/cards.ts';
 import { craftCard, craftOptions } from '../../rules/craft.ts';
 import { sharedActions, takeShared } from '../../rules/phaseActions.ts';
 import { inClearing, placePieces } from '../../rules/pieces.ts';
@@ -13,7 +13,9 @@ import {
   handOf,
   inSupply,
   matchesClearing,
+  matchesSuit,
   placesOf,
+  suitsOf,
   warriorsAt,
 } from '../../rules/queries.ts';
 import { refusedMoves } from '../../rules/refusals.ts';
@@ -58,7 +60,7 @@ export const daylight: FrameHandler = {
     if (o.action === 'extraAction') {
       c.goto('act', { ...day, actionsLeft: day.actionsLeft + 1, mayCraft: false });
       c.emit({ type: 'named', seat, name: 'Extra action for a bird card' });
-      return discard(c, seat, subjectCard(o));
+      return spend(c, seat, subjectCard(o), ['bird']);
     }
     c.goto('act', {
       actionsLeft: day.actionsLeft - 1,
@@ -88,7 +90,7 @@ function takeAction(c: Ctx, seat: Seat, o: Option, param: Json | undefined) {
     case 'overwork':
       if (o.to?.at !== 'clearing') throw new Error(`${o.id} has no clearing`);
       c.emit({ type: 'named', seat, name: 'Overwork' });
-      discard(c, seat, subjectCard(o));
+      spend(c, seat, subjectCard(o), suitsOf(c, o.to.clearing));
       placePieces(c, seat, 'wood', o.to.clearing);
       return;
     default:
@@ -194,6 +196,7 @@ function overworkOptions(g: Game, seat: Seat): Option[] {
         subject: { type: 'card', card },
         from: { at: 'hand', seat },
         to: inClearing(at),
+        ...consequence(helperNote(g, seat, card, suitsOf(g, at))),
       })),
   );
 }
@@ -210,11 +213,15 @@ function cannotOverwork(g: Game, seat: Seat): Unavailable {
 
 /** Law 6.5: a bird card for one more action, at any time between actions. Only birds will do (2.1.1.2). */
 function extraActions(g: Game, seat: Seat): Choices {
-  const isBird = (card: CardId) => getCard(card).suit === 'bird';
+  const isBird = (card: CardId) => matchesSuit(g, card, 'bird');
   const hand = { zone: 'hand', seat } as const;
   const options = cardOptions(handOf(g, seat).filter(isBird), 'extraAction', 'Spend', hand, {
     zone: 'discard',
-  }).map((o) => ({ ...o, label: `${o.label} for an extra action` }));
+  }).map((o) => ({
+    ...o,
+    label: `${o.label} for an extra action`,
+    ...consequence(helperNote(g, seat, subjectCard(o), ['bird'])),
+  }));
   const none = { action: 'extraAction', reason: 'You have no bird cards.', lawRef: '6.5' };
   return { options, unavailable: options.length > 0 ? [] : [none] };
 }

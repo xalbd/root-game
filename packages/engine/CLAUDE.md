@@ -29,5 +29,6 @@ before writing a faction, card effect or trigger. It has a table of which rule u
 - `test/scene.ts` sets up a situation and answers decisions. `test/stubs` has made-up factions and cards that use every
   part of the engine.
 - `test/bots.test.ts` plays random games and checks after every step that nothing is lost, leaked or stuck. Add every new
-  faction there, together with the real ones. The made-up `rogue` is a Vagabond too, so never seat both.
+  faction to the `bots….test.ts` of its expansion, together with the real ones. One file runs on one core, so keep each
+  under two minutes: GitHub stops after 15. The made-up `rogue` is a Vagabond too, so never seat both.
 - For a risky rule, break the code and see a test fail.

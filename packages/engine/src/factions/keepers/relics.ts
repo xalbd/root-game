@@ -269,6 +269,11 @@ export const trophyPoints = (g: Game, seat: Seat, by: Seat, removal: Removal) =>
   reason: 'Prized Trophies',
 });
 
+const ONE: Record<Relic, string> = { figure: 'the figure', tablet: 'the tablet', jewelry: 'the jewelry' };
+function inWords(name: string): string {
+  const { relic, value } = parse(name);
+  return value === null ? ONE[relic] : `${ONE[relic]} worth ${value}`;
+}
 type Trophies = { by: Seat; owner: Seat; names: string[] };
 export const trophyTriggers = (g: Game, seat: Seat, removal: Removal): Trigger[] =>
   [...g.s.seats.keys()].flatMap((by) => {
@@ -295,10 +300,7 @@ export const trophy: FrameHandler = {
       seat: by,
       kind: 'keepers.trophy',
       lawRef: '15.2.5',
-      prompt:
-        names.length === 1
-          ? 'Choose a forest for the relic.'
-          : `Choose a forest for the next of ${names.length} relics.`,
+      prompt: `Choose a forest for ${inWords(name)}${names.length === 1 ? '.' : `, the next of ${names.length} relics.`}`,
       options: mapOf(c).forests.map(({ id }) => ({
         id: `trophy:${id}`,
         action: 'placeRelic',

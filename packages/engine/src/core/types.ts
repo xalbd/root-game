@@ -7,7 +7,9 @@ export type ClearingId = string;
 export type ForestId = string;
 export type FactionId = string;
 export type Suit = 'fox' | 'rabbit' | 'mouse';
-export type CardSuit = Suit | 'bird';
+/** A clearing can also be a frog one, whatever is printed on it (Law 16.2.1.1). */
+export type ClearingSuit = Suit | 'frog';
+export type CardSuit = ClearingSuit | 'bird';
 export type Phase = 'birdsong' | 'daylight' | 'evening';
 export type Json = null | boolean | number | string | Json[] | { [key: string]: Json };
 
@@ -26,6 +28,8 @@ export type Location = { at: 'clearing'; clearing: ClearingId } | { at: 'forest'
 export type Zone =
   | { zone: 'deck' }
   | { zone: 'discard' }
+  /** The discard pile for frog cards (Law 16.2.3). Only `bottom` when a card goes there. */
+  | { zone: 'pond'; bottom?: true }
   /** Dominance cards beside the map (Law 3.3.3). */
   | { zone: 'available' }
   | { zone: 'hand'; seat: Seat }
@@ -112,6 +116,8 @@ export interface GameState {
   /** Top of the deck is the last element. */
   deck: CardId[];
   discard: CardId[];
+  /** Discarded frog cards, top last (Law 16.2.3). Only if somebody brought frog cards. */
+  pond?: CardId[];
   available: CardId[];
   hands: CardId[][];
   rng: RngState;
@@ -135,10 +141,15 @@ export interface Frame {
 
 export type Item = 'boot' | 'bag' | 'crossbow' | 'hammer' | 'sword' | 'tea' | 'coins' | 'torch';
 /** One entry per crafting piece needed. */
-export type CraftCost = (Suit | 'any')[];
+export type CraftCost = (ClearingSuit | 'any')[];
 
-export type CardInfo = { id: CardId; name: string; suit: CardSuit; text: string } & (
-  | { kind: 'ambush' }
+export type CardInfo = {
+  id: CardId;
+  name: string;
+  suit: CardSuit;
+  text: string;
+} /** One that `sinks` goes to the bottom of the Pond once played. */ & (
+  | { kind: 'ambush'; sinks?: true }
   | { kind: 'dominance' }
   | { kind: 'item'; cost: CraftCost; item: Item; points: number }
   /** `effect` is the same for identical copies. Lasting effects stay in the play area (Law 4.1.3). */

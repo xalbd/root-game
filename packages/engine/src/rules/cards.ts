@@ -1,9 +1,9 @@
 import { getCard } from '../content/index.ts';
 import type { Option, Place } from '../core/decisions.ts';
-import type { Ctx, FrameHandler } from '../core/module.ts';
-import type { CardId, Json, Seat, Zone } from '../core/types.ts';
+import type { Ctx, FrameHandler, Game } from '../core/module.ts';
+import type { CardId, CardSuit, Json, Seat, Zone } from '../core/types.ts';
 import { factionOf } from './hooks.ts';
-import { handOf } from './queries.ts';
+import { frogHelper, handOf, isOfSuit } from './queries.ts';
 
 export const HAND_LIMIT = 5;
 
@@ -14,9 +14,58 @@ export function drawInto(c: Ctx, to: Zone): CardId | null {
   c.emit({ type: 'cardMoved', card, from: { zone: 'deck' }, to });
   return card;
 }
-export function drawCards(c: Ctx, seat: Seat, count = 1) {
-  for (let i = 0; i < count; i++) drawInto(c, { zone: 'hand', seat });
+/**
+ * With frog cards in the Pond, the player is asked where the first card comes from (Law 16.2.3.1), so the cards may only
+ * be there in your next step.
+ */
+export function drawCards(c: Ctx, seat: Seat, count = 1, to: Zone = { zone: 'hand', seat }) {
+  if (count <= 0) return;
+  if (c.s.pond?.length) return c.push('draw', 'ask', { seat, count, to } satisfies Draw);
+  for (let i = 0; i < count; i++) drawInto(c, to);
 }
+type Draw = { seat: Seat; count: number; to: Zone };
+export const drawFrame: FrameHandler = {
+  enter(c, f) {
+    const { seat, count, to } = f.data as Draw;
+    const top = c.s.pond?.at(-1);
+    if (top === undefined) {
+      c.pop();
+      return drawCards(c, seat, count, to);
+    }
+    const first = count > 1 ? `the first of your ${count} cards` : 'your card';
+    c.ask({
+      seat,
+      kind: 'card.draw',
+      lawRef: '16.2.3.1',
+      prompt: `Draw ${first} from the deck, or ${getCard(top).name} from the Pond?`,
+      options: [
+        {
+          id: 'deck',
+          action: 'drawFromDeck',
+          label: 'Draw from the deck',
+          from: { at: 'deck' },
+          to: placeOf(to),
+        },
+        {
+          id: 'pond',
+          action: 'drawFromPond',
+          label: `Draw ${getCard(top).name}`,
+          subject: { type: 'card', card: top },
+          from: { at: 'pond' },
+          to: placeOf(to),
+        },
+      ],
+      unavailable: [],
+    });
+  },
+  answer(c, f, _d, o) {
+    const { count, to } = f.data as Draw;
+    c.pop();
+    const fromPond = o.id === 'pond';
+    if (fromPond) c.emit({ type: 'cardMoved', card: subjectCard(o), from: { zone: 'pond' }, to });
+    for (let i = fromPond ? 1 : 0; i < count; i++) drawInto(c, to);
+  },
+};
 
 /**
  * Spend or discard a card (Law 21.5, 21.31), from the hand unless you say otherwise. A dominance card always ends
@@ -25,6 +74,36 @@ export function drawCards(c: Ctx, seat: Seat, count = 1) {
 export function discard(c: Ctx, seat: Seat, card: CardId, from: Zone = { zone: 'hand', seat }) {
   c.emit({ type: 'cardMoved', card, from, to: { zone: 'discard' } });
 }
+
+/** Whether a frog card is only good for these suits thanks to another card, which `spend` and `reveal` then discard. */
+const needsHelper = (card: CardId, suits: readonly CardSuit[]) =>
+  getCard(card).suit === 'frog' && !suits.some((suit) => isOfSuit(card, suit));
+/** Call it after the card has gone. `suits` are those that it could be used for. */
+export function useHelper(c: Ctx, seat: Seat, card: CardId, suits: readonly CardSuit[]) {
+  const helper = needsHelper(card, suits) ? frogHelper(c, seat) : null;
+  if (helper) discard(c, seat, helper, { zone: 'play', seat });
+}
+/** Spend a card for its suit, after `matchesSuit` or `matchesClearing`. */
+export function spend(c: Ctx, seat: Seat, card: CardId, suits: readonly CardSuit[], from?: Zone) {
+  discard(c, seat, card, from);
+  useHelper(c, seat, card, suits);
+}
+/** Reveal a card for its suit, in a pile of the faction. */
+export function reveal(c: Ctx, seat: Seat, card: CardId, suits: readonly CardSuit[], to: Zone) {
+  giveCard(c, seat, card, to);
+  useHelper(c, seat, card, suits);
+}
+/** What a player should know about an option that uses a card for one of these suits. */
+export function helperNote(g: Game, seat: Seat, card: CardId, suits: readonly CardSuit[]): string[] {
+  const helper = needsHelper(card, suits) ? frogHelper(g, seat) : null;
+  return helper
+    ? [`${getCard(card).name} counts as another suit, and ${getCard(helper).name} is discarded.`]
+    : [];
+}
+
+/** For an option without any other consequences. */
+export const consequence = (notes: string[]): Pick<Option, 'consequences'> =>
+  notes.length > 0 ? { consequences: notes } : {};
 
 /** From one hand to another, or into a pile. Only giver and receiver see it, unless the pile is open. */
 export function giveCard(c: Ctx, from: Seat, card: CardId, to: Zone) {

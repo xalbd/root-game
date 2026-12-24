@@ -1,10 +1,10 @@
 import {
   type CardId,
+  type ClearingSuit,
   findCard,
   type HeldItem,
   type PlayerView,
   type SeatView,
-  type Suit,
 } from '@root/engine';
 import { useState } from 'react';
 import { factionUi } from '../factions/index.ts';
@@ -12,7 +12,7 @@ import type { PanelProps, ScoreRow } from '../factions/types.ts';
 import { type Picks, thingOf } from '../lib/choose.ts';
 import { seatSpot } from '../lib/drop.ts';
 import { alliesOf, goalOf } from '../lib/goal.ts';
-import { itemName, type Names, signed, suitName } from '../lib/names.ts';
+import { count, itemName, type Names, signed, suitName } from '../lib/names.ts';
 import { nearWin, wayToWin } from '../lib/nearWin.ts';
 import { pointsAt } from '../lib/pointedAt.ts';
 import { gesture, useRoom } from '../lib/store.ts';
@@ -295,10 +295,25 @@ export function SeatFacts({
         </p>
       )}
       {/* The same for everybody, so that players can be compared. */}
-      <div data-facts="" className="-mx-1.5 flex items-center gap-3 bg-track px-1.75 py-0.5">
+      <div
+        data-facts=""
+        // All four suits only just fit on the line.
+        data-tight={SUITS.every((suit) => (seat.crafting[suit] ?? 0) > 0) || undefined}
+        className="-mx-1.5 flex items-center gap-3 bg-track px-1.75 py-0.5"
+      >
         <Facts>
           <Fact label="Hand" title="Cards in hand" icon={<CardIcon />}>
             {seat.handCount}
+            {seat.frogsInHand !== undefined && seat.frogsInHand > 0 && (
+              <span
+                className="ml-1 inline-flex items-center gap-0.5 align-[0.05em] text-xs leading-4 font-semibold"
+                title={`${count(seat.frogsInHand, 'frog card')} among them. Their back is different, so everybody can tell.`}
+              >
+                <SuitIcon suit="frog" className="size-4" />
+                {seat.frogsInHand}
+                <span className="sr-only"> of them frog cards</span>
+              </span>
+            )}
             {shown > 0 && <span className="ml-1 text-xs font-semibold">+{shown} revealed</span>}
           </Fact>
           <Fact label="Rules" title="Clearings ruled" icon={<CrownIcon />}>
@@ -410,15 +425,16 @@ function Gain({ score }: { score: number }) {
   );
 }
 
-const SUITS: Suit[] = ['fox', 'rabbit', 'mouse'];
+const SUITS: ClearingSuit[] = ['fox', 'rabbit', 'mouse', 'frog'];
 export function Power({ crafting }: { crafting: SeatView['crafting'] }) {
   const some = SUITS.filter((suit) => (crafting[suit] ?? 0) > 0);
   if (some.length === 0) return <>none</>;
+  const isTight = some.length === SUITS.length;
   return (
-    <span className="flex gap-1.5">
+    <span className={`flex ${isTight ? 'gap-0.75' : 'gap-1.5'}`}>
       {some.map((suit) => (
         <span key={suit} className="inline-flex items-center gap-0.5">
-          <SuitIcon suit={suit} className="size-4.5" />
+          <SuitIcon suit={suit} className={isTight ? 'size-4' : 'size-4.5'} />
           <span className="sr-only">{suitName(suit)} </span>
           <span className="text-base leading-5 font-bold">{crafting[suit]}</span>
         </span>

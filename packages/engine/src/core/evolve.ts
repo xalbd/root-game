@@ -13,11 +13,16 @@ export function evolve(rules: Rules, s: GameState, e: GameEvent): void {
       return;
     case 'cardMoved':
       take(cardsIn(s, e.from), e.card, e.from.zone);
-      cardsIn(s, e.to).push(e.card);
+      if (e.to.zone === 'pond' && e.to.bottom) cardsIn(s, e.to).unshift(e.card);
+      else cardsIn(s, e.to).push(e.card);
       return;
     case 'deckShuffled':
       s.deck = [...e.order];
       s.discard = [];
+      if (s.pond) s.pond = []; // 16.2.3.2
+      return;
+    case 'pondOpened':
+      s.pond = [...e.cards];
       return;
     case 'pileFilled':
       cardsIn(s, { zone: 'pile', seat: e.seat, pile: e.pile }).push(...e.cards);
@@ -161,6 +166,9 @@ function cardsIn(s: GameState, z: Zone): CardId[] {
       return s.deck;
     case 'discard':
       return s.discard;
+    case 'pond':
+      if (!s.pond) throw new Error('there is no pond');
+      return s.pond;
     case 'available':
       return s.available;
     case 'hand': {

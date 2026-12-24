@@ -1,4 +1,12 @@
-import type { ClearingId, ClearingView, MapInfo, PieceView, PlayerView, Seat } from '@root/engine';
+import type {
+  ClearingId,
+  ClearingSuit,
+  ClearingView,
+  MapInfo,
+  PieceView,
+  PlayerView,
+  Seat,
+} from '@root/engine';
 import type { KeyboardEvent, SVGProps } from 'react';
 import { factionUi } from '../factions/index.ts';
 import { clearingThing, thingOf } from '../lib/choose.ts';
@@ -105,6 +113,7 @@ export function Clearing({
   const winsBy = goal?.isMet && goal.ruled.includes(clearing.id);
   const label = [
     names.clearing(clearing.id),
+    clearing.suits && `counts as ${clearing.suits.join(' and ')}`,
     present.length ? present.join('. ') : 'no pieces',
     clearing.ruler === null ? 'no one rules' : `${names.seat(clearing.ruler)} rules`,
     winsBy && 'this may win them the game by dominance',
@@ -155,7 +164,8 @@ export function Clearing({
       <Ground
         id={clearing.id}
         grow={winsBy ? -13 : rulerLook ? -9.5 : -4}
-        fill={`var(--color-ground-${clearing.suit})`}
+        // Law 16.2.1.1: a Militant enclave covers the suit.
+        fill={`var(--color-ground-${covering(clearing) ?? clearing.suit})`}
       />
       {/* Trodden in the middle, where the light falls. */}
       <Ground id={clearing.id} grow={-20} fill="var(--color-trodden)" />
@@ -214,7 +224,8 @@ export function Clearing({
       {aside && !dropping && (
         <Ground id={clearing.id} grow={3} fill="#141a14" opacity={0.35} pointerEvents="none" />
       )}
-      <SuitLabel place={place} />
+      <SuitLabel place={place} isCovered={covering(clearing) !== null} />
+      <OtherSuits clearing={clearing} />
       {ruler && (
         <g transform={`translate(${-LEFT - 5} ${TOP - 3}) scale(1.18)`}>
           <RulerShield faction={ruler.faction} winsBy={winsBy} />
@@ -461,6 +472,8 @@ function CardSpot({ name, faction }: { name: string; faction: string }) {
       <circle
         r={TOKEN / 2 + (dropping ? 9 : 0)}
         fill="transparent"
+        // It lies over the token, which may have to be picked up itself.
+        pointerEvents={dropping ? undefined : 'none'}
         stroke={dropping ? '#1c1c1c' : 'none'}
         strokeWidth={dropping === 'over' ? 8 : 5}
       />
@@ -520,20 +533,42 @@ function Ruin() {
   );
 }
 
-function SuitLabel({ place: { id, suit } }: { place: Place }) {
+/** The suit that a clearing has instead of its own, or null. */
+const covering = ({ suit, suits }: ClearingView): ClearingSuit | null =>
+  suits && !suits.includes(suit) ? (suits[0] ?? null) : null;
+
+const labelWidth = (number: string) => 43 + number.length * 14;
+/** What else it counts as, beside its name. Its name stays as printed, because that says which clearing it is. */
+function OtherSuits({ clearing: { id, suit, suits = [] } }: { clearing: ClearingView }) {
+  return suits
+    .filter((other) => other !== suit)
+    .map((other, i) => (
+      <g
+        key={other}
+        data-counts-as={other}
+        transform={`translate(${LEFT - 4 + labelWidth(clearingNumber(id)) + 15 + i * 30} ${TOP})`}
+      >
+        <circle r={LABEL_HEIGHT / 2} fill={`var(--color-suit-${other})`} stroke="#1c1c1c" strokeWidth={2} />
+        <path d={suitPath(other)} transform="translate(-12 -12)" fill={`var(--color-on-${other})`} />
+      </g>
+    ));
+}
+
+function SuitLabel({ place: { id, suit }, isCovered }: { place: Place; isCovered: boolean }) {
   const number = clearingNumber(id);
   return (
     <g transform={`translate(${LEFT - 4} ${TOP})`} fill={`var(--color-on-${suit})`}>
       <rect
         y={-LABEL_HEIGHT / 2}
-        width={43 + number.length * 14}
+        width={labelWidth(number)}
         height={LABEL_HEIGHT}
         rx={LABEL_HEIGHT / 2}
         fill={`var(--color-suit-${suit})`}
         stroke="#1c1c1c"
         strokeWidth={2}
       />
-      <path d={suitPath(suit)} transform="translate(8 -12) scale(1)" />
+      <path d={suitPath(suit)} transform="translate(8 -12) scale(1)" opacity={isCovered ? 0.45 : 1} />
+      {isCovered && <path d="M7 12L33-12" stroke="#1c1c1c" strokeWidth={3.5} strokeLinecap="round" />}
       <text
         x={36}
         dominantBaseline="central"

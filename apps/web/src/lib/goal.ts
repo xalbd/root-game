@@ -1,4 +1,4 @@
-import { type ClearingId, getMap, type PlayerView, type SeatView, type Suit } from '@root/engine';
+import { type CardSuit, type ClearingId, getMap, type PlayerView, type SeatView } from '@root/engine';
 import { type Names, suitName } from './names.ts';
 
 /** `ruled` are the clearings that bring the player closer. */
@@ -9,6 +9,14 @@ export interface Goal {
   text: string;
   ruled: ClearingId[];
 }
+
+/** What has to be ruled to win by dominance. */
+export const dominanceNeeds = (suit: CardSuit): string =>
+  suit === 'bird'
+    ? 'two opposite corners'
+    : suit === 'frog'
+      ? 'two enclaves on the river'
+      : `three ${suit} clearings`;
 
 /** How far a player is towards winning by dominance (Law 3.3.1), or null for someone who scores points. */
 export function goalOf(seat: SeatView, view: PlayerView, names: Names): Goal | null {
@@ -30,8 +38,22 @@ export function goalOf(seat: SeatView, view: PlayerView, names: Names): Goal | n
       ruled: pairs.filter((ruled) => ruled.length === most).flat(),
     };
   }
-  const suit: Suit = victory.suit;
-  const ruled = view.clearings.filter((c) => c.suit === suit && c.ruler === seat.seat).map((c) => c.id);
+  const { suit } = victory;
+  const ruled = view.clearings
+    .filter((c) => (c.suits ?? [c.suit]).includes(suit) && c.ruler === seat.seat)
+    .map((c) => c.id);
+  if (suit === 'frog') {
+    // Law 16.2.2.1. Only an enclave makes a frog clearing.
+    const river = getMap(view.mapId).rivers.flat();
+    const enclaves = ruled.filter((id) => river.includes(id));
+    return {
+      short: 'River',
+      progress: `${enclaves.length} of 2`,
+      isMet: enclaves.length >= 2,
+      text: 'Wins by ruling two enclaves on the river at the start of their Birdsong',
+      ruled: enclaves,
+    };
+  }
   return {
     short: suitName(suit),
     progress: `${ruled.length} of 3`,

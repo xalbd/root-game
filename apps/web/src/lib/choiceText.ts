@@ -29,7 +29,15 @@ const ACTIONS: Record<string, string> = {
   formCoalition: 'Form a coalition',
   move: 'Move',
   battle: 'Battle',
+  sendAway: 'Send warriors away',
   give: 'Give a card',
+  drawFromDeck: 'Draw from the deck',
+  drawFromPond: 'Draw from the Pond',
+  militia: 'Turn or place an enclave',
+  assimilate: 'Remove an enclave',
+  'advocate-fox': 'Fox clearings',
+  'advocate-rabbit': 'Rabbit clearings',
+  'advocate-mouse': 'Mouse clearings',
 };
 /** Crafted cards that can be used have an action of their own, such as "use:tax-collector-fox-1". */
 export const usedCard = (action: string): CardId | null => {
@@ -79,6 +87,8 @@ export function placeName(p: Place, names: Names): string {
       return `${names.seat(p.seat)}'s supply`;
     case 'deck':
       return 'the deck';
+    case 'pond':
+      return 'the Pond';
     case 'discard':
       return 'the discard pile';
     case 'available':
@@ -293,7 +303,8 @@ export function choiceLabel(
     case 'target':
       return example.target === undefined ? 'Alone' : names.seat(example.target);
     case 'subject':
-      if (example.subject?.type === 'warrior' && example.action === 'move') return 'Warriors';
+      if (example.subject?.type === 'warrior' && ['move', 'sendAway'].includes(example.action))
+        return 'Warriors';
       return example.subject ? subjectName(example.subject, names) : example.label;
     case 'card':
       return example.note ?? (example.card === undefined ? example.label : names.card(example.card));

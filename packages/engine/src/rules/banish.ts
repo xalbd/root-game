@@ -31,7 +31,7 @@ export function askWhereTo(c: Ctx, b: Battle): boolean {
     options: places.map(
       (to): Option => ({
         id: `to:${to}`,
-        action: 'move',
+        action: 'sendAway',
         label: 'Send them there',
         subject: { type: 'warrior', seat: b.defender },
         from: inClearing(b.at),

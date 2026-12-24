@@ -1,5 +1,5 @@
 import type { BattleForecast, NamedHits, Seat } from '@root/engine';
-import { count, join, type Names } from './names.ts';
+import { count, join, type Names, warriors } from './names.ts';
 
 const sum = (hits: NamedHits[]) => hits.reduce((n, h) => n + h.count, 0);
 
@@ -41,13 +41,11 @@ export function battleNotes(
     const range = rangeOf({ ...forecast, rolled: { ...forecast.rolled, attacker: rolled } }, 'attacker');
     return `If ${names.seat(seat)} fights with you, you deal ${rangeText(range)}.`;
   });
-  const forced = joins
-    ? [
-        joins.side === 'attacker'
-          ? `${count(joins.count, 'warrior')} of ${names.seat(joins.seat)} must fight for you.`
-          : `${count(joins.count, 'warrior')} of ${names.seat(joins.seat)} must defend ${them} too, and take hits last.`,
-      ]
-    : [];
+  const forced = (joins ?? []).map(({ side, count: n, seat }) =>
+    side === 'attacker'
+      ? `${warriors(n)} of ${names.seat(seat)} must fight for you.`
+      : `${warriors(n)} of ${names.seat(seat)} must defend ${them} too, and take hits last.`,
+  );
   const banishing = forecast.banishes
     ? [`Your hits move ${them}'s warriors to a clearing you choose. What they roll does nothing to you.`]
     : [];

@@ -184,6 +184,9 @@ Names in *italics* are hooks.
 | 15.3.3 Setup | `edgeOf`: clearings at the edge of the map |
 | 15.5.2 Retinue | an open pile for each column; the options of each card have ids of their own and a `note` that names it |
 | 15.5.2.2, 15.5.2.3 Losing a card | `consequences` say beforehand if a card will or may be lost |
+| **Lilypad Diaspora** 16.2.1 Enclaves | `suitsHere`: what a clearing counts as. Ask `isOfClearing`, `matchesClearing` or `suitsOf`, never the printed suit of the map |
+| 16.2.2.1.1 Enclave Defense | `addsDefenders`: several players can stand beside a defender |
+| 16.2.3 The Pond | `spend` and `reveal` in `rules/cards.ts` pay with a card, `drawCards` asks where the first comes from. `core/runtime.ts` sends discarded frog cards there |
 | **Twilight Council** 17.2.2 Assemblies | a token for each side, `assembly` and `governing` |
 | 17.2.3 Governors | *forbidsChanges*. Ask `mayChange` before a rule removes, takes or flips a piece outside of battle; `canPlace` and `readyCrafters` do so themselves |
 | 17.2.4 Entreating | *forOthers*, and *onTurnStart* to ask whoever it concerns |
@@ -225,4 +228,4 @@ each option on such tables, plays on at random until the turn is over (`choices.
 - `test/bot.ts` plays random games and checks after every step that no piece, card or item is lost, that nobody is sent
   a hidden card, and that the state survives saving. A failure prints its seed. They play on a small test map with test cards,
   and on the Autumn map with the base deck and every effect in `effects/index.ts`. Add new factions to
-  `test/bots.test.ts`.
+  the `test/bots….test.ts` of its expansion.

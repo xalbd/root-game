@@ -20,7 +20,9 @@ export function resultOf(seat: SeatView, view: PlayerView, names: Names): string
   const goal = goalOf(seat, view, names);
   if (!goal) return `${seat.score}`;
   if (seat.victory.type !== 'dominance') return goal.short;
-  const what = seat.victory.suit === 'bird' ? 'opposite corners' : `${seat.victory.suit} clearings`;
+  const { suit } = seat.victory;
+  const what =
+    suit === 'bird' ? 'opposite corners' : suit === 'frog' ? 'enclaves on the river' : `${suit} clearings`;
   // "4 of 3" says nothing.
   return `${goal.isMet ? goal.ruled.length : goal.progress} ${what}`;
 }

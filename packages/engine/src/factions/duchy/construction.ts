@@ -3,7 +3,7 @@ import type { Option, Refused } from '../../core/decisions.ts';
 import type { Ctx, Game } from '../../core/module.ts';
 import type { CardId, ClearingId, Json, Seat } from '../../core/types.ts';
 import { ruleAfter } from '../../rules/actions.ts';
-import { discard, giveCard } from '../../rules/cards.ts';
+import { consequence, helperNote, reveal, spend } from '../../rules/cards.ts';
 import { inClearing, movePieces, payPieces, placePieces } from '../../rules/pieces.ts';
 import {
   canPlace,
@@ -13,6 +13,7 @@ import {
   inSupply,
   matchesClearing,
   mayChange,
+  suitsOf,
   warriorsAt,
 } from '../../rules/queries.ts';
 import { because, cannotPlace, refusedPlaces } from '../../rules/refusals.ts';
@@ -57,6 +58,7 @@ export function buildOptions(g: Game, seat: Seat, by: Builder): Choices {
           from: { at: 'supply', seat },
           to: inClearing(at),
           card,
+          ...(by === 'assembly' && consequence(helperNote(g, seat, card, suitsOf(g, at)))),
         }),
       ),
     ),
@@ -83,10 +85,12 @@ export const refusedBuilds = (g: Game, seat: Seat, by: Builder): Refused[] =>
     }),
   );
 
-export function takeBuild(c: Ctx, seat: Seat, o: Option) {
+export function takeBuild(c: Ctx, seat: Seat, o: Option, by: Builder) {
   if (o.subject?.type !== 'piece' || o.card === undefined) throw new Error(`${o.id} is not a building`);
-  giveCard(c, seat, o.card, revealedZone(seat));
-  placePieces(c, seat, o.subject.name, placeOf(o));
+  const at = placeOf(o);
+  const own = getCard(o.card).suit;
+  reveal(c, seat, o.card, by === 'foremole' ? [own] : suitsOf(c, at), revealedZone(seat));
+  placePieces(c, seat, o.subject.name, at);
 }
 
 const DIG = '12.5.1.5';
@@ -118,6 +122,7 @@ export function digOptions(g: Game, seat: Seat): Choices {
           to: inClearing(at),
           card,
           ...party,
+          ...consequence(helperNote(g, seat, card, suitsOf(g, at))),
         }),
       ),
     );
@@ -139,7 +144,7 @@ export function takeDig(c: Ctx, seat: Seat, o: Option, param: Json | undefined) 
   if (o.card === undefined) throw new Error(`${o.id} has no card`);
   const at = placeOf(o);
   c.emit({ type: 'named', seat, name: 'Dig' });
-  discard(c, seat, o.card);
+  spend(c, seat, o.card, suitsOf(c, at));
   if (o.from?.at === 'clearing')
     payPieces(c, [{ seat, kind: 'token', name: TUNNEL, count: 1, at: o.from.clearing }]);
   placePieces(c, seat, TUNNEL, at);

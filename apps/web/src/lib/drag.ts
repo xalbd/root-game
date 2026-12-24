@@ -1,7 +1,7 @@
 import { create } from 'zustand';
-import { type Aim, aimAt, aimsAt, isBesideNumbers, isPointedAt, numberAt } from './aim.ts';
+import { type Aim, aimAt, aimsAt, isBesideNumbers, isFromMap, isPointedAt, numberAt } from './aim.ts';
 import { cardOfThing, stageOf, type Thing, thingOf } from './choose.ts';
-import { amountsOf, droppedOn, type Grab, type Spot, spotsFor } from './drop.ts';
+import { amountsOf, droppedOn, type Grab, isOnlyForBoard, type Spot, seatSpot, spotsFor } from './drop.ts';
 import { onItsWay } from './onItsWay.ts';
 import { gesture, openDecision, useRoom } from './store.ts';
 
@@ -268,6 +268,13 @@ export function listenForDrags(): () => void {
     if (target.closest('[data-drop^="clearing:"]') && isWaitingForButton()) return;
     useHeld.setState({ putAt: target.closest('[data-part="actions"]') ? null : at });
   };
+  /** A piece on the map that can only go to its player's board, such as a relic, says enough by itself. */
+  const goesToBoard = (grab: Grab): boolean => {
+    const decision = openDecision();
+    if (!decision || !isFromMap({ grab }) || !isOnlyForBoard(decision, grab)) return false;
+    gesture({ type: 'drop', ids: droppedOn(decision, grab, seatSpot(decision.seat)) });
+    return true;
+  };
   /** A click while something is held, or on something that can be. */
   const onPress = (e: PointerEvent, grab: Grab | null, start: Point) => {
     const at = { x: e.clientX, y: e.clientY };
@@ -309,6 +316,7 @@ export function listenForDrags(): () => void {
         return putBack();
       }
     }
+    if (grab && !canHold(held) && goesToBoard(grab)) return skipNextClick();
     // The click goes on, to say what else can be done with it.
     if (grab) pickUp(grab, start, at, null);
   };

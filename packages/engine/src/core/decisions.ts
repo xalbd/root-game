@@ -68,8 +68,8 @@ export interface BattleForecast {
   shields?: { attacker?: string | undefined; defender?: string | undefined };
   /** Whose warriors the attacker may treat as their own, and the most their die can then deal (Law 9.2.9.2.3). */
   helpers: { seat: Seat; rolled: number }[];
-  /** Whose warriors fight on a side, whether anyone wants it or not (Law 17.2.5). Counted in `rolled`. */
-  joins?: { seat: Seat; side: 'attacker' | 'defender'; count: number };
+  /** Whose warriors fight on a side, whether anyone wants it or not (Law 16.2.2.1.1, 17.2.5). Counted in `rolled`. */
+  joins?: { seat: Seat; side: 'attacker' | 'defender'; count: number }[];
   /** Hits move the defender's warriors and do nothing else, and the defender rolls none (Law 17.6.1.1). */
   banishes?: true;
   /** Whether the defender is allowed to play an ambush. Whether they hold one is nobody's business. */
@@ -111,6 +111,7 @@ export type Place =
   | { at: 'box'; seat: Seat; box: string }
   | { at: 'deck' }
   | { at: 'discard' }
+  | { at: 'pond' }
   | { at: 'available' };
 
 /** An action the player might expect but can't take now, and why. */

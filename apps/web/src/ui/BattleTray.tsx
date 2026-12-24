@@ -38,7 +38,13 @@ export function BattleTray({ view, names, latest, isBrief }: Props) {
       // Once the dice are rolled, what is left there would look like what they rolled with.
       force={
         battle && !rolls
-          ? forceOf(view, names, seat, at, (role === 'attacker' ? battle.ally : battle.guard) ?? null)
+          ? forceOf(
+              view,
+              names,
+              seat,
+              at,
+              role === 'attacker' ? [battle.ally ?? []].flat() : (battle.guards ?? []),
+            )
           : null
       }
       most={battle?.most[role]}
@@ -255,7 +261,7 @@ function Losses({
 }
 
 /** "3 warriors and 1 of Dot", or what a faction without warriors fights with. */
-function forceOf(view: PlayerView, names: Names, seat: Seat, at: ClearingId, ally: Seat | null): string {
+function forceOf(view: PlayerView, names: Names, seat: Seat, at: ClearingId, helpers: Seat[]): string {
   const here = view.clearings.find((c) => c.id === at)?.warriors ?? {};
   const own = view.seats.find((s) => s.seat === seat);
   const n = here[seat] ?? 0;
@@ -267,7 +273,7 @@ function forceOf(view: PlayerView, names: Names, seat: Seat, at: ClearingId, all
       ...(n > 1 ? [warriors(n - 1)] : []),
     ]);
   const force = (own && factionUi(own.faction).strength?.(own)) ?? led ?? warriors(n);
-  return ally === null ? force : `${force} and ${here[ally] ?? 0} of ${names.seat(ally)}`;
+  return join([force, ...helpers.map((x) => `${here[x] ?? 0} of ${names.seat(x)}`)]);
 }
 
 /** Why it isn't simply what was rolled. */

@@ -55,14 +55,7 @@ export function Forest({ id, at, ground, view, names, marks, onThing }: Props) {
     }),
     // The letter that is printed there lies under the tokens.
     ...(tokens.length > 0
-      ? [
-          <Letter
-            key="letter"
-            id={id}
-            x={(spots[0]?.x ?? 0) - TOKEN / 2}
-            y={(spots[0]?.y ?? 0) - TOKEN / 2}
-          />,
-        ]
+      ? [<ForestLetter key="letter" id={id} first={spots[0]} legal={marks.legal.has(thing)} />]
       : []),
     ...pawns.map(({ seat, faction }, i) => (
       <g
@@ -133,15 +126,29 @@ export function Forest({ id, at, ground, view, names, marks, onThing }: Props) {
   );
 }
 
-const Letter = ({ id, x, y }: { id: string } & Point) => (
-  <g transform={`translate(${x} ${y})`}>
-    <circle r={11} fill="var(--color-forest)" stroke="var(--color-on-forest)" strokeWidth={1.5} />
+/** Beside the first of the tokens in a forest. */
+export const ForestLetter = ({
+  id,
+  first = { x: 0, y: 0 },
+  legal = false,
+}: {
+  id: string;
+  first?: Point | undefined;
+  legal?: boolean;
+}) => (
+  <g transform={`translate(${first.x - TOKEN / 2} ${first.y - TOKEN / 2})`} pointerEvents="none">
+    <circle
+      r={legal ? 13 : 11}
+      fill={legal ? 'var(--color-can)' : 'var(--color-forest)'}
+      stroke={legal ? '#fff' : 'var(--color-on-forest)'}
+      strokeWidth={legal ? 2.5 : 1.5}
+    />
     <text
       textAnchor="middle"
       dominantBaseline="central"
       fontSize={15}
       fontWeight={700}
-      fill="var(--color-on-forest)"
+      fill={legal ? '#fff' : 'var(--color-on-forest)'}
     >
       {id}
     </text>

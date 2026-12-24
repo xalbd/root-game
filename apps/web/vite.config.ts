@@ -15,6 +15,11 @@ export default defineConfig(({ mode }) => {
         '/api': { target: env.ROOT_API ?? 'http://localhost:8787', ws: true, changeOrigin: false },
       },
     },
-    test: { environment: 'jsdom', include: ['src/**/*.test.{ts,tsx}'] },
+    test: {
+      environment: 'jsdom',
+      include: ['src/**/*.test.{ts,tsx}'],
+      // Whole games take some seconds, and several times that while other files keep every core busy.
+      testTimeout: 30_000,
+    },
   };
 });

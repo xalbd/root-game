@@ -4,7 +4,7 @@ import type { GameEvent } from './events.ts';
 import { evolve } from './evolve.ts';
 import type { Ctx, FrameHandler, Game, Rules } from './module.ts';
 import { nextInt, shuffled } from './rng.ts';
-import type { Frame, GameState, Json, Seat } from './types.ts';
+import type { CardId, Frame, GameState, Json, Seat } from './types.ts';
 
 export type StepError = 'stale' | 'not-your-decision' | 'illegal-option' | 'illegal-param';
 export type StepResult =
@@ -35,7 +35,7 @@ function frameOf(s: GameState, d: PendingDecision): Frame {
 function context({ s, events, version, rules }: Run, frame: Frame): Ctx {
   const emit = (event: GameEvent) => {
     if (s.winners.length > 0) return;
-    const e = toAvailable(toDiscards(s, rules, event));
+    const e = toAvailable(toPond(s, toDiscards(s, rules, event)));
     evolve(rules, s, e);
     events.push(e);
     if (e.type === 'cardMoved') refillDeck(s, emit);
@@ -84,7 +84,7 @@ function foretold(g: Game, who: Seat, o: Option): Option {
 
 /** Law 10.2.6. Done here for the same reason as below. What leaves that pile again is discarded for good. */
 function toDiscards(s: GameState, rules: Rules, e: GameEvent): GameEvent {
-  if (e.type !== 'cardMoved' || e.to.zone !== 'discard') return e;
+  if (e.type !== 'cardMoved' || e.to.zone !== 'discard' || goesToPond(s, e.card)) return e;
   const { from } = e;
   for (const [seat, { faction }] of s.seats.entries()) {
     const pile = rules.factions[faction]?.takesDiscards;
@@ -94,17 +94,28 @@ function toDiscards(s: GameState, rules: Rules, e: GameEvent): GameEvent {
   return e;
 }
 
+/** Law 16.2.3, also instead of the pile of Law 10.2.6. */
+const goesToPond = (s: GameState, card: CardId) => s.pond !== undefined && findCard(card)?.suit === 'frog';
+function toPond(s: GameState, e: GameEvent): GameEvent {
+  return e.type === 'cardMoved' && e.to.zone === 'discard' && goesToPond(s, e.card)
+    ? { ...e, to: { zone: 'pond' } }
+    : e;
+}
+
 /** Law 3.3.3. Done here, so that no rule can put a dominance card in the discard pile by another way. */
 function toAvailable(e: GameEvent): GameEvent {
-  return e.type === 'cardMoved' && e.to.zone === 'discard' && findCard(e.card)?.kind === 'dominance'
+  return e.type === 'cardMoved' &&
+    (e.to.zone === 'discard' || e.to.zone === 'pond') &&
+    findCard(e.card)?.kind === 'dominance'
     ? { ...e, to: { zone: 'available' } }
     : e;
 }
 
-/** Law 2.1: as soon as the deck is empty and there is a discard pile, that becomes the new deck. */
+/** Law 2.1: as soon as the deck is empty and there is a discard pile, that becomes the new deck, with the Pond (16.2.3.2). */
 function refillDeck(s: GameState, emit: (e: GameEvent) => void) {
-  if (s.deck.length > 0 || s.discard.length === 0) return;
-  const [order, rng] = shuffled(s.rng, s.discard);
+  const cards = [...s.discard, ...(s.pond ?? [])];
+  if (s.deck.length > 0 || cards.length === 0) return;
+  const [order, rng] = shuffled(s.rng, cards);
   s.rng = rng;
   emit({ type: 'deckShuffled', order });
 }

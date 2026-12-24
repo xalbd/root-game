@@ -1,13 +1,22 @@
-import { getClearing } from './content/index.ts';
+import { findCard, getClearing } from './content/index.ts';
 import type { FactionEvent, GameEvent, PublicEvent } from './core/events.ts';
 import type { BattleSide, FactionModule, Game, Rules } from './core/module.ts';
 import type { BattleView, PieceView, PlayerView, SeatView } from './core/playerView.ts';
-import type { ClearingId, FactionId, GameState, Seat, Zone } from './core/types.ts';
+import type { CardId, ClearingId, FactionId, GameState, Seat, Zone } from './core/types.ts';
 import { rules as appRules } from './game.ts';
 import { activatedAt, craftingPower } from './rules/craft.ts';
 import { factionOf } from './rules/hooks.ts';
 import { battleIn, maxRolled, totalHits } from './rules/inBattle.ts';
-import { at, clearingsOf, handOf, mapOf, rulerOf, suitsOf, warriorsAt } from './rules/queries.ts';
+import {
+  at,
+  clearingsOf,
+  handOf,
+  mapOf,
+  printedSuit,
+  rulerOf,
+  suitsOf,
+  warriorsAt,
+} from './rules/queries.ts';
 
 /**
  * What one viewer may know. This is an allow-list: name each public field here, and never copy state across
@@ -19,7 +28,8 @@ export function viewFor(s: GameState, viewer: Seat | null, rules: Rules = appRul
     const { warriors, buildings, tokens, ruin } = at(g, id);
     return {
       id,
-      suit: suitsOf(g, id)[0] as PlayerView['clearings'][number]['suit'],
+      suit: printedSuit(g, id),
+      ...suitsNow(g, id),
       warriors: { ...warriors },
       buildings: piecesAt(g, id, buildings, viewer),
       tokens: piecesAt(g, id, tokens, viewer),
@@ -50,7 +60,9 @@ export function viewFor(s: GameState, viewer: Seat | null, rules: Rules = appRul
     hand: viewer === null ? [] : [...handOf(g, viewer)],
     own: viewer === null ? null : (factionOf(g, viewer).secrets?.(g, viewer) ?? null),
     deckCount: s.deck.length,
+    ...(s.deck.slice(-1).some(isFrog) && { frogOnDeck: true as const }),
     discard: [...s.discard],
+    ...(s.pond && { pond: [...s.pond] }),
     available: [...s.available],
     battle: battleView(g),
     waitingOn: s.pending.map(({ seat, kind, lawRef }) => ({ seat, kind, lawRef })),
@@ -70,6 +82,13 @@ export function viewFor(s: GameState, viewer: Seat | null, rules: Rules = appRul
   };
 }
 
+const isFrog = (card: CardId) => findCard(card)?.suit === 'frog';
+/** Law 16.2.1.1. */
+function suitsNow(g: Game, id: ClearingId) {
+  const suits = suitsOf(g, id);
+  return suits.length === 1 && suits[0] === printedSuit(g, id) ? {} : { suits };
+}
+
 const forestsView = (forests: NonNullable<GameState['forests']>) =>
   Object.fromEntries(
     Object.entries(forests).map(([id, tokens]) => [id, tokens.map(({ seat, name }) => ({ seat, name }))]),
@@ -83,7 +102,10 @@ function piecesAt(
 ): PieceView[] {
   const activated = new Map<string, number>();
   return pieces.map(({ seat, name }) => {
-    const left = seat === g.s.turn.seat ? (activated.get(name) ?? activatedAt(g, name, id)) : 0;
+    const left =
+      seat === g.s.turn.seat
+        ? (activated.get(name) ?? activatedAt(g, factionOf(g, seat).pieces[name]?.craftsAs ?? name, id))
+        : 0;
     activated.set(name, left - 1);
     const face = factionOf(g, seat).faceOf?.(g, seat, name, id, seat === viewer);
     return { seat, name, ...(face && { face }), ...(left > 0 && { activated: true as const }) };
@@ -106,6 +128,7 @@ function seatView(g: Game, seat: Seat, viewer: Seat | null, clearingsRuled: numb
       boxes: Object.fromEntries(Object.entries(st.boxes).map(([box, kept]) => [box, { ...kept }])),
     }),
     handCount: handOf(g, seat).length,
+    ...(g.s.pond && { frogsInHand: handOf(g, seat).filter(isFrog).length }),
     ...(module.openHand && { hand: [...handOf(g, seat)] }),
     clearingsRuled,
     crafting: craftingPower(g, seat),
@@ -124,12 +147,12 @@ function seatView(g: Game, seat: Seat, viewer: Seat | null, clearingsRuled: numb
 function battleView(g: Game): BattleView | null {
   const b = battleIn(g);
   if (!b) return null;
-  const { attacker, defender, ally, guard, banishes, dice, sides } = b;
+  const { attacker, defender, ally, guards, banishes, dice, sides } = b;
   return {
     attacker,
     defender,
     ally,
-    ...(guard !== undefined && { guard }),
+    ...(guards && { guards: [...guards] }),
     ...(banishes && { banishes }),
     at: b.at,
     stage: g.s.stack.findLast((f) => f.kind === 'battle')?.step ?? '',
@@ -179,6 +202,7 @@ export function redactEvent(
       case 'pile':
         return seesPile(moduleAt(z.seat), z.pile, z.seat === viewer);
       case 'discard':
+      case 'pond':
       case 'available':
       case 'play':
         return true;
@@ -209,6 +233,7 @@ export function redactEvent(
       const event: FactionEvent = module.redact(e.event, viewer === e.seat);
       return { type: 'faction', seat: e.seat, faction: module.id, event };
     }
+    case 'pondOpened':
     case 'turnStarted':
     case 'phaseStarted':
     case 'startingClearing':

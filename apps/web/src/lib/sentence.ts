@@ -16,7 +16,10 @@ export function sentence(e: PublicEvent, names: Names, previous?: PublicEvent): 
       if (previous?.type === 'cardCrafted' && previous.card === e.card) return null;
       return cardSentence(e, names);
     case 'deckShuffled':
-      return 'The discard pile was shuffled into a new deck.';
+      // The deck that the frog cards go into, which the line before says.
+      return previous?.type === 'pondOpened' ? null : 'The discarded cards were shuffled into a new deck.';
+    case 'pondOpened':
+      return `The ${e.cards.length} frog cards were shuffled into the deck.`;
     case 'handShown': {
       const what = e.cards === null ? '' : `: ${e.cards.length ? join(e.cards.map(card)) : 'no cards'}`;
       return `${seat(e.seat)} showed ${seat(e.to)} their hand${what}.`;
@@ -298,6 +301,7 @@ function cardSentence(
     case 'hand':
       if (from.zone === 'hand') return `${seat(from.seat)} gave ${seat(to.seat)} ${what}.`;
       if (from.zone === 'discard') return `${seat(to.seat)} took ${what} from the discard pile.`;
+      if (from.zone === 'pond') return `${seat(to.seat)} took ${what} from the Pond.`;
       if (from.zone === 'available') return `${seat(to.seat)} took ${what} from beside the map.`;
       if (from.zone === 'pile' && from.seat === to.seat) return `${seat(to.seat)} took back ${what}.`;
       return `${seat(to.seat)} drew ${what}.${id === null || factionUi(names.faction(to.seat)).openHand ? '' : ' Only you see which.'}`;
@@ -324,8 +328,10 @@ function cardSentence(
         ? `${seat(from.seat)} returned ${what} to the deck.`
         : `${upper(what)} was returned to the deck.`;
     case 'discard':
+    case 'pond':
     case 'available': {
-      const rest = to.zone === 'available' ? ', and anyone can take it' : '';
+      const rest =
+        to.zone === 'available' ? ', and anyone can take it' : to.zone === 'pond' ? ' to the Pond' : '';
       if (!('seat' in from)) return `${upper(what)} was discarded${rest}.`;
       const source = from.zone === 'pile' ? ` from their ${pileName(from, names)}` : '';
       return `${seat(from.seat)} discarded ${what}${source}${rest}.`;
