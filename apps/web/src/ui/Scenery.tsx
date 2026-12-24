@@ -8,7 +8,6 @@ import {
   groves,
   isOnCliff,
   type Layout,
-  lakePoints,
   line,
   PATH_WIDTH,
   type Point,
@@ -16,11 +15,13 @@ import {
   pines,
   RIVER_WIDTH,
   rimTrees,
-  riverPoints,
   rocks,
   type Tree,
   turnedTrees,
+  waysOf,
 } from './boardGeometry.ts';
+import { lakePoints, riverCourses } from './boardWater.ts';
+import { Bridges, ClosedPaths, Floods } from './Ground.tsx';
 import { MapTitle } from './MapTitle.tsx';
 
 /** How much wider it is than what lies in it. */
@@ -38,11 +39,13 @@ export function Scenery({
   covered: string;
 }) {
   const forests = forestShapes(map, layout);
-  const river = riverPoints(map, layout);
-  const water = line(river);
+  const rivers = riverCourses(map, layout);
+  const water = rivers.map(line).join('');
   const lake = lakePoints(map, layout);
   const shore = lake.length > 0 ? `${line(lake)}z` : undefined;
-  const ways = map.paths.map(([a, b]) => line([layout.at(a), layout.at(b)])).join('');
+  const ways = waysOf(map)
+    .map(([a, b]) => line([layout.at(a), layout.at(b)]))
+    .join('');
   const crags = rocks(map, layout);
   const steep = cliffs(map, layout);
   // Those in front of one hide its foot.
@@ -111,13 +114,16 @@ export function Scenery({
       ].map(([side, dashes]) => (
         <path
           key={side}
-          d={line(beside(river, () => Number(side)))}
+          d={rivers.map((river) => line(beside(river, () => Number(side)))).join('')}
           stroke="var(--color-river-light)"
           strokeWidth={2}
           strokeDasharray={dashes}
         />
       ))}
-      <Paths paths={map.paths} layout={layout} />
+      <Floods map={map} layout={layout} />
+      <ClosedPaths map={map} layout={layout} />
+      <Paths paths={map.lines ?? map.paths} layout={layout} />
+      <Bridges map={map} layout={layout} />
       {steep.map((c) => (
         <Cliff key={c.y} {...c} />
       ))}
@@ -159,7 +165,7 @@ export function Scenery({
 }
 
 /** A rock with its light side to the left, hatched like the printed ones. */
-const Crag = ({ x, y, size }: Tree) => (
+export const Crag = ({ x, y, size }: Tree) => (
   <g transform={`translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(${size.toFixed(2)})`}>
     <path
       d="M-31 11L-27-2L-18-7L-13-19L-4-15L3-28L10-13L18-11L23 0L32 11Q0 17-31 11z"

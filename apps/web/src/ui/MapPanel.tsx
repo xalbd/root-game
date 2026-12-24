@@ -1,4 +1,4 @@
-import { type ClearingId, getMap, type PlayerView } from '@root/engine';
+import { type ClearingId, mapFor, type PlayerView } from '@root/engine';
 import type { PublicLogEntry } from '@root/protocol';
 import { useEffect, useRef } from 'react';
 import type { LoggedBattle } from '../lib/battle.ts';
@@ -40,7 +40,7 @@ export function MapPanel({
   changes,
 }: Props) {
   const asText = useMapAsText((s) => s.on);
-  const map = getMap(view.mapId);
+  const map = mapFor(view.mapId, view.terrain);
   const panel = useRef<HTMLElement>(null);
   const places = [...marks.legal].join();
   // On a phone, part of the map is out of sight. Bring up the middle of what can be chosen.

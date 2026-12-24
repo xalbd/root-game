@@ -100,7 +100,7 @@ export const namesFor = (s: Session) =>
   makeNames(
     roomFor(s, null).players,
     s.state.seats.map((x) => x.faction),
-    s.state.setup.map,
+    { mapId: s.state.setup.map, ...(s.state.terrain && { terrain: s.state.terrain }) },
   );
 
 export const decisionOf = (s: Session) => {

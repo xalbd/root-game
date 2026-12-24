@@ -79,10 +79,10 @@ export function Table({ room, view: current }: { room: RoomState; view: PlayerVi
       makeNames(
         room.players,
         view.seats.map((s) => s.faction),
-        view.mapId,
+        view,
         view.seats.flatMap((s) => s.items),
       ),
-    [room.players, view.seats, view.mapId],
+    [room.players, view],
   );
   /** Whose board beside the map says all it can. */
   const [expanded, setExpanded] = useState<Seat | null>(null);

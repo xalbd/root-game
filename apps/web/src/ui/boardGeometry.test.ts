@@ -1,4 +1,4 @@
-import { getMap } from '@root/engine';
+import { getMap, MAPS, type MapInfo, mapFor } from '@root/engine';
 import { describe, expect, test } from 'vitest';
 import {
   besideFirst,
@@ -12,7 +12,6 @@ import {
   forestGround,
   isOnCliff,
   LABEL_HEIGHT,
-  lakePoints,
   layoutFor,
   PATH_WIDTH,
   type Point,
@@ -20,29 +19,40 @@ import {
   RIVER_WIDTH,
   ranksOf,
   rimTrees,
-  riverPoints,
   rocks,
   spotFor,
   standOf,
+  waysOf,
 } from './boardGeometry.ts';
+import { lakePoints, riverCourses } from './boardWater.ts';
 
-const map = getMap('autumn');
+/** The others aren't fitted to a phone yet. There some of their clearings touch. */
+const isTuned = (map: MapInfo, narrow: boolean) => !narrow || map.id === 'autumn';
+/** The Marsh with every clearing under water that can be, one way and the other. */
+const flooded = (...ids: string[]) => mapFor('marsh', { suits: {}, flooded: ids });
+const BOARDS: [string, MapInfo, boolean][] = [
+  ...MAPS.filter((m) => m.id !== 'marsh').flatMap((m): [string, MapInfo, boolean][] => [
+    [`wide ${m.name}`, m, false],
+    [`narrow ${m.name}`, m, true],
+  ]),
+  ['wide Marsh', flooded('c7', 'c3', 'c5'), false],
+  ['other wide Marsh', flooded('c10', 'c14', 'c8'), false],
+  ['narrow Marsh', flooded('c7', 'c3', 'c5'), true],
+];
 const along = (a: Point, b: Point): Point[] =>
   Array.from({ length: 101 }, (_, i) => ({
     x: a.x + ((b.x - a.x) * i) / 100,
     y: a.y + ((b.y - a.y) * i) / 100,
   }));
 
-describe.each([
-  ['wide', false],
-  ['narrow', true],
-] as const)('the %s Autumn board', (_, narrow) => {
+describe.each(BOARDS)('the %s board', (_, map, narrow) => {
   const layout = layoutFor(map, narrow);
   const clearings = map.clearings.map((c) => ({ id: c.id, ...layout.at(c.id) }));
-  const paths = map.paths.map(([a, b]) => ({ a, b, points: along(layout.at(a), layout.at(b)) }));
+  const paths = waysOf(map).map(([a, b]) => ({ a, b, points: along(layout.at(a), layout.at(b)) }));
 
   test('has the shape of its screen', () => {
-    expect(layout.width / layout.height).toBeCloseTo(narrow ? 0.68 : 1.47, 1);
+    const wide = map.id === 'marsh' ? 1.49 : 1.47;
+    expect(layout.width / layout.height).toBeCloseTo(narrow ? (isTuned(map, narrow) ? 0.68 : 0.64) : wide, 1);
   });
   test('keeps every clearing on the board and apart from the others', () => {
     for (const c of clearings) {
@@ -54,7 +64,9 @@ describe.each([
         if (other === c) continue;
         const gapX = Math.abs(c.x - other.x) - CLEARING.width;
         const gapY = Math.abs(c.y - other.y) - CLEARING.height - LABEL_HEIGHT / 2;
-        expect(Math.max(gapX, gapY), `${c.id} and ${other.id}`).toBeGreaterThan(5);
+        expect(Math.max(gapX, gapY), `${c.id} and ${other.id}`).toBeGreaterThan(
+          isTuned(map, narrow) ? 5 : -25,
+        );
       }
     }
   });
@@ -66,32 +78,32 @@ describe.each([
         expect(gap, `${a}-${b} past ${c.id}`).toBeGreaterThan(PATH_WIDTH / 2 + 2);
       }
     }
-    const river = riverPoints(map, layout);
-    const onRiver = new Set(map.rivers.flat());
-    for (const c of clearings.filter((x) => !onRiver.has(x.id))) {
-      river.slice(1).forEach((p, i) => {
-        const gap = Math.min(...along(river[i] as Point, p).map((x) => distanceToClearing(x, c)));
-        expect(gap, `river past ${c.id}`).toBeGreaterThan(15);
-      });
-    }
+    const onRiver = new Set(getMap(map.id).rivers.flat());
+    for (const river of riverCourses(map, layout))
+      for (const c of clearings.filter((x) => !onRiver.has(x.id))) {
+        river.slice(1).forEach((p, i) => {
+          const gap = Math.min(...along(river[i] as Point, p).map((x) => distanceToClearing(x, c)));
+          expect(gap, `river past ${c.id}`).toBeGreaterThan(isTuned(map, narrow) ? 15 : 0);
+        });
+      }
   });
   test('has its lake beside the paths, and only behind the clearing at the mouth of the river', () => {
     const lake = lakePoints(map, layout);
     const gapTo = (points: (p: Point) => number) => Math.min(...lake.map(points));
-    for (const [a, b] of map.paths)
+    for (const [a, b] of waysOf(map))
       expect(
         gapTo((p) => distanceToLine(p, layout.at(a), layout.at(b))),
         `${a}-${b}`,
       ).toBeGreaterThan(PATH_WIDTH / 2 + 2);
     // A phone is too narrow for that: there it reaches a little way behind the next one.
-    for (const c of clearings.filter((x) => !narrow && x.id !== map.rivers.at(-1)?.[1]))
+    for (const c of clearings.filter((x) => !narrow && !(map.coast ?? ['c9']).includes(x.id)))
       expect(
         gapTo((p) => distanceToClearing(p, c)),
         c.id,
       ).toBeGreaterThan(8);
   });
   test('has room for an arrow along every path, pointing the right way', () => {
-    for (const [from, to] of map.paths) {
+    for (const [from, to] of waysOf(map)) {
       const [p, q] = [layout.at(from), layout.at(to)];
       const [a, b] = between(p, q);
       const along =
@@ -104,9 +116,9 @@ describe.each([
       const p = layout.forest(f);
       const gaps = [
         ...clearings.map((c) => distanceToClearing(p, c)),
-        ...map.paths.map(([a, b]) => distanceToLine(p, layout.at(a), layout.at(b)) - PATH_WIDTH / 2),
+        ...waysOf(map).map(([a, b]) => distanceToLine(p, layout.at(a), layout.at(b)) - PATH_WIDTH / 2),
         // A phone is too narrow for that.
-        ...(narrow ? [] : riverPoints(map, layout)).map(
+        ...(narrow ? [] : riverCourses(map, layout).flat()).map(
           (q) => Math.hypot(p.x - q.x, p.y - q.y) - RIVER_WIDTH / 2,
         ),
       ];
@@ -114,10 +126,12 @@ describe.each([
     }
   });
   test('marks each forest between its paths', () => {
+    // Law 25.6.2: the bridge leads over forests and doesn't divide them.
+    const ways = waysOf(map).filter((ends) => !ends.includes('bridge'));
     for (const { id } of map.forests) {
       const ground = forestGround(map, layout, id);
       const gaps = ground.flatMap((p) =>
-        map.paths.map(([a, b]) => distanceToLine(p, layout.at(a), layout.at(b)) - PATH_WIDTH / 2),
+        ways.map(([a, b]) => distanceToLine(p, layout.at(a), layout.at(b)) - PATH_WIDTH / 2),
       );
       expect(Math.min(...gaps), id).toBeGreaterThan(0);
     }
@@ -127,7 +141,7 @@ describe.each([
     expect(pines(map, layout)).toEqual(pines(map, layoutFor(map, narrow)));
     expect(rocks(map, layout).length).toBeGreaterThan(2);
     const steep = cliffs(map, layout);
-    expect(steep).toHaveLength(2);
+    expect(steep).toHaveLength(map.id === 'autumn' ? 2 : 0);
     expect(rocks(map, layout).some((r) => steep.some((c) => isOnCliff(r, c)))).toBe(false);
     const around = Map.groupBy(rimTrees(map, layout), (t) => t.suit);
     expect([...around.keys()].sort()).toEqual(['fox', 'mouse', 'rabbit']);

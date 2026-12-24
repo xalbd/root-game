@@ -9,7 +9,7 @@ import type { Deed } from '../lib/lastDeed.ts';
 import type { Names } from '../lib/names.ts';
 import type { Changes } from '../lib/recap.ts';
 import { useRoom } from '../lib/store.ts';
-import { campsIn, forestGround, type Layout, layoutFor, line } from './boardGeometry.ts';
+import { campsIn, forestGround, type Layout, layoutFor, line, wayBetween } from './boardGeometry.ts';
 import { campsRoom } from './Camps.tsx';
 import { Clearing } from './Clearing.tsx';
 import { Forest } from './Forest.tsx';
@@ -211,6 +211,9 @@ const OpenPaths = ({
   isOpen: (id: ClearingId) => boolean;
 }) => (
   <g strokeLinecap="round" fill="none">
-    <Paths paths={map.paths.filter((ends) => ends.every(isOpen))} layout={layout} />
+    <Paths
+      paths={map.paths.filter((ends) => ends.every(isOpen)).flatMap(([a, b]) => wayBetween(map, a, b))}
+      layout={layout}
+    />
   </g>
 );

@@ -9,12 +9,12 @@ import {
   type Suit,
 } from '@root/engine';
 import { thingOf } from '../lib/choose.ts';
+import { lakePoints, riverCourses } from './boardWater.ts';
+import type { Point } from './curves.ts';
+
+export { beside, line, type Point } from './curves.ts';
 
 /** Where everything on the board goes, in SVG units. A clearing is the same size in both layouts. */
-export interface Point {
-  x: number;
-  y: number;
-}
 export const CLEARING = { width: 186, height: 160 };
 /** The label with suit and number sits on the top edge, and sticks out by half of this. */
 export const LABEL_HEIGHT = 34;
@@ -226,29 +226,21 @@ export interface Layout {
   place: (p: Point) => Point;
   /** The letter of a forest, or the pawn in it. */
   forest: (f: MapInfo['forests'][number]) => Point;
+  /** Also of the `bends` of a map. */
   at: (id: ClearingId) => Point;
   /** Whether it is on the map, or only drawn beside its clearings. */
   isOnMap: (id: ClearingId) => boolean;
 }
 
-/** Where forests have the most room on a narrow screen. */
-const NARROW_FORESTS: Record<string, Record<string, Point>> = {
-  autumn: {
-    A: { x: 376, y: 136 },
-    B: { x: 180, y: 276 },
-    D: { x: 188, y: 496 },
-    E: { x: 668, y: 480 },
-    F: { x: 908, y: 480 },
-    G: { x: 400, y: 548 },
-  },
-};
+/** Of a map whose clearings are never as close to each other as they can be on the others. */
+const NARROW: Record<string, Point> = { autumn: { x: 0.65, y: 1.7 } };
 
 /**
  * Map data is drawn for a landscape board. On a narrow screen the same board is stretched into a portrait one, which
  * keeps every path and forest as it is while leaving text large enough to read.
  */
 export function layoutFor(map: MapInfo, narrow: boolean): Layout {
-  const stretch = narrow ? { x: 0.65, y: 1.7 } : { x: 1, y: 1 };
+  const stretch = narrow ? (NARROW[map.id] ?? { x: 0.74, y: 2 }) : { x: 1, y: 1 };
   const side = CLEARING.width / 2 + (narrow ? 6 : 16);
   const top = (CLEARING.height + LABEL_HEIGHT) / 2 + 8;
   const bottom = CLEARING.height / 2 + 10;
@@ -257,13 +249,14 @@ export function layoutFor(map: MapInfo, narrow: boolean): Layout {
   const [left, up] = [Math.min(...xs), Math.min(...ys)];
   const place = (p: Point) => ({ x: (p.x - left) * stretch.x + side, y: (p.y - up) * stretch.y + top });
   const end = place({ x: Math.max(...xs), y: Math.max(...ys) });
+  const spots = new Map(map.forests.map((f) => [f.id, narrow ? roomiest(map, f.id, place) : place(f)]));
   return {
     width: end.x + side,
     height: end.y + bottom,
     place,
-    forest: (f) => place((narrow && NARROW_FORESTS[map.id]?.[f.id]) || f),
+    forest: (f) => spots.get(f.id) as Point,
     at(id) {
-      const c = map.clearings.find((x) => x.id === id);
+      const c = map.clearings.find((x) => x.id === id) ?? map.bends?.[id];
       if (c) return place(c);
       const spot = OFF_MAP_SPOTS[map.id]?.[narrow ? 'narrow' : 'wide'];
       if (!spot) throw new Error(`no room for ${id} on this map`);
@@ -271,6 +264,27 @@ export function layoutFor(map: MapInfo, narrow: boolean): Layout {
     },
     isOnMap: (id) => map.clearings.some((c) => c.id === id),
   };
+}
+
+/** Where a forest has the most room for its letter, on a board whose shape isn't that of the map data. */
+function roomiest(map: MapInfo, id: string, place: Layout['place']): Point {
+  const at = (x: string) => place((map.clearings.find((c) => c.id === x) ?? map.bends?.[x]) as Point);
+  const outline = forestOutline(map, id).map(at);
+  const clearings = map.clearings.map((c) => place(c));
+  const [xs, ys] = [outline.map((p) => p.x), outline.map((p) => p.y)];
+  let best = { x: 0, y: 0, room: Number.NEGATIVE_INFINITY };
+  for (let x = Math.min(...xs); x < Math.max(...xs); x += 8)
+    for (let y = Math.min(...ys); y < Math.max(...ys); y += 8) {
+      if (!isInside({ x, y }, outline)) continue;
+      const room = Math.min(
+        ...clearings.map((c) => distanceToClearing({ x, y }, c)),
+        ...outline.map(
+          (p, i) => distanceToLine({ x, y }, p, outline[(i + 1) % outline.length] as Point) - PATH_WIDTH / 2,
+        ),
+      );
+      if (room > best.room) best = { x, y, room };
+    }
+  return best;
 }
 
 /** From the rim of one clearing to the rim of the other, or a short arrow between two that nearly touch. */
@@ -315,98 +329,26 @@ const OUTSIDE = 720;
 /** The items left to craft, between the first two clearings and above the path. A narrow map has no room for them. */
 export const SUPPLY = { x: 222, y: 7, step: 43, width: 7 * 43, height: 2 * 43, minWidth: 1000 };
 
-/** Places where the river would otherwise run behind a clearing that isn't on it. */
-const RIVER_BENDS: Record<string, Record<string, Point>> = {
-  autumn: { 'c11-c9': { x: 390, y: 528 } },
-};
-
-/**
- * Where the river ends, in map coordinates: the shore in the lower left corner of the printed map, from a bay between
- * two clearings at the left edge to another one at the lower edge.
- */
-const SHORES: Record<string, Point[]> = {
-  autumn: [
-    { x: -30, y: 452 },
-    { x: 18, y: 466 },
-    { x: 46, y: 498 },
-    { x: 40, y: 535 },
-    { x: 14, y: 566 },
-    { x: 60, y: 610 },
-    { x: 110, y: 690 },
-    { x: 180, y: 706 },
-    { x: 222, y: 690 },
-    { x: 256, y: 704 },
-    { x: 270, y: 735 },
-  ],
-};
-
-/** Still water with bays, or nothing on a map without a shore. It goes on around the board. */
-export function lakePoints(map: MapInfo, layout: Layout): Point[] {
-  const shore = SHORES[map.id]?.map(layout.place);
-  if (!shore) return [];
-  const [first, last] = [shore[0] as Point, shore.at(-1) as Point];
-  return [
-    { x: -OUTSIDE, y: first.y - 120 },
-    ...smooth([{ x: -160, y: first.y - 40 }, ...shore, { x: last.x + 40, y: layout.height + 160 }]),
-    { x: last.x + 120, y: layout.height + OUTSIDE },
-    { x: -OUTSIDE, y: layout.height + OUTSIDE },
-  ];
+/** Every path as it is drawn, with those that are closed or flooded: they enclose forests all the same. */
+export const waysOf = ({ paths, lines = paths, closed = [] }: MapInfo): MapInfo['paths'] => [
+  ...lines,
+  ...closed,
+];
+/** What is drawn for the path between two clearings, which may lead through bends of the map. */
+export function wayBetween(
+  { paths, lines = paths, bends = {} }: MapInfo,
+  from: string,
+  to: string,
+): MapInfo['paths'] {
+  const queue: [string, MapInfo['paths']][] = [[from, []]];
+  for (const [at, way] of queue)
+    for (const [a, b] of lines) {
+      const next = a === at ? b : b === at ? a : undefined;
+      if (next === to) return [...way, [a, b]];
+      if (next && bends[next] && !way.some((x) => x.includes(next))) queue.push([next, [...way, [a, b]]]);
+    }
+  return [];
 }
-
-/** How far it swings to each side of its course, and after how long it does so again. */
-const WINDING = { by: 8, every: 150 };
-
-/** The river as a line of closely spaced points, flowing onto the board and off it again. */
-export function riverPoints(map: MapInfo, layout: Layout): Point[] {
-  const [first] = map.rivers;
-  if (!first) return [];
-  const points = [layout.at(first[0])];
-  for (const [from, to] of map.rivers) {
-    const bend = RIVER_BENDS[map.id]?.[`${from}-${to}`];
-    if (bend) points.push(layout.place(bend));
-    points.push(layout.at(to));
-  }
-  const [source, mouth] = [points[0] as Point, points.at(-1) as Point];
-  const course = smooth([
-    { x: source.x + 140, y: -OUTSIDE },
-    { x: source.x + 60, y: -40 },
-    ...points,
-    { x: -40, y: mouth.y + 50 },
-    { x: -OUTSIDE, y: mouth.y + 190 },
-  ]);
-  return beside(course, (along) => WINDING.by * Math.sin((along / WINDING.every) * 2 * Math.PI));
-}
-
-const STEPS = 20;
-/** A smooth curve through all points (Catmull-Rom). */
-function smooth(points: Point[]): Point[] {
-  const at = (i: number) => points[Math.max(0, Math.min(points.length - 1, i))] as Point;
-  const along = (i: number, t: number, axis: 'x' | 'y') => {
-    const [p0, p1, p2, p3] = [at(i - 1)[axis], at(i)[axis], at(i + 1)[axis], at(i + 2)[axis]];
-    const bend = (2 * p0 - 5 * p1 + 4 * p2 - p3) * t ** 2 + (3 * p1 - p0 - 3 * p2 + p3) * t ** 3;
-    return p1 + ((p2 - p0) * t + bend) / 2;
-  };
-  return Array.from({ length: (points.length - 1) * STEPS + 1 }, (_, n) => {
-    const [i, t] = [Math.floor(n / STEPS), (n % STEPS) / STEPS];
-    return { x: along(i, t, 'x'), y: along(i, t, 'y') };
-  });
-}
-
-/** A line at some distance to the right of another one, which may change along the way. */
-export function beside(points: Point[], distance: (along: number) => number): Point[] {
-  let along = 0;
-  return points.map((p, i) => {
-    const [before, after] = [points[i - 1] ?? p, points[i + 1] ?? p];
-    along += Math.hypot(p.x - before.x, p.y - before.y);
-    const [dx, dy] = [after.x - before.x, after.y - before.y];
-    const d = distance(along) / (Math.hypot(dx, dy) || 1);
-    return { x: p.x - dy * d, y: p.y + dx * d };
-  });
-}
-
-/** A line through these points, as SVG has it. */
-export const line = (points: Point[]) =>
-  `M${points.map((p) => `${p.x.toFixed(1)} ${p.y.toFixed(1)}`).join('L')}`;
 
 export const forestShapes = (map: MapInfo, layout: Layout) =>
   map.forests.map((f) => ({
@@ -498,14 +440,16 @@ export interface Tree extends Point {
 
 /** What keeps trees away: paths and water. */
 function openGround(map: MapInfo, layout: Layout) {
-  const paths = map.paths.map(([a, b]) => [layout.at(a), layout.at(b)] as const);
-  const river = riverPoints(map, layout);
+  const paths = waysOf(map).map(([a, b]) => [layout.at(a), layout.at(b)] as const);
+  const rivers = riverCourses(map, layout);
   const lake = lakePoints(map, layout);
   return (p: Point, room: number) =>
     !isInside(p, lake) &&
     lake.every((b, i) => i === 0 || distanceToLine(p, lake[i - 1] as Point, b) > room) &&
     paths.every(([a, b]) => distanceToLine(p, a, b) > PATH_WIDTH / 2 + room) &&
-    river.every((b, i) => i === 0 || distanceToLine(p, river[i - 1] as Point, b) > RIVER_WIDTH / 2 + room);
+    rivers.every((river) =>
+      river.every((b, i) => i === 0 || distanceToLine(p, river[i - 1] as Point, b) > RIVER_WIDTH / 2 + room),
+    );
 }
 
 /** Outside of the forests, woods and bare earth take turns, as on the printed map. */

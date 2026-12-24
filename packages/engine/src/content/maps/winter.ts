@@ -48,13 +48,13 @@ export const winter: MapInfo = {
   // The river divides them like a path (25.2.1).
   forests: [
     { id: 'A', x: 545, y: 300, clearings: ['c1', 'c2', 'c3', 'c4', 'c7', 'c6'] },
-    { id: 'B', x: 180, y: 262, clearings: ['c1', 'c6', 'c5'] },
+    { id: 'B', x: 150, y: 229, clearings: ['c1', 'c6', 'c5'] },
     { id: 'C', x: 862, y: 330, clearings: ['c4', 'c8', 'c7'] },
     { id: 'D', x: 214, y: 480, clearings: ['c5', 'c6', 'c9'] },
     { id: 'E', x: 545, y: 510, clearings: ['c6', 'c7', 'c11', 'c10'] },
     { id: 'F', x: 858, y: 455, clearings: ['c7', 'c8', 'c12'] },
     { id: 'G', x: 270, y: 590, clearings: ['c6', 'c10', 'c9'] },
-    { id: 'H', x: 805, y: 540, clearings: ['c7', 'c12', 'c11'] },
+    { id: 'H', x: 812, y: 540, clearings: ['c7', 'c12', 'c11'] },
   ].map((f) => ({ ...f, ring: f.clearings })),
   inner: ['c6', 'c7'],
   opposites: [
