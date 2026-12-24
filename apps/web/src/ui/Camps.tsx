@@ -1,6 +1,7 @@
 import type { FactionId, MapInfo, PlayerView } from '@root/engine';
 import { factionUi } from '../factions/index.ts';
 import type { Thing } from '../lib/choose.ts';
+import { watchedPaths } from '../lib/hirelings.ts';
 import { join, type Names, warriors } from '../lib/names.ts';
 import { factionAt } from '../lib/seats.ts';
 import { type Camp, campsIn, type Layout, standOf } from './boardGeometry.ts';
@@ -32,10 +33,16 @@ const figuresOf = (view: PlayerView, camps: Camp[]): Figure[] =>
   });
 /** Where they are, from the letter of the forest. */
 export const campsRoom = (view: PlayerView, map: MapInfo, layout: Layout, id: string): CampRoom =>
-  campRoom(map, layout, id, {
-    figures: figuresOf(view, campsIn(view, id)).length,
-    ...othersIn(view, id),
-  });
+  campRoom(
+    map,
+    layout,
+    id,
+    {
+      figures: figuresOf(view, campsIn(view, id)).length,
+      ...othersIn(view, id),
+    },
+    watchedPaths(view),
+  );
 /** What else is in a forest. */
 export const othersIn = (view: PlayerView, id: string) => ({
   tokens: grouped(view.forests?.[id] ?? []),

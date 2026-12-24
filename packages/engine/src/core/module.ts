@@ -12,6 +12,7 @@ import type {
   HirelingId,
   Item,
   ItemPiece,
+  ItemZone,
   Json,
   LandmarkId,
   Location,
@@ -146,6 +147,8 @@ export interface Crafter {
   suits: ClearingSuit[];
   /** Where it is on the map, if it is there. */
   at?: ClearingId;
+  /** What it is, if it isn't one of the player's own pieces. */
+  name?: string;
 }
 
 /** A crafted card with an effect. Items need no module. */
@@ -225,10 +228,14 @@ export interface Hooks {
   forbidsChanges?(g: Game, self: Self, who: Seat, at: ClearingId): Forbidder | null;
   /** Whether `who` can't be battled here (Law 22). Asked of everybody. */
   forbidsBattle?(g: Game, self: Self, who: Seat, at: ClearingId): boolean;
+  /** Whoever attacks the owner has to spend a matching card first (Law 22.2), because of what has this name. */
+  tollToBattle?: string;
   /** Whether nobody else can remove the pieces of `who` here, not even outside of battle. Asked of everybody. */
   shelters?(g: Game, self: Self, who: Seat, at: ClearingId): boolean;
   /** What stops another seat from moving any piece out of here (Law 13.7.2), or null. A Slip ignores it (9.4.2). */
   forbidsLeaving?(g: Game, self: Self, who: Seat, at: ClearingId): Forbidder | null;
+  /** Nobody ever scores for removing the owner's buildings and tokens. */
+  isWorthless?: true;
   /** How much each of the owner's tokens counts towards rule. Without this, it doesn't. */
   tokensRule?: number;
   /** Clearings with the owner's crafting pieces are adjacent for them. */
@@ -261,10 +268,17 @@ export interface Hooks {
   itemBonus?: { points: number; reason: string };
   /** Its defending warriors go somewhere else than into the supply (Law 10.2.3). */
   keepsFallen?: true;
+  /** What the owner can craft with besides their own pieces. It is used up by it. */
+  extraCrafters?(g: Game, self: Self): Crafter[];
+  useCrafter?(c: Ctx, self: Self, id: string): void;
+  /** What the owner may do with a card that brought them an item, instead of discarding it. */
+  insteadOfDiscarding?(g: Game, self: Self, card: CardId): Pick<Trigger, 'kind' | 'step' | 'data'> | null;
   /** After another player, `who`, has crafted an item. */
   onOthersItem?(g: Game, self: Self, who: Seat): Trigger[];
   /** What the owner may do instead of drawing these cards into their hand, or null. */
   insteadOfDrawing?(g: Game, self: Self, count: number): Pick<Trigger, 'kind' | 'step' | 'data'> | null;
+  /** Takes an item from a ruin in a way of its own (Law 14.2.4). */
+  takesItem?(c: Ctx, seat: Seat, item: ItemPiece, from: ItemZone): void;
   /** Does something else with a crafted item than taking it for its points (Law 14.2.3). It is still in the supply. */
   onItemCrafted?(c: Ctx, self: Self, item: ItemPiece, printed: number): void;
   /** A dominance card joins another player instead of setting a goal of its own (Law 9.2.8). */
@@ -298,6 +312,8 @@ export interface Hooks {
    * be removed, and `b.fled` who goes already. The owner of the hook chooses one of the ways, and is asked again.
    */
   divertsHits?(g: Game, self: Self, b: Battle, lost: RemovedGroup[]): Diversion | null;
+  /** Takes hits in a way of its own (Law 22.2), besides whatever `absorbs` them. */
+  takesHits?(c: Ctx, self: Self, count: number): void;
   /** What can absorb hits, in the order the groups must be used up (Law 9.2.7, 9.2.9.2.4). */
   absorbs?(g: Game, self: Self, b: Battle): HitTarget[][];
   /** As defender: a matching card or the owner's own card can be spent to ambush for this many hits. */
@@ -313,6 +329,8 @@ export interface Hooks {
     repeats?: true;
     /** Empty if it can't be used now. */
     options(g: Game, self: Self, b: Battle): Option[];
+    /** For cards from the hand: what to say without one that fits, so that being asked tells nothing. */
+    askedAnyway?(g: Game, self: Self, b: Battle): string | null;
     /** Change `b.sides` with `addHits` and `ignoreHits`. */
     use(c: Ctx, self: Self, b: Battle, o: Option, param: Json | undefined): void;
   };
@@ -330,6 +348,7 @@ export interface Hooks {
   /** The same, but only once everything else that the removal set off is done. */
   afterRemoved?(g: Game, self: Self, r: Removal): Pick<Trigger, 'kind' | 'step' | 'data'> | null;
   onMoved?(g: Game, self: Self, m: Movement): Trigger[];
+  onPlaced?(g: Game, self: Self, p: Placement): Trigger[];
   /** Before the defender may ambush (Law 9.2.9.2.3). */
   onBattleStart?(g: Game, self: Self, b: Battle): Trigger[];
   /** Law 9.2.9.2.4. */
@@ -341,13 +360,13 @@ export interface Hooks {
 
   /**
    * What someone else should know before they choose this option, because of the owner. One whole sentence, or null.
-   * May only depend on what everyone knows. Only asked of factions.
+   * May only depend on what everyone knows. Only asked of factions and hirelings.
    */
   foretells?(g: Game, self: Self, who: Seat, o: Option): string | null;
 
   /**
    * What another player may do because of this faction, any number of times in their own turn and at any time (Law 13.2.4).
-   * It joins every menu but one in the last step of a turn (1.4.3). Only asked of factions.
+   * It joins every menu but one in the last step of a turn (1.4.3). Only asked of factions and hirelings.
    */
   forOthers?: {
     options(g: Game, self: Self, who: Seat): { options: Option[]; unavailable: Unavailable[] };
@@ -390,6 +409,7 @@ export type Removal = {
   /** Who removed an enemy building from the slot of the Elder Treetop, if somebody did. */
   fromTreetop?: Seat;
 };
+export type Placement = Omit<Extract<GameEvent, { type: 'piecesPlaced' }>, 'type'>;
 export type Movement = Omit<Extract<GameEvent, { type: 'piecesMoved' }>, 'type'>;
 
 /** An effect that something set off: a frame to run, and what its player needs to know to order it. */
@@ -454,6 +474,10 @@ export type Battle = {
   deferred: boolean;
   /** Hits of the ambush, if it isn't an ambush card. */
   ambushHits?: number;
+  /** What the attacker had to spend to begin is paid. */
+  paid?: true;
+  /** What a card that the defender has spent for the higher roll was for. */
+  highRoll?: string;
   /** Sides that have ignored their first hit (Law 14.7.7). */
   shielded?: SideName[];
   /** Hits each side has to take now, and how the ones who had a choice take them. */

@@ -69,7 +69,7 @@ export function actionName(action: string, faction: string): string {
   const landmark = usedLandmark(action);
   if (landmark) return landmark.name;
   const hireling = usedHireling(action);
-  if (hireling) return hireling.name;
+  if (hireling) return factionUi(hireling.id).actions[action] ?? hireling.name;
   return verbOf(action, faction) ?? upper(action.replace(/([A-Z])/g, (letter) => ` ${letter.toLowerCase()}`));
 }
 export function groupName(options: readonly Option[], faction: string): string {
@@ -168,7 +168,7 @@ export function describeOption(o: Option, names: Names, amount?: number): string
     return `${o.label} ${names.seat(o.subject.seat)}'s ${what} in ${placeName(o.to, names)}`;
   }
   if (o.subject?.type === 'path')
-    return `Open ${subjectName(o.subject, names).replace('The', 'the')}${o.card ? ` with ${names.card(o.card)}` : ''}`;
+    return `${o.label} ${subjectName(o.subject, names).replace('The', 'the')}${o.card ? ` with ${names.card(o.card)}` : ''}`;
   const from = isOnMap(o.from) && placeName(o.from, names);
   const to = isOnMap(o.to) && placeName(o.to, names);
   const isGift = o.from?.at === 'hand' && o.to && 'seat' in o.to && o.to.seat !== o.from.seat;
@@ -283,7 +283,7 @@ export function question(
       if (options.every((o) => o.subject?.type === 'warrior'))
         // The name of a card is no verb.
         return usedCard(example.action)
-          ? `${label}: whose warriors${to ? ` in ${to}` : ''}?`
+          ? `${label.split(':')[0]}: whose warriors${to ? ` in ${to}` : ''}?`
           : `${bare(label)} whose warrior${to ? ` in ${to}` : ''}?`;
       const place = known.to && example.to?.at === 'pile' ? placeName(example.to, names) : '';
       const pile = place && !saysPile(label, place) ? ` (${place})` : '';

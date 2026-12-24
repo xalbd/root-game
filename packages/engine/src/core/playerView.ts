@@ -90,6 +90,8 @@ export interface HirelingView {
   supply: Record<string, number>;
   /** Warriors on its card. */
   boxed: number;
+  /** Cards that lie open on it. */
+  cards?: CardId[];
   /** Items on its card. */
   items: HeldItem[];
   /** What its module shows, which is all there is to know. */

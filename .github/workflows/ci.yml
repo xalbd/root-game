@@ -21,7 +21,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        part: [rules, web 1, web 2]
+        part: [rules 1, rules 2, web 1, web 2]
     steps:
       - uses: actions/checkout@v7
         with:
@@ -33,10 +33,14 @@ jobs:
         with:
           bun-version-file: package.json
       - run: bun install --frozen-lockfile
-      - if: matrix.part == 'rules'
+      - if: matrix.part == 'rules 1'
         run: bun run check
-      - if: matrix.part == 'rules'
-        run: bun run --filter '@root/engine' --filter '@root/server' test
+      - if: matrix.part == 'rules 1'
+        run: bun run --filter '@root/engine' test --shard=1/2
+      - if: matrix.part == 'rules 2'
+        run: bun run --filter '@root/engine' test --shard=2/2
+      - if: matrix.part == 'rules 2'
+        run: bun run --filter '@root/server' test
       - if: matrix.part == 'web 1'
         run: bun run --filter '@root/web' test --shard=1/2
       - if: matrix.part == 'web 2'

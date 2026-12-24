@@ -132,7 +132,7 @@ const instigate: TurnAction = {
 type Instigated = { attacker: Seat };
 const fightsHere = (g: Game, seat: Seat, attacker: Seat): Option[] => {
   const here = hereOf(g, seat);
-  return battleOptions(g, attacker, (at) => at === here);
+  return battleOptions(g, attacker, (at) => at === here, seat);
 };
 export const instigated: FrameHandler = {
   enter(c, f) {

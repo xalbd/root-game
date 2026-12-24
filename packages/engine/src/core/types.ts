@@ -186,7 +186,7 @@ export interface Frame {
   data: Json;
 }
 
-export type Item = 'boot' | 'bag' | 'crossbow' | 'hammer' | 'sword' | 'tea' | 'coins' | 'torch';
+export type Item = 'boot' | 'bag' | 'crossbow' | 'hammer' | 'sword' | 'tea' | 'coins' | 'torch' | 'club';
 /** One entry per crafting piece needed. */
 export type CraftCost = (ClearingSuit | 'any')[];
 

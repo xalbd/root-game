@@ -131,7 +131,7 @@ function candidates(o: Option): Element[] {
     ...inHand,
     // On top of a pile beside the map.
     ...all('[data-zone] button.board-piece-can, button.board-piece-can[data-zone]'),
-    ...all('button.board-piece-can[data-hireling]'),
+    ...all('button.board-piece-can[data-hireling], [data-landmark] > [role=button]'),
     // Where one can begin.
     ...(isBegun ? [] : all('[data-board] button, [data-seat] button.board-piece-can')),
   ];
@@ -340,7 +340,7 @@ function playAndFind(factions: string[], games: number, focus?: Focus): number {
   expect(
     [...listed].filter(
       (x) =>
-        !/^(triggers\.|better-burrow-bank |corvid\.expose |card\.draw |informants |silver-tongue |brazen-demagogue |battle\.ambush spring|hundreds\.(loot|trade) )/.test(
+        !/^(triggers\.|better-burrow-bank |corvid\.expose |card\.draw |informants |silver-tongue |brazen-demagogue |battle\.ambush spring|hundreds\.(loot|trade) |(advocates|artisans|expedition|farmers|roamers|spies|vaults)\.)/.test(
           x,
         ),
     ),

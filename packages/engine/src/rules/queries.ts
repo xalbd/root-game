@@ -229,7 +229,7 @@ export const replaceableAt = (g: Game, clearing: ClearingId, seat: Seat): PieceG
     ? []
     : piecesAt(g, clearing, seat).filter((p) => !factionOf(g, seat).champions?.names.includes(p.name));
 /** By the Stoic Protector. Only enemies ask, since a player may always remove their own. */
-const isSheltered = (g: Game, clearing: ClearingId, seat: Seat): boolean =>
+export const isSheltered = (g: Game, clearing: ClearingId, seat: Seat): boolean =>
   allSources(g).some(({ hooks, self }) => hooks.shelters?.(g, self, seat, clearing));
 /** Whether anyone could battle this seat here, if they were enemies. */
 export const isBattleable = (g: Game, clearing: ClearingId, seat: Seat): boolean =>

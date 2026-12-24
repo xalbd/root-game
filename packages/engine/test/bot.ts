@@ -138,6 +138,7 @@ const allCards = (s: GameState): CardId[] =>
     ...(s.market ?? []).map((x) => x.card),
     ...s.hands.flat(),
     ...s.seats.flatMap((p) => [...p.play, ...Object.values(p.piles).flat()]),
+    ...(s.hirelings ?? []).flatMap((h) => Object.values(h.state.piles).flat()),
   ].filter((id) => !id.startsWith('quest') && !QUESTS.has(id) && !FROGS.has(id));
 /** Per seat and name, wherever they are. */
 function allPieces(s: GameState): Record<string, number> {
@@ -175,6 +176,7 @@ const countAll = (s: GameState): Totals => ({
 const allItems = (s: GameState) => [
   ...s.items,
   ...s.seats.flatMap((p) => p.items),
+  ...(s.hirelings ?? []).flatMap((h) => h.state.items),
   ...Object.values(s.board).flatMap((c) => c.ruin?.items ?? []),
 ];
 

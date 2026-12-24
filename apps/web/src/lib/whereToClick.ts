@@ -48,7 +48,8 @@ const oneOf = ({ seat, name }: { seat: Seat; name: string }, names: Names): stri
   factionUi(names.faction(seat)).pieces[name]?.one ?? 'a piece';
 
 function placeOf(o: Option, view: PlayerView, names: Names, isOnMap: boolean): string {
-  if (o.subject?.type === 'path') return 'a closed path with a violet edge';
+  if (o.subject?.type === 'path')
+    return `a ${o.action === 'openPath' ? 'closed path' : 'path'} with a violet edge`;
   const own = view.seats.find((s) => s.seat === view.you);
   // A card that lies beside the map is taken by clicking what pays for it.
   const card = [o.subject?.type === 'card' ? o.subject.card : null, o.card, ...(o.spends ?? [])].find(
@@ -56,6 +57,8 @@ function placeOf(o: Option, view: PlayerView, names: Names, isOnMap: boolean): s
   );
   if (own?.play.some((x) => o.action === `use:${x}`))
     return 'a card with a violet edge under Crafted on your board';
+  if (o.from?.at === 'play' && o.from.seat !== view.you)
+    return `a crafted card with a violet edge on ${names.seat(o.from.seat)}'s board`;
   if (isMine(view, o.action) || o.hireling !== undefined) return 'a hireling with a violet edge above';
   if (o.action === 'takeItem' && o.from?.at === 'items')
     return `an item with a violet edge beside ${names.seat(o.from.seat)}'s name`;

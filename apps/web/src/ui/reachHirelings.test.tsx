@@ -13,4 +13,20 @@ testHirelings([
     ['bearers', 'band', 'protector'],
     ['duchy', 'council', 'riverfolk', 'diaspora'],
   ],
+  [
+    ['uprising', 'roamers', 'farmers'],
+    ['marquise', 'corvid', 'keepers', 'riverfolk'],
+  ],
+  [
+    ['expedition', 'advocates', 'dynasty'],
+    ['alliance', 'vagabond', 'cult', 'hundreds'],
+  ],
+  [
+    ['bandits', 'uprising', 'band'],
+    ['vagabond', 'marquise', 'corvid', 'council'],
+  ],
+  [
+    ['exile', 'bandits', 'patrol'],
+    ['eyrie', 'duchy', 'riverfolk'],
+  ],
 ]);

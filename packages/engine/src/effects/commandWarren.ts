@@ -7,7 +7,7 @@ export const commandWarren: EffectModule = {
     phaseAction: {
       phase: 'daylight',
       at: 'start',
-      options: (g, { seat }) => battleOptions(g, seat),
+      options: (g, { seat }) => battleOptions(g, seat, undefined, null),
       use: (c, { seat }, o) => takeBattle(c, seat, o),
     },
   },

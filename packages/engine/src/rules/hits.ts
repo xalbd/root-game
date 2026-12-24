@@ -4,7 +4,7 @@ import type { Battle, Game, HitTarget, SideName } from '../core/module.ts';
 import type { ClearingId, Seat } from '../core/types.ts';
 import { factionOf, first } from './hooks.ts';
 import { other } from './inBattle.ts';
-import { followersAt, piecesAt, removableAt, warriorsAt } from './queries.ts';
+import { followersAt, isSheltered, piecesAt, removableAt, warriorsAt } from './queries.ts';
 
 /** How `Battle.sides.taken` and an allocation of hits name what takes them. */
 export const targetKey = (t: HitTarget): string =>
@@ -23,10 +23,12 @@ export function absorbers(g: Game, b: Battle, side: SideName): HitTarget[][] {
   if (b.banishes && side === 'defender') return banishable(g, b);
   const own = first(g, seat, (h, self) => h.absorbs?.(g, self, b));
   if (own) return own;
-  const pieces = piecesAt(g, b.at, seat).map((p): HitTarget => ({ type: 'piece', ...p }));
+  // Whatever protects them from being removed does so in battle too.
+  const here = isSheltered(g, b.at, seat) ? [] : piecesAt(g, b.at, seat);
+  const pieces = here.map((p): HitTarget => ({ type: 'piece', ...p }));
   const isWarrior = (t: HitTarget) => t.type === 'piece' && t.kind === 'warrior';
   const warriors = pieces.filter(isWarrior);
-  const names = piecesAt(g, b.at, seat).flatMap((p) =>
+  const names = here.flatMap((p) =>
     p.kind === 'warrior' ? Array.from({ length: p.count }, () => p.name) : [],
   );
   const hired = side === 'attacker' && b.ally !== null ? warriorsAt(g, b.at, b.ally) : 0;

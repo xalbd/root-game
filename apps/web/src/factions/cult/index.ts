@@ -28,6 +28,7 @@ export const cult: FactionUi = {
   },
   deciding: {
     'cult.corner': 'choosing where to start',
+    'cult.garden': 'choosing the first garden',
     'cult.outcast': 'choosing the first Outcast',
     'cult.crusade': 'deciding whether to battle where they moved',
   },

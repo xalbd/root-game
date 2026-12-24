@@ -22,7 +22,7 @@ type Plot = { seat: Seat; card: CardId; attacker?: Seat; defender?: Seat; at?: C
 
 /** Battles that this seat could be forced into, where the owner of the card has something to spend. */
 const fightsOf = (g: Game, seat: Seat, attacker: Seat): Option[] =>
-  battleOptions(g, attacker, (at) => handOf(g, seat).some((card) => matchesClearing(g, card, at)));
+  battleOptions(g, attacker, (at) => handOf(g, seat).some((card) => matchesClearing(g, card, at)), seat);
 
 /** "A player", so its owner can also force themselves. */
 export const shadowCouncil: EffectModule = {
@@ -95,7 +95,8 @@ export const shadowCouncil: EffectModule = {
       must: true,
       // Only what everybody knows. Without a card that matches, nothing happens.
       options: (g, { seat }) =>
-        handOf(g, seat).length > 0 && [...g.s.seats.keys()].some((x) => battleOptions(g, x).length > 0)
+        handOf(g, seat).length > 0 &&
+        [...g.s.seats.keys()].some((x) => battleOptions(g, x, undefined, null).length > 0)
           ? [{ id: 'use', action: 'use', label: 'Spend a card to force a player to battle' }]
           : [],
       use: (c, self) => c.push(FRAME, 'ask', { seat: self.seat, card: cardOf(self) } satisfies Plot),

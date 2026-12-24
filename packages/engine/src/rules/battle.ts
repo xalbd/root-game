@@ -1,7 +1,7 @@
 import { getCard } from '../content/index.ts';
 import type { Option } from '../core/decisions.ts';
 import type { RemovedGroup } from '../core/events.ts';
-import { isHireling } from '../core/hirelings.ts';
+import { decider, isHireling } from '../core/hirelings.ts';
 import type { Battle, Ctx, Fled, FrameHandler, SideName } from '../core/module.ts';
 import type { CardId, Frame, Seat } from '../core/types.ts';
 import { askWhereTo, banish } from './banish.ts';
@@ -17,7 +17,7 @@ import {
   useHelper,
 } from './cards.ts';
 import { absorbers, assign, losses } from './hits.ts';
-import { allSources, first, sourcesOf } from './hooks.ts';
+import { allSources, factionOf, first, sourcesOf } from './hooks.ts';
 import {
   addHits,
   attackersRemain,
@@ -47,6 +47,8 @@ export const battle: FrameHandler = {
     const { attacker, defender, at } = b;
     switch (f.step) {
       case 'start': {
+        const toll = b.paid ? undefined : tollFor(c, b);
+        if (toll) return askForToll(c, b, toll) ? undefined : c.pop();
         c.emit({ type: 'battleStarted', attacker, defender, at });
         if (b.ally !== null) c.emit({ type: 'battleJoined', seat: b.ally, attacker, at });
         for (const seat of b.guards ?? [])
@@ -102,6 +104,10 @@ export const battle: FrameHandler = {
       case 'battle.banish':
         c.goto('end');
         return banish(c, b, o);
+      case 'battle.toll':
+        if (o.action === 'decline') return c.pop();
+        b.paid = true;
+        return spend(c, d.seat, subjectCard(o), suitsOf(c, b.at));
       case 'battle.effect':
         return answerBattleAction(c, b, d.seat, o, param);
       default:
@@ -109,6 +115,26 @@ export const battle: FrameHandler = {
     }
   },
 };
+
+const tollFor = (c: Ctx, b: Battle) => factionOf(c, b.defender).hooks?.tollToBattle;
+/** Law 22.2: for an attack on the Spring Uprising. Someone who is made to attack may turn out to have no such card. */
+function askForToll(c: Ctx, b: Battle, name: string): boolean {
+  const seat = decider(c.s, b.attacker);
+  const fits = (card: CardId) => matchesClearing(c, card, b.at);
+  const suits = suitsOf(c, b.at).join(' or ');
+  const none = `You have no ${suits} or bird card, so there is no battle.`;
+  return askForCard(c, {
+    seat,
+    kind: 'battle.toll',
+    lawRef: '22.2',
+    prompt: `Spend a ${suits} or bird card to battle the ${name}.`,
+    action: 'toll',
+    verb: 'Spend',
+    to: { zone: 'discard' },
+    fits,
+    ...(handOf(c, seat).some(fits) ? {} : { decline: 'No battle', none }),
+  });
+}
 
 /** Cards that aren't ambushes, but do as one for fewer hits: any that match, or the crafted card that allows it. */
 function smallAmbushes(c: Ctx, b: Battle, seat: Seat): Option[] {
@@ -148,7 +174,10 @@ function askForAmbush(c: Ctx, b: Battle, seat: Seat, foil: boolean): boolean {
     fits: (card) => isAmbushAt(c, card, b.at),
     more,
     decline: foil ? 'Take the hits' : 'No ambush',
-    none: `You have no ambush card matching this clearing's suit. ${ASKED_ANYWAY}`,
+    none:
+      more.length > 0
+        ? 'You have no ambush card that matches, only what deals 1 hit.'
+        : `You have no ambush card matching this clearing's suit. ${ASKED_ANYWAY}`,
   });
 }
 
@@ -275,6 +304,8 @@ function takeHits(c: Ctx, b: Battle, next: string) {
     }
     if (items.length > 0) c.emit({ type: 'itemsChanged', seat: b[side], ids: items, damaged: true });
   }
+  for (const side of SIDES)
+    for (const { hooks, self } of sourcesOf(c, b[side])) hooks.takesHits?.(c, self, b.incoming[side]);
   b.incoming = { attacker: 0, defender: 0 };
   b.chosen = {};
   const { fled = [] } = b;

@@ -24,6 +24,7 @@ const ITEM_NAMES: Record<Item, string> = {
   tea: 'Tea',
   coins: 'Coins',
   torch: 'Torch',
+  club: 'Club',
 };
 /** In the middle of a sentence. */
 export const ITEMS_IN_TEXT: Record<Item, string> = {
@@ -35,6 +36,7 @@ export const ITEMS_IN_TEXT: Record<Item, string> = {
   tea: 'tea',
   coins: 'coins',
   torch: 'a torch',
+  club: 'a club',
 };
 const SOME_ITEMS: Record<Item, string> = {
   boot: 'boots',
@@ -45,6 +47,7 @@ const SOME_ITEMS: Record<Item, string> = {
   tea: 'teas',
   coins: 'coins',
   torch: 'torches',
+  club: 'clubs',
 };
 /** Each kind once: "2 bags", "tea". */
 export const itemsInText = (items: readonly Item[]): string[] =>

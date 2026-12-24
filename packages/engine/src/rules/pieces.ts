@@ -2,7 +2,7 @@ import type { RemovalCause, RemovedGroup } from '../core/events.ts';
 import { returnKey } from '../core/evolve.ts';
 import type { Ctx, Game, Hooks, Movement, Removal, Self, Trigger } from '../core/module.ts';
 import type { ClearingId, Location, PieceGroup, Seat } from '../core/types.ts';
-import { allSources, partiesOf, seatsFromCurrent, sourcesOf } from './hooks.ts';
+import { allSources, factionOf, partiesOf, seatsFromCurrent, sourcesOf } from './hooks.ts';
 import { battleIn } from './inBattle.ts';
 import {
   canPlace,
@@ -28,8 +28,11 @@ export function placePieces(c: Ctx, seat: Seat, name: string, at: ClearingId, co
   if (!canPlace(c, seat, name, at)) return 0;
   const slots = kind === 'building' ? openSlots(c, at) : Infinity;
   const n = Math.min(count, inSupply(c, seat, name), slots);
-  if (n > 0) c.emit({ type: 'piecesPlaced', seat, kind, name, at, count: n });
-  return Math.max(0, n);
+  if (n <= 0) return 0;
+  const placed = { seat, kind, name, at, count: n };
+  c.emit({ type: 'piecesPlaced', ...placed });
+  react(c, 'turn', (h, self) => h.onPlaced?.(c, self, placed));
+  return n;
 }
 
 /**
@@ -52,7 +55,11 @@ export function removePieces(
   const id = c.s.nextFrameId;
   if (removed.length > 0) c.emit({ type: 'piecesRemoved', cause, pieces: removed, ...fromTreetop });
   const removal: Removal = { cause, pieces: removed, ...(wiped ? { wiped } : {}), id, ...fromTreetop };
-  score(c, [...basePoints(c, removal), ...extraPoints(c, removal)]);
+  const paid = {
+    ...removal,
+    pieces: removed.filter((p) => p.kind === 'warrior' || !factionOf(c, p.seat).hooks?.isWorthless),
+  };
+  score(c, [...basePoints(c, paid), ...extraPoints(c, paid)]);
   for (const { hooks, self } of allSources(c)) {
     const last = hooks.afterRemoved?.(c, self, removal);
     if (last) c.push(last.kind, last.step, last.data); // Below what follows, so it runs after that.

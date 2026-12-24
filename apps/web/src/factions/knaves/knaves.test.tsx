@@ -95,7 +95,7 @@ test('whole games have words for every decision and everything that happens', ()
     'Ana placed 1 Skunk in ',
     ' in forest ',
     'Filch',
-    'Ana takes it easy',
+    'Ana took it easy',
     ' for prisoners.',
   ])
     expect(all).toContain(what);
