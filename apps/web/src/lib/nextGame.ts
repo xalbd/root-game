@@ -34,10 +34,26 @@ export async function playAgain() {
     const created = await createRoom();
     if (useRoom.getState().code !== code) return;
     send({ type: 'nextRoom', code: created.code });
-    if (await nextRoom(code)) await goToNext();
+    const next = await nextRoom(code);
+    if (!next) return;
+    // Whoever opened the room brings the bots, or they would come once for every player.
+    if (next.code === created.code) bringBots(next.code);
+    await goToNext();
   } catch (error) {
     notify((error as Error).message);
   }
+}
+
+/** Adds the same bots there, one after another, as soon as this player has a seat. */
+function bringBots(code: string) {
+  const { room, code: here } = useRoom.getState();
+  const factions = room?.players.flatMap((p) => (p.computer && p.faction ? [p.faction] : [])) ?? [];
+  const stop = useRoom.subscribe(({ code: now, room: there, status, busy }) => {
+    if (factions.length === 0 || (now !== null && now !== here && now !== code)) return stop();
+    if (now !== code || there?.code !== code || there.you === null || status !== 'live' || busy) return;
+    const faction = factions.shift();
+    if (faction) send({ type: 'addComputer', faction });
+  });
 }
 
 /** Players take a seat there under the same name. Whoever watched can choose there. */
