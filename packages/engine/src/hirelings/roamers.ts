@@ -40,6 +40,7 @@ const act: FrameHandler = {
       const ready = crafters(c, seat);
       if (by === null || ready.length === 0 || handOf(c, by).length === 0) return c.goto('choose');
       const { options, unavailable } = craftOptions(c, by, ready);
+      if (options.length === 0) return c.goto('choose');
       return c.ask({
         seat,
         kind: 'roamers.craft',

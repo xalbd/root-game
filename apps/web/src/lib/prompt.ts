@@ -12,6 +12,10 @@ export const isOnlyNextStep = (d: Decision) =>
 export const promptOf = (d: Decision, { seat }: Pick<Names, 'seat'>) =>
   isOnlyNextStep(d) ? `Nothing left to do here. ${d.options[0]?.label}.` : namePlayers(d.prompt, seat);
 
+/** Whose words fit the choices: a hireling moves, even if the faction that decides for it marches. */
+export const askedAs = ({ as, seat }: Pick<Decision, 'as' | 'seat'>, { faction }: Pick<Names, 'faction'>) =>
+  faction(as ?? seat);
+
 /** Names belong to the room, so the engine leaves a gap for them in labels such as "Make Bob attack". */
 export function withNamedLabels<T extends Pick<RoomState, 'players' | 'view'>>(room: T): T {
   const { players, view } = room;

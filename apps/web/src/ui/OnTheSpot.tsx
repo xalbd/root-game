@@ -3,6 +3,7 @@ import { cardOfThing, type Draft, type Gesture, stageOf, type Warning } from '..
 import { useHeld } from '../lib/drag.ts';
 import type { Names } from '../lib/names.ts';
 import { isAnsweredOnTheTable, isThingOnTable } from '../lib/onTable.ts';
+import { askedAs } from '../lib/prompt.ts';
 import { StageBody, title } from './Actions.tsx';
 import { aboveBoard, aboveCards, besideClearing } from './besidePoint.ts';
 import { useIsPhone } from './useIsPhone.ts';
@@ -41,7 +42,7 @@ export function OnTheSpot({ decision, draft, view, names, warning, disabled, onG
   const isOpen = useIsAskedOnTheSpot(decision, draft, view);
   if (!isOpen || !putAt || !decision) return null;
   const stage = stageOf(decision, draft);
-  const faction = names.faction(decision.seat);
+  const faction = askedAs(decision, names);
   const usesItems = stage.at === 'spread' && stage.spread.some((s) => s.subject?.type === 'item');
   return (
     <section

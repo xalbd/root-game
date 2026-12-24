@@ -3,8 +3,10 @@ import type { RoomState } from '@root/protocol';
 import { expect, test } from 'vitest';
 import { act, allianceGame, decisionOf, namesFor, realGame, vagabondGame } from '../test/fixtures.ts';
 import { possibleNow } from './choiceText.ts';
+import { makeNames } from './names.ts';
 import { isOwnDoing, offTable } from './onTable.ts';
-import { withNamedLabels } from './prompt.ts';
+import { askedAs, withNamedLabels } from './prompt.ts';
+import { factionsOf } from './seats.ts';
 import { whereToClick, whereToClickThem } from './whereToClick.ts';
 
 const asked = (game: Session) => {
@@ -267,3 +269,16 @@ test('Warm Sun Prophets: who is made to attack is named, in every label', () => 
   const [decision] = withNamedLabels({ players, view }).view?.decisions ?? [];
   expect(decision && possibleNow(decision, 'marquise')).toEqual(['Make Bob attack', 'Send away']);
 });
+
+test('a hireling moves, even if the faction that decides for it marches', () => {
+  const table = { ...STANDARD, hirelings: ['patrol', 'prophets', 'spies'] };
+  const { state } = startSession(setUp(['marquise', 'eyrie'], [1, 2, 3, 4], table));
+  const view = viewFor(state, 0);
+  const players = [{ id: 1, name: 'Ann', seat: 0 }] as RoomState['players'];
+  const names = makeNames(players, factionsOf(view), view);
+  expect(possibleNow({ options: [option('move')], seat: 0 }, askedAs({ seat: 0 }, names))).toEqual(['March']);
+  expect(possibleNow({ options: [option('move')], seat: 0 }, askedAs({ seat: 0, as: 2 }, names))).toEqual([
+    'Move',
+  ]);
+});
+const option = (action: string): Option => ({ id: action, action, label: action });

@@ -177,7 +177,10 @@ function clickTo(options: Option[], view: PlayerView, names: Names, where: strin
   const own = view.seats.find((s) => s.seat === view.you);
   const [action, ...others] = new Set(options.map((o) => o.action));
   const couldMeanAnything = /^(anything|one|a (clearing|forest|card)) /.test(where);
-  const verb = own && action && others.length === 0 && couldMeanAnything ? verbOf(action, own.faction) : null;
+  const verb =
+    own && action && others.length === 0 && couldMeanAnything
+      ? verbOf(action, factionAt(view, view.decisions[0]?.as ?? view.you))
+      : null;
   // The question can only say where the receiver is.
   const [receiver, ...more] = new Set(options.map((o) => (o.to?.at === 'hand' ? o.to.seat : null)));
   if (action === 'give' && receiver !== null && receiver !== undefined && more.length === 0)

@@ -35,7 +35,7 @@ import {
 } from '../lib/choose.ts';
 import { rangeOf, rangeText } from '../lib/forecast.ts';
 import type { Names } from '../lib/names.ts';
-import { promptOf } from '../lib/prompt.ts';
+import { askedAs, promptOf } from '../lib/prompt.ts';
 import { ruleChanges } from '../lib/ruleChange.ts';
 import { cardText, craftText } from './CardFace.tsx';
 import { Forecast, ForecastNotes } from './Forecast.tsx';
@@ -66,7 +66,7 @@ export function Actions({ decision, draft, names, warning, meaning, disabled, un
   // What is no use leaves the list as it was.
   const isDeadEnd = isBesideThePoint(decision, draft);
   const stage = stageOf(decision, isDeadEnd ? emptyDraft : draft);
-  const faction = names.faction(decision.seat);
+  const faction = askedAs(decision, names);
   const isAsking = isDeadEnd || (draft.steps.length === 0 && draft.look === null);
   const whereTo = useWhereTo();
   const started = draft.decisionId === decision.id && !isAsking;
