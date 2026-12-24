@@ -127,14 +127,20 @@ export function Forest({ id, at, ground, view, room, names, marks, onThing }: Pr
         onClick={choose}
         onKeyDown={onKeyDown}
       >
-        {tokens.length === 0 && camps.length === 0 && (
+        {tokens.length === 0 && camps.length === 0 ? (
           <circle r={FOREST_SPOT - 4} fill="var(--color-can)" stroke="#fff" strokeWidth={3} />
+        ) : (
+          <circle r={FOREST_SPOT} fill="transparent" />
         )}
         {pieces.length === 0 && (
           <text textAnchor="middle" dominantBaseline="central" fontSize={26} fontWeight={700} fill="#fff">
             {id}
           </text>
         )}
+      </g>
+      {/* Not in the button, whose name says it in words and not in these numbers. */}
+      {/* biome-ignore lint/a11y/noStaticElementInteractions: the button is under it */}
+      <g transform={`translate(${at.x} ${at.y})`} onClick={choose}>
         {pieces}
       </g>
     </g>
@@ -158,9 +164,7 @@ export const ForestLetter = ({
       stroke={legal ? '#fff' : 'var(--color-on-forest)'}
       strokeWidth={legal ? 2.5 : 1.5}
     />
-    {/* biome-ignore lint/a11y/noAriaHiddenOnFocusable: SVG text can't be focused, and the forest is named after it */}
     <text
-      aria-hidden="true"
       textAnchor="middle"
       dominantBaseline="central"
       fontSize={15}
