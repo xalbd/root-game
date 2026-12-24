@@ -216,7 +216,8 @@ describe('field hospitals', () => {
     expect(without.decision().unavailable).toEqual([
       {
         action: 'heal',
-        reason: 'You have no rabbit or bird card. You are asked anyway, so that nobody can tell.',
+        reason:
+          'You have no rabbit or bird card for Field Hospitals. You are asked anyway, so that nobody can tell.',
         lawRef: '6.2.3',
       },
     ]);

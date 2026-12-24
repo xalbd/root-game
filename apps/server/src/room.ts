@@ -1,4 +1,5 @@
 import {
+  ASKED_ANYWAY,
   answerUndo,
   applyIntent,
   decide,
@@ -196,7 +197,11 @@ function idleQuestion({ session, players }: Room) {
   const [person, ...others] = players.filter((p) => !p.computer);
   if (!session || !person || others.length > 0) return undefined;
   return session.state.pending.find(
-    (d) => d.seat === person.seat && d.options.every((o) => o.id === 'decline'),
+    (d) =>
+      d.seat === person.seat &&
+      d.options.every((o) => o.id === 'decline') &&
+      // Not Outrage, where the only answer shows a hand.
+      d.unavailable.some((u) => u.reason.endsWith(ASKED_ANYWAY)),
   );
 }
 

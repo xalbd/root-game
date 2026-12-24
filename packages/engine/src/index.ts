@@ -74,7 +74,7 @@ export { CHARACTERS, POINTS_FOR_AIDING_ALLY, STEPS } from './factions/vagabond/b
 export type { Character, Relationship, VagabondEvent, VagabondSummary } from './factions/vagabond/index.ts';
 export { MAX_PLAYERS, MIN_PLAYERS, RULES_VERSION, rules, SCHEMA, setUp } from './game.ts';
 export { reachCheck, reachOf } from './reach.ts';
-export { HAND_LIMIT } from './rules/cards.ts';
+export { ASKED_ANYWAY, HAND_LIMIT } from './rules/cards.ts';
 export { newGame, type Setup } from './rules/setup.ts';
 export * from './session.ts';
 export { redactEvent, viewFor } from './view.ts';
