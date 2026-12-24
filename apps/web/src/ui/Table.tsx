@@ -4,7 +4,7 @@ import { type CSSProperties, type ReactNode, useEffect, useMemo, useRef, useStat
 import { factionUi } from '../factions/index.ts';
 import { showAllChoices, useAllChoices } from '../lib/allChoices.ts';
 import { latestBattle } from '../lib/battle.ts';
-import { marksFor, mentions, noMarks, stageOf, type Thing } from '../lib/choose.ts';
+import { marksFor, mentions, noMarks, playersAsked, stageOf, type Thing } from '../lib/choose.ts';
 import { closeDetail, closeDetails, toggleDetail, useDetails } from '../lib/details.ts';
 import { goalOf } from '../lib/goal.ts';
 import { isAbout, lastDeed } from '../lib/lastDeed.ts';
@@ -26,6 +26,7 @@ import { warningFor } from '../lib/warning.ts';
 import { Actions, title } from './Actions.tsx';
 import { Banner, useTabTitle } from './Banner.tsx';
 import { BattleTray } from './BattleTray.tsx';
+import { useAsked } from './board/useAsked.ts';
 import { CardZoom } from './CardZoom.tsx';
 import { Flights } from './Flights.tsx';
 import { GameOver } from './GameOver.tsx';
@@ -108,6 +109,13 @@ export function Table({ room, view: current }: { room: RoomState; view: PlayerVi
   const openSeat = useDetails((s) => s.open.findLast((d) => d.type === 'seat')?.seat);
   const decision = view.decisions[0];
   const marks = decision ? marksFor(decision, draft) : noMarks;
+  // Then nothing may be folded away or cover the boards beside the map.
+  const answering = useAsked();
+  const whom = playersAsked(
+    answering.decision ? stageOf(answering.decision, answering.draft) : { at: 'start' },
+  );
+  const isAnswer = whom.size > 0 || !!answering.decision?.options.some((o) => o.action === 'takeItem');
+  if (isAnswer && expanded !== null) setExpanded(null);
   const [tab, setTab] = useState<Tab>('actions');
   const [folded, setFolded] = useState(false);
   const [knowsFaction, setKnowsFaction] = useState(false);
@@ -353,7 +361,8 @@ export function Table({ room, view: current }: { room: RoomState; view: PlayerVi
             key={s.seat}
             {...seatProps(s)}
             isExpanded={expanded === s.seat}
-            onExpand={() => setExpanded(expanded === s.seat ? null : s.seat)}
+            onExpand={isAnswer ? undefined : () => setExpanded(expanded === s.seat ? null : s.seat)}
+            picks={whom.get(s.seat)}
           />
         ))}
       </ol>
@@ -517,8 +526,8 @@ function Watching({ room }: { room: RoomState }) {
   return (
     <section className="note self-start p-3 text-sm text-muted">
       <p>
-        You see the board of whoever has the turn. Click a player to see theirs instead. Hands are hidden from
-        you, and players can't tell what you are looking at.
+        You see the board of whoever has the turn. Click a player beside the map to read more, or to open
+        their whole board. Hands are hidden from you, and players can't tell what you are looking at.
       </p>
       {canRejoin(room) && (
         <button type="button" className="btn mt-2" onClick={stopWatching}>

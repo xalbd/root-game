@@ -73,77 +73,89 @@ export function Board({
   const isBegun = useRoom(({ draft }) => draft.steps.length > 0);
   // Going back in time or returning isn't something that happened, so nothing moves.
   const time = useRoom(({ past }) => (past ? 'past' : 'now'));
+  const viewBox = `0 0 ${layout.width} ${layout.height}`;
+  const inForests = (view.you !== null && view.pawns[view.you] !== undefined) || undefined;
   return (
-    // biome-ignore lint/a11y/useSemanticElements: a fieldset can't hold SVG content
-    <svg
-      ref={ref}
-      {...drop}
-      viewBox={`0 0 ${layout.width} ${layout.height}`}
-      role="group"
-      aria-label="Map"
-      // Only a pawn goes into forests, so for everybody else their letters step back.
-      data-in-forests={(view.you !== null && view.pawns[view.you] !== undefined) || undefined}
-      // Then the places are marked, and not what stands there as well. Nor is it part of an action that was begun.
-      data-choosing={hasPlaces || isBegun || undefined}
-      className="size-full rounded-lg bg-meadow select-none"
-    >
-      <defs>{/* Around the outline of whatever can be picked up: white, then violet. */}</defs>
-      {scenery}
-      {hasPlaces && (
-        <path
-          d={`M-900-900H2100V1700H-900z${forests
-            .filter((f) => marks.legal.has(`forest:${f.id}`))
-            .map((f) => f.ground)
-            .join('')}`}
-          fill="#141a14"
-          fillRule="evenodd"
-          opacity={0.35}
-          pointerEvents="none"
-        />
-      )}
-      {hasPlaces && <OpenPaths map={map} layout={layout} isOpen={isOpen} />}
-      {deed && <DeedPlaces {...{ deed, layout }} />}
-      {/* Below the clearings, which cover the corners. */}
-      {forests.map((forest) => (
-        <Forest
-          key={forest.id}
-          id={forest.id}
-          at={layout.forest(forest)}
-          ground={forest.ground}
-          {...{ view, names, marks, onThing }}
-        />
-      ))}
-      <PointedPlaces layout={layout} />
-      {map.clearings.map((place) => {
-        const clearing = view.clearings.find((c) => c.id === place.id);
-        return (
-          clearing && (
-            <Clearing
-              key={place.id}
-              {...{ clearing, place, view, names, active }}
-              at={layout.at(place.id)}
-              aside={hasPlaces && !isOpen(place.id) && place.id !== battleAt}
-              legal={marks.legal.has(clearingThing(place.id))}
-              chosen={marks.chosen.has(clearingThing(place.id))}
-              amount={marks.amounts.get(clearingThing(place.id))}
-              note={marks.notes.get(clearingThing(place.id))}
-              battle={place.id === battleAt}
-              thrown={place.id === fight?.at && fight.rolls !== null}
-              onChoose={() => onThing(clearingThing(place.id))}
-            />
-          )
-        );
-      })}
-      {/* Above the clearings, because the large picture of an item is. */}
-      <MapItems {...{ view, layout }} aside={hasPlaces} />
-      <NoteTags notes={marks.notes} layout={layout} />
-      {tags && <ChangeTags {...{ changes: tags, view, layout }} />}
-      {fight && <ThrownDice {...{ fight, names }} at={layout.at(fight.at)} />}
-      {deed && <DeedMoves {...{ deed, map, view, layout }} />}
-      <Motions key={time} {...{ map, view, layout, log }} />
-      {battleAt && <HitPieces {...{ view, names }} id={battleAt} at={layout.at(battleAt)} />}
-      {from && to && <Arrow layout={layout} from={from} to={to} />}
-    </svg>
+    <>
+      {/* A layer of its own, because it never changes. Drawing its thousand shapes again with every change on the map takes
+    Safari a quarter of a second. */}
+      <svg
+        viewBox={viewBox}
+        aria-hidden="true"
+        data-in-forests={inForests}
+        className="absolute inset-0 size-full rounded-lg bg-meadow will-change-transform select-none"
+      >
+        {scenery}
+      </svg>
+      {/* biome-ignore lint/a11y/useSemanticElements: a fieldset can't hold SVG content */}
+      <svg
+        ref={ref}
+        {...drop}
+        viewBox={viewBox}
+        role="group"
+        aria-label="Map"
+        // Only a pawn goes into forests, so for everybody else their letters step back.
+        data-in-forests={inForests}
+        // Then the places are marked, and not what stands there as well. Nor is it part of an action that was begun.
+        data-choosing={hasPlaces || isBegun || undefined}
+        className="relative size-full rounded-lg select-none"
+      >
+        {hasPlaces && (
+          <path
+            d={`M-900-900H2100V1700H-900z${forests
+              .filter((f) => marks.legal.has(`forest:${f.id}`))
+              .map((f) => f.ground)
+              .join('')}`}
+            fill="#141a14"
+            fillRule="evenodd"
+            opacity={0.35}
+            pointerEvents="none"
+          />
+        )}
+        {hasPlaces && <OpenPaths map={map} layout={layout} isOpen={isOpen} />}
+        {deed && <DeedPlaces {...{ deed, layout }} />}
+        {/* Below the clearings, which cover the corners. */}
+        {forests.map((forest) => (
+          <Forest
+            key={forest.id}
+            id={forest.id}
+            at={layout.forest(forest)}
+            ground={forest.ground}
+            {...{ view, names, marks, onThing }}
+          />
+        ))}
+        <PointedPlaces layout={layout} />
+        {map.clearings.map((place) => {
+          const clearing = view.clearings.find((c) => c.id === place.id);
+          return (
+            clearing && (
+              <Clearing
+                key={place.id}
+                {...{ clearing, place, view, names, active }}
+                at={layout.at(place.id)}
+                aside={hasPlaces && !isOpen(place.id) && place.id !== battleAt}
+                legal={marks.legal.has(clearingThing(place.id))}
+                chosen={marks.chosen.has(clearingThing(place.id))}
+                amount={marks.amounts.get(clearingThing(place.id))}
+                note={marks.notes.get(clearingThing(place.id))}
+                battle={place.id === battleAt}
+                thrown={place.id === fight?.at && fight.rolls !== null}
+                onChoose={() => onThing(clearingThing(place.id))}
+              />
+            )
+          );
+        })}
+        {/* Above the clearings, because the large picture of an item is. */}
+        <MapItems {...{ view, layout }} aside={hasPlaces} />
+        <NoteTags notes={marks.notes} layout={layout} />
+        {tags && <ChangeTags {...{ changes: tags, view, layout }} />}
+        {fight && <ThrownDice {...{ fight, names }} at={layout.at(fight.at)} />}
+        {deed && <DeedMoves {...{ deed, map, view, layout }} />}
+        <Motions key={time} {...{ map, view, layout, log }} />
+        {battleAt && <HitPieces {...{ view, names }} id={battleAt} at={layout.at(battleAt)} />}
+        {from && to && <Arrow layout={layout} from={from} to={to} />}
+      </svg>
+    </>
   );
 }
 

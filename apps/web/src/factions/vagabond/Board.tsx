@@ -85,15 +85,21 @@ export function VagabondBoard(props: PanelProps) {
       </div>
       {crafted.length > 0 && (
         // Below the character, or beside the items where the character takes the whole height.
-        <div className="col-start-1 row-start-2 row-end-2 flex min-h-0 flex-col @min-[60rem]:col-start-4 @min-[60rem]:row-start-1 @min-[60rem]:row-end-3">
-          <ScrollList aria-label="Crafted" className="relative flex flex-col gap-1.5 p-1">
+        <BoardPart
+          aria-label="Crafted"
+          className="board-box col-start-1 row-start-2 row-end-2 flex min-h-0 flex-col items-center px-0.5 pb-1 @min-[60rem]:col-start-4 @min-[60rem]:row-start-1 @min-[60rem]:row-end-3"
+        >
+          <Heading part="crafted" className="text-sm leading-5">
+            Crafted{crafted.length > 4 && ` (${crafted.length})`}
+          </Heading>
+          <ScrollList className="relative w-full flex flex-col gap-1.5 p-1">
             {crafted.map((card) => (
               <li key={card} className="flex">
                 <PlayedCard card={card} onOpen={onCard} isLow={crafted.length > 1} />
               </li>
             ))}
           </ScrollList>
-        </div>
+        </BoardPart>
       )}
       <div className="-col-start-2 row-span-full flex min-h-0 flex-col">
         <Quests {...props} />
