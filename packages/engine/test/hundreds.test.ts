@@ -472,6 +472,20 @@ describe('law 14.2.5: looters', () => {
     expect(warriors(plain, 'c6', 1)).toBe(0);
     expect(hoard(plain)).toEqual([]);
   });
+  test('never from the Vagabond', () => {
+    const s = fight(
+      (x) => {
+        put(x, 0, 'warrior', 'c6', 3);
+        put(x, 1, 'pawn', 'c6');
+        x.seats[1]?.items.push({ id: 'their-boot', item: 'boot', exhausted: false, damaged: false });
+        loadDice(x, 0, 0);
+      },
+      0,
+      ['vagabond'],
+    );
+    expect(s.asked).not.toContain('0 hundreds.loot');
+    expect(s.state.seats[1]?.items).toHaveLength(1);
+  });
 });
 
 describe('evening', () => {
