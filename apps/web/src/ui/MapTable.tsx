@@ -3,7 +3,7 @@ import type { ReactNode } from 'react';
 import { clearingNumber, type Names, upper, warriors } from '../lib/names.ts';
 import { campsIn, championsIn, pawnsAt } from './boardGeometry.ts';
 import { campText } from './Camps.tsx';
-import { grouped, piecesOf, slotText } from './Clearing.tsx';
+import { grouped, isScorchedIn, piecesOf, slotText } from './Clearing.tsx';
 
 const numeric = new Intl.Collator('en', { numeric: true });
 /** The numbers of the clearings at the other end, for a list of paths or rivers. */
@@ -14,6 +14,12 @@ function leadingFrom(links: [ClearingId, ClearingId][], id: ClearingId): string 
 
 /** Everything the map shows, as text. */
 export function MapTable({ map, view, names }: { map: MapInfo; view: PlayerView; names: Names }) {
+  // In the Marsh they lead to a flooded clearing, which is none any more.
+  const closed = map.bends ? [] : (map.closed ?? []);
+  const landmarks = [
+    ['The Ferry', map.ferry],
+    ['The Tower', map.tower],
+  ].filter(([, at]) => at !== undefined);
   return (
     <div className="grid gap-6 p-3 pt-1">
       <TextTable
@@ -45,12 +51,21 @@ export function MapTable({ map, view, names }: { map: MapInfo; view: PlayerView;
       />
       <TextTable
         caption="What is where"
-        columns={['Clearing', 'Building slots', 'Paths to', 'River to']}
+        columns={[
+          'Clearing',
+          'Building slots',
+          'Paths to',
+          ...(closed.length > 0 ? ['Closed paths to'] : []),
+          map.coast ? 'Over the lake to' : 'River to',
+          ...(landmarks.length > 0 ? ['Landmark'] : []),
+        ]}
         rows={view.clearings.map((c) => [
           names.clearing(c.id),
-          slotText(c).replace(/ building slots?/, ''),
+          slotText(c).replace(/ building slots?/, '') + (isScorchedIn(view, c.id) ? ', burned down' : ''),
           leadingFrom(map.paths, c.id),
+          ...(closed.length > 0 ? [leadingFrom(closed, c.id)] : []),
           leadingFrom(map.rivers, c.id),
+          ...(landmarks.length > 0 ? [landmarks.find(([, at]) => at === c.id)?.[0] ?? '–'] : []),
         ])}
       />
       <TextTable

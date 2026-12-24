@@ -174,6 +174,8 @@
   --color-ground-rabbit: light-dark(#f5e9a9, #40391a);
   --color-ground-mouse: light-dark(#fad8ae, #48321f);
   --color-ground-frog: light-dark(#d3e0ae, #2f3b1f);
+  /* Where the Scoundrel's torch is. */
+  --color-scorched: light-dark(#8d857b, #2a2724);
 }
 
 @layer base {
@@ -810,7 +812,8 @@ svg:not([data-in-forests]) > g > .forest-names {
   /* The board gets what it can use, and the hand is as wide as the column above it. */
   .own-place {
     display: grid;
-    grid-template-columns: minmax(0, 74rem) minmax(clamp(15rem, 23vw, 20rem), 1fr);
+    --hand: clamp(15rem, 23vw, 20rem);
+    grid-template-columns: minmax(0, 74rem) minmax(var(--hand), 1fr);
     gap: 0.625rem;
     min-height: 0;
   }
@@ -944,8 +947,9 @@ svg:not([data-in-forests]) > g > .forest-names {
   visibility: hidden;
 }
 @media (width >= 64rem) {
+  /* Smaller in a full hand, so that enough of each card is in sight to click it. */
   .hand-cards {
-    --card: 8.5rem;
+    --card: clamp(5.5rem, var(--hand, 20rem) - 1rem - (var(--cards) - 1) * 1.7rem, 8.5rem);
   }
   .hand-card {
     rotate: var(--lean);
@@ -962,7 +966,7 @@ svg:not([data-in-forests]) > g > .forest-names {
   }
   /* Below tabs, which are higher than the title. */
   .hand-cards-low {
-    --card: 8.3rem;
+    --card: clamp(5.5rem, var(--hand, 20rem) - 1rem - (var(--cards) - 1) * 1.7rem, 8.3rem);
   }
 }
 @media (hover: hover) {
@@ -1267,4 +1271,11 @@ svg:not([data-in-forests]) > g > .forest-names {
 /* A card on its way to an action has its own label. */
 body:has([data-held]) .group\/tip > .board-tip {
   display: none;
+}
+/* A piece of the map that moves along with others. */
+.landmark {
+  transition: transform 0.6s ease-in-out;
+}
+.landmark-cut {
+  filter: drop-shadow(0 0 1.5px #fff) drop-shadow(0 0 1px #fff) drop-shadow(0 2px 1px #0006);
 }

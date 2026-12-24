@@ -198,6 +198,11 @@ Names in *italics* are hooks.
 | 18.2.5 Captains | `champions` with `fallLast` |
 | 18.2.6, 18.2.7 Prisoners, and getting away | *divertsHits*: a lost warrior goes to a forest instead (`battle.flee`) |
 | 18.5.1.3 Filch | *itemPoints* |
+| 26.4.2 Instigate | `startBattle(…, instigator)`: buildings and tokens count as removed by them. `battle.attacker` in a forecast says who attacks if somebody else decides |
+| 26.5.2 Protector | *forDefender*: who can be enlisted by any defender, by how much that raises the most hits they can roll, and what they get for it |
+| 26.6.2 Scorched Earth | The event `clearingScorched`. `canPlace`, `mayMove` and `waysOut` know about it; any other rule that puts a piece somewhere has to ask `isScorched` |
+| 26.11.2 Duel | `forgiven` on what is removed: nobody turns hostile |
+| 26.12.2 Coerce | `factions/vagabond/coerce.ts` asks for the usual actions in a game where the card already counts as an item |
 
 | Card | Uses |
 |---|---|
@@ -218,6 +223,14 @@ Names in *italics* are hooks.
 | Favor of the Foxes, Mice, Rabbits | `craft`, `removeAllEnemies` |
 
 *battleAction* also has `side`, for a card that only the attacker or the defender can use, and `beforeRoll`, for Law 4.3.2. No base card needs it.
+
+## Maps
+
+A map is a file in `content/maps`: clearings, paths, rivers, forests with their `ring`, and what is special about it, such as
+`closed` paths, a `coast` with its `ferry`, or a `tower`. `dealTerrain` deals its suits and floods before the game, and
+`rules/terrain.ts` has the rules of the Ferry, closed paths and the Tower (Law 25). The Ferry is part of a move (`ferry` on the
+option and the movement), so every faction that moves by its own rules offers it with `ferriesFor` and `byFerry`.
+Then add it to `test/maps.test.ts`, `test/botsMaps.test.ts` and, on the web side, `boardGeometry.test.ts`, `lib/names.ts` and `lib/maps.ts`.
 
 ## Bots
 

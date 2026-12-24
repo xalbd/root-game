@@ -5,9 +5,10 @@ import {
   type FactionId,
   findCard,
   findQuest,
-  getMap,
   type HeldItem,
   type Item,
+  mapFor,
+  type PlayerView,
   type Seat,
 } from '@root/engine';
 import type { PlayerInfo, RoomState } from '@root/protocol';
@@ -45,7 +46,7 @@ const SOME_ITEMS: Record<Item, string> = {
   torch: 'torches',
 };
 /** Each kind once: "2 bags", "tea". */
-export const itemsInText = (items: Item[]): string[] =>
+export const itemsInText = (items: readonly Item[]): string[] =>
   [...Map.groupBy(items, (item) => item)].map(([item, { length }]) =>
     length === 1 ? ITEMS_IN_TEXT[item] : `${length} ${SOME_ITEMS[item]}`,
   );
@@ -70,6 +71,79 @@ const PLACES: Record<string, Record<ClearingId, string>> = {
     c9: 'bottom left',
     c10: 'bottom',
     c11: 'lower middle',
+    c12: 'bottom right',
+  },
+  winter: {
+    c1: 'top left',
+    c2: 'upper middle',
+    c3: 'top',
+    c4: 'top right',
+    c5: 'left',
+    c6: 'centre left',
+    c7: 'centre right',
+    c8: 'right',
+    c9: 'bottom left',
+    c10: 'bottom',
+    c11: 'lower middle',
+    c12: 'bottom right',
+  },
+  lake: {
+    c1: 'top left',
+    c2: 'top',
+    c3: 'upper left',
+    c4: 'top right',
+    c5: 'upper middle',
+    c6: 'left',
+    c7: 'centre',
+    c8: 'right',
+    c9: 'bottom left',
+    c10: 'lower middle',
+    c11: 'bottom',
+    c12: 'bottom right',
+  },
+  mountain: {
+    c1: 'top left',
+    c2: 'top',
+    c3: 'top right',
+    c4: 'upper left',
+    c5: 'centre',
+    c6: 'left',
+    c7: 'right',
+    c8: 'centre right',
+    c9: 'lower middle',
+    c10: 'bottom left',
+    c11: 'bottom',
+    c12: 'bottom right',
+  },
+  marsh: {
+    c1: 'top left',
+    c2: 'top',
+    c3: 'upper right',
+    c4: 'top right',
+    c5: 'upper left',
+    c6: 'centre',
+    c7: 'centre right',
+    c8: 'left',
+    c9: 'centre left',
+    c10: 'lower right',
+    c11: 'right',
+    c12: 'lower left',
+    c13: 'bottom left',
+    c14: 'bottom',
+    c15: 'bottom right',
+  },
+  gorge: {
+    c1: 'top left',
+    c2: 'top',
+    c3: 'top right',
+    c4: 'upper middle',
+    c5: 'upper left',
+    c6: 'centre right',
+    c7: 'left',
+    c8: 'centre',
+    c9: 'right',
+    c10: 'bottom left',
+    c11: 'bottom',
     c12: 'bottom right',
   },
 };
@@ -97,10 +171,10 @@ export interface Names {
 export function makeNames(
   players: PlayerInfo[],
   factions: FactionId[],
-  mapId: string,
+  { mapId, terrain }: Pick<PlayerView, 'mapId' | 'terrain'>,
   held: HeldItem[] = [],
 ): Names {
-  const map = getMap(mapId);
+  const map = mapFor(mapId, terrain);
   const shortClearing = (id: ClearingId) => {
     const own = factions.map((f) => factionUi(f).ownClearing).find((c) => c?.id === id);
     if (own) return own.name;
@@ -144,7 +218,7 @@ export function playerName({ players, view }: RoomState, id: number): string {
   const player = players.find((p) => p.id === id);
   if (!player || player.seat === null || !view) return player?.name ?? 'that player';
   const factions = view.seats.map((s) => s.faction);
-  return makeNames(players, factions, view.mapId).seat(player.seat);
+  return makeNames(players, factions, view).seat(player.seat);
 }
 
 export const count = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;

@@ -14,6 +14,7 @@ import {
   removableAt,
 } from './queries.ts';
 import { score } from './score.ts';
+import { takeFerry } from './terrain.ts';
 import { runTriggers } from './triggers.ts';
 
 /**
@@ -97,6 +98,7 @@ function extraPoints(c: Ctx, removal: Removal) {
 export function movePieces(c: Ctx, m: Movement) {
   const moved = { ...m, pieces: m.pieces.filter((p) => p.count > 0) };
   c.emit({ type: 'piecesMoved', ...moved });
+  if (moved.ferry) takeFerry(c, moved);
   react(c, 'turn', (h, self) => h.onMoved?.(c, self, moved));
 }
 

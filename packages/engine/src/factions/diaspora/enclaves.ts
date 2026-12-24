@@ -9,9 +9,9 @@ import { hasEnclave, isPeaceful, MILITANT, militantOf, PEACEFUL, peacefulOf } fr
 export const enclave = (seat: Seat, name: string): Subject => ({ type: 'piece', seat, kind: 'token', name });
 
 /** Turn an enclave over. */
-export function turnOver(c: Ctx, seat: Seat, at: ClearingId) {
+export function turnOver(c: Ctx, seat: Seat, at: ClearingId, by = seat) {
   const [from, to] = isPeaceful(c, seat, at) ? [PEACEFUL, MILITANT] : [MILITANT, PEACEFUL];
-  c.emit({ type: 'tokenTurned', seat, at: inClearing(at), from, to });
+  c.emit({ type: 'tokenTurned', seat, at: inClearing(at), from, to, ...(by !== seat && { by }) });
 }
 
 /** A warrior in each of these clearings, as far as they go. */

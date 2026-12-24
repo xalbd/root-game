@@ -62,6 +62,7 @@ function deedOf(events: PublicEvent[]): Omit<Deed, 'seat' | 'version'> {
       case 'piecesPlaced':
       case 'battleStarted':
       case 'ruinRemoved':
+      case 'clearingScorched':
         return [e.at];
       case 'piecesRemoved':
         // What was paid may come from all over the map. What it was for matters.

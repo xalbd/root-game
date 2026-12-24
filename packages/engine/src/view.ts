@@ -59,6 +59,8 @@ export function viewFor(s: GameState, viewer: Seat | null, rules: Rules = appRul
     ...(s.camps && {
       camps: Object.fromEntries(Object.entries(s.camps).map(([id, here]) => [id, { ...here }])),
     }),
+    ...(s.terrain && { terrain: s.terrain }),
+    ...(s.scorched && { scorched: [...s.scorched] }),
     pawns: { ...s.pawns },
     itemSupply: s.items.map(({ id, item }) => ({ id, item })),
     hand: viewer === null ? [] : [...handOf(g, viewer)],
@@ -222,6 +224,8 @@ export function redactEvent(
       return { ...e, card: sees(e.from) || sees(e.to) ? e.card : null };
     case 'deckShuffled':
       return { type: 'deckShuffled' };
+    case 'pileShuffled':
+      return { type: 'pileShuffled', seat: e.seat, pile: e.pile };
     case 'pileFilled': {
       const { type, seat, pile, cards } = e;
       const seen = sees({ zone: 'pile', seat, pile });
@@ -248,6 +252,8 @@ export function redactEvent(
     case 'warriorsCamped':
     case 'tokenTurned':
     case 'piecesMoved':
+    case 'ferryMoved':
+    case 'pathOpened':
     case 'piecesRemoved':
     case 'pawnPlaced':
     case 'warriorsBoxed':
@@ -255,6 +261,7 @@ export function redactEvent(
     case 'itemMoved':
     case 'itemsChanged':
     case 'ruinRemoved':
+    case 'clearingScorched':
     case 'craftersActivated':
     case 'cardCrafted':
     case 'abilityUsed':
@@ -301,6 +308,7 @@ export function revealsNothing(
       case 'deckShuffled':
       case 'handShown':
       case 'pileFilled':
+      case 'pileShuffled':
       case 'ruinsFilled':
         return true;
       case 'itemMoved':

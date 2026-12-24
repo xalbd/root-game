@@ -1,5 +1,6 @@
 import { adjacentForests as nextTo } from '../content/forests.ts';
-import { getCard, getClearing, getMap } from '../content/index.ts';
+import { getCard, getClearing } from '../content/index.ts';
+import { mapFor } from '../content/terrain.ts';
 import { championsOf } from '../core/champions.ts';
 import type { Forbidder, Game } from '../core/module.ts';
 import type {
@@ -22,7 +23,8 @@ import { allSources, factionOf, first, seatOf, some, sourcesOf } from './hooks.t
  * has to change the answer.
  */
 
-export const mapOf = (g: Game) => getMap(g.s.setup.map);
+/** With the markers on it. */
+export const mapOf = (g: Game) => mapFor(g.s.setup.map, g.s.terrain);
 /** On the map. One that belongs to a faction (Law 12.2.2) is only in `clearingsFor`. */
 export const clearingsOf = (g: Game): ClearingId[] => mapOf(g).clearings.map((c) => c.id);
 /** Where this seat's pieces can be: the map, and a clearing of its own (Law 12.2.2). */
@@ -41,7 +43,7 @@ export function at(g: Game, clearing: ClearingId): ClearingState {
   return c;
 }
 
-/** What is printed on the map, which also names the clearing. Rules ask `suitsOf`, unless the Law says "printed". */
+/** What is printed on the map or its suit marker, which also names the clearing. Rules ask `suitsOf`, unless the Law says "printed". */
 export const printedSuit = (g: Game, clearing: ClearingId): Suit => getClearing(mapOf(g), clearing).suit;
 /** What a clearing counts as now (Law 16.2.1.1). Nothing if it is beside the map (12.2.2). */
 export function suitsOf(g: Game, clearing: ClearingId): ClearingSuit[] {
@@ -122,7 +124,8 @@ export const championAt = (g: Game, seat: Seat, name: string): Location | null =
 /** Every place next to this one where a seat's warriors could go, whoever rules (Law 4.2, 18.2.4). */
 export function waysOut(g: Game, from: Location, seat: Seat): Location[] {
   const isHere = from.at === 'clearing';
-  const clearings = isHere ? adjacentTo(g, from.clearing, seat) : clearingsAround(g, from.forest);
+  const next = isHere ? adjacentTo(g, from.clearing, seat) : clearingsAround(g, from.forest);
+  const clearings = next.filter((at) => !isScorched(g, at));
   const forests = isHere ? forestsAt(g, from.clearing) : adjacentForests(g, from.forest);
   return [
     ...clearings.map((clearing): Location => ({ at: 'clearing', clearing })),
@@ -259,12 +262,18 @@ export const doesRule = (g: Game, seat: Seat, clearing: ClearingId): boolean => 
 export const ruledBy = (g: Game, seat: Seat): ClearingId[] =>
   clearingsFor(g, seat).filter((c) => doesRule(g, seat, c));
 
+/** Law 26.6.2: nothing can be placed in or moved into this clearing any more. */
+export const isScorched = (g: Game, clearing: ClearingId): boolean => !!g.s.scorched?.includes(clearing);
+export const SCORCHED: Forbidder = { name: 'The torch of the Scoundrel', lawRef: '26.6.2' };
+export const movesWithoutRule = (g: Game, seat: Seat): boolean =>
+  some(g, seat, (h, self) => h.movesWithoutRule?.(g, self));
 /** Law 4.2.1: you must rule where you leave, where you arrive, or both. */
 export function mayMove(g: Game, seat: Seat, from: ClearingId, to: ClearingId): boolean {
-  if (!adjacentTo(g, from, seat).includes(to) || whatForbidsLeaving(g, seat, from)) return false;
+  if (!adjacentTo(g, from, seat).includes(to) || isScorched(g, to) || whatForbidsLeaving(g, seat, from))
+    return false;
   return (
     (linkedTo(mapOf(g).rivers, from).includes(to) && some(g, seat, (h) => h.swims)) ||
-    some(g, seat, (h, self) => h.movesWithoutRule?.(g, self)) ||
+    movesWithoutRule(g, seat) ||
     doesRule(g, seat, from) ||
     doesRule(g, seat, to)
   );
@@ -276,6 +285,7 @@ export function canPlace(g: Game, seat: Seat, name: string, clearing: ClearingId
   return whatForbidsPlacing(g, seat, clearing) === null;
 }
 export function whatForbidsPlacing(g: Game, seat: Seat, clearing: ClearingId): Forbidder | null {
+  if (isScorched(g, clearing)) return SCORCHED;
   const owner = ownerOf(g, clearing);
   if (owner !== undefined && owner !== seat) return { name: placeName(g, clearing), lawRef: '12.2.2' };
   for (const other of g.s.seats.keys()) {

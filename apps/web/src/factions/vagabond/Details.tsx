@@ -22,7 +22,8 @@ export function VagabondDetails({ seat, others }: PanelProps) {
         <Block title={`Character: ${CHARACTERS[character].name}`}>
           <img src={cardArt(character)} alt="" className="mx-auto w-48 rounded-lg" />
           <p>
-            {SPECIAL[character].name}, for a torch: {SPECIAL[character].text}
+            {SPECIAL[character].name}
+            {SPECIAL[character].cost === 'torch' && ', for a torch'}: {SPECIAL[character].text}
           </p>
         </Block>
       )}

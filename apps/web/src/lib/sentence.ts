@@ -20,6 +20,10 @@ export function sentence(e: PublicEvent, names: Names, previous?: PublicEvent): 
       return previous?.type === 'pondOpened' ? null : 'The discarded cards were shuffled into a new deck.';
     case 'pondOpened':
       return `The ${e.cards.length} frog cards were shuffled into the deck.`;
+    case 'pileShuffled':
+      return `${seat(e.seat)}'s ${pileName({ zone: 'pile', ...e }, names)} was shuffled.`;
+    case 'clearingScorched':
+      return `${seat(e.seat)} left the torch in ${clearing(e.at)}. Nothing can be placed or moved there any more.`;
     case 'handShown': {
       const what = e.cards === null ? '' : `: ${e.cards.length ? join(e.cards.map(card)) : 'no cards'}`;
       return `${seat(e.seat)} showed ${seat(e.to)} their hand${what}.`;
@@ -45,10 +49,12 @@ export function sentence(e: PublicEvent, names: Names, previous?: PublicEvent): 
     case 'tokenTurned': {
       const side = (name: string) => names.pieces({ seat: e.seat, kind: 'token', name, count: 1 });
       const [from, to, where] = [side(e.from), side(e.to), locationName(e.at, names)];
+      const what = e.by === undefined ? from : `${seat(e.seat)}'s ${from.replace(/^an? /, '')}`;
+      const who = seat(e.by ?? e.seat);
       // "a tablet" that turns out to be "a tablet worth 3"
       return to.startsWith(`${from} `)
-        ? `${seat(e.seat)} turned over ${from} in ${where}: it is${to.slice(from.length)}.`
-        : `${seat(e.seat)} turned ${from} in ${where} into ${to}.`;
+        ? `${who} turned over ${what} in ${where}: it is${to.slice(from.length)}.`
+        : `${who} turned ${what} in ${where} into ${to}.`;
     }
     case 'piecesMoved':
       return moveSentence(e, names);
@@ -113,6 +119,10 @@ export function sentence(e: PublicEvent, names: Names, previous?: PublicEvent): 
       return e.victory.type === 'coalition'
         ? `${seat(e.seat)} formed a coalition with ${seat(e.victory.with)}.`
         : `${seat(e.seat)} no longer scores points, and wins by dominance.`;
+    case 'pathOpened': {
+      const [a = '', b = ''] = e.path.split('-');
+      return `${seat(e.seat)} opened the path between ${clearing(a)} and ${clearing(b)}.`;
+    }
     case 'gameWon':
       return `${join(e.winners.map(seat))} won the game!`;
     case 'named': // goes in front of the next sentence
@@ -122,6 +132,7 @@ export function sentence(e: PublicEvent, names: Names, previous?: PublicEvent): 
     case 'craftersActivated':
     case 'pileFilled':
     case 'ruinsFilled':
+    case 'ferryMoved': // said with the move
       return null;
     case 'faction':
       return factionUi(e.faction).sentence(e.event, wordsFor(e.seat, names));
@@ -170,14 +181,16 @@ function removalSentence({ cause, pieces }: Of<'piecesRemoved'>, names: Names): 
 const locationName = (l: Location, { clearing }: Names) =>
   l.at === 'clearing' ? clearing(l.clearing) : `forest ${l.forest}`;
 
-function moveSentence({ actor, from, to, pieces: moved }: Of<'piecesMoved'>, names: Names): string {
+function moveSentence({ actor, from, to, pieces: moved, ferry }: Of<'piecesMoved'>, names: Names): string {
   const { seat } = names;
   const what = moved.map((p) => {
     if (p.kind === 'pawn') return p.seat === actor ? 'their pawn' : `${seat(p.seat)}'s pawn`;
     if (p.name) return names.pieces({ ...p, name: p.name });
-    return p.seat === actor ? warriors(p.count) : `${p.count} of ${seat(p.seat)}'s warriors`;
+    return p.seat === actor
+      ? names.pieces({ ...p, kind: 'warrior', name: 'warrior' })
+      : `${p.count} of ${seat(p.seat)}'s warriors`;
   });
-  return `${seat(actor)} moved ${join(what)} from ${locationName(from, names)} to ${locationName(to, names)}.`;
+  return `${seat(actor)} moved ${join(what)} from ${locationName(from, names)} to ${locationName(to, names)}${ferry ? ' with the Ferry' : ''}.`;
 }
 
 /** What was paid for a piece comes before it in the rules, but whoever reads wants to know first what was done. */

@@ -23,6 +23,7 @@ const REFUSED: Record<string, string> = {
   'faction-clash': "That faction can't be in the same game as one that is already chosen.",
   'faction-missing': 'Everyone has to choose a faction before the game can start.',
   'no-such-faction': "That faction can't be played yet.",
+  'no-such-map': "That map can't be played yet.",
   'request-open': 'Somebody has already asked to undo.',
   'no-request': 'That request to undo is no longer open.',
   'nothing-to-undo': 'There is nothing to undo.',

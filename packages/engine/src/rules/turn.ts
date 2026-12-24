@@ -3,6 +3,7 @@ import type { Frame, Phase } from '../core/types.ts';
 import { checkDominance } from './dominance.ts';
 import { allSources, factionOf } from './hooks.ts';
 import { offerEffects } from './phaseActions.ts';
+import { scorePass } from './terrain.ts';
 import { runTriggers } from './triggers.ts';
 
 const PHASES: Phase[] = ['birdsong', 'daylight', 'evening'];
@@ -46,6 +47,8 @@ export const turn: FrameHandler = {
       case 'next': {
         const next = PHASES[PHASES.indexOf(phase) + 1];
         if (!next) {
+          scorePass(c, seat);
+          if (c.s.winners.length > 0) return;
           c.emit({ type: 'turnStarted', seat: (seat + 1) % c.s.seats.length, number: number + 1 });
         }
         return c.goto('begin', { phase: next ?? 'birdsong', since: 0 } satisfies Turn);

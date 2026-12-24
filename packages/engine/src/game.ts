@@ -24,15 +24,19 @@ export function clashIn(chosen: FactionId[]): { factions: [FactionId, FactionId]
   return null;
 }
 
+/** Which map and deck are on the table (Law 19.1, 19.2). */
+export type Table = Pick<GameState['setup'], 'map' | 'deck'>;
+export const STANDARD: Table = { map: 'autumn', deck: 'base' };
+
 /** Law 5.1. `chosen` is in turn order. */
-export function setUp(chosen: FactionId[], seed: RngState): GameState {
+export function setUp(chosen: FactionId[], seed: RngState, table: Table = STANDARD): GameState {
   if (chosen.length < MIN_PLAYERS || chosen.length > MAX_PLAYERS) {
     throw new Error('this game is for 2 to 4 players');
   }
   if (new Set(chosen).size < chosen.length) throw new Error('two players have the same faction');
   const clash = clashIn(chosen);
   if (clash) throw new Error(`${clash.factions.join(' and ')} can't play together (Law ${clash.law})`);
-  const setup = { map: 'autumn', deck: 'base', factions: chosen, targetScore: 30 };
+  const setup = { ...table, factions: chosen, targetScore: 30 };
   const state = newGame(rules, setup, seed, { schema: SCHEMA, rulesVersion: RULES_VERSION });
   arrangePractice(state, TOY_FACTIONS);
   return state;

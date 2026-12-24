@@ -1,4 +1,4 @@
-import { type Decision, findCard, type Option, type PlayerView } from '@root/engine';
+import { type Decision, findCard, type Option, type PlayerView, type Seat } from '@root/engine';
 import { factionUi } from '../factions/index.ts';
 import { sortOf, usedCard, verbOf } from './choiceText.ts';
 import {
@@ -33,7 +33,11 @@ const ON_BOARD = 'what has a violet edge on your board';
 const ANYTHING = 'anything with a violet edge';
 const PLACE = /^a (clearing|forest) with/;
 
-function placeOf(o: Option, view: PlayerView, names: Names): string {
+const oneOf = ({ seat, name }: { seat: Seat; name: string }, names: Names): string =>
+  factionUi(names.faction(seat)).pieces[name]?.one ?? 'a piece';
+
+function placeOf(o: Option, view: PlayerView, names: Names, isOnMap: boolean): string {
+  if (o.subject?.type === 'path') return 'a closed path with a violet edge';
   const own = view.seats.find((s) => s.seat === view.you);
   // A card that lies beside the map is taken by clicking what pays for it.
   const card = [o.subject?.type === 'card' ? o.subject.card : null, o.card, ...(o.spends ?? [])].find(
@@ -49,6 +53,11 @@ function placeOf(o: Option, view: PlayerView, names: Names): string {
     return 'an item with a violet edge on your board';
   if (isPieceOnMap(o) && o.from?.at === 'forest')
     return `a ${sortOf([o], names)} with a violet edge on the map`;
+  if (isAskedOnMap(o) && o.subject?.type === 'piece' && o.subject.seat !== view.you)
+    return `${oneOf(o.subject, names)} with a violet edge on the map`;
+  // Where a building goes is asked once it is chosen, if something else could be done as well.
+  if (!isOnMap && o.subject?.type === 'piece' && o.subject.seat === view.you && o.to?.at === 'clearing')
+    return `${oneOf(o.subject, names)} with a violet edge on your board`;
   // A pawn moves by a click on where it goes.
   const at = o.subject?.type === 'pawn' && o.to ? [o.to.at] : [o.from?.at, o.to?.at];
   if (at.includes('clearing')) return 'a clearing with a violet edge';
@@ -99,8 +108,7 @@ export function whereToClick(d: Decision, view: PlayerView, names: Names): strin
   // Such as a plot to guess.
   const token = only && theirs[0] && options.every(isAskedOnMap) && only.subject;
   if (token && token.type === 'piece') {
-    const { one = 'a piece' } = factionUi(names.faction(token.seat)).pieces[token.name] ?? {};
-    return `Click ${one} with a violet edge on the map.`;
+    return `Click ${oneOf(token, names)} with a violet edge on the map.`;
   }
   if (only && theirs[0] && theirs.every((s) => s === theirs[0]))
     return `Click what you want on ${names.seat(theirs[0].seat)}'s board.`;
@@ -122,8 +130,8 @@ export function whereToClick(d: Decision, view: PlayerView, names: Names): strin
     const elsewhere = isFromHand ? 'a card with a violet edge in your hand' : ANYTHING;
     const { onBoard } = factionUi(own?.faction ?? '');
     if (options.every((o) => o.action === only?.action && onBoard?.includes(o.action)))
-      return clickTo(options, view, 'one with a violet edge on your board');
-    return clickTo(options, view, isOnMap ? 'a clearing with a violet edge' : elsewhere);
+      return clickTo(options, view, names, 'one with a violet edge on your board');
+    return clickTo(options, view, names, isOnMap ? 'a clearing with a violet edge' : elsewhere);
   }
   const from = [...new Set(options.map((o) => o.from?.at === 'clearing' && o.from.clearing))];
   const isMove = options.every((o) => o.subject?.type === 'warrior' && o.to?.at === 'clearing');
@@ -132,22 +140,38 @@ export function whereToClick(d: Decision, view: PlayerView, names: Names): strin
   // Such as where a prisoner is taken.
   if (from.length === 1 && from[0] && options.every((o) => o.to?.at === 'forest'))
     return 'Click a forest with a violet edge.';
-  const places = [...new Set(options.map((o) => placeOf(o, view, names)))];
+  // Such as a Dash that goes on, where it is clear who moves.
+  const starts = new Set(options.map((o) => JSON.stringify(o.from)));
+  const ends = new Set(options.map((o) => o.to?.at));
+  if (starts.size === 1 && ends.size === 2 && ends.has('clearing') && ends.has('forest'))
+    return clickTo(options, view, names, 'a clearing or forest with a violet edge');
+  const places = [
+    ...new Set(
+      options.map((o) => placeOf(o, view, names, isOnMap || options.every((o) => o.action === only?.action))),
+    ),
+  ];
   if (places.length === 2 && places.every((p) => PLACE.test(p)))
-    return clickTo(options, view, 'a clearing or forest with a violet edge');
+    return clickTo(options, view, names, 'a clearing or forest with a violet edge');
   if (places.length === 0) return null;
-  if (places.length > 2) return `Click ${ANYTHING}.`;
+  // The same can be begun at a piece on the map.
+  const isBoth = places[0] === ON_BOARD && options.some((o) => isAskedOnMap(o) || isPieceOnMap(o));
+  if (places.length > 2 || (isBoth && places.length === 1 && new Set(options.map((o) => o.action)).size > 1))
+    return `Click ${ANYTHING}.`;
   if (places.length === 1 && places[0] === ON_BOARD && new Set(options.map((o) => o.action)).size === 1)
-    return clickTo(options, view, 'one with a violet edge on your board');
-  return clickTo(options, view, places.join(' or '));
+    return clickTo(options, view, names, 'one with a violet edge on your board');
+  return clickTo(options, view, names, places.join(' or '));
 }
 
 /** With what the click does, where everything does the same: "To recruit, click a clearing with a violet edge." */
-function clickTo(options: Option[], view: PlayerView, where: string): string {
+function clickTo(options: Option[], view: PlayerView, names: Names, where: string): string {
   const own = view.seats.find((s) => s.seat === view.you);
   const [action, ...others] = new Set(options.map((o) => o.action));
   const couldMeanAnything = /^(anything|one|a (clearing|forest|card)) /.test(where);
   const verb = own && action && others.length === 0 && couldMeanAnything ? verbOf(action, own.faction) : null;
+  // The question can only say where the receiver is.
+  const [receiver, ...more] = new Set(options.map((o) => (o.to?.at === 'hand' ? o.to.seat : null)));
+  if (action === 'give' && receiver !== null && receiver !== undefined && more.length === 0)
+    return `To give a card to ${names.seat(receiver)}, click ${where}.`;
   return verb ? `To ${verb[0]?.toLowerCase()}${verb.slice(1)}, click ${where}.` : `Click ${where}.`;
 }
 

@@ -8,6 +8,7 @@ import {
   type GameState,
   type LogEntry,
   logRejoin,
+  MAPS,
   MAX_PLAYERS,
   MIN_PLAYERS,
   OFFERED_FACTIONS,
@@ -17,6 +18,7 @@ import {
   type Seat,
   type Session,
   type SessionResult,
+  STANDARD,
   setUp,
   startSession,
   undoStatus,
@@ -75,6 +77,8 @@ export const MAX_REJOINS = 4;
 export interface Room {
   code: string;
   players: Player[];
+  /** Chosen in the lobby. Without one, it is the standard one. */
+  map?: string;
   /** Never reused, or the open tab of a player who left would speak for whoever joined next. */
   nextPlayerId: number;
   /** Open requests, oldest first. */
@@ -155,6 +159,7 @@ export function act(
   if (room.readOnly) return refuse('refused', OLD_RULES);
   if (action.type === 'start') return start(room);
   if (action.type === 'chooseFaction') return chooseFaction(room, player, action.faction);
+  if (action.type === 'chooseMap') return chooseMap(room, action.map);
   if (action.type === 'addComputer') return addComputer(room, action.faction);
   if (action.type === 'removePlayer') return remove(room, player.id, action.playerId, connected);
   const { session } = room;
@@ -272,6 +277,12 @@ function chooseFaction(room: Room, player: Player, faction: FactionId | null): O
   return { ok: true, room: { ...room, players } };
 }
 
+function chooseMap(room: Room, map: string): Outcome {
+  if (room.session) return refuse('already-started');
+  if (!MAPS.some((m) => m.id === map)) return refuse('refused', 'no-such-map');
+  return { ok: true, room: { ...room, map } };
+}
+
 function addComputer(room: Room, faction: FactionId): Outcome {
   if (room.session) return refuse('already-started');
   if (room.players.length >= seatsIn()) return refuse('room-full');
@@ -318,13 +329,15 @@ function withConsent(result: SessionResult, players: Player[], now: number): Ses
   return agreed;
 }
 
+const tableOf = ({ map = STANDARD.map }: Room) => ({ ...STANDARD, map });
+
 function start(room: Room): Outcome {
   if (room.session) return refuse('already-started');
   if (room.players.length < MIN_PLAYERS) return refuse('not-enough-players');
   const seated = shuffle(room.players); // Law 5.1.1
   const factions = seated.flatMap((p) => p.faction ?? []);
   if (factions.length < seated.length) return refuse('refused', 'faction-missing');
-  const session = startSession(setUp(factions, randomSeed()));
+  const session = startSession(setUp(factions, randomSeed(), tableOf(room)));
   return {
     ok: true,
     room: { ...room, session, players: room.players.map((p) => ({ ...p, seat: seated.indexOf(p) })) },
@@ -461,6 +474,7 @@ export function roomState(
       connected: p.computer ?? connected.has(p.id),
       ...(p.computer && { computer: true as const }),
     })),
+    map: session?.state.setup.map ?? tableOf(room).map,
     you: you?.id ?? null,
     version: session?.version ?? 0,
     view,

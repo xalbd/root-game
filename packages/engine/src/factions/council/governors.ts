@@ -47,7 +47,7 @@ export const forOthers: NonNullable<Hooks['forOthers']> = {
 };
 function entreat(c: Ctx, seat: Seat, by: Seat, at: ClearingId) {
   say(c, seat, { type: 'entreated', by, at });
-  turn(c, seat, at, CLOSED);
+  turn(c, seat, at, CLOSED, by);
   c.push('council.entreated', 'ask', { seat, at });
 }
 

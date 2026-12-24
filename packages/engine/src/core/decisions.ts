@@ -52,10 +52,14 @@ export interface Option {
   battle?: BattleForecast;
   /** Choosing this makes the player fall into turmoil (Law 7.7), so a client should warn first. */
   causesTurmoil?: true;
+  /** This move takes the Ferry (Law 25.3.5). */
+  ferry?: true;
   /** What else it will cost or set off, in whole sentences. Added to every option by the `foretells` hooks. */
   consequences?: string[];
 }
 export interface BattleForecast {
+  /** Who attacks, if it isn't whoever decides (Law 26.4.2). */
+  attacker?: Seat;
   /** The most that a side's own die can deal (Law 4.3.3.1). */
   rolled: { attacker: number; defender: number };
   /** Hits that come on top for certain, by what gives them. */
@@ -72,6 +76,8 @@ export interface BattleForecast {
   joins?: { seat: Seat; side: 'attacker' | 'defender'; count: number }[];
   /** Hits move the defender's warriors and do nothing else, and the defender rolls none (Law 17.6.1.1). */
   banishes?: true;
+  /** Whom the defender may enlist, and the most their die can then deal (Law 26.5.2). */
+  enlists?: { seat: Seat; rolled: number }[];
   /** Whether the defender is allowed to play an ambush. Whether they hold one is nobody's business. */
   mayAmbush: boolean;
   /** Cards in the defender's hand, any of which might be one. */
@@ -97,7 +103,9 @@ export type Subject =
   | { type: 'pawn'; seat: Seat }
   | { type: 'piece'; seat: Seat; kind: PieceKind; name: string }
   | { type: 'card'; card: CardId }
-  | { type: 'item'; id: string; item: Item };
+  | { type: 'item'; id: string; item: Item }
+  /** A closed path (Law 25.4.2), as its two clearings with a dash. */
+  | { type: 'path'; path: string };
 export type Place =
   | Location
   | { at: 'hand'; seat: Seat }

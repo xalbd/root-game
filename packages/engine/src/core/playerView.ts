@@ -13,6 +13,7 @@ import type {
   Phase,
   Seat,
   Suit,
+  Terrain,
   Victory,
 } from './types.ts';
 
@@ -105,6 +106,8 @@ export interface BattleView {
 export interface PlayerView {
   you: Seat | null;
   mapId: string;
+  /** What was dealt or placed on that map, for `mapFor` (Law 25). */
+  terrain?: Terrain;
   turn: { seat: Seat; number: number; phase: Phase };
   targetScore: number;
   seats: SeatView[];
@@ -115,6 +118,8 @@ export interface PlayerView {
   forests?: Record<ForestId, PieceView[]>;
   /** Warriors in forests, by whose they are, if there are any (Law 18.2.4). */
   camps?: Record<ForestId, Record<Seat, number>>;
+  /** Where nothing can be placed or moved any more, if that is anywhere (Law 26.6.2). */
+  scorched?: ClearingId[];
   pawns: Record<Seat, Location>;
   itemSupply: ItemPiece[];
   hand: CardId[];

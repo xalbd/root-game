@@ -6,8 +6,8 @@ import {
   type CardId,
   type GameEvent,
   type GameState,
-  getMap,
   type Json,
+  mapFor,
   type Option,
   type Param,
   type Rules,
@@ -61,7 +61,16 @@ export function playBots(
   start: GameState,
   seed: number,
   maxSteps: number,
-  { check = true, on }: { check?: boolean; on?: (s: GameState, events: GameEvent[]) => void } = {},
+  {
+    check = true,
+    on,
+    prefer,
+  }: {
+    check?: boolean;
+    on?: (s: GameState, events: GameEvent[], step: number) => void;
+    /** The id of an option to take whenever it is there. */
+    prefer?: string;
+  } = {},
 ): BotGame {
   const pick = dice(seed);
   const kinds = new Set<string>();
@@ -83,12 +92,12 @@ export function playBots(
         checkRefusals(state);
         state = saved(state);
       }
-      on?.(state, events);
+      on?.(state, events, steps);
       if (state.winners.length > 0) break;
       if (state.pending.length === 0) throw new Error('nobody has anything to decide');
       if (steps === maxSteps) throw new Error('the game does not end');
       const d = state.pending[pick(state.pending.length)] as GameState['pending'][number];
-      const o = randomOption(d.options, pick);
+      const o = d.options.find((x) => x.id === prefer) ?? randomOption(d.options, pick);
       const param = randomParam(o.param, pick);
       const intent = { decisionId: d.id, optionId: o.id, ...(param === undefined ? {} : { param }) };
       const before = performance.now();
@@ -156,9 +165,11 @@ function allPieces(s: GameState): Record<string, number> {
   for (const p of Object.values(s.forests ?? {}).flat()) add(p.seat, p.name, 1);
   return n;
 }
+const written = (n: Record<string, number>) =>
+  JSON.stringify(Object.fromEntries(Object.entries(n).toSorted()));
 const countAll = (s: GameState): Totals => ({
   cards: allCards(s).toSorted().join(),
-  pieces: JSON.stringify(allPieces(s)),
+  pieces: written(allPieces(s)),
 });
 const allItems = (s: GameState) => [
   ...s.items,
@@ -190,9 +201,10 @@ function checkCounts(rules: Rules, s: GameState, totals: Totals, events: GameEve
   if (frogs.length !== expected || new Set(frogs).size !== expected)
     throw new Error('frogs appeared or vanished');
   if (s.discard.some((id) => FROGS.has(id))) throw new Error('a frog is in the discard pile');
-  if (now.pieces !== totals.pieces) throw new Error(`pieces changed: ${now.pieces}`);
+  if (now.pieces !== totals.pieces) throw new Error(`pieces changed: ${totals.pieces} became ${now.pieces}`);
   for (const e of events) {
     if (e.type === 'ruinsFilled') for (const i of Object.values(e.items).flat()) items.add(i.id);
+    if (e.type === 'clearingScorched') items.delete(e.item);
     if (e.type !== 'itemMoved') continue;
     if (e.from.zone === 'box') items.add(e.item.id);
     if (e.to.zone === 'box') items.delete(e.item.id);
@@ -201,7 +213,7 @@ function checkCounts(rules: Rules, s: GameState, totals: Totals, events: GameEve
   if (have.toSorted().join() !== [...items].toSorted().join()) throw new Error('items appeared or vanished');
   for (const [at, c] of Object.entries(s.board)) {
     if (Object.values(c.warriors).some((n) => n <= 0)) throw new Error(`empty stack in ${at}`);
-    const slots = getMap(s.setup.map).clearings.find((x) => x.id === at)?.slots ?? 0;
+    const slots = mapFor(s.setup.map, s.terrain).clearings.find((x) => x.id === at)?.slots ?? 0;
     if (c.buildings.length + (c.ruin ? 1 : 0) > slots) throw new Error(`too many buildings in ${at}`);
   }
   if ([...s.discard, ...s.deck].some((id) => id.startsWith('dominance') && s.discard.includes(id))) {
@@ -212,7 +224,7 @@ function checkCounts(rules: Rules, s: GameState, totals: Totals, events: GameEve
 /** Every clearing is either offered or refused, and never both. */
 function checkRefusals(s: GameState) {
   const clearing = (p: Option['to']) => (p?.at === 'clearing' ? p.clearing : undefined);
-  const clearings = getMap(s.setup.map).clearings.map((c) => c.id);
+  const clearings = mapFor(s.setup.map, s.terrain).clearings.map((c) => c.id);
   for (const { refused = [], options, kind } of s.pending) {
     for (const [what, all] of Map.groupBy(refused, (r) => `${r.action} ${r.piece ?? ''}`)) {
       const [action, piece] = what.split(' ');

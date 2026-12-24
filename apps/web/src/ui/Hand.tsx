@@ -54,7 +54,10 @@ export function Hand({
         </div>
       )}
       {cards.length === 0 && <p className="px-0.5 text-sm lg:text-on-wood">You have no {pile ?? 'cards'}.</p>}
-      <ul className={`hand-cards relative flex w-fit max-w-full px-1 pt-2 ${header ? 'hand-cards-low' : ''}`}>
+      <ul
+        className={`hand-cards relative flex w-fit max-w-full px-1 pt-2 ${header ? 'hand-cards-low' : ''}`}
+        style={{ '--cards': cards.length } as CSSProperties}
+      >
         {cards.map((card, i) => (
           <HandCard
             key={card}

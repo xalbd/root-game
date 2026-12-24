@@ -4,7 +4,7 @@ import type { Person } from './person.ts';
 type Meet = (name: string) => Promise<Person>;
 
 /** Ann creates a room, the others join by its link, they choose their factions, and Ann starts the game. */
-export async function openRoom(meet: Meet, home: string, factions: Record<string, string>) {
+export async function openRoom(meet: Meet, home: string, factions: Record<string, string>, map?: string) {
   const players: Person[] = [];
   let link = '';
   for (const [name, faction] of Object.entries(factions)) {
@@ -16,9 +16,16 @@ export async function openRoom(meet: Meet, home: string, factions: Record<string
     await expect(player.button(`Give up ${faction}`)).toBeEnabled();
     players.push(player);
   }
+  if (map) await chooseMap(players[0] as Person, map);
   await (players[0] as Person).button('Start the game').click();
   for (const p of players) await expect(p.banner).toBeVisible();
   return { link, players };
+}
+
+async function chooseMap(player: Person, map: string) {
+  await player.button('Change map').click();
+  await player.button(`Play on the ${map} map`).click();
+  await expect(player.page.getByRole('heading', { name: `${map} map` })).toBeVisible();
 }
 
 export async function openGame(meet: Meet, home = '/') {

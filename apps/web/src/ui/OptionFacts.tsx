@@ -20,7 +20,9 @@ export function OptionFacts({ options, names }: { options: Option[]; names: Name
       {only && <CostsAndPoints option={only} names={names} />}
       {only?.battle && (
         <p className="font-normal">
-          You deal {rangeText(rangeOf(only.battle, 'attacker'))}, they deal{' '}
+          {only.battle.attacker === undefined
+            ? `You deal ${rangeText(rangeOf(only.battle, 'attacker'))}, they deal `
+            : `${names.seat(only.battle.attacker)} deals ${rangeText(rangeOf(only.battle, 'attacker'))}, the defender `}
           {rangeText(rangeOf(only.battle, 'defender'))}.
         </p>
       )}

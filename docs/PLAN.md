@@ -12,10 +12,10 @@ Last updated 2026-12-24.
 | 1. Core | **Done** |
 | 2. Marquise + Eyrie | **Done**: rules, card effects, lobby and screens |
 | 3. Alliance | **Done**: rules and screens. Two or three players can play a whole game |
-| 4. Vagabond | **Done**: rules and screens, with the Thief, Tinker and Ranger. **The full base game, for two to four players** |
+| 4. Vagabond | **Done**: rules and screens, with all twelve characters. **The full base game, for two to four players** |
 | 5. Table feel | **Done**: official artwork, dragging, and pieces, cards and items that visibly move |
 | 6. Polish | Recap, notifications, replay and an accessibility check done. The look and controls of the real game: all 6 steps below, the map drawn after the printed one with bare earth between its woods and the items left to craft at its upper edge, and a lobby and an ending that match. Play again with the same people. The faction boards have the torn parchment, painted bars, wreaths, step numbers (1st, 2nd) and special abilities of the printed ones. The other players' numbers are on small faction boards in their colours, and the shared cards and items lie on the table. A click on a player lays their faction board on the map to read. When the question is which player, a click on it answers that. Pointing at any small card or quest shows it whole. Your leader or character card is as high as your board, and the hand is a narrow strip whose cards come up large. "How to play" is a one-page rules sheet for a first game, with a drawing for each rule (`ui/RulePicture.tsx`) and what each faction scores with. Every question says where on the table to answer it, when only one kind of action is possible the map shows at once where, a clearing that won't do says why, a choice that will cost a card for Outrage says so first, the Eyrie are told which later orders of the Decree aren't possible yet, a hand you were shown lies beside the map as cards, and the choices before the game say what they are about. While you wait, the map shows where the last action was, with an arrow that says how many warriors went where, and the panel says in large print what it was. On the map, what you can use has a violet edge and what you chose a black one, clearings are named by icon and number as everywhere else, warriors and the pawn stand as wooden figures of one size, up to three side by side and more in rows with their number, or as a pile where other armies leave no room, the ruler's colour goes round the clearing, and black tags show what changed since your last turn. A tick is on every piece that crafted this turn. The bar on top has the colour of whoever plays, and their small board lies further forward than the others. The first row is the same on every small board. Everything about a battle, and all of the Vagabond's items, fit without scrolling at 1440 by 900. Until your first turn, how your faction scores and plays is beside the map. The list of choices is never cut off for anything else there, and the summary of the others' turns or the log fills what it leaves free. Whoever only watches has the faction board of the player whose turn it is below the map. |
-| 8. Expansions | **Begun.** The Lizard Cult, the Riverfolk Company, the Underground Duchy, the Corvid Conspiracy, the Lord of the Hundreds, the Keepers in Iron, the Twilight Council, the Lilypad Diaspora and the Knaves of the Deepwood can be played, which are all of the factions. Next: the other Vagabond characters, then the rest in the order of section 9 |
+| 8. Expansions | **Begun.** The Lizard Cult, the Riverfolk Company, the Underground Duchy, the Corvid Conspiracy, the Lord of the Hundreds, the Keepers in Iron, the Twilight Council, the Lilypad Diaspora and the Knaves of the Deepwood can be played, which are all of the factions. So can all twelve Vagabond characters, and the maps Winter, Lake, Mountain, Marsh and Gorge, which any player can choose in the lobby. Next: the two decks, then the rest in the order of section 9 |
 
 The lobby offers all thirteen factions, one seat for each, for two to four players. The Knaves and the Vagabond can't be in the same game (Law 18.2.1). Bots can take any of them, and "Play against bots" on the start page fills a table with them, so that one person can practise alone. Milestone 6 goes on **for desktops only**,
 beside the expansions. Phones have a working layout, and any more work on it comes last (milestone 7).
@@ -46,8 +46,8 @@ them. **Correct rules come first, visuals second**, so early milestones are plai
 
 | In v1 | Later (design for it, don't build it) |
 |---|---|
-| Marquise, Eyrie, Alliance, Vagabond | Expansion factions (being added, section 9) |
-| Base 54-card deck, 15 quests, Autumn map, standard setup | Other decks and maps, advanced setup, hirelings, landmarks |
+| Marquise, Eyrie, Alliance, Vagabond | Expansion factions (done, section 9) |
+| Base 54-card deck, 15 quests, Autumn map, standard setup | Other maps (done), other decks, advanced setup, hirelings, landmarks |
 | 2-4 players, live or spread over days, with simple bots | 5-6 players |
 | Join by link, reconnect, undo, log, turn recap | Accounts, matchmaking, public release |
 
@@ -79,7 +79,7 @@ Only `apps/server` knows about Cloudflare. The fallback is Node + `ws` + SQLite 
 |---|---|---|
 | Rules | [Law of Root PDF, Oct 13 2025](https://ledergames.com/cdn/shop/files/Root_Base_Law_Oct_2025.pdf) and [Leder's structured version](https://github.com/LederCards/rules) (`content/rules/root/en-US/p16`) | **Authority.** Pin this edition; cite rule numbers in code, tests and UI |
 | Rulings | `faq.yml` beside it | Edge-case tests. Some of its rule references are out of date; the Law's numbering wins |
-| Card costs, quests, Autumn map, faction tracks | [haunt-roll-fail](https://github.com/haunt-roll-fail/haunt-roll-fail) (MIT), `root/*.scala` | The Law omits these. Transcribe to our own data files and credit it |
+| Card costs, quests, maps, faction tracks | [haunt-roll-fail](https://github.com/haunt-roll-fail/haunt-roll-fail) (MIT), `root/*.scala` | The Law omits these. Transcribe to our own data files and credit it |
 | Card names and text | [LederCards/cards](https://github.com/LederCards/cards) | Official wording. It has no costs or copy counts, and a few typos to fix |
 
 Spot checks of the deck (5 cards) and quests (9 of 15) matched Leder's card images. Map paths agree across three
@@ -89,7 +89,8 @@ copy. **Everything matched.**
 **Not compared with a physical copy yet:** the points above the Lizard Cult's garden tracks (0, 2, 2, 3, 4, with an extra card from
 the second garden), and of the Riverfolk Company the 2 points for every trade post and the service costs of 1 to 4, and of the
 Underground Duchy what a building on the map brings: 1, 2 and 2 more warriors for the citadels, 1 more card for each market, that the Lord of
-the Hundreds, the Keepers in Iron, the Lilypad Diaspora, the Twilight Council and the Knaves of the Deepwood set up last of these, in this order (letters J, K, L, M and N, worked out from the order of the others), and that each waystation on the map lets the Keepers draw 1 more card. The numbers are from haunt-roll-fail.
+the Hundreds, the Keepers in Iron, the Lilypad Diaspora, the Twilight Council and the Knaves of the Deepwood set up last of these, in this order (letters J, K, L, M and N, worked out from the order of the others), and that each waystation on the map lets the Keepers draw 1 more card. The numbers are from haunt-roll-fail. Nor the slots, ruins and paths of the five newer maps: they are from haunt-roll-fail
+and from Leder's pictures in "Learning to Play", and where each clearing lies is our own.
 **A guess:** which spaces of the Council's Assemblies track let them draw a card. No picture shows them without tokens. We use the 2nd, 4th and 6th
 (`CARD_SPACES` in `factions/council/board.ts`).
 
@@ -117,6 +118,11 @@ Where the Law leaves room, this is what the app does. Change one if you play it 
 | Vagabond, Aid and Steal (9.5.4, 9.5.9) | A coalition partner can be aided or robbed: the rules say "a player with faction pieces there", not "an enemy" |
 | Ranger, Hideout (9.5.9) | With fewer than three damaged items, repairs them all |
 | Lizard Cult, scoring with one garden (10.5.3) | Allowed for 0 points, because the card still joins the Lost Souls |
+| Vagrant, Instigate (26.4.2) | Buildings and tokens that either side loses count as removed by the Vagrant, warriors don't, so nobody turns hostile for those |
+| Arbiter, Protector (26.5.2) | The defender is asked together with the other effects before the roll. Exhausted swords count, damaged ones don't |
+| Scoundrel, Scorched Earth (26.6.2) | The clearing is closed for the Scoundrel too, also for a Slip |
+| Ronin, Swift Strike (26.9.2) | Once in each battle, as attacker or defender |
+| Jailor, Coerce (26.12.2) | The card is chosen first, then the action it pays for, or a service of the Riverfolk. The point goes after that action. It doesn't interrupt in the middle of an action, which would change nothing |
 | Lizard Cult, setup (10.3.2) | Goes after the Vagabond, and starts in the corner across from whoever is on the map already |
 | Riverfolk, two players' warriors as funds (11.5) | You choose the action first, then whose warriors pay for it. If only one player's can, nothing is asked |
 | Riverfolk, no trade post on the map (11.4.2) | Funds score nothing |
@@ -139,6 +145,11 @@ Where the Law leaves room, this is what the app does. Change one if you play it 
 | Council, Peacekeepers (17.2.5) | Their warriors join by themselves. They count for the most hits the defender can roll |
 | Council, banishing (17.6.1.1) | Only offered where the enemy has warriors who could go. Whoever may not leave, as in a snare, stays. Moving them into sympathetic clearings costs their owner Outrage |
 | Council, empowering (17.6.1.3) | Without a real choice between the point and the Loyalists, it is not asked |
+| Lake, the Ferry (25.3.5) | Offered apart from a move over the lake, for whoever can swim. Only the Ferry gives a card. The Vagabond and Captains need no rule for it, as for any move |
+| Lake, forests (25.3.4) | Those on the shore are next to the two beside them, even with a clearing between |
+| Mountain, opening a path (25.4.3) | Among the actions of Daylight, at any point of it, with a card of any suit |
+| Marsh, water (25.5) | A flooded clearing links nothing by river, and the water beyond the edge of the map doesn't either |
+| Marsh, flooding (25.5.1.1) | One clearing of each of the three colours, at random. The numbered ruins go to the two lowest numbers still dry |
 | Diaspora, frog cards (16.2.2) | Their back is different, as in Leder's booklet, so everybody sees how many a hand holds and whether one is on top of the deck. Each of the three Laborers is a card of its own |
 | Diaspora, drawing (16.2.3.1) | Whoever draws several cards at once chooses for the first of them. Cards drawn one after the other, as for each reconciled enclave, are asked about each time |
 | Diaspora, Companions | A frog card counts as another suit whenever it is spent or revealed, and Companions are discarded for it. Not for a card that is given to somebody, as for Aid, Outrage or Negotiations |
@@ -168,7 +179,7 @@ packages/engine   pure rules
   rules/          move, battle, craft, rule, scoring, dominance
   factions/       one folder per faction
   effects/        craftable card effects
-  content/        cards, quests, autumn map (data)
+  content/        cards, quests, maps (data)
 e2e               whole games in real browsers
 ```
 
@@ -477,7 +488,7 @@ Everything Leder Games has published for Root, one piece at a time. Each is offe
 tests are done. Nothing changes for a table that chooses none of it.
 
 1. Factions: Lizard Cult (**done**), Riverfolk Company (**done**), Underground Duchy (**done**), Corvid Conspiracy (**done**), Lord of the Hundreds (**done**), Keepers in Iron (**done**),
-   Twilight Council (**done**), Lilypad Diaspora (**done**), Knaves of the Deepwood (**done**). Then the other nine Vagabond characters.
-2. Maps: Winter, Lake, Mountain, Marsh, Gorge. Decks: Exiles and Partisans, Squires and Disciples.
+   Twilight Council (**done**), Lilypad Diaspora (**done**), Knaves of the Deepwood (**done**). Then the other nine Vagabond characters (**done**).
+2. Maps: Winter, Lake, Mountain, Marsh, Gorge (**done**; with five or more players, the Marsh needs the landmarks of step 3). Decks: Exiles and Partisans, Squires and Disciples.
 3. Landmarks, hirelings, advanced setup, tables of five and six.
 4. The Clockwork bots, last. They follow Leder's own rules. The bots of today play like people, but not cleverly.

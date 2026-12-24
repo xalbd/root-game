@@ -114,6 +114,10 @@ export interface GameState {
   forests?: Record<ForestId, { seat: Seat; name: string }[]>;
   /** Warriors in forests (Law 18.2.4). Only once there were any. Zero counts are removed. */
   camps?: Record<ForestId, Record<Seat, number>>;
+  /** Clearings with the Scoundrel's torch, where nothing can be placed or moved any more (Law 26.6.2). */
+  scorched?: ClearingId[];
+  /** Only on a map with markers of its own (Law 25). */
+  terrain?: Terrain;
   pawns: Record<Seat, Location>;
   /** Items that can be crafted. */
   items: ItemPiece[];
@@ -173,6 +177,7 @@ export interface MapInfo {
   name: string;
   clearings: {
     id: ClearingId;
+    /** Printed, or dealt with the suit markers (Law 19.1). */
     suit: Suit;
     x: number;
     y: number;
@@ -183,9 +188,39 @@ export interface MapInfo {
   paths: [ClearingId, ClearingId][];
   rivers: [ClearingId, ClearingId][];
   /** Two forests are adjacent when they share both ends of one path (Law 2.4.1). */
-  forests: { id: string; x: number; y: number; clearings: ClearingId[] }[];
+  forests: {
+    id: string;
+    x: number;
+    y: number;
+    clearings: ClearingId[];
+    /** All around it: clearings and `bends`. Only if the paths between its clearings don't say it. */
+    ring?: string[];
+  }[];
   /** Clearings that are not on the map edge (Law 15.3.3). */
   inner: ClearingId[];
   /** Diagonally opposite corner clearings. */
   opposites: [ClearingId, ClearingId][];
+  /** The suits above are only a suggestion, and get shuffled (Law 19.1). */
+  dealsSuits?: true;
+  /** Points that paths lead through, which are no clearings: under a bridge, or in a flooded clearing (Law 25.5.2). */
+  bends?: Record<string, { x: number; y: number }>;
+  /** The paths as they are drawn, from point to point, if that isn't from clearing to clearing. */
+  lines?: [string, string][];
+  /** Paths that divide forests, but lead nowhere now: closed (Law 25.4.2) or flooded (25.5.2.1). */
+  closed?: [string, string][];
+  /** Every clearing by the lake (Law 25.3.3). The rivers link each of them to each other. */
+  coast?: ClearingId[];
+  /** Where the Ferry (Law 25.3.1) and the Tower (25.4.1) are, if the map has them. */
+  ferry?: ClearingId;
+  tower?: ClearingId;
+}
+
+/** What markers change about a printed map. A new object after each change, so that `mapFor` can remember its answer. */
+export interface Terrain {
+  suits: Record<ClearingId, Suit>;
+  /** Law 25.5.1.1. */
+  flooded?: ClearingId[];
+  /** Paths that are closed no longer (Law 25.4.3), as "c2-c5". */
+  opened?: string[];
+  ferry?: ClearingId;
 }

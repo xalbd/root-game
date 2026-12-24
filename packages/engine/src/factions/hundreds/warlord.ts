@@ -1,10 +1,11 @@
 import type { Option, Refused } from '../../core/decisions.ts';
 import type { FrameHandler, Game, Hooks } from '../../core/module.ts';
 import type { ClearingId, Json, Seat } from '../../core/types.ts';
-import { battleOptions, ruleAfter, takeBattle, takeMove } from '../../rules/actions.ts';
+import { battleOptions, everyWay, ruleAfter, takeBattle, takeMove } from '../../rules/actions.ts';
 import { inClearing, movePieces } from '../../rules/pieces.ts';
-import { adjacentTo, clearingsFor, followersAt, mayMove, warriorsAt } from '../../rules/queries.ts';
+import { clearingsFor, followersAt, warriorsAt } from '../../rules/queries.ts';
 import { because, refusedMoves } from '../../rules/refusals.ts';
+import { isFerried } from '../../rules/terrain.ts';
 import { WARLORD } from './board.ts';
 import { hasMood, warlordAt } from './state.ts';
 
@@ -15,22 +16,20 @@ export function warlordMoves(g: Game, seat: Seat): Option[] {
   const from = warlordAt(g, seat);
   if (from === null) return [];
   const followers = followersAt(g, from, seat);
-  return adjacentTo(g, from, seat)
-    .filter((to) => mayMove(g, seat, from, to))
-    .map((to): Option => {
-      const { rule } = ruleAfter(g, seat, from, to);
-      return {
-        id: `move:${from}:${to}:${WARLORD}`,
-        action: 'move',
-        label: 'Move the warlord',
-        subject: { type: 'piece', seat, kind: 'warrior', name: WARLORD },
-        from: inClearing(from),
-        to: inClearing(to),
-        ...(followers > 0 && { param: { type: 'count', min: 0, max: followers } }),
-        // The number is that of the others.
-        ...(rule && { rule: rule.map((r) => ({ ...r, from: r.from - 1 })) }),
-      };
-    });
+  return everyWay(g, seat, from, (to) => {
+    const { rule } = ruleAfter(g, seat, from, to);
+    return {
+      id: `move:${from}:${to}:${WARLORD}`,
+      action: 'move',
+      label: 'Move the warlord',
+      subject: { type: 'piece', seat, kind: 'warrior', name: WARLORD },
+      from: inClearing(from),
+      to: inClearing(to),
+      ...(followers > 0 && { param: { type: 'count', min: 0, max: followers } }),
+      // The number is that of the others.
+      ...(rule && { rule: rule.map((r) => ({ ...r, from: r.from - 1 })) }),
+    };
+  });
 }
 
 /** A move with or without the warlord. They are asked for separately, because the number is that of the others. */
@@ -41,22 +40,20 @@ export const ownMoves: NonNullable<Hooks['ownMoves']> = {
     const others = clearingsFor(g, seat)
       .filter((at) => isOpen(at) && followersAt(g, at, seat) > 0)
       .flatMap((origin) =>
-        adjacentTo(g, origin, seat)
-          .filter((to) => mayMove(g, seat, origin, to))
-          .map((to): Option => {
-            const max = followersAt(g, origin, seat);
-            const rule = ruleAfter(g, seat, origin, to).rule?.filter((r) => r.from <= max) ?? [];
-            return {
-              id: `move:${origin}:${to}`,
-              action: 'move',
-              label: 'Move',
-              subject: { type: 'warrior', seat },
-              from: inClearing(origin),
-              to: inClearing(to),
-              param: { type: 'count', min: 1, max },
-              ...(rule.length > 0 && { rule }),
-            };
-          }),
+        everyWay(g, seat, origin, (to) => {
+          const max = followersAt(g, origin, seat);
+          const rule = ruleAfter(g, seat, origin, to).rule?.filter((r) => r.from <= max) ?? [];
+          return {
+            id: `move:${origin}:${to}`,
+            action: 'move',
+            label: 'Move',
+            subject: { type: 'warrior', seat },
+            from: inClearing(origin),
+            to: inClearing(to),
+            param: { type: 'count', min: 1, max },
+            ...(rule.length > 0 && { rule }),
+          };
+        }),
       );
     return [...others, ...(warlord !== null && isOpen(warlord) ? warlordMoves(g, seat) : [])];
   },
@@ -71,6 +68,7 @@ export const ownMoves: NonNullable<Hooks['ownMoves']> = {
         { seat, kind: 'warrior', count: Number(param ?? 0) },
         { seat, kind: 'warrior', name: WARLORD, count: isLed ? 1 : 0 },
       ],
+      ...isFerried(o),
     });
   },
 };

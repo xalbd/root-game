@@ -68,6 +68,14 @@ test('revealed cards lie on the board for everyone, and come back with a click',
   expect(sent()).toMatchObject({ optionId: option?.id });
 });
 
+test('with a returned card, the hint names more than the board', () => {
+  const game = untilAsked(
+    (d) => d.kind === 'council.returned' && new Set(d.options.map((o) => o.action)).size >= 4,
+  );
+  show(roomFor(game, 0));
+  expect(screen.getByText('Click anything with a violet edge.')).toBeTruthy();
+});
+
 test('whole games have words for every decision and everything that happens', () => {
   const kinds = new Set<string>();
   let all = '';

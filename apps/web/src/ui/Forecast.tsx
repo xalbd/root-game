@@ -25,7 +25,7 @@ export function Forecast({ option: { battle, target }, you, names }: Props) {
   );
   return (
     <div data-forecast="" className="grid grid-cols-2 gap-1.5">
-      {side(you, 'attacker')}
+      {side(battle.attacker ?? you, 'attacker')}
       {side(target, 'defender')}
     </div>
   );

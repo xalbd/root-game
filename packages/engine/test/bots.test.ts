@@ -93,6 +93,12 @@ test('random players finish every game, and nothing is lost, leaked or stuck on 
     'tokenTurned',
     'pondOpened',
     'warriorsCamped',
+    // For two of the Vagabond's characters.
+    'clearingScorched',
+    'pileShuffled',
+    // For the maps of the expansions.
+    'ferryMoved',
+    'pathOpened',
   ];
   expect([...EVENTS].filter((e) => !events.has(e) && !rare.includes(e))).toEqual([]);
 }, 180_000);
@@ -109,6 +115,7 @@ const EVENTS = new Set(
     battleStarted: 0,
     cardCrafted: 0,
     cardMoved: 0,
+    clearingScorched: 0,
     craftersActivated: 0,
     deckShuffled: 0,
     pondOpened: 0,
@@ -116,17 +123,20 @@ const EVENTS = new Set(
     forestsFilled: 0,
     tokenTurned: 0,
     faction: 0,
+    ferryMoved: 0,
     gameWon: 0,
     handShown: 0,
     hitsCounted: 0,
     itemMoved: 0,
     itemsChanged: 0,
+    pathOpened: 0,
     pawnPlaced: 0,
     phaseStarted: 0,
     piecesMoved: 0,
     piecesPlaced: 0,
     piecesRemoved: 0,
     pileFilled: 0,
+    pileShuffled: 0,
     ruinRemoved: 0,
     ruinsFilled: 0,
     scored: 0,
@@ -243,7 +253,9 @@ test('so do they with the Vagabond', () => {
     }
   }
   // Fighting next to an ally takes too much luck to count on here.
-  expect([...kinds].filter((k) => k.startsWith('vagabond.') && k !== 'vagabond.ally').toSorted()).toEqual([
+  expect(
+    [...kinds].filter((k) => k.startsWith('vagabond.') && !/ally|instigate|coerce/.test(k)).toSorted(),
+  ).toEqual([
     'vagabond.aid',
     'vagabond.capacity',
     'vagabond.character',

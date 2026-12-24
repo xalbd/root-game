@@ -4,10 +4,19 @@ import { LEADERS } from '../factions/eyrie/words.ts';
 import { factionUi } from '../factions/index.ts';
 import { captainCard } from '../factions/knaves/words.ts';
 import { vagabondGame } from '../test/fixtures.ts';
-import { backArt, cardArt, cardBackArt, headsArt, itemArt, portraitArt, stripArt } from './art.ts';
+import {
+  backArt,
+  cardArt,
+  cardBackArt,
+  headsArt,
+  itemArt,
+  landmarkArt,
+  portraitArt,
+  stripArt,
+} from './art.ts';
 import { ITEMS_IN_TEXT } from './names.ts';
 
-test('there is a picture of every card, quest, leader, character, minister, mood, Captain, item and faction board, and no other', () => {
+test('there is a picture of every card, quest, leader, character, minister, mood, Captain, item, landmark and faction board, and no other', () => {
   const { hands, deck, seats } = vagabondGame().state;
   const cards = [...hands.flat(), ...deck];
   const quests = ['questDeck', 'quests'].flatMap((pile) => seats[0]?.piles[pile] ?? []);
@@ -33,6 +42,8 @@ test('there is a picture of every card, quest, leader, character, minister, mood
     ...OFFERED_FACTIONS.flatMap((id) => [stripArt(id), headsArt(id), portraitArt(id)]),
     ...OFFERED_FACTIONS.filter((id) => factionUi(id).hasBack).map(backArt),
     cardBackArt,
+    landmarkArt('ferry'),
+    landmarkArt('tower'),
     // In styles.css.
     ...['birdsong', 'daylight', 'evening'].map((phase) => `/art/phases/${phase}.webp`),
   ];

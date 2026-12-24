@@ -1,7 +1,17 @@
 import { championsOf } from './champions.ts';
 import type { GameEvent } from './events.ts';
 import type { Rules } from './module.ts';
-import type { CardId, ClearingId, GameState, ItemPiece, ItemZone, Location, Seat, Zone } from './types.ts';
+import type {
+  CardId,
+  ClearingId,
+  GameState,
+  ItemPiece,
+  ItemZone,
+  Location,
+  Seat,
+  Terrain,
+  Zone,
+} from './types.ts';
 
 /** Apply one event, in place. The only code that changes material state. */
 export function evolve(rules: Rules, s: GameState, e: GameEvent): void {
@@ -28,6 +38,11 @@ export function evolve(rules: Rules, s: GameState, e: GameEvent): void {
     case 'pileFilled':
       cardsIn(s, { zone: 'pile', seat: e.seat, pile: e.pile }).push(...e.cards);
       return;
+    case 'pileShuffled': {
+      const cards = cardsIn(s, { zone: 'pile', seat: e.seat, pile: e.pile });
+      cards.splice(0, cards.length, ...e.order);
+      return;
+    }
     case 'startingClearing':
       seatState(s, e.seat).home = e.at;
       return;
@@ -109,6 +124,22 @@ export function evolve(rules: Rules, s: GameState, e: GameEvent): void {
     case 'ruinRemoved':
       clearing(s, e.at).ruin = null;
       return;
+    case 'clearingScorched': {
+      const st = seatState(s, e.seat);
+      st.items = st.items.filter((i) => i.id !== e.item);
+      s.scorched = [...(s.scorched ?? []), e.at];
+      return;
+    }
+    case 'ferryMoved':
+      s.terrain = { ...terrain(s), ferry: e.to };
+      s.turn.used.push(e.key);
+      return;
+    case 'pathOpened': {
+      const before = terrain(s);
+      s.terrain = { ...before, opened: [...(before.opened ?? []), e.path] };
+      s.turn.used.push(e.key);
+      return;
+    }
     case 'craftersActivated':
       s.turn.activated.push(...e.ids);
       return;
@@ -281,4 +312,9 @@ function putItem(s: GameState, z: ItemZone, { id, item }: ItemPiece) {
   if (z.zone === 'supply') s.items.push({ id, item });
   else if (z.zone === 'ruin') ruinItems(s, z.clearing).push({ id, item });
   else if (z.zone === 'seat') seatState(s, z.seat).items.push({ id, item, exhausted: false, damaged: false });
+}
+
+function terrain({ terrain: t }: GameState): Terrain {
+  if (!t) throw new Error('this map has no markers');
+  return t;
 }

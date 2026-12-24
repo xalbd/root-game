@@ -46,9 +46,21 @@ function getAway(g: Game, seat: Seat, b: Battle, lost: RemovedGroup[]): Diversio
   };
 }
 
+/** Law 18.2.6: the Acting Captain attacks, be it by a card such as Command Warren. Whoever was just hit still counts. */
+const leads = (g: Game, seat: Seat, b: Battle, lost: RemovedGroup[] = []): boolean => {
+  if (b.attacker !== seat) return false;
+  const { acting, fight } = ownOf(g, seat);
+  const place = actingAt(g, seat);
+  return (
+    fight !== null ||
+    (place !== null && clearingAt(place) === b.at) ||
+    lost.some((p) => p.seat === seat && p.name === acting)
+  );
+};
+
 /** Law 18.2.6: one warrior, and all of them in an Assault (18.5.1.4.2), each to a forest without any prisoners. */
 function capture(g: Game, seat: Seat, b: Battle, lost: RemovedGroup[]): Diversion | null {
-  if (b.attacker !== seat || !ownOf(g, seat).fight) return null;
+  if (!leads(g, seat, b, lost)) return null;
   const taken = (b.fled ?? []).filter((x) => x.by === seat && x.seat !== seat);
   if (taken.length > 0 && !inAssault(g, seat, b)) return null;
   const isFree = (forest: ForestId) =>
@@ -95,7 +107,7 @@ export const battleHooks: Hooks = {
     },
   },
   onBattleEnd: (g, { seat }, b) =>
-    b.attacker === seat && ownOf(g, seat).fight
+    leads(g, seat, b)
       ? [{ because: seat, kind: 'knaves.after', step: 'acclaim', data: { at: b.at }, label: 'Have at Thee' }]
       : [],
 };

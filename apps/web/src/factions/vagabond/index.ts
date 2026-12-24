@@ -30,6 +30,8 @@ export const vagabond: FactionUi = {
     'vagabond.refresh': 'refreshing items',
     'vagabond.slip': 'deciding whether to slip away',
     'vagabond.aid': 'choosing what to take for their aid',
+    'vagabond.instigate': 'choosing who has to fight',
+    'vagabond.coerce': 'choosing what to do with a card',
     'vagabond.ally': 'deciding whether to fight with an ally',
     'vagabond.damage': 'choosing which items are damaged',
     'vagabond.capacity': 'choosing which items to leave behind',
@@ -46,6 +48,16 @@ export const vagabond: FactionUi = {
     steal: 'Steal',
     dayLabor: 'Day Labor',
     hideout: 'Hideout',
+    instigate: 'Instigate',
+    scorch: 'Scorched Earth',
+    improvise: 'Improvise',
+    glide: 'Glide',
+    con: 'Con',
+    duel: 'Duel',
+    coerce: 'Coerce',
+    // They use theirs in battle.
+    arbiter: 'Protector',
+    ronin: 'Swift Strike',
     slip: 'Slip',
     takeItem: 'Take an item',
     placePawn: 'Start',
@@ -54,6 +66,9 @@ export const vagabond: FactionUi = {
   spreads: {
     refresh: (n) => `choose which ${count(n, 'item')} to turn face up`,
     aid: () => 'choose which item to turn face down for it',
+    improvise: () => 'choose which item to use instead',
+    con: (n) => `choose which ${count(n, 'item')} to turn face down for it`,
+    duel: () => 'choose which item to turn face down and damage',
     hideout: (n) => `choose which ${count(n, 'item')} to repair`,
     damage: (n) => `choose which ${count(n, 'item')} to damage`,
     removeItems: (n) => `choose which ${count(n, 'item')} to lose for good`,
@@ -94,7 +109,9 @@ export const vagabond: FactionUi = {
   abilities(summary) {
     const { character } = summary as VagabondSummary;
     const nimble = { name: 'Nimble', text: 'Moves no matter who rules' };
-    return character ? [nimble, SPECIAL[character]] : [nimble];
+    if (!character) return [nimble];
+    const { name, short } = SPECIAL[character];
+    return [nimble, { name, text: short }];
   },
   more(summary) {
     const { quests, draw, itemLimit } = summary as VagabondSummary;
