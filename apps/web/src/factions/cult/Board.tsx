@@ -121,7 +121,6 @@ function GardenTracks({ seat }: { seat: SeatView }) {
         aria-label="Gardens. Building one uncovers what a card of its suit scores."
         className="absolute inset-0 h-full w-full table-fixed text-center"
       >
-        <caption className="sr-only">Gardens</caption>
         <tbody>
           {SUITS.map((suit, row) => (
             <tr key={suit}>

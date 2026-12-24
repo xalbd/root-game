@@ -65,6 +65,7 @@ Hooks return triggers. They never emit or ask.
 - Give each option an `id` that is unique in the decision, an `action` for its kind, and `subject`, `from`, `to`, `target`
   and `card` as far as they apply. The client uses these for clicking and dragging.
 - One option takes at most one parameter: `count`, `subset` or `allocate`. Ask anything else as a second decision.
+  A `subset` can also take from `min` to `size` of them, and `atMost` names groups of which only so many go together.
 - Say in `costs` which pieces or items an option uses up, if there is no choice, and in `points` what it is certain to score. The
   client shows both before the player decides.
 - Explain what can't be done in `unavailable`, with a Law number.
@@ -163,6 +164,10 @@ Names in *italics* are hooks.
 | 11.2.6 Buying | *onTurnStart* asks the player whose turn begins |
 | 11.2.7.2 Riverboats | *makesRiversPaths* for the buyer. Always pass the seat to `adjacentTo` |
 | 11.2.7.3 Mercenaries | *fightsFor*: they rule and battle for that seat, and share the hits |
+| **Underground Duchy** 12.2.2 The Burrow | `ownClearing`: a clearing off the map. `adjacentTo` and `clearingsFor` know it, `clearingsOf` leaves it out |
+| 12.2.3 Price of Failure | *onRemoved*, once for each time buildings are removed |
+| 12.5.2 Ministers | the shared `moveOptions` and `battleOptions` in a step of their own |
+| 12.5.3 Swaying | a `subset` with `atMost`: only as many cards of a suit as clearings they match. They go to an open pile |
 
 | Card | Uses |
 |---|---|

@@ -67,6 +67,11 @@ export interface FactionModule<S extends Json = Json, E extends FactionEvent = F
   pieces: Record<string, { kind: PieceKind; count: number; leavesForGood?: true }>;
   /** Boxes that hold warriors, also those of others (Law 11.2.4). They start empty. */
   boxes?: string[];
+  /**
+   * A clearing beside the map that only this faction's pieces can be in, and that it always rules (Law 12.2.2). It has
+   * no suit and no slots. Its id must not be one of the map's.
+   */
+  ownClearing?: { id: ClearingId; name: string; nextTo(g: Game, seat: Seat): ClearingId[] };
   /** The hand lies open for everyone (Law 11.2.3). */
   openHand?: true;
   /** The faction's own piles of cards. They start empty. */

@@ -107,6 +107,7 @@ export function Table({ room, view: current }: { room: RoomState; view: PlayerVi
   const settingUp = useMemo(() => isSettingUp(log), [log]);
   const seats = useMemo(() => view.seats.map((s) => s.seat), [view.seats]);
   const isReading = useDetails((s) => s.open.length > 0);
+  const hasOpenHand = view.seats.some((s) => s.seat === view.you && s.hand !== undefined);
   const openSeat = useDetails((s) => s.open.findLast((d) => d.type === 'seat')?.seat);
   const decision = view.decisions[0];
   const marks = decision ? marksFor(decision, draft) : noMarks;
@@ -266,7 +267,7 @@ export function Table({ room, view: current }: { room: RoomState; view: PlayerVi
             </button>
           )}
           {decision.kind === 'battle.ambush' && (
-            <NoAmbush short on={room.declinesAmbushes} disabled={disabled} />
+            <NoAmbush short isOpen={hasOpenHand} on={room.declinesAmbushes} disabled={disabled} />
           )}
         </>
       ) : (
@@ -293,7 +294,7 @@ export function Table({ room, view: current }: { room: RoomState; view: PlayerVi
           {view.you !== null && view.turn.seat !== view.you && !settingUp && (
             // The one thing to do here stays in sight, whatever happened just now.
             <div className="sticky -bottom-2.5 -mx-2.5 -mb-2.5 basis-[calc(100%+1.25rem)] bg-parchment px-2.5 pt-1 pb-2.5">
-              <NoAmbush short on={room.declinesAmbushes} disabled={disabled} />
+              <NoAmbush short isOpen={hasOpenHand} on={room.declinesAmbushes} disabled={disabled} />
             </div>
           )}
         </div>

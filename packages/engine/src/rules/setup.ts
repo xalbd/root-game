@@ -54,12 +54,15 @@ export function newGame(
       piles: Object.fromEntries(Object.keys(m.piles ?? {}).map((name) => [name, []])),
       own: m.initial(),
     })),
-    board: Object.fromEntries(
-      getMap(setup.map).clearings.map((c) => [
+    board: Object.fromEntries([
+      ...getMap(setup.map).clearings.map((c) => [
         c.id,
         { warriors: {}, buildings: [], tokens: [], ruin: c.ruin ? { items: [] } : null },
       ]),
-    ),
+      ...modules.flatMap(({ ownClearing: own }) =>
+        own ? [[own.id, { warriors: {}, buildings: [], tokens: [], ruin: null }]] : [],
+      ),
+    ]),
     pawns: {},
     items: Object.entries(itemSupply).flatMap(([item, count]) => itemPieces(item as Item, count)),
     hands: factions.map(() => deck.splice(-STARTING_HAND)),

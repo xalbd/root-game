@@ -4,6 +4,7 @@ import type { ClearingId, Seat } from '../core/types.ts';
 import {
   adjacentTo,
   canPlace,
+  clearingsFor,
   clearingsOf,
   hasRivers,
   mayMove,
@@ -45,7 +46,7 @@ export function refusedMoves(
   from: (at: ClearingId) => Why | null = () => null,
 ): Refused[] {
   const action = 'move';
-  const refused = clearingsOf(g).flatMap((origin): Refused[] => {
+  const refused = clearingsFor(g, seat).flatMap((origin): Refused[] => {
     if (warriorsAt(g, origin, seat) === 0)
       return [{ action, from: origin, ...because('You have no warriors there.', '4.2') }];
     const no = from(origin);

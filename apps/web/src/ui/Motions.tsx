@@ -9,6 +9,7 @@ import {
   besideFirst,
   FIGURE,
   type Layout,
+  OFF_MAP_ARMY,
   type Point,
   ROWS,
   SLOT,
@@ -120,7 +121,7 @@ export function Motions({ map, view, layout, log }: Props) {
       return forest ? layout.forest(forest) : { x: 0, y: 0 };
     }
     const middle = layout.at(at.clearing);
-    const { x, y } = inside(kind, name, seat, at.clearing);
+    const { x, y } = layout.isOnMap(at.clearing) ? inside(kind, name, seat, at.clearing) : OFF_MAP_ARMY;
     return { x: middle.x + x, y: middle.y + y };
   }
   function inside(kind: Motion['kind'], name: string, seat: Seat, id: string): Point {

@@ -33,6 +33,14 @@ export interface ClearingView {
   ruler: Seat | null;
 }
 
+/** A clearing beside the map, which its faction always rules (Law 12.2.2). */
+export interface OwnClearingView {
+  id: ClearingId;
+  seat: Seat;
+  warriors: number;
+  nextTo: ClearingId[];
+}
+
 export interface SeatView {
   seat: Seat;
   faction: FactionId;
@@ -86,6 +94,8 @@ export interface PlayerView {
   targetScore: number;
   seats: SeatView[];
   clearings: ClearingView[];
+  /** Only if some faction has one. */
+  ownClearings?: OwnClearingView[];
   pawns: Record<Seat, Location>;
   itemSupply: ItemPiece[];
   hand: CardId[];

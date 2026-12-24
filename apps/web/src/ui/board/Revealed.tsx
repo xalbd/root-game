@@ -16,7 +16,7 @@ export function Revealed({ seat }: { seat: SeatView }) {
     <button
       type="button"
       title={`${count(cards.length, 'card')} revealed this turn. Click to see them.`}
-      className="flex cursor-pointer items-center gap-1.5 underline decoration-dotted underline-offset-2"
+      className="-my-1 flex min-h-6 cursor-pointer items-center gap-1.5 underline decoration-dotted underline-offset-2"
       onClick={() => openWithin({ type: 'pile', seat: seat.seat, pile })}
     >
       Revealed <SuitCounts cards={cards} />

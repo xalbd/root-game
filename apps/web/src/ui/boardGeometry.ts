@@ -141,6 +141,15 @@ export function tokenSpots(groups: { count: number }[]): Point[] {
   });
 }
 
+/** A clearing that isn't on the map, such as the Burrow (Law 12.2.2): lower than the others, for a single army. */
+export const OFF_MAP = { width: 196, height: 68 };
+/** Where its army stands, clear of its name. */
+export const OFF_MAP_ARMY = { x: 28, y: 1 };
+/** Where there is room for it between the clearings, on the finished board. */
+const OFF_MAP_SPOTS: Record<string, { wide: Point; narrow: Point }> = {
+  autumn: { wide: { x: 795, y: 731 }, narrow: { x: 488, y: 1118 } },
+};
+
 export interface Layout {
   width: number;
   height: number;
@@ -149,6 +158,8 @@ export interface Layout {
   /** The letter of a forest, or the pawn in it. */
   forest: (f: MapInfo['forests'][number]) => Point;
   at: (id: ClearingId) => Point;
+  /** Whether it is on the map, or only drawn beside its clearings. */
+  isOnMap: (id: ClearingId) => boolean;
 }
 
 /** Where forests have the most room on a narrow screen. */
@@ -184,9 +195,12 @@ export function layoutFor(map: MapInfo, narrow: boolean): Layout {
     forest: (f) => place((narrow && NARROW_FORESTS[map.id]?.[f.id]) || f),
     at(id) {
       const c = map.clearings.find((x) => x.id === id);
-      if (!c) throw new Error(`no clearing ${id} on this map`);
-      return place(c);
+      if (c) return place(c);
+      const spot = OFF_MAP_SPOTS[map.id]?.[narrow ? 'narrow' : 'wide'];
+      if (!spot) throw new Error(`no room for ${id} on this map`);
+      return spot;
     },
+    isOnMap: (id) => map.clearings.some((c) => c.id === id),
   };
 }
 
@@ -385,6 +399,13 @@ export function clearingRim(id: ClearingId, grow = 0): string {
   const next = (i: number) => points[(i + 1) % RIM_POINTS] as Point;
   const curves = points.map((p, i) => `Q${p.x.toFixed(1)} ${p.y.toFixed(1)} ${middle(p, next(i))}`);
   return `M${middle(points.at(-1) as Point, points[0] as Point)}${curves.join('')}z`;
+}
+
+/** The same for one that isn't on the map: the mouth of a tunnel, flat below. */
+export function offMapRim(grow = 0): string {
+  const [x, y] = [OFF_MAP.width / 2 + grow, OFF_MAP.height / 2 + grow];
+  const [top, low] = [30 + grow / 2, 12 + grow / 2];
+  return `M${-x} ${y - low}V${top - y}Q${-x} ${-y} ${top - x} ${-y}H${x - top}Q${x} ${-y} ${x} ${top - y}V${y - low}Q${x} ${y} ${x - low} ${y}H${low - x}Q${-x} ${y} ${-x} ${y - low}z`;
 }
 
 /** White stones along a path, up to three side by side. */

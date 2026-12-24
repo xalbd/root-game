@@ -18,6 +18,7 @@ import { MapItems } from './MapItems.tsx';
 import { Motions } from './Motions.tsx';
 import { MoveArrows } from './MoveArrows.tsx';
 import { NoteTags } from './NoteTags.tsx';
+import { OffMapClearing } from './OffMapClearing.tsx';
 import { Paths, Scenery } from './Scenery.tsx';
 import { ThrownDice } from './ThrownDice.tsx';
 import { useDrop, useWhereTo } from './useDrag.ts';
@@ -147,6 +148,20 @@ export function Board({
                 onChoose={() => onThing(clearingThing(place.id))}
               />
             )
+          );
+        })}
+        {view.ownClearings?.map((clearing) => {
+          const thing = clearingThing(clearing.id);
+          return (
+            <OffMapClearing
+              key={clearing.id}
+              {...{ clearing, view, names, active }}
+              at={layout.at(clearing.id)}
+              aside={hasPlaces && !isOpen(clearing.id)}
+              legal={marks.legal.has(thing)}
+              chosen={marks.chosen.has(thing)}
+              onChoose={() => onThing(thing)}
+            />
           );
         })}
         {/* Above the clearings, because the large picture of an item is. */}

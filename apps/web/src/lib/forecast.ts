@@ -19,7 +19,7 @@ export function battleNotes(
   defender: Seat,
   names: Names,
 ): string[] {
-  const { extra, defenseless, swappedBy, helpers, mayAmbush, held, cards } = forecast;
+  const { extra, defenseless, swappedBy, helpers, mayAmbush, held, ambushes, cards } = forecast;
   const them = names.seat(defender);
   const added = [
     ...extra.attacker.map((h) => `${h.name} gives you +${h.count}.`),
@@ -40,8 +40,14 @@ export function battleNotes(
     ...(yours.length > 0 ? [`You may use ${join(yours)}.`] : []),
     ...(!mayAmbush
       ? [`${them} can't ambush you.`]
-      : held > 0
-        ? [`An ambush would deal you 2 hits first. ${them} holds ${count(held, 'card')}.`]
-        : []),
+      : ambushes
+        ? [
+            ambushes.length > 0
+              ? `${them} can play ${join(ambushes.map(names.card))}, which would deal you 2 hits first.`
+              : `${them} holds no ambush for this clearing.`,
+          ]
+        : held > 0
+          ? [`An ambush would deal you 2 hits first. ${them} holds ${count(held, 'card')}.`]
+          : []),
   ];
 }

@@ -14,6 +14,17 @@ export { SYMPATHY_TRACK } from './factions/alliance/board.ts';
 export type { AllianceEvent, AllianceSummary } from './factions/alliance/index.ts';
 export { GARDENS_TRACK } from './factions/cult/board.ts';
 export type { CultEvent, CultSummary } from './factions/cult/index.ts';
+export {
+  type DuchyEvent,
+  type DuchySummary,
+  ICONS as DUCHY_ICONS,
+  MINISTER_IDS,
+  MINISTERS,
+  type Minister,
+  RANKS as MINISTER_RANKS,
+  type Rank as MinisterRank,
+  SWAY,
+} from './factions/duchy/index.ts';
 export { ROOSTS_TRACK } from './factions/eyrie/board.ts';
 export type { Column, EyrieEvent, EyrieSummary, Leader } from './factions/eyrie/state.ts';
 export { OFFERED_FACTIONS, TOY_FACTIONS } from './factions/index.ts';

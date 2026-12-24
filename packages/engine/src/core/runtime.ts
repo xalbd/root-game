@@ -173,9 +173,13 @@ export function validParam(spec: Param | undefined, value: Json | undefined): bo
     case 'subset':
       return (
         Array.isArray(value) &&
-        value.length === spec.size &&
+        value.length <= spec.size &&
+        value.length >= (spec.min ?? spec.size) &&
         new Set(value).size === value.length &&
-        value.every((v) => typeof v === 'string' && spec.of.includes(v))
+        value.every((v) => typeof v === 'string' && spec.of.includes(v)) &&
+        (spec.atMost ?? []).every(
+          ({ count, of }) => value.filter((v) => of.includes(v as string)).length <= count,
+        )
       );
     case 'allocate': {
       if (value === null || typeof value !== 'object' || Array.isArray(value)) return false;
