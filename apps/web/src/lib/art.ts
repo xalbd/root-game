@@ -4,6 +4,7 @@ import type { CardId, FactionId, Item } from '@root/engine';
 
 /** Copies of a card share a picture. Also for quests, and for Eyrie leaders and Vagabond characters by their id. */
 export const cardArt = (id: CardId) => `/art/cards/${id.replace(/-\d+$/, '')}.webp`;
+export const cardBackArt = '/art/cards/back.webp';
 export const itemArt = (item: Item) => `/art/items/${item}.webp`;
 /** What a faction's board is printed on, for those with `hasBack`. */
 export const backArt = (faction: FactionId) => `/art/boards/${faction}-back.webp`;
