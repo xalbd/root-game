@@ -94,6 +94,16 @@ export async function startGameWithDuchy(meet: Meet) {
   return { cats, birds, moles, players };
 }
 
+export async function startGameWithCorvids(meet: Meet) {
+  const factions = { Ann: 'Marquise de Cat', Bob: 'Eyrie Dynasties', Cora: 'Corvid Conspiracy' };
+  const { players } = await openRoom(meet, '/', factions);
+  const [cats, birds, crows] = players as [Person, Person, Person];
+  await setUpSides(cats, birds, players);
+  for (const place of ['Fox 6', 'Mouse 7', 'Rabbit 2'])
+    await change(players, () => crows.clearing(place).click());
+  return { cats, birds, crows, players };
+}
+
 async function setUpSides(cats: Person, birds: Person, players: Person[]) {
   // The keep, then a building at a time. The last one is the only one left, so nobody asks which.
   for (const [place, building] of [['Fox 1'], ['Fox 1', 'Sawmill'], ['Mouse 5', 'Workshop'], ['Rabbit 4']]) {

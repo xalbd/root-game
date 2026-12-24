@@ -10,18 +10,22 @@ export function PieceShape({
   faction,
   name,
   kind,
+  isFaceDown = false,
   size,
 }: {
   faction: FactionId;
   name: string;
   kind: 'building' | 'token';
+  /** What only its owner can see: on the colour of the back. */
+  isFaceDown?: boolean;
   size: number;
 }) {
   const { color, pieces } = factionUi(faction);
-  const { icon, suit } = pieces[name] ?? {};
+  const { icon, suit, tile } = pieces[name] ?? {};
   const scale = size / (kind === 'building' ? 30 : 35);
   const half = size / 2;
-  const fill = `var(--color-tile-${color})`;
+  const back = Object.values(pieces).find((p) => p.tile)?.tile;
+  const fill = (isFaceDown ? back : tile) ?? `var(--color-tile-${color})`;
   const outline = (props: SVGProps<SVGRectElement>) => (
     <rect
       x={-half}

@@ -1,0 +1,36 @@
+import type { Explained } from '../types.ts';
+
+/** What the actions on the board do, for whoever points at one. */
+export const explains: Record<string, Explained> = {
+  craft: {
+    text: 'Get what a card in your hand gives. Each plot on the map works once a turn, face up or down.',
+    law: '13.4.1',
+  },
+  flip: {
+    text: 'Turn a plot face up where you have a warrior, and score 1 point for each face-up plot on the map, this one included. Any number of times.',
+    law: '13.4.2',
+  },
+  recruit: {
+    text: 'Once a turn, spend a card to place a warrior in every clearing of its suit. A bird works for one suit of your choice.',
+    law: '13.4.3',
+  },
+  move: { text: 'Move warriors along any path, whoever rules there.', law: '13.5.1' },
+  plot: {
+    text: 'Place a plot face down in a clearing without one. It takes a warrior from there, and one more for each plot you have placed this turn.',
+    law: '13.5.2',
+  },
+  battle: { text: 'Battle in any clearing with your warriors.', law: '13.5.3' },
+  trick: { text: 'Swap two plots on the map, both face up or both face down.', law: '13.5.4' },
+};
+
+/** What the parts of the board are for. */
+export const parts: Record<string, Explained> = {
+  plots: {
+    text: 'Two of each. Only you know which one lies face down where. An enemy with pieces there may show you a matching card and guess: if they are right it is removed for a point, if not you keep the card.',
+    law: '13.2.4',
+  },
+  exert: {
+    text: 'In the Evening you may take one more action from Daylight. Then you draw no cards this turn.',
+    law: '13.6.1',
+  },
+};
