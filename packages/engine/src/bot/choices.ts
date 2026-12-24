@@ -39,6 +39,12 @@ export function anyParam(p: Param | undefined, pick: Pick): Json | undefined {
   }
 }
 
+/** Without ways back to the question before, or a bot could go back and forth for ever. */
+export function onwards(options: Option[]): Option[] {
+  const others = options.filter((o) => o.action !== 'back');
+  return others.length > 0 ? others : options;
+}
+
 /** Touches nothing on the table, so it most likely ends or skips something. */
 export const goesOn = (o: Option) => !o.subject && !o.to && !o.from && !o.points && o.target === undefined;
 
@@ -48,7 +54,7 @@ export const goesOn = (o: Option) => !o.subject && !o.to && !o.from && !o.points
  */
 export function likelyOption({ options }: Decision, pick: Pick): Option {
   const kinds = new Map<string, Option[]>();
-  for (const o of options) kinds.set(o.action, [...(kinds.get(o.action) ?? []), o]);
+  for (const o of onwards(options)) kinds.set(o.action, [...(kinds.get(o.action) ?? []), o]);
   const weighed = [...kinds.values()].map((same) => {
     const best = Math.max(...same.map((o) => o.points ?? 0));
     const stops = same.every((o) => goesOn(o) || o.causesTurmoil);

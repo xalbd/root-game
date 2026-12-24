@@ -1,6 +1,7 @@
 import { DUCHY_ICONS, type DuchySummary, type SeatView } from '@root/engine';
 import type { ReactNode } from 'react';
 import { count, upper, warriors } from '../../lib/names.ts';
+import { ActionDots } from '../../ui/board/ActionDots.tsx';
 import { BoardAction, MoveOn } from '../../ui/board/BoardAction.tsx';
 import { BoardPart } from '../../ui/board/BoardPart.tsx';
 import { BoardPiece } from '../../ui/board/BoardPiece.tsx';
@@ -31,7 +32,11 @@ export function DuchyBoard({ seat, phase, willDraw, onCard }: PanelProps) {
           phase="daylight"
           now={phase}
           aside={
-            revealedBy(seat).length > 0 ? <Revealed seat={seat} /> : turn && <Left n={turn.actionsLeft} />
+            revealedBy(seat).length > 0 ? (
+              <Revealed seat={seat} />
+            ) : (
+              turn && <ActionDots left={turn.actionsLeft} of={2} />
+            )
           }
         >
           <div className="grid w-full grid-cols-[1fr_0.9fr_1.35fr] @min-[54rem]:grid-cols-[1.2fr_1.05fr_1fr] gap-x-1 gap-y-0.5">
@@ -82,21 +87,6 @@ export function DuchyBoard({ seat, phase, willDraw, onCard }: PanelProps) {
     </div>
   );
 }
-
-/** A dot for each action of the assembly. */
-const Left = ({ n }: { n: number }) => (
-  <>
-    <span>
-      Actions<span className="sr-only"> left: {n}</span>
-    </span>
-    {[0, 1].map((i) => (
-      <span
-        key={i}
-        className={`size-3 rounded-full border-2 border-[#23201a] ${i < n ? 'bg-[#23201a]' : ''}`}
-      />
-    ))}
-  </>
-);
 
 /** What each building brings once it stands on the map. */
 function Tracks({ seat }: { seat: SeatView }) {

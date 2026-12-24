@@ -1,0 +1,101 @@
+import type { CorvidSummary } from '@root/engine';
+import type { FactionUi } from '../types.ts';
+import { CorvidBoard } from './Board.tsx';
+import { CorvidDetails } from './Details.tsx';
+import { explains, parts } from './explains.ts';
+import { BACK, BOMB, EXTORTION, FEATHER, FIGURE, RAID, SNARE, WOODEN } from './icons.ts';
+import { CorvidStrip } from './Strip.tsx';
+import { sentence } from './words.ts';
+
+export const corvid: FactionUi = {
+  id: 'corvid',
+  name: 'Corvid Conspiracy',
+  color: 'plum',
+  figure: FIGURE,
+  wooden: WOODEN,
+  motif: 'M8-9Q9-2 2 3Q-3 6-6 5L-9 9M7-7L-6 5M2-2V3M-2 1V5',
+  intro: {
+    style:
+      'You hide plots all over the Woodland and turn them up for more and more points. The others have to guess which one is the bomb.',
+    difficulty: 'Harder: few warriors, and everything rests on bluffing',
+  },
+  pieces: {
+    plot: { one: 'a plot', many: 'plots', icon: FEATHER, tile: BACK },
+    bomb: { one: 'a bomb', many: 'bombs', icon: BOMB },
+    snare: { one: 'a snare', many: 'snares', icon: SNARE },
+    extortion: { one: 'an extortion', many: 'extortions', icon: EXTORTION },
+    raid: { one: 'a raid', many: 'raids', icon: RAID },
+  },
+  deciding: {
+    'corvid.scatter': 'placing their first warriors',
+    'corvid.muster': 'choosing where to place warriors',
+    'corvid.expose': 'guessing what a plot is',
+  },
+  actions: {
+    craft: 'Craft a card',
+    flip: 'Flip a plot',
+    recruit: 'Recruit',
+    plot: 'Place a plot',
+    move: 'Move',
+    battle: 'Battle',
+    trick: 'Swap two plots',
+    scatter: 'Place a warrior',
+    muster: 'Place warriors',
+  },
+  spreads: { muster: (n) => `choose where to place ${n === 1 ? 'a warrior' : `${n} warriors`}` },
+  forOthers: {
+    expose: {
+      name: 'Guess a plot',
+      text: 'Show a card that matches the clearing. If you are right, the plot is gone and you score a point. If not, they keep the card.',
+    },
+  },
+  piles: {},
+  sentence,
+  notable: (e) => (e.type === 'flipped' ? `Flipped a ${e.plot}` : null),
+  warning({ action }, { summary }) {
+    const { actionsLeft } = summary as CorvidSummary;
+    if (action !== 'end' || !actionsLeft) return null;
+    return `You have ${actionsLeft === 1 ? 'an action' : `${actionsLeft} actions`} left.`;
+  },
+  abilities: () => [
+    { name: 'Nimble', text: 'Moves whoever rules' },
+    { name: 'Embedded Agents', text: '1 more hit when defending at a hidden plot' },
+  ],
+  explains,
+  parts,
+  scores: [{ what: 'Flipping a plot, by how many are then face up', points: [1, 2, 3, 4] }],
+  basics: [
+    {
+      title: 'Points',
+      text: 'Each time they flip a plot, they score 1 point for every face-up plot on the map. So plots that stay on the map are worth more every time.',
+      law: '13.4.2',
+    },
+    {
+      title: 'Your turn',
+      text: 'In Birdsong you craft, flip plots where you have a warrior, and spend a card to recruit in every clearing of its suit. In Daylight you take 3 actions. In the Evening you draw, or take one more action instead.',
+      law: '13.4',
+    },
+    {
+      title: 'Good to know',
+      text: 'On your turn you can guess a hidden plot where you have pieces, by showing a matching card. A right guess removes it for a point, and a wrong one costs you the card. An attack there is riskier: a hidden plot deals 1 more hit.',
+      law: '13.2.4',
+    },
+  ],
+  setup: {
+    'corvid.scatter':
+      'You start with 1 warrior in a clearing of each suit. You can move from there whoever rules.',
+  },
+  firstTurn: {
+    birdsong: 'Recruit first: a card places a warrior in all four clearings of its suit.',
+    daylight:
+      'Place a plot where you have 2 warriors, so that one stays to flip it next turn. Or gather some first.',
+  },
+  soon: {
+    plot: 'Placing a second plot in the same turn takes 2 warriors, a third one 3.',
+    flip: 'Leave a warrior with every plot you want to flip. The more are face up, the more the next one scores.',
+    trick: 'If someone seems to know what a plot is, swap it with another one.',
+  },
+  Board: CorvidBoard,
+  Strip: CorvidStrip,
+  Details: CorvidDetails,
+};

@@ -15,6 +15,7 @@ is about things for sale and doesn't mention apps.
 | `boards/cult`, `figures/cult` | [Learning to Play the Riverfolk Expansion](https://ledergames.com/pages/resources), pages 2 and 3 | Faction |
 | `boards/riverfolk`, `figures/riverfolk` | The same, page 4 and the otter in the boat from the cover, cut out | Faction |
 | `boards/duchy`, `figures/duchy` | [Learning to Play the Underworld Expansion](https://ledergames.com/pages/resources), the pages about the Duchy, cut out | Faction |
+| `boards/corvid`, `figures/corvid` | The same, the pages about the Corvids, cut out | Faction |
 | `phases` | Learning to Play Root, page 7. Evening is made as dark as on the real boards | Phase |
 
 The faction figures come from [LederCards/rules](https://github.com/LederCards/rules), `public/inicon`. They are traced, so that

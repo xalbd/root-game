@@ -4,7 +4,7 @@ import { nextInt, seedRng } from '../core/rng.ts';
 import { step } from '../core/runtime.ts';
 import type { GameState, Json, RngState, Seat } from '../core/types.ts';
 import { rules as appRules } from '../game.ts';
-import { anyParam, goesOn, likelyOption, type Pick } from './choices.ts';
+import { anyParam, goesOn, likelyOption, onwards, type Pick } from './choices.ts';
 import { imagine } from './imagine.ts';
 import { worth } from './worth.ts';
 
@@ -61,7 +61,7 @@ export function decide(
 }
 
 function waysToAnswer(d: PendingDecision, pick: Pick): Try[] {
-  return d.options.flatMap((o) => {
+  return onwards(d.options).flatMap((o) => {
     const params = new Map<string, Json | undefined>();
     for (let i = 0; i < (o.param ? PARAMS : 1); i++) {
       const param = anyParam(o.param, pick);

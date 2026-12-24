@@ -1,6 +1,6 @@
 import { adjacentForests as nextTo } from '../content/forests.ts';
 import { getCard, getClearing, getMap } from '../content/index.ts';
-import type { Game } from '../core/module.ts';
+import type { Forbidder, Game } from '../core/module.ts';
 import type {
   CardId,
   CardSuit,
@@ -204,7 +204,7 @@ export const ruledBy = (g: Game, seat: Seat): ClearingId[] =>
 
 /** Law 4.2.1: you must rule where you leave, where you arrive, or both. */
 export function mayMove(g: Game, seat: Seat, from: ClearingId, to: ClearingId): boolean {
-  if (!adjacentTo(g, from, seat).includes(to)) return false;
+  if (!adjacentTo(g, from, seat).includes(to) || whatForbidsLeaving(g, seat, from)) return false;
   return (
     (linkedTo(mapOf(g).rivers, from).includes(to) && some(g, seat, (h) => h.swims)) ||
     some(g, seat, (h, self) => h.movesWithoutRule?.(g, self)) ||
@@ -218,10 +218,9 @@ export function canPlace(g: Game, seat: Seat, name: string, clearing: ClearingId
   if (pieceKind(g, seat, name) === 'building' && openSlots(g, clearing) <= 0) return false;
   return whatForbidsPlacing(g, seat, clearing) === null;
 }
-/** Such as "The keep" (Law 6.2.2). */
-export function whatForbidsPlacing(g: Game, seat: Seat, clearing: ClearingId): string | null {
+export function whatForbidsPlacing(g: Game, seat: Seat, clearing: ClearingId): Forbidder | null {
   const owner = ownerOf(g, clearing);
-  if (owner !== undefined && owner !== seat) return placeName(g, clearing); // 12.2.2
+  if (owner !== undefined && owner !== seat) return { name: placeName(g, clearing), lawRef: '12.2.2' };
   for (const other of g.s.seats.keys()) {
     const what =
       other !== seat &&
@@ -230,6 +229,11 @@ export function whatForbidsPlacing(g: Game, seat: Seat, clearing: ClearingId): s
   }
   return null;
 }
+/** Law 13.7.2. */
+export const whatForbidsLeaving = (g: Game, seat: Seat, clearing: ClearingId): Forbidder | null =>
+  allSources(g)
+    .map(({ hooks, self }) => (self.seat === seat ? null : hooks.forbidsLeaving?.(g, self, seat, clearing)))
+    .find((x) => x) ?? null;
 export function pieceKind(g: Game, seat: Seat, name: string) {
   const piece = factionOf(g, seat).pieces[name];
   if (!piece || piece.kind === 'pawn') throw new Error(`seat ${seat} can't place a ${name}`);

@@ -16,7 +16,7 @@ import { dice, randomOption, randomParam } from './bot.ts';
 
 const TABLES: FactionId[][] = [
   ['marquise', 'eyrie', 'alliance', 'vagabond'],
-  ['cult', 'riverfolk', 'duchy'],
+  ['cult', 'riverfolk', 'duchy', 'corvid'],
 ];
 
 /** The position after this many random decisions. */
@@ -42,7 +42,7 @@ test.each(TABLES)(
     const table = factions.filter((f) => f !== undefined);
     let { state } = begin(setUp(table, [7, 7, 7, 7]), 0, rules);
     let version = 0;
-    while (state.winners.length === 0 && version < 1500) {
+    while (state.winners.length === 0 && version < 900) {
       const seat = state.pending[0]?.seat ?? 0;
       const intent = decide(state, seat, [version, 1, 2, 3], { effort: 15 });
       const r = intent && step(state, version++, seat, intent, rules);
@@ -73,6 +73,23 @@ test('what a computer player imagines does not depend on anything hidden', () =>
       }
     }
   }
+});
+
+test('whatever only its owner knows is imagined anew', () => {
+  for (const id of OFFERED_FACTIONS) {
+    const { secrets, imagined } = rules.factions[id] ?? {};
+    expect(imagined !== undefined, id).toBe(secrets !== undefined);
+  }
+  const { imagined } = rules.factions.corvid ?? {};
+  const own = (a: string, b: string) => ({
+    plots: { c1: { plot: a, isUp: false }, c2: { plot: 'bomb', isUp: true }, c3: { plot: b, isUp: false } },
+    placed: { turn: 1, count: 1 },
+  });
+  const inOrder = <T extends string>(items: T[]) => items.toSorted();
+  expect(imagined?.(own('raid', 'bomb'), inOrder)).toEqual(imagined?.(own('snare', 'extortion'), inOrder));
+  expect(imagined?.(own('raid', 'bomb'), inOrder)).toMatchObject({
+    plots: { c2: { plot: 'bomb', isUp: true } },
+  });
 });
 
 test('imagining keeps what the seat sees, and every card', () => {

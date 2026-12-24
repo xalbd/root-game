@@ -24,6 +24,7 @@ export function imagine(real: GameState, seat: Seat, rules: Rules, entropy: RngS
   ];
   for (const [other, st] of s.seats.entries()) {
     const module = rules.factions[st.faction];
+    if (other !== seat && module?.imagined) st.own = module.imagined(st.own, (x) => mixed(x, (y) => y));
     const hand = s.hands[other] ?? [];
     if (other !== seat && !module?.openHand)
       hidden.push({ cards: hand, put: (cards) => (s.hands[other] = cards) });

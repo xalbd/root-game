@@ -3,7 +3,7 @@ import type { Ctx, FrameHandler, Game } from '../core/module.ts';
 import type { Json, Seat } from '../core/types.ts';
 import { own, ownOptions, type Usable } from './abilities.ts';
 import { dominanceOptions, takeDominance } from './dominance.ts';
-import { sourcesOf } from './hooks.ts';
+import { allSources, sourcesOf } from './hooks.ts';
 
 /** What works at the start of the phase only, at any time in it, or both. */
 type When = readonly ('start' | 'any')[];
@@ -35,15 +35,31 @@ function usePhaseOption(c: Ctx, seat: Seat, o: Option, param: Json | undefined):
 
 /**
  * What any faction may do in its own turn, to add to every menu it shows in Birdsong, Daylight or Evening: crafted
- * effects that work at any time in the phase, and in Daylight dominance cards (Law 3.3.1, 3.3.4).
+ * effects that work at any time in the phase, in Daylight dominance cards (Law 3.3.1, 3.3.4), and what another faction
+ * lets them do, unless this is the last step of the turn (1.4.3).
  */
-export function sharedActions(g: Game, seat: Seat): { options: Option[]; unavailable: Unavailable[] } {
+export function sharedActions(
+  g: Game,
+  seat: Seat,
+  isLastStep = false,
+): { options: Option[]; unavailable: Unavailable[] } {
   const dominance = g.s.turn.phase === 'daylight' ? dominanceOptions(g, seat) : [];
-  return { options: [...phaseOptions(g, seat, ['any']), ...dominance], unavailable: [] };
+  const others = isLastStep
+    ? []
+    : othersOf(g, seat).flatMap(({ hooks, self }) => hooks.forOthers?.options(g, self, seat) ?? []);
+  return {
+    options: [...phaseOptions(g, seat, ['any']), ...dominance, ...others.flatMap((x) => x.options)],
+    unavailable: others.flatMap((x) => x.unavailable),
+  };
 }
+const othersOf = (g: Game, seat: Seat) => allSources(g).filter(({ self }) => self.seat !== seat);
 /** Carry out a choice from `sharedActions`. Returns false if it is one of the faction's own. */
 export function takeShared(c: Ctx, seat: Seat, o: Option, param: Json | undefined): boolean {
-  return takeDominance(c, seat, o) || usePhaseOption(c, seat, o, param) !== null;
+  return (
+    takeDominance(c, seat, o) ||
+    usePhaseOption(c, seat, o, param) !== null ||
+    othersOf(c, seat).some(({ hooks, self }) => hooks.forOthers?.take(c, self, seat, o))
+  );
 }
 
 type Offer = { at: 'start' | 'end'; when: ('start' | 'any')[] };

@@ -6,6 +6,7 @@ import {
   choose,
   createRoom,
   startGameOfFour,
+  startGameWithCorvids,
   startGameWithCult,
   startGameWithDuchy,
   startGameWithRiverfolk,
@@ -117,6 +118,20 @@ test('nor on the board of the Riverfolk, or when somebody buys from them', async
   await expectAccessible(birds, 'table with the Riverfolk');
   await cats.openBoard('Rio');
   await expectAccessible(cats, 'details of the Riverfolk');
+});
+
+test('nor on the board of the Corvids', async ({ meet }) => {
+  test.setTimeout(150_000);
+  const { cats, crows, players } = await startGameWithCorvids(meet);
+  await expectAccessible(crows, 'table, Corvids, first turns');
+  for (let i = 0; i < 40; i++) {
+    const next = await whoDecides(players);
+    await change(players, () => choose(next));
+  }
+  await expectAccessible(crows, 'table, Corvids');
+  await expectAccessible(cats, 'table with the Corvids');
+  await cats.openBoard('Cora');
+  await expectAccessible(cats, 'details of the Corvids');
 });
 
 test('nor on the board of the Duchy, or in the Burrow', async ({ meet }) => {

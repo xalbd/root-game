@@ -13,6 +13,13 @@ export { validParam } from './core/runtime.ts';
 export type * from './core/types.ts';
 export { SYMPATHY_TRACK } from './factions/alliance/board.ts';
 export type { AllianceEvent, AllianceSummary } from './factions/alliance/index.ts';
+export {
+  type CorvidEvent,
+  type CorvidSecrets,
+  type CorvidSummary,
+  PLOTS,
+  type Plot,
+} from './factions/corvid/index.ts';
 export { GARDENS_TRACK } from './factions/cult/board.ts';
 export type { CultEvent, CultSummary } from './factions/cult/index.ts';
 export {
