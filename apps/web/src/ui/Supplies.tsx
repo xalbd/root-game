@@ -1,32 +1,54 @@
 import { type CardId, findCard, type Item, type PlayerView } from '@root/engine';
 import type { ReactNode } from 'react';
+import { factionUi } from '../factions/index.ts';
 import { cardArt } from '../lib/art.ts';
 import { type Detail, toggleDetail } from '../lib/details.ts';
 import { DISCARD } from '../lib/drop.ts';
 import { count, itemName } from '../lib/names.ts';
 import { CardBack } from './CardBack.tsx';
 import { reads } from './CardZoom.tsx';
+import { pileZone } from './Flights.tsx';
 import { ItemIcon } from './icons.tsx';
 import { ITEMS, supplyOf } from './MapItems.tsx';
 import { useDrop } from './useDrag.ts';
 
 /** Without its lower half while there is less room. */
-const CARD = 'h-26.5 w-19 rounded-md low:h-11.5 low:object-cover low:object-top';
+const CARD =
+  'h-26.5 w-19 in-data-[piles=four]:h-23 in-data-[piles=four]:w-16.5 rounded-md low:h-11.5 low:object-cover low:object-top';
 
 /** What belongs to nobody: the deck, the discard pile, dominance cards and items. `low` makes room for a battle. */
 export function Supplies({ view, low }: { view: PlayerView; low: boolean }) {
   const drop = useDrop(DISCARD);
+  const taken = discardsTakenBy(view);
   return (
     <section aria-label="Shared supplies" data-low={low || undefined} className="grid gap-2 text-sm">
-      <div className="flex justify-around gap-2 px-3 py-2 max-lg:panel lg:py-1 lg:text-on-wood">
+      <div
+        data-piles={taken ? 'four' : undefined}
+        className="flex justify-around gap-2 px-3 py-2 data-[piles=four]:gap-1 data-[piles=four]:px-1 max-lg:panel lg:py-1 lg:text-on-wood"
+      >
         <div data-zone="deck" className="grid justify-items-center gap-1.5">
           {view.deckCount > 0 ? <CardBack className={`${CARD} card-stack`} /> : <Empty />}
           <Label name="Deck" n={view.deckCount} />
         </div>
-        <div {...drop} className="rounded-md">
-          <Pile pile="discard" cards={view.discard} label="Discard" />
+        {taken && (
+          <div {...drop} className="rounded-md">
+            <Pile {...taken} />
+          </div>
+        )}
+        <div {...(taken ? {} : drop)} className="rounded-md">
+          <Pile
+            opens={{ type: 'pile', pile: 'discard' }}
+            zone="discard"
+            cards={view.discard}
+            label="Discard"
+          />
         </div>
-        <Pile pile="available" cards={view.available} label="Dominance" />
+        <Pile
+          opens={{ type: 'pile', pile: 'available' }}
+          zone="available"
+          cards={view.available}
+          label="Dominance"
+        />
       </div>
       <ul
         aria-label="Items left to craft"
@@ -46,6 +68,21 @@ export function Supplies({ view, low }: { view: PlayerView; low: boolean }) {
   );
 }
 
+/** The pile of a player that everything discarded goes to first. */
+function discardsTakenBy({ seats }: PlayerView): Parameters<typeof Pile>[0] | null {
+  for (const { seat, faction, piles } of seats) {
+    const { discards: pile, piles: called } = factionUi(faction);
+    if (pile === undefined) continue;
+    return {
+      opens: { type: 'pile', seat, pile },
+      zone: pileZone(seat, pile),
+      cards: piles[pile]?.cards ?? [],
+      label: called[pile] ?? pile,
+    };
+  }
+  return null;
+}
+
 const Label = ({ name, n }: { name: string; n: number }) => (
   <span className="text-xs">
     {name} <strong className="font-semibold tabular-nums">{n}</strong>
@@ -57,11 +94,14 @@ const Empty = ({ children }: { children?: ReactNode }) => (
 
 /** The last card is on top. Clicking spreads out the whole pile. */
 function Pile({
-  pile,
+  opens,
+  zone,
   cards,
   label,
 }: {
-  pile: Extract<Detail, { type: 'pile' }>['pile'];
+  opens: Detail;
+  /** What finds it for a card on its way there. */
+  zone: string;
   cards: CardId[];
   label: string;
 }) {
@@ -70,10 +110,10 @@ function Pile({
     <button
       type="button"
       {...(top ? reads(top) : {})}
-      data-zone={pile}
+      data-zone={zone}
       className="grid cursor-pointer justify-items-center gap-1.5 disabled:cursor-default"
       disabled={!top}
-      onClick={() => toggleDetail({ type: 'pile', pile })}
+      onClick={() => toggleDetail(opens)}
     >
       {top ? (
         <img

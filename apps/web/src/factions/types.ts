@@ -79,7 +79,7 @@ export interface FactionUi {
   id: FactionId;
   name: string;
   /** Matches the --color-player-*, --color-wooden-* and --color-tile-* tokens. */
-  color: 'orange' | 'blue' | 'green' | 'grey';
+  color: 'orange' | 'blue' | 'green' | 'grey' | 'yellow';
   /** Its official figure, or a shape for a faction without one. */
   figure: Figure;
   /** Its warriors or pawn on the table. Without it, the figure stands for them. */
@@ -105,6 +105,10 @@ export interface FactionUi {
   piles: Record<string, string>;
   /** Those that only their owner may look at. The owner has them beside the hand. */
   secretPiles?: string[];
+  /** The one that takes what everybody discards, in place of the discard pile. */
+  discards?: string;
+  /** What happens to a card that goes into a pile, if it isn't simply added to it: "revealed Anvil (Fox)". */
+  intoPile?: Record<string, { did: string; end: string }>;
   /** Warriors kept on the faction board, such as officers. */
   boxed?: { one: string; many: string };
   /** Actions that are about another player and can still be taken back, so they need no second look. */

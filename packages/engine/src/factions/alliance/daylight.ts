@@ -4,8 +4,8 @@ import { cardOptions, discard, subjectCard } from '../../rules/cards.ts';
 import { craftCard, craftOptions } from '../../rules/craft.ts';
 import { sharedActions, takeShared } from '../../rules/phaseActions.ts';
 import { handOf, inSupply, matchesClearing } from '../../rules/queries.ts';
+import { type Choices, orElse, together, unavailable } from '../choices.ts';
 import { basesOf } from './board.ts';
-import { type Choices, orElse, together, unavailable } from './choices.ts';
 import { trainOfficer } from './revolt.ts';
 import { addSupporter, gainZone, isFull } from './supporters.ts';
 

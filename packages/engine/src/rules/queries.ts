@@ -127,6 +127,9 @@ export const enemiesOf = (g: Game, seat: Seat): Seat[] =>
 
 /** Law 2.5: strictly the most warriors and buildings. A tie means nobody rules, except by Law 7.2.2. `more` asks what if. */
 export function rulerOf(g: Game, clearing: ClearingId, more?: { seat: Seat; count: number }): Seat | null {
+  for (const seat of g.s.seats.keys()) {
+    if (some(g, seat, (h, self) => h.alwaysRules?.(g, self, clearing))) return seat; // 10.2.4
+  }
   let most = 0;
   let tied: Seat[] = [];
   for (const seat of g.s.seats.keys()) {

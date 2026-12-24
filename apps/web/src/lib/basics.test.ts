@@ -3,7 +3,10 @@ import { expect, test } from 'vitest';
 import { factionUi } from '../factions/index.ts';
 import { BASICS } from './basics.ts';
 
-const LAW_CHAPTER = { marquise: '6', eyrie: '7', alliance: '8', vagabond: '9' } as Record<string, string>;
+const LAW_CHAPTER = { marquise: '6', eyrie: '7', alliance: '8', vagabond: '9', cult: '10' } as Record<
+  string,
+  string
+>;
 
 test.each(OFFERED_FACTIONS)('the rules sheet says how the %s score, from their own chapter', (id) => {
   const { basics = [], scores = [] } = factionUi(id);

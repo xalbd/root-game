@@ -35,7 +35,7 @@ function frameOf(s: GameState, d: PendingDecision): Frame {
 function context({ s, events, version, rules }: Run, frame: Frame): Ctx {
   const emit = (event: GameEvent) => {
     if (s.winners.length > 0) return;
-    const e = toAvailable(event);
+    const e = toAvailable(toDiscards(s, rules, event));
     evolve(rules, s, e);
     events.push(e);
     if (e.type === 'cardMoved') refillDeck(s, emit);
@@ -80,6 +80,18 @@ function foretold(g: Game, who: Seat, o: Option): Option {
     return g.rules.factions[faction]?.hooks?.foretells?.(g, { seat, card: null }, who, o) ?? [];
   });
   return consequences.length > 0 ? { ...o, consequences } : o;
+}
+
+/** Law 10.2.6. Done here for the same reason as below. What leaves that pile again is discarded for good. */
+function toDiscards(s: GameState, rules: Rules, e: GameEvent): GameEvent {
+  if (e.type !== 'cardMoved' || e.to.zone !== 'discard') return e;
+  const { from } = e;
+  for (const [seat, { faction }] of s.seats.entries()) {
+    const pile = rules.factions[faction]?.takesDiscards;
+    if (pile === undefined || (from.zone === 'pile' && from.seat === seat && from.pile === pile)) continue;
+    return { ...e, to: { zone: 'pile', seat, pile } };
+  }
+  return e;
 }
 
 /** Law 3.3.3. Done here, so that no rule can put a dominance card in the discard pile by another way. */

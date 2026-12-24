@@ -19,6 +19,9 @@ const MOST = 12;
 /** Where a player's crafted items are, as long as their board has a box for them. */
 export const craftedOf = (seat: Seat) => `crafted ${seat}`;
 
+/** Where a pile of a player lies, if that is beside the map. */
+export const pileZone = (seat: Seat, pile: string) => `pile ${seat} ${pile}`;
+
 interface Flight {
   key: string;
   /** Null for the back of a card. */
@@ -123,6 +126,8 @@ function placeOf(zone: Zone, you: Seat | null): Element | null {
       return (zone.seat === you && find('data-zone', 'hand')) || find('data-drop', seatSpot(zone.seat));
     case 'pile': {
       const { seat, pile } = zone;
+      const beside = find('data-zone', pileZone(seat, pile));
+      if (beside) return beside;
       return find('data-drop', thingOf({ at: 'pile', seat, pile })) ?? find('data-drop', seatSpot(seat));
     }
     case 'play':

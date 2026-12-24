@@ -64,6 +64,8 @@ export interface FactionModule<S extends Json = Json, E extends FactionEvent = F
   pieces: Record<string, { kind: PieceKind; count: number }>;
   /** The faction's own piles of cards. They start empty. */
   piles?: Record<string, PileVisibility>;
+  /** The pile where every card that anyone spends or discards goes first (Law 10.2.6). */
+  takesDiscards?: string;
   initial(): S;
   /** The frame that sets the faction up, with `{ seat }` as its data. */
   setup?: string;
@@ -128,6 +130,8 @@ export interface Hooks {
   /* The map */
   /** Law 7.2.2. */
   winsRuleTies?(g: Game, self: Self, at: ClearingId): boolean;
+  /** Rules here whoever else is there (Law 10.2.4). Comes before ties. */
+  alwaysRules?(g: Game, self: Self, at: ClearingId): boolean;
   /** What stops another seat from placing any piece here, such as "The keep", or null (Law 6.2.2). */
   forbidsPlacing?(g: Game, self: Self, who: Seat, at: ClearingId): string | null;
   /** Law 9.2.3. */

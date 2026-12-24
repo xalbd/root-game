@@ -8,8 +8,8 @@ import { sharedActions, takeShared } from '../../rules/phaseActions.ts';
 import { inClearing, payPieces, placePieces } from '../../rules/pieces.ts';
 import { canPlace, clearingsOf, inSupply, warriorsAt } from '../../rules/queries.ts';
 import { refusedMoves } from '../../rules/refusals.ts';
+import { type Choices, orElse, together, unavailable } from '../choices.ts';
 import { basesOf, drawCount, isSympathetic, nextSympathy } from './board.ts';
-import { type Choices, orElse, together, unavailable } from './choices.ts';
 import { placeSympathy } from './sympathy.ts';
 
 /** Officers can be lost on the way, so count what was done and not what is left (Law 8.6.1). */

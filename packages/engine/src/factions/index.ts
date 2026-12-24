@@ -1,13 +1,14 @@
 import type { FactionModule } from '../core/module.ts';
 import type { FactionId } from '../core/types.ts';
 import { alliance } from './alliance/index.ts';
+import { cult } from './cult/index.ts';
 import { eyrie } from './eyrie/index.ts';
 import { marquise } from './marquise/index.ts';
 import { practiceFaction } from './practice/index.ts';
 import { vagabond } from './vagabond/index.ts';
 
 /** What players can choose from. A faction that is added here appears in the lobby. */
-export const OFFERED_FACTIONS: FactionId[] = ['marquise', 'eyrie', 'alliance', 'vagabond'];
+export const OFFERED_FACTIONS: FactionId[] = ['marquise', 'eyrie', 'alliance', 'vagabond', 'cult'];
 
 /** For tests only. */
 export const TOY_FACTIONS: FactionId[] = ['orange', 'blue', 'green', 'grey'];
@@ -19,4 +20,5 @@ export const factions: FactionModule[] = [
   eyrie,
   alliance,
   vagabond,
+  cult,
 ];

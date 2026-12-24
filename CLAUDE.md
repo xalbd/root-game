@@ -1,7 +1,7 @@
 # Root web app
 
-A private web app for playing the board game Root online with friends. Base game only for now, but built so that
-expansions can be added.
+A private web app for playing the board game Root online with friends. The base game is done, and the expansions are being
+added one by one (section 9 of the plan).
 
 - [docs/PLAN.md](docs/PLAN.md): goals, progress, architecture, our rulings, milestones. Read "Where we are" first.
 - [docs/ENGINE.md](docs/ENGINE.md): how to write a faction or card effect.
