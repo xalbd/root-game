@@ -270,7 +270,12 @@ function SubjectIcon({ subject, names }: { subject: Subject; names: Names }) {
       return <ItemIcon item={subject.item} className="size-6" />;
     case 'piece':
       return subject.kind === 'building' || subject.kind === 'token' ? (
-        <PieceIcon faction={names.faction(subject.seat)} kind={subject.kind} name={subject.name} />
+        <PieceIcon
+          faction={names.faction(subject.seat)}
+          kind={subject.kind}
+          name={subject.name}
+          showsValue={false}
+        />
       ) : null;
     default:
       return null;
