@@ -3,12 +3,14 @@ import {
   type ClearingSuit,
   findCard,
   type HeldItem,
+  type Option,
   type PlayerView,
   type SeatView,
 } from '@root/engine';
 import { useState } from 'react';
 import { factionUi } from '../factions/index.ts';
 import type { PanelProps, ScoreRow } from '../factions/types.ts';
+import { usedCard } from '../lib/choiceText.ts';
 import { cardThing, type Picks, stageOf, thingOf } from '../lib/choose.ts';
 import { seatSpot } from '../lib/drop.ts';
 import { alliesOf, goalOf, isScoring } from '../lib/goal.ts';
@@ -517,16 +519,22 @@ function CraftedList({
 function CraftedCard({ card, onCard, holds }: Pick<SeatProps, 'onCard'> & { card: CardId; holds: number }) {
   const { decision, draft } = useAsked();
   const stage = decision && stageOf(decision, draft);
+  const isThis = (o: Option) =>
+    o.from?.at === 'play' && o.subject !== undefined && thingOf(o.subject) === cardThing(card);
   const choice =
     stage?.at === 'choose' && stage.facet === 'subject'
-      ? stage.choices.find((c) => c.picks.subject === cardThing(card) && c.options[0].from?.at === 'play')
+      ? stage.choices.find((c) => isThis(c.options[0]))
       : undefined;
+  // If it is the only one there is.
+  const only =
+    stage?.at === 'start' ? decision?.options.find((o) => isThis(o) && !usedCard(o.action)) : undefined;
+  const picks = choice?.picks ?? (only && { id: only.id });
   return (
     <CardChip
       card={card}
       onOpen={onCard}
       holds={holds}
-      onChoose={choice && (() => gesture({ type: 'pick', picks: choice.picks }))}
+      onChoose={picks && (() => gesture({ type: 'pick', picks }))}
     />
   );
 }

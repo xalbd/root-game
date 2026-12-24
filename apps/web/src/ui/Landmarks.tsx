@@ -1,6 +1,7 @@
 import { type ClearingId, getLandmark, type LandmarkId, type MapInfo, type PlayerView } from '@root/engine';
 import type { KeyboardEvent } from 'react';
 import { cardBackArt, landmarkArt, landmarkCard } from '../lib/art.ts';
+import { usedLandmark } from '../lib/choiceText.ts';
 import { thingOf } from '../lib/choose.ts';
 import type { Names } from '../lib/names.ts';
 import { gesture } from '../lib/store.ts';
@@ -50,19 +51,60 @@ function Landmark({
   children: React.ReactNode;
 }) {
   const { name, text } = getLandmark(id);
+  const { decision, draft } = useAsked();
+  const label = `${name} in ${names.clearing(at)}. ${text}`;
+  // Using one begins here, or with the card that it takes.
+  const use = decision?.options.find((o) => usedLandmark(o.action)?.id === id);
+  const isChosen = use !== undefined && draft.steps.some((s) => s.action === use.action);
+  const canUse = use !== undefined && draft.steps.length === 0 && draft.look === null;
+  const begin = () => use && gesture({ type: 'pick', picks: { action: use.action }, isBrief: true });
+  const rim = (canUse || isChosen) && (
+    <rect
+      x={-width / 2 - 4}
+      y={-height / 2 - 4}
+      width={width + 8}
+      height={height + 8}
+      rx={8}
+      fill={isChosen ? 'var(--color-ink)' : 'var(--color-can)'}
+      className={isChosen ? '' : 'can-rim'}
+    />
+  );
+  const picture = (
+    <image
+      href={landmarkArt(id)}
+      x={-width / 2}
+      y={-height / 2}
+      width={width}
+      height={height}
+      className="landmark-cut"
+    />
+  );
   return (
     <g data-landmark={id} className="landmark" style={{ transform: `translate(${place.x}px, ${place.y}px)` }}>
-      {/* biome-ignore lint/a11y/noInteractiveElementToNoninteractiveRole: nothing here can be clicked */}
-      <g {...reads(landmarkCard(id))} role="img" aria-label={`${name} in ${names.clearing(at)}. ${text}`}>
-        <image
-          href={landmarkArt(id)}
-          x={-width / 2}
-          y={-height / 2}
-          width={width}
-          height={height}
-          className="landmark-cut"
-        />
-      </g>
+      {rim}
+      {canUse ? (
+        // biome-ignore lint/a11y/useSemanticElements: an HTML button can't be placed inside SVG
+        <g
+          {...reads(landmarkCard(id))}
+          role="button"
+          tabIndex={0}
+          aria-label={`Use the ${label}`}
+          className="cursor-pointer"
+          onClick={begin}
+          onKeyDown={(e) => {
+            if (e.key !== 'Enter' && e.key !== ' ') return;
+            e.preventDefault();
+            begin();
+          }}
+        >
+          {picture}
+        </g>
+      ) : (
+        // biome-ignore lint/a11y/noInteractiveElementToNoninteractiveRole: nothing here can be clicked
+        <g {...reads(landmarkCard(id))} role="img" aria-label={label}>
+          {picture}
+        </g>
+      )}
       {children}
     </g>
   );

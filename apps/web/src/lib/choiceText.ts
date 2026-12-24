@@ -281,7 +281,7 @@ export function question(
       if (options.every((o) => o.subject?.type === 'warrior'))
         // The name of a card is no verb.
         return usedCard(example.action)
-          ? `${label}: whose warriors${to ? ` in ${to}` : ''}?`
+          ? `${label.split(':')[0]}: whose warriors${to ? ` in ${to}` : ''}?`
           : `${bare(label)} whose warrior${to ? ` in ${to}` : ''}?`;
       const place = known.to && example.to?.at === 'pile' ? placeName(example.to, names) : '';
       const pile = place && !saysPile(label, place) ? ` (${place})` : '';

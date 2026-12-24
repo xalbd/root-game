@@ -56,6 +56,8 @@ function placeOf(o: Option, view: PlayerView, names: Names, isOnMap: boolean): s
   );
   if (own?.play.some((x) => o.action === `use:${x}`))
     return 'a card with a violet edge under Crafted on your board';
+  if (o.from?.at === 'play' && o.from.seat !== view.you)
+    return `a crafted card with a violet edge on ${names.seat(o.from.seat)}'s board`;
   if (isMine(view, o.action) || o.hireling !== undefined) return 'a hireling with a violet edge above';
   if (o.action === 'takeItem' && o.from?.at === 'items')
     return `an item with a violet edge beside ${names.seat(o.from.seat)}'s name`;

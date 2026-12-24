@@ -64,7 +64,9 @@ export function askForBattleAction(c: Ctx, b: Battle, when: When): boolean {
     seat,
     kind: 'battle.effect',
     lawRef: when === 'beforeRoll' ? '4.3.2' : '4.3.4',
-    prompt: when === 'beforeRoll' ? 'Use an effect before the roll?' : 'Use an effect after the roll?',
+    prompt: isMust
+      ? `Your card has to be used ${when === 'beforeRoll' ? 'before' : 'after'} the roll.`
+      : `Use an effect ${when === 'beforeRoll' ? 'before' : 'after'} the roll?`,
     options: [...options, ...(both && !defenderNext ? [DEFER] : []), ...(isMust ? [] : [DONE])],
     unavailable: [],
   });

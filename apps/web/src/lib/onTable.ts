@@ -60,10 +60,15 @@ export const isPieceOnMap = ({ subject, from }: Option) =>
 export const isAskedOnMap = ({ subject, from, to }: Option) =>
   subject?.type === 'piece' && subject.kind === 'token' && from === undefined && to?.at === 'clearing';
 
-/** What can be done by clicking on the player's own board. A hireling's deeds are not on it. */
+/** Whether it is about what is printed on a faction's own board. A card that lets them move, say, or a hireling isn't. */
+export const isOwnDoing = ({ kind, as }: Decision, faction: string): boolean =>
+  as === undefined && (kind === 'turn.action' || kind.startsWith(`${faction}.`));
+
+/** What can be done by clicking on the player's own board. */
 export function onOwnBoard(view: PlayerView): readonly string[] {
   const own = ownSeat(view);
-  return (own && view.decisions[0]?.as === undefined && factionUi(own.faction).onBoard) || [];
+  const [decision] = view.decisions;
+  return (own && decision && isOwnDoing(decision, own.faction) && factionUi(own.faction).onBoard) || [];
 }
 
 /** Whether there is something on the table to click for this. */
@@ -71,6 +76,8 @@ export function isOnTable(o: Option, view: PlayerView): boolean {
   const own = ownSeat(view);
   if (!own || !hasBoard(own)) return false;
   if (onOwnBoard(view).includes(o.action) || whoseBoard(view, o.action)) return true;
+  // Somebody else's crafted card, on their board.
+  if (o.from?.at === 'play' && o.from.seat !== view.you) return true;
   if (isMine(view, o.action) || o.hireling !== undefined) return true;
   if (own.play.some((card) => o.action === `use:${card}`) || o.action === 'takeItem') return true;
   const cards = [o.card, ...(o.spends ?? [])].flatMap((card) => (card ? [cardThing(card)] : []));

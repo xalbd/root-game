@@ -148,7 +148,10 @@ function askForAmbush(c: Ctx, b: Battle, seat: Seat, foil: boolean): boolean {
     fits: (card) => isAmbushAt(c, card, b.at),
     more,
     decline: foil ? 'Take the hits' : 'No ambush',
-    none: `You have no ambush card matching this clearing's suit. ${ASKED_ANYWAY}`,
+    none:
+      more.length > 0
+        ? 'You have no ambush card that matches, only what deals 1 hit.'
+        : `You have no ambush card matching this clearing's suit. ${ASKED_ANYWAY}`,
   });
 }
 

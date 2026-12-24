@@ -151,6 +151,22 @@ describe('the Lost City', () => {
     expect(suitsOf(s.g, 'c4').toSorted()).toEqual(['fox', 'mouse', 'rabbit']);
     expect(s.view(0).clearings.find((c) => c.id === 'c4')).toMatchObject({ suit: 'rabbit' });
   });
+  test('law 10.3.2: the Cult chooses which garden it starts with there', () => {
+    const s = new Scene(
+      ['cult', 'eyrie'],
+      (x) => {
+        place(x, 'lostcity', 'c9');
+        x.stack.push({ id: 1, kind: 'cult.setup', step: 'start', data: { seat: 0 } });
+      },
+      undefined,
+      autumnWorld,
+    );
+    s.answer('start:c9');
+    expect(s.options()).toEqual(['garden-fox', 'garden-rabbit', 'garden-mouse']);
+    s.answer('garden-mouse');
+    expect(s.state.board.c9?.buildings).toEqual([{ seat: 0, name: 'garden-mouse' }]);
+    expect(s.asked).toEqual(['0 cult.outcast']);
+  });
   test('a workshop there crafts anything', () => {
     const s = turn((x) => {
       place(x, 'lostcity', 'c4');

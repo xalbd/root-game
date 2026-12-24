@@ -7,6 +7,9 @@ import { cardOf, discardSelf } from '../shared.ts';
 
 const FRAME = 'brazen-demagogue';
 
+/** As cards are named in the log. */
+const titled = (suit: string) => suit.charAt(0).toUpperCase() + suit.slice(1);
+
 export const brazenDemagogue: EffectModule = {
   id: FRAME,
   frames: {
@@ -24,7 +27,7 @@ export const brazenDemagogue: EffectModule = {
               ...base,
               id: `take:${card}`,
               action: 'takeDominance',
-              label: `Take ${name} (${suit})`,
+              label: `Take ${name} (${titled(suit)})`,
               to: { at: 'hand', seat },
             },
             ...(mayActivate
@@ -33,7 +36,7 @@ export const brazenDemagogue: EffectModule = {
                     ...base,
                     id: `activate:${card}`,
                     action: 'activateDominance',
-                    label: `Take ${name} (${suit}) and activate it`,
+                    label: `Activate ${name} (${titled(suit)}) and go on scoring`,
                     to: { at: 'play' as const, seat },
                     consequences: ['You go on scoring points, and 30 points still win.'],
                   },

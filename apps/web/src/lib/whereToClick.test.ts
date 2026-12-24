@@ -2,7 +2,7 @@ import { type Option, type Session, viewFor } from '@root/engine';
 import { expect, test } from 'vitest';
 import { act, allianceGame, decisionOf, namesFor, realGame, vagabondGame } from '../test/fixtures.ts';
 import { possibleNow } from './choiceText.ts';
-import { offTable } from './onTable.ts';
+import { isOwnDoing, offTable } from './onTable.ts';
 import { whereToClick, whereToClickThem } from './whereToClick.ts';
 
 const asked = (game: Session) => {
@@ -228,4 +228,14 @@ test('tells an enclave to negotiate about from a roost to build, before either i
   expect(whereToClick(d, viewFor(game.state, 0), namesFor(game))).toBe(
     'Click a roost with a violet edge on your board or a Militant enclave with a violet edge on the map.',
   );
+});
+
+test('a card that lets somebody move is not on their board, though the same words are printed there', () => {
+  const game = realGame();
+  const [faction] = game.state.seats.map((s) => s.faction);
+  const d = decisionOf(game);
+  expect(isOwnDoing(d, faction ?? '')).toBe(true);
+  expect(isOwnDoing({ ...d, kind: 'marquise.march' }, 'marquise')).toBe(true);
+  expect(isOwnDoing({ ...d, kind: 'league-of-adventurous-mice' }, 'marquise')).toBe(false);
+  expect(isOwnDoing({ ...d, as: 2 }, 'marquise')).toBe(false);
 });
