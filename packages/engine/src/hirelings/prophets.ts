@@ -12,6 +12,7 @@ import {
   championsAt,
   at as clearing,
   clearingsOf,
+  controllerIn,
   followersAt,
   hasPawnAt,
   inSupply,
@@ -55,25 +56,30 @@ const marches = (g: Game, seat: Seat, from: ClearingId): Option[] => {
       target: seat,
     }));
 };
-const fights = (g: Game, seat: Seat, at: ClearingId): Option[] =>
+/** `by` chooses, and may choose themselves. */
+const fights = (g: Game, seat: Seat, at: ClearingId, by: Seat | null): Option[] =>
   battleOptions(g, seat, (x) => x === at).map((o) => ({
     ...o,
     id: `preach:${seat}:${o.id}`,
-    label: `Make ${playerIn(seat)} attack`,
+    label: seat === by ? 'Attack' : `Make ${playerIn(seat)} attack`,
     ...(o.battle && { battle: { ...o.battle, attacker: seat } }),
   }));
 const forced = (g: Game, seat: Seat): Option[] =>
   placesWith(g, seat).flatMap((at) =>
-    [...g.s.seats.keys()].flatMap((x) => [...fights(g, x, at), ...marches(g, x, at)]),
+    [...g.s.seats.keys()].flatMap((x) => [...fights(g, x, at, controllerIn(g, seat)), ...marches(g, x, at)]),
   );
 const attackerOf = (o: Option) => Number(o.id.split(':')[1]);
 /** Names whoever has to do it, if it can only be one player. */
-function sermon(options: Option[]): string {
+function sermon(options: Option[], by: Seat | null): string {
   const canMove = options.some((o) => o.action === 'drive');
   const canFight = options.some((o) => o.action !== 'drive');
   const [victim, ...others] = new Set(options.map((o) => (o.action === 'drive' ? o.target : attackerOf(o))));
   if (victim === undefined || others.length > 0)
     return `Choose a player with pieces at a Prophet. Make them ${[...(canFight ? ['battle there'] : []), ...(canMove ? ['move away'] : [])].join(', or ')}.`;
+  if (victim === by) {
+    if (!canFight) return 'Move your pieces away from a Prophet.';
+    return `Battle with your own pieces at a Prophet${canMove ? ', or move them away' : ''}.`;
+  }
   const who = playerIn(victim);
   if (!canFight) return `Make ${who} move away from a Prophet.`;
   return `Make ${who} battle at a Prophet${canMove ? ', or move away from there' : ''}.`;
@@ -88,13 +94,17 @@ const preach: FrameHandler = {
   enter(c, f) {
     const { seat, victim, at } = dataOf<Sermon>(f);
     if (f.step === 'follow') {
-      const options = victim !== undefined && at !== undefined ? fights(c, victim, at) : [];
+      const options =
+        victim !== undefined && at !== undefined ? fights(c, victim, at, controllerIn(c, seat)) : [];
       if (options.length === 0) return c.pop();
       return c.ask({
         seat,
         kind: 'hirelings.battle',
         lawRef: LAW,
-        prompt: `Make ${playerIn(victim ?? seat)} battle there too?`,
+        prompt:
+          victim === controllerIn(c, seat)
+            ? 'Battle there too?'
+            : `Make ${playerIn(victim ?? seat)} battle there too?`,
         options: [...options, { id: 'done', action: 'done', label: 'No battle' }],
         unavailable: [],
       });
@@ -105,7 +115,7 @@ const preach: FrameHandler = {
       seat,
       kind: 'prophets.preach',
       lawRef: LAW,
-      prompt: sermon(options),
+      prompt: sermon(options, controllerIn(c, seat)),
       options: [...options],
       unavailable: [],
     });

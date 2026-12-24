@@ -472,6 +472,14 @@ describe('Warm Sun Prophets and Lizard Envoys', () => {
     expect(s.asked).toEqual(['0 hirelings.battle']);
     expect(s.options()).toEqual(['preach:1:battle:c8:0', 'done']);
   });
+  test('whoever controls them can only choose themselves, and is spoken to', () => {
+    const s = preach((x) => {
+      put(x, 0, 'warrior', 'c7');
+      put(x, 1, 'roost', 'c7');
+    });
+    expect(s.decision().prompt).toBe('Battle with your own pieces at a Prophet, or move them away.');
+    expect(s.decision().options.find((o) => o.battle)?.label).toBe('Attack');
+  });
   test('law 1.5.5: nobody is forced to a move that they could not make', () => {
     const s = preach((x) => {
       put(x, 1, 'warrior', 'c7');
