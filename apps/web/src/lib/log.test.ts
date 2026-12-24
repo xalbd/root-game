@@ -162,6 +162,13 @@ describe('reasons', () => {
     ]);
     expect(told(wood('effect'), placed)[0]).toMatch(/^Ana lost/);
   });
+  test('warriors placed one after the other in the same clearing are counted together', () => {
+    const one = { type: 'piecesPlaced', seat: 0, kind: 'warrior', count: 1, at: 'c1' };
+    expect(told(one, one)).toEqual(['Ana placed 2 warriors in Fox 1.']);
+    expect(told(one, one, { ...one, at: 'c6' })).toEqual([
+      'Ana placed 1 warrior in Fox 1 (2 times) and Fox 6.',
+    ]);
+  });
 });
 
 describe('grouping', () => {

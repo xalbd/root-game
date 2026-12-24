@@ -43,7 +43,12 @@ jobs:
   # Beside the others, because all of it together takes longer than a job should.
   browser:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    # One of the tests plays a whole random game of four, which can take ten minutes.
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [1, 2]
     steps:
       - uses: actions/checkout@v7
         with:
@@ -60,11 +65,11 @@ jobs:
       # needs. Installing that again with --with-deps can take many minutes when Ubuntu's servers are slow.
       - run: bunx playwright install chromium
         working-directory: e2e
-      - run: bun run test:e2e
+      - run: bun run test:e2e --shard ${{ matrix.part }}/2
       - uses: actions/upload-artifact@v7
         if: failure()
         with:
-          name: playwright-report
+          name: playwright-report-${{ matrix.part }}
           path: e2e/playwright-report
           if-no-files-found: ignore
           retention-days: 7
