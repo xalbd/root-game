@@ -11,6 +11,7 @@ import {
   openSlots,
   pieceKind,
   warriorsAt,
+  whatForbidsChanges,
   whatForbidsLeaving,
   whatForbidsPlacing,
 } from './queries.ts';
@@ -28,6 +29,10 @@ export function cannotPlace(g: Game, seat: Seat, piece: string, at: ClearingId):
     ? because(`${forbidder.name} stops you from placing pieces there.`, forbidder.lawRef)
     : because('There is no open slot.', '2.2.3');
 }
+
+/** Law 17.2.3. Only where `mayChange` says no. */
+export const changesForbidden = (g: Game, seat: Seat, at: ClearingId): string =>
+  `${whatForbidsChanges(g, seat, at)?.name ?? 'Somebody'} stops you from changing any pieces there.`;
 
 /** Every clearing that `why` has something against, for one action with one piece. */
 export const refusedPlaces = (

@@ -124,11 +124,13 @@ function seatView(g: Game, seat: Seat, viewer: Seat | null, clearingsRuled: numb
 function battleView(g: Game): BattleView | null {
   const b = battleIn(g);
   if (!b) return null;
-  const { attacker, defender, ally, dice, sides } = b;
+  const { attacker, defender, ally, guard, banishes, dice, sides } = b;
   return {
     attacker,
     defender,
     ally,
+    ...(guard !== undefined && { guard }),
+    ...(banishes && { banishes }),
     at: b.at,
     stage: g.s.stack.findLast((f) => f.kind === 'battle')?.step ?? '',
     most: { attacker: maxRolled(g, b, 'attacker'), defender: maxRolled(g, b, 'defender') },
@@ -138,9 +140,10 @@ function battleView(g: Game): BattleView | null {
   };
 }
 
-const rollOf = ({ rolled, capped, extra, ignored, from }: BattleSide) => ({
+const rollOf = ({ rolled, capped, stoppedBy, extra, ignored, from }: BattleSide) => ({
   rolled,
   capped,
+  ...(stoppedBy && { stoppedBy }),
   extra,
   ignored,
   ...(from && { from: from.map(({ name, count }) => ({ name, count })) }),

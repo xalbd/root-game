@@ -171,6 +171,11 @@ export interface Hooks {
   alwaysRules?(g: Game, self: Self, at: ClearingId): boolean;
   /** What stops another seat from placing any piece here (Law 6.2.2, 13.7.2), or null. */
   forbidsPlacing?(g: Game, self: Self, who: Seat, at: ClearingId): Forbidder | null;
+  /**
+   * What stops another seat from activating, placing, taking, removing or flipping any piece here outside of battle
+   * (Law 17.2.3), or null.
+   */
+  forbidsChanges?(g: Game, self: Self, who: Seat, at: ClearingId): Forbidder | null;
   /** What stops another seat from moving any piece out of here (Law 13.7.2), or null. A Slip ignores it (9.4.2). */
   forbidsLeaving?(g: Game, self: Self, who: Seat, at: ClearingId): Forbidder | null;
   /** Rivers are paths for `who` now (Law 11.2.2, 11.2.7.2). Asked of every seat, whoever `who` is. */
@@ -203,8 +208,12 @@ export interface Hooks {
   /* Battle */
   /** Law 9.2.6, 9.2.9.2.3, 14.2.5. Default, also if undefined: warriors there, including an ally's. */
   maxRolledHits?(g: Game, self: Self, b: Battle): number | undefined;
+  /** The name of what keeps this seat from dealing any rolled hits (Law 14.2.5). */
+  stopsRolledHits?(g: Game, self: Self, b: Battle): string | undefined;
   /** As attacker: whose warriors they may treat as their own (Law 9.2.9.2.3). `onBattleStart` asks. */
-  mayBorrowFrom?(g: Game, self: Self, b: Battle): Seat[];
+  mayBorrowFrom?(g: Game, self: Self, b: Pick<Battle, 'attacker' | 'defender' | 'at'>): Seat[];
+  /** Whether this seat's warriors must fight on a side of somebody else's battle, and on which (Law 17.2.5). */
+  joinsBattle?(g: Game, self: Self, b: Pick<Battle, 'attacker' | 'defender' | 'at'>): SideName | null;
   /** Law 9.2.4. Default: no warriors there. */
   isDefenseless?(g: Game, self: Self, b: Battle): boolean;
   /** As defender (Law 8.2.2). The name of what does it, or undefined. */
@@ -302,6 +311,8 @@ export type SideName = 'attacker' | 'defender';
 export type BattleSide = {
   rolled: number;
   capped: number;
+  /** What keeps this side from dealing any rolled hits (Law 14.2.5, 17.6.1.1). */
+  stoppedBy?: string;
   extra: number;
   /** Hits by this side that the other side ignores (Law 4.3.5.3). */
   ignored: number;
@@ -317,6 +328,13 @@ export type Battle = {
   at: ClearingId;
   /** A seat whose warriors the attacker treats as its own (Law 9.2.9.2.3, 11.2.7.3). */
   ally: Seat | null;
+  /** A seat whose warriors the defender adds. They take hits after the defender's own (Law 17.2.5). */
+  guard?: Seat;
+  /**
+   * The attacker's hits move warriors instead of removing them, never hit anything else, and the defender's rolled hits
+   * are ignored (Law 17.6.1.1).
+   */
+  banishes?: true;
   dice: [number, number] | null;
   sides: Record<SideName, BattleSide>;
   /** Battle actions already used, and who has finished with the current ones. */

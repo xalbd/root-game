@@ -221,10 +221,13 @@ export function choicesAt(d: Decision, thing: Thing): Choice[] {
 /** Has no place or card to click, only a button. */
 export const isGivingUp = (o: Option) => o.causesTurmoil === true && o.to === undefined;
 
+/** Has nothing on the table to click, only a button. */
+const isPlainAnswer = (o: Option) => !o.subject && !o.card && !o.from && !o.to;
 /** The only thing to do, besides moving on or giving up, when that is all the question is about. */
 function onlyOption(d: Decision): Option | null {
   if (d.kind === 'turn.action') return null;
-  const [only, another] = d.options.filter((o) => !isWayOut(o.action) && !isGivingUp(o));
+  const rest = d.options.filter((o) => !isWayOut(o.action) && !isGivingUp(o));
+  const [only, another] = rest.length > 1 ? rest.filter((o) => !isPlainAnswer(o)) : rest;
   return only && !another ? only : null;
 }
 
@@ -264,12 +267,14 @@ const WAYS_OUT = [
   'defer',
   'stay',
   'takeNothing',
+  'returnAll',
+  'nothing',
   'back',
 ];
 /** Moves on without doing anything else, so it comes last. */
 export const isWayOut = (action: string) => WAYS_OUT.includes(action);
 
-const ANSWERS = ['decline', 'defer', 'takeNothing', 'back'];
+const ANSWERS = ['decline', 'defer', 'takeNothing', 'nothing', 'back'];
 /** Goes on with the turn, as printed on the board. Saying no to a question, or anything in a battle, does not. */
 export const isNextStep = ({ kind }: Decision, action: string) =>
   isWayOut(action) && !ANSWERS.includes(action) && !kind.startsWith('battle.');

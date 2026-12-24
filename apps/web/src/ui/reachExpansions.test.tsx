@@ -6,4 +6,5 @@ testReach([
   [['corvid', 'marquise', 'eyrie'], 2],
   [['hundreds', 'marquise', 'eyrie'], 2],
   [['keepers', 'marquise', 'eyrie'], 2],
+  [['council', 'marquise', 'eyrie'], 2],
 ]);

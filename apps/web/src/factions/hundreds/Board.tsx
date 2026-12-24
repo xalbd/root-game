@@ -54,10 +54,12 @@ function Turn({ seat, phase, willDraw }: PanelProps) {
       <Phase phase="birdsong" now={phase}>
         <span
           className="flex-1"
+          // Everything before the mood happens by itself, and the button beside it needs the room.
           title={`Raze with your mobs. Recruit ${hoard.prowess.strength} with your warlord, and 1 at each stronghold.`}
         >
-          Raze, recruit {hoard.prowess.strength}
-          {strongholds > 0 && ` + ${strongholds}`}, new mood
+          {phase === 'birdsong'
+            ? 'New mood'
+            : `Raze, recruit ${hoard.prowess.strength}${strongholds > 0 ? ` + ${strongholds}` : ''}, new mood`}
         </span>
         <MoveOn isTurn={phase === 'birdsong'} />
       </Phase>

@@ -9,6 +9,7 @@ import {
   clearingsFor,
   clearingsOf,
   enemiesOf,
+  followersAt,
   hasPawnAt,
   hiredAt,
   isPresent,
@@ -103,6 +104,26 @@ export function battleOptions(g: Game, seat: Seat, where?: (at: ClearingId) => b
 export function takeBattle(c: Ctx, seat: Seat, o: Option) {
   if (o.to?.at !== 'clearing' || o.target === undefined) throw new Error(`${o.id} is not a battle`);
   startBattle(c, seat, o.target, o.to.clearing);
+}
+
+/** Law 17.6.1.1: a battle that sends the defender's warriors away, wherever there are any to send. */
+export const banishOptions = (g: Game, seat: Seat, where: (at: ClearingId) => boolean): Option[] =>
+  battleOptions(g, seat, where).flatMap((o) =>
+    o.to?.at === 'clearing' && o.target !== undefined && followersAt(g, o.to.clearing, o.target) > 0
+      ? [
+          {
+            ...o,
+            id: `banish:${o.to.clearing}:${o.target}`,
+            action: 'banish',
+            label: 'Banish',
+            battle: forecastFor(g, seat, o.target, o.to.clearing, true),
+          },
+        ]
+      : [],
+  );
+export function takeBanish(c: Ctx, seat: Seat, o: Option) {
+  if (o.to?.at !== 'clearing' || o.target === undefined) throw new Error(`${o.id} is not a battle`);
+  c.push('battle', 'start', newBattle(c, seat, o.target, o.to.clearing, true));
 }
 
 /** Whoever attacks and defends makes all decisions in the battle, whoever's turn it is (Law 1.5.5.1). */

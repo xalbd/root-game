@@ -124,6 +124,16 @@ export async function startGameWithKeepers(meet: Meet) {
   return { cats, birds, badgers, players };
 }
 
+/** The Marquise and the Eyrie with Tia as the Twilight Council, who start in Rabbit 9 and Mouse 5. */
+export async function startGameWithCouncil(meet: Meet) {
+  const factions = { Ann: 'Marquise de Cat', Bob: 'Eyrie Dynasties', Tia: 'Twilight Council' };
+  const { players } = await openRoom(meet, '/', factions);
+  const [cats, birds, bats] = players as [Person, Person, Person];
+  await setUpSides(cats, birds, players);
+  for (const place of ['Rabbit 9', 'Mouse 5']) await change(players, () => bats.clearing(place).click());
+  return { cats, birds, bats, players };
+}
+
 async function setUpSides(cats: Person, birds: Person, players: Person[]) {
   // The keep, then a building at a time. The last one is the only one left, so nobody asks which.
   for (const [place, building] of [['Fox 1'], ['Fox 1', 'Sawmill'], ['Mouse 5', 'Workshop'], ['Rabbit 4']]) {
@@ -195,6 +205,9 @@ const TASTE: [RegExp, number][] = [
   [/^Sway/, 3],
   [/^(Encamp|Delve|Recover)$/, 3],
   [/^Shift/, 25],
+  [/^(Assemble|Agitate|Empower|Banish)$/, 4],
+  [/^(Choose another card|Remove an assembly|Return a Loyalist)/, 26],
+  [/^(Only return it|Return all|Not now)/, 20],
   [/^Act with/, 4],
   [/^Mobilize/, 7],
   [/^Recruit/, 7],

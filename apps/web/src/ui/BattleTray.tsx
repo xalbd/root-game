@@ -37,7 +37,9 @@ export function BattleTray({ view, names, latest, isBrief }: Props) {
       roll={rolls?.[role]}
       // Once the dice are rolled, what is left there would look like what they rolled with.
       force={
-        battle && !rolls ? forceOf(view, names, seat, at, role === 'attacker' ? battle.ally : null) : null
+        battle && !rolls
+          ? forceOf(view, names, seat, at, (role === 'attacker' ? battle.ally : battle.guard) ?? null)
+          : null
       }
       most={battle?.most[role]}
       defenseless={role === 'attacker' && latest?.defenseless ? to.seat(defender) : null}
@@ -270,7 +272,7 @@ function forceOf(view: PlayerView, names: Names, seat: Seat, at: ClearingId, all
 
 /** Why it isn't simply what was rolled. */
 function reasonsFor(
-  { rolled, capped, extra, ignored, from = [] }: SideRoll,
+  { rolled, capped, stoppedBy, extra, ignored, from = [] }: SideRoll,
   { strength, unarmed = 'No warriors' }: FactionUi,
   defenseless: string | null,
 ): string[] {
@@ -278,7 +280,7 @@ function reasonsFor(
   // Games from before the names were recorded have only the numbers.
   const [more, fewer] = [extra - (defenseless ? 1 : 0) - named(1), ignored - named(-1)];
   return [
-    capped === 0 && rolled > 0 && `${unarmed}, so no rolled hits`,
+    capped === 0 && rolled > 0 && `${stoppedBy ?? unarmed}, so no rolled hits`,
     0 < capped &&
       capped < rolled &&
       `Rolled ${rolled}, but only ${count(capped, strength ? 'sword' : 'warrior')}`,

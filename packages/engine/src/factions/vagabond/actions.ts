@@ -2,7 +2,8 @@ import type { Option } from '../../core/decisions.ts';
 import type { PieceGroup } from '../../core/types.ts';
 import { battleOptions, moveOptions, takeBattle, takeMove } from '../../rules/actions.ts';
 import { removePieces } from '../../rules/pieces.ts';
-import { at, enemiesOf, removableAt, warriorsAt } from '../../rules/queries.ts';
+import { at, enemiesOf, mayChange, removableAt, warriorsAt } from '../../rules/queries.ts';
+import { changesForbidden } from '../../rules/refusals.ts';
 import { score } from '../../rules/score.ts';
 import type { TurnAction } from './action.ts';
 import { damagedItems, readyItems } from './items.ts';
@@ -38,7 +39,7 @@ export const explore: TurnAction = {
   pays: 'torch',
   options(g, seat) {
     const here = hereOf(g, seat);
-    if (!at(g, here).ruin?.items.length) return [];
+    if (!at(g, here).ruin?.items.length || !mayChange(g, seat, here)) return [];
     return [
       {
         id: 'explore',
@@ -49,7 +50,10 @@ export const explore: TurnAction = {
       },
     ];
   },
-  otherwise: () => 'There is no ruin in your clearing.',
+  otherwise: (g, seat) =>
+    at(g, hereOf(g, seat)).ruin
+      ? changesForbidden(g, seat, hereOf(g, seat))
+      : 'There is no ruin in your clearing.',
   take(c, seat) {
     const here = hereOf(c, seat);
     const [item] = at(c, here).ruin?.items ?? [];
@@ -72,6 +76,7 @@ export const strike: TurnAction = {
   pays: 'crossbow',
   options(g, seat) {
     const here = hereOf(g, seat);
+    if (!mayChange(g, seat, here)) return [];
     return enemiesOf(g, seat).flatMap((target) => {
       const pieces = removableAt(g, here, target);
       const warriors = pieces.filter((p) => p.kind === 'warrior');
@@ -90,7 +95,10 @@ export const strike: TurnAction = {
       );
     });
   },
-  otherwise: () => 'No enemy has pieces here that can be removed.',
+  otherwise: (g, seat) =>
+    mayChange(g, seat, hereOf(g, seat))
+      ? 'No enemy has pieces here that can be removed.'
+      : changesForbidden(g, seat, hereOf(g, seat)),
   take(c, seat, o) {
     const here = hereOf(c, seat);
     const piece = removableAt(c, here, o.target ?? -1).find((p) => o.id === `strike:${p.seat}:${p.name}`);

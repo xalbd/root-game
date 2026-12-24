@@ -3,7 +3,16 @@ import type { Ctx, Hooks, Movement, Removal, Self, Trigger } from '../core/modul
 import type { ClearingId, Location, PieceGroup, Seat } from '../core/types.ts';
 import { allSources, seatsFromCurrent, sourcesOf } from './hooks.ts';
 import { battleIn } from './inBattle.ts';
-import { canPlace, hiredBy, inSupply, isEnemy, openSlots, pieceKind, removableAt } from './queries.ts';
+import {
+  canPlace,
+  hiredBy,
+  inSupply,
+  isEnemy,
+  mayChange,
+  openSlots,
+  pieceKind,
+  removableAt,
+} from './queries.ts';
 import { score } from './score.ts';
 import { runTriggers } from './triggers.ts';
 
@@ -38,7 +47,8 @@ export function removePieces(
 }
 
 /** Favor cards and revolts. A warlord stays (14.2.2), and so does a pawn, but its owner finds the clearing in `wiped` (Law 9.2.2.1). */
-export function removeAllEnemies(c: Ctx, by: Seat, clearings: ClearingId[]) {
+export function removeAllEnemies(c: Ctx, by: Seat, everywhere: ClearingId[]) {
+  const clearings = everywhere.filter((at) => mayChange(c, by, at)); // 17.2.3
   const pieces = clearings.flatMap((at) =>
     [...c.s.seats.keys()]
       .filter((seat) => isEnemy(c, by, seat))

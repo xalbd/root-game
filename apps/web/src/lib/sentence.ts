@@ -65,7 +65,9 @@ export function sentence(e: PublicEvent, names: Names, previous?: PublicEvent): 
     case 'battleStarted':
       return `${seat(e.attacker)} attacked ${seat(e.defender)} in ${clearing(e.at)}.`;
     case 'battleJoined':
-      return `${seat(e.seat)}'s warriors fight for ${seat(e.attacker)}.`;
+      return e.defends === undefined
+        ? `${seat(e.seat)}'s warriors fight for ${seat(e.attacker)}.`
+        : `${seat(e.seat)}'s warriors help to defend ${seat(e.defends)}.`;
     case 'ambushPlayed':
       return e.foil
         ? `${seat(e.seat)} foiled the ambush with ${card(e.card)}.`
@@ -248,11 +250,13 @@ function repeated(run: PublicEvent[], names: Names, previous?: PublicEvent): str
 function hitSentence(
   who: string,
   isArmed: boolean,
-  { rolled, capped, extra }: Hits,
+  { rolled, capped, stoppedBy, extra }: Hits,
   defenseless?: string,
 ): string {
   const notes = [
-    capped < rolled &&
+    stoppedBy && rolled > 0 && `none of the ${rolled} rolled, because of ${stoppedBy}`,
+    !stoppedBy &&
+      capped < rolled &&
       `only ${capped} of the ${rolled} rolled, limited by ${isArmed ? 'undamaged swords' : 'warriors there'}`,
     extra > 0 &&
       `includes ${extra} extra${defenseless ? `, ${extra > 1 ? '1 ' : ''}because ${defenseless} is defenseless` : ''}`,

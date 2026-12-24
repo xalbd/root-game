@@ -3,7 +3,7 @@ import type { Ctx, FrameHandler, Game } from '../../core/module.ts';
 import type { ClearingId, Seat } from '../../core/types.ts';
 import { takeRandomCard } from '../../rules/cards.ts';
 import { inClearing, removeAllEnemies, removePieces } from '../../rules/pieces.ts';
-import { enemiesOf, isPresent, warriorsAt } from '../../rules/queries.ts';
+import { enemiesOf, isPresent, mayChange, warriorsAt } from '../../rules/queries.ts';
 import { score } from '../../rules/score.ts';
 import { type Choices, orElse, unavailable } from '../choices.ts';
 import { PLOT, type Plot } from './board.ts';
@@ -21,7 +21,7 @@ const EFFECTS: Record<Plot, string> = {
 export function flipOptions(g: Game, seat: Seat): Choices {
   const points = faceUp(g, seat).length + 1;
   const options = faceDown(g, seat)
-    .filter((at) => warriorsAt(g, at, seat) > 0)
+    .filter((at) => warriorsAt(g, at, seat) > 0 && mayChange(g, seat, at))
     .map((at): Option => {
       const plot = plotAt(g, seat, at)?.plot as Plot;
       return {

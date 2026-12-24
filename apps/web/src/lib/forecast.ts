@@ -23,8 +23,11 @@ export function battleNotes(
   defender: Seat,
   names: Names,
 ): string[] {
-  const { extra, defenseless, swappedBy, helpers, mayAmbush, held, ambushes, cards, shields } = forecast;
+  const { extra, defenseless, swappedBy, helpers, mayAmbush, held, ambushes, cards, shields, joins } =
+    forecast;
   const them = names.seat(defender);
+  // Law 14.7.7: also the first hit of an ambush.
+  const ambush = count(shields?.attacker ? 1 : 2, 'hit');
   const added = [
     ...extra.attacker.map((h) => `${h.name} gives you +${h.count}.`),
     ...(defenseless ? [`${them} is defenseless, which gives you +1.`] : []),
@@ -38,7 +41,19 @@ export function battleNotes(
     const range = rangeOf({ ...forecast, rolled: { ...forecast.rolled, attacker: rolled } }, 'attacker');
     return `If ${names.seat(seat)} fights with you, you deal ${rangeText(range)}.`;
   });
+  const forced = joins
+    ? [
+        joins.side === 'attacker'
+          ? `${count(joins.count, 'warrior')} of ${names.seat(joins.seat)} must fight for you.`
+          : `${count(joins.count, 'warrior')} of ${names.seat(joins.seat)} must defend ${them} too, and take hits last.`,
+      ]
+    : [];
+  const banishing = forecast.banishes
+    ? [`Your hits move ${them}'s warriors to a clearing you choose. What they roll does nothing to you.`]
+    : [];
   return [
+    ...banishing,
+    ...forced,
     ...together,
     ...added,
     swappedBy ? `${them} gets the higher roll (${swappedBy}).` : 'You get the higher roll.',
@@ -49,11 +64,11 @@ export function battleNotes(
       : ambushes
         ? [
             ambushes.length > 0
-              ? `${them} can play ${join(ambushes.map(names.card))}, which would deal you 2 hits first.`
+              ? `${them} can play ${join(ambushes.map(names.card))}, which would deal you ${ambush} first.`
               : `${them} holds no ambush for this clearing.`,
           ]
         : held > 0
-          ? [`An ambush would deal you 2 hits first. ${them} holds ${count(held, 'card')}.`]
+          ? [`An ambush would deal you ${ambush} first. ${them} holds ${count(held, 'card')}.`]
           : []),
   ];
 }

@@ -184,6 +184,12 @@ Names in *italics* are hooks.
 | 15.3.3 Setup | `edgeOf`: clearings at the edge of the map |
 | 15.5.2 Retinue | an open pile for each column; the options of each card have ids of their own and a `note` that names it |
 | 15.5.2.2, 15.5.2.3 Losing a card | `consequences` say beforehand if a card will or may be lost |
+| **Twilight Council** 17.2.2 Assemblies | a token for each side, `assembly` and `governing` |
+| 17.2.3 Governors | *forbidsChanges*. Ask `mayChange` before a rule removes, takes or flips a piece outside of battle; `canPlace` and `readyCrafters` do so themselves |
+| 17.2.4 Entreating | *forOthers*, and *onTurnStart* to ask whoever it concerns |
+| 17.2.5 Peacekeepers | *joinsBattle*: warriors for either side. A `guard` takes hits after the defender's own warriors |
+| 17.4 Revealed cards | an open pile. The card is chosen in one question and the action in the next, and only then is it shown |
+| 17.6.1.1 Banish | `banishOptions` and `takeBanish`: a battle with `banishes`, where the attacker's hits move warriors (`rules/banish.ts`). *stopsRolledHits* names what cancels a side's dice, as in looting |
 
 | Card | Uses |
 |---|---|

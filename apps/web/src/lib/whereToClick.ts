@@ -131,7 +131,7 @@ export function whereToClick(d: Decision, view: PlayerView, names: Names): strin
     return clickTo(options, view, 'a clearing or forest with a violet edge');
   if (places.length === 0) return null;
   if (places.length > 2) return `Click ${ANYTHING}.`;
-  if (places.length === 1 && places[0] === ON_BOARD)
+  if (places.length === 1 && places[0] === ON_BOARD && new Set(options.map((o) => o.action)).size === 1)
     return clickTo(options, view, 'one with a violet edge on your board');
   return clickTo(options, view, places.join(' or '));
 }

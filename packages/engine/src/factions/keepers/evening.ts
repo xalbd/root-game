@@ -5,7 +5,7 @@ import type { Seat } from '../../core/types.ts';
 import { cardOptions, drawAndDiscard, giveCard, placeOf, subjectCard } from '../../rules/cards.ts';
 import { sharedActions, takeShared } from '../../rules/phaseActions.ts';
 import { payPieces } from '../../rules/pieces.ts';
-import { clearingsOf, handOf, warriorsAt } from '../../rules/queries.ts';
+import { clearingsOf, handOf, mayChange, warriorsAt } from '../../rules/queries.ts';
 import { type Choices, together, unavailable } from '../choices.ts';
 import { RETINUE, RETINUE_LIMIT, type Slot } from './board.ts';
 import { cardsIn, drawCount, ownOf, retinueSize, say, slotZone } from './state.ts';
@@ -73,7 +73,7 @@ function slotIn(place: Option['to']): Slot {
 
 /** Law 15.6.1. */
 function liveOffTheLand(c: Ctx, seat: Seat) {
-  const crowded = clearingsOf(c).filter((at) => warriorsAt(c, at, seat) >= CROWD);
+  const crowded = clearingsOf(c).filter((at) => warriorsAt(c, at, seat) >= CROWD && mayChange(c, seat, at));
   if (crowded.length === 0) return;
   c.emit({ type: 'named', seat, name: 'Live Off the Land' });
   payPieces(

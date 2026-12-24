@@ -1,6 +1,7 @@
 import type { FactionId } from '@root/engine';
 import { alliance } from './alliance/index.ts';
 import { corvid } from './corvid/index.ts';
+import { council } from './council/index.ts';
 import { cult } from './cult/index.ts';
 import { duchy } from './duchy/index.ts';
 import { eyrie } from './eyrie/index.ts';
@@ -27,6 +28,7 @@ const factions: FactionUi[] = [
   corvid,
   hundreds,
   keepers,
+  council,
   ...practice,
 ];
 

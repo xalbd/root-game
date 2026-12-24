@@ -11,6 +11,7 @@ import {
   forestTokens,
   isEnemy,
   mapOf,
+  mayChange,
   suitsOf,
   warriorsAt,
 } from '../../rules/queries.ts';
@@ -138,6 +139,7 @@ function worth(g: Game, seat: Seat, name: string) {
 export const isRecoverable = (g: Game, seat: Seat, at: ClearingId, name: string): boolean =>
   waysAt(g, seat, at).includes(parse(name).relic);
 export function recoverOptions(g: Game, seat: Seat, at: ClearingId, card: CardId | null): Option[] {
+  if (!mayChange(g, seat, at)) return []; // 17.2.3
   return relicsAt(g, seat, at)
     .filter(({ name }) => isRecoverable(g, seat, at, name))
     .map(({ name }): Option => {

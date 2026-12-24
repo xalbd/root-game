@@ -33,6 +33,8 @@ export interface Hits {
   rolled: number;
   /** Rolled hits after the limit (Law 4.3.3.1). */
   capped: number;
+  /** What keeps this side from dealing any rolled hits (Law 14.2.5, 17.6.1.1). */
+  stoppedBy?: string;
   extra: number;
 }
 
@@ -76,7 +78,7 @@ export type GameEvent =
   | { type: 'named'; seat: Seat; name: string }
   | { type: 'battleStarted'; attacker: Seat; defender: Seat; at: ClearingId }
   /** The attacker treats this seat's warriors as its own. */
-  | { type: 'battleJoined'; seat: Seat; attacker: Seat; at: ClearingId }
+  | { type: 'battleJoined'; seat: Seat; attacker: Seat; at: ClearingId; defends?: Seat }
   | { type: 'ambushPlayed'; seat: Seat; card: CardId; foil: boolean }
   | { type: 'ambushDeclined'; seat: Seat; foil: boolean }
   | {
