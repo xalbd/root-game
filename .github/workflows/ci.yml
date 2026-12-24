@@ -67,8 +67,9 @@ jobs:
           bun-version-file: package.json
       - run: bun install --frozen-lockfile
       - run: bun run build
-      - run: bunx playwright install --with-deps ${{ matrix.browser }}
+      # It takes one minute, but Ubuntu's mirror stopped answering twice. A second try goes on from where it stopped.
+      - run: |
+          install="bunx playwright install --with-deps ${{ matrix.browser }}"
+          timeout 180 $install || { sudo pkill apt-get; sleep 2; timeout 300 $install; }
         working-directory: e2e
-        # It takes one minute, but hung for twenty once.
-        timeout-minutes: 5
       - run: bun run test:e2e lobby board drag pickup battle fits players items undo

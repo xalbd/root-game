@@ -327,7 +327,10 @@ export function listenForDrags(): () => void {
   const onMove = (e: PointerEvent) => {
     const at = { x: e.clientX, y: e.clientY };
     const { held } = useHeld.getState();
-    if (canHold(held) && (held.byClick || e.pointerId === pressed?.pointer)) return moveTo(held, at);
+    // What is only on its way can still be dragged, and then Escape puts it back.
+    const isDragOfIt = canHold(held) && held.implied && !!pressed?.grab && isSame(pressed.grab, held.grab);
+    if (canHold(held) && !isDragOfIt && (held.byClick || e.pointerId === pressed?.pointer))
+      return moveTo(held, at);
     if (e.pointerId !== pressed?.pointer) return;
     const { grab, start, isTouch } = pressed;
     if (Math.hypot(at.x - start.x, at.y - start.y) < MIN_DISTANCE) return;
