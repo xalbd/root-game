@@ -30,7 +30,8 @@ export function MarquiseBoard({ seat, phase, willDraw, onCard }: PanelProps) {
     <div className="grid min-h-0 flex-1 grid-cols-[18rem_minmax(0,1fr)_7.75rem] gap-1.5">
       <div className="grid content-between gap-1">
         <Phase phase="birdsong" now={phase}>
-          Place 1 wood at each sawmill
+          <span className="flex-1">Place 1 wood at each sawmill</span>
+          <MoveOn isTurn={phase === 'birdsong'} />
         </Phase>
         <Phase phase="daylight" now={phase} aside={turn && <ActionsLeft n={turn.actionsLeft} />}>
           <div className="grid w-full grid-cols-[auto_auto_auto] gap-1">
@@ -64,7 +65,7 @@ export function MarquiseBoard({ seat, phase, willDraw, onCard }: PanelProps) {
               <DrawAndKeep {...{ seat, draw, willDraw }} />
             </span>
           </span>
-          <MoveOn idle="End turn" isTurn={phase !== null && !isMarching} />
+          <MoveOn idle="End turn" isTurn={phase !== null && phase !== 'birdsong' && !isMarching} />
         </Phase>
       </div>
       <BuildingTracks seat={seat} />

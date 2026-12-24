@@ -591,6 +591,10 @@ svg:not([data-in-forests]) > g > .forest-names {
     flex-shrink: 1;
     min-height: 6rem;
   }
+  /* What came before makes way for a long question, so that the buttons under it stay in sight. */
+  [data-squeeze~="3"] > [data-part="actions"]:not(:has([data-just-now])) ~ * {
+    flex-shrink: 99;
+  }
   /* Who won and the buttons below it, also when a board is opened after the game. */
   [data-part="actions"][data-over] {
     min-height: 7.75rem;

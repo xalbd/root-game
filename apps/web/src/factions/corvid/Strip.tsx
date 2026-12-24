@@ -1,6 +1,6 @@
 import { type CorvidSummary, PLOTS } from '@root/engine';
 import { count } from '../../lib/names.ts';
-import { Laurel } from '../../ui/board/Laurel.tsx';
+import { LaurelIcon } from '../../ui/board/Laurel.tsx';
 import { Fact, Facts } from '../../ui/Facts.tsx';
 import { CardIcon } from '../../ui/icons.tsx';
 import { PieceIcon } from '../../ui/PieceIcon.tsx';
@@ -32,8 +32,9 @@ export function CorvidStrip({ seat }: PanelProps) {
       <Fact
         label="Next flip"
         title={`Next flip: the next plot they turn up scores ${count(points, 'point')}`}
+        icon={<LaurelIcon />}
       >
-        <Laurel>+{points}</Laurel>
+        +{points}
       </Fact>
       <Fact label="Draws" title={`Draws ${count(draw, 'card')} every Evening`} icon={<CardIcon />}>
         +{draw}
