@@ -8,8 +8,10 @@ import {
   cliffs,
   distanceToClearing,
   distanceToLine,
+  distanceToShield,
   FOREST_SPOT,
   forestGround,
+  forestTokenSpots,
   isOnCliff,
   LABEL_HEIGHT,
   layoutFor,
@@ -20,8 +22,11 @@ import {
   ranksOf,
   rimTrees,
   rocks,
+  SIGN,
+  signSpot,
   spotFor,
   standOf,
+  TOKEN,
   waysOf,
 } from './boardGeometry.ts';
 import { lakePoints, riverCourses } from './boardWater.ts';
@@ -125,6 +130,31 @@ describe.each(BOARDS)('the %s board', (_, map, narrow) => {
         ),
       ];
       expect(Math.min(...gaps), f.id).toBeGreaterThan(FOREST_SPOT - 4);
+    }
+  });
+  test.skipIf(narrow)(
+    'leaves two relics in every forest clear of clearings and of the shields of rulers',
+    () => {
+      for (const f of map.forests)
+        for (const spot of forestTokenSpots([{ count: 1 }, { count: 1 }])) {
+          const at = layout.forest(f);
+          const p = { x: at.x + spot.x, y: at.y + spot.y };
+          for (const c of clearings) {
+            const room = Math.min(distanceToShield(p, c), distanceToClearing(p, c));
+            // A little of the rim or of the edge of a relic may be hidden.
+            expect(room, `${f.id} beside ${c.id}`).toBeGreaterThan(TOKEN / 2 - 13);
+          }
+        }
+    },
+  );
+  test.skipIf(narrow || map.bends)('shows the sign on every closed path', () => {
+    for (const [a, b] of map.closed ?? []) {
+      const sign = signSpot(layout.at(a), layout.at(b));
+      for (const c of clearings)
+        expect(
+          Math.min(distanceToShield(sign, c), distanceToClearing(sign, c)),
+          `${a}-${b} beside ${c.id}`,
+        ).toBeGreaterThan(SIGN - 7);
     }
   });
   test('marks each forest between its paths', () => {

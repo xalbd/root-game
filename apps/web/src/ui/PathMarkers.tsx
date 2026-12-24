@@ -4,7 +4,7 @@ import { thingOf } from '../lib/choose.ts';
 import type { Names } from '../lib/names.ts';
 import { gesture } from '../lib/store.ts';
 import { useAsked } from './board/useAsked.ts';
-import type { Layout } from './boardGeometry.ts';
+import { type Layout, SIGN, signSpot } from './boardGeometry.ts';
 import { useDrop } from './useDrag.ts';
 
 /** On each closed path of the Mountain (Law 25.4.2). A click opens it, once a card is chosen for that. */
@@ -18,8 +18,7 @@ export function PathMarkers({ map, layout, names }: { map: MapInfo; layout: Layo
         key={`${a}-${b}`}
         path={`${a}-${b}`}
         between={`${names.shortClearing(a)} and ${names.shortClearing(b)}`}
-        x={(p.x + q.x) / 2}
-        y={(p.y + q.y) / 2}
+        {...signSpot(p, q)}
       />
     );
   });
@@ -58,7 +57,7 @@ function PathMarker({ path, between, x, y }: { path: string; between: string; x:
           <circle r={20} fill="#fff" />
         </g>
       )}
-      <circle r={17} fill="#8c2f1c" stroke="#fff" strokeWidth={3} />
+      <circle r={SIGN} fill="#8c2f1c" stroke="#fff" strokeWidth={3} />
       <rect x={-10} y={-3.5} width={20} height={7} rx={1.5} fill="#fff" />
     </g>
   );

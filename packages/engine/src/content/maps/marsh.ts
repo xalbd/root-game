@@ -56,13 +56,13 @@ export const marsh: MapInfo = {
     ['c9', 'c14'],
   ],
   forests: [
-    { id: 'A', x: 470, y: 205, clearings: ['c1', 'c2', 'c6', 'c5'] },
-    { id: 'B', x: 760, y: 280, clearings: ['c2', 'c3', 'c4', 'c7', 'c6'] },
-    { id: 'C', x: 230, y: 385, clearings: ['c1', 'c5', 'c9', 'c8'] },
-    { id: 'D', x: 640, y: 480, clearings: ['c5', 'c6', 'c7', 'c10', 'c9'] },
+    { id: 'A', x: 476, y: 205, clearings: ['c1', 'c2', 'c6', 'c5'] },
+    { id: 'B', x: 766, y: 282, clearings: ['c2', 'c3', 'c4', 'c7', 'c6'] },
+    { id: 'C', x: 230, y: 387, clearings: ['c1', 'c5', 'c9', 'c8'] },
+    { id: 'D', x: 642, y: 494, clearings: ['c5', 'c6', 'c7', 'c10', 'c9'] },
     { id: 'E', x: 960, y: 590, clearings: ['c4', 'c11', 'c15', 'c10', 'c7'] },
     { id: 'F', x: 230, y: 515, clearings: ['c8', 'c9', 'c12', 'c13'] },
-    { id: 'G', x: 540, y: 620, clearings: ['c9', 'c10', 'c15', 'c14', 'c12'] },
+    { id: 'G', x: 548, y: 618, clearings: ['c9', 'c10', 'c15', 'c14', 'c12'] },
   ].map((f) => ({ ...f, ring: f.clearings })),
   inner: ['c5', 'c6', 'c7', 'c9', 'c10'],
   opposites: [

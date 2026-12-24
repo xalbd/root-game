@@ -236,6 +236,7 @@ A map is a file in `content/maps`: clearings, paths, rivers, forests with their 
 `rules/terrain.ts` has the rules of the Ferry, closed paths and the Tower (Law 25). The Ferry is part of a move (`ferry` on the
 option and the movement), so every faction that moves by its own rules offers it with `ferriesFor` and `byFerry`.
 Then add it to `test/maps.test.ts`, `test/botsMaps.test.ts` and, on the web side, `boardGeometry.test.ts`, `lib/names.ts` and `lib/maps.ts`.
+The `x` and `y` of a forest are where its letter and relics lie: clear of the clearings, and of the shield at their top right corner.
 
 ## Bots
 
