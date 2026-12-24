@@ -52,7 +52,7 @@ function bringTable(code: string) {
   if (!room) return;
   sendThere(code, [
     ...(room.map === STANDARD.map ? [] : [{ type: 'chooseMap' as const, map: room.map }]),
-    ...(room.deck === STANDARD.deck ? [] : [{ type: 'chooseDeck' as const, deck: room.deck }]),
+    ...(room.deckId === STANDARD.deck ? [] : [{ type: 'chooseDeck' as const, deck: room.deckId }]),
     ...room.players.flatMap((p) =>
       p.computer && p.faction ? [{ type: 'addComputer' as const, faction: p.faction }] : [],
     ),

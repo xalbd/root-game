@@ -100,7 +100,7 @@ export interface RoomState {
   /** The id of the map that is played on. Any player can choose another before the start. */
   map: string;
   /** The same for the deck. */
-  deck: string;
+  deckId: string;
   /** Your player id, or null for a spectator. */
   you: number | null;
   version: number;

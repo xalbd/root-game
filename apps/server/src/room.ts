@@ -486,7 +486,7 @@ export function roomState(
       ...(p.computer && { computer: true as const }),
     })),
     map: (session?.state.setup ?? tableOf(room)).map,
-    deck: (session?.state.setup ?? tableOf(room)).deck,
+    deckId: (session?.state.setup ?? tableOf(room)).deck,
     you: you?.id ?? null,
     version: session?.version ?? 0,
     view,

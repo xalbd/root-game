@@ -11,7 +11,7 @@ const ID = 'decks';
 
 /** The deck of this game. */
 export function DeckChoice({ room }: { room: RoomState }) {
-  const deck = DECKS.find((d) => d.id === room.deck);
+  const deck = DECKS.find((d) => d.id === room.deckId);
   if (!deck) return null;
   return (
     <TableThing
@@ -48,7 +48,7 @@ function Decks({ room }: { room: RoomState }) {
       </p>
       <ul className="mt-3 grid gap-4">
         {DECKS.map((deck) => {
-          const isChosen = deck.id === room.deck;
+          const isChosen = deck.id === room.deckId;
           return (
             <li
               key={deck.id}
