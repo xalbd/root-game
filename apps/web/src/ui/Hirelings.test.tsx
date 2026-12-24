@@ -1,6 +1,7 @@
-import { STANDARD, setUp, startSession, viewFor } from '@root/engine';
+import { HIRELINGS, STANDARD, setUp, startSession, viewFor } from '@root/engine';
 import { cleanup, render, screen, within } from '@testing-library/react';
 import { afterEach, expect, test } from 'vitest';
+import { briefOf } from '../hirelings/brief.ts';
 import { namesFor } from '../test/fixtures.ts';
 import { Hirelings } from './Hirelings.tsx';
 
@@ -49,6 +50,11 @@ test('without hirelings, there is nothing', () => {
     <Hirelings view={viewFor(game.state, 0)} names={namesFor(game)} onCard={() => {}} />,
   );
   expect(container.childElementCount).toBe(0);
+});
+
+test('each side of every card says in one line what it is good for', () => {
+  for (const { front, demoted } of HIRELINGS)
+    for (const { id } of [front, demoted]) expect(briefOf(id)?.length ?? 0, id).toBeGreaterThan(20);
 });
 
 test('the card of the Frog Tinkers lies open for everyone', () => {

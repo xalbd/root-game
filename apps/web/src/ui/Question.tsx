@@ -1,5 +1,6 @@
 import { type Decision, findCard, type Option, type PlayerView } from '@root/engine';
 import { onTheirBoard } from '../factions/index.ts';
+import { briefOf } from '../hirelings/brief.ts';
 import { describeOption, possibleNow } from '../lib/choiceText.ts';
 import {
   type Draft,
@@ -25,6 +26,7 @@ import { Mistake } from './Mistake.tsx';
 import { useIsAskedOnTheSpot } from './OnTheSpot.tsx';
 import { Reasons } from './Reasons.tsx';
 import { WithPlaces } from './WithPlaces.tsx';
+import { WoodenIcon } from './Wooden.tsx';
 
 interface Props {
   decision: Decision;
@@ -127,6 +129,7 @@ export function Question(props: Props) {
       {(!isBegun || isDeadEnd) && <Effects decision={decision} />}
       {!isBegun && <ItemEffects decision={decision} />}
       {!isBegun && <OnTheirBoard decision={decision} />}
+      {!isBegun && <ForHire {...{ decision, names }} />}
       {them === null && help}
       {/* With nothing to choose, why comes first. */}
       {hasNoChoice && reasons}
@@ -170,6 +173,22 @@ function OnTheirBoard({ decision }: Pick<Props, 'decision'>) {
     );
   });
 }
+
+/** What each hireling is good for. Beside the map there is only room for their names, and their cards take long to read. */
+const ForHire = ({ decision: { options }, names }: Pick<Props, 'decision' | 'names'>) =>
+  options.map(({ id, hireling }) => {
+    const brief = hireling !== undefined && briefOf(names.faction(hireling));
+    return (
+      brief && (
+        <p key={id} className="flex items-start gap-1.5 text-sm leading-snug">
+          <WoodenIcon faction={names.faction(hireling)} className="size-5" />
+          <span>
+            <strong className="font-semibold">{names.seat(hireling)}:</strong> {brief}
+          </span>
+        </p>
+      )
+    );
+  });
 
 /** What the crafted cards say that this question is about. On the board there is only room for their names. */
 function Effects({ decision: { kind, options } }: Pick<Props, 'decision'>) {

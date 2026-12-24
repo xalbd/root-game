@@ -31,7 +31,8 @@ export interface LandmarkSpot extends Point {
   at: ClearingId;
   width: number;
   height: number;
-  isBelow: boolean;
+  /** The cards of the Black Market lie to its left and not above it, where the next clearing is close. */
+  isRow: boolean;
 }
 /** Where the landmarks lie that aren't in a clearing, as the Elder Treetop is. */
 export const landmarkSpots = (map: MapInfo, layout: Layout): LandmarkSpot[] =>
@@ -42,11 +43,11 @@ export const landmarkSpots = (map: MapInfo, layout: Layout): LandmarkSpot[] =>
     const isBelow = clearing.y < UPPER_EDGE;
     const isHigh = id === 'lostcity' || (size.width > NARROW && clearingNumber(at).length > 1);
     const overlap = isBelow ? OVERLAP.below : isHigh ? ABOVE_SUITS : OVERLAP.above;
+    const isRow = id === 'blackmarket' && (isBelow || isHigh);
     const beside = {
-      // The cards of the Black Market lie to its left if it is below.
-      x: clearing.x + (id === 'blackmarket' && isBelow ? 50 : isBelow || id === 'lostcity' ? 8 : ASIDE),
+      x: clearing.x + (isRow ? 50 : isBelow || id === 'lostcity' ? 8 : ASIDE),
       y: clearing.y + (isBelow ? 1 : -1) * (CLEARING.height / 2 + size.height / 2 - overlap),
     };
     const water = id === 'ferry' ? landing(at, layout) : undefined;
-    return [{ id, at, isBelow, ...size, ...(water ?? beside) }];
+    return [{ id, at, isRow, ...size, ...(water ?? beside) }];
   });

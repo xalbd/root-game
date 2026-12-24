@@ -125,7 +125,13 @@ export const improvise: TurnAction = {
         if (!way) return [];
         const choice = pickItems(way.others, 1);
         const paid = choice.param ? [way.real] : [way.real, ...way.others.slice(0, 1)];
-        return rewards(g, seat, q, `improvise-${i}`, `${q.name}, without the ${item}`).map((o) => ({
+        return rewards(
+          g,
+          seat,
+          q,
+          `improvise-${i}`,
+          `${q.name}, damaging another item in place of the ${item}`,
+        ).map((o) => ({
           ...o,
           action: 'improvise',
           ...choice,

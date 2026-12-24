@@ -146,7 +146,7 @@ test('the Adventurer can begin at the quest that is completed with another item 
   show(roomFor(game, 0));
   const quests = screen.getAllByRole('list', { name: 'Open quests' })[0] as HTMLElement;
   fireEvent.click(within(quests).getByRole('button', { name: /Complete the quest with other items$/ }));
-  expect(heading()).toMatch(/^Give a Speech, without the tea: /);
+  expect(heading()).toMatch(/^Give a Speech, damaging another item in place of the tea: /);
 });
 
 describe('second looks', () => {
