@@ -15,9 +15,9 @@ Last updated 2026-12-24.
 | 4. Vagabond | **Done**: rules and screens, with the Thief, Tinker and Ranger. **The full base game, for two to four players** |
 | 5. Table feel | **Done**: official artwork, dragging, and pieces, cards and items that visibly move |
 | 6. Polish | Recap, notifications, replay and an accessibility check done. The look and controls of the real game: all 6 steps below, the map drawn after the printed one with bare earth between its woods and the items left to craft at its upper edge, and a lobby and an ending that match. Play again with the same people. The faction boards have the torn parchment, painted bars, wreaths, step numbers (1st, 2nd) and special abilities of the printed ones. The other players' numbers are on small faction boards in their colours, and the shared cards and items lie on the table. A click on a player lays their faction board on the map to read. When the question is which player, a click on it answers that. Pointing at any small card or quest shows it whole. Your leader or character card is as high as your board, and the hand is a narrow strip whose cards come up large. "How to play" is a one-page rules sheet for a first game, with a drawing for each rule (`ui/RulePicture.tsx`) and what each faction scores with. Every question says where on the table to answer it, when only one kind of action is possible the map shows at once where, a clearing that won't do says why, a choice that will cost a card for Outrage says so first, the Eyrie are told which later orders of the Decree aren't possible yet, a hand you were shown lies beside the map as cards, and the choices before the game say what they are about. While you wait, the map shows where the last action was, with an arrow that says how many warriors went where, and the panel says in large print what it was. On the map, what you can use has a violet edge and what you chose a black one, clearings are named by icon and number as everywhere else, warriors and the pawn stand as wooden figures of one size, up to three side by side and more in rows with their number, or as a pile where other armies leave no room, the ruler's colour goes round the clearing, and black tags show what changed since your last turn. A tick is on every piece that crafted this turn. The bar on top has the colour of whoever plays, and their small board lies further forward than the others. The first row is the same on every small board. Everything about a battle, and all of the Vagabond's items, fit without scrolling at 1440 by 900. Until your first turn, how your faction scores and plays is beside the map. The list of choices is never cut off for anything else there, and the summary of the others' turns or the log fills what it leaves free. Whoever only watches has the faction board of the player whose turn it is below the map. |
-| 8. Expansions | **Begun.** The Lizard Cult, the Riverfolk Company, the Underground Duchy, the Corvid Conspiracy and the Lord of the Hundreds can be played. Next: the Keepers in Iron, then the rest in the order of section 9 |
+| 8. Expansions | **Begun.** The Lizard Cult, the Riverfolk Company, the Underground Duchy, the Corvid Conspiracy, the Lord of the Hundreds and the Keepers in Iron can be played. Next: the Twilight Council, the Lilypad Diaspora and the Knaves of the Deepwood, then the rest in the order of section 9 |
 
-The lobby offers the four base factions, the Lizard Cult, the Riverfolk Company, the Underground Duchy, the Corvid Conspiracy and the Lord of the Hundreds, one seat for each, for two to four players. Bots can take any of them, so that one person can practise alone. Milestone 6 goes on **for desktops only**,
+The lobby offers the four base factions, the Lizard Cult, the Riverfolk Company, the Underground Duchy, the Corvid Conspiracy, the Lord of the Hundreds and the Keepers in Iron, one seat for each, for two to four players. Bots can take any of them, so that one person can practise alone. Milestone 6 goes on **for desktops only**,
 beside the expansions. Phones have a working layout, and any more work on it comes last (milestone 7).
 
 **Not checked yet**
@@ -88,8 +88,8 @@ copy. **Everything matched.**
 
 **Not compared with a physical copy yet:** the points above the Lizard Cult's garden tracks (0, 2, 2, 3, 4, with an extra card from
 the second garden), and of the Riverfolk Company the 2 points for every trade post and the service costs of 1 to 4, and of the
-Underground Duchy what a building on the map brings: 1, 2 and 2 more warriors for the citadels, 1 more card for each market, and that the Lord of
-the Hundreds sets up last of these (letter J, worked out from the order of the others). The numbers are from haunt-roll-fail.
+Underground Duchy what a building on the map brings: 1, 2 and 2 more warriors for the citadels, 1 more card for each market, that the Lord of
+the Hundreds and the Keepers in Iron set up last of these, in this order (letters J and K, worked out from the order of the others), and that each waystation on the map lets the Keepers draw 1 more card. The numbers are from haunt-roll-fail.
 
 **Cards use the official text.** Where Leder Games has published artwork in its two repositories, we use it: cards, quests,
 leaders, Vagabond characters, items and faction figures ([details](../apps/web/public/art/README.md)). The animals along the
@@ -127,6 +127,11 @@ Where the Law leaves room, this is what the app does. Change one if you play it 
 | Hundreds, razing (14.4.1) | All mobs raze at once, before anything else happens |
 | Hundreds, hits on the warlord (14.2.2) | The warlord is one of the warriors, and the player says when they take a hit. When hired warriors share the hits, the warlord is the last to go |
 | Hundreds, moving the warlord | The warlord can go alone or with any number of warriors. On the map they stand on their own spot of the army and are picked up apart |
+| Keepers, the order of a turn (15.4, 15.5) | Birdsong is one menu: whatever belongs to a later step ends those before it. Crafting ends with the first card of the Retinue that acts |
+| Keepers, encamping (15.4.1) | "Once per clearing" counts by clearing, so a waystation that was decamped can encamp again elsewhere, but not in the same turn, because encamping comes first |
+| Keepers, battle then delve (15.5.2.2) | With an enemy to battle in the clearing, a card can only battle there. What is offered afterwards is to delve or not |
+| Keepers, losing a card (15.5.2.2.2) | A Faithful Retainer who would be discarded leaves the game. A dominance card goes beside the map, as from anywhere else |
+| Keepers, Prized Trophies (15.2.5) | Whoever removed the relic chooses the forest. It stays turned over |
 | Better Burrow Bank | You draw first, then choose which enemy draws |
 | Brutal Tactics | The defender scores before the hits land, and can win by it |
 | Codebreakers | Can look at a coalition partner's hand: the card says "another player" |
@@ -248,7 +253,7 @@ Shared code never says `if faction === ...`. [ENGINE.md](ENGINE.md) is the guide
 | Per-field visibility; map, deck and factions as separate data | Second map or deck, draft, 5-6 player layout |
 
 These hold up against the expansions: Lizard Cult changes who rules, Riverfolk play an open hand and hire out warriors, Diaspora changes a
-clearing's suit, Corvids hide pieces on the map.
+clearing's suit, Corvids hide pieces on the map, Keepers have pieces in the forests.
 
 ## 5. Showing everyone's state
 
@@ -283,6 +288,7 @@ crafted effects, plus a strip designed for each faction:
 | Underground Duchy | Swayed ministers, crowns left, buildings and tunnels, who would leave next. The Burrow lies beside the map for everyone. Your own is a whole board | What each minister does and whether they have acted, crowns, where the buildings are |
 | Corvid Conspiracy | Plots face down and face up by kind, what the next flip scores, cards drawn. On the map only their owner sees what lies face down, on the dark back of the token. Your own is a whole board | Where the plots are, what each does |
 | Lord of the Hundreds | Mood, command and prowess with the items behind them, clearings oppressed and what they would score, cards drawn. The warlord carries a flag on the map. Your own is a whole board | What the mood does, the Hoard, which clearings are oppressed |
+| Keepers in Iron | The suits in each column of the Retinue and which one acts now, relics recovered by type, cards drawn. The relics lie in the forests, with their value once it is known. Your own is a whole board | The cards in the Retinue, where the waystations are, what the relics that nobody has turned over can still be worth |
 
 - Panels never collapse on desktop. Details open beside the
   map, never over it. On a phone the scores, the map and one of the other parts share the screen,
@@ -446,7 +452,7 @@ haunt-roll-fail.
 Everything Leder Games has published for Root, one piece at a time. Each is offered in the lobby when its rules, screens and
 tests are done. Nothing changes for a table that chooses none of it.
 
-1. Factions: Lizard Cult (**done**), Riverfolk Company (**done**), Underground Duchy (**done**), Corvid Conspiracy (**done**), Lord of the Hundreds (**done**), Keepers in Iron,
+1. Factions: Lizard Cult (**done**), Riverfolk Company (**done**), Underground Duchy (**done**), Corvid Conspiracy (**done**), Lord of the Hundreds (**done**), Keepers in Iron (**done**),
    Lilypad Diaspora, Twilight Council, Knaves of the Deepwood. The other Vagabond characters along the way.
 2. Maps: Winter, Lake, Mountain, Marsh, Gorge. Decks: Exiles and Partisans, Squires and Disciples.
 3. Landmarks, hirelings, advanced setup, tables of five and six.

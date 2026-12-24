@@ -34,6 +34,7 @@ import {
   FoeBadge,
   MovableChampion,
   MovablePawn,
+  MovableToken,
   MovableWarriors,
   Stack,
 } from './Movable.tsx';
@@ -397,18 +398,29 @@ function Tokens({ clearing, view }: { clearing: ClearingView; view: PlayerView }
       token && (
         <g key={`${token.seat}:${token.name}`} transform={`translate(${x} ${y})`}>
           <Foe seat={token.seat} at={clearingThing(clearing.id)} shape="round">
-            <Stack count={token.count}>
-              <PieceShape kind="token" name={token.name} faction={factionAt(view, token.seat)} size={TOKEN} />
-            </Stack>
-            <TokenAsked seat={token.seat} name={token.name} at={clearing.id}>
-              <PieceShape
-                kind="token"
-                name={token.face?.name ?? token.name}
-                faction={factionAt(view, token.seat)}
-                isFaceDown={token.face?.isHidden ?? false}
-                size={TOKEN}
-              />
-            </TokenAsked>
+            <MovableToken
+              thing={thingOf({ type: 'piece', seat: token.seat, kind: 'token', name: token.name })}
+              at={clearingThing(clearing.id)}
+              size={TOKEN}
+            >
+              <Stack count={token.count}>
+                <PieceShape
+                  kind="token"
+                  name={token.name}
+                  faction={factionAt(view, token.seat)}
+                  size={TOKEN}
+                />
+              </Stack>
+              <TokenAsked seat={token.seat} name={token.name} at={clearing.id}>
+                <PieceShape
+                  kind="token"
+                  name={token.face?.name ?? token.name}
+                  faction={factionAt(view, token.seat)}
+                  isFaceDown={token.face?.isHidden ?? false}
+                  size={TOKEN}
+                />
+              </TokenAsked>
+            </MovableToken>
             <CardSpot {...token} faction={factionAt(view, token.seat)} />
             {clearing.tokens.some((t) => t.activated && t.seat === token.seat && t.name === token.name) && (
               <Activated from={TOKEN / 2 - 3} />
@@ -420,6 +432,7 @@ function Tokens({ clearing, view }: { clearing: ClearingView; view: PlayerView }
                 <CountPill
                   n={token.count}
                   color={`var(--color-tile-${factionUi(factionAt(view, token.seat)).color})`}
+                  ink={`var(--color-on-tile-${factionUi(factionAt(view, token.seat)).color})`}
                 />
               </g>
             )}

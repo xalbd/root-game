@@ -49,7 +49,7 @@ React, Tailwind and an SVG board. The server's `PlayerView` is the only source o
 - `lib/touched.ts` says to whom something was done. Those lines stand out for that player in the log and in "Just now" (`data-to-you`).
 - `lib/lastDeed.ts` finds where the last action on the map was, and `ui/LastDeed.tsx` marks it for whoever is waiting, for as long as the newest lines are about it.
 - An option's `note` says what sets it apart ("1 extra boot"). It is on its button, and `ui/NoteTags.tsx` writes it on the clearings while one is being chosen (`marksFor(…).notes`).
-- `ui/Forest.tsx`: a forest is chosen anywhere between its paths, also across a river (Law 2.3). Pointing at its letter shows how far it goes.
+- `ui/Forest.tsx`: a forest is chosen anywhere between its paths, also across a river (Law 2.3). Pointing at its letter shows how far it goes. Tokens in it (`view.forests`) lie where its letter is, which then moves to their corner.
 - `ui/Motions.tsx` draws pieces, and `ui/Flights.tsx` cards and items, on their way over a table that already shows the result. `lib/motion.ts` gets them from the
   log, from which the server has taken what this viewer may not know. Never fill in a hidden card from anywhere else.
 - Points are always in or after the printed laurel wreath (`Laurel` and `LaurelIcon` in `ui/board/Laurel.tsx`), as on the cards.
@@ -57,8 +57,9 @@ React, Tailwind and an SVG board. The server's `PlayerView` is the only source o
 - `ui/BoardHeads.tsx` puts Leder's strip with the animals along the top of a board (`BoardHeads`) or behind a faction's name (`BoardTitle`). A new faction needs both pictures in `public/art/boards`; without them nothing shows.
 - `boardColor()` colours a faction board after the printed one, and sets `--on-board`: what can be read on it (dark on the Marquise's orange, white on the others).
   `e2e/tests/accessibility.spec.ts` scans every screen: add new ones to it.
-- A piece on the map that a choice is about, such as an enemy building that makes way, gets a violet ring to click (`ui/PickPieces.tsx`).
+- A piece on the map that a choice is about, such as an enemy building that makes way, gets a violet ring to click (`ui/PickPieces.tsx`), also in a forest, and when several are chosen together.
 - A warrior with a name (`champion` in `FactionUi`, such as the warlord) stands on the first spot of its army and is held apart from the others: `MovableChampion` in `ui/Movable.tsx`, `championThing` in `lib/choose.ts`. The number beside its goal is how many go along.
+- Cards tucked behind a board, such as the Decree or the Retinue, are `TuckedCard`s (`ui/board/TuckedCard.tsx`).
 - `ui/OwnCards.tsx` shows the hand and a faction's `secretPiles`, one at a time. What is asked about comes up by itself.
 - `lib/replay.ts` looks back. `Table` then draws `past.view` and the log up to there, and `openDecision` gives nothing. Use the
   `log` that `Table` passes down, not the store's, for whatever belongs to the position on screen.

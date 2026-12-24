@@ -158,7 +158,7 @@ function thingOfKey(param: SpreadParam, key: string): Thing {
 }
 export const totalOf = (p: SpreadParam) => (p.type === 'subset' ? p.size : p.total);
 /** The fewest that will do. For most questions that is all of them. */
-const leastOf = (p: SpreadParam) => (p.type === 'subset' ? (p.min ?? p.size) : p.total);
+const leastOf = (p: SpreadParam) => p.min ?? totalOf(p);
 /** "2", or "1 to 4". */
 export const howMany = (p: SpreadParam) =>
   leastOf(p) < totalOf(p) ? `${leastOf(p)} to ${totalOf(p)}` : `${totalOf(p)}`;
@@ -322,7 +322,7 @@ function ask(options: Option[], draft: Draft, others: Option[]): Stage | null {
 function onlyValue(p: Param | undefined): Json | undefined {
   if (p?.type === 'count' && p.min === p.max) return p.min;
   if (p?.type === 'subset' && leastOf(p) === p.of.length) return p.of;
-  if (p?.type === 'allocate') {
+  if (p?.type === 'allocate' && leastOf(p) === p.total) {
     const all = Object.entries(p.max);
     if (all.length === 1) return Object.fromEntries(all.map(([key]) => [key, p.total]));
     if (all.reduce((n, [, max]) => n + max, 0) === p.total) return p.max;

@@ -32,6 +32,7 @@ export interface Painted {
   fill: string;
   stroke?: string;
   strokeWidth?: number;
+  transform?: string;
 }
 
 export interface PieceLook {
@@ -44,6 +45,8 @@ export interface PieceLook {
   tile?: string;
   /** Drawn on top of it, in the middle, for a piece that belongs to a suit. */
   suit?: Suit;
+  /** Printed beside the picture, which is then smaller: what it is worth. */
+  value?: number;
   /** What it is one kind of, if that is what its owner chooses from: "plot". */
   sort?: string;
   /** The action that a card put down on it is for. */
@@ -94,7 +97,7 @@ export interface FactionUi {
   id: FactionId;
   name: string;
   /** Matches the --color-player-*, --color-wooden-* and --color-tile-* tokens. */
-  color: 'orange' | 'blue' | 'green' | 'grey' | 'yellow' | 'teal' | 'rose' | 'plum' | 'red';
+  color: 'orange' | 'blue' | 'green' | 'grey' | 'yellow' | 'teal' | 'rose' | 'plum' | 'red' | 'steel';
   /** Its official figure, or a shape for a faction without one. */
   figure: Figure;
   /** Its warriors or pawn on the table. Without it, the figure stands for them. */

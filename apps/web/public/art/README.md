@@ -17,6 +17,7 @@ is about things for sale and doesn't mention apps.
 | `boards/duchy`, `figures/duchy` | [Learning to Play the Underworld Expansion](https://ledergames.com/pages/resources), the pages about the Duchy, cut out | Faction |
 | `boards/corvid`, `figures/corvid` | The same, the pages about the Corvids, cut out | Faction |
 | `boards/hundreds`, `figures/hundreds` | [Learning to Play the Marauder Expansion](https://ledergames.com/pages/resources), pages 2 to 6, cut out | Faction |
+| `boards/keepers`, `figures/keepers` | The same, pages 7 to 11, cut out | Faction |
 | `phases` | Learning to Play Root, page 7. Evening is made as dark as on the real boards | Phase |
 
 The faction figures come from [LederCards/rules](https://github.com/LederCards/rules), `public/inicon`. They are traced, so that

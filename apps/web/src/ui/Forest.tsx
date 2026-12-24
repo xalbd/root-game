@@ -1,9 +1,12 @@
 import type { PlayerView } from '@root/engine';
 import type { KeyboardEvent } from 'react';
-import type { Marks, Thing } from '../lib/choose.ts';
+import { factionUi } from '../factions/index.ts';
+import { type Marks, type Thing, thingOf } from '../lib/choose.ts';
 import type { Names } from '../lib/names.ts';
-import { FIGURE, FOREST_SPOT, type Point } from './boardGeometry.ts';
-import { MovablePawn } from './Movable.tsx';
+import { FIGURE, FOREST_SPOT, forestTokenSpots, type Point, TOKEN } from './boardGeometry.ts';
+import { grouped } from './Clearing.tsx';
+import { CountPill, MovablePawn, MovableToken, Stack } from './Movable.tsx';
+import { PieceShape } from './PieceIcon.tsx';
 import { useDrop } from './useDrag.ts';
 
 interface Props {
@@ -17,21 +20,66 @@ interface Props {
   onThing: (thing: Thing) => void;
 }
 
-/** Pawns in a forest, and an edge round all of the forest if it can be chosen. */
+/** From the pawns down to the tokens, if there are both. */
+const PAWNS_ABOVE = 46;
+/** Pawns and tokens in a forest, and an edge round all of the forest if it can be chosen. */
 export function Forest({ id, at, ground, view, names, marks, onThing }: Props) {
   const thing = `forest:${id}`;
   const pawns = view.seats.filter(({ seat }) => {
     const place = view.pawns[seat];
     return place?.at === 'forest' && place.forest === id;
   });
-  const pieces = pawns.map(({ seat, faction }, i) => (
-    <g key={seat} transform={`translate(${(i - (pawns.length - 1) / 2) * 48} 0)`}>
-      <MovablePawn {...{ seat, faction }} at={thing} size={FIGURE} />
-    </g>
-  ));
+  const tokens = grouped(view.forests?.[id] ?? []);
+  const spots = forestTokenSpots(tokens);
+  const pieces = [
+    ...tokens.map(({ seat, name, count }, i) => {
+      const faction = view.seats.find((s) => s.seat === seat)?.faction ?? '';
+      const piece = <PieceShape {...{ faction, name }} kind="token" size={TOKEN} />;
+      return (
+        <g key={`${seat} ${name}`} transform={`translate(${spots[i]?.x} ${spots[i]?.y})`}>
+          <MovableToken thing={thingOf({ type: 'piece', seat, kind: 'token', name })} at={thing} size={TOKEN}>
+            <Stack count={count}>{piece}</Stack>
+            {piece}
+          </MovableToken>
+          {count > 1 && (
+            <g transform={`translate(${TOKEN / 2 + 5} -5)`}>
+              <CountPill
+                n={count}
+                color={`var(--color-tile-${factionUi(faction).color})`}
+                ink={`var(--color-on-tile-${factionUi(faction).color})`}
+              />
+            </g>
+          )}
+        </g>
+      );
+    }),
+    // The letter that is printed there lies under the tokens.
+    ...(tokens.length > 0
+      ? [
+          <Letter
+            key="letter"
+            id={id}
+            x={(spots[0]?.x ?? 0) - TOKEN / 2}
+            y={(spots[0]?.y ?? 0) - TOKEN / 2}
+          />,
+        ]
+      : []),
+    ...pawns.map(({ seat, faction }, i) => (
+      <g
+        key={seat}
+        transform={`translate(${(i - (pawns.length - 1) / 2) * 48} ${(spots[0]?.y ?? PAWNS_ABOVE) - PAWNS_ABOVE})`}
+      >
+        <MovablePawn {...{ seat, faction }} at={thing} size={FIGURE} />
+      </g>
+    )),
+  ];
   const drop = useDrop(thing);
   const isDropping = !!drop['data-dropping'];
-  const label = [`Forest ${id}`, ...pawns.map(({ seat }) => `${names.seat(seat)}'s pawn is here`)].join('. ');
+  const label = [
+    `Forest ${id}`,
+    ...pawns.map(({ seat }) => `${names.seat(seat)}'s pawn is here`),
+    ...tokens.map((t) => names.pieces({ ...t, kind: 'token' })),
+  ].join('. ');
   if (!marks.legal.has(thing) && !isDropping)
     return (
       <g className="forest" transform={`translate(${at.x} ${at.y})`}>
@@ -71,8 +119,10 @@ export function Forest({ id, at, ground, view, names, marks, onThing }: Props) {
         onClick={choose}
         onKeyDown={onKeyDown}
       >
-        <circle r={FOREST_SPOT - 4} fill="var(--color-can)" stroke="#fff" strokeWidth={3} />
-        {pawns.length === 0 && (
+        {tokens.length === 0 && (
+          <circle r={FOREST_SPOT - 4} fill="var(--color-can)" stroke="#fff" strokeWidth={3} />
+        )}
+        {pieces.length === 0 && (
           <text textAnchor="middle" dominantBaseline="central" fontSize={26} fontWeight={700} fill="#fff">
             {id}
           </text>
@@ -82,3 +132,18 @@ export function Forest({ id, at, ground, view, names, marks, onThing }: Props) {
     </g>
   );
 }
+
+const Letter = ({ id, x, y }: { id: string } & Point) => (
+  <g transform={`translate(${x} ${y})`}>
+    <circle r={11} fill="var(--color-forest)" stroke="var(--color-on-forest)" strokeWidth={1.5} />
+    <text
+      textAnchor="middle"
+      dominantBaseline="central"
+      fontSize={15}
+      fontWeight={700}
+      fill="var(--color-on-forest)"
+    >
+      {id}
+    </text>
+  </g>
+);

@@ -145,6 +145,7 @@ function allPieces(rules: Rules, s: GameState): Record<string, number> {
     for (const [seat, count] of Object.entries(warriors)) add(Number(seat), 'warrior', count);
     for (const p of [...buildings, ...tokens]) add(p.seat, p.name, 1);
   }
+  for (const p of Object.values(s.forests ?? {}).flat()) add(p.seat, p.name, 1);
   return n;
 }
 const countAll = (rules: Rules, s: GameState): Totals => ({
@@ -199,6 +200,12 @@ function checkRefusals(s: GameState) {
         (o) =>
           o.action === action && (piece ? o.subject?.type === 'piece' && o.subject.name === piece : true),
       );
+      // About pieces that stay where they are, not about places to go (Law 15.5.2.3.1).
+      if (piece && all.every((r) => r.from && !r.at)) {
+        const both = offered.find((o) => all.some((r) => r.from === clearing(o.from)));
+        if (both) throw new Error(`${kind}: ${both.id} is offered and refused`);
+        continue;
+      }
       for (const from of piece ? [undefined] : clearings) {
         const open = new Set(
           offered.filter((o) => piece || clearing(o.from) === from).map((o) => clearing(o.to)),

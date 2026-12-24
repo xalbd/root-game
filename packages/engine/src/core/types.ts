@@ -104,6 +104,8 @@ export interface GameState {
   setup: { map: string; deck: string; factions: FactionId[]; targetScore: number };
   seats: SeatState[];
   board: Record<ClearingId, ClearingState>;
+  /** Tokens in forests (Law 15.2.1). Only if a faction ever put one there. */
+  forests?: Record<ForestId, { seat: Seat; name: string }[]>;
   pawns: Record<Seat, Location>;
   /** Items that can be crafted. */
   items: ItemPiece[];
@@ -167,6 +169,8 @@ export interface MapInfo {
   rivers: [ClearingId, ClearingId][];
   /** Two forests are adjacent when they share both ends of one path (Law 2.4.1). */
   forests: { id: string; x: number; y: number; clearings: ClearingId[] }[];
+  /** Clearings that are not on the map edge (Law 15.3.3). */
+  inner: ClearingId[];
   /** Diagonally opposite corner clearings. */
   opposites: [ClearingId, ClearingId][];
 }

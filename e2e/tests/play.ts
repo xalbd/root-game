@@ -114,6 +114,16 @@ export async function startGameWithHundreds(meet: Meet) {
   return { cats, birds, rats, players };
 }
 
+/** The Marquise and the Eyrie with Kai as the Keepers in Iron, who start in Rabbit 9 and Mouse 5. */
+export async function startGameWithKeepers(meet: Meet) {
+  const factions = { Ann: 'Marquise de Cat', Bob: 'Eyrie Dynasties', Kai: 'Keepers in Iron' };
+  const { players } = await openRoom(meet, '/', factions);
+  const [cats, birds, badgers] = players as [Person, Person, Person];
+  await setUpSides(cats, birds, players);
+  for (const place of ['Rabbit 9', 'Mouse 5']) await change(players, () => badgers.clearing(place).click());
+  return { cats, birds, badgers, players };
+}
+
 async function setUpSides(cats: Person, birds: Person, players: Person[]) {
   // The keep, then a building at a time. The last one is the only one left, so nobody asks which.
   for (const [place, building] of [['Fox 1'], ['Fox 1', 'Sawmill'], ['Mouse 5', 'Workshop'], ['Rabbit 4']]) {
@@ -183,6 +193,8 @@ const TASTE: [RegExp, number][] = [
   [/^Sacrifice/, 6],
   [/^Train an officer/, 6],
   [/^Sway/, 3],
+  [/^(Encamp|Delve|Recover)$/, 3],
+  [/^Shift/, 25],
   [/^Act with/, 4],
   [/^Mobilize/, 7],
   [/^Recruit/, 7],

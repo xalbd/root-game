@@ -239,6 +239,8 @@ export interface Hooks {
   onBattleEnd?(g: Game, self: Self, b: Battle): Trigger[];
   /** Points on top of one per enemy building and token (Law 7.8.4, 9.2.9.3.1). */
   removalPoints?(g: Game, self: Self, r: Removal): { points: number; reason: string } | null;
+  /** The same for someone else, `by`, who removed pieces of this seat (Law 15.2.5). */
+  pointsForRemover?(g: Game, self: Self, by: Seat, r: Removal): { points: number; reason: string } | null;
 
   /**
    * What someone else should know before they choose this option, because of the owner. One whole sentence, or null.

@@ -226,7 +226,7 @@ function Rest({ stage, ...props }: Props & { stage: Stage }) {
             <WithPlaces text={describeOption(option, names)} />
           </span>
         </button>
-        <Others options={others} names={names} onGesture={onGesture} />
+        <Others options={others} names={names} isAside={isEnough(stage)} onGesture={onGesture} />
         {/* Until one is chosen, the line above says how many. */}
         <p aria-live="polite" className={left === totalOf(param) ? 'sr-only' : 'text-sm'}>
           {progress(stage)}

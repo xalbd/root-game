@@ -4,6 +4,7 @@ import type {
   CardId,
   ClearingId,
   FactionId,
+  ForestId,
   HeldItem,
   ItemPiece,
   Json,
@@ -100,6 +101,8 @@ export interface PlayerView {
   clearings: ClearingView[];
   /** Only if some faction has one. */
   ownClearings?: OwnClearingView[];
+  /** Tokens in forests, if there are any (Law 15.2.1). */
+  forests?: Record<ForestId, PieceView[]>;
   pawns: Record<Seat, Location>;
   itemSupply: ItemPiece[];
   hand: CardId[];

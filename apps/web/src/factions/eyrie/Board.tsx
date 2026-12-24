@@ -22,6 +22,7 @@ import { PickCard } from '../../ui/board/PickCard.tsx';
 import { ScrollList } from '../../ui/board/ScrollList.tsx';
 import { Step } from '../../ui/board/Step.tsx';
 import { spaceState, TrackSpace } from '../../ui/board/TrackSpace.tsx';
+import { TuckedCard } from '../../ui/board/TuckedCard.tsx';
 import { useAction, useAsked } from '../../ui/board/useAsked.ts';
 import { reads } from '../../ui/CardZoom.tsx';
 import { useLookingOnly } from '../../ui/lookingOnly.ts';
@@ -226,38 +227,14 @@ interface OrderProps {
 /** The top edge of a card, which is what shows of it. */
 function Order({ card, suit, done, stuck, hasNames, isTight, onCard }: OrderProps) {
   const name = (card && findCard(card)?.name) ?? 'Loyal Vizier';
-  const isLong = card !== null && name.length > 7;
-  const words = `${name}, ${suitName(suit)}${done ? ', done' : stuck ? `, ${STUCK}` : ''}`;
-  const edge = (
-    <>
-      <OrderSuit {...{ suit, done, stuck }} className="size-4.5" />
-      {hasNames && (
-        // A long name goes on two lines.
-        <span
-          className={
-            isLong
-              ? `${isTight ? 'truncate' : 'line-clamp-2'} min-w-0 flex-1 text-left text-[0.625rem] leading-[0.6875rem] tracking-tighter`
-              : 'truncate'
-          }
-        >
-          {card ? name : 'Vizier'}
-        </span>
-      )}
-      <span className="sr-only">{words}</span>
-    </>
-  );
-  const look = `relative flex ${hasNames ? 'h-full' : 'h-6'} w-full items-center rounded-t-md border border-b-0 border-[#23201a] ${isLong ? 'gap-0.75 pl-0.75' : 'gap-1.5 px-1'} text-xs font-semibold text-[#23201a] ${done ? 'bg-[#9fb4cf]' : 'bg-[#fffdf8]'}`;
-  if (!card) {
-    return (
-      <span className={look} title={words}>
-        {edge}
-      </span>
-    );
-  }
   return (
-    <button type="button" {...reads(card)} className={`${look} cursor-pointer`} onClick={() => onCard(card)}>
-      {edge}
-    </button>
+    <TuckedCard
+      {...{ card, hasNames, isTight }}
+      name={card ? name : 'Vizier'}
+      words={`${name}, ${suitName(suit)}${done ? ', done' : stuck ? `, ${STUCK}` : ''}`}
+      suit={{ node: <OrderSuit {...{ suit, done, stuck }} className="size-4.5" />, done }}
+      onClick={card ? () => onCard(card) : undefined}
+    />
   );
 }
 
