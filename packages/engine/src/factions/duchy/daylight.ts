@@ -131,7 +131,7 @@ function recruiting(g: Game, seat: Seat): Choices {
 function act(c: Ctx, seat: Seat, o: Option, param: Json | undefined) {
   switch (o.action) {
     case 'build':
-      return takeBuild(c, seat, o);
+      return takeBuild(c, seat, o, 'assembly');
     case 'dig':
       return takeDig(c, seat, o, param);
     case 'recruit':
@@ -231,7 +231,7 @@ function takeDeed(c: Ctx, seat: Seat, day: Day, o: Option, param: Json | undefin
   c.emit({ type: 'named', seat, name: who === 'mayor' ? `Mayor as ${name}` : name });
   const again = as === 'brigadier' && (o.action === 'move' ? 'move' : 'battle');
   c.goto(again || 'parliament', again ? { ...after, acting: { who, as } } : after);
-  if (o.action === 'build') return takeBuild(c, seat, o);
+  if (o.action === 'build') return takeBuild(c, seat, o, 'foremole');
   if (o.action === 'bank') return takeDeposit(c, seat, o, param);
   moveOrBattle(c, seat, o, param);
 }

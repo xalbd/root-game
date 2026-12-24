@@ -1,38 +1,34 @@
 import { getCard } from '../../content/index.ts';
 import type { Option, Param } from '../../core/decisions.ts';
 import type { Ctx, Game } from '../../core/module.ts';
-import type { CardId, Json, Seat, Suit } from '../../core/types.ts';
-import { giveCard } from '../../rules/cards.ts';
-import { clearingsOf, handOf, isPresent, suitsOf } from '../../rules/queries.ts';
+import type { CardId, ClearingSuit, Json, Seat } from '../../core/types.ts';
+import { giveCard, useHelper } from '../../rules/cards.ts';
+import { clearingsOf, frogHelper, handOf, isPresent, suitsOf } from '../../rules/queries.ts';
 import { score } from '../../rules/score.ts';
 import { type Choices, together, unavailable } from '../choices.ts';
 import { MINISTER_IDS, MINISTERS, type Minister, SWAY } from './board.ts';
 import { crownsLeft, isSwayed, ownOf, rankOf, revealedZone } from './state.ts';
 
 const LAW = '12.5.3';
-/** Every group of suits, one of which is all of them. */
-const GROUPS: Suit[][] = [
-  ['fox'],
-  ['rabbit'],
-  ['mouse'],
-  ['fox', 'rabbit'],
-  ['fox', 'mouse'],
-  ['rabbit', 'mouse'],
-  ['fox', 'rabbit', 'mouse'],
-];
+/** Every group of suits. */
+const GROUPS = Array.from({ length: 15 }, (_, n) =>
+  (['fox', 'rabbit', 'mouse', 'frog'] as ClearingSuit[]).filter((_suit, i) => (n + 1) & (1 << i)),
+);
 
 /** Law 12.5.3.2: each clearing with Duchy pieces lets them reveal one matching card. Birds match any of them. */
-function revealable(g: Game, seat: Seat) {
+function revealable(g: Game, seat: Seat, wild = frogHelper(g, seat) ? 1 : 0) {
   const places = clearingsOf(g).filter((at) => isPresent(g, at, seat));
-  const clearingsOfSuit = (suits: Suit[]) =>
+  const clearingsOfSuit = (suits: ClearingSuit[]) =>
     places.filter((at) => suitsOf(g, at).some((suit) => suits.includes(suit))).length;
   const cards = handOf(g, seat).filter((card) => {
     const { suit } = getCard(card);
-    return suit === 'bird' ? places.length > 0 : clearingsOfSuit([suit]) > 0;
+    if (suit === 'bird' || (suit === 'frog' && wild > 0)) return places.length > 0;
+    return clearingsOfSuit([suit]) > 0;
   });
   // Cards of these suits can't be more than the clearings of these suits. If that holds for every group, they fit.
+  // One frog may count as a bird, if a card allows it.
   const limits = GROUPS.map((suits) => ({
-    count: clearingsOfSuit(suits),
+    count: clearingsOfSuit(suits) + (suits.includes('frog') ? wild : 0),
     of: cards.filter((card) => suits.some((suit) => suit === getCard(card).suit)),
     why: tooManyOf(suits, clearingsOfSuit(suits)),
   }));
@@ -44,7 +40,7 @@ function revealable(g: Game, seat: Seat) {
   return { cards, limits, most };
 }
 
-function tooManyOf(suits: Suit[], count: number) {
+function tooManyOf(suits: ClearingSuit[], count: number) {
   const [last = '', ...others] = suits.toReversed();
   const list = (word: string) => [others.toReversed().join(', '), last].filter(Boolean).join(` ${word} `);
   const clearings = `${count} ${list('or')} clearing${count === 1 ? '' : 's'}`;
@@ -90,7 +86,15 @@ export function swayOptions(g: Game, seat: Seat): Choices {
 /** Law 12.5.3.3. */
 export function takeSway(c: Ctx, seat: Seat, o: Option, param: Json | undefined) {
   const minister = o.id.replace('sway:', '') as Minister;
-  for (const card of param as CardId[]) giveCard(c, seat, card, revealedZone(seat));
+  const cards = param as CardId[];
+  // Whether they would fit without a frog that counts as another suit.
+  const { limits, cards: plain } = revealable(c, seat, 0);
+  const fits =
+    cards.every((card) => plain.includes(card)) &&
+    limits.every(({ count, of }) => of.filter((card) => cards.includes(card)).length <= count);
+  for (const card of cards) giveCard(c, seat, card, revealedZone(seat));
+  const frog = cards.find((card) => getCard(card).suit === 'frog');
+  if (!fits && frog) useHelper(c, seat, frog, []);
   c.emit({ type: 'faction', seat, event: { type: 'swayed', minister } });
   const { points } = SWAY[rankOf(minister)];
   score(c, [{ seat, points, reason: `swaying the ${MINISTERS[minister].name}` }]);

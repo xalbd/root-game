@@ -1,7 +1,7 @@
 import type { Ctx, FrameHandler } from '../../core/module.ts';
-import type { ClearingId, Seat, Suit } from '../../core/types.ts';
+import type { ClearingId, Seat } from '../../core/types.ts';
 import { placePieces } from '../../rules/pieces.ts';
-import { adjacentTo, suitsOf } from '../../rules/queries.ts';
+import { adjacentTo, printedSuit } from '../../rules/queries.ts';
 import { cornerOptions, startingCorners } from '../corners.ts';
 import { gardenName, SUITS } from './board.ts';
 
@@ -35,7 +35,7 @@ export const setup: FrameHandler = {
 function settle(c: Ctx, seat: Seat, at: ClearingId) {
   c.emit({ type: 'startingClearing', seat, at });
   placePieces(c, seat, 'warrior', at, 4);
-  placePieces(c, seat, gardenName(suitsOf(c, at)[0] as Suit), at);
+  placePieces(c, seat, gardenName(printedSuit(c, at)), at);
   for (const next of adjacentTo(c, at)) placePieces(c, seat, 'warrior', next);
   c.goto('outcast');
 }

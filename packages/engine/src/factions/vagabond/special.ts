@@ -1,7 +1,7 @@
 import type { Game } from '../../core/module.ts';
 import type { Seat } from '../../core/types.ts';
 import { cardOptions, subjectCard, takeRandomCard } from '../../rules/cards.ts';
-import { handOf, isPresent, matchesClearing } from '../../rules/queries.ts';
+import { handOf, isOfClearing, isPresent } from '../../rules/queries.ts';
 import { endPhase } from '../../rules/turn.ts';
 import type { TurnAction } from './action.ts';
 import type { SpecialAction } from './board.ts';
@@ -39,7 +39,7 @@ const dayLabor: TurnAction = {
   pays: 'torch',
   options: (g, seat) =>
     cardOptions(
-      g.s.discard.filter((card) => matchesClearing(g, card, hereOf(g, seat))),
+      g.s.discard.filter((card) => isOfClearing(g, card, hereOf(g, seat))),
       'dayLabor',
       'Take',
       { zone: 'discard' },

@@ -3,7 +3,7 @@ import type { Ctx, FrameHandler, SideName, Trigger } from '../core/module.ts';
 import type { Frame, Seat } from '../core/types.ts';
 import { sideOf } from './inBattle.ts';
 
-type Fight = { attacker: Seat; defender: Seat; ally: Seat | null };
+type Fight = { attacker: Seat; defender: Seat; ally: Seat | null; guards?: Seat[] };
 type Queue = {
   /** Set if the triggers come from pieces removed in this battle. */
   fight: Fight | null;
@@ -16,7 +16,12 @@ const data = (f: Frame) => f.data as Queue;
 /** Resolve triggers one after another, before the frame that caused them goes on. */
 export function runTriggers(c: Ctx, waiting: Trigger[], fight: Fight | null) {
   if (waiting.length === 0) return;
-  const seats = fight && { attacker: fight.attacker, defender: fight.defender, ally: fight.ally };
+  const seats = fight && {
+    attacker: fight.attacker,
+    defender: fight.defender,
+    ally: fight.ally,
+    ...(fight.guards && { guards: fight.guards }),
+  };
   c.push('triggers', 'next', { fight: seats, waiting, side: null } satisfies Queue);
 }
 

@@ -1,9 +1,10 @@
+import { getCard } from '../content/index.ts';
 import type { Option } from '../core/decisions.ts';
 import type { Battle, Ctx, FrameHandler, SideName } from '../core/module.ts';
 import type { Frame, Seat } from '../core/types.ts';
 import { askWhereTo, banish } from './banish.ts';
 import { answerBattleAction, askForBattleAction } from './battleActions.ts';
-import { ASKED_ANYWAY, askForCard, discard, subjectCard } from './cards.ts';
+import { ASKED_ANYWAY, askForCard, discard, subjectCard, useHelper } from './cards.ts';
 import { absorbers, assign, losses } from './hits.ts';
 import { allSources } from './hooks.ts';
 import {
@@ -22,6 +23,7 @@ import {
   whatStopsRolled,
 } from './inBattle.ts';
 import { removePieces } from './pieces.ts';
+import { suitsOf } from './queries.ts';
 import { runTriggers } from './triggers.ts';
 
 const data = (f: Frame) => f.data as Battle;
@@ -36,8 +38,8 @@ export const battle: FrameHandler = {
       case 'start': {
         c.emit({ type: 'battleStarted', attacker, defender, at });
         if (b.ally !== null) c.emit({ type: 'battleJoined', seat: b.ally, attacker, at });
-        if (b.guard !== undefined)
-          c.emit({ type: 'battleJoined', seat: b.guard, attacker, at, defends: defender });
+        for (const seat of b.guards ?? [])
+          c.emit({ type: 'battleJoined', seat, attacker, at, defends: defender });
         c.goto('ambush');
         const triggers = allSources(c).flatMap(({ hooks, self }) => hooks.onBattleStart?.(c, self, b) ?? []);
         return runTriggers(c, triggers, null);
@@ -119,7 +121,11 @@ function answerAmbush(c: Ctx, f: Frame, seat: Seat, o: Option) {
   }
   const card = subjectCard(o);
   c.emit({ type: 'ambushPlayed', seat, card, foil });
-  discard(c, seat, card);
+  const info = getCard(card);
+  if (info.kind === 'ambush' && info.sinks && c.s.pond)
+    c.emit({ type: 'cardMoved', card, from: { zone: 'hand', seat }, to: { zone: 'pond', bottom: true } });
+  else discard(c, seat, card);
+  useHelper(c, seat, card, suitsOf(c, data(f).at));
   c.goto(foil ? 'beforeRoll' : 'foil');
 }
 

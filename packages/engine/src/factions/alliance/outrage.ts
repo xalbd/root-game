@@ -10,8 +10,8 @@ import {
   type Trigger,
 } from '../../core/module.ts';
 import type { CardId, ClearingId, Frame, Seat } from '../../core/types.ts';
-import { askForCard, drawInto, showHand, subjectCard } from '../../rules/cards.ts';
-import { handOf, isEnemy, matchesClearing, placeName, suitsOf } from '../../rules/queries.ts';
+import { askForCard, drawCards, showHand, subjectCard } from '../../rules/cards.ts';
+import { handOf, isEnemy, isOfClearing, placeName, suitsOf } from '../../rules/queries.ts';
 import { isSympathetic } from './board.ts';
 import { addSupporter, gainZone, isFull } from './supporters.ts';
 
@@ -58,7 +58,7 @@ export function foretellOutrage(g: Game, seat: Seat, who: Seat, option: Option) 
   const [origin, end] = [from && 'clearing' in from && from.clearing, to && 'clearing' in to && to.clearing];
   // Replacing one where it stands is no move.
   if (subject?.type === 'warrior' && origin && end && origin !== end && isSympathetic(g, seat, end))
-    return `There is sympathy there, so you will ${owed(end)}`;
+    return `There is sympathy there, so ${subject.seat === who ? 'you' : 'the owner of the warriors'} will ${owed(end)}`;
   // Along with a pawn. Their own faction pays, unless it is the Alliance.
   if (
     subject?.type === 'pawn' &&
@@ -96,7 +96,7 @@ export const outrage: FrameHandler = {
     if (at === undefined) return c.pop();
     c.emit({ type: 'faction', seat, event: { type: 'outrage', payer, at } });
     const suits = suitsOf(c, at).join(' or ');
-    const fits = (card: string) => matchesClearing(c, card, at);
+    const fits = (card: string) => isOfClearing(c, card, at);
     const did = why === 'moved' ? 'entered' : 'removed sympathy in';
     const canPay = handOf(c, payer).some(fits);
     const wasted = isFull(c, seat) ? ' Their stack is full, so it will be discarded.' : '';
@@ -120,7 +120,7 @@ export const outrage: FrameHandler = {
     if (!asked) {
       paid(c, f);
       c.emit({ type: 'named', seat, name: 'Outrage without a card to give' });
-      drawInto(c, gainZone(c, seat));
+      drawCards(c, seat, 1, gainZone(c, seat));
     }
   },
   answer(c, f, _d, o) {
@@ -129,7 +129,7 @@ export const outrage: FrameHandler = {
     if (o.action === 'give') return addSupporter(c, seat, payer, subjectCard(o));
     c.emit({ type: 'named', seat, name: 'Outrage without a matching card' });
     showHand(c, payer, seat);
-    drawInto(c, gainZone(c, seat));
+    drawCards(c, seat, 1, gainZone(c, seat));
   },
 };
 

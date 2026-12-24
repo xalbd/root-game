@@ -3,9 +3,9 @@ import type { Option } from '../../core/decisions.ts';
 import type { Ctx, Game } from '../../core/module.ts';
 import type { CardId, Json, Seat } from '../../core/types.ts';
 import { battleOptions, moveOptions } from '../../rules/actions.ts';
-import { discard } from '../../rules/cards.ts';
+import { discard, useHelper } from '../../rules/cards.ts';
 import { seatOf } from '../../rules/hooks.ts';
-import { handOf, inSupply, matchesSuit } from '../../rules/queries.ts';
+import { frogHelper, handOf, inSupply, isOfSuit } from '../../rules/queries.ts';
 import { score } from '../../rules/score.ts';
 import type { Choices } from '../choices.ts';
 import { builtOf, MINISTERS, type Minister, TUNNEL } from './board.ts';
@@ -128,13 +128,29 @@ function deposits(g: Game, seat: Seat): Option[] {
   if (cards.length === 1)
     return [{ ...option, label: 'Spend your only card', points: 1, spends: [...cards] }];
   const suitOf = (card: CardId) => getCard(card).suit;
-  const atMost = cards.flatMap((a, i) =>
-    cards
-      .slice(i + 1)
-      .filter((b) => suitOf(a) !== suitOf(b) && suitOf(a) !== 'bird' && suitOf(b) !== 'bird')
-      .map((b) => ({ count: 1, of: [a, b], why: 'All must be of one suit, or birds.' })),
+  const clash = (a: CardId, b: CardId) =>
+    suitOf(a) !== suitOf(b) && suitOf(a) !== 'bird' && suitOf(b) !== 'bird';
+  const isFrog = (card: CardId) => suitOf(card) === 'frog';
+  // One frog may count as another suit, if a card allows it.
+  const frogs = frogHelper(g, seat) ? cards.filter(isFrog) : [];
+  const others = cards.filter((card) => !isFrog(card) && suitOf(card) !== 'bird');
+  const pairs = cards.flatMap((a, i) => cards.slice(i + 1).map((b) => [a, b] as const));
+  const atMost = [
+    ...pairs
+      .filter(([a, b]) => clash(a, b) && !frogs.includes(a) && !frogs.includes(b))
+      .map(([a, b]) => ({ count: 1, of: [a, b], why: 'All must be of one suit, or birds.' })),
+    ...pairs
+      .filter(([a, b]) => frogs.includes(a) && frogs.includes(b))
+      .flatMap(([a, b]) =>
+        others.map((x) => ({ count: 2, of: [a, b, x], why: 'Only one frog can count as another suit.' })),
+      ),
+  ];
+  const size = Math.max(
+    ...cards.map((a) => {
+      const alike = cards.filter((b) => isOfSuit(b, suitOf(a))).length;
+      return alike + (frogs.length > 0 && !isFrog(a) && suitOf(a) !== 'bird' ? 1 : 0);
+    }),
   );
-  const size = Math.max(...cards.map((a) => cards.filter((b) => matchesSuit(b, suitOf(a))).length));
   return [
     {
       ...option,
@@ -144,6 +160,9 @@ function deposits(g: Game, seat: Seat): Option[] {
 }
 export function takeDeposit(c: Ctx, seat: Seat, o: Option, param: Json | undefined) {
   const cards = (param ?? o.spends) as CardId[];
+  const frog = cards.find((card) => getCard(card).suit === 'frog');
+  const suit = cards.map((card) => getCard(card).suit).find((x) => x !== 'bird' && x !== 'frog');
   for (const card of cards) discard(c, seat, card);
+  if (frog && suit) useHelper(c, seat, frog, [suit]);
   score(c, [{ seat, points: cards.length, reason: 'the Banker' }]);
 }

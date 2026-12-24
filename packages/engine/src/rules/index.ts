@@ -1,6 +1,6 @@
 import type { Handlers } from '../core/module.ts';
 import { battle } from './battle.ts';
-import { drawAndDiscardFrame } from './cards.ts';
+import { drawAndDiscardFrame, drawFrame } from './cards.ts';
 import { craft } from './craft.ts';
 import { offer } from './phaseActions.ts';
 import { setup } from './setup.ts';
@@ -15,5 +15,6 @@ export const sharedFrames: Handlers = {
   battle,
   craft,
   triggers,
+  draw: drawFrame,
   drawAndDiscard: drawAndDiscardFrame,
 };

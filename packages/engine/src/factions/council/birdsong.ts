@@ -3,7 +3,7 @@ import type { Option } from '../../core/decisions.ts';
 import type { Ctx, FrameHandler, Game } from '../../core/module.ts';
 import type { CardId, ClearingId, Json, Seat } from '../../core/types.ts';
 import { battleOptions, moveOptions, takeBattle, takeMove } from '../../rules/actions.ts';
-import { cardOptions, discard, giveCard, subjectCard } from '../../rules/cards.ts';
+import { cardOptions, consequence, discard, helperNote, reveal, subjectCard } from '../../rules/cards.ts';
 import { sharedActions, takeShared } from '../../rules/phaseActions.ts';
 import { inClearing, placePieces } from '../../rules/pieces.ts';
 import {
@@ -14,6 +14,7 @@ import {
   inSupply,
   matchesClearing,
   placeName,
+  suitsOf,
 } from '../../rules/queries.ts';
 import { type Choices, orElse, together, unavailable } from '../choices.ts';
 import { assembliesLeft, CLOSED, hasAssembly, LOYALISTS, loyalistsOf } from './board.ts';
@@ -85,9 +86,16 @@ function askForAction(c: Ctx, seat: Seat, card: CardId) {
     kind: 'council.act',
     lawRef: '17.4',
     prompt: `Act with ${getCard(card).name}: move, recruit, battle or assemble.`,
-    options: [...options.map((o) => ({ ...o, card })), BACK],
+    options: [...options.map((o) => withNote(c, seat, card, o)), BACK],
     unavailable: missing,
   });
+}
+
+/** Says so if the card only fits thanks to another one. */
+function withNote(g: Game, seat: Seat, card: CardId, o: Option): Option {
+  const place = o.action === 'move' ? o.from : o.to;
+  const notes = place?.at === 'clearing' ? helperNote(g, seat, card, suitsOf(g, place.clearing)) : [];
+  return { ...o, card, ...consequence([...(o.consequences ?? []), ...notes]) };
 }
 
 function actions(g: Game, seat: Seat, card: CardId): Choices {
@@ -155,7 +163,8 @@ function assemblies(g: Game, seat: Seat, fits: (at: ClearingId) => boolean): Cho
 }
 
 function act(c: Ctx, seat: Seat, card: CardId, o: Option, param: Json | undefined) {
-  giveCard(c, seat, card, revealedZone(seat));
+  const place = o.action === 'move' ? o.from : o.to;
+  reveal(c, seat, card, place?.at === 'clearing' ? suitsOf(c, place.clearing) : [], revealedZone(seat));
   if (o.action === 'move') return takeMove(c, seat, o, param);
   if (o.to?.at !== 'clearing') throw new Error(`${o.id} is no clearing`);
   const at = o.to.clearing;

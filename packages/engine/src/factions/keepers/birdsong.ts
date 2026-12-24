@@ -1,7 +1,7 @@
 import type { Option } from '../../core/decisions.ts';
 import type { Ctx, FrameHandler, Game } from '../../core/module.ts';
 import type { ClearingId, Seat } from '../../core/types.ts';
-import { discard } from '../../rules/cards.ts';
+import { consequence, helperNote, spend } from '../../rules/cards.ts';
 import { sharedActions, takeShared } from '../../rules/phaseActions.ts';
 import { inClearing, payPieces, placePieces } from '../../rules/pieces.ts';
 import {
@@ -11,6 +11,7 @@ import {
   handOf,
   inSupply,
   matchesClearing,
+  suitsOf,
   warriorsAt,
 } from '../../rules/queries.ts';
 import { type Choices, orElse, together, unavailable } from '../choices.ts';
@@ -61,7 +62,7 @@ export const birdsong: FrameHandler = {
     if (o.action === 'recruit') {
       c.goto('recruit', dawn);
       if (!o.card) throw new Error(`${o.id} costs no card`);
-      discard(c, seat, o.card);
+      spend(c, seat, o.card, suitsOf(c, at));
       return placePieces(c, seat, 'warrior', at, RECRUITS);
     }
     if (o.subject?.type !== 'piece') throw new Error(`${o.id} is no waystation`);
@@ -167,6 +168,7 @@ function recruitOptions(g: Game, seat: Seat): Choices {
             from: { at: 'supply', seat },
             to: inClearing(at),
             card,
+            ...consequence(helperNote(g, seat, card, suitsOf(g, at))),
           }),
         ),
     );

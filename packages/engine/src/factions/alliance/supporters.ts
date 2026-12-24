@@ -2,9 +2,9 @@ import { getCard } from '../../content/index.ts';
 import type { Param } from '../../core/decisions.ts';
 import type { Ctx, Game } from '../../core/module.ts';
 import type { CardId, ClearingId, Json, Seat, Zone } from '../../core/types.ts';
-import { discard, giveCard } from '../../rules/cards.ts';
+import { giveCard, spend } from '../../rules/cards.ts';
 import { seatOf } from '../../rules/hooks.ts';
-import { matchesClearing } from '../../rules/queries.ts';
+import { isOfClearing, matchesClearing, suitsOf } from '../../rules/queries.ts';
 import { basesOf } from './board.ts';
 
 export const SUPPORTERS = 'supporters';
@@ -39,12 +39,21 @@ export function payment(
   count: number,
 ): { spending: string; spends?: CardId[]; param?: Param } | null {
   const cards = matchingSupporters(g, seat, at);
-  if (cards.length < count) return null;
-  if (cards.length > count) return { spending: '', param: { type: 'subset', size: count, of: cards } };
+  // Only one frog can count as another suit, because the card that allows it is discarded.
+  const wild = cards.filter((card) => !isOfClearing(g, card, at));
+  if (cards.length - Math.max(0, wild.length - 1) < count) return null;
+  const atMost =
+    wild.length > 1 ? [{ count: 1, of: wild, why: 'Only one frog can count as another suit.' }] : [];
+  if (cards.length > count)
+    return {
+      spending: '',
+      param: { type: 'subset', size: count, of: cards, ...(atMost.length > 0 && { atMost }) },
+    };
   return { spending: ` with ${cards.map((card) => getCard(card).name).join(' and ')}`, spends: cards };
 }
 /** Carry out what `payment` offered. */
 export function spendSupporters(c: Ctx, seat: Seat, at: ClearingId, param: Json | undefined) {
   const cards = (param as CardId[] | undefined) ?? matchingSupporters(c, seat, at);
-  for (const card of cards) discard(c, seat, card, stackOf(seat));
+  const suits = suitsOf(c, at);
+  for (const card of cards) spend(c, seat, card, suits, stackOf(seat));
 }

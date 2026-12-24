@@ -14,7 +14,7 @@ export {
   subjectCard,
   takeRandomCard,
 } from './rules/cards.ts';
-export { craftCard, craftOptions, pieceCrafters } from './rules/craft.ts';
+export { craftCard, craftFor, craftOptions, obstacle, pieceCrafters } from './rules/craft.ts';
 export { targetKey } from './rules/hits.ts';
 export { seatOf } from './rules/hooks.ts';
 export {

@@ -3,7 +3,7 @@ import type { Option } from '../../core/decisions.ts';
 import type { Ctx, FrameHandler } from '../../core/module.ts';
 import type { Seat } from '../../core/types.ts';
 import { giveCard, subjectCard } from '../../rules/cards.ts';
-import { craftedItems, handOf, isPresent, matchesClearing } from '../../rules/queries.ts';
+import { craftedItems, handOf, isOfClearing, isPresent } from '../../rules/queries.ts';
 import { score } from '../../rules/score.ts';
 import type { TurnAction } from './action.ts';
 import { POINTS_FOR_AIDING_ALLY, STEPS } from './board.ts';
@@ -19,7 +19,7 @@ export const aid: TurnAction = {
     const choice = pickItems(items, 1);
     const pay = choice.param ? choice : { costs: costOf(seat, items.slice(0, 1)) };
     const here = hereOf(g, seat);
-    const cards = handOf(g, seat).filter((card) => matchesClearing(g, card, here));
+    const cards = handOf(g, seat).filter((card) => isOfClearing(g, card, here));
     return othersOf(g, seat)
       .filter((x) => isPresent(g, here, x))
       .flatMap((target) =>

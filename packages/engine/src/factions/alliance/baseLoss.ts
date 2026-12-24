@@ -2,9 +2,9 @@ import type { FrameHandler, Game, Removal, Trigger } from '../../core/module.ts'
 import type { CardId, ClearingId, Seat } from '../../core/types.ts';
 import { discard } from '../../rules/cards.ts';
 import { seatOf } from '../../rules/hooks.ts';
-import { placeName } from '../../rules/queries.ts';
+import { isOfClearing, placeName } from '../../rules/queries.ts';
 import { basesOf, isBase } from './board.ts';
-import { CAPACITY, matchingSupporters, SUPPORTERS, stackOf, supportersOf } from './supporters.ts';
+import { CAPACITY, SUPPORTERS, stackOf, supportersOf } from './supporters.ts';
 
 type Loss = { seat: Seat; clearings: ClearingId[] };
 
@@ -25,7 +25,7 @@ export const baseLoss: FrameHandler = {
     if (f.step === 'losses') {
       c.goto('capacity');
       for (const at of clearings) {
-        const lost = matchingSupporters(c, seat, at);
+        const lost = supportersOf(c, seat).filter((card) => isOfClearing(c, card, at));
         const officers = Math.ceil(seatOf(c, seat).boxed / 2);
         if (lost.length + officers > 0) c.emit({ type: 'named', seat, name: 'Base lost' });
         for (const card of lost) discard(c, seat, card, stackOf(seat));

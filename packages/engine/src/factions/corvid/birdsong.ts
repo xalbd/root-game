@@ -1,8 +1,8 @@
 import { getCard } from '../../content/index.ts';
 import type { Option } from '../../core/decisions.ts';
 import type { Ctx, FrameHandler, Game } from '../../core/module.ts';
-import type { ClearingId, Seat, Suit } from '../../core/types.ts';
-import { discard } from '../../rules/cards.ts';
+import type { ClearingId, ClearingSuit, Seat } from '../../core/types.ts';
+import { consequence, helperNote, spend } from '../../rules/cards.ts';
 import { craftCard, craftOptions } from '../../rules/craft.ts';
 import { sharedActions, takeShared } from '../../rules/phaseActions.ts';
 import { canPlace, clearingsOf, handOf, inSupply, matchesSuit, suitsOf } from '../../rules/queries.ts';
@@ -11,7 +11,7 @@ import { musterIn } from '../muster.ts';
 import { flipOptions, takeFlip } from './flip.ts';
 
 const RECRUIT = '13.4.3';
-const SUITS: Suit[] = ['fox', 'rabbit', 'mouse'];
+const SUITS: ClearingSuit[] = ['fox', 'rabbit', 'mouse', 'frog'];
 
 /** Law 13.4: three steps in one menu. Whatever belongs to a later step ends those before it. */
 export const birdsong: FrameHandler = {
@@ -69,7 +69,7 @@ const warned = ({ options, unavailable: missing }: Choices, more: string[]): Cho
   unavailable: missing,
 });
 
-const placesOf = (g: Game, seat: Seat, suit: Suit): ClearingId[] =>
+const placesOf = (g: Game, seat: Seat, suit: ClearingSuit): ClearingId[] =>
   clearingsOf(g).filter((at) => suitsOf(g, at).includes(suit) && canPlace(g, seat, 'warrior', at));
 
 /** Law 13.4.3. A bird card can go to any one suit. */
@@ -77,13 +77,14 @@ function recruitOptions(g: Game, seat: Seat): Choices {
   if (inSupply(g, seat, 'warrior') === 0)
     return unavailable('recruit', 'You have no warriors left in your supply.', RECRUIT);
   const options = handOf(g, seat).flatMap((card) =>
-    SUITS.filter((suit) => matchesSuit(card, suit) && placesOf(g, seat, suit).length > 0).map(
+    SUITS.filter((suit) => matchesSuit(g, card, suit) && placesOf(g, seat, suit).length > 0).map(
       (suit): Option => ({
         id: `recruit:${suit}:${card}`,
         action: 'recruit',
         label: `Recruit in ${suit} clearings`,
         card,
-        ...(getCard(card).suit === 'bird' && { note: `${suit} clearings` }),
+        ...(getCard(card).suit !== suit && { note: `${suit} clearings` }),
+        ...consequence(helperNote(g, seat, card, [suit])),
       }),
     ),
   );
@@ -94,5 +95,5 @@ function takeRecruit(c: Ctx, seat: Seat, o: Option) {
   if (!suit || !o.card) throw new Error(`${o.id} recruits nobody`);
   const places = Object.fromEntries(placesOf(c, seat, suit).map((at) => [at, 1]));
   musterIn(c, 'corvid.muster', { seat, places, lawRef: RECRUIT });
-  discard(c, seat, o.card);
+  spend(c, seat, o.card, [suit]);
 }

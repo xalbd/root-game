@@ -1,6 +1,6 @@
 import type { FrameHandler, Game, Removal, Trigger } from '../../core/module.ts';
 import type { ClearingId, Seat } from '../../core/types.ts';
-import { ASKED_ANYWAY, askForCard, discard, subjectCard } from '../../rules/cards.ts';
+import { ASKED_ANYWAY, askForCard, spend, subjectCard } from '../../rules/cards.ts';
 import { placePieces } from '../../rules/pieces.ts';
 import { canPlace, handOf, matchesClearing, placeName, suitsOf } from '../../rules/queries.ts';
 import { keepOf } from './board.ts';
@@ -64,7 +64,7 @@ export const hospitals: FrameHandler = {
     const keep = keepOf(c, seat);
     if (o.action === 'decline' || !now || keep === undefined) return;
     c.emit({ type: 'named', seat, name: 'Field Hospitals' });
-    discard(c, seat, subjectCard(o));
+    spend(c, seat, subjectCard(o), suitsOf(c, now.at));
     placePieces(c, seat, 'warrior', keep, now.count);
   },
 };

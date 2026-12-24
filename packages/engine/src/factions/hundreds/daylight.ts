@@ -3,11 +3,19 @@ import type { Option, Refused } from '../../core/decisions.ts';
 import type { Ctx, FrameHandler, Game } from '../../core/module.ts';
 import type { Json, Seat } from '../../core/types.ts';
 import { battleOptions, moveOptions, takeBattle, takeMove } from '../../rules/actions.ts';
-import { discard } from '../../rules/cards.ts';
+import { consequence, helperNote, spend } from '../../rules/cards.ts';
 import { craftCard, craftOptions } from '../../rules/craft.ts';
 import { sharedActions, takeShared } from '../../rules/phaseActions.ts';
 import { inClearing, placePieces } from '../../rules/pieces.ts';
-import { canPlace, clearingsOf, doesRule, handOf, inSupply, matchesClearing } from '../../rules/queries.ts';
+import {
+  canPlace,
+  clearingsOf,
+  doesRule,
+  handOf,
+  inSupply,
+  matchesClearing,
+  suitsOf,
+} from '../../rules/queries.ts';
 import { because, cannotPlace, refusedMoves, refusedPlaces } from '../../rules/refusals.ts';
 import { type Choices, orElse, together, unavailable } from '../choices.ts';
 import { STRONGHOLD, type Track } from './board.ts';
@@ -136,6 +144,7 @@ function buildOptions(g: Game, seat: Seat): Choices {
           from: { at: 'supply', seat },
           to: inClearing(at),
           card,
+          ...consequence(helperNote(g, seat, card, suitsOf(g, at))),
         }),
       ),
   );
@@ -156,6 +165,6 @@ const refusedBuilds = (g: Game, seat: Seat): Refused[] =>
 function takeBuild(c: Ctx, seat: Seat, o: Option) {
   if (o.to?.at !== 'clearing' || o.card === undefined) throw new Error(`${o.id} is not a building`);
   c.emit({ type: 'named', seat, name: 'Build' });
-  discard(c, seat, o.card);
+  spend(c, seat, o.card, suitsOf(c, o.to.clearing));
   placePieces(c, seat, STRONGHOLD, o.to.clearing);
 }

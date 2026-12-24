@@ -6,6 +6,7 @@ import type {
   CardSuit,
   ClearingId,
   ClearingState,
+  ClearingSuit,
   ForestId,
   HeldItem,
   Location,
@@ -13,7 +14,7 @@ import type {
   Seat,
   Suit,
 } from '../core/types.ts';
-import { allSources, factionOf, first, seatOf, some } from './hooks.ts';
+import { allSources, factionOf, first, seatOf, some, sourcesOf } from './hooks.ts';
 
 /*
  * Questions about the board. Rules ask these and never read the board directly, so that a faction or a card only
@@ -39,17 +40,24 @@ export function at(g: Game, clearing: ClearingId): ClearingState {
   return c;
 }
 
-/** None for a clearing beside the map (Law 12.2.2). */
-export function suitsOf(g: Game, clearing: ClearingId): Suit[] {
+/** What is printed on the map, which also names the clearing. Rules ask `suitsOf`, unless the Law says "printed". */
+export const printedSuit = (g: Game, clearing: ClearingId): Suit => getClearing(mapOf(g), clearing).suit;
+/** What a clearing counts as now (Law 16.2.1.1). Nothing if it is beside the map (12.2.2). */
+export function suitsOf(g: Game, clearing: ClearingId): ClearingSuit[] {
   if (!isOnMap(g, clearing)) return [];
-  return [getClearing(mapOf(g), clearing).suit];
+  const printed = printedSuit(g, clearing);
+  for (const seat of g.s.seats.keys()) {
+    const suits = factionOf(g, seat).hooks?.suitsHere?.(g, { seat, card: null }, clearing, printed);
+    if (suits) return suits;
+  }
+  return [printed];
 }
 
 /** What a player calls a clearing: "Mouse 5", as on the board. */
 export function placeName(g: Game, clearing: ClearingId): string {
   const owner = ownerOf(g, clearing);
   if (owner !== undefined) return factionOf(g, owner).ownClearing?.name ?? clearing;
-  const suit = suitsOf(g, clearing)[0] ?? 'clearing';
+  const suit = isOnMap(g, clearing) ? printedSuit(g, clearing) : 'clearing';
   return `${suit.charAt(0).toUpperCase()}${suit.slice(1)} ${clearing.replace(/^c/, '')}`;
 }
 
@@ -280,12 +288,30 @@ export function pieceKind(g: Game, seat: Seat, name: string) {
   return piece.kind;
 }
 
-/** Law 2.1.1: birds stand in for any suit, never the reverse (2.1.1.2). */
-export function matchesSuit(card: CardId, suit: CardSuit): boolean {
+/** Law 2.1.1: birds stand in for any suit, never the reverse (2.1.1.2). For cards that are neither spent nor revealed. */
+export function isOfSuit(card: CardId, suit: CardSuit): boolean {
   const own = getCard(card).suit;
   return own === 'bird' || own === suit;
 }
+export const isOfClearing = (g: Game, card: CardId, clearing: ClearingId): boolean =>
+  suitsOf(g, clearing).some((suit) => isOfSuit(card, suit));
+
+/** The card that lets a seat spend or reveal a frog as any other suit, birds too. It is discarded for that. */
+export const frogHelper = (g: Game, seat: Seat): CardId | null =>
+  sourcesOf(g, seat).find(({ hooks }) => hooks.frogsAreWild)?.self.card ?? null;
+/** Whether whoever holds this frog card could spend or reveal it as something else. */
+export function isWild(g: Game, card: CardId): boolean {
+  if (g.s.pond === undefined || getCard(card).suit !== 'frog') return false;
+  const holder = g.s.seats.findIndex(
+    ({ piles }, seat) =>
+      g.s.hands[seat]?.includes(card) || Object.values(piles).some((cards) => cards.includes(card)),
+  );
+  return holder >= 0 && frogHelper(g, holder) !== null;
+}
+/** Whether its holder can spend or reveal a card for a suit. Then do it with `spend` or `reveal`. */
+export const matchesSuit = (g: Game, card: CardId, suit: CardSuit): boolean =>
+  isOfSuit(card, suit) || isWild(g, card);
 export const matchesClearing = (g: Game, card: CardId, clearing: ClearingId): boolean =>
-  suitsOf(g, clearing).some((suit) => matchesSuit(card, suit));
+  isOfClearing(g, card, clearing) || (isOnMap(g, clearing) && isWild(g, card));
 
 export const handOf = (g: Game, seat: Seat): CardId[] => g.s.hands[seat] ?? [];

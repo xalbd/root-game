@@ -2,9 +2,9 @@ import { getCard } from '../content/index.ts';
 import type { Option } from '../core/decisions.ts';
 import type { Ctx, Game } from '../core/module.ts';
 import type { CardId, Seat, Victory } from '../core/types.ts';
-import { discard } from './cards.ts';
+import { consequence, helperNote, spend } from './cards.ts';
 import { seatOf, some, sourcesOf } from './hooks.ts';
-import { doesRule, handOf, mapOf, matchesSuit, ruledBy, suitsOf } from './queries.ts';
+import { doesRule, handOf, mapOf, matchesSuit, riverside, ruledBy, suitsOf } from './queries.ts';
 import { win } from './score.ts';
 
 export const MIN_POINTS = 10;
@@ -20,6 +20,11 @@ export function meetsGoal(g: Game, seat: Seat): boolean {
   if (suit === 'bird') {
     return mapOf(g).opposites.some((pair) => pair.every((corner) => doesRule(g, seat, corner)));
   }
+  if (suit === 'frog') {
+    // 16.2.2.1: only an enclave makes a frog clearing.
+    const river = riverside(g);
+    return ruledBy(g, seat).filter((at) => river.includes(at) && suitsOf(g, at).includes('frog')).length >= 2;
+  }
   return ruledBy(g, seat).filter((at) => suitsOf(g, at).includes(suit)).length >= 3;
 }
 
@@ -33,7 +38,7 @@ export function dominanceOptions(g: Game, seat: Seat): Option[] {
     ...g.s.available.flatMap((card) =>
       // 3.3.4: only a bird card can pay for the bird one.
       hand
-        .filter((paid) => matchesSuit(paid, getCard(card).suit))
+        .filter((paid) => matchesSuit(g, paid, getCard(card).suit))
         .map(
           (paid): Option => ({
             id: `dominance:take:${card}:${paid}`,
@@ -43,6 +48,7 @@ export function dominanceOptions(g: Game, seat: Seat): Option[] {
             from: { at: 'available' },
             to: { at: 'hand', seat },
             card: paid,
+            ...consequence(helperNote(g, seat, paid, [getCard(card).suit])),
           }),
         ),
     ),
@@ -87,7 +93,7 @@ export function takeDominance(c: Ctx, seat: Seat, o: Option): boolean {
   const { card } = o.subject;
   if (o.card !== undefined) {
     // 3.3.4: spending comes first, but the card spent may itself become available.
-    discard(c, seat, o.card);
+    spend(c, seat, o.card, [getCard(card).suit]);
     c.emit({ type: 'cardMoved', card, from: { zone: 'available' }, to: { zone: 'hand', seat } });
     return true;
   }

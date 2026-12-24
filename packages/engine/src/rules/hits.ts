@@ -32,7 +32,7 @@ export function absorbers(g: Game, b: Battle, side: SideName): HitTarget[][] {
   const hired = side === 'attacker' && b.ally !== null ? warriorsAt(g, b.at, b.ally) : 0;
   return [
     ...(hired > 0 ? splitHits(names, seat, hired, b.ally as Seat) : [warriors]),
-    ...(side === 'defender' && b.guard !== undefined ? [guards(g, b, b.guard)] : []),
+    ...(side === 'defender' && b.guards ? [guards(g, b, b.guards)] : []),
     pieces.filter((t) => !isWarrior(t)),
   ];
 }
@@ -40,8 +40,8 @@ const plainWarriors = (g: Game, at: ClearingId, seat: Seat): HitTarget[] => {
   const count = followersAt(g, at, seat);
   return count > 0 ? [{ type: 'piece', seat, kind: 'warrior', name: 'warrior', count }] : [];
 };
-/** Law 17.2.5. */
-const guards = (g: Game, b: Battle, guard: Seat) => plainWarriors(g, b.at, guard);
+/** Law 17.2.5. Among several, the defender chooses (16.2.2.1.2). */
+const guards = (g: Game, b: Battle, seats: Seat[]) => seats.flatMap((seat) => plainWarriors(g, b.at, seat));
 /** Law 17.6.1.1: no buildings, no tokens, no warlord and no Vagabond. */
 const banishable = (g: Game, b: Battle) => plainWarriors(g, b.at, b.defender);
 

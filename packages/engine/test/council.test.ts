@@ -543,7 +543,7 @@ describe('law 17.2.5: peacekeepers', () => {
     expect(option(attack(2), 'battle:c6:2')?.battle).toMatchObject({
       defenseless: false,
       rolled: { attacker: 3, defender: 2 },
-      joins: { seat: 0, side: 'defender', count: 2 },
+      joins: [{ seat: 0, side: 'defender', count: 2 }],
     });
     expect(option(attack(0), 'battle:c6:2')?.battle?.defenseless).toBe(true);
     expect(option(attack(2), 'battle:c6:0')?.battle?.joins).toBeUndefined();

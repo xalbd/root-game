@@ -3,6 +3,12 @@ import type { Rules } from '../core/module.ts';
 import { seedRng, shuffled } from '../core/rng.ts';
 import type { CardId, GameState, RngState, Seat } from '../core/types.ts';
 
+/** Quests and frog cards have a back of their own, so they are never taken for other cards. */
+const backOf = (id: CardId) => {
+  const suit = findCard(id)?.suit;
+  return suit === undefined ? 'quest' : suit === 'frog' ? 'frog' : 'plain';
+};
+
 /**
  * A table that looks the same to `seat`, with everything it can't see dealt out again. Hidden cards are put in order
  * first, so that nothing about where they really are can be left in the result.
@@ -34,12 +40,18 @@ export function imagine(real: GameState, seat: Seat, rules: Rules, entropy: RngS
       hidden.push({ cards, put: (dealt) => (st.piles[name] = dealt) });
     }
   }
-  // Quests have a back of their own, so they are never taken for other cards.
-  for (const isCard of [true, false]) {
-    const alike = hidden.map((h) => h.cards.filter((id) => (findCard(id) !== undefined) === isCard));
+  const top = s.deck.at(-1);
+  const dealt: CardId[][] = hidden.map(() => []);
+  for (const back of ['quest', 'plain', 'frog']) {
+    const alike = hidden.map((h) => h.cards.filter((id) => backOf(id) === back));
     const cards = mixed(alike.flat(), (id) => id);
-    for (const [i, h] of hidden.entries()) if (alike[i]?.length) h.put(cards.splice(0, alike[i].length));
+    for (const [i, own] of alike.entries()) dealt[i]?.push(...cards.splice(0, own.length));
   }
+  for (const [i, h] of hidden.entries()) h.put(dealt[i] ?? []);
+  // Everyone sees the back of the card on top of the deck.
+  s.deck = mixed(s.deck, (id) => id);
+  const like = top ? s.deck.findLastIndex((id) => backOf(id) === backOf(top)) : -1;
+  if (like >= 0) s.deck.push(...s.deck.splice(like, 1));
 
   const ruins = Object.values(s.board).flatMap(({ ruin }) => (ruin ? [ruin] : []));
   const items = mixed(

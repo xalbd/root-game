@@ -47,6 +47,8 @@ export type GameEvent =
   | { type: 'phaseStarted'; seat: Seat; phase: Phase }
   | { type: 'cardMoved'; card: CardId; from: Zone; to: Zone }
   | { type: 'deckShuffled'; order: CardId[] }
+  /** Frog cards join the game (Law 16.3.4). They are shuffled into the deck next. */
+  | { type: 'pondOpened'; cards: CardId[] }
   /** Cards from outside the deck, such as quests, top last. */
   | { type: 'pileFilled'; seat: Seat; pile: string; cards: CardId[] }
   | { type: 'handShown'; seat: Seat; to: Seat; cards: CardId[] }

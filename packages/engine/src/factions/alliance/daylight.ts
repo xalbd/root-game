@@ -1,9 +1,9 @@
 import type { FrameHandler, Game } from '../../core/module.ts';
 import type { Seat } from '../../core/types.ts';
-import { cardOptions, discard, subjectCard } from '../../rules/cards.ts';
+import { cardOptions, consequence, helperNote, spend, subjectCard } from '../../rules/cards.ts';
 import { craftCard, craftOptions } from '../../rules/craft.ts';
 import { sharedActions, takeShared } from '../../rules/phaseActions.ts';
-import { handOf, inSupply, matchesClearing } from '../../rules/queries.ts';
+import { handOf, inSupply, matchesClearing, suitsOf } from '../../rules/queries.ts';
 import { type Choices, orElse, together, unavailable } from '../choices.ts';
 import { basesOf } from './board.ts';
 import { trainOfficer } from './revolt.ts';
@@ -39,7 +39,7 @@ export const daylight: FrameHandler = {
         return addSupporter(c, seat, seat, subjectCard(o));
       case 'train':
         c.emit({ type: 'named', seat, name: 'Train' });
-        discard(c, seat, subjectCard(o));
+        spend(c, seat, subjectCard(o), suitsOfBases(c, seat));
         return trainOfficer(c, seat);
       default:
         throw new Error(`unknown action ${o.id}`);
@@ -58,6 +58,7 @@ function mobilizeChoices(g: Game, seat: Seat): Choices {
   );
 }
 
+const suitsOfBases = (g: Game, seat: Seat) => basesOf(g, seat).flatMap((at) => suitsOf(g, at));
 /** Law 8.5.3. */
 function trainChoices(g: Game, seat: Seat): Choices {
   const no = (reason: string) => unavailable('train', reason, '8.5.3');
@@ -70,9 +71,7 @@ function trainChoices(g: Game, seat: Seat): Choices {
     'train',
     'Train an officer with',
     { zone: 'hand', seat },
-    {
-      zone: 'discard',
-    },
-  );
+    { zone: 'discard' },
+  ).map((o) => ({ ...o, ...consequence(helperNote(g, seat, subjectCard(o), suitsOfBases(g, seat))) }));
   return orElse(options, () => no('You have no card that matches the clearing of one of your bases.'));
 }

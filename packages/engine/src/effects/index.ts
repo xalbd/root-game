@@ -6,6 +6,7 @@ import { cobbler } from './cobbler.ts';
 import { codebreakers } from './codebreakers.ts';
 import { commandWarren } from './commandWarren.ts';
 import { favors } from './favor.ts';
+import { frogEffects } from './frogs/index.ts';
 import { royalClaim } from './royalClaim.ts';
 import { sappers } from './sappers.ts';
 import { scoutingParty } from './scoutingParty.ts';
@@ -26,4 +27,5 @@ export const effects: EffectModule[] = [
   scoutingParty,
   standAndDeliver,
   taxCollector,
+  ...frogEffects,
 ];

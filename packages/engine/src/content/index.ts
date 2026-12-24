@@ -1,14 +1,11 @@
 import type { CardId, CardInfo, ClearingId, MapInfo } from '../core/types.ts';
 import { autumn } from './autumn.ts';
 import { baseDeck } from './baseDeck.ts';
+import { frogCards } from './frogCards.ts';
 
 const maps: Record<string, MapInfo> = { [autumn.id]: autumn };
 const decks: Record<string, CardInfo[]> = { base: baseDeck };
-const cards = new Map(
-  Object.values(decks)
-    .flat()
-    .map((c) => [c.id, c]),
-);
+const cards = new Map([...Object.values(decks).flat(), ...frogCards].map((c) => [c.id, c]));
 
 export function getMap(id: string): MapInfo {
   const m = maps[id];
@@ -21,7 +18,7 @@ export function getDeck(id: string): CardInfo[] {
   return d;
 }
 /** Also accepts ids of cards from outside the deck, such as quests, which have no `CardInfo`. */
-/** Of every deck. */
+/** Of every deck, with those that a faction adds. */
 export const allCards = (): CardInfo[] => [...cards.values()];
 export const findCard = (id: CardId): CardInfo | undefined => cards.get(id);
 export function getCard(id: CardId): CardInfo {

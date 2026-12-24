@@ -1,4 +1,5 @@
 import { anyParam } from '../src/bot/choices.ts';
+import { frogCards } from '../src/content/frogCards.ts';
 import { quests } from '../src/content/quests.ts';
 import { begin, step } from '../src/core/runtime.ts';
 import {
@@ -115,14 +116,16 @@ interface Totals {
 }
 /** They only come into the game during setup. */
 const QUESTS = new Set(quests.map((q) => q.id));
+const FROGS = new Set(frogCards.map((x) => x.id));
 const allCards = (s: GameState): CardId[] =>
   [
     ...s.deck,
     ...s.discard,
+    ...(s.pond ?? []),
     ...s.available,
     ...s.hands.flat(),
     ...s.seats.flatMap((p) => [...p.play, ...Object.values(p.piles).flat()]),
-  ].filter((id) => !id.startsWith('quest') && !QUESTS.has(id));
+  ].filter((id) => !id.startsWith('quest') && !QUESTS.has(id) && !FROGS.has(id));
 /** Per seat and name, wherever they are. */
 function allPieces(rules: Rules, s: GameState): Record<string, number> {
   const n: Record<string, number> = {};
@@ -170,6 +173,18 @@ function checkCounts(rules: Rules, s: GameState, totals: Totals, events: GameEve
   }
   const now = countAll(rules, s);
   if (now.cards !== totals.cards) throw new Error('cards appeared or vanished');
+  const all = [
+    s.deck,
+    s.pond ?? [],
+    s.available,
+    ...s.hands,
+    ...s.seats.flatMap((p) => [p.play, ...Object.values(p.piles)]),
+  ];
+  const frogs = all.flat().filter((id) => FROGS.has(id));
+  const expected = s.pond ? FROGS.size - (s.seats.length > 2 ? 0 : 1) : 0;
+  if (frogs.length !== expected || new Set(frogs).size !== expected)
+    throw new Error('frogs appeared or vanished');
+  if (s.discard.some((id) => FROGS.has(id))) throw new Error('a frog is in the discard pile');
   if (now.pieces !== totals.pieces) throw new Error(`pieces changed: ${now.pieces}`);
   for (const e of events) {
     if (e.type === 'ruinsFilled') for (const i of Object.values(e.items).flat()) items.add(i.id);
@@ -266,6 +281,8 @@ function toldBy(rules: Rules, s: GameState, events: GameEvent[], viewer: Seat | 
   };
   for (const e of events) {
     if (e.type === 'cardMoved' && (sees(e.from) || sees(e.to))) told.add(e.card);
+    // The list, not where any of them is (Law 16.3.4).
+    if (e.type === 'pondOpened') for (const x of e.cards) told.add(x);
     if (e.type === 'faction' && e.seat === viewer) for (const x of cardsNamedIn(e.event)) told.add(x);
     if (e.type === 'handShown' && (e.to === viewer || sees({ zone: 'hand', seat: e.seat })))
       for (const x of e.cards) told.add(x);

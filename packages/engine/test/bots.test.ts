@@ -111,6 +111,15 @@ const COUNCIL_TABLES: FactionId[][] = [
   ['hundreds', 'corvid', 'council', 'duchy'],
   ['keepers', 'council', 'marquise'],
 ];
+const DIASPORA_TABLES: FactionId[][] = [
+  ['diaspora', 'marquise'],
+  ['eyrie', 'diaspora'],
+  ['mice', 'diaspora', 'cats'],
+  ['diaspora', 'alliance', 'vagabond'],
+  ['cult', 'riverfolk', 'diaspora'],
+  ['hundreds', 'corvid', 'diaspora', 'duchy'],
+  ['keepers', 'diaspora', 'council'],
+];
 const GAMES = 10;
 const MAX_STEPS = 4000;
 
@@ -146,7 +155,7 @@ test('random players finish every game, and nothing is lost, leaked or stuck on 
     'turn.effect',
   ]);
   expect(kinds).toContain('cats.hospitals');
-  const rare = ['battleJoined', 'warriorsKept', 'forestsFilled', 'tokenTurned'];
+  const rare = ['battleJoined', 'warriorsKept', 'forestsFilled', 'tokenTurned', 'pondOpened'];
   expect([...EVENTS].filter((e) => !events.has(e) && !rare.includes(e))).toEqual([]);
 }, 60_000);
 
@@ -164,6 +173,7 @@ const EVENTS = new Set(
     cardMoved: 0,
     craftersActivated: 0,
     deckShuffled: 0,
+    pondOpened: 0,
     diceRolled: 0,
     forestsFilled: 0,
     tokenTurned: 0,
@@ -526,6 +536,37 @@ test('so do they with the Twilight Council, and nobody else changes a governed c
     'council.second',
   ]);
   for (const x of ['Agitate', 'Sleep', 'Inspire', 'entreated', 'empowered']) expect(seen).toContain(x);
+}, 60_000);
+
+test('so do they with the Lilypad Diaspora and its frog cards', () => {
+  const kinds = new Set<string>();
+  const seen = new Set<string>();
+  for (const factions of DIASPORA_TABLES) {
+    for (let seed = 1; seed <= 2; seed++) {
+      const on = (s: GameState, events: GameEvent[]) => {
+        for (const e of events) {
+          if (e.type === 'named') seen.add(e.name);
+          if (e.type === 'scored') seen.add(e.reason);
+          if (e.type === 'abilityUsed' && e.card) seen.add(getCard(e.card).name);
+          if (e.type === 'cardCrafted') seen.add(getCard(e.card).name);
+        }
+        // Law 16.2.1
+        for (const { tokens } of Object.values(s.board))
+          expect(tokens.filter((t) => ['peaceful', 'militant'].includes(t.name)).length).toBeLessThan(2);
+      };
+      const game = playBots(realCardRules, autumnGame(factions, seed), seed, MAX_STEPS, { on });
+      for (const k of game.kinds) kinds.add(k);
+    }
+  }
+  // The rest is too rare to count on, and tested in diaspora.test.ts.
+  for (const k of ['home', 'retaliate', 'negotiate', 'muster']) expect(kinds).toContain(`diaspora.${k}`);
+  for (const k of ['settlers', 'agitators', 'militias', 'assimilationists', 'advocates'])
+    expect(kinds).toContain(`frogs.${k}`);
+  expect(kinds).toContain('card.draw');
+  for (const x of ['Rally', 'Reconcile', 'Settle', 'Provoke', 'Retaliate', 'Integrate'])
+    expect(seen).toContain(x);
+  for (const x of ['Negotiations', 'Fears Come to Pass', 'Frog Partisans', 'Companions', 'Stewards'])
+    expect(seen).toContain(x);
 }, 60_000);
 
 test('so do players of the practice faction', () => {

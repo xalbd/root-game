@@ -3,6 +3,7 @@ import type { Hits } from './events.ts';
 import type {
   CardId,
   ClearingId,
+  ClearingSuit,
   FactionId,
   ForestId,
   HeldItem,
@@ -26,7 +27,10 @@ export interface PieceView {
 
 export interface ClearingView {
   id: ClearingId;
+  /** As printed. */
   suit: Suit;
+  /** What it counts as, if that is anything else (Law 16.2.1.1). */
+  suits?: ClearingSuit[];
   warriors: Record<Seat, number>;
   buildings: PieceView[];
   tokens: PieceView[];
@@ -58,11 +62,13 @@ export interface SeatView {
   /** Warriors on the faction board by box, and by whose they are. Only for factions with such boxes. */
   boxes?: Record<string, Record<Seat, number>>;
   handCount: number;
+  /** How many of them are frog cards, whose back is different. Only if there are any in the game (Law 16.2.2). */
+  frogsInHand?: number;
   /** Only if the hand lies open for everyone (Law 11.2.3). */
   hand?: CardId[];
   clearingsRuled: number;
   /** Crafting pieces that can still be activated, by suit (Law 4.1.1). */
-  crafting: Partial<Record<Suit, number>>;
+  crafting: Partial<Record<ClearingSuit, number>>;
   items: HeldItem[];
   play: CardId[];
   /** `cards` is null if you may only know how many there are. */
@@ -80,8 +86,8 @@ export interface BattleView {
   defender: Seat;
   /** The attacker treats this seat's warriors as its own. */
   ally: Seat | null;
-  /** This seat's warriors fight for the defender, and take hits after the defender's own (Law 17.2.5). */
-  guard?: Seat;
+  /** Whose warriors fight for the defender, and take hits after the defender's own (Law 16.2.2.1.1, 17.2.5). */
+  guards?: Seat[];
   /** The attacker's hits move warriors instead of removing them (Law 17.6.1.1). */
   banishes?: true;
   at: ClearingId;
@@ -113,7 +119,11 @@ export interface PlayerView {
   /** What your faction's module shows to you alone. */
   own: Json;
   deckCount: number;
+  /** The card on top has the back of a frog card (Law 16.2.2). */
+  frogOnDeck?: true;
   discard: CardId[];
+  /** Discarded frog cards, top last (Law 16.2.3). Only if there are any in the game. */
+  pond?: CardId[];
   /** Dominance cards anyone may take (Law 3.3.3). */
   available: CardId[];
   battle: BattleView | null;

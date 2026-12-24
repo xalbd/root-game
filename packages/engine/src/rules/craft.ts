@@ -1,7 +1,7 @@
 import { getCard } from '../content/index.ts';
 import type { Option, Unavailable } from '../core/decisions.ts';
 import type { Crafter, Ctx, FrameHandler, Game } from '../core/module.ts';
-import type { CardId, ClearingId, CraftCost, ItemPiece, Seat, Suit } from '../core/types.ts';
+import type { CardId, ClearingId, ClearingSuit, CraftCost, ItemPiece, Seat } from '../core/types.ts';
 import { discard } from './cards.ts';
 import { factionOf, first, seatOf } from './hooks.ts';
 import { clearingsOf, handOf, mayChange, placesOf, suitsOf } from './queries.ts';
@@ -58,7 +58,7 @@ export function payments(cost: CraftCost, ready: readonly Crafter[]): Crafter[][
 type Plan = { option: Option; card: CardId; crafters: Crafter[] };
 
 /** Why a card can't be crafted however much there is to pay with, or null if it can. */
-function obstacle(g: Game, seat: Seat, card: CardId): string | null {
+export function obstacle(g: Game, seat: Seat, card: CardId): string | null {
   const info = getCard(card);
   switch (info.kind) {
     case 'item':
@@ -78,9 +78,9 @@ function obstacle(g: Game, seat: Seat, card: CardId): string | null {
 }
 const itemInSupply = (g: Game, item: string): ItemPiece | undefined => g.s.items.find((x) => x.item === item);
 
-function plans(g: Game, seat: Seat): Plan[] {
-  const ready = readyCrafters(g, seat);
-  const limit = factionOf(g, seat).craftLimit?.(g, seat) ?? Infinity;
+function plans(g: Game, seat: Seat, others?: Crafter[]): Plan[] {
+  const ready = others ?? readyCrafters(g, seat);
+  const limit = others ? Infinity : (factionOf(g, seat).craftLimit?.(g, seat) ?? Infinity);
   return handOf(g, seat).flatMap((card) => {
     const info = getCard(card);
     if (!('cost' in info) || obstacle(g, seat, card)) return [];
@@ -110,10 +110,14 @@ function describe(crafters: Crafter[]): string {
 
 /**
  * Law 4.1. Ask for this whenever the player holds any card, even if `options` is empty: skipping the question tells
- * everyone that they hold nothing they can craft.
+ * everyone that they hold nothing they can craft. `others` are pieces to craft with instead of the player's own.
  */
-export function craftOptions(g: Game, seat: Seat): { options: Option[]; unavailable: Unavailable[] } {
-  const options = plans(g, seat).map((p) => p.option);
+export function craftOptions(
+  g: Game,
+  seat: Seat,
+  others?: Crafter[],
+): { options: Option[]; unavailable: Unavailable[] } {
+  const options = plans(g, seat, others).map((p) => p.option);
   if (options.length > 0) return { options, unavailable: [] };
   const reasons = new Set(
     handOf(g, seat).flatMap((card) => ('cost' in getCard(card) ? (obstacle(g, seat, card) ?? []) : [])),
@@ -130,12 +134,17 @@ export function craftOptions(g: Game, seat: Seat): { options: Option[]; unavaila
  * Activate what a choice from `craftOptions` takes. Returns the card, which is still in the hand, and the crafters.
  * Without `craftCard`, its benefit is ignored (Law 11.5.3.1).
  */
-export function payToCraft(c: Ctx, seat: Seat, o: Option): { card: CardId; crafters: Crafter[] } {
-  const plan = plans(c, seat).find((p) => p.option.id === o.id);
+export function payToCraft(
+  c: Ctx,
+  seat: Seat,
+  o: Option,
+  others?: Crafter[],
+): { card: CardId; crafters: Crafter[] } {
+  const plan = plans(c, seat, others).find((p) => p.option.id === o.id);
   if (!plan) throw new Error(`${o.id} can't be crafted`);
   const ids = plan.crafters.map((x) => x.id);
   const { activate } = factionOf(c, seat);
-  if (activate) activate(c, seat, ids);
+  if (activate && !others) activate(c, seat, ids);
   else {
     const at = [...new Set(plan.crafters.flatMap((x) => x.at ?? []))];
     c.emit({ type: 'craftersActivated', seat, ids, at });
@@ -143,8 +152,11 @@ export function payToCraft(c: Ctx, seat: Seat, o: Option): { card: CardId; craft
   return plan;
 }
 /** Carry out a choice from `craftOptions`. */
-export function craftCard(c: Ctx, seat: Seat, o: Option) {
-  const { card } = payToCraft(c, seat, o);
+export function craftCard(c: Ctx, seat: Seat, o: Option, others?: Crafter[]) {
+  craftFor(c, seat, payToCraft(c, seat, o, others).card);
+}
+/** Craft a card from the hand that is paid for. */
+export function craftFor(c: Ctx, seat: Seat, card: CardId) {
   c.emit({ type: 'cardCrafted', seat, card });
   c.emit({ type: 'cardMoved', card, from: { zone: 'hand', seat }, to: { zone: 'play', seat } });
   const info = getCard(card);
@@ -181,8 +193,8 @@ function takeItem(c: Ctx, seat: Seat, name: string, printed: number) {
 }
 
 /** How many ready crafters there are of each suit. */
-export function craftingPower(g: Game, seat: Seat): Partial<Record<Suit, number>> {
-  const power: Partial<Record<Suit, number>> = {};
+export function craftingPower(g: Game, seat: Seat): Partial<Record<ClearingSuit, number>> {
+  const power: Partial<Record<ClearingSuit, number>> = {};
   for (const { suits } of readyCrafters(g, seat)) {
     for (const suit of suits) power[suit] = (power[suit] ?? 0) + 1;
   }

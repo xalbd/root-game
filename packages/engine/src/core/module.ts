@@ -3,6 +3,7 @@ import type { FactionEvent, GameEvent, NamedHits, RemovalCause, RemovedGroup } f
 import type {
   CardId,
   ClearingId,
+  ClearingSuit,
   FactionId,
   Frame,
   GameState,
@@ -66,9 +67,9 @@ export interface FactionModule<S extends Json = Json, E extends FactionEvent = F
   setupOrder: string;
   /**
    * Faction pieces (Law 1.5.2). All but a pawn start in the supply. Those that `leavesForGood` never return to it
-   * from the map (Law 11.2.5.1).
+   * from the map (Law 11.2.5.1). `craftsAs` is the name in the ids of its crafters, if both sides of a token share it.
    */
-  pieces: Record<string, { kind: PieceKind; count: number; leavesForGood?: true }>;
+  pieces: Record<string, { kind: PieceKind; count: number; leavesForGood?: true; craftsAs?: string }>;
   /**
    * One of `pieces`: a warrior with a name of its own. It counts as a warrior, but only a battle can remove it, and only
    * its own faction moves it (Law 14.2.2).
@@ -131,7 +132,7 @@ export interface FactionModule<S extends Json = Json, E extends FactionEvent = F
 export interface Crafter {
   /** Unique among the seat's crafters. */
   id: string;
-  suits: Suit[];
+  suits: ClearingSuit[];
   /** Where it is on the map, if it is there. */
   at?: ClearingId;
 }
@@ -165,6 +166,8 @@ export interface Self {
  */
 export interface Hooks {
   /* The map */
+  /** What a clearing counts as because of the owner's pieces (Law 16.2.1.1), or null. Only asked of factions. */
+  suitsHere?(g: Game, self: Self, at: ClearingId, printed: Suit): ClearingSuit[] | null;
   /** Law 7.2.2. */
   winsRuleTies?(g: Game, self: Self, at: ClearingId): boolean;
   /** Rules here whoever else is there (Law 10.2.4). Comes before ties. */
@@ -196,6 +199,8 @@ export interface Hooks {
   };
 
   /* Cards and points */
+  /** Once: the owner may spend or reveal a frog card as another suit, which discards the card that allows it. */
+  frogsAreWild?: true;
   /** What crafting an item scores, instead of the printed points (Law 7.2.3, 7.8.1). */
   itemPoints?(g: Game, self: Self, printed: number): number;
   /** Does something else with a crafted item than taking it for its points (Law 14.2.3). It is still in the supply. */
@@ -214,6 +219,8 @@ export interface Hooks {
   mayBorrowFrom?(g: Game, self: Self, b: Pick<Battle, 'attacker' | 'defender' | 'at'>): Seat[];
   /** Whether this seat's warriors must fight on a side of somebody else's battle, and on which (Law 17.2.5). */
   joinsBattle?(g: Game, self: Self, b: Pick<Battle, 'attacker' | 'defender' | 'at'>): SideName | null;
+  /** As defender: whose warriors they add to their own, if there are any (Law 16.2.2.1.1). */
+  addsDefenders?(g: Game, self: Self, b: Pick<Battle, 'attacker' | 'defender' | 'at'>): Seat[];
   /** Law 9.2.4. Default: no warriors there. */
   isDefenseless?(g: Game, self: Self, b: Battle): boolean;
   /** As defender (Law 8.2.2). The name of what does it, or undefined. */
@@ -328,8 +335,8 @@ export type Battle = {
   at: ClearingId;
   /** A seat whose warriors the attacker treats as its own (Law 9.2.9.2.3, 11.2.7.3). */
   ally: Seat | null;
-  /** A seat whose warriors the defender adds. They take hits after the defender's own (Law 17.2.5). */
-  guard?: Seat;
+  /** Seats whose warriors the defender adds. They take hits after the defender's own (Law 16.2.2.1.1, 17.2.5). */
+  guards?: Seat[];
   /**
    * The attacker's hits move warriors instead of removing them, never hit anything else, and the defender's rolled hits
    * are ignored (Law 17.6.1.1).
