@@ -21,7 +21,7 @@ import { nearWin } from '../lib/nearWin.ts';
 import { changesFor } from '../lib/recap.ts';
 import { backToNow, lookBack, playedLog, positionsIn } from '../lib/replay.ts';
 import { gesture, stopWatching, useRoom } from '../lib/store.ts';
-import { headline, untilYourTurn } from '../lib/waiting.ts';
+import { headline, untilYourTurn, whyItGoesOn } from '../lib/waiting.ts';
 import { warningFor } from '../lib/warning.ts';
 import { Actions, title } from './Actions.tsx';
 import { Banner, useTabTitle } from './Banner.tsx';
@@ -109,7 +109,8 @@ export function Table({ room, view: current }: { room: RoomState; view: PlayerVi
   const isReading = useDetails((s) => s.open.length > 0);
   const hasOpenHand = view.seats.some((s) => s.seat === view.you && s.hand !== undefined);
   const openSeat = useDetails((s) => s.open.findLast((d) => d.type === 'seat')?.seat);
-  const decision = view.decisions[0];
+  const goesOn = room.goesOn === true && view.decisions[0];
+  const decision = goesOn ? undefined : view.decisions[0];
   const marks = decision ? marksFor(decision, draft) : noMarks;
   // Then nothing may be folded away or cover the boards beside the map.
   const answering = useAsked();
@@ -142,7 +143,7 @@ export function Table({ room, view: current }: { room: RoomState; view: PlayerVi
   const warning = warningFor(asked);
   const meaning = (asked && decision && factionUi(asked.faction).meaning?.(decision, asked)) ?? null;
 
-  const now = headline(current, room.status, names, isSettingUp(everything));
+  const now = headline(current, room.status, names, isSettingUp(everything), goesOn !== false);
   // They needn't come back for a question that they answered in advance.
   const isAnswered = room.declinesAmbushes && decision?.kind === 'battle.ambush';
   useTabTitle(now, isAnswered);
@@ -280,7 +281,7 @@ export function Table({ room, view: current }: { room: RoomState; view: PlayerVi
               : [
                   // The news needs the room, and the bar on top says who plays.
                   <span key="now" className={justNow ? 'lg:sr-only' : ''}>
-                    Nothing for you to do right now.
+                    {goesOn ? whyItGoesOn(goesOn) : 'Nothing for you to do right now.'}
                   </span>,
                   settingUp ? (
                     ''

@@ -4,7 +4,7 @@ import type { Person } from './person.ts';
 type Meet = (name: string) => Promise<Person>;
 
 /** Ann creates a room, the others join by its link, they choose their factions, and Ann starts the game. */
-async function openRoom(meet: Meet, home: string, factions: Record<string, string>) {
+export async function openRoom(meet: Meet, home: string, factions: Record<string, string>) {
   const players: Person[] = [];
   let link = '';
   for (const [name, faction] of Object.entries(factions)) {

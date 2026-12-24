@@ -1,4 +1,4 @@
-import type { PlayerView } from '@root/engine';
+import type { Decision, PlayerView } from '@root/engine';
 import type { RoomState } from '@root/protocol';
 import { decidingWords } from '../factions/index.ts';
 import { join, type Names } from './names.ts';
@@ -38,6 +38,7 @@ export function headline(
   status: RoomState['status'],
   names: Names,
   settingUp: boolean,
+  goesOn = false,
 ): Headline {
   if (view.winners.length > 0 || status === 'finished') {
     const who = join(view.winners.map(names.seat));
@@ -47,6 +48,11 @@ export function headline(
   }
   const myTurn = view.turn.seat === view.you;
   const mine = view.decisions[0];
+  if (mine && goesOn) {
+    const title = myTurn ? 'Your turn' : `${names.seat(view.turn.seat)}'s turn`;
+    const tone = myTurn ? 'you' : 'other';
+    return { tone, title, detail: whyItGoesOn(mine), lawRef: mine.lawRef, tab: title };
+  }
   if (mine) {
     const isTurn = myTurn && !mine.kind.startsWith('battle.');
     const title = settingUp ? 'Set up your side' : isTurn ? 'Your turn' : 'Your decision';
@@ -60,6 +66,12 @@ export function headline(
     lawRef: view.waitingOn[0]?.lawRef ?? null,
     tab: `Waiting on ${join(view.waitingOn.map((w) => names.seat(w.seat)))}`,
   };
+}
+
+/** The question says why there is nothing to choose, and then that it is asked for secrecy, which is no reason here. */
+export function whyItGoesOn({ unavailable }: Decision): string {
+  const [why = 'There is nothing to choose.'] = unavailable[0]?.reason.match(/^[^.]+\./) ?? [];
+  return `${why} The game goes on.`;
 }
 
 /** Who still plays before you do. Empty for a spectator, and on your own turn. */

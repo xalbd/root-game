@@ -53,7 +53,7 @@ export const hospitals: FrameHandler = {
       to: { zone: 'discard' },
       fits: (card) => matchesClearing(c, card, now.at),
       decline: "Don't use Field Hospitals",
-      none: `You have no ${suits} or bird card. ${ASKED_ANYWAY}`,
+      none: `You have no ${suits} or bird card for Field Hospitals. ${ASKED_ANYWAY}`,
     });
     if (!asked) c.pop();
   },

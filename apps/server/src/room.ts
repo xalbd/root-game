@@ -1,4 +1,5 @@
 import {
+  ASKED_ANYWAY,
   answerUndo,
   applyIntent,
   decide,
@@ -196,7 +197,11 @@ function idleQuestion({ session, players }: Room) {
   const [person, ...others] = players.filter((p) => !p.computer);
   if (!session || !person || others.length > 0) return undefined;
   return session.state.pending.find(
-    (d) => d.seat === person.seat && d.options.every((o) => o.id === 'decline'),
+    (d) =>
+      d.seat === person.seat &&
+      d.options.every((o) => o.id === 'decline') &&
+      // Not Outrage, where the only answer shows a hand.
+      d.unavailable.some((u) => u.reason.endsWith(ASKED_ANYWAY)),
   );
 }
 
@@ -438,6 +443,8 @@ export function roomState(
   const request = session && openRequest(session, now);
   const mine = room.rejoins.find((r) => r.id === viewer.rejoinId);
   const toAnswer = you ? room.rejoins.filter((r) => !r.barred.includes(you.id)) : [];
+  const idle = idleQuestion(room);
+  const goesOn = idle !== undefined && idle.seat === seat && room.declineAt?.decisionId === idle.id;
   const publicRejoin = ({ id, playerId }: Rejoin) => ({ id, playerId });
   return {
     type: 'state',
@@ -456,6 +463,7 @@ export function roomState(
     version: session?.version ?? 0,
     view,
     declinesAmbushes: you?.declinesAmbushes ?? false,
+    ...(goesOn && { goesOn }),
     log: {
       from: logFrom,
       entries: session

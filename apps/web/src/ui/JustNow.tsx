@@ -8,6 +8,9 @@ import { reads } from './CardZoom.tsx';
 import { PlayerMark } from './PlayerMark.tsx';
 import { WithCards } from './WithCards.tsx';
 
+/** The cards themselves lie right below. */
+const HAND = /(showed you their hand): .*$/;
+
 /** What somebody did last, in large print for whoever is waiting. The map shows where. */
 export function JustNow({ group, view }: { group: LogGroup; view: PlayerView }) {
   const faction = view.seats.find((s) => s.seat === group.seat)?.faction;
@@ -24,6 +27,7 @@ export function JustNow({ group, view }: { group: LogGroup; view: PlayerView }) 
   const lines = [began[0] ?? first, ...rest.toSorted((a, b) => order(a) - order(b))];
   const card = lines
     .slice(0, 2)
+    .filter((l) => !HAND.test(l.text))
     .flatMap((l) => cardsInText(l.text))
     .find((part) => part.card)?.card;
   // "Overwork: Ann discarded Ambush!" only says why. Where there is room for one sentence, it is what came of that.
@@ -60,7 +64,7 @@ export function JustNow({ group, view }: { group: LogGroup; view: PlayerView }) 
             data-to-you={isToYou(l) || undefined}
             className={i === 0 ? 'leading-snug font-semibold' : 'line-clamp-3 text-sm leading-snug'}
           >
-            <WithCards text={l.text} />
+            <WithCards text={l.text.replace(HAND, '$1.')} />
           </p>
         ))}
         {/* What it does from now on. An item is in the log line after it. */}

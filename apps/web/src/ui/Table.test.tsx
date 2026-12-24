@@ -87,6 +87,19 @@ describe('the banner', () => {
     localStorage.clear();
     vi.restoreAllMocks();
   });
+  test('says that the game goes on when a question answers itself', () => {
+    const asked = play(
+      newGame(2, (s) => {
+        s.hands[1] = ['anvil-fox-1'];
+      }),
+      'battle:c6:1',
+    );
+    show({ ...roomFor(asked, 1), goesOn: true });
+    expect(
+      screen.getAllByText(/^You have no ambush card .*suit\. The game goes on\.$/).length,
+    ).toBeGreaterThan(0);
+    expect(screen.queryByRole('button', { name: 'No ambush' })).toBeNull();
+  });
   test('says the same about an ambush whatever the defender holds', () => {
     const holding = (hand: string[]) =>
       play(

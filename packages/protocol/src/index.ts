@@ -100,6 +100,8 @@ export interface RoomState {
   view: PlayerView | null;
   /** You say no to ambushes until your next turn. */
   declinesAmbushes: boolean;
+  /** Your question has no answer but no, and is about to be answered for you. */
+  goesOn?: true;
   /** `entries` replace the client's log from index `from` onwards. */
   log: { from: number; entries: PublicLogEntry[] };
   undo: {
