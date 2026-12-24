@@ -295,7 +295,12 @@ export function SeatFacts({
         </p>
       )}
       {/* The same for everybody, so that players can be compared. */}
-      <div data-facts="" className="-mx-1.5 flex items-center gap-3 bg-track px-1.75 py-0.5">
+      <div
+        data-facts=""
+        // All four suits only just fit on the line.
+        data-tight={SUITS.every((suit) => (seat.crafting[suit] ?? 0) > 0) || undefined}
+        className="-mx-1.5 flex items-center gap-3 bg-track px-1.75 py-0.5"
+      >
         <Facts>
           <Fact label="Hand" title="Cards in hand" icon={<CardIcon />}>
             {seat.handCount}
@@ -424,11 +429,12 @@ const SUITS: ClearingSuit[] = ['fox', 'rabbit', 'mouse', 'frog'];
 export function Power({ crafting }: { crafting: SeatView['crafting'] }) {
   const some = SUITS.filter((suit) => (crafting[suit] ?? 0) > 0);
   if (some.length === 0) return <>none</>;
+  const isTight = some.length === SUITS.length;
   return (
-    <span className="flex gap-1.5">
+    <span className={`flex ${isTight ? 'gap-0.75' : 'gap-1.5'}`}>
       {some.map((suit) => (
         <span key={suit} className="inline-flex items-center gap-0.5">
-          <SuitIcon suit={suit} className="size-4.5" />
+          <SuitIcon suit={suit} className={isTight ? 'size-4' : 'size-4.5'} />
           <span className="sr-only">{suitName(suit)} </span>
           <span className="text-base leading-5 font-bold">{crafting[suit]}</span>
         </span>

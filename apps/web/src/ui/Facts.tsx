@@ -5,7 +5,7 @@ import { useGrab } from './useDrag.ts';
 
 /** Large numbers in a row. */
 export const Facts = ({ children }: { children: ReactNode }) => (
-  <dl className="flex flex-wrap items-center gap-x-4 gap-y-0.5 text-xs">{children}</dl>
+  <dl className="flex flex-wrap items-center gap-x-4 gap-y-0.5 text-xs in-data-tight:gap-x-2">{children}</dl>
 );
 
 interface FactProps {
@@ -29,7 +29,7 @@ export function Fact({ label, title, icon, unit, children, grab }: FactProps) {
         {icon}
         <span className="text-base leading-5 font-bold tabular-nums">{children}</span>
         {unit && (
-          <span aria-hidden="true" className="text-muted">
+          <span aria-hidden="true" className="text-muted in-data-tight:hidden">
             {unit}
           </span>
         )}

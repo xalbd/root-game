@@ -126,7 +126,7 @@ function discardsTakenBy({ seats }: PlayerView): Parameters<typeof Pile>[0] | nu
 }
 
 const Label = ({ name, n }: { name: string; n: number }) => (
-  <span className="text-xs">
+  <span className="text-center text-xs in-data-[piles=five]:grid in-data-[piles=five]:text-[0.6875rem] in-data-[piles=five]:leading-tight">
     {name} <strong className="font-semibold tabular-nums">{n}</strong>
   </span>
 );
