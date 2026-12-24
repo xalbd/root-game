@@ -90,7 +90,7 @@ function cardsLeft(left: { suit: CardSuit }[]): string {
   if (left.length === 1) return '';
   if (suits.length === 1) return ` (${left.length} cards left)`;
   const counts = suits.map((suit) => `${left.filter((o) => o.suit === suit).length} ${suit}`);
-  return `. Cards left: ${counts.join(', ')}`;
+  return ` (${counts.join(', ')} left)`;
 }
 
 /** Law 7.5.2. Always asked, even before certain turmoil: a shared action may still save them. */
@@ -107,9 +107,7 @@ function resolve(c: Ctx, seat: Seat) {
     seat,
     kind: 'eyrie.decree',
     lawRef: LAW[column],
-    prompt: isHopeless
-      ? `Decree: you can't ${order}, so you fall into turmoil`
-      : `Decree: ${order}${cardsLeft(left)}`,
+    prompt: isHopeless ? `Turmoil! You can't ${order}` : `Decree: ${order}${cardsLeft(left)}`,
     options: [...orders.options, ...shared.options],
     unavailable: [...orders.unavailable, ...shared.unavailable],
     refused: refusedOrders(c, seat, column),

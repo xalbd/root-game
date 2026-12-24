@@ -53,7 +53,7 @@ describe('turmoil', () => {
   });
   test('the question doesn’t ask for what is impossible', () => {
     expect(eyrieIn('daylight', () => {}).decision().prompt).toBe(
-      "Decree: you can't recruit at a roost in any clearing, so you fall into turmoil",
+      "Turmoil! You can't recruit at a roost in any clearing",
     );
   });
   test('law 7.7.1: the score stops at zero', () => {
