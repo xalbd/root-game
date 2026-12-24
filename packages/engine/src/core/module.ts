@@ -2,6 +2,7 @@ import type { Decision, Option, Unavailable } from './decisions.ts';
 import type { FactionEvent, GameEvent, NamedHits, RemovalCause, RemovedGroup } from './events.ts';
 import type {
   CardId,
+  CardSuit,
   ClearingId,
   ClearingSuit,
   FactionId,
@@ -154,6 +155,10 @@ export interface EffectModule {
   /** For a lasting effect, in force while the card is in the play area (Law 4.1.3). */
   hooks?: Hooks;
   frames?: Handlers;
+  /** An immediate card that is shuffled into the deck instead of discarded. */
+  reshuffles?: true;
+  /** Nobody can craft two cards of the same family. In the singular, such as "Friend". */
+  family?: string;
   /** Warriors that lie on the card are kept in this box of its owner. */
   box?: string;
   /** When the card leaves the play area, whoever makes it. */
@@ -213,8 +218,8 @@ export interface Hooks {
   };
 
   /* Cards and points */
-  /** Once: the owner may spend or reveal a frog card as another suit, which discards the card that allows it. */
-  frogsAreWild?: true;
+  /** The owner may spend or reveal one card of this suit as another, once each turn, or by discarding this card. */
+  wild?: { suit: CardSuit; per: 'turn' | 'card' };
   /** What crafting an item scores, instead of the printed points (Law 7.2.3, 7.8.1). */
   itemPoints?(g: Game, self: Self, printed: number): number;
   /** Points for crafting any item, on top of the others (Law 7.2.3, 14.2.3). */
@@ -258,17 +263,21 @@ export interface Hooks {
   divertsHits?(g: Game, self: Self, b: Battle, lost: RemovedGroup[]): Diversion | null;
   /** What can absorb hits, in the order the groups must be used up (Law 9.2.7, 9.2.9.2.4). */
   absorbs?(g: Game, self: Self, b: Battle): HitTarget[][];
+  /** As defender: a matching card or the owner's own card can be spent to ambush for this many hits. */
+  ambushesFor?: number;
   /** Something the player may choose to do, once per battle (Law 4.3.2, 4.3.4). */
   battleAction?: {
     when: 'beforeRoll' | 'afterRoll';
     /** If only one side can use it. */
     side?: SideName;
+    /** The player has to, if there is anything to choose. */
+    must?: true;
     /** It can be used again and again (Law 14.7.1). */
     repeats?: true;
     /** Empty if it can't be used now. */
     options(g: Game, self: Self, b: Battle): Option[];
     /** Change `b.sides` with `addHits` and `ignoreHits`. */
-    use(c: Ctx, self: Self, b: Battle, o: Option): void;
+    use(c: Ctx, self: Self, b: Battle, o: Option, param: Json | undefined): void;
   };
 
   /** Whom the defender of somebody else's battle may enlist before the roll, or null (Law 26.5.2). */
@@ -316,10 +325,15 @@ export interface Hooks {
   onPhaseEnd?(g: Game, self: Self, phase: Phase): Trigger[];
 
   /* The owner's turn */
-  /** Something the player may choose to do, once per turn, at the start of a phase or at any time in it. */
+  /**
+   * Something the player may choose to do, once per turn, at the start of a phase or at any time in it. With `menu`
+   * they only find it among the other choices of a phase, and are never asked about it alone.
+   */
   phaseAction?: {
-    phase: Phase;
-    at: 'start' | 'any';
+    phase: Phase | 'every';
+    at: 'start' | 'any' | 'menu';
+    /** The player has to, if there is anything to choose. Only at the start. */
+    must?: true;
     /** Empty if it can't be used now. May only depend on what everyone knows, so that being asked tells nothing. */
     options(g: Game, self: Self): Option[];
     use(c: Ctx, self: Self, o: Option, param: Json | undefined): void;
@@ -395,6 +409,8 @@ export type Battle = {
   passed: Seat[];
   /** The attacker lets the defender use effects first. */
   deferred: boolean;
+  /** Hits of the ambush, if it isn't an ambush card. */
+  ambushHits?: number;
   /** Sides that have ignored their first hit (Law 14.7.7). */
   shielded?: SideName[];
   /** Hits each side has to take now, and how the ones who had a choice take them. */

@@ -11,6 +11,7 @@ import { frogEffects } from './frogs/index.ts';
 import { royalClaim } from './royalClaim.ts';
 import { sappers } from './sappers.ts';
 import { scoutingParty } from './scoutingParty.ts';
+import { squiresEffects } from './squires/index.ts';
 import { standAndDeliver } from './standAndDeliver.ts';
 import { taxCollector } from './taxCollector.ts';
 
@@ -29,5 +30,6 @@ export const effects: EffectModule[] = [
   standAndDeliver,
   taxCollector,
   ...exilesEffects,
+  ...squiresEffects,
   ...frogEffects,
 ];

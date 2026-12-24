@@ -3,6 +3,7 @@ import type { PublicLogEntry, RoomState } from '@root/protocol';
 import { useState } from 'react';
 import { factionUi } from '../factions/index.ts';
 import { pointsBySource, resultOf, wonBy } from '../lib/ending.ts';
+import { isScoring } from '../lib/goal.ts';
 import { join, type Names, playerName } from '../lib/names.ts';
 import { goToNext, playAgain } from '../lib/nextGame.ts';
 import { lookBack } from '../lib/replay.ts';
@@ -119,10 +120,10 @@ function Standing({
           {name}: <strong className="tabular-nums">{resultOf(seat, view, names)}</strong>
         </p>
         {/* Whoever plays for dominance has no score any more (Law 3.3.1). */}
-        {seat.victory.type === 'points' && (
+        {isScoring(seat) && (
           <Bar sources={sources} color={factionUi(seat.faction).color} full={view.targetScore} />
         )}
-        <Sources {...{ sources, short, isOpen }} isOver={seat.victory.type !== 'points'} />
+        <Sources {...{ sources, short, isOpen }} isOver={!isScoring(seat)} />
         {sources.length > 0 && (
           <button
             type="button"

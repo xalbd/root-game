@@ -14,6 +14,7 @@ export {
   showHand,
   spend,
   subjectCard,
+  takeFromPlay,
   takeRandomCard,
 } from './rules/cards.ts';
 export { craftCard, craftFor, craftOptions, obstacle, pieceCrafters } from './rules/craft.ts';
@@ -27,6 +28,7 @@ export {
   joinBattle,
   rolledAgainst,
 } from './rules/inBattle.ts';
+export { mayLeap, pushLeap } from './rules/leap.ts';
 export { offerEffects, sharedActions, takeShared } from './rules/phaseActions.ts';
 export {
   inClearing,
@@ -37,6 +39,6 @@ export {
   removePieces,
 } from './rules/pieces.ts';
 export * from './rules/queries.ts';
-export { type Points, score } from './rules/score.ts';
+export { isScoring, type Points, score } from './rules/score.ts';
 export { runTriggers } from './rules/triggers.ts';
 export { endPhase } from './rules/turn.ts';

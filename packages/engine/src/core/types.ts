@@ -50,7 +50,8 @@ export type ItemZone =
 /** How a seat can win. Without `points` its score marker is off the track, and it can't score (Law 3.3.1). */
 export type Victory =
   | { type: 'points' }
-  | { type: 'dominance'; card: CardId; suit: CardSuit }
+  /** With `keepsScore` the score marker stays on the track, and thirty points win too (Brazen Demagogue). */
+  | { type: 'dominance'; card: CardId; suit: CardSuit; keepsScore?: true }
   | { type: 'coalition'; card: CardId; with: Seat };
 
 export interface SeatState {
@@ -102,6 +103,11 @@ export interface TurnState {
   activated: string[];
   /** Once-per-turn effects and actions already used. */
   used: string[];
+  /**
+   * A clearing that counts as ruled by a seat until its next action is over (Silver-Tongue). `menu` and `step` are the
+   * question that this action is chosen from, and `isAsked` is set once it has been asked again.
+   */
+  treated?: { seat: Seat; at: ClearingId; menu: number; step: string; isAsked?: true };
 }
 
 export interface GameState {

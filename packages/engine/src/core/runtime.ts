@@ -4,6 +4,7 @@ import type { GameEvent } from './events.ts';
 import { evolve } from './evolve.ts';
 import type { Ctx, FrameHandler, Game, Rules } from './module.ts';
 import { nextInt, shuffled } from './rng.ts';
+import { endTreated } from './treated.ts';
 import type { CardId, Frame, GameState, Json, Seat } from './types.ts';
 
 export type StepError = 'stale' | 'not-your-decision' | 'illegal-option' | 'illegal-param';
@@ -135,6 +136,7 @@ function run(r: Run) {
     }
     if (i > MAX_FRAMES_PER_STEP) throw new Error(`rules loop in ${top(s).kind}/${top(s).step}`);
     const f = top(s);
+    endTreated(s, f);
     handler(rules, f).enter(context(r, f), f);
   }
 }

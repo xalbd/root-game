@@ -96,6 +96,8 @@ test('random players finish every game, and nothing is lost, leaked or stuck on 
     // For two of the Vagabond's characters.
     'clearingScorched',
     'pileShuffled',
+    // For Silver-Tongue.
+    'ruleTreated',
     // For the maps of the expansions.
     'ferryMoved',
     'pathOpened',
@@ -139,6 +141,7 @@ const EVENTS = new Set(
     pileShuffled: 0,
     ruinRemoved: 0,
     ruinsFilled: 0,
+    ruleTreated: 0,
     scored: 0,
     startingClearing: 0,
     turnStarted: 0,

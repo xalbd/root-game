@@ -4,9 +4,8 @@ import type { Ctx, Game } from '../../core/module.ts';
 import type { CardId, Json, Seat } from '../../core/types.ts';
 import { battleOptions, moveOptions } from '../../rules/actions.ts';
 import { discard, useHelper } from '../../rules/cards.ts';
-import { seatOf } from '../../rules/hooks.ts';
-import { frogHelper, handOf, inSupply, isOfSuit } from '../../rules/queries.ts';
-import { score } from '../../rules/score.ts';
+import { handOf, helpersOf, inSupply, isOfSuit, whyOne } from '../../rules/queries.ts';
+import { isScoring, score } from '../../rules/score.ts';
 import type { Choices } from '../choices.ts';
 import { builtOf, MINISTERS, type Minister, TUNNEL } from './board.ts';
 import { buildOptions, hasSite } from './construction.ts';
@@ -71,7 +70,7 @@ function idle(g: Game, seat: Seat, minister: Minister): string | null {
         ? null
         : 'No other squire or noble of yours has anything to do.';
     default:
-      if (seatOf(g, seat).victory.type !== 'points') return 'You no longer score points.';
+      if (!isScoring(g, seat)) return 'You no longer score points.';
       if (lordPoints(g, seat, minister) > 0) return null;
       if (minister === 'duchess') return 'Not all three tunnels are on the map.';
       return `You have no ${minister === 'baron' ? 'markets' : 'citadels'} on the map.`;
@@ -130,25 +129,28 @@ function deposits(g: Game, seat: Seat): Option[] {
   const suitOf = (card: CardId) => getCard(card).suit;
   const clash = (a: CardId, b: CardId) =>
     suitOf(a) !== suitOf(b) && suitOf(a) !== 'bird' && suitOf(b) !== 'bird';
-  const isFrog = (card: CardId) => suitOf(card) === 'frog';
-  // One frog may count as another suit, if a card allows it.
-  const frogs = frogHelper(g, seat) ? cards.filter(isFrog) : [];
-  const others = cards.filter((card) => !isFrog(card) && suitOf(card) !== 'bird');
+  // One card of each of these suits may count as another suit.
+  const wild = helpersOf(g, seat).map((x) => x.suit);
+  const isWildCard = (card: CardId) => wild.includes(suitOf(card));
+  const others = cards.filter((card) => !isWildCard(card) && suitOf(card) !== 'bird');
   const pairs = cards.flatMap((a, i) => cards.slice(i + 1).map((b) => [a, b] as const));
+  const alike = pairs.filter(([a, b]) => isWildCard(a) && suitOf(a) === suitOf(b));
   const atMost = [
     ...pairs
-      .filter(([a, b]) => clash(a, b) && !frogs.includes(a) && !frogs.includes(b))
+      .filter(([a, b]) => clash(a, b) && !isWildCard(a) && !isWildCard(b))
       .map(([a, b]) => ({ count: 1, of: [a, b], why: 'All must be of one suit, or birds.' })),
-    ...pairs
-      .filter(([a, b]) => frogs.includes(a) && frogs.includes(b))
-      .flatMap(([a, b]) =>
-        others.map((x) => ({ count: 2, of: [a, b, x], why: 'Only one frog can count as another suit.' })),
-      ),
+    ...alike.flatMap(([a, b]) => others.map((x) => ({ count: 2, of: [a, b, x], why: whyOne(suitOf(a)) }))),
+    ...alike.flatMap(([a, b]) =>
+      alike
+        .filter(([x]) => wild.indexOf(suitOf(a)) < wild.indexOf(suitOf(x)))
+        .map((two) => ({ count: 3, of: [a, b, ...two], why: whyOne(suitOf(a)) })),
+    ),
   ];
   const size = Math.max(
     ...cards.map((a) => {
-      const alike = cards.filter((b) => isOfSuit(b, suitOf(a))).length;
-      return alike + (frogs.length > 0 && !isFrog(a) && suitOf(a) !== 'bird' ? 1 : 0);
+      const fit = cards.filter((b) => isOfSuit(b, suitOf(a))).length;
+      if (suitOf(a) === 'bird') return fit;
+      return fit + wild.filter((suit) => suit !== suitOf(a) && cards.some((b) => suitOf(b) === suit)).length;
     }),
   );
   return [
@@ -160,9 +162,15 @@ function deposits(g: Game, seat: Seat): Option[] {
 }
 export function takeDeposit(c: Ctx, seat: Seat, o: Option, param: Json | undefined) {
   const cards = (param ?? o.spends) as CardId[];
-  const frog = cards.find((card) => getCard(card).suit === 'frog');
-  const suit = cards.map((card) => getCard(card).suit).find((x) => x !== 'bird' && x !== 'frog');
+  const suitOf = (card: CardId) => getCard(card).suit;
+  const plain = cards.filter((card) => suitOf(card) !== 'bird');
+  const helpers = helpersOf(c, seat);
+  const count = (card: CardId) => plain.filter((x) => suitOf(x) === suitOf(card)).length;
+  const fixed = plain.find((card) => count(card) > 1 || !helpers.some((x) => x.suit === suitOf(card)));
+  // With one card of each, the suit is that of whoever would have to be discarded otherwise.
+  const costly = plain.find((card) => helpers.some((x) => x.suit === suitOf(card) && x.per === 'card'));
+  const [suit] = [fixed, costly, plain[0]].flatMap((card) => (card ? [suitOf(card)] : []));
   for (const card of cards) discard(c, seat, card);
-  if (frog && suit) useHelper(c, seat, frog, [suit]);
+  if (suit) for (const card of plain) useHelper(c, seat, card, [suit]);
   score(c, [{ seat, points: cards.length, reason: 'the Banker' }]);
 }

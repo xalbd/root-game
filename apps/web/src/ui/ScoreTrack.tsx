@@ -1,12 +1,12 @@
 import type { FactionId, PlayerView, SeatView } from '@root/engine';
 import { factionUi } from '../factions/index.ts';
-import { goalOf } from '../lib/goal.ts';
+import { isScoring } from '../lib/goal.ts';
 import type { Names } from '../lib/names.ts';
 import { FigureShape } from './PlayerMark.tsx';
 
 /** Along the edge of the map, as printed on it. In words, every player's score is in their own panel. */
 export function ScoreTrack({ view, names }: { view: PlayerView; names: Names }) {
-  const scoring = view.seats.filter((seat) => !goalOf(seat, view, names));
+  const scoring = view.seats.filter(isScoring);
   const spaces = view.targetScore + 1;
   const spaceOf = ({ score }: SeatView) => Math.max(0, Math.min(view.targetScore, score));
   return (

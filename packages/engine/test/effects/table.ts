@@ -44,6 +44,7 @@ export const allied = (s: GameState, seat: Seat, partner: Seat) =>
   change(s, seat, { victory: { type: 'coalition', card: 'dominance-fox-1', with: partner } });
 
 /** What is left to draw, top card first. The rest of the deck is out of the game. */
+export const pulled = (s: GameState, ...cards: string[]) => pull(s, cards);
 export function stackDeck(s: GameState, ...cards: string[]) {
   pull(s, cards);
   s.deck = cards.toReversed();

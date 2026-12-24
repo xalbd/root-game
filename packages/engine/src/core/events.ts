@@ -50,7 +50,8 @@ export type GameEvent =
   | { type: 'turnStarted'; seat: Seat; number: number }
   | { type: 'phaseStarted'; seat: Seat; phase: Phase }
   | { type: 'cardMoved'; card: CardId; from: Zone; to: Zone }
-  | { type: 'deckShuffled'; order: CardId[] }
+  /** All of the new deck. The discard pile is part of it, unless it `keepsDiscard`. */
+  | { type: 'deckShuffled'; order: CardId[]; keepsDiscard?: true }
   /** Frog cards join the game (Law 16.3.4). They are shuffled into the deck next. */
   | { type: 'pondOpened'; cards: CardId[] }
   /** Cards from outside the deck, such as quests, top last. */
@@ -95,7 +96,8 @@ export type GameEvent =
   | { type: 'battleStarted'; attacker: Seat; defender: Seat; at: ClearingId }
   /** The attacker treats this seat's warriors as its own. */
   | { type: 'battleJoined'; seat: Seat; attacker: Seat; at: ClearingId; defends?: Seat }
-  | { type: 'ambushPlayed'; seat: Seat; card: CardId; foil: boolean }
+  /** `hits` if it isn't an ambush card, and deals another number (Mice-in-a-Bush). */
+  | { type: 'ambushPlayed'; seat: Seat; card: CardId; foil: boolean; hits?: number }
   | { type: 'ambushDeclined'; seat: Seat; foil: boolean }
   | {
       type: 'diceRolled';
@@ -119,6 +121,8 @@ export type GameEvent =
   | { type: 'battleEnded'; attacker: Seat; defender: Seat; at: ClearingId }
   /** Points can be negative. */
   | { type: 'scored'; seat: Seat; points: number; reason: string }
+  /** Until the end of the seat's next action (Silver-Tongue). */
+  | { type: 'ruleTreated'; seat: Seat; at: ClearingId; menu: number; step: string }
   | { type: 'victoryChanged'; seat: Seat; victory: Victory }
   | { type: 'gameWon'; winners: Seat[] }
   | { type: 'faction'; seat: Seat; event: FactionEvent };
@@ -129,7 +133,7 @@ type Redacted =
 export type PublicEvent =
   | Exclude<GameEvent, { type: Redacted }>
   | { type: 'cardMoved'; card: CardId | null; from: Zone; to: Zone }
-  | { type: 'deckShuffled' }
+  | { type: 'deckShuffled'; keepsDiscard?: true }
   | { type: 'pileFilled'; seat: Seat; pile: string; count: number; cards: CardId[] | null }
   | { type: 'pileShuffled'; seat: Seat; pile: string }
   | { type: 'handShown'; seat: Seat; to: Seat; count: number; cards: CardId[] | null }

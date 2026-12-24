@@ -3,6 +3,7 @@ import type { GameState, Seat } from '../core/types.ts';
 import { meetsGoal } from '../rules/dominance.ts';
 import { seatOf } from '../rules/hooks.ts';
 import { clearingsOf, rulerOf } from '../rules/queries.ts';
+import { isScoring } from '../rules/score.ts';
 
 const WARRIOR = 0.25;
 const BUILDING = 1.2;
@@ -29,10 +30,11 @@ function towardsWinning(g: Game, seat: Seat, isOwn: boolean): number {
   // Both win together (Law 9.2.8), whatever their own points say.
   if (victory.type === 'coalition') return seatOf(g, victory.with).score - 6;
   if (victory.type === 'points') return score + leading(score);
-  if (!meetsGoal(g, seat)) return OPEN_GOAL;
+  const points = isScoring(g, seat) ? score + leading(score) : 0;
+  if (!meetsGoal(g, seat)) return points + OPEN_GOAL;
   if (!isOwn) return HELD_BY_ANOTHER;
   const ahead = Math.max(...g.s.seats.filter((_, x) => x !== seat).map((x) => x.score));
-  return Math.max(OPEN_GOAL + 1, ahead - LAST_RESORT);
+  return Math.max(points + OPEN_GOAL + 1, ahead - LAST_RESORT);
 }
 
 /** How well a seat stands, in victory points. A rough guess from what lies on the table, the same for every faction. */

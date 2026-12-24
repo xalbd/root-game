@@ -1,6 +1,6 @@
 import type { PlayerView, Seat, SeatView } from '@root/engine';
 import { seatSpot } from '../lib/drop.ts';
-import { goalOf } from '../lib/goal.ts';
+import { goalOf, isScoring } from '../lib/goal.ts';
 import { count, type Names } from '../lib/names.ts';
 import { PlayerMark } from './PlayerMark.tsx';
 import { useDrop } from './useDrag.ts';
@@ -26,7 +26,7 @@ export function ScoreStrip({ view, names, onOpen }: Props) {
 
 function Score({ seat, view, names, onOpen }: Props & { seat: SeatView }) {
   const drop = useDrop(seatSpot(seat.seat));
-  const goal = goalOf(seat, view, names);
+  const goal = isScoring(seat) ? null : goalOf(seat, view, names);
   const isAwaited = view.waitingOn.some((w) => w.seat === seat.seat);
   const name = names.seat(seat.seat);
   const score = goal ? `${goal.short} ${goal.progress}` : count(seat.score, 'point');

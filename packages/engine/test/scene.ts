@@ -47,11 +47,13 @@ const stubWorld: World = { rules: sceneRules, game: stubGame };
 /** The Autumn map with the base deck and the effects of the app. */
 export const autumnWorld: World = { rules: withLab(realCardRules), game: autumnGame };
 
-/** The same with the Exiles and Partisans deck. */
-export const exilesWorld: World = {
+/** The same with another deck. */
+const worldWith = (deck: string): World => ({
   rules: autumnWorld.rules,
-  game: (factions) => autumnGame(factions, 1, { ...STANDARD, deck: 'exiles' }),
-};
+  game: (factions) => autumnGame(factions, 1, { ...STANDARD, deck }),
+});
+export const exilesWorld = worldWith('exiles');
+export const squiresWorld = worldWith('squires');
 
 export class Scene {
   state: GameState;

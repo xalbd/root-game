@@ -63,6 +63,18 @@ test('says how the game was won', () => {
   expect(wonBy(together, names)).toBe('With 30 points');
 });
 
+test('someone who kept their score shows what they won by', () => {
+  const names = { seat: () => 'Bob' } as unknown as Names;
+  const both = { type: 'dominance', card: 'dominance-fox', suit: 'fox', keepsScore: true } as const;
+  const end = (score: number, winners: number[]) => {
+    const view = { ...ended([{ score, victory: both }], winners), targetScore: 30 };
+    return [resultOf(view.seats[0] as never, view, names), wonBy(view, names)];
+  };
+  expect(end(31, [0])).toEqual(['31', 'With 31 points']);
+  expect(end(12, [0])).toEqual(['0 of 3 fox clearings', 'By dominance (Fox)']);
+  expect(end(12, [])[0]).toBe('12');
+});
+
 test('someone who played for dominance has no score', () => {
   const names = { seat: () => 'Bob' } as unknown as Names;
   const fox = { type: 'dominance', card: 'dominance-fox', suit: 'fox' } as const;

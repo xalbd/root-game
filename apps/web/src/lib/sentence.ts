@@ -18,7 +18,9 @@ export function sentence(e: PublicEvent, names: Names, previous?: PublicEvent): 
       return cardSentence(e, names);
     case 'deckShuffled':
       // The deck that the frog cards go into, which the line before says.
-      return previous?.type === 'pondOpened' ? null : 'The discarded cards were shuffled into a new deck.';
+      return previous?.type === 'pondOpened' || e.keepsDiscard
+        ? null
+        : 'The discarded cards were shuffled into a new deck.';
     case 'pondOpened':
       return `The ${e.cards.length} frog cards were shuffled into the deck.`;
     case 'pileShuffled':
@@ -89,7 +91,7 @@ export function sentence(e: PublicEvent, names: Names, previous?: PublicEvent): 
     case 'ambushPlayed':
       return e.foil
         ? `${seat(e.seat)} foiled the ambush with ${card(e.card)}.`
-        : `${seat(e.seat)} ambushed with ${card(e.card)}.`;
+        : `${seat(e.seat)} ambushed with ${card(e.card)}${e.hits === undefined ? '' : `, for ${count(e.hits, 'hit')}`}.`;
     case 'ambushDeclined':
       return e.foil ? `${seat(e.seat)} did not foil the ambush.` : `${seat(e.seat)} played no ambush.`;
     case 'diceRolled': {
@@ -112,10 +114,14 @@ export function sentence(e: PublicEvent, names: Names, previous?: PublicEvent): 
       return e.points < 0
         ? `${seat(e.seat)} lost ${count(-e.points, 'point')} to ${e.reason}.`
         : `${seat(e.seat)} scored ${count(e.points, 'point')} for ${e.reason}${e.reason.endsWith('!') ? '' : '.'}`;
+    case 'ruleTreated':
+      return `${clearing(e.at)} counts as ruled by ${seat(e.seat)} during their next action.`;
     case 'victoryChanged':
       return e.victory.type === 'coalition'
         ? `${seat(e.seat)} formed a coalition with ${seat(e.victory.with)}.`
-        : `${seat(e.seat)} no longer scores points, and wins by dominance.`;
+        : e.victory.type === 'dominance' && e.victory.keepsScore
+          ? `${seat(e.seat)} can now win by dominance too, and still scores points.`
+          : `${seat(e.seat)} no longer scores points, and wins by dominance.`;
     case 'pathOpened': {
       const [a = '', b = ''] = e.path.split('-');
       return `${seat(e.seat)} opened the path between ${clearing(a)} and ${clearing(b)}.`;
@@ -340,6 +346,10 @@ function cardSentence(
       if (from.zone === 'discard') return `${seat(to.seat)} took ${what} from the discard pile.`;
       if (from.zone === 'pond') return `${seat(to.seat)} took ${what} from the Pond.`;
       if (from.zone === 'available') return `${seat(to.seat)} took ${what} from beside the map.`;
+      if (from.zone === 'play')
+        return from.seat === to.seat
+          ? `${seat(to.seat)} returned ${what} to their hand.`
+          : `${seat(to.seat)} took the crafted card ${what} from ${seat(from.seat)}.`;
       if (from.zone === 'pile' && from.seat === to.seat) return `${seat(to.seat)} took back ${what}.`;
       return `${seat(to.seat)} drew ${what}.${id === null || factionUi(names.faction(to.seat)).openHand ? '' : ' Only you see which.'}`;
     case 'play':
@@ -362,7 +372,9 @@ function cardSentence(
     }
     case 'deck':
       return 'seat' in from
-        ? `${seat(from.seat)} returned ${what} to the deck.`
+        ? from.zone === 'play'
+          ? `${seat(from.seat)} shuffled ${what} into the deck.`
+          : `${seat(from.seat)} returned ${what} to the deck.`
         : `${upper(what)} was returned to the deck.`;
     case 'discard':
     case 'pond':

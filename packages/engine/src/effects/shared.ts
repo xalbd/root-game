@@ -1,9 +1,9 @@
 import type { Option } from '../core/decisions.ts';
 import type { Ctx, Game, Self } from '../core/module.ts';
 import type { CardId, Seat } from '../core/types.ts';
-import { discard } from '../kit.ts';
+import { discard, takeFromPlay } from '../kit.ts';
 
-function cardOf({ card }: Self): CardId {
+export function cardOf({ card }: Self): CardId {
   if (card === null) throw new Error('this effect belongs to no card');
   return card;
 }
@@ -17,6 +17,8 @@ export const discardOption = (self: Self, label: string): Option => ({
 });
 export const discardSelf = (c: Ctx, self: Self) =>
   discard(c, self.seat, cardOf(self), { zone: 'play', seat: self.seat });
+
+export const returnSelf = (c: Ctx, self: Self) => takeFromPlay(c, self.seat, cardOf(self));
 
 /** One option per player. The label is read with the player's name after it. */
 export const seatOptions = (seats: Seat[], label: string): Option[] =>

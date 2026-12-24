@@ -2,12 +2,21 @@ import { getCard } from '../content/index.ts';
 import type { Option } from '../core/decisions.ts';
 import type { RemovedGroup } from '../core/events.ts';
 import type { Battle, Ctx, Fled, FrameHandler, SideName } from '../core/module.ts';
-import type { Frame, Seat } from '../core/types.ts';
+import type { CardId, Frame, Seat } from '../core/types.ts';
 import { askWhereTo, banish } from './banish.ts';
 import { answerBattleAction, askForBattleAction } from './battleActions.ts';
-import { ASKED_ANYWAY, askForCard, discard, subjectCard, useHelper } from './cards.ts';
+import {
+  ASKED_ANYWAY,
+  askForCard,
+  consequence,
+  discard,
+  helperNote,
+  spend,
+  subjectCard,
+  useHelper,
+} from './cards.ts';
 import { absorbers, assign, losses } from './hits.ts';
-import { allSources } from './hooks.ts';
+import { allSources, first, sourcesOf } from './hooks.ts';
 import {
   addHits,
   attackersRemain,
@@ -24,7 +33,7 @@ import {
   whatStopsRolled,
 } from './inBattle.ts';
 import { inClearing, movePieces, removePieces } from './pieces.ts';
-import { suitsOf } from './queries.ts';
+import { handOf, matchesClearing, suitsOf } from './queries.ts';
 import { runTriggers } from './triggers.ts';
 
 const data = (f: Frame) => f.data as Battle;
@@ -51,7 +60,7 @@ export const battle: FrameHandler = {
       case 'foil': // 4.3.1.1
         return askForAmbush(c, b, attacker, true) ? undefined : c.goto('ambushHits');
       case 'ambushHits': // 4.3.1.2
-        b.incoming = { attacker: 2 - (shield(c, b, 'attacker') ? 1 : 0), defender: 0 };
+        b.incoming = { attacker: (b.ambushHits ?? 2) - (shield(c, b, 'attacker') ? 1 : 0), defender: 0 };
         return takeHits(c, b, 'afterAmbush');
       case 'afterAmbush':
         // Its own step, because effects such as Field Hospitals resolve before this check.
@@ -92,25 +101,50 @@ export const battle: FrameHandler = {
         c.goto('end');
         return banish(c, b, o);
       case 'battle.effect':
-        return answerBattleAction(c, b, d.seat, o);
+        return answerBattleAction(c, b, d.seat, o, param);
       default:
         return answerAmbush(c, f, d.seat, o);
     }
   },
 };
 
+/** Cards that aren't ambushes, but do as one for fewer hits: any that match, or the crafted card that allows it. */
+function smallAmbushes(c: Ctx, b: Battle, seat: Seat): Option[] {
+  return sourcesOf(c, seat).flatMap(({ hooks: { ambushesFor }, self: { card: own } }) => {
+    if (!ambushesFor || !own) return [];
+    const cards = handOf(c, seat).filter(
+      (card) => matchesClearing(c, card, b.at) && !isAmbushAt(c, card, b.at),
+    );
+    const verb = (card: CardId) =>
+      `Spend ${getCard(card).name} to deal ${ambushesFor === 1 ? '1 hit' : `${ambushesFor} hits`}`;
+    return [own, ...cards].map((card) => ({
+      id: `spring:${card}`,
+      action: 'spring',
+      label: verb(card),
+      subject: { type: 'card', card },
+      from: { at: card === own ? 'play' : 'hand', seat },
+      to: { at: 'discard' },
+      ...consequence(helperNote(c, seat, card, suitsOf(c, b.at))),
+    }));
+  });
+}
+
 function askForAmbush(c: Ctx, b: Battle, seat: Seat, foil: boolean): boolean {
+  const more = foil ? [] : smallAmbushes(c, b, seat);
   return askForCard(c, {
     seat,
     kind: foil ? 'battle.foil' : 'battle.ambush',
     lawRef: foil ? '4.3.1.1' : '4.3.1',
     prompt: foil
       ? 'You were ambushed. Foil it with an ambush of your own?'
-      : 'You are being attacked. Play an ambush?',
+      : more.length > 0
+        ? 'You are being attacked. Play an ambush card for 2 hits, or spend a card that matches for 1?'
+        : 'You are being attacked. Play an ambush?',
     action: 'ambush',
     verb: 'Play',
     to: { zone: 'discard' },
     fits: (card) => isAmbushAt(c, card, b.at),
+    more,
     decline: foil ? 'Take the hits' : 'No ambush',
     none: `You have no ambush card matching this clearing's suit. ${ASKED_ANYWAY}`,
   });
@@ -123,6 +157,14 @@ function answerAmbush(c: Ctx, f: Frame, seat: Seat, o: Option) {
     return c.goto(foil ? 'ambushHits' : 'beforeRoll');
   }
   const card = subjectCard(o);
+  if (o.action === 'spring') {
+    const b = data(f);
+    const hits = first(c, seat, (h) => h.ambushesFor) ?? 0;
+    b.ambushHits = hits;
+    c.emit({ type: 'ambushPlayed', seat, card, foil, hits });
+    spend(c, seat, card, suitsOf(c, b.at), { zone: o.from?.at === 'play' ? 'play' : 'hand', seat });
+    return c.goto('foil');
+  }
   c.emit({ type: 'ambushPlayed', seat, card, foil });
   const info = getCard(card);
   if (info.kind === 'ambush' && info.sinks && c.s.pond)

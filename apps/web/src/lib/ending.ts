@@ -1,6 +1,6 @@
 import type { PlayerView, Seat, SeatView } from '@root/engine';
 import type { PublicLogEntry } from '@root/protocol';
-import { goalOf } from './goal.ts';
+import { goalOf, isScoring } from './goal.ts';
 import { undoneVersions } from './log.ts';
 import type { Names } from './names.ts';
 
@@ -18,7 +18,9 @@ export function pointsBySource(log: PublicLogEntry[], seat: Seat): { source: str
 /** What a player ended with. Someone who plays for dominance has no score any more (Law 3.3.1). */
 export function resultOf(seat: SeatView, view: PlayerView, names: Names): string {
   const goal = goalOf(seat, view, names);
-  if (!goal) return `${seat.score}`;
+  const won = view.winners.includes(seat.seat);
+  // Whoever has a score and a goal shows what they won by.
+  if (!goal || (isScoring(seat) && (!won || seat.score >= view.targetScore))) return `${seat.score}`;
   if (seat.victory.type !== 'dominance') return goal.short;
   const { suit } = seat.victory;
   const what =
@@ -30,9 +32,11 @@ export function resultOf(seat: SeatView, view: PlayerView, names: Names): string
 /** How the game was won: by points, or by a dominance card, perhaps with an ally. */
 export function wonBy(view: PlayerView, names: Names): string {
   const winners = view.seats.filter((s) => view.winners.includes(s.seat));
-  const dominant = winners.find((s) => s.victory.type === 'dominance');
+  const dominant = winners.find(
+    (s) => s.victory.type === 'dominance' && !(isScoring(s) && s.score >= view.targetScore),
+  );
   if (!dominant) {
-    const scorer = winners.find((s) => s.victory.type === 'points');
+    const scorer = winners.find(isScoring);
     return `With ${scorer?.score ?? 0} points`;
   }
   const goal = goalOf(dominant, view, names);

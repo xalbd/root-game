@@ -146,8 +146,10 @@ function Brief({ battle, names, you }: { battle: LoggedBattle; names: Names; you
 /** Why somebody loses pieces before any dice are rolled (Law 4.3.1). */
 function ambushText({ ambush, attacker }: LoggedBattle, to: Names): string {
   if (!ambush) return '';
-  const effect = ambush.isFoiled ? `, but ${to.seat(attacker)} cancelled it` : ': 2 hits';
-  return spoken(`${to.seat(ambush.by)} played an ambush${effect}`);
+  const effect = ambush.isFoiled
+    ? `, but ${to.seat(attacker)} cancelled it`
+    : `: ${count(ambush.hits, 'hit')}`;
+  return spoken(`${to.seat(ambush.by)} ${ambush.hits === 2 ? 'played an ambush' : 'ambushed'}${effect}`);
 }
 
 /** "lost 2 warriors and a sawmill", or nothing. */

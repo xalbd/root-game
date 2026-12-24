@@ -19,7 +19,7 @@ export interface LoggedBattle {
   /** What gave the defender the higher roll, by its name. */
   swappedBy: string | null;
   /** Who played one, and whether an ambush of the attacker cancelled it (Law 4.3.1). */
-  ambush: { by: Seat; isFoiled: boolean } | null;
+  ambush: { by: Seat; isFoiled: boolean; hits: number } | null;
   events: PublicEvent[];
   isOver: boolean;
   /** The version it started with, which tells it from any other. */
@@ -64,7 +64,11 @@ export function latestBattle(played: PublicLogEntry[]): LoggedBattle | null {
     swappedBy: rolled?.swappedBy ?? null,
     ambush:
       ambush?.type === 'ambushPlayed'
-        ? { by: ambush.seat, isFoiled: during.some((e) => e.type === 'ambushPlayed' && e.foil) }
+        ? {
+            by: ambush.seat,
+            isFoiled: during.some((e) => e.type === 'ambushPlayed' && e.foil),
+            hits: ambush.hits ?? 2,
+          }
         : null,
     events: during,
     isOver,

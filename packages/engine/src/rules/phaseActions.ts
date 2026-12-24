@@ -7,20 +7,25 @@ import { allSources, sourcesOf } from './hooks.ts';
 import { openings, takeOpening } from './terrain.ts';
 
 /** What works at the start of the phase only, at any time in it, or both. */
-type When = readonly ('start' | 'any')[];
+type When = readonly ('start' | 'any' | 'menu')[];
 
 function usable(g: Game, seat: Seat, when: When): Usable[] {
   return sourcesOf(g, seat).flatMap(({ hooks, self }) => {
     const action = hooks.phaseAction;
-    if (action?.phase !== g.s.turn.phase || !when.includes(action.at)) return [];
+    if (!action || !when.includes(action.at)) return [];
+    if (action.phase !== 'every' && action.phase !== g.s.turn.phase) return [];
     const u = own(self, action.options(g, self));
     return u.options.length > 0 && !g.s.turn.used.includes(u.key) ? [u] : [];
   });
 }
+const mustUse = (g: Game, seat: Seat): Usable[] =>
+  usable(g, seat, ['start']).filter(({ self }) =>
+    sourcesOf(g, seat).some((x) => x.self.card === self.card && x.hooks.phaseAction?.must),
+  );
 const phaseOptions = (g: Game, seat: Seat, when: When): Option[] => usable(g, seat, when).flatMap(ownOptions);
 
 /** Carry out a choice from `phaseOptions`. Returns when it was used, or null if it isn't one of those. */
-function usePhaseOption(c: Ctx, seat: Seat, o: Option, param: Json | undefined): 'start' | 'any' | null {
+function usePhaseOption(c: Ctx, seat: Seat, o: Option, param: Json | undefined): When[number] | null {
   for (const { hooks, self } of sourcesOf(c, seat)) {
     const action = hooks.phaseAction;
     if (!action || !o.id.startsWith(`use:${own(self, []).key}:`)) continue;
@@ -51,7 +56,7 @@ export function sharedActions(
     : othersOf(g, seat).flatMap(({ hooks, self }) => hooks.forOthers?.options(g, self, seat) ?? []);
   return {
     options: [
-      ...phaseOptions(g, seat, ['any']),
+      ...phaseOptions(g, seat, ['any', 'menu']),
       ...dominance,
       ...paths.options,
       ...others.flatMap((x) => x.options),
@@ -86,15 +91,22 @@ export const offer: FrameHandler = {
   enter(c, f) {
     const { seat, phase } = c.s.turn;
     const { at, when } = f.data as Offer;
-    const options = phaseOptions(c, seat, when);
-    if (options.length === 0) return c.pop();
+    const musts = when.includes('start') ? mustUse(c, seat) : [];
+    // What the player has to do keeps them at the start, where they choose the order.
+    const options = phaseOptions(c, seat, musts.length > 0 ? ['start'] : when);
+    const [only, another] = options;
+    if (!only) return c.pop();
+    if (musts.length > 0 && !another && !only.param) return void usePhaseOption(c, seat, only, undefined);
     const name = `${phase[0]?.toUpperCase()}${phase.slice(1)}`;
     c.ask({
       seat,
       kind: 'turn.effect',
       lawRef: '1.4.1',
       prompt: `Use an effect at the ${at} of ${name}?`,
-      options: [...options, { id: 'continue', action: 'continue', label: 'Continue' }],
+      options: [
+        ...options,
+        ...(musts.length > 0 ? [] : [{ id: 'continue', action: 'continue', label: 'Continue' }]),
+      ],
       unavailable: [],
     });
   },
