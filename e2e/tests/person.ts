@@ -32,8 +32,8 @@ export class Person {
     page.on('request', (r) => this.urls.push(r.url()));
     page.on('requestfailed', (r) => {
       const why = r.failure()?.errorText ?? '';
-      // Leaving a page stops the pictures that are still on their way.
-      if (/abort/i.test(why) && r.resourceType() === 'image') return;
+      // Leaving a page stops the pictures and fonts that are still on their way.
+      if (/abort/i.test(why) && /^(image|font)$/.test(r.resourceType())) return;
       this.problems.push(`failed: ${r.url()} ${why}`);
     });
     page.on('response', (r) => {
