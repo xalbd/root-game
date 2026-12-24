@@ -812,7 +812,8 @@ svg:not([data-in-forests]) > g > .forest-names {
   /* The board gets what it can use, and the hand is as wide as the column above it. */
   .own-place {
     display: grid;
-    grid-template-columns: minmax(0, 74rem) minmax(clamp(15rem, 23vw, 20rem), 1fr);
+    --hand: clamp(15rem, 23vw, 20rem);
+    grid-template-columns: minmax(0, 74rem) minmax(var(--hand), 1fr);
     gap: 0.625rem;
     min-height: 0;
   }
@@ -946,8 +947,9 @@ svg:not([data-in-forests]) > g > .forest-names {
   visibility: hidden;
 }
 @media (width >= 64rem) {
+  /* Smaller in a full hand, so that enough of each card is in sight to click it. */
   .hand-cards {
-    --card: 8.5rem;
+    --card: clamp(5.5rem, var(--hand, 20rem) - 1rem - (var(--cards) - 1) * 1.7rem, 8.5rem);
   }
   .hand-card {
     rotate: var(--lean);
@@ -964,7 +966,7 @@ svg:not([data-in-forests]) > g > .forest-names {
   }
   /* Below tabs, which are higher than the title. */
   .hand-cards-low {
-    --card: 8.3rem;
+    --card: clamp(5.5rem, var(--hand, 20rem) - 1rem - (var(--cards) - 1) * 1.7rem, 8.3rem);
   }
 }
 @media (hover: hover) {

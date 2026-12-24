@@ -80,6 +80,7 @@ React, Tailwind and an SVG board. The server's `PlayerView` is the only source o
   When the boards don't fit, `ui/useTight.ts` shortens the names of crafted cards (or shows pictures, if there are many), then makes everything smaller.
 - The bar on top asks the question. `ui/Question.tsx` beside the map starts with where to click.
 - `ui/GameOver.tsx` has to fit beside the map with four players on a small laptop; `vagabond.spec.ts` checks it.
+- `ui/boardGeometry.ts` lays out every map, on `mapFor(view.mapId, view.terrain)`. Rivers and lakes are in `ui/boardWater.ts`, what lies on only some maps in `ui/Ground.tsx`, `ui/Landmarks.tsx` and `ui/PathMarkers.tsx`, and what sets a map apart in `lib/maps.ts`.
 - `ui/boardGeometry.ts` decides where each army stands in a clearing and how large. `ui/Movable.tsx` draws its pile and number.
   On the table, warriors and pawns are the wooden pieces of `ui/Wooden.tsx`, drawn after the real ones. They also stand on the start page (`ui/TitleScene.tsx`) and in the lobby. Beside names and in
   the log a player is their official figure (`ui/PlayerMark.tsx`).
