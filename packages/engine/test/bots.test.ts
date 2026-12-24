@@ -52,6 +52,14 @@ const VAGABOND_TABLES: FactionId[][] = [
   ['eyrie', 'vagabond', 'alliance'],
   ['marquise', 'eyrie', 'alliance', 'vagabond'],
 ];
+const CULT_TABLES: FactionId[][] = [
+  ['cult', 'marquise'],
+  ['eyrie', 'cult'],
+  ['cult', 'birds'],
+  ['mice', 'cult', 'cats'],
+  ['cult', 'alliance', 'vagabond'],
+  ['marquise', 'eyrie', 'vagabond', 'cult'],
+];
 const GAMES = 10;
 const MAX_STEPS = 4000;
 
@@ -241,6 +249,22 @@ test('so do they with the Vagabond', () => {
     'vagabond.slip',
   ]);
   for (const e of ['ruinRemoved', 'victoryChanged', 'itemsChanged']) expect(events).toContain(e);
+}, 60_000);
+
+test('so do they with the Lizard Cult', () => {
+  const kinds = new Set<string>();
+  const seen = new Set<string>();
+  for (const factions of CULT_TABLES) {
+    for (let seed = 1; seed <= 4; seed++) {
+      const on = (_s: GameState, events: GameEvent[]) => {
+        for (const e of events) if (e.type === 'named') seen.add(e.name);
+      };
+      const game = playBots(realCardRules, autumnGame(factions, seed), seed, MAX_STEPS, { on });
+      for (const k of game.kinds) kinds.add(k);
+    }
+  }
+  expect(kinds).toContain('cult.crusade');
+  for (const x of ['Crusade', 'Convert', 'Sanctify', 'Fear of the Faithful']) expect(seen).toContain(x);
 }, 60_000);
 
 test('so do players of the practice faction', () => {

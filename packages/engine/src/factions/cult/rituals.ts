@@ -106,8 +106,7 @@ function scorings(g: Game, seat: Seat, scored: Suit[]): Choices {
   const options = handOf(g, seat).flatMap((card): Option[] => {
     const { suit, name } = getCard(card);
     if (suit === 'bird' || scored.includes(suit)) return [];
-    const points = ritualPoints(g, seat, suit);
-    if (points === 0) return [];
+    if (gardensOf(g, seat, suit) === 0) return [];
     return [
       {
         id: `ritual:${card}`,
@@ -116,7 +115,8 @@ function scorings(g: Game, seat: Seat, scored: Suit[]): Choices {
         subject: { type: 'card', card },
         from: { at: 'hand', seat },
         to: { at: 'discard' },
-        points,
+        // With one garden it scores nothing, but the card still joins the Lost Souls.
+        points: ritualPoints(g, seat, suit),
       },
     ];
   });
@@ -127,9 +127,7 @@ function scorings(g: Game, seat: Seat, scored: Suit[]): Choices {
     });
     const why = held.some((suit) => scored.includes(suit))
       ? 'You can score each suit once per turn.'
-      : held.some((suit) => gardensOf(g, seat, suit) > 0)
-        ? 'You need at least 2 gardens of a suit to score points for it.'
-        : 'You have no card that matches your gardens on the map. Birds are not wild here.';
+      : 'You have no card that matches your gardens on the map. Birds are not wild here.';
     return unavailable('ritual', why, '10.5.3');
   });
 }
