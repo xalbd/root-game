@@ -21,7 +21,7 @@ export const setup: FrameHandler = {
         return c.goto('corner', { seat, left: relics.slice(forests.length) } satisfies Setting);
       }
       case 'corner':
-        return pick(c, seat, startingCorners(c), {
+        return pick(c, seat, startingCorners(c, seat), {
           kind: 'keepers.corner',
           prompt: 'Choose the corner where your first four warriors start.',
         });

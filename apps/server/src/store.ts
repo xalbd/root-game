@@ -23,6 +23,7 @@ interface Meta {
   map?: Room['map'];
   deck?: Room['deck'];
   landmarks?: Room['landmarks'];
+  hirelings?: Room['hirelings'];
   nextPlayerId: number;
   rejoins: Room['rejoins'];
   nextRejoinId: number;
@@ -46,6 +47,7 @@ export function loadRoom(sql: SqlStorage): Room | null {
     map,
     deck,
     landmarks,
+    hirelings,
     nextPlayerId,
     rejoins,
     nextRejoinId,
@@ -62,6 +64,7 @@ export function loadRoom(sql: SqlStorage): Room | null {
     map,
     deck,
     landmarks,
+    hirelings,
     nextPlayerId,
     rejoins: readOnly ? [] : rejoins,
     nextRejoinId,
@@ -110,6 +113,7 @@ export function saveRoom(storage: DurableObjectStorage, prev: Room | null, next:
       map: next.map,
       deck: next.deck,
       landmarks: next.landmarks,
+      hirelings: next.hirelings,
       nextPlayerId: next.nextPlayerId,
       rejoins: next.rejoins,
       nextRejoinId: next.nextRejoinId,

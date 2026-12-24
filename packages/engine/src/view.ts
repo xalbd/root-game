@@ -1,9 +1,10 @@
 import { findCard, getClearing } from './content/index.ts';
 import { championsOf } from './core/champions.ts';
 import type { FactionEvent, GameEvent, PublicEvent } from './core/events.ts';
+import { hirelingIn, hirelingSeats, moduleOf } from './core/hirelings.ts';
 import type { BattleSide, FactionModule, Game, Rules } from './core/module.ts';
-import type { BattleView, PieceView, PlayerView, SeatView } from './core/playerView.ts';
-import type { CardId, ClearingId, FactionId, GameState, Seat, Zone } from './core/types.ts';
+import type { BattleView, HirelingView, PieceView, PlayerView, SeatView } from './core/playerView.ts';
+import type { CardId, ClearingId, GameState, Seat, Zone } from './core/types.ts';
 import { rules as appRules } from './game.ts';
 import { activatedAt, craftingPower, isAtForge } from './rules/craft.ts';
 import { factionOf } from './rules/hooks.ts';
@@ -80,9 +81,10 @@ export function viewFor(s: GameState, viewer: Seat | null, rules: Rules = appRul
     waitingOn: s.pending.map(({ seat, kind, lawRef }) => ({ seat, kind, lawRef })),
     decisions: s.pending
       .filter((p) => p.seat === viewer)
-      .map(({ id, seat, kind, lawRef, prompt, options, unavailable, refused }) => ({
+      .map(({ id, seat, as, kind, lawRef, prompt, options, unavailable, refused }) => ({
         id,
         seat,
+        ...(as !== undefined && { as }),
         kind,
         lawRef,
         prompt,
@@ -91,6 +93,10 @@ export function viewFor(s: GameState, viewer: Seat | null, rules: Rules = appRul
         ...(refused ? { refused } : {}),
       })),
     winners: [...s.winners],
+    ...(s.hirelings && {
+      hirelings: hirelingSeats(s).map((seat) => hirelingView(g, seat)),
+      hiring: { markers: [...(s.hiring?.markers ?? [])], earned: { ...s.hiring?.earned } },
+    }),
   };
 }
 
@@ -158,6 +164,22 @@ function seatView(g: Game, seat: Seat, viewer: Seat | null, clearingsRuled: numb
   };
 }
 
+function hirelingView(g: Game, seat: Seat): HirelingView {
+  const h = hirelingIn(g.s, seat);
+  if (!h) throw new Error(`no hireling at ${seat}`);
+  const { id, controller, left, state } = h;
+  return {
+    seat,
+    id,
+    controller,
+    left,
+    supply: { ...state.supply },
+    boxed: state.boxed,
+    items: state.items.map(({ id, item, exhausted, damaged }) => ({ id, item, exhausted, damaged })),
+    summary: factionOf(g, seat).summary(g, seat),
+  };
+}
+
 function battleView(g: Game): BattleView | null {
   const b = battleIn(g);
   if (!b) return null;
@@ -197,15 +219,14 @@ function seesPile(module: FactionModule, name: string, isOwner: boolean): boolea
  * throws rather than passing an unknown event through.
  */
 export function redactEvent(
-  s: { setup: { factions: FactionId[] } },
+  s: Pick<GameState, 'setup' | 'hirelings'>,
   e: GameEvent,
   viewer: Seat | null,
   rules: Rules = appRules,
 ): PublicEvent {
   const moduleAt = (seat: Seat): FactionModule => {
-    const module = rules.factions[s.setup.factions[seat] ?? ''];
-    if (!module) throw new Error(`no faction for seat ${seat}`);
-    return module;
+    const { factions } = s.setup;
+    return moduleOf(rules, { faction: factions[seat] ?? s.hirelings?.[seat - factions.length]?.id ?? '' });
   };
   const sees = (z: Zone): boolean => {
     switch (z.zone) {
@@ -292,6 +313,9 @@ export function redactEvent(
     case 'scored':
     case 'victoryChanged':
     case 'gameWon':
+    case 'hirelingEarned':
+    case 'hirelingHired':
+    case 'hirelingTired':
       return e;
     default:
       e satisfies never;

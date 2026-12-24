@@ -3,6 +3,7 @@ import type { ClearingId, Seat } from '../../core/types.ts';
 import { inClearing, placePieces } from '../../rules/pieces.ts';
 import { adjacentTo, canPlace, clearingsOf, cornersOf, inSupply, oppositeOf } from '../../rules/queries.ts';
 import { because, cannotPlace, refusedPlaces } from '../../rules/refusals.ts';
+import { garrison, openCorners } from '../corners.ts';
 import { BUILDING_COUNT, BUILDINGS, keepOf } from './board.ts';
 
 /** Law 6.3. */
@@ -54,7 +55,7 @@ function askForKeep(c: Ctx, seat: Seat) {
     kind: 'marquise.keep',
     lawRef: '6.3.2',
     prompt: 'Choose a corner for your keep. You get a warrior everywhere except in the opposite corner.',
-    options: cornersOf(c).map((at) => ({
+    options: openCorners(c, seat).map((at) => ({
       id: `keep:${at}`,
       action: 'placeKeep',
       label: 'Place the keep',
@@ -64,7 +65,9 @@ function askForKeep(c: Ctx, seat: Seat) {
     })),
     unavailable: [],
     refused: refusedPlaces(c, 'placeKeep', 'keep', (at) =>
-      cornersOf(c).includes(at) ? null : because('The keep goes in a corner clearing.', '6.3.2'),
+      cornersOf(c).includes(at)
+        ? cannotPlace(c, seat, 'keep', at)
+        : because('The keep goes in a corner clearing.', '6.3.2'),
     ),
   });
 }
@@ -74,5 +77,10 @@ function placeKeep(c: Ctx, seat: Seat, home: ClearingId) {
   placePieces(c, seat, 'keep', home);
   // 6.3.3
   const opposite = oppositeOf(c, home);
-  for (const at of clearingsOf(c)) if (at !== opposite) placePieces(c, seat, 'warrior', at);
+  garrison(
+    c,
+    seat,
+    clearingsOf(c).filter((at) => at !== opposite),
+    1,
+  );
 }

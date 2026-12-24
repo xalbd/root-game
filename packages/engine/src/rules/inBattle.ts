@@ -1,6 +1,7 @@
 import { getCard } from '../content/index.ts';
 import type { BattleForecast } from '../core/decisions.ts';
 import type { NamedHits } from '../core/events.ts';
+import { isHireling } from '../core/hirelings.ts';
 import type { Battle, BattleSide, Ctx, Game, SideName } from '../core/module.ts';
 import type { CardId, ClearingId, GameState, Seat } from '../core/types.ts';
 import { allSources, factionOf, first, some, sourcesOf } from './hooks.ts';
@@ -53,7 +54,7 @@ const maxDealt = (g: Game, b: Battle, side: SideName): number =>
   );
 /** Law 26.5.2: everybody the defender may enlist, until one of them is. */
 export const enlistable = (g: Game, b: Battle) =>
-  b.enlisted
+  b.enlisted || isHireling(g.s, b.defender)
     ? []
     : allSources(g).flatMap(({ hooks: { forDefender }, self }) => {
         if (!forDefender || self.seat === b.attacker || self.seat === b.defender) return [];
@@ -72,8 +73,9 @@ export const highRollTaker = (g: Game, b: Battle): string | undefined =>
 /** What ignores the first hit that a side takes (Law 14.7.7), whether or not that has happened. */
 export const firstHitIgnored = (g: Game, b: Battle, side: SideName): string | undefined =>
   first(g, b[side], (h, self) => h.ignoresFirstHit?.(g, self, b));
-export const ignoresAmbush = (g: Game, b: Battle): boolean =>
-  some(g, b.attacker, (h, self) => h.ignoresAmbush?.(g, self, b));
+/** Hirelings never do (Law 22.3.5). */
+export const mayAmbush = (g: Game, b: Battle): boolean =>
+  !isHireling(g.s, b.defender) && !some(g, b.attacker, (h, self) => h.ignoresAmbush?.(g, self, b));
 
 /** Law 4.3.1. */
 export const isAmbushAt = (g: Game, card: CardId, at: ClearingId): boolean =>
@@ -103,6 +105,8 @@ export function forecastFor(
     rolled: maxRolled(g, { ...b, enlisted: { seat, count } }, 'defender'),
   }));
   return {
+    // Law 22.2.3
+    ...(isHireling(g.s, attacker) && { attacker }),
     rolled: { attacker: maxRolled(g, b, 'attacker'), defender: maxRolled(g, b, 'defender') },
     extra: { attacker: certainHits(g, b, 'attacker'), defender: certainHits(g, b, 'defender') },
     defenseless: isDefenseless(g, b),
@@ -120,7 +124,7 @@ export function forecastFor(
     }),
     ...(banishes && { banishes }),
     ...(enlists.length > 0 && { enlists }),
-    mayAmbush: !ignoresAmbush(g, b),
+    mayAmbush: mayAmbush(g, b),
     held: handOf(g, defender).length,
     ...(factionOf(g, defender).openHand && {
       ambushes: handOf(g, defender).filter((card) => isAmbushAt(g, card, at)),

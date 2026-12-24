@@ -5,7 +5,7 @@ import type { ClearingId, Seat } from '../../core/types.ts';
 import {
   championsAt,
   clearingsFor,
-  enemiesOf,
+  enemyPlayersOf,
   followersAt,
   inClearing,
   isScorched,
@@ -38,7 +38,7 @@ export const falseOrders: EffectModule = {
       phase: 'birdsong',
       at: 'any',
       options: (g, { seat, card }) =>
-        enemiesOf(g, seat).flatMap((target) =>
+        enemyPlayersOf(g, seat).flatMap((target) =>
           clearingsFor(g, target)
             .filter((from) => countOf(ordered(g, target, from)) > 0 && !whatForbidsLeaving(g, target, from))
             .flatMap((from) =>

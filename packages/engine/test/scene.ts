@@ -1,3 +1,4 @@
+import { moduleOf, seatState } from '../src/core/hirelings.ts';
 import { nextInt, seedRng } from '../src/core/rng.ts';
 import { begin, step } from '../src/core/runtime.ts';
 import {
@@ -10,6 +11,7 @@ import {
   type FrameHandler,
   type GameEvent,
   type GameState,
+  type HirelingId,
   type Json,
   type Rules,
   redactEvent,
@@ -17,6 +19,7 @@ import {
   STANDARD,
   viewFor,
 } from '../src/index.ts';
+import { seatFor } from '../src/rules/setup.ts';
 import { autumnGame, realCardRules, stubGame, stubRules } from './stubs/index.ts';
 
 /** One rule at a time, on a board the test has arranged. Everybody starts without cards and pieces on the map. */
@@ -123,22 +126,33 @@ export class Scene {
 
 /** Puts pieces on the map from the supply, without any rule. */
 export function put(s: GameState, seat: Seat, name: string, at: ClearingId, count = 1) {
-  const st = s.seats[seat];
+  const st = seatState(s, seat);
   const c = s.board[at];
-  const kind = stubRules.factions[st?.faction ?? '']?.pieces[name]?.kind;
-  if (!st || !c || !kind) throw new Error(`can't put ${name} in ${at}`);
+  const { pieces, champions } = moduleOf(realCardRules, st);
+  const kind = pieces[name]?.kind;
+  if (!c || !kind) throw new Error(`can't put ${name} in ${at}`);
   if (kind === 'pawn') {
     s.pawns[seat] = { at: 'clearing', clearing: at };
     return;
   }
   st.supply[name] = (st.supply[name] ?? 0) - count;
-  if (stubRules.factions[st.faction]?.champions?.names.includes(name))
+  if (champions?.names.includes(name))
     st.champions = { ...st.champions, [name]: { at: 'clearing', clearing: at } };
   if (kind === 'warrior') c.warriors[seat] = (c.warriors[seat] ?? 0) + count;
   else {
     const list = kind === 'building' ? c.buildings : c.tokens;
     for (let i = 0; i < count; i++) list.push({ seat, name });
   }
+}
+
+/** Puts a hireling into play, with nothing on the map. Returns its seat. */
+export function hire(s: GameState, id: HirelingId, controller: Seat | null, left = 2): Seat {
+  const module = realCardRules.hirelings[id];
+  if (!module) throw new Error(`no hireling ${id}`);
+  s.hiring ??= { markers: [4, 8, 12], earned: {} };
+  s.hirelings ??= [];
+  s.hirelings.push({ id, controller, left, since: 0, state: seatFor(module) });
+  return s.seats.length + s.hirelings.length - 1;
 }
 
 /** Puts warriors in a forest, without any rule. */

@@ -247,6 +247,15 @@ in `content/terrain.ts` puts them on what `mapOf` returns, so ask `suitsOf`, `st
 map's own data. The others are modules in `landmarks/`, with the same hooks as a card, except that no seat owns them.
 `test/botsLandmarks.test.ts` plays random games with each.
 
+## Hirelings
+
+`content/hirelings.ts` has the texts of the cards and `rules/hirelings.ts` deals them, sets them up and passes them on (Law 22.1).
+Each side of a card is a module in `hirelings/`, built with `hireling()` from `base.ts`. In a game, a hireling has a seat of its
+own after those of the players, so its pieces are nobody else's (Law 22.3.3): `isHireling`, `controllerOf` and `sideOf` in
+`core/hirelings.ts` tell them apart. Loops over `s.seats` see only players; use `partiesOf` where hirelings count too. A question
+for its seat goes to its controller, with `as`. What it always does are its `hooks`, and what its controller gains is in `controls`, where `self.hireling` says which.
+Then add it to `test/hirelings.test.ts`. `test/botsHirelings.test.ts` finds it by itself.
+
 ## Bots
 
 `decide` in `src/bot` answers for a computer player. It deals out again whatever the seat can't see (`imagine.ts`), tries

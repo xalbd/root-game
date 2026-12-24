@@ -21,11 +21,14 @@ import {
   type Spread,
   type Thing,
 } from './choose.ts';
+import { usedHireling } from './hirelings.ts';
 import { itemName, type Names, upper, warriors } from './names.ts';
 
 /** Actions that every faction can have. A faction's own are in its registry entry. */
 const ACTIONS: Record<string, string> = {
   craft: 'Craft a card',
+  hire: 'Hire somebody',
+  giveHireling: 'Give a hireling',
   takeDominance: 'Take a dominance card',
   activateDominance: 'Activate a dominance card',
   formCoalition: 'Form a coalition',
@@ -63,6 +66,8 @@ export function actionName(action: string, faction: string): string {
   if (card) return findCard(card)?.name ?? '';
   const landmark = usedLandmark(action);
   if (landmark) return landmark.name;
+  const hireling = usedHireling(action);
+  if (hireling) return hireling.name;
   return verbOf(action, faction) ?? upper(action.replace(/([A-Z])/g, (letter) => ` ${letter.toLowerCase()}`));
 }
 export function groupName(options: readonly Option[], faction: string): string {

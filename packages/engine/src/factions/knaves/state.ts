@@ -10,6 +10,7 @@ import {
   inSupply,
   isEnemy,
   mapOf,
+  partiesOf,
   placesOf,
   tokensAt,
 } from '../../rules/queries.ts';
@@ -123,7 +124,7 @@ const captainsIn = (g: Game, seat: Seat, forest: ForestId): number =>
 export type Prisoners = { seat: Seat; count: number };
 /** Law 18.2.6: enemy warriors in a forest. */
 export const prisonersIn = (g: Game, seat: Seat, forest: ForestId): Prisoners[] =>
-  [...g.s.seats.keys()].flatMap((who) => {
+  partiesOf(g).flatMap((who) => {
     // Nobody else's warriors get there, so partners in a coalition count as well.
     const count = who === seat || factionOf(g, who).roams ? 0 : campedAt(g, forest, who);
     return count > 0 ? [{ seat: who, count }] : [];
@@ -134,10 +135,10 @@ export const prisonersOf = (g: Game, seat: Seat, who: Seat): number =>
     0,
   );
 export const prisonerCount = (g: Game, seat: Seat): number =>
-  [...g.s.seats.keys()].reduce((n, who) => n + prisonersOf(g, seat, who), 0);
+  partiesOf(g).reduce((n, who) => n + prisonersOf(g, seat, who), 0);
 /** Whoever has the most, if anyone has any (Law 18.6.3). */
 export function mostHeld(g: Game, seat: Seat): Seat[] {
-  const held = [...g.s.seats.keys()]
+  const held = partiesOf(g)
     .filter((who) => isEnemy(g, seat, who))
     .map((who) => ({ who, n: prisonersOf(g, seat, who) }));
   const most = Math.max(0, ...held.map((x) => x.n));

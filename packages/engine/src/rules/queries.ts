@@ -3,6 +3,7 @@ import { getCard, getClearing } from '../content/index.ts';
 import { getLandmark } from '../content/landmarks.ts';
 import { mapFor } from '../content/terrain.ts';
 import { championsOf } from '../core/champions.ts';
+import { controllerOf, hirelingSeats, sideOf } from '../core/hirelings.ts';
 import type { Forbidder, Game } from '../core/module.ts';
 import type {
   CardId,
@@ -17,7 +18,9 @@ import type {
   Seat,
   Suit,
 } from '../core/types.ts';
-import { allSources, factionOf, first, seatOf, some, sourcesOf } from './hooks.ts';
+import { allSources, factionOf, first, partiesOf, seatOf, some, sourcesOf } from './hooks.ts';
+
+export { partiesOf };
 
 /*
  * Questions about the board. Rules ask these and never read the board directly, so that a faction or a card only
@@ -215,10 +218,23 @@ export function piecesAt(g: Game, clearing: ClearingId, seat: Seat): PieceGroup[
 
 /** What an effect outside of battle can remove (Law 14.2.2). */
 export const removableAt = (g: Game, clearing: ClearingId, seat: Seat): PieceGroup[] =>
-  factionOf(g, seat).champions?.staysPut ? replaceableAt(g, clearing, seat) : piecesAt(g, clearing, seat);
+  factionOf(g, seat).champions?.staysPut
+    ? replaceableAt(g, clearing, seat)
+    : isSheltered(g, clearing, seat)
+      ? []
+      : piecesAt(g, clearing, seat);
 /** What can be replaced (Law 21.23), which no warrior with a name of its own can (14.2.2, 18.2.5). */
 export const replaceableAt = (g: Game, clearing: ClearingId, seat: Seat): PieceGroup[] =>
-  piecesAt(g, clearing, seat).filter((p) => !factionOf(g, seat).champions?.names.includes(p.name));
+  isSheltered(g, clearing, seat)
+    ? []
+    : piecesAt(g, clearing, seat).filter((p) => !factionOf(g, seat).champions?.names.includes(p.name));
+/** By the Stoic Protector. Only enemies ask, since a player may always remove their own. */
+const isSheltered = (g: Game, clearing: ClearingId, seat: Seat): boolean =>
+  allSources(g).some(({ hooks, self }) => hooks.shelters?.(g, self, seat, clearing));
+/** Whether anyone could battle this seat here, if they were enemies. */
+export const isBattleable = (g: Game, clearing: ClearingId, seat: Seat): boolean =>
+  isPresent(g, clearing, seat) &&
+  !allSources(g).some(({ hooks, self }) => hooks.forbidsBattle?.(g, self, seat, clearing));
 /** Whether a seat has any faction piece here, its pawn included (Law 21.10). */
 export const isPresent = (g: Game, clearing: ClearingId, seat: Seat): boolean =>
   piecesAt(g, clearing, seat).length > 0 || hasPawnAt(g, clearing, seat);
@@ -243,15 +259,19 @@ export function openSlots(g: Game, clearing: ClearingId): number {
   return getClearing(mapOf(g), clearing).slots - buildings.length - (ruin ? 1 : 0);
 }
 
-/** Law 21.8: everyone but yourself and your partner in a coalition. */
-export function isEnemy(g: Game, a: Seat, b: Seat): boolean {
+/** Law 21.8: everyone but yourself and your partner in a coalition. A hireling stands with its controller (22.3.2). */
+export function isEnemy(g: Game, one: Seat, other: Seat): boolean {
+  const [a, b] = [sideOf(g.s, one), sideOf(g.s, other)];
   return a !== b && partnerOf(g, a) !== b && partnerOf(g, b) !== a;
 }
 const partnerOf = (g: Game, seat: Seat): Seat | null => {
   const { victory } = seatOf(g, seat);
   return victory.type === 'coalition' ? victory.with : null;
 };
+/** Everybody whose pieces are enemies, hirelings too. */
 export const enemiesOf = (g: Game, seat: Seat): Seat[] =>
+  partiesOf(g).filter((other) => isEnemy(g, seat, other));
+export const enemyPlayersOf = (g: Game, seat: Seat): Seat[] =>
   [...g.s.seats.keys()].filter((other) => isEnemy(g, seat, other));
 
 /** Who treats this seat's warriors as their own now (Law 11.2.7.3). */
@@ -274,19 +294,24 @@ export function rulerOf(g: Game, clearing: ClearingId, more?: { seat: Seat; coun
   }
   // Hired warriors count for whoever hired them, and for nobody else (11.2.7.3).
   const warriors = new Map<Seat, number>();
-  for (const seat of g.s.seats.keys()) {
-    const n = warriorsAt(g, clearing, seat);
-    if (n === 0) continue;
-    const side = hiredBy(g, seat) ?? seat;
-    warriors.set(side, (warriors.get(side) ?? 0) + n);
-  }
+  const add = (side: Seat, n: number) => n > 0 && warriors.set(side, (warriors.get(side) ?? 0) + n);
+  for (const seat of g.s.seats.keys()) add(hiredBy(g, seat) ?? seat, warriorsAt(g, clearing, seat));
+  // 22.3.1: those of a hireling count for its controller, or else for itself.
+  const hirelings = hirelingSeats(g.s);
+  for (const h of hirelings) add(sideOf(g.s, h), warriorsAt(g, clearing, h) + buildingsAt(g, clearing, h));
+  const gaining = more && sideOf(g.s, more.seat);
   let most = 0;
   let tied: Seat[] = [];
-  for (const seat of g.s.seats.keys()) {
-    const extra = more?.seat === seat ? more.count : 0;
+  for (const seat of partiesOf(g)) {
+    if (sideOf(g.s, seat) !== seat) continue;
+    const extra = more && gaining === seat ? more.count : 0;
     const each = first(g, seat, (h) => h.tokensRule) ?? 0;
     const tokens = each > 0 ? each * tokensAt(g, clearing, seat) : 0;
-    const n = (warriors.get(seat) ?? 0) + buildingsAt(g, clearing, seat) + tokens + extra;
+    const n =
+      (warriors.get(seat) ?? 0) +
+      (hirelings.includes(seat) ? 0 : buildingsAt(g, clearing, seat)) +
+      tokens +
+      extra;
     if (n === 0 || n < most) continue;
     tied = n === most ? [...tied, seat] : [seat];
     most = n;
@@ -296,7 +321,9 @@ export function rulerOf(g: Game, clearing: ClearingId, more?: { seat: Seat; coun
   if (tied.length === 1) return only;
   return tied.find((seat) => some(g, seat, (h, self) => h.winsRuleTies?.(g, self, clearing))) ?? null;
 }
-export const doesRule = (g: Game, seat: Seat, clearing: ClearingId): boolean => rulerOf(g, clearing) === seat;
+/** A hireling rules where its controller does, and the other way round. */
+export const doesRule = (g: Game, seat: Seat, clearing: ClearingId): boolean =>
+  rulerOf(g, clearing) === sideOf(g.s, seat);
 export const ruledBy = (g: Game, seat: Seat): ClearingId[] =>
   clearingsFor(g, seat).filter((c) => doesRule(g, seat, c));
 
@@ -305,13 +332,16 @@ export const isScorched = (g: Game, clearing: ClearingId): boolean => !!g.s.scor
 export const SCORCHED: Forbidder = { name: 'The torch of the Scoundrel', lawRef: '26.6.2' };
 export const movesWithoutRule = (g: Game, seat: Seat): boolean =>
   some(g, seat, (h, self) => h.movesWithoutRule?.(g, self));
+/** Whether this move needs no rule. */
+export const ignoresRule = (g: Game, seat: Seat, from: ClearingId, to: ClearingId): boolean =>
+  movesWithoutRule(g, seat) || some(g, seat, (h, self) => h.ignoresRule?.(g, self, from, to));
 /** Law 4.2.1: you must rule where you leave, where you arrive, or both. */
 export function mayMove(g: Game, seat: Seat, from: ClearingId, to: ClearingId): boolean {
   if (!stepsFrom(g, from, seat).includes(to) || isScorched(g, to) || whatForbidsLeaving(g, seat, from))
     return false;
   return (
     (linkedTo(mapOf(g).rivers, from).includes(to) && some(g, seat, (h) => h.swims)) ||
-    movesWithoutRule(g, seat) ||
+    ignoresRule(g, seat, from, to) ||
     isLeaping(g, seat) ||
     doesRule(g, seat, from) ||
     doesRule(g, seat, to)
@@ -327,20 +357,27 @@ export function whatForbidsPlacing(g: Game, seat: Seat, clearing: ClearingId): F
   if (isScorched(g, clearing)) return SCORCHED;
   const owner = ownerOf(g, clearing);
   if (owner !== undefined && owner !== seat) return { name: placeName(g, clearing), lawRef: '12.2.2' };
-  for (const other of g.s.seats.keys()) {
+  // The pieces of a hireling are placed by its controller.
+  for (const other of partiesOf(g)) {
     const what =
-      other !== seat &&
+      !isWith(g, other, seat) &&
       first(g, other, (h, self) => h.forbidsPlacing?.(g, self, seat, clearing) ?? undefined);
     if (what) return what;
   }
   return whatForbidsChanges(g, seat, clearing);
 }
+/** Whoever controls a hireling, if anyone does. */
+export const controllerIn = (g: Game, seat: Seat): Seat | null => controllerOf(g.s, seat);
+/** Whether two seats are the same player, or their hirelings. */
+export const isWith = (g: Game, a: Seat, b: Seat) => sideOf(g.s, a) === sideOf(g.s, b);
 /** Law 17.2.3: what stops a seat from activating, placing, taking, removing or flipping pieces here, except in battle. */
 export function whatForbidsChanges(g: Game, seat: Seat, clearing: ClearingId): Forbidder | null {
   if (g.s.stack.some((f) => f.kind === 'battle')) return null;
   return (
     allSources(g)
-      .map(({ hooks, self }) => (self.seat === seat ? null : hooks.forbidsChanges?.(g, self, seat, clearing)))
+      .map(({ hooks, self }) =>
+        isWith(g, self.seat, seat) ? null : hooks.forbidsChanges?.(g, self, seat, clearing),
+      )
       .find((x) => x) ?? null
   );
 }
@@ -349,7 +386,9 @@ export const mayChange = (g: Game, seat: Seat, clearing: ClearingId): boolean =>
 /** Law 13.7.2. */
 export const whatForbidsLeaving = (g: Game, seat: Seat, clearing: ClearingId): Forbidder | null =>
   allSources(g)
-    .map(({ hooks, self }) => (self.seat === seat ? null : hooks.forbidsLeaving?.(g, self, seat, clearing)))
+    .map(({ hooks, self }) =>
+      isWith(g, self.seat, seat) ? null : hooks.forbidsLeaving?.(g, self, seat, clearing),
+    )
     .find((x) => x) ?? null;
 export function pieceKind(g: Game, seat: Seat, name: string) {
   const piece = factionOf(g, seat).pieces[name];

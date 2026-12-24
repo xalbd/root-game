@@ -1,9 +1,20 @@
 import { itemSupply } from '../content/baseDeck.ts';
+import { HIRELING_SPACES } from '../content/hirelings.ts';
 import { getCard, getDeck, getMap } from '../content/index.ts';
 import { dealTerrain, mapFor } from '../content/terrain.ts';
-import type { Ctx, FrameHandler, Rules } from '../core/module.ts';
+import type { Ctx, FactionModule, FrameHandler, Rules } from '../core/module.ts';
 import { seedRng, shuffled } from '../core/rng.ts';
-import type { FactionId, GameState, Item, ItemPiece, LandmarkChoice, RngState } from '../core/types.ts';
+import type {
+  FactionId,
+  GameState,
+  HirelingId,
+  Item,
+  ItemPiece,
+  LandmarkChoice,
+  RngState,
+  SeatState,
+} from '../core/types.ts';
+import { dealHirelings } from './hirelings.ts';
 import { factionOf } from './hooks.ts';
 import { startOfGame } from './turn.ts';
 
@@ -18,6 +29,8 @@ export interface Setup {
   targetScore: number;
   /** Law 19.5. */
   landmarks?: LandmarkChoice;
+  /** Law 19.6. */
+  hirelings?: HirelingId[];
 }
 
 /** Law 5.1, up to the point where players start to choose. Runs to the first decision with `begin`. */
@@ -43,27 +56,27 @@ export function newGame(
     rng = next;
     return mixed;
   });
+  const hirelings =
+    setup.hirelings &&
+    dealHirelings(rules, setup.hirelings, factions, (list) => {
+      const [mixed, next] = shuffled(rng, list);
+      rng = next;
+      return mixed;
+    });
+  const more = [
+    ...(hirelings ? [{ kind: 'hirelings.setup', step: 'next', data: 0 }] : []),
+    ...(setup.landmarks
+      ? [{ kind: 'landmarks', step: 'deal', data: { ...setup.landmarks, from: [...setup.landmarks.from] } }]
+      : []),
+  ];
   return {
     ...version,
     setup: { ...setup, factions: [...factions] },
-    seats: modules.map((m) => ({
-      faction: m.id,
-      score: 0,
-      victory: { type: 'points' },
-      home: null,
-      supply: Object.fromEntries(
-        Object.entries(m.pieces).flatMap(([name, { kind, count }]) =>
-          kind === 'pawn' ? [] : [[name, count]],
-        ),
-      ),
-      ...(m.champions && { champions: {} }),
-      boxed: 0,
-      ...(m.boxes && { boxes: Object.fromEntries(m.boxes.map((name) => [name, {}])) }),
-      items: [],
-      play: [],
-      piles: Object.fromEntries(Object.keys(m.piles ?? {}).map((name) => [name, []])),
-      own: m.initial(),
-    })),
+    seats: modules.map(seatFor),
+    ...(hirelings && {
+      hirelings: hirelings.map((m) => ({ id: m.id, controller: null, left: 0, since: 0, state: seatFor(m) })),
+      hiring: { markers: [...HIRELING_SPACES], earned: {} },
+    }),
     board: Object.fromEntries([
       ...mapFor(setup.map, terrain).clearings.map((c) => [
         c.id,
@@ -85,22 +98,29 @@ export function newGame(
     stack: [
       { id: 0, kind: 'turn', step: 'begin', data: startOfGame },
       { id: 1, kind: 'setup', step: 'next', data: 0 },
-      ...(setup.landmarks
-        ? [
-            {
-              id: 2,
-              kind: 'landmarks',
-              step: 'deal',
-              data: { ...setup.landmarks, from: [...setup.landmarks.from] },
-            },
-          ]
-        : []),
+      ...more.map((f, i) => ({ id: 2 + i, ...f })),
     ],
-    nextFrameId: setup.landmarks ? 3 : 2,
+    nextFrameId: 2 + more.length,
     pending: [],
     winners: [],
   };
 }
+export const seatFor = (m: FactionModule): SeatState => ({
+  faction: m.id,
+  score: 0,
+  victory: { type: 'points' },
+  home: null,
+  supply: Object.fromEntries(
+    Object.entries(m.pieces).flatMap(([name, { kind, count }]) => (kind === 'pawn' ? [] : [[name, count]])),
+  ),
+  ...(m.champions && { champions: {} }),
+  boxed: 0,
+  ...(m.boxes && { boxes: Object.fromEntries(m.boxes.map((name) => [name, {}])) }),
+  items: [],
+  play: [],
+  piles: Object.fromEntries(Object.keys(m.piles ?? {}).map((name) => [name, []])),
+  own: m.initial(),
+});
 const itemPieces = (item: Item, count: number): ItemPiece[] =>
   Array.from({ length: count }, (_, i) => ({ id: `${item}-${i + 1}`, item }));
 

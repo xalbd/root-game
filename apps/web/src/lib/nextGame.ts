@@ -54,6 +54,7 @@ function bringTable(code: string) {
     ...(room.map === STANDARD.map ? [] : [{ type: 'chooseMap' as const, map: room.map }]),
     ...(room.deckId === STANDARD.deck ? [] : [{ type: 'chooseDeck' as const, deck: room.deckId }]),
     ...(room.landmarks ? [{ type: 'chooseLandmarks' as const, ...room.landmarks }] : []),
+    ...(room.hirelings ? [{ type: 'chooseHirelings' as const, from: room.hirelings }] : []),
     ...room.players.flatMap((p) =>
       p.computer && p.faction ? [{ type: 'addComputer' as const, faction: p.faction }] : [],
     ),

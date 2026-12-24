@@ -5,11 +5,12 @@ import { setOut } from '../lib/arriving.ts';
 import { thingOf } from '../lib/choose.ts';
 import { wasDropped } from '../lib/drag.ts';
 import { type Motion, motionsSince } from '../lib/motion.ts';
+import { factionAt } from '../lib/seats.ts';
 import {
-  armiesOf,
   besideFirst,
   FIGURE,
   type Layout,
+  lineUp,
   OFF_MAP_ARMY,
   type Point,
   ROWS,
@@ -112,8 +113,11 @@ export function Motions({ map, view, layout, log }: Props) {
             >
               <Moving
                 motion={motion}
-                faction={view.seats.find((s) => s.seat === seat)?.faction ?? ''}
-                beside={besideFirst({ [seat]: motion.count }, armiesOf(view)).get(seat)}
+                faction={factionAt(view, seat)}
+                beside={besideFirst(
+                  { [seat]: motion.count },
+                  rowAt(motion.type === 'move' ? motion.to : motion.at, seat),
+                ).get(seat)}
               />
             </g>
           );
@@ -122,6 +126,10 @@ export function Motions({ map, view, layout, log }: Props) {
     </g>
   );
 
+  function rowAt(at: Location, seat: Seat): Seat[] {
+    const clearing = at.at === 'clearing' ? view.clearings.find((c) => c.id === at.clearing) : undefined;
+    return lineUp(view, clearing, seat);
+  }
   function spotOf({ kind, name, seat }: Motion, at: Location): Point {
     if (at.at === 'forest') {
       const forest = map.forests.find((f) => f.id === at.forest);
@@ -135,7 +143,8 @@ export function Motions({ map, view, layout, log }: Props) {
     return { x: middle.x + x, y: middle.y + y };
   }
   function inside(kind: Motion['kind'], name: string, seat: Seat, id: string): Point {
-    if (kind === 'warrior' || kind === 'pawn') return spotFor(seat, armiesOf(view));
+    if (kind === 'warrior' || kind === 'pawn')
+      return spotFor(seat, rowAt({ at: 'clearing', clearing: id }, seat));
     const clearing = view.clearings.find((c) => c.id === id);
     if (kind !== 'building' || !clearing) return { x: 0, y: ROWS.tokens };
     // A building that is gone left from one of the slots. Which one doesn't matter.

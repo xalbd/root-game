@@ -1,6 +1,6 @@
 import type { Option } from '../../core/decisions.ts';
 import type { EffectModule } from '../../core/module.ts';
-import { discard, enemiesOf, getCard, seatOf, subjectCard } from '../../kit.ts';
+import { discard, enemyPlayersOf, getCard, seatOf, subjectCard } from '../../kit.ts';
 import { discardSelf, targetOf } from '../shared.ts';
 
 export const saboteurs: EffectModule = {
@@ -10,7 +10,7 @@ export const saboteurs: EffectModule = {
       phase: 'birdsong',
       at: 'start',
       options: (g, { seat, card: self }) =>
-        enemiesOf(g, seat).flatMap((target) =>
+        enemyPlayersOf(g, seat).flatMap((target) =>
           seatOf(g, target)
             // An activated dominance card isn't crafted.
             .play.filter((card) => getCard(card).kind === 'effect')

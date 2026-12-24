@@ -5,7 +5,7 @@ import type { ClearingId, Seat } from '../../core/types.ts';
 import { cardOptions, drawCards, giveCard, subjectCard } from '../../rules/cards.ts';
 import { offerEffects, sharedActions, takeShared } from '../../rules/phaseActions.ts';
 import { inClearing, placePieces } from '../../rules/pieces.ts';
-import { canPlace, clearingsOf, handOf, warriorsAt } from '../../rules/queries.ts';
+import { canPlace, clearingsOf, handOf, partiesOf, warriorsAt } from '../../rules/queries.ts';
 import { roostsOf } from './board.ts';
 import { COLUMNS, columns, columnZone } from './decree.ts';
 import { obstacleTo } from './orders.ts';
@@ -98,7 +98,7 @@ function askForOrder(c: Ctx, seat: Seat, { count, bird }: Added) {
 const FLOCK = 3;
 /** Law 7.4.3: among the clearings with room for a roost where nobody stops them, those with the fewest warriors. */
 function newRoostSites(g: Game, seat: Seat): ClearingId[] {
-  const crowd = (at: ClearingId) => [...g.s.seats.keys()].reduce((n, x) => n + warriorsAt(g, at, x), 0);
+  const crowd = (at: ClearingId) => partiesOf(g).reduce((n, x) => n + warriorsAt(g, at, x), 0);
   // Wherever a roost may go, so may warriors.
   const sites = clearingsOf(g).filter((at) => canPlace(g, seat, 'roost', at));
   const fewest = Math.min(...sites.map(crowd));

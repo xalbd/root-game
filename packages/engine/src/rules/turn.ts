@@ -56,10 +56,15 @@ export const turn: FrameHandler = {
         if (!next) {
           scorePass(c, seat);
           if (c.s.winners.length > 0) return;
-          c.emit({ type: 'turnStarted', seat: (seat + 1) % c.s.seats.length, number: number + 1 });
+          c.goto('last');
+          if (c.s.hirelings) c.push('hirelings.turn', 'tire');
+          return;
         }
-        return c.goto('begin', { phase: next ?? 'birdsong', since: 0 } satisfies Turn);
+        return c.goto('begin', { phase: next, since: 0 } satisfies Turn);
       }
+      case 'last':
+        c.emit({ type: 'turnStarted', seat: (seat + 1) % c.s.seats.length, number: number + 1 });
+        return c.goto('begin', startOfGame);
       default:
         throw new Error(`unknown turn step ${f.step}`);
     }

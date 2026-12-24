@@ -3,6 +3,7 @@ import type { KeyboardEvent } from 'react';
 import { factionUi } from '../factions/index.ts';
 import { clearingThing } from '../lib/choose.ts';
 import { join, type Names, upper, warriors } from '../lib/names.ts';
+import { factionAt } from '../lib/seats.ts';
 import {
   besideFirst,
   FIGURE,
@@ -35,7 +36,7 @@ export function OffMapClearing({ clearing, at, view, names, legal, aside, chosen
   const thing = clearingThing(id);
   const drop = useDrop(thing);
   const dropping = drop['data-dropping'];
-  const faction = view.seats.find((s) => s.seat === seat)?.faction ?? '';
+  const faction = factionAt(view, seat);
   const color = `var(--color-player-${factionUi(faction).color})`;
   const name = upper(names.shortClearing(id));
   const label = [

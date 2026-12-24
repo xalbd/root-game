@@ -2,7 +2,7 @@ import type { Option } from '../../core/decisions.ts';
 import type { Crafter, Ctx, FrameHandler, Game } from '../../core/module.ts';
 import type { Seat } from '../../core/types.ts';
 import { craftCard, craftOptions } from '../../rules/craft.ts';
-import { craftedItems, enemiesOf, isPresent, mayChange, suitsOf } from '../../rules/queries.ts';
+import { craftedItems, enemyPlayersOf, isPresent, mayChange, suitsOf } from '../../rules/queries.ts';
 import { type Choices, orElse, unavailable } from '../choices.ts';
 import { captainMoves, takeCaptainMove } from './moves.ts';
 import { actingAt, isActing, say } from './state.ts';
@@ -24,7 +24,7 @@ export function filchOptions(g: Game, seat: Seat): Choices {
     ...o,
     action: 'filch',
   }));
-  const items = enemiesOf(g, seat)
+  const items = enemyPlayersOf(g, seat)
     .filter((who) => isPresent(g, place.clearing, who))
     .flatMap((who) =>
       // Two of a kind are the same.

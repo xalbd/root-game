@@ -16,7 +16,7 @@ export const setup: FrameHandler = {
     const { seat } = f.data as { seat: Seat };
     if (f.step === 'leader')
       return askForLeader(c, seat, { kind: 'eyrie.leader', lawRef: '7.3.3', prompt: 'Choose your leader' });
-    const corners = startingCorners(c);
+    const corners = startingCorners(c, seat);
     const [only] = corners;
     if (only !== undefined && corners.length === 1) return settle(c, seat, only);
     c.ask({

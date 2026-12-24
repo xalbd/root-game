@@ -1,7 +1,7 @@
 import type { FactionModule, Game } from '../../core/module.ts';
 import type { Location, Seat } from '../../core/types.ts';
 import { pieceCrafters } from '../../rules/craft.ts';
-import { championAt } from '../../rules/queries.ts';
+import { championAt, partiesOf } from '../../rules/queries.ts';
 import { flight, flights } from './acclaim.ts';
 import { after, battleHooks } from './battle.ts';
 import { birdsong } from './birdsong.ts';
@@ -49,7 +49,7 @@ function summary(g: Game, seat: Seat): KnavesSummary {
     })),
     acting,
     day: dayOf(g, seat),
-    prisoners: [...g.s.seats.keys()].flatMap((who) => {
+    prisoners: partiesOf(g).flatMap((who) => {
       const count = prisonersOf(g, seat, who);
       return count > 0 ? [{ seat: who, count }] : [];
     }),

@@ -3,6 +3,7 @@ import type { KeyboardEvent } from 'react';
 import { factionUi } from '../factions/index.ts';
 import { type Marks, type Thing, thingOf } from '../lib/choose.ts';
 import type { Names } from '../lib/names.ts';
+import { factionAt } from '../lib/seats.ts';
 import { campsIn, FIGURE, FOREST_SPOT, forestTokenSpots, type Point, TOKEN } from './boardGeometry.ts';
 import { Camps, campText } from './Camps.tsx';
 import { grouped } from './Clearing.tsx';
@@ -40,7 +41,7 @@ export function Forest({ id, at, ground, view, room, pawnsAt, names, marks, onTh
   const letterAt = spots[0] ?? (room && first && { x: room.x + first.x - 6, y: room.y + first.y - 2 });
   const pieces = [
     ...tokens.map(({ seat, name, count }, i) => {
-      const faction = view.seats.find((s) => s.seat === seat)?.faction ?? '';
+      const faction = factionAt(view, seat);
       const piece = <PieceShape {...{ faction, name }} kind="token" size={TOKEN} />;
       return (
         <g key={`${seat} ${name}`} transform={`translate(${spots[i]?.x} ${spots[i]?.y})`}>

@@ -1,6 +1,6 @@
 import type { Ctx, EffectModule, FrameHandler } from '../core/module.ts';
 import type { Seat } from '../core/types.ts';
-import { drawCards, enemiesOf } from '../kit.ts';
+import { drawCards, enemyPlayersOf } from '../kit.ts';
 import { canDraw, seatOptions, targetOf } from './shared.ts';
 
 const FRAME = 'better-burrow-bank';
@@ -9,7 +9,7 @@ const FRAME = 'better-burrow-bank';
 const share: FrameHandler = {
   enter(c, f) {
     const { seat } = f.data as { seat: Seat };
-    const enemies = enemiesOf(c, seat);
+    const enemies = enemyPlayersOf(c, seat);
     const [only] = enemies;
     if (!canDraw(c) || only === undefined) return c.pop();
     if (enemies.length === 1) return give(c, only);

@@ -1,4 +1,4 @@
-import { getMap, MAPS, type MapInfo, mapFor } from '@root/engine';
+import { type ClearingView, getMap, MAPS, type MapInfo, mapFor, type PlayerView } from '@root/engine';
 import { describe, expect, test } from 'vitest';
 import {
   besideFirst,
@@ -15,6 +15,7 @@ import {
   isOnCliff,
   LABEL_HEIGHT,
   layoutFor,
+  lineUp,
   PATH_WIDTH,
   type Point,
   pines,
@@ -252,5 +253,33 @@ describe('where warriors stand', () => {
         const sorted = spots.toSorted((a, b) => a - b);
         for (const [i, x] of sorted.entries()) if (i) expect(x - (sorted[i - 1] ?? 0)).toBeGreaterThan(27);
       }
+  });
+});
+
+describe('hirelings beside four players', () => {
+  const clearingWith = (...seats: number[]) => ({
+    id: 'c1',
+    warriors: Object.fromEntries(seats.map((seat) => [seat, 1])),
+  });
+  const view = {
+    seats: [0, 1, 2, 3].map((seat) => ({ seat })),
+    hirelings: [4, 5, 6].map((seat) => ({ seat })),
+    pawns: {},
+  } as unknown as PlayerView;
+  const line = (...seats: number[]) => lineUp(view, clearingWith(...seats) as unknown as ClearingView);
+
+  test('players keep their own spots, and hirelings take free ones', () => {
+    expect(line(0, 2).map((seat) => (seat < 0 ? null : seat))).toEqual([0, null, 2, null]);
+    expect(line(0, 2, 5).indexOf(0)).toBe(0);
+    expect(line(0, 2, 5).indexOf(2)).toBe(2);
+    expect(line(0, 2, 5)).toContain(5);
+  });
+  test('more than four stand closer together, all inside the clearing', () => {
+    const all = line(0, 1, 2, 3, 4, 6);
+    expect(all).toEqual([0, 1, 2, 3, 4, 6]);
+    const xs = all.map((seat) => spotFor(seat, all).x);
+    expect(new Set(xs).size).toBe(6);
+    const four = line(0, 1, 2, 3);
+    expect(Math.max(...xs)).toBe(Math.max(...four.map((seat) => spotFor(seat, four).x)));
   });
 });

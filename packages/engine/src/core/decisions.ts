@@ -33,6 +33,8 @@ export interface Option {
   from?: Place;
   to?: Place;
   target?: Seat;
+  /** The hireling it is about. */
+  hireling?: Seat;
   /** What sets it apart from others that look the same, such as "1 extra boot". Short, because it is written on the map too. */
   note?: string;
   /** Why what this leads to could not be done as things stand, in a whole sentence. It may still be chosen. */
@@ -154,6 +156,8 @@ export const namePlayers = (prompt: string, nameOf: (seat: Seat) => string) =>
 export interface Decision {
   id: string;
   seat: Seat;
+  /** The hireling that `seat` decides for (Law 22). */
+  as?: Seat;
   /** Public: other players see this and `lawRef`, and nothing else about the decision. */
   kind: string;
   lawRef: string;
