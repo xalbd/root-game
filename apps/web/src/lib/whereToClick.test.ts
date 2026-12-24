@@ -90,7 +90,9 @@ test('a question about players is answered on their faction boards', () => {
   }));
   const d = { ...decisionOf(game), kind: 'effect', options, unavailable: [] };
   const view = viewFor(game.state, 0);
-  expect(whereToClick(d, view, namesFor(game))).toBe('Click a faction board with a violet edge.');
+  expect(whereToClick(d, view, namesFor(game))).toBe(
+    'Extra card for whom? Click a faction board with a violet edge.',
+  );
   expect(offTable(d, view)).toEqual([]);
 });
 
