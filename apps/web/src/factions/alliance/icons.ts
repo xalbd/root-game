@@ -1,7 +1,14 @@
-/** In a 24 by 24 box, filled with holes by the even-odd rule. All after the symbols printed on the real pieces. */
-/** A raised fist. */
-export const FIST =
-  'M7.2 6.4Q7 4.2 8.8 4.2Q9.6 2.6 11.2 3.4Q12.6 2 14 3.4Q15.8 2.8 16.4 4.8Q18.2 5.4 17.6 8.4Q17.6 11 16.4 12.4L17.2 20.4L15.2 19L13.6 21.2L11.8 19.2L9.8 21L8.8 19L6.8 20.2L7.8 12.8Q5.6 10.6 6 8Q6.2 6.6 7.2 6.4ZM8.9 5.8V8.4H10V5.4ZM11.6 5V8.4H12.7V5ZM14.3 5.4V8.4H15.3V5.8ZM7.6 9.6V10.6H13.4Q14.6 11.4 14 12.6H15.2Q15.8 10.6 14.4 9.6Z';
+/* In a 24 by 24 box, after the symbols printed on the real pieces. */
+const SKIN = { fill: '#d3dc9b', stroke: '#23331c', strokeWidth: 0.9 };
+/** A raised fist, its wrist lit from below by a fire, after the printed token. */
+export const FIST = [
+  { d: 'M5.4 9.6L4.6 23.6L20.4 23L18.8 8.6Z', ...SKIN },
+  { d: 'M4.9 23.1L7.2 18.6L9.4 21.4L12.4 17.4L14.8 21.2L17.6 18.4L19.9 22.6Z', fill: '#ef8a3c' },
+  { d: 'M16.4 5.6Q16.4 1.8 18.8 2Q21.6 2.4 21.2 6.4Q20.8 10 18.6 9.8Q16.4 9.6 16.4 5.6Z', ...SKIN },
+  { d: 'M12.4 4.6Q12.4.4 14.9.6Q17.4.8 17.2 5.4Q17 9.6 14.6 9.4Q12.4 9.2 12.4 4.6Z', ...SKIN },
+  { d: 'M6 3.4Q6.6-.9 10.2-.5Q13.6.2 13 4Q12.4 6.4 9.8 5.8Q5.8 6.4 6 3.4Z', ...SKIN },
+  { d: 'M3.4 9.2Q3.2 4.8 7.6 4.6Q11.8 4.6 11.6 8Q11.2 10.6 8 10.6L6.4 12Q3.6 12 3.4 9.2Z', ...SKIN },
+];
 /** A banner with room for the suit in the middle. */
 export const BANNER = 'M3 6H5V3.4H7V6H8.6V3.4H10.6V6H13.4V3.4H15.4V6H17V3.4H19V6H21V21H3Z';
 

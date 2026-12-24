@@ -29,12 +29,15 @@ export interface Wooden {
 export interface Painted {
   d: string;
   fill: string;
+  stroke?: string;
+  strokeWidth?: number;
 }
 
 export interface PieceLook {
   one: string;
   many: string;
-  /** In a 24 by 24 box, filled, with holes by the even-odd rule. In parts, where it is printed in colours. */
+  /** In a 24 by 24 box, filled, with holes by the even-odd rule. In parts, where it is printed in colours: these may
+   * reach 3 beyond the box, where the piece ends. */
   icon: string | readonly Painted[];
   /** Drawn on top of it, in the middle, for a piece that belongs to a suit. */
   suit?: Suit;
