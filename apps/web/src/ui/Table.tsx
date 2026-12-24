@@ -7,6 +7,7 @@ import { latestBattle } from '../lib/battle.ts';
 import { marksFor, mentions, noMarks, playersAsked, stageOf, type Thing } from '../lib/choose.ts';
 import { closeDetail, closeDetails, toggleDetail, useDetails } from '../lib/details.ts';
 import { goalOf } from '../lib/goal.ts';
+import { actingHireling } from '../lib/hirelings.ts';
 import { isAbout, lastDeed } from '../lib/lastDeed.ts';
 import {
   groupLog,
@@ -334,6 +335,7 @@ export function Table({ room, view: current }: { room: RoomState; view: PlayerVi
           <Banner
             headline={asking ? { ...now, detail: asking } : now}
             turn={settingUp ? null : view.turn}
+            hireling={isOver ? undefined : actingHireling(view)?.id}
             who={(!settingUp && !isOver && view.seats.find((s) => s.seat === view.turn.seat)) || null}
           />
         )}
@@ -461,6 +463,7 @@ export function Table({ room, view: current }: { room: RoomState; view: PlayerVi
           hidden={isFighting}
           {...{ groups }}
           seats={view.seats}
+          hirelings={view.hirelings}
           you={view.you}
           shown={tab === 'log' && !folded}
           onLookBack={lookBack}

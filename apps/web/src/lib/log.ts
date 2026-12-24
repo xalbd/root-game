@@ -1,4 +1,4 @@
-import type { CardId, PublicEvent, Seat } from '@root/engine';
+import type { CardId, FactionId, PlayerView, PublicEvent, Seat } from '@root/engine';
 import type { PublicLogEntry, RoomState } from '@root/protocol';
 import { isDiscarded } from './discards.ts';
 import type { Names } from './names.ts';
@@ -45,6 +45,15 @@ export interface LogLine {
   /** The other players it was done to. */
   touched?: Seat[];
 }
+const doer = (e: PublicEvent): Seat | undefined =>
+  e.type === 'piecesMoved'
+    ? e.actor
+    : e.type === 'battleStarted'
+      ? e.attacker
+      : e.type === 'piecesPlaced' || e.type === 'named'
+        ? e.seat
+        : undefined;
+
 /** One thing a player did, with everything that followed from it. */
 export interface LogGroup {
   key: number;
@@ -53,6 +62,8 @@ export interface LogGroup {
   /** Whose action it was, or null for the game itself. */
   seat: Seat | null;
   kind: 'turn' | 'action' | 'undo' | 'rejoin';
+  /** Whose pieces did it, which may be a hireling's. */
+  by?: Seat | undefined;
   lines: LogLine[];
   /** How the action began, if somebody else had to answer in between. */
   began?: string | undefined;
@@ -80,12 +91,14 @@ export function groupLog(log: PublicLogEntry[], of: Names, you: Seat | null = nu
     text: string,
     isUndone: boolean,
     more: Pick<LogLine, 'crafted' | 'touched'> = {},
+    by?: Seat,
   ) =>
     groups.push({
       key: groups.length,
       version,
       seat,
       kind,
+      by,
       lines: [{ text: spoken(text), undone: isUndone, ...more }],
     });
 
@@ -134,10 +147,14 @@ export function groupLog(log: PublicLogEntry[], of: Names, you: Seat | null = nu
           points: event.type === 'scored' && event.seat === group.seat ? event.points : undefined,
         });
       else {
-        add(actor, 'action', text, isUndone, {
-          crafted: event.type === 'cardCrafted' ? event.card : undefined,
-          touched,
-        });
+        add(
+          actor,
+          'action',
+          text,
+          isUndone,
+          { crafted: event.type === 'cardCrafted' ? event.card : undefined, touched },
+          doer(event),
+        );
         group = groups.at(-1);
         if (group && began) group.began = began;
         began = undefined;
@@ -147,6 +164,13 @@ export function groupLog(log: PublicLogEntry[], of: Names, you: Seat | null = nu
   }
   return groups;
 }
+
+/** What stands beside it: the hireling that did it, or the player whose action it was. */
+export const markOf = (
+  { seat, by }: Pick<LogGroup, 'seat' | 'by'>,
+  { seats, hirelings }: Pick<PlayerView, 'seats' | 'hirelings'>,
+): FactionId | undefined =>
+  hirelings?.find((h) => h.seat === by)?.id ?? seats.find((s) => s.seat === seat)?.faction;
 
 /** To read, with the same thing done several times in a row as one. The last time may have led to more. */
 export function foldRepeats(groups: LogGroup[]): (LogGroup & { times: number })[] {

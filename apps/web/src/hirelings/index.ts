@@ -21,7 +21,14 @@ const LOOKS: Record<HirelingId, Look> = {
     color: 'orange',
     figure: MARQUISE,
     wooden: wood.PATROL,
-    more: { boxed: { one: 'warrior on their card', many: 'warriors on their card', gone: 'took back' } },
+    more: {
+      boxed: {
+        one: 'warrior on their card',
+        many: 'warriors on their card',
+        came: 'kept',
+        gone: 'took back',
+      },
+    },
   },
   dynasty: { color: 'blue', figure: EYRIE, wooden: wood.DYNASTY },
   flotilla: { color: 'teal', figure: RIVERFOLK, wooden: wood.FLOTILLA },

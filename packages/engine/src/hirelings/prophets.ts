@@ -47,8 +47,8 @@ const marches = (g: Game, seat: Seat, from: ClearingId): Option[] => {
     )
     .map((to) => ({
       id: `march:${from}:${seat}:${to}`,
-      action: 'march',
-      label: `Make ${playerIn(seat)} move all they can`,
+      action: 'drive',
+      label: 'Send away',
       subject: isPawn ? { type: 'pawn', seat } : { type: 'warrior', seat },
       from: inClearing(from),
       to: inClearing(to),
@@ -59,20 +59,31 @@ const fights = (g: Game, seat: Seat, at: ClearingId): Option[] =>
   battleOptions(g, seat, (x) => x === at).map((o) => ({
     ...o,
     id: `preach:${seat}:${o.id}`,
-    label: `Make ${playerIn(seat)} battle`,
+    label: `Make ${playerIn(seat)} attack`,
     ...(o.battle && { battle: { ...o.battle, attacker: seat } }),
   }));
 const forced = (g: Game, seat: Seat): Option[] =>
   placesWith(g, seat).flatMap((at) =>
     [...g.s.seats.keys()].flatMap((x) => [...fights(g, x, at), ...marches(g, x, at)]),
   );
+const attackerOf = (o: Option) => Number(o.id.split(':')[1]);
+/** Names whoever has to do it, if it can only be one player. */
+function sermon(options: Option[]): string {
+  const canMove = options.some((o) => o.action === 'drive');
+  const canFight = options.some((o) => o.action !== 'drive');
+  const [victim, ...others] = new Set(options.map((o) => (o.action === 'drive' ? o.target : attackerOf(o))));
+  if (victim === undefined || others.length > 0)
+    return `Choose a player with pieces at a Prophet. Make them ${[...(canFight ? ['battle there'] : []), ...(canMove ? ['move away'] : [])].join(', or ')}.`;
+  const who = playerIn(victim);
+  if (!canFight) return `Make ${who} move away from a Prophet.`;
+  return `Make ${who} battle at a Prophet${canMove ? ', or move away from there' : ''}.`;
+}
 const newPlaces = (g: Game, seat: Seat) =>
   inSupply(g, seat, 'warrior') > 0
     ? clearingsOf(g).filter((at) => warriorsAt(g, at, seat) === 0 && canPlace(g, seat, 'warrior', at))
     : [];
 
 type Sermon = { seat: Seat; victim?: Seat; at?: ClearingId };
-const attackerOf = (o: Option) => Number(o.id.split(':')[1]);
 const preach: FrameHandler = {
   enter(c, f) {
     const { seat, victim, at } = dataOf<Sermon>(f);
@@ -94,14 +105,14 @@ const preach: FrameHandler = {
       seat,
       kind: 'prophets.preach',
       lawRef: LAW,
-      prompt: 'Choose a player with pieces at a Prophet. Make them battle there, or move away.',
+      prompt: sermon(options),
       options: [...options],
       unavailable: [],
     });
   },
   answer(c, _f, { seat }, o) {
     if (o.action === 'done') return c.pop();
-    if (o.action !== 'march') {
+    if (o.action !== 'drive') {
       c.pop();
       return takeBattle(c, attackerOf(o), o);
     }

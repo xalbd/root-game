@@ -1,12 +1,13 @@
 import type { PlayerView, Seat } from '@root/engine';
 import { useEffect, useRef, useState } from 'react';
-import { foldRepeats, type LogGroup, sinceLastTurn } from '../lib/log.ts';
+import { foldRepeats, type LogGroup, markOf, sinceLastTurn } from '../lib/log.ts';
 import { PlayerMark } from './PlayerMark.tsx';
 import { WithCards } from './WithCards.tsx';
 
 interface Props {
   groups: LogGroup[];
   seats: PlayerView['seats'];
+  hirelings: PlayerView['hirelings'];
   you: Seat | null;
   /** On a phone, whether it is on screen. */
   shown: boolean;
@@ -18,7 +19,7 @@ interface Props {
   onLatest: (() => void) | null;
 }
 
-export function Log({ groups, seats, you, shown: isShown, hidden, onLookBack, onLatest }: Props) {
+export function Log({ groups, seats, hirelings, you, shown: isShown, hidden, onLookBack, onLatest }: Props) {
   const [recent, setRecent] = useState(false);
   const since = sinceLastTurn(groups, you);
   const shown = recent && since !== null ? groups.filter((g) => g.key >= since) : groups;
@@ -107,7 +108,7 @@ export function Log({ groups, seats, you, shown: isShown, hidden, onLookBack, on
               group={g}
               you={you}
               onLookBack={onLookBack}
-              faction={seats.find((s) => s.seat === g.seat)?.faction}
+              faction={markOf(g, { seats, hirelings })}
             />
           ))}
         </ol>

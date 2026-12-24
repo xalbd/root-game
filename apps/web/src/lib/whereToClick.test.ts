@@ -1,8 +1,10 @@
-import { type Option, type Session, viewFor } from '@root/engine';
+import { type Option, type Session, STANDARD, setUp, startSession, viewFor } from '@root/engine';
+import type { RoomState } from '@root/protocol';
 import { expect, test } from 'vitest';
 import { act, allianceGame, decisionOf, namesFor, realGame, vagabondGame } from '../test/fixtures.ts';
 import { possibleNow } from './choiceText.ts';
 import { offTable } from './onTable.ts';
+import { withNamedLabels } from './prompt.ts';
 import { whereToClick, whereToClickThem } from './whereToClick.ts';
 
 const asked = (game: Session) => {
@@ -104,7 +106,7 @@ test('a question about players is answered on their faction boards', () => {
 
 test('what can be done now has a name, in the order of the board and without ending the turn', () => {
   const { options } = decisionOf(realGame());
-  const names = possibleNow(options, 'marquise');
+  const names = possibleNow({ options, seat: 0 }, 'marquise');
   expect(names).toEqual(expect.arrayContaining(['March', 'Recruit']));
   expect(names.indexOf('March')).toBeLessThan(names.indexOf('Recruit'));
   expect(names.join()).not.toMatch(/End|Go to/);
@@ -186,9 +188,9 @@ test('giving up is only pointed out when nothing else will do', () => {
 });
 
 test('an extra action begins with a verb too, so that it can follow "To"', () => {
-  expect(possibleNow([{ id: 'x', action: 'extraAction', label: 'Spend' }], 'marquise')).toEqual([
-    'Spend a bird card for an extra action',
-  ]);
+  expect(
+    possibleNow({ options: [{ id: 'x', action: 'extraAction', label: 'Spend' }], seat: 0 }, 'marquise'),
+  ).toEqual(['Spend a bird card for an extra action']);
 });
 
 test('names the only crafted card that can be used', () => {
@@ -228,4 +230,30 @@ test('tells an enclave to negotiate about from a roost to build, before either i
   expect(whereToClick(d, viewFor(game.state, 0), namesFor(game))).toBe(
     'Click a roost with a violet edge on your board or a Militant enclave with a violet edge on the map.',
   );
+});
+
+test('Warm Sun Prophets: who is made to attack is named, in every label', () => {
+  const table = { ...STANDARD, hirelings: ['prophets', 'patrol', 'spies'] };
+  const { state } = startSession(setUp(['marquise', 'eyrie'], [1, 2, 3, 4], table));
+  const view = viewFor(state, 0);
+  const battle = { attacker: 1, defender: 0 } as unknown as NonNullable<Option['battle']>;
+  const options: Option[] = [
+    { id: 'a', action: 'battle', label: 'Make {player 1} attack', target: 0, battle },
+    { id: 'b', action: 'drive', label: 'Send away', target: 1 },
+  ];
+  view.decisions = [
+    {
+      id: 'd',
+      seat: 0,
+      as: 2,
+      kind: 'prophets.preach',
+      lawRef: '22.2',
+      prompt: '',
+      options,
+      unavailable: [],
+    },
+  ];
+  const players = [{ id: 1, name: 'Bob', seat: 1 }] as RoomState['players'];
+  const [decision] = withNamedLabels({ players, view }).view?.decisions ?? [];
+  expect(decision && possibleNow(decision, 'marquise')).toEqual(['Make Bob attack', 'Send away']);
 });

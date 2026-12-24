@@ -148,7 +148,7 @@ export interface Refused {
   lawRef: string;
 }
 
-/** Stands for the name of a player in a prompt, because names belong to the room. `namePlayers` puts them in. */
+/** Stands for the name of a player in a prompt or a label, because names belong to the room. `namePlayers` puts them in. */
 export const playerIn = (seat: Seat) => `{player ${seat}}`;
 export const namePlayers = (prompt: string, nameOf: (seat: Seat) => string) =>
   prompt.replace(/\{player (\d+)\}/g, (_, seat) => nameOf(Number(seat)));
@@ -156,9 +156,9 @@ export const namePlayers = (prompt: string, nameOf: (seat: Seat) => string) =>
 export interface Decision {
   id: string;
   seat: Seat;
-  /** The hireling that `seat` decides for (Law 22). */
+  /** The hireling that `seat` decides for (Law 22). Public. */
   as?: Seat;
-  /** Public: other players see this and `lawRef`, and nothing else about the decision. */
+  /** Public: other players see this, `as` and `lawRef`, and nothing else about the decision. */
   kind: string;
   lawRef: string;
   /** May name a player with `playerIn`. */

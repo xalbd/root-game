@@ -41,5 +41,19 @@ test.each([
 
 test('who only watches reads names', () => {
   const plain = namesFor(newGame(2));
-  expect(addressing(plain, null)).toBe(plain);
+  expect(addressing(plain, null).seat(0)).toBe(plain.seat(0));
+});
+
+test('the names of hirelings are read as part of a sentence', () => {
+  const log = addressing({ ...names, faction: (seat) => ['patrol', 'spies'][seat] ?? '' }, 2);
+  const [patrol, spies] = [log.seat(0), log.seat(1)];
+  expect(spoken(`${patrol} attacked ${spies} in Fox 1.`)).toBe(
+    'The Forest Patrol attacked the Corvid Spies in Fox 1.',
+  );
+  expect(spoken(`${patrol} attacks for 1 hit. ${spies} defends for 0 hits.`)).toBe(
+    'The Forest Patrol attacks for 1 hit. The Corvid Spies defend for 0 hits.',
+  );
+  expect(spoken(`${log.seat(2)} moved 2 of ${spies}'s warriors.`)).toBe(
+    "You moved 2 of the Corvid Spies' warriors.",
+  );
 });
