@@ -9,6 +9,7 @@ import {
 } from '@root/engine';
 import { factionUi } from '../factions/index.ts';
 import { isDiscarded, isDiscardPile } from './discards.ts';
+import { isHireling } from './hirelings.ts';
 import { count, ITEMS_IN_TEXT, join, type Names, upper, warriors } from './names.ts';
 import { cardOfBox } from './onCards.ts';
 
@@ -73,11 +74,11 @@ export function sentence(e: PublicEvent, names: Names, previous?: PublicEvent): 
     case 'piecesRemoved':
       return removalSentence(e, names);
     case 'pawnPlaced':
-      return `${seat(e.seat)}'s pawn was placed in ${locationName(e.at, names)}.`;
+      return `${seat(e.seat)}${isHireling(names.faction(e.seat)) ? '' : "'s pawn"} was placed in ${locationName(e.at, names)}.`;
     case 'warriorsBoxed': {
       const [what, n] = [factionUi(names.faction(e.seat)).boxed, Math.abs(e.count)];
       if (what)
-        return `${seat(e.seat)} ${e.count > 0 ? 'gained' : (what.gone ?? 'lost')} ${count(n, what.one, what.many)}.`;
+        return `${seat(e.seat)} ${e.count > 0 ? (what.came ?? 'gained') : (what.gone ?? 'lost')} ${count(n, what.one, what.many)}.`;
       return e.count > 0
         ? `${seat(e.seat)} put ${warriors(n)} on their faction board.`
         : `${seat(e.seat)} lost ${warriors(n)} from their faction board.`;
@@ -109,15 +110,19 @@ export function sentence(e: PublicEvent, names: Names, previous?: PublicEvent): 
         ? `${seat(e.seat)} swapped a card at the Black Market.`
         : `${seat(e.seat)} left ${card(e.gives)} at the Black Market and took ${card(e.takes)}.${factionUi(names.faction(e.seat)).openHand ? '' : ' Only you see which.'}`;
     case 'hirelingEarned':
-      return `${seat(e.seat)} reached space ${e.space} and will hire somebody at the end of their turn.`;
+      return `${seat(e.seat)} reached space ${e.space} and will hire a hireling at the end of their turn.`;
     case 'hirelingHired': {
       const { gold, red } = e.pips;
       const dice =
         e.count === gold + red
           ? `${gold + red}`
           : `${gold}, without the red pips because ${seat(e.seat)} leads`;
-      const who = e.from === null ? `${seat(e.seat)} hired the` : `${seat(e.from)} gave ${seat(e.seat)} the`;
-      return `${who} ${plain(seat(e.hireling))} and rolled ${dice}: they stay for ${count(e.count, 'more turn')}.`;
+      const who = `the ${plain(factionUi(names.faction(e.hireling)).name)}`;
+      const rolled = `rolled ${dice}: they stay for ${count(e.count, 'more turn')}.`;
+      // Law 22.1.3: the new controller rolls.
+      return e.from === null
+        ? `${seat(e.seat)} hired ${who} and ${rolled}`
+        : `${seat(e.from)} gave ${seat(e.seat)} ${who}. ${seat(e.seat)} ${rolled}`;
     }
     case 'hirelingTired':
       return null;
@@ -238,6 +243,9 @@ const locationName = (l: Location, { clearing }: Names) =>
 
 function moveSentence({ actor, from, to, pieces: moved, ferry }: Of<'piecesMoved'>, names: Names): string {
   const { seat } = names;
+  const way = `from ${locationName(from, names)} to ${locationName(to, names)}`;
+  if (isHireling(names.faction(actor)) && moved.every((p) => p.kind === 'pawn' && p.seat === actor))
+    return `${seat(actor)} moved ${way}.`;
   const what = moved.map((p) => {
     if (p.kind === 'pawn') return p.seat === actor ? 'their pawn' : `${seat(p.seat)}'s pawn`;
     if (p.name) return names.pieces({ ...p, name: p.name });
@@ -245,7 +253,7 @@ function moveSentence({ actor, from, to, pieces: moved, ferry }: Of<'piecesMoved
       ? names.pieces({ ...p, kind: 'warrior', name: 'warrior' })
       : `${p.count} of ${seat(p.seat)}'s warriors`;
   });
-  return `${seat(actor)} moved ${join(what)} from ${locationName(from, names)} to ${locationName(to, names)}${ferry ? ' with the Ferry' : ''}.`;
+  return `${seat(actor)} moved ${join(what)} ${way}${ferry ? ' with the Ferry' : ''}.`;
 }
 
 /** What was paid for a piece comes before it in the rules, but whoever reads wants to know first what was done. */

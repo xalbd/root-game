@@ -89,7 +89,7 @@ export function Question(props: Props) {
     !isOnTheirBoard(decision) &&
     !lead?.includes('“') &&
     !lead?.startsWith('To ')
-      ? possibleNow(decision.options, names.faction(decision.seat))
+      ? possibleNow(decision, names.faction(decision.seat))
       : [];
   const help = !isBegun && hint && (
     <p className="text-sm">

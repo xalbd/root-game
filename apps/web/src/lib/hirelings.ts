@@ -1,4 +1,5 @@
 import {
+  type FactionId,
   getHireling,
   type HirelingId,
   type HirelingInfo,
@@ -6,6 +7,7 @@ import {
   type PlayerView,
   type Seat,
 } from '@root/engine';
+import { hirelingUis } from '../hirelings/index.ts';
 import { count, type Names } from './names.ts';
 
 /** How the engine names what a hireling does: `own` in rules/abilities.ts. A card can do more than one thing. */
@@ -20,6 +22,13 @@ export function usedHireling(action: string): HirelingInfo | null {
 export const isMine = (view: PlayerView, action: string): boolean =>
   view.you !== null &&
   (view.hirelings?.some((h) => h.controller === view.you && isUseOf(action, h.id)) ?? false);
+
+/** Whether this is the look of a hireling and not of a faction. */
+export const isHireling = (id: FactionId): boolean => hirelingUis.has(id);
+
+/** The one that acts now, whoever decides for it (Law 22.2). */
+export const actingHireling = ({ waitingOn, hirelings = [] }: PlayerView): HirelingView | undefined =>
+  hirelings.find((h) => waitingOn.some((w) => w.as === h.seat));
 
 export const controlText = ({ controller, left }: Pick<HirelingView, 'controller' | 'left'>, names: Names) =>
   controller === null

@@ -28,6 +28,21 @@ test('Law 22.1: who has which hireling and for how long, and who is about to hir
   expect(screen.getByText(`${names.seat(1)} will hire 2 hirelings at the end of their turn.`)).toBeTruthy();
 });
 
+test('everyone sees which one acts now', () => {
+  const table = { ...STANDARD, hirelings: ['patrol', 'flotilla', 'spies'] };
+  const game = startSession(setUp(['eyrie', 'alliance'], [1, 2, 3, 4], table));
+  const view = viewFor(game.state, 0);
+  const second = view.hirelings?.[1]?.seat;
+  if (second === undefined) throw new Error('no hirelings');
+  view.waitingOn = [{ seat: 1, as: second, kind: 'hirelings.move', lawRef: '22.2' }];
+  render(<Hirelings view={view} names={namesFor(game)} onCard={() => {}} />);
+  expect(screen.getAllByRole('button').map((b) => b.textContent?.includes('They act now.'))).toEqual([
+    false,
+    true,
+    false,
+  ]);
+});
+
 test('without hirelings, there is nothing', () => {
   const game = startSession(setUp(['eyrie', 'alliance'], [1, 2, 3, 4]));
   const { container } = render(
