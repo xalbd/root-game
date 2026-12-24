@@ -31,7 +31,9 @@ export function Lobby({ room }: { room: RoomState }) {
       }`}
     >
       {/* One column on a phone, with the factions in the middle of it. */}
-      <div className={`contents ${isOpen ? 'lg:grid lg:w-88 lg:shrink-0 lg:gap-3' : ''}`}>
+      <div
+        className={`contents ${isOpen ? `lg:grid lg:w-88 lg:shrink-0 lg:gap-3 ${isPacked ? 'xl:w-76' : ''}` : ''}`}
+      >
         <header className="note flex flex-wrap items-baseline justify-between gap-2 px-4 py-2">
           <h1 className="text-xl font-bold">
             Room <span className="tracking-widest">{room.code}</span>
@@ -187,6 +189,8 @@ function Players({ room }: { room: RoomState }) {
 
 /** With more than two rows of factions, there is only room for the faces beside their names and for how hard they are. */
 const isCrowded = OFFERED_FACTIONS.length > 8;
+/** With more than three rows of four, a wide window has five in a row, and the figure takes the place of the faces. */
+const isPacked = OFFERED_FACTIONS.length > 12;
 
 /** Everyone can read about the factions. Players choose one, and can change their mind until the start. */
 function Factions({ room }: { room: RoomState }) {
@@ -205,7 +209,7 @@ function Factions({ room }: { room: RoomState }) {
         <HowToPlayButton />
       </div>
       <HowToPlay factions={OFFERED_FACTIONS} />
-      <ul className="grid gap-3 lg:grid-cols-3 xl:grid-cols-4">
+      <ul className={`grid gap-3 lg:grid-cols-3 ${isPacked ? 'xl:grid-cols-5 xl:gap-2' : 'xl:grid-cols-4'}`}>
         {OFFERED_FACTIONS.map((id) => {
           const { name, intro } = factionUi(id);
           const owner = room.players.find((p) => p.faction === id);
@@ -218,7 +222,7 @@ function Factions({ room }: { room: RoomState }) {
               }`}
               style={boardColor({ faction: id })}
             >
-              <BoardTitle faction={id} name={name} as="h3" narrow isLow={isCrowded} />
+              <BoardTitle faction={id} name={name} as="h3" narrow isLow={isCrowded} isPacked={isPacked} />
               <div
                 className={`parchment grid content-between rounded-sm ${isCrowded ? 'gap-1 px-3 py-2' : 'gap-2 p-3'}`}
               >
@@ -232,7 +236,7 @@ function Factions({ room }: { room: RoomState }) {
                   <p className="text-sm leading-snug">{intro?.style}</p>
                 </div>
                 <div className="flex min-h-9 items-center justify-end gap-2">
-                  <WoodenIcon faction={id} className="mr-auto size-9" />
+                  <WoodenIcon faction={id} className={`mr-auto size-9 ${isPacked ? 'xl:hidden' : ''}`} />
                   {owner && (
                     <p className="flex-1 text-sm font-medium">
                       {isMine ? 'You play this' : `${owner.name} plays this`}

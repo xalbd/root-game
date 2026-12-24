@@ -1,5 +1,6 @@
 import type { FactionId } from '@root/engine';
 import { headsArt, stripArt } from '../lib/art.ts';
+import { WoodenIcon } from './Wooden.tsx';
 
 const hide = (e: { currentTarget: HTMLElement }) => {
   e.currentTarget.hidden = true;
@@ -22,22 +23,25 @@ export const BoardTitle = ({
   as: Heading,
   narrow = false,
   isLow = false,
+  isPacked = false,
 }: {
   faction: FactionId;
   name: string;
   as: 'h3' | 'h4';
   narrow?: boolean;
   isLow?: boolean;
+  /** In a wide window there are so many side by side that only the figure fits beside the name. */
+  isPacked?: boolean;
 }) => (
-  <div className={`-mb-2 flex items-end ${isLow ? 'h-13' : 'h-16'}`}>
+  <div className={`-mb-2 flex items-end ${isLow ? 'h-13' : 'h-16'} ${isPacked ? 'xl:h-10' : ''}`}>
     <Heading
-      className={`shrink-0 self-center pl-1 font-heading leading-none text-(--on-board) ${narrow ? 'text-xl' : 'text-2xl'}`}
+      className={`shrink-0 self-center pl-1 font-heading leading-none text-(--on-board) ${narrow ? 'text-xl' : 'text-2xl'} ${isPacked ? 'xl:text-[1.05rem]' : ''}`}
     >
       {name}
     </Heading>
     <span
       aria-hidden="true"
-      className={`fades-in pointer-events-none flex min-w-0 flex-1 items-end self-stretch overflow-hidden ${narrow ? 'justify-end-safe' : 'justify-end'}`}
+      className={`fades-in pointer-events-none flex min-w-0 flex-1 items-end self-stretch overflow-hidden ${narrow ? 'justify-end-safe' : 'justify-end'} ${isPacked ? 'xl:hidden' : ''}`}
     >
       <img
         src={narrow ? headsArt(faction) : stripArt(faction)}
@@ -47,5 +51,8 @@ export const BoardTitle = ({
         className={`max-w-none ${isLow ? 'h-12' : 'h-14'}`}
       />
     </span>
+    {isPacked && (
+      <WoodenIcon faction={faction} className="mb-2 ml-auto size-8 shrink-0 self-center max-xl:hidden" />
+    )}
   </div>
 );
