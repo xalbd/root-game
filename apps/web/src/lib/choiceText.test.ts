@@ -1,6 +1,6 @@
 import type { Option } from '@root/engine';
 import { expect, test } from 'vitest';
-import { choiceLabel, describeOption, question, sharedStart } from './choiceText.ts';
+import { choiceLabel, describeOption, question, sharedStart, startOf } from './choiceText.ts';
 import type { Choice } from './choose.ts';
 import type { Names } from './names.ts';
 
@@ -132,4 +132,28 @@ test('a piece that is replaced where it stands is named with its owner, and goes
     }),
   );
   expect(question('subject', {}, orders, 'False Orders', names)).toBe('False Orders: whose warriors?');
+});
+
+test('two things of which only one is about a piece are told apart by what they do', () => {
+  const [join, gather] = [
+    { id: 'join', action: 'use', label: 'Bandit Gangs: place a warrior at each Bandit' },
+    {
+      id: 'gather',
+      action: 'use',
+      label: 'Bandit Gangs: place one more Bandit',
+      subject: { type: 'warrior' },
+    },
+  ] as unknown as [Option, Option];
+  const choices: Choice[] = [
+    { picks: { subject: '' }, options: [join] },
+    { picks: { subject: 'warrior' }, options: [gather] },
+  ];
+  expect(question('subject', {}, choices, 'Bandit Gangs', names)).toBe(
+    'Bandit Gangs: place a warrior at each Bandit, or place one more Bandit?',
+  );
+  const start = startOf('subject', choices);
+  expect(choices.map((c) => choiceLabel('subject', c, names, 'eyrie', start))).toEqual([
+    'Place a warrior at each Bandit',
+    'Place one more Bandit',
+  ]);
 });

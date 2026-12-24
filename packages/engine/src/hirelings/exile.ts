@@ -107,8 +107,9 @@ const hunt: FrameHandler = {
       seat,
       kind: 'exile.act',
       lawRef: LAW,
-      prompt: 'Exhaust 1 item to move the Exile to the next forest, or 2 to battle beside it.',
-      options: [...options, { id: 'done', action: 'done', label: 'No more, turn the items face up' }],
+      prompt:
+        'Exhaust 1 item to move the Exile to the next forest, or 2 to battle beside it. All turn face up again afterwards.',
+      options: [...options, { id: 'done', action: 'done', label: 'No more' }],
       unavailable: [],
     });
   },
@@ -159,7 +160,7 @@ export const exile = hireling({
               ({ id, item }): Option => ({
                 id: `aid:${seat}:${id}`,
                 action: AID,
-                label: `The Exile: give them the ${item} and draw a card`,
+                label: `The Exile: give the ${item} and draw a card`,
                 subject: { type: 'item', id, item },
                 from: { at: 'items', seat: who },
                 points: 1,

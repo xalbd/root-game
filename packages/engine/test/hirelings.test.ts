@@ -791,6 +791,7 @@ describe('Spring Uprising and Rabbit Scouts', () => {
     for (const o of s.options()) expect(suitOf(s, o.split(':')[1] as string)).toBe(suit);
     const revolts = s.options().filter((o) => o.startsWith('revolt:'));
     expect(revolts).toHaveLength(1);
+    expect(s.decision().options.find((o) => o.id === revolts[0])?.note).toBe('removes 3 pieces');
     s.answer(revolts[0] as string);
     const where = revolts[0]?.split(':')[1] as string;
     expect([at(s, 0, where), at(s, 1, where), at(s, H, where)]).toEqual([1, 0, 0]);
@@ -1095,6 +1096,8 @@ describe('Highway Bandits and Bandit Gangs', () => {
     expect(o?.consequences?.join()).toMatch(/bandit on this path/);
     s.answer(o?.id ?? '', 3);
     expect([at(s, 0, 'c1'), at(s, 0, 'c5')]).toEqual([2, 2]);
+    expect(s.find('faction').map((e) => e.event)).toEqual([{ type: 'robs', path: 'c1-c5', from: 0 }]);
+    expect(paths(s)).toEqual(['c1-c5']);
   });
   test('whoever controls them passes unharmed and may place a warrior', () => {
     const s = turn((x) => {

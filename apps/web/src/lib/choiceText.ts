@@ -266,6 +266,8 @@ export function question(
       return `${label} whom${to ? ` in ${to}` : ''}?`;
     case 'subject':
     case 'card': {
+      const ways = waysOf(choices);
+      if (ways) return `${ways.start}${ways.each.join(', or ')}?`;
       const isCard = facet === 'card' || example.subject?.type === 'card';
       const sort = sortOf(options, names);
       // Either can be clicked first.
@@ -302,6 +304,16 @@ export function question(
   }
 }
 
+/** Two things to do, of which only one is about a piece, so its label says more than the piece's name. */
+function waysOf(choices: readonly Choice[]) {
+  const start = sharedStart(choices);
+  const isMixed = new Set(choices.map((c) => c.options[0].subject === undefined)).size > 1;
+  if (!start || !isMixed || choices.length !== 2) return null;
+  return { start, each: choices.map((c) => c.options[0].label.slice(start.length)) };
+}
+/** What the question has said already, so that the buttons don't repeat it. */
+export const startOf = (facet: Facet, choices: readonly Choice[]) =>
+  facet === 'subject' ? (waysOf(choices)?.start ?? '') : sharedStart(choices);
 /** "Errand: ", if that is how all of them start. The question says it, so the buttons don't have to. */
 export function sharedStart(choices: readonly Choice[]): string {
   const labels = choices.flatMap((c) => c.options.map((o) => o.label));
@@ -333,6 +345,7 @@ export function choiceLabel(
     case 'target':
       return example.target === undefined ? 'Alone' : names.seat(example.target);
     case 'subject':
+      if (start) return upper(example.label.slice(start.length));
       if (example.subject?.type === 'warrior' && ['move', 'sendAway'].includes(example.action))
         return 'Warriors';
       // Crafted cards of several players can have the same name.
