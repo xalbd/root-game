@@ -14,6 +14,7 @@ import {
   doesRule,
   inSupply,
   openSlots,
+  placesOf,
   warriorsAt,
 } from '../rules/queries.ts';
 import { atController, dataOf, hireling, ownSeat, start, warriors } from './base.ts';
@@ -21,7 +22,7 @@ import { oneAtEach } from './frames.ts';
 
 const LAW = '22.2';
 const FARM = 'farm';
-const pieces = { ...warriors(8), [FARM]: { kind: 'building' as const, count: 4 } };
+const pieces = { ...warriors(9), [FARM]: { kind: 'building' as const, count: 4 } };
 const BOTH = { [FARM]: 1, warrior: 1 };
 
 const farms = (g: Game, seat: Seat) => clearingsOf(g).filter((at) => buildingsAt(g, at, seat, FARM) > 0);
@@ -73,7 +74,7 @@ const act: FrameHandler = {
   answer(c, _f, { seat }, o) {
     c.pop();
     if (o.action === 'battle') return takeBattle(c, seat, o);
-    oneAtEach(c, seat, farms(c, seat), 'Place 1 warrior at each farm.');
+    oneAtEach(c, seat, placesOf(c, seat, FARM), 'Place 1 warrior at each farm.');
   },
 };
 export const farmers = hireling({
@@ -103,13 +104,16 @@ export const farmers = hireling({
         const { seat } = dataOf<Hired>(f);
         c.pop();
         if (farms(c, seat).length > 0) return;
+        const fields = fieldsFor(c, seat, atController(c, seat));
+        const hasField = fields.length > 0;
         placeAmong(c, {
           by: seat,
           hireling: seat,
-          group: BOTH,
-          among: fieldsFor(c, seat, atController(c, seat)),
+          // Without room for a farm, the warrior comes alone (Law 1.5.4).
+          group: hasField ? BOTH : { warrior: 1 },
+          among: hasField ? fields : atController(c, seat),
           times: 1,
-          prompt: 'Place a farm and a Farmer warrior in a clearing with your pieces.',
+          prompt: `Place ${hasField ? 'a farm and ' : ''}a Farmer warrior in a clearing with your pieces.`,
         });
       },
     },

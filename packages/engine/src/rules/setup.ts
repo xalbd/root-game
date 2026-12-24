@@ -2,8 +2,9 @@ import { itemSupply } from '../content/baseDeck.ts';
 import { HIRELING_SPACES } from '../content/hirelings.ts';
 import { getCard, getDeck, getMap } from '../content/index.ts';
 import { dealTerrain, mapFor } from '../content/terrain.ts';
-import type { Ctx, FactionModule, FrameHandler, Rules } from '../core/module.ts';
+import type { Ctx, FrameHandler, Rules } from '../core/module.ts';
 import { seedRng, shuffled } from '../core/rng.ts';
+import { seatFor } from '../core/seats.ts';
 import type {
   FactionId,
   GameState,
@@ -12,7 +13,6 @@ import type {
   ItemPiece,
   LandmarkChoice,
   RngState,
-  SeatState,
 } from '../core/types.ts';
 import { dealHirelings } from './hirelings.ts';
 import { factionOf } from './hooks.ts';
@@ -20,6 +20,8 @@ import { startOfGame } from './turn.ts';
 
 /** Law 5.1.3. */
 const STARTING_HAND = 3;
+/** Law 19.7. */
+const HAND_TO_CHOOSE_FROM = 5;
 
 export interface Setup {
   map: string;
@@ -31,6 +33,8 @@ export interface Setup {
   landmarks?: LandmarkChoice;
   /** Law 19.6. */
   hirelings?: HirelingId[];
+  /** Law 19. */
+  advanced?: GameState['setup']['advanced'];
 }
 
 /** Law 5.1, up to the point where players start to choose. Runs to the first decision with `begin`. */
@@ -89,7 +93,7 @@ export function newGame(
     ...(terrain && { terrain }),
     pawns: {},
     items: Object.entries(itemSupply).flatMap(([item, count]) => itemPieces(item as Item, count)),
-    hands: factions.map(() => deck.splice(-STARTING_HAND)),
+    hands: factions.map(() => deck.splice(setup.advanced ? -HAND_TO_CHOOSE_FROM : -STARTING_HAND)),
     deck,
     discard: [],
     available: [],
@@ -97,7 +101,7 @@ export function newGame(
     turn: { seat: 0, number: 1, phase: 'birdsong', activated: [], used: [] },
     stack: [
       { id: 0, kind: 'turn', step: 'begin', data: startOfGame },
-      { id: 1, kind: 'setup', step: 'next', data: 0 },
+      { id: 1, kind: setup.advanced ? 'setup.advanced' : 'setup', step: 'next', data: 0 },
       ...more.map((f, i) => ({ id: 2 + i, ...f })),
     ],
     nextFrameId: 2 + more.length,
@@ -105,22 +109,6 @@ export function newGame(
     winners: [],
   };
 }
-export const seatFor = (m: FactionModule): SeatState => ({
-  faction: m.id,
-  score: 0,
-  victory: { type: 'points' },
-  home: null,
-  supply: Object.fromEntries(
-    Object.entries(m.pieces).flatMap(([name, { kind, count }]) => (kind === 'pawn' ? [] : [[name, count]])),
-  ),
-  ...(m.champions && { champions: {} }),
-  boxed: 0,
-  ...(m.boxes && { boxes: Object.fromEntries(m.boxes.map((name) => [name, {}])) }),
-  items: [],
-  play: [],
-  piles: Object.fromEntries(Object.keys(m.piles ?? {}).map((name) => [name, []])),
-  own: m.initial(),
-});
 const itemPieces = (item: Item, count: number): ItemPiece[] =>
   Array.from({ length: count }, (_, i) => ({ id: `${item}-${i + 1}`, item }));
 

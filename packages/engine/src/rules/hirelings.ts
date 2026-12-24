@@ -160,7 +160,7 @@ const fits = (g: Game, seat: Seat, group: Group, at: ClearingId) =>
 export const placeFrame: FrameHandler = {
   enter(c, f) {
     const { by, hireling, group, among, times, may, lawRef, prompt } = f.data as Placing;
-    const places = among.filter((at) => fits(c, hireling, group, at));
+    const places = [...new Set(among)].filter((at) => fits(c, hireling, group, at));
     const [only] = places;
     if (times <= 0 || only === undefined) return c.pop();
     if (places.length === 1 && !may) return place(c, f.data as Placing, only);
@@ -196,7 +196,8 @@ export const placeFrame: FrameHandler = {
   },
 };
 function place(c: Ctx, p: Placing, at: ClearingId) {
-  const among = p.apart ? p.among.filter((x) => x !== at) : p.among;
+  // Once for each time that it is named.
+  const among = p.apart ? p.among.toSpliced(p.among.indexOf(at), 1) : p.among;
   c.goto('ask', { ...p, among, times: p.times - 1 } satisfies Placing);
   for (const [name, count] of Object.entries(p.group)) placePieces(c, p.hireling, name, at, count);
 }

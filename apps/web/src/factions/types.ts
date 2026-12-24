@@ -1,6 +1,7 @@
 import type {
   CardId,
   Decision,
+  DraftCard,
   FactionEvent,
   FactionId,
   Option,
@@ -79,6 +80,8 @@ export interface PanelProps {
   clearing: (id: string) => string;
   /** Where each of the seat's buildings and tokens is. */
   places: { name: string; at: string }[];
+  /** The factions that are left, while they are being drafted. */
+  draft?: DraftCard[] | undefined;
   /** Everybody else, in turn order. */
   others: { seat: Seat; faction: FactionId; name: string }[];
 }
@@ -200,6 +203,8 @@ export interface FactionUi {
   basics?: Rule[];
   /** What it scores with, for the same sheet. */
   scores?: ScoreRow[];
+  /** What is dealt out with its setup card in a draft: which picture it has, and its name. */
+  dealtBeside?: { card: (id: string) => CardId; name: (id: string) => string };
   /** What the choices before the first turn are about, by kind of decision. */
   setup?: Record<string, string>;
   /**

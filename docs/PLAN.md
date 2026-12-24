@@ -15,9 +15,9 @@ Last updated 2026-12-24.
 | 4. Vagabond | **Done**: rules and screens, with all twelve characters. **The full base game, for two to four players** |
 | 5. Table feel | **Done**: official artwork, dragging, and pieces, cards and items that visibly move |
 | 6. Polish | Recap, notifications, replay and an accessibility check done. The look and controls of the real game: all 6 steps below, the map drawn after the printed one with bare earth between its woods and the items left to craft at its upper edge, and a lobby and an ending that match. Play again with the same people. The faction boards have the torn parchment, painted bars, wreaths, step numbers (1st, 2nd) and special abilities of the printed ones. The other players' numbers are on small faction boards in their colours, and the shared cards and items lie on the table. A click on a player lays their faction board on the map to read. When the question is which player, a click on it answers that. Pointing at any small card or quest shows it whole. Your leader or character card is as high as your board, and the hand is a narrow strip whose cards come up large. "How to play" is a one-page rules sheet for a first game, with a drawing for each rule (`ui/RulePicture.tsx`) and what each faction scores with. Every question says where on the table to answer it, when only one kind of action is possible the map shows at once where, a clearing that won't do says why, a choice that will cost a card for Outrage says so first, the Eyrie are told which later orders of the Decree aren't possible yet, a hand you were shown lies beside the map as cards, and the choices before the game say what they are about. While you wait, the map shows where the last action was, with an arrow that says how many warriors went where, and the panel says in large print what it was. On the map, what you can use has a violet edge and what you chose a black one, clearings are named by icon and number as everywhere else, warriors and the pawn stand as wooden figures of one size, up to three side by side and more in rows with their number, or as a pile where other armies leave no room, the ruler's colour goes round the clearing, and black tags show what changed since your last turn. A tick is on every piece that crafted this turn. The bar on top has the colour of whoever plays, and their small board lies further forward than the others. The first row is the same on every small board. Everything about a battle, and all of the Vagabond's items, fit without scrolling at 1440 by 900. Until your first turn, how your faction scores and plays is beside the map. The list of choices is never cut off for anything else there, and the summary of the others' turns or the log fills what it leaves free. Whoever only watches has the faction board of the player whose turn it is below the map. |
-| 8. Expansions | **Begun.** The Lizard Cult, the Riverfolk Company, the Underground Duchy, the Corvid Conspiracy, the Lord of the Hundreds, the Keepers in Iron, the Twilight Council, the Lilypad Diaspora and the Knaves of the Deepwood can be played, which are all of the factions. So can all twelve Vagabond characters, and the maps Winter, Lake, Mountain, Marsh and Gorge, and the decks Exiles and Partisans and Squires and Disciples, which any player can choose in the lobby, as well as one or two of the nine landmarks, and three hirelings. Next: the rest in the order of section 9 |
+| 8. Expansions | **Begun.** The Lizard Cult, the Riverfolk Company, the Underground Duchy, the Corvid Conspiracy, the Lord of the Hundreds, the Keepers in Iron, the Twilight Council, the Lilypad Diaspora and the Knaves of the Deepwood can be played, which are all of the factions. So can all twelve Vagabond characters, and the maps Winter, Lake, Mountain, Marsh and Gorge, and the decks Exiles and Partisans and Squires and Disciples, which any player can choose in the lobby, as well as one or two of the nine landmarks, three hirelings, and the advanced setup. Next: the rest in the order of section 9 |
 
-The lobby offers all thirteen factions, one seat for each, for two to six players. With five or six, the map has corners for only four of the factions that start in one (Law 5), until the advanced setup is there. The Knaves and the Vagabond can't be in the same game (Law 18.2.1). Bots can take any of them, and "Play against bots" on the start page fills a table with them, so that one person can practise alone. Milestone 6 goes on **for desktops only**,
+The lobby offers all thirteen factions, one seat for each, for two to six players. With five or six, the map has corners for only four of the factions that start in one (Law 5). The advanced setup (Law 19) has homelands instead: factions are chosen in the lobby or drafted after the start, and everybody keeps three of five cards. The Knaves and the Vagabond can't be in the same game (Law 18.2.1). Bots can take any of them, and "Play against bots" on the start page fills a table with them, so that one person can practise alone. Milestone 6 goes on **for desktops only**,
 beside the expansions. Phones have a working layout, and any more work on it comes last (milestone 7).
 
 **Not checked yet**
@@ -47,8 +47,8 @@ them. **Correct rules come first, visuals second**, so early milestones are plai
 | In v1 | Later (design for it, don't build it) |
 |---|---|
 | Marquise, Eyrie, Alliance, Vagabond | Expansion factions (done, section 9) |
-| Base 54-card deck, 15 quests, Autumn map, standard setup | Other maps (done), other decks (done), landmarks (done), hirelings (done), advanced setup |
-| 2-4 players, live or spread over days, with simple bots | 5-6 players |
+| Base 54-card deck, 15 quests, Autumn map, standard setup | Other maps (done), other decks (done), landmarks (done), hirelings (done), advanced setup (done) |
+| 2-4 players, live or spread over days, with simple bots | 5-6 players (done) |
 | Join by link, reconnect, undo, log, turn recap | Accounts, matchmaking, public release |
 
 ## 2. Decisions
@@ -175,18 +175,20 @@ Where the Law leaves room, this is what the app does. Change one if you play it 
 | Landmarks that add a suit | The clearing keeps its own suit too. Every rule that asks for the suits of a clearing sees all of them, also when the Corvids or the Cult set up. Nothing covers an added suit |
 | Lost City | A clearing of all three suits. The Alliance and the Cult choose which base or garden they build there |
 | Hirelings, setup (19.6.3) | What a card says about setup is done by whoever sets it up, though nobody controls it yet. Factions don't start in the corner of the Furious Protector, and get no starting warrior there |
+| Advanced setup, homelands (19.8.3) | Where the distance on the card can't be kept, only places as far away as possible are offered. If nowhere has room for all pieces, as many as fit are placed (1.5.4). The Marquise's three homelands hang together, chosen one at a time |
+| Advanced setup, the draft (19.8.1, 19.8.2) | Two players draft militant factions only. The Vagabond and the Knaves are never both in the pool. Factions of the hirelings in play are left out |
+| Advanced setup without the draft | The factions chosen in the lobby set up by the same cards and in the same order, the last player first. The Vagabond and the Knaves choose among all characters and Captains |
 | Hirelings, colours | They have the colour of the faction they come from, which is never in the same game (19.6.5) |
 | Last Dynasty and others that must act | What can't be done by the rules, such as a move without rule, is left out (1.5.5) |
 | Riverfolk Flotilla | "May draw a card" is always done. On a map where no clearing at a river is on the edge, it starts in any clearing at a river |
 | Popular Band | Whoever moved a piece into its clearing in this turn moves none out of it, whichever piece it was |
 | Furious Protector | It removes a warrior without a name first. If it leaves too little room at the keep, the Marquise places fewer buildings (1.5.4) |
-| Stoic Protector | Its controller's pieces can't be removed there by hits either, so whoever attacks beside it loses nothing |
+| Stoic Protector | Its controller's pieces can't be removed there by hits either, so whoever attacks beside it loses nothing. If they are the hired warriors of the Riverfolk, whoever hired them takes all of the hits |
 | Spring Uprising | A hireling that battles them needs a card of its controller. Whoever is forced to battle them without a matching card doesn't battle |
 | Rabbit Scouts, and cards from the hand in battle | The defender is asked even without a card that fits, so that nobody can tell |
 | Struggling Farmers | Their former controller's rule is looked at after they have changed hands. "One of both" is placed where only one has room |
-| Sunny Advocates, pieces | Leder doesn't say how many warriors there are. We use 10 Roamers, 9 Advocates and 8 Farmers, 27 together as in the pack. To be compared with a physical set |
-| Sunny Advocates | A player without a warrior to place replaces none, since both steps have to be possible (21.23) |
-| Sunward Expedition | "Up to 3 warriors" are as many as there are |
+| Sunny Advocates | A player without a warrior to place replaces none, since both steps have to be possible (21.23). With too few for all clearings, they choose which come first |
+| "A warrior at each" Bandit, farm or vault | Counts pieces, not clearings, so two in one clearing bring two |
 | Frog Tinkers | Their card pays along with the player's own crafting pieces, not with those of a card or of another hireling |
 | Mole Artisans | The revealed card lies with the crafted ones, but does nothing there and can't be taken |
 | Highway Bandits | An army that passes one loses one of the pieces that moved, chosen by whoever moved it. Other pawns lose nothing, because they can't be removed. The Ferry goes along no path |
@@ -539,5 +541,5 @@ tests are done. Nothing changes for a table that chooses none of it.
 1. Factions: Lizard Cult (**done**), Riverfolk Company (**done**), Underground Duchy (**done**), Corvid Conspiracy (**done**), Lord of the Hundreds (**done**), Keepers in Iron (**done**),
    Twilight Council (**done**), Lilypad Diaspora (**done**), Knaves of the Deepwood (**done**). Then the other nine Vagabond characters (**done**).
 2. Maps: Winter, Lake, Mountain, Marsh, Gorge (**done**). Decks: Exiles and Partisans, Squires and Disciples (**done**).
-3. Landmarks (**done**), hirelings (**done**), tables of five and six (**done**), advanced setup (Law 19), which more than four factions from corners need, and two Vagabonds (9.7).
+3. Landmarks (**done**), hirelings (**done**), tables of five and six (**done**), advanced setup (Law 19, **done**), and two Vagabonds (9.7).
 4. The Clockwork bots, last. They follow Leder's own rules. The bots of today play like people, but not cleverly.

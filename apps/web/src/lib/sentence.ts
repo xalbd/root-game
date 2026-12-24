@@ -30,6 +30,10 @@ export function sentence(e: PublicEvent, names: Names, previous?: PublicEvent): 
       return previous?.type === 'pondOpened' || e.keepsDiscard
         ? null
         : 'The discarded cards were shuffled into a new deck.';
+    case 'draftDealt':
+      return `Factions to choose from: ${join(e.cards.map((x) => factionUi(x.faction).name))}.`;
+    case 'factionDrafted':
+      return `${seat(e.seat)} chose the ${factionUi(e.faction).name}.`;
     case 'pondOpened':
       return `The ${e.cards.length} frog cards were shuffled into the deck.`;
     case 'pileShuffled':

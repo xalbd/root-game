@@ -23,6 +23,7 @@ import {
   landmarkArt,
   landmarkCard,
   portraitArt,
+  setupCard,
   stripArt,
 } from './art.ts';
 import { ITEMS_IN_TEXT } from './names.ts';
@@ -45,7 +46,12 @@ test('there is a picture of every card, quest, leader, character, minister, mood
       ...allCards().map((card) => card.id),
     ].map(cardArt),
     ...(Object.keys(ITEMS_IN_TEXT) as (keyof typeof ITEMS_IN_TEXT)[]).map(itemArt),
-    ...OFFERED_FACTIONS.flatMap((id) => [stripArt(id), headsArt(id), portraitArt(id)]),
+    ...OFFERED_FACTIONS.flatMap((id) => [
+      stripArt(id),
+      headsArt(id),
+      portraitArt(id),
+      cardArt(setupCard(id)),
+    ]),
     ...OFFERED_FACTIONS.filter((id) => factionUi(id).hasBack).map(backArt),
     cardBackArt,
     ...LANDMARKS.flatMap(({ id }) => [landmarkArt(id), cardArt(landmarkCard(id))]),

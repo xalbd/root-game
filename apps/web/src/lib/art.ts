@@ -22,5 +22,7 @@ export const landmarkCard = (id: LandmarkId): CardId => `landmark-${id}`;
 /** The same for one side of a hireling card, which lies on its side. */
 export const hirelingCard = (id: HirelingId): CardId => `hireling-${id}`;
 export const isWide = (id: CardId): boolean => id.startsWith('hireling-');
+/** The card of a faction for the advanced setup (Law 19.8). */
+export const setupCard = (id: FactionId): CardId => `setup-${id}`;
 /** Its piece (Law 24). */
 export const landmarkArt = (name: LandmarkId) => `/art/landmarks/${name}.webp`;

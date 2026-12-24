@@ -2,10 +2,12 @@ import type { Ctx, FrameHandler, Game } from '../../core/module.ts';
 import type { ClearingId, Seat } from '../../core/types.ts';
 import { placePieces } from '../../rules/pieces.ts';
 import { adjacentTo, clearingsAround, edgeOf, mapOf, warriorsAt } from '../../rules/queries.ts';
-import { cornerOptions, startingCorners } from '../corners.ts';
+import { cornerOptions, settle as settleAt, startingCorners } from '../corners.ts';
+import { isAdvanced, pairFor, refusedHomelands, type Wish } from '../homelands.ts';
 import { RELICS, VALUES } from './board.ts';
 
 const GROUP = 4;
+const HOMELAND: Wish = { pieces: ['warrior'], onEdge: true, between: 2 };
 type Setting = { seat: Seat; left?: string[] };
 
 /** Law 15.3. */
@@ -21,14 +23,22 @@ export const setup: FrameHandler = {
         return c.goto('corner', { seat, left: relics.slice(forests.length) } satisfies Setting);
       }
       case 'corner':
-        return pick(c, seat, startingCorners(c, seat), {
-          kind: 'keepers.corner',
-          prompt: 'Choose the corner where your first four warriors start.',
-        });
+        return isAdvanced(c)
+          ? pick(c, seat, pairFor(c, seat, HOMELAND), {
+              kind: 'keepers.corner',
+              prompt:
+                'Choose your first homeland on the map edge, with four warriors. The second lies next to it.',
+            })
+          : pick(c, seat, startingCorners(c, seat), {
+              kind: 'keepers.corner',
+              prompt: 'Choose the corner where your first four warriors start.',
+            });
       case 'edge':
-        return pick(c, seat, nextOnEdge(c, seat), {
+        return pick(c, seat, isAdvanced(c) ? pairFor(c, seat, HOMELAND) : nextOnEdge(c, seat), {
           kind: 'keepers.edge',
-          prompt: 'Place four more warriors in the next clearing along the map edge.',
+          prompt: isAdvanced(c)
+            ? 'Choose your second homeland, next to the first, with four more warriors.'
+            : 'Place four more warriors in the next clearing along the map edge.',
         });
       default: {
         // 15.3.4
@@ -66,13 +76,21 @@ function pick(c: Ctx, seat: Seat, places: ClearingId[], about: { kind: string; p
   c.ask({
     seat,
     ...about,
-    lawRef: '15.3.3',
+    lawRef: isAdvanced(c) ? '19.8.3.2' : '15.3.3',
     options: cornerOptions(seat, places, { type: 'warrior', seat }),
     unavailable: [],
+    ...(isAdvanced(c) && {
+      refused: refusedHomelands(c, seat, HOMELAND, places, {
+        otherwise:
+          step === 'edge'
+            ? 'It is not next to your first homeland, or nearer to an enemy homeland than another.'
+            : 'The other places are farther from enemy homelands, with room beside them for the second.',
+      }),
+    }),
   });
 }
 function settle(c: Ctx, seat: Seat, step: string, at: ClearingId) {
   c.goto(step === 'corner' ? 'edge' : 'rest');
-  if (step === 'corner') c.emit({ type: 'startingClearing', seat, at });
+  if (step === 'corner' || isAdvanced(c)) settleAt(c, seat, at);
   placePieces(c, seat, 'warrior', at, GROUP);
 }

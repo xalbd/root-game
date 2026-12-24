@@ -745,6 +745,25 @@ describe('Furious and Stoic Protector', () => {
     while (s.state.stack.some((f) => f.kind === 'battle')) s.answer(s.options()[0] as string);
     expect([at(s, 0, 'c1'), at(s, 1, 'c1')]).toEqual([3, 1]);
   });
+  test('nor by the hits of whoever hired the Riverfolk who control it', () => {
+    const s = turn(
+      (x) => {
+        put(x, hire(x, 'stoic', 2), 'pawn', 'c1');
+        put(x, 0, 'warrior', 'c1', 1);
+        put(x, 2, 'warrior', 'c1', 3);
+        put(x, 1, 'warrior', 'c1', 4);
+        Object.assign(x.seats[2]?.own as object, {
+          hired: { by: 0, turn: x.turn.number, services: ['mercenaries'] },
+        });
+        loadDice(x, 3, 2);
+      },
+      'daylight',
+      ['marquise', 'eyrie', 'riverfolk'],
+    );
+    s.answer('battle:c1:1');
+    while (s.state.stack.some((f) => f.kind === 'battle')) s.answer(s.options()[0] as string);
+    expect([at(s, 0, 'c1'), at(s, 1, 'c1'), at(s, 2, 'c1')]).toEqual([0, 1, 3]);
+  });
   test('law 1.5.4: the Marquise places fewer buildings where it leaves too little room', () => {
     const s = still((x) => {
       put(x, hire(x, 'protector', null), 'pawn', 'c5');
@@ -882,6 +901,20 @@ describe('Prosperous and Struggling Farmers', () => {
     s.answer('grow');
     expect([at(s, H, 'c1'), at(s, H, 'c12')]).toEqual([2, 1]);
   });
+  test('law 1.5.4: without room for a farm, the Farmer comes alone', () => {
+    const s = new Scene(
+      ['marquise', 'eyrie'],
+      (x) => {
+        hire(x, 'farmers', 1);
+        put(x, 1, 'warrior', 'c1');
+        for (const { buildings } of [x.board.c1 as { buildings: { seat: number; name: string }[] }])
+          buildings.push({ seat: 0, name: 'sawmill' });
+      },
+      (c) => c.push('farmers.hired', 'start', { seat: H, from: 0 }),
+      autumnWorld,
+    );
+    expect([at(s, H, 'c1'), s.state.board.c1?.buildings.length]).toEqual([1, 1]);
+  });
   test('nobody scores for removing farms', () => {
     const s = new Scene(
       ['marquise', 'eyrie'],
@@ -955,6 +988,21 @@ describe('Sunny Advocates and Bat Messengers', () => {
     s.answer('replace:c1:2');
     expect([at(s, 0, 'c1'), at(s, 1, 'c1'), at(s, 2, 'c1')]).toEqual([1, 1, 0]);
   });
+  test('law 1.5.4: with too few warriors, you choose where they go', () => {
+    const s = turn((x) => {
+      hire(x, 'advocates', 0);
+      for (const c of ['c1', 'c6', 'c8'] as const) {
+        put(x, H, 'warrior', c);
+        put(x, 1, 'warrior', c);
+      }
+      put(x, 0, 'warrior', 'c9', 24);
+    });
+    use(s, 'advocates', 'act');
+    s.answer('fox');
+    expect(s.options()).toEqual(['replace:c1:1', 'replace:c6:1', 'replace:c8:1']);
+    s.answer('replace:c8:1');
+    expect([at(s, 0, 'c1'), at(s, 0, 'c6'), at(s, 0, 'c8')]).toEqual([0, 0, 1]);
+  });
   test('the Messengers bring a warrior to each building of your own', () => {
     const s = new Scene(
       ['marquise', 'eyrie'],
@@ -1024,10 +1072,20 @@ describe('Sunward Expedition and Mole Artisans', () => {
     });
     use(s, 'expedition', 'act');
     expect(s.options()).not.toContain('place:c1');
-    s.answer('place:c5');
+    expect(s.decision().options[0]?.param).toEqual({ type: 'count', min: 0, max: 3 });
+    s.answer('camp:c5', 3);
     expect(at(s, H, 'c5')).toBe(3);
     s.answer('grow');
     expect([at(s, H, 'c1'), at(s, H, 'c5')]).toEqual([1, 4]);
+  });
+  test('fewer can come along, to keep some for the footholds', () => {
+    const s = turn((x) => {
+      hire(x, 'expedition', 0);
+      put(x, H, 'foothold', 'c1');
+    });
+    use(s, 'expedition', 'act');
+    s.answer('camp:c5', 1);
+    expect([at(s, H, 'c5'), s.state.board.c5?.tokens.length]).toEqual([1, 1]);
   });
   test('with all three on the map, one is removed first', () => {
     const s = turn((x) => {
@@ -1035,7 +1093,7 @@ describe('Sunward Expedition and Mole Artisans', () => {
       for (const c of ['c1', 'c2', 'c3'] as const) put(x, H, 'foothold', c);
     });
     use(s, 'expedition', 'act');
-    s.answer('remove:c2').answer('place:c2').answer('march');
+    s.answer('remove:c2').answer('camp:c2', 3).answer('march');
     expect(s.asked).toEqual(['0 hirelings.move']);
   });
   test('the Artisans keep a crafted item card open and give it back after the Evening', () => {
@@ -1158,6 +1216,14 @@ describe('Highway Bandits and Bandit Gangs', () => {
     use(s, 'gangs', 'join');
     expect(at(s, 0, 'c1')).toBe(1);
     expect(usable(s, 'gangs')).toEqual([]);
+  });
+  test('two Gangs warriors in one clearing bring two', () => {
+    const s = turn((x) => {
+      hire(x, 'gangs', 0);
+      put(x, H, 'warrior', 'c1', 2);
+    });
+    use(s, 'gangs', 'join');
+    expect(at(s, 0, 'c1')).toBe(2);
   });
 });
 

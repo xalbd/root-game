@@ -13,6 +13,7 @@ import {
   setUp,
   startSession,
   type Table,
+  UNDRAFTED,
 } from '@root/engine';
 import type { PublicLogEntry } from '@root/protocol';
 import { act, cleanup, fireEvent, render } from '@testing-library/react';
@@ -284,6 +285,8 @@ interface Focus {
   /** Each card is a kind of choice, whoever uses it. */
   byCard?: true;
   isAsked: (d: Decision, o: Option) => boolean;
+  /** How far each game goes. */
+  steps?: number;
 }
 /** Returns how many kinds of choices came up. */
 function playAndFind(factions: string[], games: number, focus?: Focus): number {
@@ -295,7 +298,7 @@ function playAndFind(factions: string[], games: number, focus?: Focus): number {
     const start = setUp(factions, [seed, 2, 3, 4], { ...STANDARD, ...focus?.table });
     focus?.arrange?.(start);
     let game: Session = startSession(start);
-    for (let i = 0; i < STEPS && game.state.winners.length === 0; i++) {
+    for (let i = 0; i < (focus?.steps ?? STEPS) && game.state.winners.length === 0; i++) {
       const d = any(game.state.pending, pick);
       const byAction = Map.groupBy(d.options, (o) => o.action);
       for (const [action, all] of byAction) {
@@ -358,6 +361,20 @@ export const testLandmarks = (tables: [string[], string[]][]) =>
         d.kind === 'landmark.place' || from.some((id) => o.action.startsWith(`use:${id}`));
       const landmarks = { count: 2 as const, from };
       expect(playAndFind(factions, 2, { table: { landmarks }, isAsked })).toBeGreaterThan(2);
+    },
+    300_000,
+  );
+
+/** The same for the advanced setup, where the factions are drafted (Law 19.8). */
+export const testAdvanced = (tables: [number, string[]][]) =>
+  test.each(tables)(
+    'a table of %i can draft and set up without the list of choices',
+    (players, from) => {
+      const isAsked = (d: Decision) => d.kind !== 'turn.action' && !d.kind.startsWith('battle.');
+      const seats = Array.from({ length: players }, () => UNDRAFTED);
+      // A few steps are enough: only what comes before the first turn matters.
+      const focus = { table: { advanced: { from } }, isAsked, steps: 40 };
+      expect(playAndFind(seats, 3, focus)).toBeGreaterThan(12);
     },
     300_000,
   );

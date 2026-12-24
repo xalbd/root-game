@@ -65,6 +65,7 @@ export const knaves: FactionModule<Own, KnavesEvent> = {
   id: 'knaves',
   notWith: { vagabond: '18.2.1' },
   setupOrder: 'N',
+  dealtBeside: { of: CAPTAIN_IDS, count: 4 }, // 19.8.2.4
   pieces: {
     warrior: { kind: 'warrior', count: SKUNKS },
     [ACCLAIM]: { kind: 'token', count: 8 },

@@ -2,29 +2,37 @@ import type { Ctx, FrameHandler } from '../../core/module.ts';
 import type { ClearingId, Seat } from '../../core/types.ts';
 import { inClearing, placePieces } from '../../rules/pieces.ts';
 import { adjacentTo, placeName, suitsOf } from '../../rules/queries.ts';
-import { cornerOptions, garrison, startingCorners } from '../corners.ts';
+import { cornerOptions, garrison, settle as settleAt, startsFor } from '../corners.ts';
+import { askToSpread, isAdvanced, refusedHomelands, type Wish } from '../homelands.ts';
 import { gardenName, SUITS } from './board.ts';
+
+const HOMELAND: Wish = { pieces: ['warrior', gardenName('fox')], between: 1 };
 
 /** Law 10.3. */
 export const setup: FrameHandler = {
   enter(c, f) {
     const { seat } = f.data as { seat: Seat };
     if (f.step === 'outcast') return askForOutcast(c, seat);
+    if (f.step === 'followers') return placeFollowers(c, seat, (f.data as Settling).at);
     if (f.step === 'garden') return askForGarden(c, seat, (f.data as Settling).at);
-    const corners = startingCorners(c, seat);
+    const corners = startsFor(c, seat, HOMELAND);
     const [only] = corners;
     if (only !== undefined && corners.length === 1) return settle(c, seat, only);
     c.ask({
       seat,
       kind: 'cult.corner',
-      lawRef: '10.3.2',
-      prompt:
-        'Choose the corner where you start, with a garden and four warriors. Each clearing next to it gets one.',
+      lawRef: isAdvanced(c) ? '19.8.3.2' : '10.3.2',
+      prompt: isAdvanced(c)
+        ? 'Choose your homeland, with a garden and four warriors. Three more go next to it.'
+        : 'Choose the corner where you start, with a garden and four warriors. Each clearing next to it gets one.',
       options: cornerOptions(seat, corners, { type: 'warrior', seat }),
       unavailable: [],
+      ...(isAdvanced(c) && { refused: refusedHomelands(c, seat, HOMELAND, corners) }),
     });
   },
   answer(c, _f, { seat }, o) {
+    if (o.action === 'spread' && o.to?.at === 'clearing')
+      return placePieces(c, seat, 'warrior', o.to.clearing);
     if (o.to?.at === 'clearing')
       return o.subject?.type === 'piece'
         ? plant(c, seat, o.to.clearing, o.subject.name)
@@ -37,7 +45,7 @@ export const setup: FrameHandler = {
 };
 
 function settle(c: Ctx, seat: Seat, at: ClearingId) {
-  c.emit({ type: 'startingClearing', seat, at });
+  settleAt(c, seat, at);
   placePieces(c, seat, 'warrior', at, 4);
   const [suit, ...others] = SUITS.filter((x) => suitsOf(c, at).includes(x));
   if (suit === undefined || others.length > 0) return c.goto('garden', { seat, at } satisfies Settling);
@@ -64,7 +72,15 @@ function askForGarden(c: Ctx, seat: Seat, at: ClearingId) {
 }
 function plant(c: Ctx, seat: Seat, at: ClearingId, garden: string) {
   placePieces(c, seat, garden, at);
+  if (isAdvanced(c)) return c.goto('followers', { seat, at } satisfies Settling);
   garrison(c, seat, adjacentTo(c, at), 1);
+  c.goto('outcast');
+}
+/** The setup card: as evenly as possible, and two acolytes. */
+function placeFollowers(c: Ctx, seat: Seat, at: ClearingId) {
+  const prompt = 'Place your next warrior beside your homeland, spread as evenly as possible.';
+  if (askToSpread(c, seat, adjacentTo(c, at), 3, { kind: 'cult.followers', prompt })) return;
+  c.emit({ type: 'warriorsBoxed', seat, count: 2 });
   c.goto('outcast');
 }
 

@@ -2,7 +2,6 @@ import type { FrameHandler, Game } from '../core/module.ts';
 import type { ClearingId, Seat } from '../core/types.ts';
 import { battleOptions } from '../rules/actions.ts';
 import { type Hired, placeAmong, type SettingUp } from '../rules/hirelings.ts';
-import { placePieces } from '../rules/pieces.ts';
 import {
   adjacentTo,
   buildingsAt,
@@ -13,7 +12,7 @@ import {
   placesOf,
 } from '../rules/queries.ts';
 import { dataOf, hireling, ownSeat, placesWith, start, warriors } from './base.ts';
-import { battleInEach } from './frames.ts';
+import { battleInEach, oneAtEach } from './frames.ts';
 
 const LAW = '22.2';
 const VAULT = 'vault';
@@ -59,21 +58,8 @@ const act: FrameHandler = {
     const canFight = battleOptions(c, seat, (at) => vaults.includes(at)).length > 0;
     const canGrow = inSupply(c, seat, 'warrior') > 0 && vaults.some((at) => canPlace(c, seat, 'warrior', at));
     if (f.step === 'grow') {
-      // With too few warriors left, they choose where these go (1.5.4).
       c.pop();
-      const each = placesOf(c, seat, VAULT).filter((at) => canPlace(c, seat, 'warrior', at));
-      if (inSupply(c, seat, 'warrior') >= each.length)
-        for (const at of each) placePieces(c, seat, 'warrior', at);
-      else
-        placeAmong(c, {
-          by: seat,
-          hireling: seat,
-          group: { warrior: 1 },
-          among: vaults,
-          times: inSupply(c, seat, 'warrior'),
-          apart: true,
-          prompt: 'There are not enough warriors for every vault. Choose where to place one.',
-        });
+      oneAtEach(c, seat, placesOf(c, seat, VAULT), 'Place 1 Keeper warrior at each vault.');
       return;
     }
     if (f.step !== 'choose' || (!canFight && !canGrow)) return c.pop();

@@ -55,8 +55,16 @@ export const clientMessage = z.discriminatedUnion('type', [
     count: z.union([z.literal(0), z.literal(1), z.literal(2)]),
     from: z.array(z.string().max(40)).max(20),
   }),
-  /** Before the start only: a computer player, with a faction that nobody has. */
-  z.object({ type: z.literal('addComputer'), faction: z.string().max(40) }),
+  /**
+   * The advanced setup (Law 19), or null for the standard one. `from` are the factions that can be drafted (Law 19.8), or
+   * null if everybody chooses in the lobby.
+   */
+  z.object({
+    type: z.literal('chooseSetup'),
+    advanced: z.object({ from: z.array(z.string().max(40)).max(40).nullable() }).nullable(),
+  }),
+  /** Before the start only: a computer player, with a faction that nobody has, or null in a draft. */
+  z.object({ type: z.literal('addComputer'), faction: z.string().max(40).nullable() }),
   /** Before the start only: yourself, a computer player, or a player who isn't connected. */
   z.object({ type: z.literal('removePlayer'), playerId: z.number().int() }),
   z.object({ type: z.literal('intent'), intent }),
@@ -84,7 +92,7 @@ export interface PlayerInfo {
   name: string;
   /** Assigned at random when the game starts (Law 5.1.1). */
   seat: Seat | null;
-  /** Chosen in the lobby. No two players have the same. */
+  /** Chosen in the lobby, or null as long as it is still to be drafted. No two players have the same. */
   faction: FactionId | null;
   connected: boolean;
   /** Played by the server. Always connected. */
@@ -111,6 +119,8 @@ export interface RoomState {
   deckId: string;
   /** The cards that hirelings are dealt from (Law 19.6). Without this, there are none. */
   hirelings?: HirelingId[];
+  /** The advanced setup (Law 19). `from` are the factions that can be drafted, or null if they were chosen here. */
+  advanced?: { from: FactionId[] | null };
   /** How many landmarks are dealt, and out of which. Without this, none. */
   landmarks?: { count: 0 | 1 | 2; from: LandmarkId[] };
   /** Your player id, or null for a spectator. */

@@ -28,8 +28,10 @@ import {
   setUp,
   startSession,
   type Table,
+  UNDRAFTED,
   undoStatus,
   viewFor,
+  whyNoDraft,
 } from '@root/engine';
 import type {
   ClientMessage,
@@ -92,6 +94,8 @@ export interface Room {
   landmarks?: Landmarks;
   /** The hireling cards they are dealt from. Without any, there are none. */
   hirelings?: HirelingId[];
+  /** Without it, everybody sets up as their faction board says. */
+  advanced?: Advanced;
   /** Never reused, or the open tab of a player who left would speak for whoever joined next. */
   nextPlayerId: number;
   /** Open requests, oldest first. */
@@ -176,6 +180,7 @@ export function act(
   if (action.type === 'chooseDeck') return chooseDeck(room, action.deck);
   if (action.type === 'chooseLandmarks') return chooseLandmarks(room, action);
   if (action.type === 'chooseHirelings') return chooseHirelings(room, action.from);
+  if (action.type === 'chooseSetup') return chooseSetup(room, action.advanced);
   if (action.type === 'addComputer') return addComputer(room, action.faction);
   if (action.type === 'removePlayer') return remove(room, player.id, action.playerId, connected);
   const { session } = room;
@@ -281,6 +286,7 @@ function remove(room: Room, by: number, id: number, connected: ReadonlySet<numbe
 function chooseFaction(room: Room, player: Player, faction: FactionId | null): Outcome {
   if (room.session) return refuse('already-started');
   if (faction !== null && !OFFERED_FACTIONS.includes(faction)) return refuse('refused', 'no-such-faction');
+  if (faction !== null && room.advanced?.from) return refuse('refused', 'factions-drafted');
   const owner =
     faction === null ? undefined : room.players.find((p) => p !== player && p.faction === faction);
   // A computer player doesn't mind changing places, but has to have a faction.
@@ -323,7 +329,34 @@ function chooseHirelings(room: Room, from: HirelingId[]): Outcome {
   return { ok: true, room: { ...room, hirelings: known } };
 }
 
-function addComputer(room: Room, faction: FactionId): Outcome {
+type Advanced = NonNullable<RoomState['advanced']>;
+function chooseSetup(room: Room, advanced: Advanced | null): Outcome {
+  if (room.session) return refuse('already-started');
+  if (!advanced) return { ok: true, room: withFactions({ ...room, advanced: undefined }) };
+  const { from } = advanced;
+  if (!from) return { ok: true, room: withFactions({ ...room, advanced }) };
+  const known = OFFERED_FACTIONS.filter((id) => from.includes(id));
+  if (known.length < from.length || clashIn(known)) return refuse('refused', 'no-such-draft');
+  const players = room.players.map((p) => ({ ...p, faction: null }));
+  return { ok: true, room: { ...room, players, advanced: { from: known } } };
+}
+
+/** Computer players can't choose for themselves, so without a draft they get a faction that is still free. */
+function withFactions(room: Room): Room {
+  const taken = room.players.flatMap((p) => p.faction ?? []);
+  const players = room.players.map((p) => {
+    if (!p.computer || p.faction) return p;
+    const faction = OFFERED_FACTIONS.find(
+      (id) => !taken.includes(id) && !clashIn([...taken, id]) && !crowdIn([...taken, id]),
+    );
+    if (!faction) return p;
+    taken.push(faction);
+    return { ...p, faction };
+  });
+  return { ...room, players };
+}
+
+function addComputer(room: Room, faction: FactionId | null): Outcome {
   if (room.session) return refuse('already-started');
   if (room.players.length >= seatsIn()) return refuse('room-full');
   const taken = new Set(room.players.map((p) => p.name));
@@ -337,6 +370,8 @@ function addComputer(room: Room, faction: FactionId): Outcome {
     computer: true,
   };
   const joined = { ...room, players: [...room.players, player], nextPlayerId: player.id + 1 };
+  if (room.advanced?.from) return { ok: true, room: joined };
+  if (!faction) return refuse('refused', 'no-such-faction');
   return chooseFaction(joined, player, faction);
 }
 
@@ -369,11 +404,18 @@ function withConsent(result: SessionResult, players: Player[], now: number): Ses
   return agreed;
 }
 
-const tableOf = ({ map = STANDARD.map, deck = STANDARD.deck, landmarks, hirelings }: Room): Table => ({
+const tableOf = ({
+  map = STANDARD.map,
+  deck = STANDARD.deck,
+  landmarks,
+  hirelings,
+  advanced,
+}: Room): Table => ({
   map,
   deck,
   ...(landmarks && landmarks.count !== 0 && { landmarks: { count: landmarks.count, from: landmarks.from } }),
   ...(hirelings && hirelings.length > 0 && { hirelings }),
+  ...(advanced && { advanced }),
 });
 
 const landmarksOf = ({ session, landmarks }: Room): Pick<RoomState, 'landmarks'> => {
@@ -386,13 +428,28 @@ const hirelingsOf = ({ session, hirelings }: Room): Pick<RoomState, 'hirelings'>
   return chosen ? { hirelings: chosen } : {};
 };
 
+const advancedOf = ({ session, advanced }: Room): Pick<RoomState, 'advanced'> => {
+  const chosen = session ? session.state.setup.advanced : advanced;
+  return chosen ? { advanced: chosen } : {};
+};
+
+/** What a player plays. In a draft they choose it during the game. */
+function factionOf({ session }: Room, { seat, faction }: Player): FactionId | null {
+  const drafted = seat === null ? undefined : session?.state.seats[seat]?.faction;
+  const id = drafted ?? faction ?? null; // rooms from before factions have none
+  return id === UNDRAFTED ? null : id;
+}
+
 function start(room: Room): Outcome {
   if (room.session) return refuse('already-started');
   if (room.players.length < MIN_PLAYERS) return refuse('not-enough-players');
   const seated = shuffle(room.players); // Law 5.1.1
-  const factions = seated.flatMap((p) => p.faction ?? []);
+  const pool = room.advanced?.from;
+  const factions = pool ? seated.map(() => UNDRAFTED) : seated.flatMap((p) => p.faction ?? []);
   if (factions.length < seated.length) return refuse('refused', 'faction-missing');
-  if (crowdIn(factions)) return refuse('refused', 'corners-taken');
+  const why = pool && whyNoDraft(pool, seated.length, room.hirelings);
+  if (why) return refuse('refused', `draft-${why}`);
+  if (!room.advanced && crowdIn(factions)) return refuse('refused', 'corners-taken');
   const session = startSession(setUp(factions, randomSeed(), tableOf(room)));
   return {
     ok: true,
@@ -526,7 +583,7 @@ export function roomState(
       id: p.id,
       name: p.name,
       seat: p.seat,
-      faction: p.faction ?? null, // rooms from before factions have none
+      faction: factionOf(room, p),
       connected: p.computer ?? connected.has(p.id),
       ...(p.computer && { computer: true as const }),
     })),
@@ -534,6 +591,7 @@ export function roomState(
     deckId: (session?.state.setup ?? tableOf(room)).deck,
     ...landmarksOf(room),
     ...hirelingsOf(room),
+    ...advancedOf(room),
     you: you?.id ?? null,
     version: session?.version ?? 0,
     view,

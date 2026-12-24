@@ -63,6 +63,8 @@ export interface SeatState {
   victory: Victory;
   /** The starting clearing, which limits where later factions may start. */
   home: ClearingId | null;
+  /** All of them, in the advanced setup (Law 19.8.3.1). */
+  homelands?: ClearingId[];
   /** Faction pieces that are neither on the map nor boxed, by name. Tracks follow from this. */
   supply: Record<string, number>;
   /** Where warriors with names of their own are (Law 14.2.2, 18.2.4). The `warriors` there include them. */
@@ -126,6 +128,15 @@ export interface TurnState {
   treated?: { seat: Seat; at: ClearingId; menu: number; step: string; isAsked?: true };
 }
 
+/** A faction setup card in the pool. */
+export interface DraftCard {
+  faction: FactionId;
+  /** What was dealt out beside it, such as a character (Law 19.8.2.3, 19.8.2.4). The faction knows what it means. */
+  beside?: string[];
+  /** It can't be chosen before a militant faction is (Law 19.8.2.2). */
+  isLocked?: true;
+}
+
 export interface GameState {
   schema: number;
   rulesVersion: string;
@@ -138,8 +149,12 @@ export interface GameState {
     landmarks?: LandmarkChoice;
     /** The hireling cards to deal three from, by the id of their undemoted side (Law 19.6). */
     hirelings?: HirelingId[];
+    /** The advanced setup (Law 19). `from` are the factions to draft from, or null if everybody has chosen before. */
+    advanced?: { from: FactionId[] | null };
   };
   seats: SeatState[];
+  /** The setup cards that nobody has chosen yet (Law 19.8.2). Only until everyone has a faction. */
+  draft?: DraftCard[];
   /** The three in play (Law 22). The first one's pieces belong to a seat after those of the players, and so on. */
   hirelings?: HirelingState[];
   /** The spaces that still have a hireling marker, and how many hirelings each player may still take (Law 22.1.1). */

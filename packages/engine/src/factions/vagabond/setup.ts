@@ -10,7 +10,10 @@ import { characterOf, record } from './state.ts';
 /** Law 9.3. */
 export const setup: FrameHandler = {
   enter(c, f) {
-    const { seat } = f.data as { seat: Seat };
+    const { seat, beside } = f.data as { seat: Seat; beside?: string[] };
+    // 19.8.2.3
+    if (beside && characterOf(c, seat) === null)
+      record(c, seat, { type: 'characterChosen', character: beside[0] as Character });
     if (characterOf(c, seat) === null) return askForCharacter(c, seat);
     c.ask({
       seat,

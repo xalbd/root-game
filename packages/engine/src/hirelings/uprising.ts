@@ -84,7 +84,7 @@ const act: FrameHandler = {
 
 export const uprising = hireling({
   id: 'uprising',
-  pieces: warriors(5),
+  pieces: warriors(4),
   setup: 'uprising.setup',
   whenHired: 'uprising.hired',
   evolve: () => {},

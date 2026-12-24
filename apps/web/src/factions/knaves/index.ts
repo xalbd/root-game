@@ -1,4 +1,4 @@
-import { CAPTAIN_IDS, CAPTAINS, type KnavesSummary } from '@root/engine';
+import { CAPTAIN_IDS, CAPTAINS, isCaptain, type KnavesSummary } from '@root/engine';
 import { count } from '../../lib/names.ts';
 import type { FactionUi, PieceLook } from '../types.ts';
 import { KnavesBoard } from './Board.tsx';
@@ -116,6 +116,7 @@ export const knaves: FactionUi = {
       law: '18.2.6',
     },
   ],
+  dealtBeside: { card: (id) => `captain-${id}`, name: (id) => (isCaptain(id) ? CAPTAINS[id].name : id) },
   setup: {
     'knaves.captain':
       'Each item is for an action of its own, so three Captains with different items can do the most.',

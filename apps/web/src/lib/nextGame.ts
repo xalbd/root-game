@@ -46,7 +46,7 @@ export async function playAgain() {
   }
 }
 
-/** The same map, deck, landmarks and bots there. */
+/** The same map, deck, landmarks, setup and bots there. */
 function bringTable(code: string) {
   const { room } = useRoom.getState();
   if (!room) return;
@@ -55,9 +55,11 @@ function bringTable(code: string) {
     ...(room.deckId === STANDARD.deck ? [] : [{ type: 'chooseDeck' as const, deck: room.deckId }]),
     ...(room.landmarks ? [{ type: 'chooseLandmarks' as const, ...room.landmarks }] : []),
     ...(room.hirelings ? [{ type: 'chooseHirelings' as const, from: room.hirelings }] : []),
-    ...room.players.flatMap((p) =>
-      p.computer && p.faction ? [{ type: 'addComputer' as const, faction: p.faction }] : [],
-    ),
+    ...(room.advanced ? [{ type: 'chooseSetup' as const, advanced: room.advanced }] : []),
+    // In a draft, bots choose a faction again as well.
+    ...room.players
+      .filter((p) => p.computer)
+      .map((p) => ({ type: 'addComputer' as const, faction: room.advanced?.from ? null : p.faction })),
   ]);
 }
 

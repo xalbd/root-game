@@ -22,6 +22,7 @@ is about things for sale and doesn't mention apps.
 | `boards/diaspora`, `figures/diaspora` | The same, pages 2 and 5, cut out | Faction |
 | `boards/knaves`, `figures/knaves` | The same, the heading of page 12, cut out | Faction |
 | `cards/captain-*` | [LederCards/cards](https://github.com/LederCards/cards), like the other cards. Three of them are also Vagabonds, whose cards differ | Captain |
+| `cards/setup-*` | The same, `adset-setup-*` and `card-*adset`, without most of the margin | Faction |
 | `cards/hireling-*` | The same, `adset-hirelings-*`, made smaller. Each side of a card is a picture of its own | Hireling |
 | `cards/back-frog`, `cards/pond` | The same, page 3: the back of the frog cards, and what they are discarded onto | |
 | `landmarks` | The same, `landmark-*`, the pieces cut out, with a white and dark edge of our own | Landmark |

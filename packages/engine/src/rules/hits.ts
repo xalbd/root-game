@@ -31,9 +31,12 @@ export function absorbers(g: Game, b: Battle, side: SideName): HitTarget[][] {
   const names = here.flatMap((p) =>
     p.kind === 'warrior' ? Array.from({ length: p.count }, () => p.name) : [],
   );
-  const hired = side === 'attacker' && b.ally !== null ? warriorsAt(g, b.at, b.ally) : 0;
+  const { ally } = b;
+  // Those that can't be removed there leave the hits to the attacker's own.
+  const hired =
+    side === 'attacker' && ally !== null && !isSheltered(g, b.at, ally) ? warriorsAt(g, b.at, ally) : 0;
   return [
-    ...(hired > 0 ? splitHits(names, seat, hired, b.ally as Seat) : inTurn(g, seat, warriors)),
+    ...(hired > 0 ? splitHits(names, seat, hired, ally as Seat) : inTurn(g, seat, warriors)),
     ...(side === 'defender' && b.guards ? [guards(g, b, b.guards)] : []),
     pieces.filter((t) => !isWarrior(t)),
   ];

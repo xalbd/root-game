@@ -27,6 +27,8 @@ export const corvid: FactionUi = {
     raid: { one: 'a raid', many: 'raids', icon: RAID, sort: 'plot' },
   },
   deciding: {
+    'corvid.homeland': 'choosing where to start',
+    'corvid.firstPlot': 'choosing a plot',
     'corvid.scatter': 'placing their first warriors',
     'corvid.muster': 'choosing where to place warriors',
     'corvid.expose': 'guessing what a plot is',
@@ -82,6 +84,8 @@ export const corvid: FactionUi = {
     },
   ],
   setup: {
+    'corvid.homeland': 'You start there with a warrior and a plot that only you know.',
+    'corvid.firstPlot': 'The others see that there is a plot, but not which one.',
     'corvid.scatter':
       'You start with 1 warrior in a clearing of each suit. You can move from there whoever rules.',
   },

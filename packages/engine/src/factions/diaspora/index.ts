@@ -55,6 +55,7 @@ const noEvents = (): never => {
 /** Law 16. */
 export const diaspora: FactionModule<Record<string, never>, FactionEvent> = {
   id: 'diaspora',
+  isMilitant: true,
   setupOrder: 'L',
   pieces: {
     warrior: { kind: 'warrior', count: 20 },

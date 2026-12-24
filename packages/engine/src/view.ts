@@ -70,6 +70,7 @@ export function viewFor(s: GameState, viewer: Seat | null, rules: Rules = appRul
     deckCount: s.deck.length,
     ...(s.deck.slice(-1).some(isFrog) && { frogOnDeck: true as const }),
     discard: [...s.discard],
+    ...(s.draft && { draft: s.draft.map((card) => ({ ...card })) }),
     ...(s.pond && { pond: [...s.pond] }),
     available: [...s.available],
     ...(s.market && {
@@ -288,6 +289,8 @@ export function redactEvent(
     case 'phaseStarted':
     case 'ruleTreated':
     case 'startingClearing':
+    case 'draftDealt':
+    case 'factionDrafted':
     case 'piecesPlaced':
     case 'forestsFilled':
     case 'warriorsCamped':
@@ -358,6 +361,7 @@ export function revealsNothing(
       case 'pileFilled':
       case 'pileShuffled':
       case 'ruinsFilled':
+      case 'draftDealt':
         return true;
       case 'itemMoved':
         return e.from.zone === 'ruin';

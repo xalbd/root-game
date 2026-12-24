@@ -4,9 +4,11 @@ import { championsOf } from './champions.ts';
 import type { GameEvent } from './events.ts';
 import { moduleOf, seatState } from './hirelings.ts';
 import type { Rules } from './module.ts';
+import { seatFor, UNDRAFTED } from './seats.ts';
 import type {
   CardId,
   ClearingId,
+  FactionId,
   GameState,
   ItemPiece,
   ItemZone,
@@ -52,8 +54,17 @@ export function evolve(rules: Rules, s: GameState, e: GameEvent): void {
       s.turn.treated = { seat, at, menu, step };
       return;
     }
-    case 'startingClearing':
-      seatState(s, e.seat).home = e.at;
+    case 'startingClearing': {
+      const st = seatState(s, e.seat);
+      st.home = e.at;
+      if (e.isHomeland) st.homelands = [...(st.homelands ?? []), e.at];
+      return;
+    }
+    case 'draftDealt':
+      s.draft = [...e.cards];
+      return;
+    case 'factionDrafted':
+      sitDown(rules, s, e.seat, e.faction);
       return;
     case 'piecesPlaced':
       addToSupply(s, e.seat, e.name, -e.count);
@@ -411,4 +422,16 @@ function emptyTreetop(s: GameState, wasHit: boolean) {
 function terrain({ terrain: t }: GameState): Terrain {
   if (!t) throw new Error('this map has no markers');
   return t;
+}
+
+/** Law 19.8.3. A militant faction unlocks the last card (19.8.2.2). */
+function sitDown(rules: Rules, s: GameState, seat: Seat, faction: FactionId) {
+  const module = moduleOf(rules, { faction });
+  s.seats[seat] = seatFor(module);
+  s.setup.factions[seat] = faction;
+  if (module.ownClearing)
+    s.board[module.ownClearing.id] = { warriors: {}, buildings: [], tokens: [], ruin: null };
+  const left = (s.draft ?? []).filter((x) => x.faction !== faction);
+  if (!s.setup.factions.includes(UNDRAFTED)) delete s.draft;
+  else s.draft = module.isMilitant ? left.map(({ isLocked: _, ...card }) => card) : left;
 }

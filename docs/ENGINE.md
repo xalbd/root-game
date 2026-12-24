@@ -28,7 +28,9 @@ factions and cards in `packages/engine/test/stubs`.
    id.
 2. `pieces` lists names, kinds and counts. They start in `supply`. Work out tracks from what is left there. Officers go
    in `boxed` (`warriorsBoxed`). A pawn is placed with `pawnPlaced`.
-3. `setup` is a frame that gets `{ seat }`. Emit `startingClearing`, which later factions read from `home`.
+3. `setup` is a frame that gets `{ seat }`. Emit `startingClearing`, which later factions read from `home`. In the advanced setup
+   (`isAdvanced`) it follows the setup card instead: `factions/homelands.ts` says which clearings will do, `settle` marks them,
+   and `isMilitant` and `dealtBeside` in the module are for the draft (`rules/advancedSetup.ts`).
 4. `phases` names a frame for each phase. Pop it when the phase is over.
 5. Menus: add `moveOptions`, `battleOptions` and `craftOptions`, and always `sharedActions`. Carry them out with
    `takeMove`, `takeBattle`, `craftCard` and `takeShared`. Call `takeShared` first in `answer`.
