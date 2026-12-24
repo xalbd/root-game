@@ -185,6 +185,9 @@ function Players({ room }: { room: RoomState }) {
   );
 }
 
+/** With more than two rows of factions, there is only room for the faces beside their names and for how hard they are. */
+const isCrowded = OFFERED_FACTIONS.length > 8;
+
 /** Everyone can read about the factions. Players choose one, and can change their mind until the start. */
 function Factions({ room }: { room: RoomState }) {
   const { status, busy } = useRoom();
@@ -215,12 +218,14 @@ function Factions({ room }: { room: RoomState }) {
               }`}
               style={boardColor({ faction: id })}
             >
-              <BoardTitle faction={id} name={name} as="h3" narrow />
+              <BoardTitle faction={id} name={name} as="h3" narrow isLow={isCrowded} />
               <div className="parchment grid content-between gap-2 rounded-sm p-3">
-                <div className="grid gap-2">
+                <div className={`grid ${isCrowded ? 'gap-0.5' : 'gap-2'}`}>
                   <div className="flex items-center gap-3">
-                    <Portrait faction={id} className="size-20 shrink-0" />
-                    <p className="text-sm leading-snug font-semibold">{intro?.difficulty}</p>
+                    {!isCrowded && <Portrait faction={id} className="size-20 shrink-0" />}
+                    <p className="text-sm leading-snug font-semibold">
+                      {isCrowded ? intro?.difficulty.split(':')[0] : intro?.difficulty}
+                    </p>
                   </div>
                   <p className="text-sm leading-snug">{intro?.style}</p>
                 </div>

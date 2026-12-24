@@ -21,13 +21,15 @@ export const BoardTitle = ({
   name,
   as: Heading,
   narrow = false,
+  isLow = false,
 }: {
   faction: FactionId;
   name: string;
   as: 'h3' | 'h4';
   narrow?: boolean;
+  isLow?: boolean;
 }) => (
-  <div className="-mb-2 flex h-16 items-end">
+  <div className={`-mb-2 flex items-end ${isLow ? 'h-13' : 'h-16'}`}>
     <Heading
       className={`shrink-0 self-center pl-1 font-heading leading-none text-(--on-board) ${narrow ? 'text-xl' : 'text-2xl'}`}
     >
@@ -42,7 +44,7 @@ export const BoardTitle = ({
         alt=""
         draggable={false}
         onError={hide}
-        className="h-14 max-w-none"
+        className={`max-w-none ${isLow ? 'h-12' : 'h-14'}`}
       />
     </span>
   </div>
