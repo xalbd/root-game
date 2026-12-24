@@ -224,6 +224,7 @@ Rules the engine core must get right from the start:
   same goes for the attacker's chance to foil it, and for Field Hospitals while the keep stands. Others always see the
   same "waiting" text. A decline in advance (`declineAt` in `room.ts`) answers after 2 to 8
   seconds, even while the room sleeps. Setting it sends nothing at all to anyone else.
+  Alone among bots there is nobody to mislead, so a question with no answer but no goes away after 1.5 seconds.
 
 ### 4.3 Undo and saves
 

@@ -58,7 +58,7 @@ export function JustNow({ group, view }: { group: LogGroup; view: PlayerView }) 
             key={i}
             data-main={i === main || undefined}
             data-to-you={isToYou(l) || undefined}
-            className={i === 0 ? 'leading-snug font-semibold' : 'line-clamp-2 text-sm leading-snug'}
+            className={i === 0 ? 'leading-snug font-semibold' : 'line-clamp-3 text-sm leading-snug'}
           >
             <WithCards text={l.text} />
           </p>

@@ -15,8 +15,9 @@ const UNUSABLE = 0.35;
 const BOXED = 0.8;
 const PILED = 0.3;
 const WIN = 1000;
-/** A dominance goal that is met: the others still have a round to break it, or this was their last chance. */
-const HELD_GOAL = 14;
+/** A dominance goal that is met. The others still have a round to break it, so it is for whoever is this far behind. */
+const LAST_RESORT = 8;
+/** For the others, this was the last chance to break it. */
 const HELD_BY_ANOTHER = 45;
 const OPEN_GOAL = 3;
 /** Points matter more as somebody nears the end. */
@@ -29,7 +30,9 @@ function towardsWinning(g: Game, seat: Seat, isOwn: boolean): number {
   if (victory.type === 'coalition') return seatOf(g, victory.with).score - 6;
   if (victory.type === 'points') return score + leading(score);
   if (!meetsGoal(g, seat)) return OPEN_GOAL;
-  return isOwn ? HELD_GOAL : HELD_BY_ANOTHER;
+  if (!isOwn) return HELD_BY_ANOTHER;
+  const ahead = Math.max(...g.s.seats.filter((_, x) => x !== seat).map((x) => x.score));
+  return Math.max(OPEN_GOAL + 1, ahead - LAST_RESORT);
 }
 
 /** How well a seat stands, in victory points. A rough guess from what lies on the table, the same for every faction. */
