@@ -1,3 +1,4 @@
+import { getCard } from '../content/index.ts';
 import type { Intent, PendingDecision } from '../core/decisions.ts';
 import type { Rules } from '../core/module.ts';
 import { nextInt, seedRng } from '../core/rng.ts';
@@ -16,6 +17,8 @@ const FAR_ENOUGH = 40;
 const FIDDLING = 1.5;
 /** What it must be worth to give a card for a dominance card (Law 3.3.4), which seldom comes to anything. */
 const SWAPPING = 4;
+/** And for one more, of which only one can be activated (Law 3.3.1). */
+const SWAPPING_AGAIN = 12;
 /** How many ways to fill in a count or a choice of cards are compared. */
 const PARAMS = 4;
 
@@ -25,6 +28,9 @@ interface Try {
   sums: { busy: number; brief: number };
   times: number;
 }
+
+const tollFor = (s: GameState, seat: Seat) =>
+  s.hands[seat]?.some((card) => getCard(card).kind === 'dominance') ? SWAPPING_AGAIN : SWAPPING;
 
 /** What follows is the player's own choice, so the better way to go on counts. */
 const worthSoFar = ({ sums, times }: Try) => Math.max(sums.busy, sums.brief) / times;
@@ -99,7 +105,7 @@ function playOut(
   let steps = 0;
   const { kind, options } = table.pending.find((p) => p.id === first.decisionId) ?? {};
   const option = options?.find((o) => o.id === first.optionId);
-  let toll = option?.action === 'takeDominance' ? SWAPPING : 0;
+  let toll = option?.action === 'takeDominance' ? tollFor(table, seat) : 0;
   for (;;) {
     const r = step(s, steps, by, intent, rules);
     steps++;

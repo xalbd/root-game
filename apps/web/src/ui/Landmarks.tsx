@@ -1,15 +1,14 @@
 import type { MapInfo } from '@root/engine';
 import { landmarkArt } from '../lib/art.ts';
-import { CLEARING, type Layout } from './boardGeometry.ts';
+import { type Layout, TOWER, towerSpot } from './boardGeometry.ts';
 import { landing } from './boardWater.ts';
 
 const FERRY = { width: 60, height: 45 };
-const TOWER = { width: 35, height: 58 };
 
 /** The pieces that belong to a map and to nobody: the Ferry and the Tower (Law 25.3.5, 25.4.4). */
 export function Landmarks({ map: { ferry, tower }, layout }: { map: MapInfo; layout: Layout }) {
   const water = ferry && landing(ferry, layout);
-  const pass = tower && layout.at(tower);
+  const pass = tower && towerSpot(layout.at(tower));
   return (
     <>
       {water && (
@@ -40,14 +39,12 @@ export function Landmarks({ map: { ferry, tower }, layout }: { map: MapInfo; lay
         </g>
       )}
       {pass && (
-        <g
-          data-landmark="tower"
-          transform={`translate(${pass.x + 8} ${pass.y - CLEARING.height / 2 - TOWER.height + 14})`}
-        >
+        <g data-landmark="tower" transform={`translate(${pass.x} ${pass.y})`}>
           <title>The Tower. Whoever rules this clearing at the end of their Evening scores 1 point.</title>
           <image
             href={landmarkArt('tower')}
             x={-TOWER.width / 2}
+            y={-TOWER.height / 2}
             width={TOWER.width}
             height={TOWER.height}
             className="landmark-cut"
