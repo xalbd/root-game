@@ -92,7 +92,7 @@ function Column({ seat, slot, isNow, onCard }: Props & { slot: Slot; isNow: bool
         className={`mt-1 flex-1 ${hasNames ? 'flex flex-col' : 'relative flex flex-wrap content-start gap-0.5'}`}
       >
         {helpers.map((helper, i) => (
-          <li key={helper.card ?? i} className={hasNames ? 'h-6 min-w-0' : ''}>
+          <li key={helper.card ?? i} className={hasNames ? 'h-6.5 min-w-0 shrink-0' : ''}>
             <Tucked {...{ helper, place, hasNames, onCard }} />
           </li>
         ))}

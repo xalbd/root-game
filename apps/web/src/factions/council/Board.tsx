@@ -201,7 +201,7 @@ function RevealedCards({ seat, onCard }: { seat: SeatView; onCard: (card: CardId
           const { name, suit } = getCard(card);
           const option = isBack(card);
           return (
-            <li key={card} className="h-6 min-w-0">
+            <li key={card} className="h-6.5 min-w-0">
               <TuckedCard
                 {...{ card, name, hasNames: true, isTight: false, can: option !== undefined }}
                 isOn={card === current}
