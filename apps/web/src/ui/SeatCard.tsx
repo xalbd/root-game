@@ -118,19 +118,20 @@ export function SeatCard({
         <ExpandMark />
         <Score seat={seat} view={view} names={names} />
       </div>
-      <div className="seat-body grid grid-cols-[minmax(0,1fr)] gap-1 overflow-clip rounded-md bg-parchment px-1.5 pb-1 lg:gap-0.75 lg:pb-0.5">
-        <SeatFacts {...props} />
-        <Abilities {...props} isExpanded={isExpanded} />
-        <CardTexts seat={seat} onCard={props.onCard} />
-        {isExpanded && scores && <ScoreLines rows={scores} />}
+      <div className="seat-parchment overflow-clip rounded-md bg-parchment">
+        <div className="seat-body fades grid grid-cols-[minmax(0,1fr)] gap-1 px-1.5 pb-1 lg:gap-0.75 lg:pb-0.5">
+          <SeatFacts {...props} />
+          <Abilities {...props} isExpanded={isExpanded} />
+          <CardTexts seat={seat} onCard={props.onCard} />
+          {isExpanded && scores && <ScoreLines rows={scores} />}
+        </div>
         {isExpanded && (
-          <button
-            type="button"
-            className="btn mt-1 min-h-7 justify-self-start py-0.5 text-xs"
-            onClick={onOpen}
-          >
-            Show the whole board
-          </button>
+          // Not in what scrolls, so that it is always in sight.
+          <div className="shrink-0 px-1.5 pt-0.5 pb-1.5">
+            <button type="button" className="btn min-h-7 w-full py-0.5 text-xs" onClick={onOpen}>
+              Show the whole board
+            </button>
+          </div>
         )}
       </div>
     </li>

@@ -363,7 +363,8 @@ svg:not([data-in-forests]) > g > .forest-names {
   .seat-card {
     flex-shrink: 0;
   }
-  [data-expanded] {
+  [data-expanded],
+  [data-expanded] .seat-parchment {
     display: flex;
     flex-direction: column;
     flex-shrink: 1;

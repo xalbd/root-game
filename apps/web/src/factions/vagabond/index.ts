@@ -98,13 +98,8 @@ export const vagabond: FactionUi = {
   },
   more(summary) {
     const { quests, draw, itemLimit } = summary as VagabondSummary;
-    return [
-      { name: 'Quests done', text: `${quests.done.length}` },
-      {
-        name: 'Every Evening',
-        text: `Draws ${count(draw, 'card')}, and can carry ${count(itemLimit, 'item')}`,
-      },
-    ];
+    const now = [quests.done.length, `draws ${count(draw, 'card')}`, `carries ${count(itemLimit, 'item')}`];
+    return [{ name: 'Quests done', text: now.join(' · ') }];
   },
   explains,
   parts,
