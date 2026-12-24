@@ -188,13 +188,26 @@ function declineAmbushes(room: Room, player: Player, on: boolean, now: number): 
   return { ok: true, onlyFor: player.id, room: withDeclines({ ...room, players }, room, now) };
 }
 
+/** Among bots nobody reads anything into a pause, so whoever has nothing to say but no is told so and not kept. */
+const NOTICE_MS = 1500;
+
+/** A question to the only person at the table that is asked for secrecy alone, such as for an ambush they don't have. */
+function idleQuestion({ session, players }: Room) {
+  const [person, ...others] = players.filter((p) => !p.computer);
+  if (!session || !person || others.length > 0) return undefined;
+  return session.state.pending.find(
+    (d) => d.seat === person.seat && d.options.every((o) => o.id === 'decline'),
+  );
+}
+
 const isAskedToAmbush = (session: Session, seat: Seat | null) =>
   session.state.pending.find((d) => d.kind === 'battle.ambush' && d.seat === seat);
 
 /** Ends what was said in advance when that player's turn begins, and sees to an open question it answers. */
 function withDeclines(room: Room, before: Room, now: number): Room {
   const { session } = room;
-  if (!session || (!room.declineAt && !room.players.some((p) => p.declinesAmbushes))) return room;
+  const idle = idleQuestion(room);
+  if (!session || (!room.declineAt && !idle && !room.players.some((p) => p.declinesAmbushes))) return room;
   const { seat } = session.state.turn;
   const isNewTurn = seat !== before.session?.state.turn.seat;
   const players = room.players.map((p) =>
@@ -203,9 +216,11 @@ function withDeclines(room: Room, before: Room, now: number): Room {
   const asked = players
     .filter((p) => p.declinesAmbushes)
     .flatMap((p) => isAskedToAmbush(session, p.seat) ?? [])[0];
-  if (!asked) return { ...room, players, declineAt: null };
-  if (room.declineAt?.decisionId === asked.id) return { ...room, players };
-  return { ...room, players, declineAt: { decisionId: asked.id, time: now + thinkingTime() } };
+  const open = idle ?? asked;
+  if (!open) return { ...room, players, declineAt: null };
+  if (room.declineAt?.decisionId === open.id) return { ...room, players };
+  const wait = idle ? NOTICE_MS : thinkingTime();
+  return { ...room, players, declineAt: { decisionId: open.id, time: now + wait } };
 }
 
 /** Says no for a player who said so in advance, once it is time. Null if there is nothing to answer. */

@@ -1,4 +1,4 @@
-import { runDurableObjectAlarm } from 'cloudflare:test';
+import { evictDurableObject, runDurableObjectAlarm, runInDurableObject } from 'cloudflare:test';
 import { expect, test } from 'vitest';
 import { createRoom, joinRoom, stubOf, Tab } from './helpers.ts';
 
@@ -76,6 +76,33 @@ test('bots agree to every undo, so only people are asked', async () => {
   state = await tab.state((s) => s.version > version);
   expect(state.undo.request).toBeNull();
   expect(state.view?.decisions).toHaveLength(1);
+});
+
+test('alone among bots, a person is not kept by a question they can only say no to', async () => {
+  const { code, tab } = await against('blue');
+  tab.send({ type: 'start' });
+  let state = await tab.state((s) => s.status === 'playing');
+  let answered = 0;
+  for (let i = 0; i < 400 && answered < 2 && state.status === 'playing'; i++) {
+    const { version } = state;
+    const [d] = state.view?.decisions ?? [];
+    const isIdle = d?.options.every((o) => o.id === 'decline');
+    if (d && !isIdle) {
+      const option = d.options.find((o) => o.id === 'end') ?? d.options[0];
+      tab.send({ type: 'intent', intent: { decisionId: d.id, optionId: option?.id ?? '' } });
+    } else {
+      if (isIdle) {
+        answered++;
+        await runInDurableObject(stubOf(code), (_, { storage }) => {
+          storage.sql.exec(`UPDATE meta SET json = json_set(json, '$.declineAt.time', 0)`);
+        });
+        await evictDurableObject(stubOf(code));
+      }
+      await runDurableObjectAlarm(stubOf(code));
+    }
+    state = await tab.state((s) => s.version > version);
+  }
+  expect(answered).toBe(2);
 });
 
 test('nobody can take the place of a computer player', async () => {
