@@ -4,6 +4,7 @@ import {
   type GameEvent,
   type GameState,
   getCard,
+  MOOD_IDS,
   PLOTS,
   rules,
   setUp,
@@ -84,6 +85,14 @@ const CORVID_TABLES: FactionId[][] = [
   ['corvid', 'alliance', 'vagabond'],
   ['cult', 'riverfolk', 'corvid'],
   ['duchy', 'eyrie', 'vagabond', 'corvid'],
+];
+const HUNDREDS_TABLES: FactionId[][] = [
+  ['hundreds', 'marquise'],
+  ['eyrie', 'hundreds'],
+  ['mice', 'hundreds', 'cats'],
+  ['hundreds', 'alliance', 'vagabond'],
+  ['cult', 'riverfolk', 'hundreds'],
+  ['corvid', 'duchy', 'vagabond', 'hundreds'],
 ];
 const GAMES = 10;
 const MAX_STEPS = 4000;
@@ -384,6 +393,41 @@ test('so do they with the Corvid Conspiracy', () => {
   for (const what of ['plotted', 'flipped', 'plotLost'])
     for (const plot of PLOTS) expect(seen).toContain(`${what} ${plot}`);
   for (const x of ['Exert', 'exposed true', 'exposed false']) expect(seen).toContain(x);
+}, 60_000);
+
+test('so do they with the Lord of the Hundreds', () => {
+  const kinds = new Set<string>();
+  const seen = new Set<string>();
+  for (const factions of HUNDREDS_TABLES) {
+    for (let seed = 1; seed <= 4; seed++) {
+      const on = (_s: GameState, events: GameEvent[]) => {
+        for (const e of events) {
+          if (e.type === 'named') seen.add(e.name);
+          if (e.type === 'faction' && e.event.type === 'moodChosen') seen.add(`mood ${e.event.mood}`);
+          if (e.type === 'scored') seen.add(e.reason);
+          if (e.type === 'piecesRemoved') for (const p of e.pieces) seen.add(`${p.name} lost`);
+        }
+      };
+      const game = playBots(realCardRules, autumnGame(factions, seed), seed, MAX_STEPS, { on });
+      for (const k of game.kinds) kinds.add(k);
+    }
+  }
+  expect([...kinds].filter((k) => k.startsWith('hundreds.') && k !== 'hundreds.muster').toSorted()).toEqual([
+    'hundreds.advance',
+    'hundreds.anoint',
+    'hundreds.corner',
+    'hundreds.jubilant',
+    'hundreds.lavish',
+    'hundreds.loot',
+    'hundreds.mood',
+    'hundreds.overflow',
+    'hundreds.spoils',
+    'hundreds.spread',
+    'hundreds.trade',
+  ]);
+  for (const mood of MOOD_IDS) expect(seen).toContain(`mood ${mood}`);
+  for (const x of ['Raze', 'Incite', 'Anoint', 'Looters', 'Lavish', 'Stubborn', 'Build', 'warlord lost'])
+    expect(seen).toContain(x);
 }, 60_000);
 
 test('so do players of the practice faction', () => {

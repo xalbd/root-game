@@ -63,7 +63,7 @@ export function playBots(
   const kinds = new Set<string>();
   const seen = new Set<string>();
   const first = begin(start, 0, rules);
-  const totals = check ? countAll(first.state) : null;
+  const totals = check ? countAll(rules, first.state) : null;
   const items = new Set(first.state.items.map((i) => i.id));
   let { state, events } = first;
   let steps = 0;
@@ -124,7 +124,7 @@ const allCards = (s: GameState): CardId[] =>
     ...s.seats.flatMap((p) => [...p.play, ...Object.values(p.piles).flat()]),
   ].filter((id) => !id.startsWith('quest') && !QUESTS.has(id));
 /** Per seat and name, wherever they are. */
-function allPieces(s: GameState): Record<string, number> {
+function allPieces(rules: Rules, s: GameState): Record<string, number> {
   const n: Record<string, number> = {};
   const add = (seat: Seat, name: string, count: number) => {
     const key = `${seat} ${name}`;
@@ -132,6 +132,11 @@ function allPieces(s: GameState): Record<string, number> {
   };
   s.seats.forEach((p, seat) => {
     for (const [name, count] of Object.entries(p.supply)) add(seat, name, count);
+    // Counted among the warriors of its clearing.
+    if (p.champion) {
+      add(seat, rules.factions[p.faction]?.champion ?? '', 1);
+      add(seat, 'warrior', -1);
+    }
     if (p.boxed > 0) add(seat, 'warrior', p.boxed);
     for (const kept of Object.values(p.boxes ?? {}))
       for (const [owner, count] of Object.entries(kept)) add(Number(owner), 'warrior', count);
@@ -142,9 +147,9 @@ function allPieces(s: GameState): Record<string, number> {
   }
   return n;
 }
-const countAll = (s: GameState): Totals => ({
+const countAll = (rules: Rules, s: GameState): Totals => ({
   cards: allCards(s).toSorted().join(),
-  pieces: JSON.stringify(allPieces(s)),
+  pieces: JSON.stringify(allPieces(rules, s)),
 });
 const allItems = (s: GameState) => [
   ...s.items,
@@ -162,7 +167,7 @@ function checkCounts(rules: Rules, s: GameState, totals: Totals, events: GameEve
       totals.pieces = JSON.stringify(pieces);
     }
   }
-  const now = countAll(s);
+  const now = countAll(rules, s);
   if (now.cards !== totals.cards) throw new Error('cards appeared or vanished');
   if (now.pieces !== totals.pieces) throw new Error(`pieces changed: ${now.pieces}`);
   for (const e of events) {
@@ -191,7 +196,8 @@ function checkRefusals(s: GameState) {
     for (const [what, all] of Map.groupBy(refused, (r) => `${r.action} ${r.piece ?? ''}`)) {
       const [action, piece] = what.split(' ');
       const offered = options.filter(
-        (o) => o.action === action && (o.subject?.type === 'piece' ? o.subject.name : '') === piece,
+        (o) =>
+          o.action === action && (piece ? o.subject?.type === 'piece' && o.subject.name === piece : true),
       );
       for (const from of piece ? [undefined] : clearings) {
         const open = new Set(

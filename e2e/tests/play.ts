@@ -104,6 +104,16 @@ export async function startGameWithCorvids(meet: Meet) {
   return { cats, birds, crows, players };
 }
 
+/** The Marquise and the Eyrie with Rex as the Lord of the Hundreds, whose warlord starts in Rabbit 9. */
+export async function startGameWithHundreds(meet: Meet) {
+  const factions = { Ann: 'Marquise de Cat', Bob: 'Eyrie Dynasties', Rex: 'Lord of the Hundreds' };
+  const { players } = await openRoom(meet, '/', factions);
+  const [cats, birds, rats] = players as [Person, Person, Person];
+  await setUpSides(cats, birds, players);
+  await change(players, () => rats.clearing('Rabbit 9').click());
+  return { cats, birds, rats, players };
+}
+
 async function setUpSides(cats: Person, birds: Person, players: Person[]) {
   // The keep, then a building at a time. The last one is the only one left, so nobody asks which.
   for (const [place, building] of [['Fox 1'], ['Fox 1', 'Sawmill'], ['Mouse 5', 'Workshop'], ['Rabbit 4']]) {

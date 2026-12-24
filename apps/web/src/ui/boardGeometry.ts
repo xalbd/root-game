@@ -124,6 +124,18 @@ export function middleOf(ranks: Place[] = []): number {
   return (Math.min(...front) + Math.max(...front)) / 2;
 }
 
+/** The same without the first place, which a warrior with a name of its own has. Null if nobody else is in front. */
+export function middleOfRest(ranks: Place[] = []): number | null {
+  const front = ranks.filter((p) => p.row === 0).map((p) => p.x);
+  return front.length > 0 ? (Math.min(...front) + Math.max(...front)) / 2 : null;
+}
+
+/** The warrior with a name of its own that a player has here. It is one of the warriors, and takes the first place. */
+export function championIn(view: PlayerView, seat: Seat, id: ClearingId): string | undefined {
+  const champion = view.seats.find((s) => s.seat === seat)?.champion;
+  return champion?.at === id ? champion.name : undefined;
+}
+
 export const SLOT = 40;
 export const slotSpots = (slots: number): Point[] =>
   Array.from({ length: slots }, (_, i) => ({ x: (i - (slots - 1) / 2) * (SLOT + 7), y: ROWS.slots }));

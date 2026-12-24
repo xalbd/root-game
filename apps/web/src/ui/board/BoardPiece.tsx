@@ -19,7 +19,7 @@ const behindFirst = (count: number) => CROWD.flatMap((from, i) => (count >= from
 interface Props {
   seat: Seat;
   faction: FactionId;
-  piece: 'warrior' | { kind: 'building' | 'token'; name: string };
+  piece: 'warrior' | { kind: 'warrior' | 'building' | 'token'; name: string };
   /** In words, such as "Workshop, costs 2 wood, scores 2 points". */
   label: string;
   /** How many there are, if that needs saying. */
@@ -44,8 +44,10 @@ export function BoardPiece({ seat, faction, piece, label, count, className = 'si
   const icon =
     piece === 'warrior' ? (
       <WoodenIcon faction={faction} className={className} />
+    ) : piece.kind === 'warrior' ? (
+      <WoodenIcon faction={faction} isChampion className={className} />
     ) : (
-      <PieceIcon faction={faction} {...piece} className={className} />
+      <PieceIcon faction={faction} kind={piece.kind} name={piece.name} className={className} />
     );
   return (
     <button

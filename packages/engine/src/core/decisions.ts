@@ -6,7 +6,7 @@ export type Param =
   | { type: 'count'; min: number; max: number }
   /**
    * Exactly `size` of them, or any number from `min` to `size`. `atMost` names groups of which only so many can be
-   * chosen (Law 12.5.3.2).
+   * chosen (Law 12.5.3.2), and `why` tells the player.
    */
   | {
       type: 'subset';
@@ -14,7 +14,7 @@ export type Param =
       min?: number;
       of: string[];
       keys?: ParamKeys;
-      atMost?: { count: number; of: string[] }[];
+      atMost?: { count: number; of: string[]; why?: string }[];
     }
   | { type: 'allocate'; total: number; max: Record<string, number>; keys?: ParamKeys };
 /** What the keys of a subset or an allocation stand for, unless they are plain card or clearing ids. */
@@ -63,6 +63,8 @@ export interface BattleForecast {
   defenseless: boolean;
   /** What gives the defender the higher roll (Law 8.2.2). */
   swappedBy: string | null;
+  /** What ignores the first hit that a side takes (Law 14.7.7). Only if something does. */
+  shields?: { attacker?: string | undefined; defender?: string | undefined };
   /** Whose warriors the attacker may treat as their own, and the most their die can then deal (Law 9.2.9.2.3). */
   helpers: { seat: Seat; rolled: number }[];
   /** Whether the defender is allowed to play an ambush. Whether they hold one is nobody's business. */

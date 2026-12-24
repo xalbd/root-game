@@ -71,7 +71,12 @@ export function Motions({ map, view, layout, log }: Props) {
     const groups = batch.steps.flatMap((step, i) =>
       step.flatMap((m) =>
         m.type === 'move' && m.kind === 'warrior' && m.to.at === 'clearing'
-          ? [{ arrive: setOut(m.seat, m.to.clearing, m.count), after: waitOf(i) + LASTS * THERE_AT }]
+          ? [
+              {
+                arrive: setOut(m.seat, m.to.clearing, m.count, championOf(m.name)),
+                after: waitOf(i) + LASTS * THERE_AT,
+              },
+            ]
           : [],
       ),
     );
@@ -134,6 +139,7 @@ export function Motions({ map, view, layout, log }: Props) {
   }
 }
 
+const championOf = (name: string) => (name === 'warrior' ? undefined : name);
 const inClearing = (clearing: string): Location => ({ at: 'clearing', clearing });
 
 interface MovingProps {
@@ -149,7 +155,7 @@ function Moving({ motion: { kind, name, count }, faction, beside }: MovingProps)
         <>
           {[...(beside ?? []), 0].map((x) => (
             <g key={x} transform={`translate(${x} 0) scale(${FIGURE})`}>
-              <WoodenShape faction={faction} />
+              <WoodenShape faction={faction} isChampion={championOf(name) !== undefined} />
             </g>
           ))}
           {count > 1 && !beside && <Count n={count} size={FIGURE} />}

@@ -173,6 +173,10 @@ Names in *italics* are hooks.
 | 13.2.4 Exposure | *forOthers*: options for everybody else, in every menu made with `sharedActions` |
 | 13.2.5 Embedded Agents | *extraHits* |
 | 13.7.2 Snare | *forbidsPlacing* and *forbidsLeaving*, which name what stops them and its Law number |
+| **Lord of the Hundreds** 14.2.2 The warlord | `champion`: a named warrior who counts as one of the warriors. The seat says where. `move:a:b:warlord` leads the others, whose number starts at 0 |
+| 14.2.4 The Hoard | `keepsItems`: crafted items go to the faction, which decides what they are worth |
+| 14.4.1, 14.6.1 Mobs | a token; razing is one `removePieces` for all clearings; `foretells` warns whoever builds there; the mob die uses `random` |
+| 14.7.7 Stubborn | *ignoresFirstHit* |
 
 | Card | Uses |
 |---|---|

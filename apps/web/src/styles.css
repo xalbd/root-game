@@ -43,6 +43,8 @@
   --color-board-teal: #2f9d98;
   --color-board-rose: #e2ac90;
   --color-board-plum: #74477a;
+  --color-board-red: #a3202c;
+  --board-veil-red: 65%;
   --color-track: light-dark(#e9d9b4, #3f3728);
   --color-track-space: light-dark(#fbf6e9, #3f3728);
   --color-track-ten: light-dark(#dcc794, #5a4d33);
@@ -63,6 +65,7 @@
   --color-player-teal: #0e7c7b;
   --color-player-rose: #c86b7c;
   --color-player-plum: #8a3f74;
+  --color-player-red: #d3173a;
   /* The same on wooden pieces, and on cardboard ones, with what is printed on those. */
   --color-wooden-orange: #f47a20;
   --color-wooden-blue: #2b74d8;
@@ -72,6 +75,7 @@
   --color-wooden-teal: #4fc3bd;
   --color-wooden-rose: #f4c6aa;
   --color-wooden-plum: #a878a8;
+  --color-wooden-red: #e4183c;
   --color-tile-orange: #c4521f;
   --color-tile-blue: #2351b5;
   --color-tile-green: #2f7a3c;
@@ -80,6 +84,7 @@
   --color-tile-teal: #3fb0aa;
   --color-tile-rose: #f0c4aa;
   --color-tile-plum: #b77bb8;
+  --color-tile-red: #dc2a20;
   --color-on-tile-orange: #fff;
   --color-on-tile-blue: #fff;
   --color-on-tile-green: #fff;
@@ -88,6 +93,7 @@
   --color-on-tile-teal: #06302f;
   --color-on-tile-rose: #4a2010;
   --color-on-tile-plum: #2a0f2c;
+  --color-on-tile-red: #fff;
   --color-on-orange: #201300;
   --color-on-blue: #ffffff;
   --color-on-green: #ffffff;
@@ -96,6 +102,7 @@
   --color-on-teal: #ffffff;
   --color-on-rose: #2a0f08;
   --color-on-plum: #ffffff;
+  --color-on-red: #ffffff;
 
   /* Whoever may win soon. Always with ink on it. */
   --color-near-win: #ffd24a;
@@ -1048,7 +1055,7 @@ svg:not([data-in-forests]) > g > .forest-names {
   outline: 3px solid #fffdf8;
   border-color: var(--color-ink);
 }
-.vagabond-actions .board-action {
+.tight-actions .board-action {
   padding: 0 0.25rem;
   font-size: 0.75rem;
 }

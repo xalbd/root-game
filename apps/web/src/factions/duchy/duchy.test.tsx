@@ -104,7 +104,9 @@ describe('swaying', () => {
     fireEvent.click(cards()[0] as HTMLElement);
     expect(sent()).toBeUndefined();
     fireEvent.click(cards()[1] as HTMLElement);
-    expect(document.body.textContent).toContain('1 more to choose.');
+    expect(document.body.textContent).toMatch(
+      /1 more to choose\. At most 1 \w+ card: you have pieces in 1 \w+ /,
+    );
   });
   test('says why someone will not do', () => {
     show(roomFor(act(daylight(), 'end'), 0));

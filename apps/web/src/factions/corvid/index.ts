@@ -21,10 +21,10 @@ export const corvid: FactionUi = {
   },
   pieces: {
     plot: { one: 'a plot', many: 'plots', icon: FEATHER, tile: BACK },
-    bomb: { one: 'a bomb', many: 'bombs', icon: BOMB },
-    snare: { one: 'a snare', many: 'snares', icon: SNARE },
-    extortion: { one: 'an extortion', many: 'extortions', icon: EXTORTION },
-    raid: { one: 'a raid', many: 'raids', icon: RAID },
+    bomb: { one: 'a bomb', many: 'bombs', icon: BOMB, sort: 'plot' },
+    snare: { one: 'a snare', many: 'snares', icon: SNARE, sort: 'plot' },
+    extortion: { one: 'an extortion', many: 'extortions', icon: EXTORTION, sort: 'plot' },
+    raid: { one: 'a raid', many: 'raids', icon: RAID, sort: 'plot' },
   },
   deciding: {
     'corvid.scatter': 'placing their first warriors',

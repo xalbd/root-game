@@ -7,8 +7,8 @@ import { craftCard, craftOptions } from '../../rules/craft.ts';
 import { sharedActions, takeShared } from '../../rules/phaseActions.ts';
 import { canPlace, clearingsOf, handOf, inSupply, matchesSuit, suitsOf } from '../../rules/queries.ts';
 import { type Choices, orElse, together, unavailable } from '../choices.ts';
+import { musterIn } from '../muster.ts';
 import { flipOptions, takeFlip } from './flip.ts';
-import { musterIn } from './muster.ts';
 
 const RECRUIT = '13.4.3';
 const SUITS: Suit[] = ['fox', 'rabbit', 'mouse'];
@@ -92,6 +92,7 @@ function recruitOptions(g: Game, seat: Seat): Choices {
 function takeRecruit(c: Ctx, seat: Seat, o: Option) {
   const suit = SUITS.find((x) => o.id.startsWith(`recruit:${x}:`));
   if (!suit || !o.card) throw new Error(`${o.id} recruits nobody`);
-  musterIn(c, { seat, places: placesOf(c, seat, suit), lawRef: RECRUIT });
+  const places = Object.fromEntries(placesOf(c, seat, suit).map((at) => [at, 1]));
+  musterIn(c, 'corvid.muster', { seat, places, lawRef: RECRUIT });
   discard(c, seat, o.card);
 }

@@ -3,11 +3,11 @@ import type { Option } from '../../core/decisions.ts';
 import type { Ctx, FrameHandler } from '../../core/module.ts';
 import type { Seat } from '../../core/types.ts';
 import { giveCard, subjectCard } from '../../rules/cards.ts';
-import { handOf, isPresent, matchesClearing } from '../../rules/queries.ts';
+import { craftedItems, handOf, isPresent, matchesClearing } from '../../rules/queries.ts';
 import { score } from '../../rules/score.ts';
 import type { TurnAction } from './action.ts';
 import { POINTS_FOR_AIDING_ALLY, STEPS } from './board.ts';
-import { costOf, exhaust, itemsOf, pickedItems, pickItems, readyItems } from './items.ts';
+import { costOf, exhaust, pickedItems, pickItems, readyItems } from './items.ts';
 import { hereOf, othersOf, record, relationOf } from './state.ts';
 
 /** Law 9.5.4: "a player", so a coalition partner too. A parameter says what to exhaust, if there is a choice. */
@@ -58,7 +58,7 @@ export const aided: FrameHandler = {
   enter(c, f) {
     const { seat } = c.s.turn;
     const { to } = f.data as Aided;
-    const crafted = itemsOf(c, to);
+    const crafted = craftedItems(c, to);
     if (f.step === 'relationship' || crafted.length === 0) {
       c.pop();
       return improve(c, seat, to);

@@ -35,6 +35,17 @@ export {
 } from './factions/duchy/index.ts';
 export { ROOSTS_TRACK } from './factions/eyrie/board.ts';
 export type { Column, EyrieEvent, EyrieSummary, Leader } from './factions/eyrie/state.ts';
+export {
+  type HundredsEvent,
+  type HundredsSummary,
+  MOOD_IDS,
+  MOODS,
+  type Mood,
+  STRENGTH as HOARD_STRENGTH,
+  TRACK_LENGTH as HOARD_LENGTH,
+  TRACKS as HOARD_TRACKS,
+  type Track as HoardTrack,
+} from './factions/hundreds/index.ts';
 export { OFFERED_FACTIONS, TOY_FACTIONS } from './factions/index.ts';
 export { TRACKS as MARQUISE_TRACKS } from './factions/marquise/board.ts';
 export type { MarquiseSummary } from './factions/marquise/index.ts';

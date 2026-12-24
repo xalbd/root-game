@@ -1,0 +1,50 @@
+import type { Explained } from '../types.ts';
+
+/** What the actions on the board do, for whoever points at one. */
+export const explains: Record<string, Explained> = {
+  craft: {
+    text: 'Get what a card in your hand gives, before your first action. Each stronghold works once a turn. You keep an item for your Hoard, or remove it for good to score its points.',
+    law: '14.2.3',
+  },
+  move: {
+    text: 'Move warriors along a path you rule either end of. To advance, the warlord has to go, with any number of others.',
+    law: '14.5.2',
+  },
+  battle: {
+    text: 'Battle in any clearing with your warriors, or when you advance, where your warlord is. If the defender has a crafted item, you may loot: your die deals no hits, but if you rule the clearing afterwards, you take one.',
+    law: '14.2.5',
+  },
+  build: {
+    text: 'Spend a card to place a stronghold in a clearing of its suit that you rule.',
+    law: '14.5.2.3',
+  },
+  incite: {
+    text: 'Spend a card to place a mob in a clearing of its suit where you have a warrior. Any number of times.',
+    law: '14.6.1',
+  },
+};
+
+/** What the parts of the board are for. */
+export const parts: Record<string, Explained> = {
+  mood: {
+    text: 'Every Birdsong you choose a different one. One that shows an item from your Hoard is closed to you.',
+    law: '14.4.4',
+  },
+  hoard: {
+    text: 'Items you craft, loot or find in ruins. Boots, bags and coins raise your Command, the others your Prowess. An item too many leaves the game for a point.',
+    law: '14.2.4',
+  },
+  command: { text: 'How many times you may move, battle or build in Daylight.', law: '14.5.2' },
+  prowess: {
+    text: 'How many times your warlord may advance, which is a move and then a battle, and how many warriors join them in Birdsong.',
+    law: '14.5.3',
+  },
+  oppress: {
+    text: 'In the Evening you score for the clearings you rule that have a piece of yours and none of an enemy.',
+    law: '14.6.2',
+  },
+  mobs: {
+    text: 'When your turn begins, each mob removes all enemy buildings and tokens in its clearing and takes the item from a ruin. Then the mob die places one more, next to another mob.',
+    law: '14.4.1',
+  },
+};

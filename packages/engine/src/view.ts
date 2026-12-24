@@ -94,6 +94,7 @@ function seatView(g: Game, seat: Seat, viewer: Seat | null, clearingsRuled: numb
     score: st.score,
     victory: st.victory,
     supply: { ...st.supply },
+    ...(module.champion && { champion: { name: module.champion, at: st.champion ?? null } }),
     boxed: st.boxed,
     ...(st.boxes && {
       boxes: Object.fromEntries(Object.entries(st.boxes).map(([box, kept]) => [box, { ...kept }])),

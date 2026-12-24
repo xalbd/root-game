@@ -8,6 +8,7 @@ import { CLEARING, clearingRim, LABEL_HEIGHT, type Layout, offMapRim } from './b
 import { arrowEnds, crossesClearing, MapArrow } from './MapArrow.tsx';
 import { PieceShape } from './PieceIcon.tsx';
 import { FigureShape } from './PlayerMark.tsx';
+import { WoodenShape } from './Wooden.tsx';
 
 interface Props {
   deed: Deed;
@@ -92,7 +93,11 @@ export function ChangeTags({ changes, view, layout }: { changes: Changes } & Pic
                 <>
                   <circle r={11} fill="#f8eed6" />
                   <g transform="scale(8.5)">
-                    <FigureShape faction={factionAt(seat)} />
+                    {name === 'warrior' ? (
+                      <FigureShape faction={factionAt(seat)} />
+                    ) : (
+                      <WoodenShape faction={factionAt(seat)} isChampion />
+                    )}
                   </g>
                 </>
               ) : (

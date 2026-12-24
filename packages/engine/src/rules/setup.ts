@@ -47,6 +47,7 @@ export function newGame(
           kind === 'pawn' ? [] : [[name, count]],
         ),
       ),
+      ...(m.champion && { champion: null }),
       boxed: 0,
       ...(m.boxes && { boxes: Object.fromEntries(m.boxes.map((name) => [name, {}])) }),
       items: [],

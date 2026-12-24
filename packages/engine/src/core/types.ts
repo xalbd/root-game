@@ -57,6 +57,8 @@ export interface SeatState {
   home: ClearingId | null;
   /** Faction pieces that are neither on the map nor boxed, by name. Tracks follow from this. */
   supply: Record<string, number>;
+  /** Where a warrior with a name of its own is (Law 14.2.2). The clearing's `warriors` include it. */
+  champion?: ClearingId | null;
   /** Warriors kept on the faction board, such as officers. */
   boxed: number;
   /**

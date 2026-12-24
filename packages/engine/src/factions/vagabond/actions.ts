@@ -2,7 +2,7 @@ import type { Option } from '../../core/decisions.ts';
 import type { PieceGroup } from '../../core/types.ts';
 import { battleOptions, moveOptions, takeBattle, takeMove } from '../../rules/actions.ts';
 import { removePieces } from '../../rules/pieces.ts';
-import { at, enemiesOf, piecesAt } from '../../rules/queries.ts';
+import { at, enemiesOf, removableAt, warriorsAt } from '../../rules/queries.ts';
 import { score } from '../../rules/score.ts';
 import type { TurnAction } from './action.ts';
 import { damagedItems, readyItems } from './items.ts';
@@ -73,8 +73,10 @@ export const strike: TurnAction = {
   options(g, seat) {
     const here = hereOf(g, seat);
     return enemiesOf(g, seat).flatMap((target) => {
-      const pieces = piecesAt(g, here, target);
+      const pieces = removableAt(g, here, target);
       const warriors = pieces.filter((p) => p.kind === 'warrior');
+      // A warlord can't be struck, and shields the rest like any other (14.2.2).
+      if (warriors.length === 0 && warriorsAt(g, here, target) > 0) return [];
       return (warriors.length > 0 ? warriors : pieces).map(
         (piece): Option => ({
           id: `strike:${target}:${piece.name}`,
@@ -91,7 +93,7 @@ export const strike: TurnAction = {
   otherwise: () => 'No enemy has pieces here that can be removed.',
   take(c, seat, o) {
     const here = hereOf(c, seat);
-    const piece = piecesAt(c, here, o.target ?? -1).find((p) => o.id === `strike:${p.seat}:${p.name}`);
+    const piece = removableAt(c, here, o.target ?? -1).find((p) => o.id === `strike:${p.seat}:${p.name}`);
     if (!piece) throw new Error(`${o.id} hits nothing`);
     c.emit({ type: 'named', seat, name: 'Strike' });
     removePieces(c, 'effect', [{ ...piece, count: 1, at: here, by: seat }]);

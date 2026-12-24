@@ -120,7 +120,7 @@ function Phases({ seat, phase, willDraw }: PanelProps) {
         <MoveOn isTurn={phase === 'birdsong'} />
       </Phase>
       <Phase phase="daylight" now={phase}>
-        <div className="vagabond-actions grid w-full grid-cols-3 gap-0.5">
+        <div className="tight-actions grid w-full grid-cols-3 gap-0.5">
           <Act action="move" item="boot">
             Move
           </Act>

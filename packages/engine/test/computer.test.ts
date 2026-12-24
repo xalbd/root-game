@@ -17,6 +17,7 @@ import { dice, randomOption, randomParam } from './bot.ts';
 const TABLES: FactionId[][] = [
   ['marquise', 'eyrie', 'alliance', 'vagabond'],
   ['cult', 'riverfolk', 'duchy', 'corvid'],
+  ['hundreds', 'marquise'],
 ];
 
 /** The position after this many random decisions. */
