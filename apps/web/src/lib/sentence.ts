@@ -44,7 +44,11 @@ export function sentence(e: PublicEvent, names: Names, previous?: PublicEvent): 
     }
     case 'tokenTurned': {
       const side = (name: string) => names.pieces({ seat: e.seat, kind: 'token', name, count: 1 });
-      return `${seat(e.seat)} turned over ${side(e.from)} in ${locationName(e.at, names)}: it is ${side(e.to)}.`;
+      const [from, to, where] = [side(e.from), side(e.to), locationName(e.at, names)];
+      // "a tablet" that turns out to be "a tablet worth 3"
+      return to.startsWith(`${from} `)
+        ? `${seat(e.seat)} turned over ${from} in ${where}: it is${to.slice(from.length)}.`
+        : `${seat(e.seat)} turned ${from} in ${where} into ${to}.`;
     }
     case 'piecesMoved':
       return moveSentence(e, names);
@@ -246,11 +250,13 @@ function repeated(run: PublicEvent[], names: Names, previous?: PublicEvent): str
     );
   if (first?.type === 'piecesPlaced') {
     const at = run.flatMap((e) => (e.type === 'piecesPlaced' ? [e.at] : []));
-    const places = [...Map.groupBy(at, (x) => x)].map(([id, { length: n }]) =>
-      n > 1 ? `${names.clearing(id)} (${n} times)` : names.clearing(id),
+    const times = [...Map.groupBy(at, (x) => x)].map(([id, { length }]) => [id, length] as const);
+    const all = times.every(([, n]) => n === times[0]?.[1]) ? (times[0]?.[1] ?? 1) : 1;
+    const places = times.map(([id, n]) =>
+      n > all ? `${names.clearing(id)} (${n} times)` : names.clearing(id),
     );
     const where = places.length > 4 ? `each of ${places.length} clearings` : join(places);
-    return `${names.seat(first.seat)} placed ${names.pieces(first)} in ${where}.`;
+    return `${names.seat(first.seat)} placed ${names.pieces({ ...first, count: first.count * all })} in ${where}.`;
   }
   const cards = run.flatMap((e) => (e.type === 'cardMoved' ? [e] : []));
   const known = cards.flatMap((e) => (e.card === null ? [] : [names.card(e.card)]));
@@ -294,7 +300,7 @@ function itemSentence({ item, from, to }: Of<'itemMoved'>, { seat, clearing }: N
     ruin: from.zone === 'ruin' ? ` from the ruin in ${clearing(from.clearing)}` : '',
   };
   if (to.zone === 'seat') return `${seat(to.seat)} took ${what}${source[from.zone]}.`;
-  const owner = from.zone === 'seat' ? `${seat(from.seat)} lost ${what}` : `${upper(what)} was moved`;
+  const owner = from.zone === 'seat' ? `${seat(from.seat)} lost ${what}` : `${upper(what)} left the game`;
   return `${owner}.`;
 }
 

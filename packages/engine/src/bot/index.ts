@@ -14,6 +14,8 @@ const EFFORT = 500;
 const FAR_ENOUGH = 40;
 /** What it must be worth to change something, such as a price, that leads back to the same question. */
 const FIDDLING = 1.5;
+/** What it must be worth to give a card for a dominance card (Law 3.3.4), which seldom comes to anything. */
+const SWAPPING = 4;
 /** How many ways to fill in a count or a choice of cards are compared. */
 const PARAMS = 4;
 
@@ -97,21 +99,19 @@ function playOut(
   let steps = 0;
   const { kind, options } = table.pending.find((p) => p.id === first.decisionId) ?? {};
   const option = options?.find((o) => o.id === first.optionId);
-  let fiddles = false;
+  let toll = option?.action === 'takeDominance' ? SWAPPING : 0;
   for (;;) {
     const r = step(s, steps, by, intent, rules);
     steps++;
     if (!r.ok) return { value: Number.NEGATIVE_INFINITY, steps };
     s = r.state;
     const d = s.pending[0];
-    if (steps === 1)
-      fiddles =
-        d !== undefined && d.kind === kind && d.seat === seat && option !== undefined && goesOn(option);
+    if (steps === 1 && d?.kind === kind && d?.seat === seat && option && goesOn(option)) toll = FIDDLING;
     if (!d || s.turn.number !== number || steps === FAR_ENOUGH) break;
     const o = likelyOption(d, pick, way === 'brief' && d.seat === seat);
     const param = anyParam(o.param, pick);
     intent = { decisionId: d.id, optionId: o.id, ...(param === undefined ? {} : { param }) };
     by = d.seat;
   }
-  return { value: worth(s, rules, seat) - (fiddles ? FIDDLING : 0), steps };
+  return { value: worth(s, rules, seat) - toll, steps };
 }
