@@ -45,7 +45,7 @@ export function CouncilStrip({ seat }: PanelProps) {
           +{draw + 1}
         </Fact>
       </Facts>
-      <div className="flex min-h-6 items-center justify-between gap-2 text-xs">
+      <div className="flex min-h-6 flex-wrap items-center justify-between gap-x-1.5 gap-y-1 text-xs">
         <span
           className="flex items-center gap-1.5"
           title={`${count(loyalists, 'Loyalist')} of ${LOYALIST_LIMIT}: warriors who can be placed at an assembly`}

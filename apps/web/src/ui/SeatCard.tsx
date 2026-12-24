@@ -67,6 +67,9 @@ export function panelProps({
   };
 }
 
+/** A longer name, such as "Lord of the Hundreds", is set a little narrower so that it is whole. */
+const LONG_FACTION = 17;
+
 /** A click on something with a use of its own, such as a crafted card, is not meant for the board under it. */
 const isOwnUse = (target: EventTarget) => target instanceof Element && target.closest('button, a') !== null;
 
@@ -125,7 +128,10 @@ export function SeatCard({
           onOpen={onExpand ?? onOpen}
           isExpanded={onExpand && isExpanded}
         />
-        <span className="min-w-0 flex-1 truncate text-xs" title={name}>
+        <span
+          className={`min-w-0 flex-1 truncate ${name.length > LONG_FACTION ? 'text-[0.6875rem] tracking-tight' : 'text-xs'}`}
+          title={name}
+        >
           {name}
         </span>
         <Standing {...props} />
@@ -297,8 +303,14 @@ export function SeatFacts({
       {/* The same for everybody, so that players can be compared. */}
       <div
         data-facts=""
-        // All four suits only just fit on the line.
-        data-tight={SUITS.every((suit) => (seat.crafting[suit] ?? 0) > 0) || undefined}
+        // Four suits only just fit on the line, and so do three beside what else is said about the hand.
+        data-tight={
+          // "No crafting" is as wide as two.
+          Math.max(2, SUITS.filter((suit) => (seat.crafting[suit] ?? 0) > 0).length) +
+            (seat.frogsInHand ? 1 : 0) +
+            (shown > 0 ? 1 : 0) >=
+            4 || undefined
+        }
         className="-mx-1.5 flex items-center gap-3 bg-track px-1.75 py-0.5"
       >
         <Facts>
@@ -314,7 +326,12 @@ export function SeatFacts({
                 <span className="sr-only"> of them frog cards</span>
               </span>
             )}
-            {shown > 0 && <span className="ml-1 text-xs font-semibold">+{shown} revealed</span>}
+            {shown > 0 && (
+              <span className="ml-1 text-xs font-semibold" title="Revealed this turn">
+                +{shown}
+                <span className="sr-only"> revealed</span>
+              </span>
+            )}
           </Fact>
           <Fact label="Rules" title="Clearings ruled" icon={<CrownIcon />}>
             {seat.clearingsRuled}

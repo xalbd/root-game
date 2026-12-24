@@ -69,7 +69,6 @@ export const hundreds: FactionUi = {
     const what = day.step === 'command' ? 'command' : 'advance your warlord';
     return `You can still ${what} ${day.left === 1 ? 'once' : `${day.left} times`}.`;
   },
-  variant: (summary) => MOODS[(summary as HundredsSummary).mood].name,
   abilities: (summary) => {
     const { mood } = summary as HundredsSummary;
     return [

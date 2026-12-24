@@ -14,7 +14,7 @@ export const MOOD_WORDS: Record<Mood, Explained & { short: string }> = {
     law: '14.7.2',
   },
   jubilant: {
-    short: 'Incite at your warlord, then up to 4 more',
+    short: 'Incite at the warlord, and up to 4 more',
     text: 'After you incite a mob where your warlord is, roll the mob die up to four times to place more of them.',
     law: '14.7.3',
   },
@@ -24,7 +24,7 @@ export const MOOD_WORDS: Record<Mood, Explained & { short: string }> = {
     law: '14.7.4',
   },
   relentless: {
-    short: 'Move and battle, then one of them again',
+    short: 'Move and battle, then one again',
     text: 'When you advance and both move and battle, you may then move or battle with your warlord once more.',
     law: '14.7.5',
   },
