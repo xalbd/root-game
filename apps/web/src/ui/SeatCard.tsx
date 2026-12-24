@@ -17,6 +17,7 @@ import { nearWin, wayToWin } from '../lib/nearWin.ts';
 import { pointsAt } from '../lib/pointedAt.ts';
 import { gesture, useRoom } from '../lib/store.ts';
 import { LaurelIcon } from './board/Laurel.tsx';
+import { revealedBy } from './board/Revealed.tsx';
 import { useAsked } from './board/useAsked.ts';
 import { boardColor } from './boardColor.ts';
 import { CardChip } from './CardChip.tsx';
@@ -280,6 +281,7 @@ export function SeatFacts({
 }: Pick<SeatProps, 'seat' | 'view' | 'names' | 'onCard'>) {
   const { Strip } = factionUi(seat.faction);
   const way = wayToWin(seat, view, names);
+  const shown = revealedBy(seat).length;
   return (
     <>
       {way && (
@@ -296,6 +298,7 @@ export function SeatFacts({
         <Facts>
           <Fact label="Hand" title="Cards in hand" icon={<CardIcon />}>
             {seat.handCount}
+            {shown > 0 && <span className="ml-1 text-xs font-semibold">+{shown} revealed</span>}
           </Fact>
           <Fact label="Rules" title="Clearings ruled" icon={<CrownIcon />}>
             {seat.clearingsRuled}

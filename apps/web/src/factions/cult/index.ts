@@ -46,11 +46,16 @@ export const cult: FactionUi = {
   },
   piles: { lostSouls: 'Lost Souls', revealed: 'revealed cards' },
   discards: 'lostSouls',
+  reveals: 'revealed',
   intoPile: {
     lostSouls: { did: 'discarded', end: ' to the Lost Souls' },
     revealed: { did: 'revealed', end: '' },
   },
-  boxed: { one: 'acolyte', many: 'acolytes' },
+  boxed: { one: 'acolyte', many: 'acolytes', gone: 'spent' },
+  warning: ({ action, points }) =>
+    action === 'ritual' && points === 0
+      ? 'This spends the card for 0 points: you have too few gardens of its suit.'
+      : null,
   sentence,
   abilities: () => [
     { name: 'Pilgrims', text: 'Rules every clearing with one of their gardens' },

@@ -4,10 +4,11 @@ import { factionUi } from '../factions/index.ts';
 import { cardArt } from '../lib/art.ts';
 import { closeDetail, type Detail, openWithin, useDetails } from '../lib/details.ts';
 import { goalOf } from '../lib/goal.ts';
-import { itemName, itemState, type Names } from '../lib/names.ts';
+import { itemName, itemState, type Names, upper } from '../lib/names.ts';
 import { CardChip } from './CardChip.tsx';
 import { CardFace, QuestFace } from './CardFace.tsx';
 import { ItemIcon } from './icons.tsx';
+import { SuitCounts } from './OwnCards.tsx';
 import { PlayerMark } from './PlayerMark.tsx';
 import { panelProps } from './SeatCard.tsx';
 
@@ -63,7 +64,8 @@ function titleOf(detail: Detail, names: Names): string {
     case 'seat':
       return names.seat(detail.seat);
     case 'pile':
-      if ('seat' in detail) return factionUi(names.faction(detail.seat)).piles[detail.pile] ?? detail.pile;
+      if ('seat' in detail)
+        return upper(factionUi(names.faction(detail.seat)).piles[detail.pile] ?? detail.pile);
       return detail.pile === 'discard' ? 'Discard pile' : 'Dominance cards beside the map';
   }
 }
@@ -83,6 +85,7 @@ function Content({ detail, view, names }: { detail: Detail; view: PlayerView; na
         return (
           <>
             <p className="text-muted">{parts?.[detail.pile]?.text}</p>
+            <SuitCounts cards={cards} />
             <Spread cards={cards.toReversed()} />
           </>
         );

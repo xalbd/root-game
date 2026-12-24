@@ -34,6 +34,7 @@ function addressed(sentence: string): string {
     )
     .replace(`${YOU} no longer scores points, and wins`, `${YOU} no longer score points, and win`)
     .replace(`${YOU} is defenseless`, `${YOU} are defenseless`)
+    .replaceAll(`(${YOU}'s)`, '(yours)')
     .replaceAll(`${YOU}'s`, 'your')
     .replaceAll(YOU, 'you');
   const whole = isSubject ? said.replace(/\btheir\b/g, 'your') : said;

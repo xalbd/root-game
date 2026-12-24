@@ -31,7 +31,8 @@ export function sentence(e: PublicEvent, names: Names, previous?: PublicEvent): 
       return `${seat(e.seat)}'s pawn was placed in ${locationName(e.at, names)}.`;
     case 'warriorsBoxed': {
       const [what, n] = [factionUi(names.faction(e.seat)).boxed, Math.abs(e.count)];
-      if (what) return `${seat(e.seat)} ${e.count > 0 ? 'gained' : 'lost'} ${count(n, what.one, what.many)}.`;
+      if (what)
+        return `${seat(e.seat)} ${e.count > 0 ? 'gained' : (what.gone ?? 'lost')} ${count(n, what.one, what.many)}.`;
       return e.count > 0
         ? `${seat(e.seat)} put ${warriors(n)} on their faction board.`
         : `${seat(e.seat)} lost ${warriors(n)} from their faction board.`;

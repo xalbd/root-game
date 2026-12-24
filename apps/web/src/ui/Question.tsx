@@ -1,11 +1,14 @@
 import { type Decision, findCard, type Option, type PlayerView } from '@root/engine';
 import { onTheirBoard } from '../factions/index.ts';
-import { describeOption, leftToChoose, possibleNow } from '../lib/choiceText.ts';
+import { describeOption, possibleNow } from '../lib/choiceText.ts';
 import {
   type Draft,
   type Gesture,
+  howMany,
   isBesideThePoint,
+  isEnough,
   isWayOut,
+  progress,
   type Stage,
   stageOf,
   totalOf,
@@ -66,7 +69,7 @@ export function Question(props: Props) {
       : null;
   const them =
     stage.at === 'spread' && stage.spread.every((s) => isThingOnTable(s.thing, view))
-      ? whereToClickThem(decision, stage.spread, view, names, totalOf(stage.param))
+      ? whereToClickThem(decision, stage.spread, view, names, howMany(stage.param))
       : null;
   const lead = where ?? next ?? them;
   const isAskedAbove = lead !== null || (!isBegun && hint !== null);
@@ -215,7 +218,7 @@ function Rest({ stage, ...props }: Props & { stage: Stage }) {
         <button
           type="button"
           className="btn btn-main"
-          disabled={left > 0}
+          disabled={!isEnough(stage)}
           onClick={() => onGesture({ type: 'confirm' })}
         >
           <span>
@@ -225,7 +228,7 @@ function Rest({ stage, ...props }: Props & { stage: Stage }) {
         <Others options={others} names={names} onGesture={onGesture} />
         {/* Until one is chosen, the line above says how many. */}
         <p aria-live="polite" className={left === totalOf(param) ? 'sr-only' : 'text-sm'}>
-          {leftToChoose(left, totalOf(param))}
+          {progress(stage)}
         </p>
       </div>
     </>

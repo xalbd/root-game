@@ -47,6 +47,10 @@ export const parts: Record<string, Explained> = {
     text: 'Every card that anybody discards or spends comes here. When the Cult’s turn begins, the most common suit among them, birds aside, becomes the Outcast, and they are all discarded.',
     law: '10.2.6',
   },
+  revealed: {
+    text: 'Shown this turn for rituals. They go back to their hand in the Evening.',
+    law: '10.6.1',
+  },
   acolytes: {
     text: 'Warriors you lose as the defender in battle come here, and those you sacrifice. They pay for conspiracies, and go back to your supply.',
     law: '10.2.3',

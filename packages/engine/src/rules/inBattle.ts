@@ -1,9 +1,10 @@
+import { getCard } from '../content/index.ts';
 import type { BattleForecast } from '../core/decisions.ts';
 import type { NamedHits } from '../core/events.ts';
 import type { Battle, BattleSide, Ctx, Game, SideName } from '../core/module.ts';
-import type { ClearingId, GameState, Seat } from '../core/types.ts';
-import { first, some, sourcesOf } from './hooks.ts';
-import { handOf, hasPawnAt, hiredAt, warriorsAt } from './queries.ts';
+import type { CardId, ClearingId, GameState, Seat } from '../core/types.ts';
+import { factionOf, first, some, sourcesOf } from './hooks.ts';
+import { handOf, hasPawnAt, hiredAt, matchesClearing, warriorsAt } from './queries.ts';
 
 /** The innermost battle in progress, live: changing it changes the battle. */
 export function battleIn({ s }: { s: GameState }): Battle | null {
@@ -51,6 +52,10 @@ export const highRollTaker = (g: Game, b: Battle): string | undefined =>
 export const ignoresAmbush = (g: Game, b: Battle): boolean =>
   some(g, b.attacker, (h, self) => h.ignoresAmbush?.(g, self, b));
 
+/** Law 4.3.1. */
+export const isAmbushAt = (g: Game, card: CardId, at: ClearingId): boolean =>
+  getCard(card).kind === 'ambush' && matchesClearing(g, card, at);
+
 /** What a seat may use on its side of this battle, sooner or later (Law 4.3.2, 4.3.4). */
 export const battleActionsOf = (g: Game, b: Battle, seat: Seat) =>
   sourcesOf(g, seat).flatMap(({ hooks: { battleAction: action }, self }) =>
@@ -70,6 +75,9 @@ export function forecastFor(g: Game, attacker: Seat, defender: Seat, at: Clearin
     })),
     mayAmbush: !ignoresAmbush(g, b),
     held: handOf(g, defender).length,
+    ...(factionOf(g, defender).openHand && {
+      ambushes: handOf(g, defender).filter((card) => isAmbushAt(g, card, at)),
+    }),
     cards: [attacker, defender].flatMap((seat) =>
       battleActionsOf(g, b, seat).flatMap(({ self: { card } }) => (card ? [{ seat, card }] : [])),
     ),

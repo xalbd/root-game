@@ -78,11 +78,11 @@ test('several things at once', () => {
   const view = viewFor(game.state, 0);
   const [card] = view.hand;
   const where = (thing: string, total: number, kind = 'turn.action') =>
-    whereToClickThem({ ...decisionOf(game), kind }, [{ thing }], view, namesFor(game), total);
+    whereToClickThem({ ...decisionOf(game), kind }, [{ thing }], view, namesFor(game), `${total}`);
   expect(where(`card:${card}`, 2)).toBe('Click 2 cards in your hand.');
   expect(where('item:x:boot', 1)).toBe('Click 1 item on your board.');
-  expect(where('warrior:1', 1)).toBe('Click 1 on your board.');
-  expect(where('warrior:1', 1, 'battle.hits')).toBe('Click 1 on the map.');
+  expect(where('warrior:1', 1)).toBe('Click 1 warrior on your board.');
+  expect(where('warrior:1', 1, 'battle.hits')).toBe('Click 1 warrior on the map.');
 });
 
 test('a question about players is answered on their faction boards', () => {
@@ -113,9 +113,9 @@ test('supporters are not looked for beside the hand', () => {
   const supporter = 'anvil-fox-1';
   const game = allianceGame([supporter, 'root-tea-mouse-1', 'root-tea-rabbit-1']);
   const view = viewFor(game.state, 0);
-  expect(whereToClickThem(decisionOf(game), [{ thing: `card:${supporter}` }], view, namesFor(game), 2)).toBe(
-    'Click 2 cards among your supporters.',
-  );
+  expect(
+    whereToClickThem(decisionOf(game), [{ thing: `card:${supporter}` }], view, namesFor(game), '2'),
+  ).toBe('Click 2 cards among your supporters.');
 });
 
 test('a dominance card beside the map is taken by clicking the card that pays for it', () => {

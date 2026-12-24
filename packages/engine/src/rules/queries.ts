@@ -20,7 +20,17 @@ import { allSources, factionOf, first, seatOf, some } from './hooks.ts';
  */
 
 export const mapOf = (g: Game) => getMap(g.s.setup.map);
+/** On the map. One that belongs to a faction (Law 12.2.2) is only in `clearingsFor`. */
 export const clearingsOf = (g: Game): ClearingId[] => mapOf(g).clearings.map((c) => c.id);
+/** Where this seat's pieces can be: the map, and a clearing of its own (Law 12.2.2). */
+export function clearingsFor(g: Game, seat: Seat): ClearingId[] {
+  const own = factionOf(g, seat).ownClearing;
+  return own ? [...clearingsOf(g), own.id] : clearingsOf(g);
+}
+/** Whose clearing this is, if it isn't on the map (Law 12.2.2). */
+const ownerOf = (g: Game, clearing: ClearingId): Seat | undefined =>
+  [...g.s.seats.keys()].find((seat) => factionOf(g, seat).ownClearing?.id === clearing);
+const isOnMap = (g: Game, clearing: ClearingId) => mapOf(g).clearings.some((c) => c.id === clearing);
 
 export function at(g: Game, clearing: ClearingId): ClearingState {
   const c = g.s.board[clearing];
@@ -28,20 +38,30 @@ export function at(g: Game, clearing: ClearingId): ClearingState {
   return c;
 }
 
+/** None for a clearing beside the map (Law 12.2.2). */
 export function suitsOf(g: Game, clearing: ClearingId): Suit[] {
+  if (!isOnMap(g, clearing)) return [];
   return [getClearing(mapOf(g), clearing).suit];
 }
 
 /** What a player calls a clearing: "Mouse 5", as on the board. */
 export function placeName(g: Game, clearing: ClearingId): string {
+  const owner = ownerOf(g, clearing);
+  if (owner !== undefined) return factionOf(g, owner).ownClearing?.name ?? clearing;
   const suit = suitsOf(g, clearing)[0] ?? 'clearing';
   return `${suit.charAt(0).toUpperCase()}${suit.slice(1)} ${clearing.replace(/^c/, '')}`;
 }
 
-/** Along paths, and for a seat that treats rivers as paths along those too (Law 11.2.2, 11.2.7.2). */
+/**
+ * Along paths, and for a seat that treats rivers as paths along those too (Law 11.2.2, 11.2.7.2). A faction's own
+ * clearing is only next to others for itself, since nobody else can enter it (12.2.2).
+ */
 export function adjacentTo(g: Game, clearing: ClearingId, who?: Seat): ClearingId[] {
   const { paths, rivers } = mapOf(g);
+  const own = who === undefined ? undefined : factionOf(g, who).ownClearing;
+  if (own && who !== undefined && clearing === own.id) return own.nextTo(g, who);
   const next = linkedTo(paths, clearing);
+  if (own && who !== undefined && own.nextTo(g, who).includes(clearing)) next.push(own.id);
   if (who === undefined || !hasRivers(g, who)) return next;
   return [...new Set([...next, ...linkedTo(rivers, clearing)])];
 }
@@ -124,6 +144,7 @@ export const inSupply = (g: Game, seat: Seat, name: string): number => seatOf(g,
 
 /** Law 2.2.3. */
 export function openSlots(g: Game, clearing: ClearingId): number {
+  if (!isOnMap(g, clearing)) return 0;
   const { buildings, ruin } = at(g, clearing);
   return getClearing(mapOf(g), clearing).slots - buildings.length - (ruin ? 1 : 0);
 }
@@ -150,6 +171,8 @@ export const hiredAt = (g: Game, seat: Seat, clearing: ClearingId, opponent: Sea
 
 /** Law 2.5: strictly the most warriors and buildings. A tie means nobody rules, except by Law 7.2.2. `more` asks what if. */
 export function rulerOf(g: Game, clearing: ClearingId, more?: { seat: Seat; count: number }): Seat | null {
+  const owner = ownerOf(g, clearing);
+  if (owner !== undefined) return owner; // 12.2.2
   for (const seat of g.s.seats.keys()) {
     if (some(g, seat, (h, self) => h.alwaysRules?.(g, self, clearing))) return seat; // 10.2.4
   }
@@ -177,7 +200,7 @@ export function rulerOf(g: Game, clearing: ClearingId, more?: { seat: Seat; coun
 }
 export const doesRule = (g: Game, seat: Seat, clearing: ClearingId): boolean => rulerOf(g, clearing) === seat;
 export const ruledBy = (g: Game, seat: Seat): ClearingId[] =>
-  clearingsOf(g).filter((c) => doesRule(g, seat, c));
+  clearingsFor(g, seat).filter((c) => doesRule(g, seat, c));
 
 /** Law 4.2.1: you must rule where you leave, where you arrive, or both. */
 export function mayMove(g: Game, seat: Seat, from: ClearingId, to: ClearingId): boolean {
@@ -197,6 +220,8 @@ export function canPlace(g: Game, seat: Seat, name: string, clearing: ClearingId
 }
 /** Such as "The keep" (Law 6.2.2). */
 export function whatForbidsPlacing(g: Game, seat: Seat, clearing: ClearingId): string | null {
+  const owner = ownerOf(g, clearing);
+  if (owner !== undefined && owner !== seat) return placeName(g, clearing); // 12.2.2
   for (const other of g.s.seats.keys()) {
     const what =
       other !== seat &&

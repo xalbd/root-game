@@ -102,6 +102,8 @@ export function makeNames(
 ): Names {
   const map = getMap(mapId);
   const shortClearing = (id: ClearingId) => {
+    const own = factions.map((f) => factionUi(f).ownClearing).find((c) => c?.id === id);
+    if (own) return own.name;
     const suit = map.clearings.find((c) => c.id === id)?.suit;
     return `${suit ? suitName(suit) : 'Clearing'} ${clearingNumber(id)}`;
   };

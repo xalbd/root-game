@@ -154,6 +154,19 @@ function thingOfKey(param: SpreadParam, key: string): Thing {
   return param.type === 'subset' ? cardThing(key) : clearingThing(key);
 }
 export const totalOf = (p: SpreadParam) => (p.type === 'subset' ? p.size : p.total);
+/** The fewest that will do. For most questions that is all of them. */
+const leastOf = (p: SpreadParam) => (p.type === 'subset' ? (p.min ?? p.size) : p.total);
+/** "2", or "1 to 4". */
+export const howMany = (p: SpreadParam) =>
+  leastOf(p) < totalOf(p) ? `${leastOf(p)} to ${totalOf(p)}` : `${totalOf(p)}`;
+/** Whether what was chosen so far can be sent. */
+export const isEnough = ({ param, left }: SpreadStage) => totalOf(param) - left >= leastOf(param);
+export function progress({ param, left }: SpreadStage): string {
+  const chosen = totalOf(param) - left;
+  if (chosen === 0) return `Choose ${howMany(param)}.`;
+  if (left === 0) return 'All chosen.';
+  return leastOf(param) < totalOf(param) ? `${chosen} chosen.` : `${left} more to choose.`;
+}
 
 export function spreadOf(param: SpreadParam, values: Record<string, number>): Spread[] {
   const limits: [string, number][] =
@@ -297,7 +310,7 @@ function ask(options: Option[], draft: Draft, others: Option[]): Stage | null {
 /** The only value there is, if the player has no choice. */
 function onlyValue(p: Param | undefined): Json | undefined {
   if (p?.type === 'count' && p.min === p.max) return p.min;
-  if (p?.type === 'subset' && p.size === p.of.length) return p.of;
+  if (p?.type === 'subset' && leastOf(p) === p.of.length) return p.of;
   if (p?.type === 'allocate') {
     const all = Object.entries(p.max);
     if (all.length === 1) return Object.fromEntries(all.map(([key]) => [key, p.total]));
@@ -405,6 +418,7 @@ export function perform(
         if (!entry) return { draft };
         if (isExchange(stage, entry)) return { draft: { ...draft, spread: { [entry.key]: 1 } } };
         const full = entry.value >= entry.max || stage.left === 0;
+        if (!canPress(stage, entry)) return { draft };
         return { draft: setSpread(draft, entry, full ? 0 : entry.value + 1) };
       }
       if (stage.at === 'choose') {
@@ -434,7 +448,7 @@ export function perform(
       const entry = stage.spread.find((s) => s.key === g.key);
       if (!entry) return { draft };
       if (g.by > 0 && isExchange(stage, entry)) return { draft: { ...draft, spread: { [entry.key]: 1 } } };
-      if (g.by > 0 && stage.left === 0) return { draft };
+      if (g.by > 0 && (stage.left === 0 || !canPress(stage, entry))) return { draft };
       return { draft: setSpread(draft, entry, entry.value + g.by) };
     }
     case 'amount': {
@@ -445,7 +459,7 @@ export function perform(
     }
     case 'confirm':
       if (stage.at === 'confirm') return send(stage.option, draft.amount ?? onlyValue(stage.option.param));
-      if (stage.at !== 'spread' || stage.left > 0) return { draft };
+      if (stage.at !== 'spread' || !isEnough(stage)) return { draft };
       return send(stage.option, spreadValue(stage.param, stage.spread));
   }
 }
@@ -501,7 +515,14 @@ type SpreadStage = Extract<Stage, { at: 'spread' }>;
 const isExchange = ({ param }: SpreadStage, { value }: Spread) => totalOf(param) === 1 && value === 0;
 /** When everything has been chosen, a click takes one back or exchanges it. */
 export const canPress = (stage: SpreadStage, entry: Spread) =>
-  stage.left > 0 || entry.value > 0 || isExchange(stage, entry);
+  entry.value > 0 || isExchange(stage, entry) || (stage.left > 0 && !isUsedUp(stage, entry));
+/** As many as may be taken of some group that this one is in, such as cards of one suit. */
+const isUsedUp = ({ param, spread }: SpreadStage, { key }: Spread) =>
+  param.type === 'subset' &&
+  (param.atMost ?? []).some(
+    ({ count, of }) =>
+      of.includes(key) && spread.filter((s) => s.value > 0 && of.includes(s.key)).length >= count,
+  );
 
 export function marksFor(d: Decision, draft: Draft): Marks {
   const stage = stageOf(d, isBesideThePoint(d, draft) ? emptyDraft : draft);

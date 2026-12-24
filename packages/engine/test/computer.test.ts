@@ -1,12 +1,22 @@
 import { expect, test } from 'vitest';
+import { anyParam } from '../src/bot/choices.ts';
 import { imagine } from '../src/bot/imagine.ts';
 import { begin, step } from '../src/core/runtime.ts';
-import { decide, type FactionId, type GameState, OFFERED_FACTIONS, rules, setUp } from '../src/index.ts';
+import {
+  decide,
+  type FactionId,
+  type GameState,
+  OFFERED_FACTIONS,
+  type Param,
+  rules,
+  setUp,
+  validParam,
+} from '../src/index.ts';
 import { dice, randomOption, randomParam } from './bot.ts';
 
 const TABLES: FactionId[][] = [
   ['marquise', 'eyrie', 'alliance', 'vagabond'],
-  ['cult', 'riverfolk', 'marquise'],
+  ['cult', 'riverfolk', 'duchy'],
 ];
 
 /** The position after this many random decisions. */
@@ -34,7 +44,7 @@ test.each(TABLES)(
     let version = 0;
     while (state.winners.length === 0 && version < 1500) {
       const seat = state.pending[0]?.seat ?? 0;
-      const intent = decide(state, seat, [version, 1, 2, 3], { effort: 30 });
+      const intent = decide(state, seat, [version, 1, 2, 3], { effort: 15 });
       const r = intent && step(state, version++, seat, intent, rules);
       if (!r?.ok) throw new Error(`could not answer ${state.pending[0]?.kind}: ${r?.error}`);
       state = r.state;
@@ -75,4 +85,11 @@ test('imagining keeps what the seat sees, and every card', () => {
     expect(table.hands.map((h) => h.length)).toEqual(real.hands.map((h) => h.length));
     expect(cards(table)).toEqual(cards(real));
   }
+});
+
+test('a choice of cards keeps to its limits', () => {
+  const pick = dice(5);
+  const atMost = [{ count: 1, of: ['a', 'b'] }];
+  const spec: Param = { type: 'subset', min: 1, size: 3, of: ['a', 'b', 'c', 'd'], atMost };
+  for (let i = 0; i < 100; i++) expect(validParam(spec, anyParam(spec, pick))).toBe(true);
 });

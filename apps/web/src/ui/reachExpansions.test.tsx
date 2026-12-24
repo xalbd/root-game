@@ -1,0 +1,6 @@
+import { testReach } from '../test/reach.tsx';
+
+testReach([
+  [['riverfolk', 'eyrie', 'vagabond'], 2],
+  [['duchy', 'marquise', 'eyrie'], 2],
+]);

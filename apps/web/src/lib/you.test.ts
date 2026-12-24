@@ -33,6 +33,7 @@ test.each([
     `${you} no longer scores points, and wins by dominance.`,
     'You no longer score points, and win by dominance.',
   ],
+  [`${other} committed 1 fund (${you}'s).`, `${other} committed 1 fund (yours).`],
   [`Turn 3: ${you}`, 'Turn 3: you'],
 ])('%s', (text, said) => {
   expect(spoken(text)).toBe(said);

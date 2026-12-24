@@ -255,6 +255,18 @@ describe('birdsong', () => {
     expect(boxed(s)).toBe(0);
     expect(inSupply(s.g, 0, 'warrior')).toBe(24);
   });
+  test('law 8.2.6: convert is no move, so it says nothing about Outrage', () => {
+    const s = conspire(
+      4,
+      (x) => {
+        put(x, 1, 'warrior', 'b3', 2);
+        put(x, 1, 'sympathy', 'b3');
+        put(x, 0, 'warrior', 'b2');
+      },
+      ['alliance'],
+    );
+    expect(option(s, 'convert:b3:1:warrior')?.consequences).toBeUndefined();
+  });
   test('law 10.4.3.3: sanctify replaces an enemy building with a garden of the Outcast suit, for a point', () => {
     const s = conspire(3, (x) => put(x, 1, 'roost', 'a2'));
     expect(option(s, 'sanctify:a2:1:roost')?.points).toBe(1);

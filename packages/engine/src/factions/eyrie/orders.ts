@@ -64,10 +64,11 @@ function battle(g: Game, seat: Seat, order: Order): Ways {
     : fails(`You have no warriors in ${a(order)} clearing.`, '7.5.2.3');
 }
 
+const NONE_LEFT = 'All your roosts are on the map.';
 /** Law 7.5.2.4. */
 function build(g: Game, seat: Seat, order: Order): Ways {
   const law = '7.5.2.4';
-  if (inSupply(g, seat, 'roost') === 0) return fails('All your roosts are on the map.', law);
+  if (inSupply(g, seat, 'roost') === 0) return fails(NONE_LEFT, law);
   const ruled = ruledBy(g, seat).filter((at) => allows(g, order, at));
   if (ruled.length === 0) return fails(`You don't rule ${a(order)} clearing.`, law);
   const roosts = roostsOf(g, seat);
@@ -147,6 +148,7 @@ export function refusedOrders(g: Game, seat: Seat, column: Column): Refused[] {
   if (column === 'move') return refusedMoves(g, seat, (at) => mismatch(at, '7.5.2.2'));
   if (column !== 'build') return [];
   return refusedPlaces(g, 'build', 'roost', (at) => {
+    if (inSupply(g, seat, 'roost') === 0) return because(NONE_LEFT, '7.5.2.4');
     const no = mismatch(at, '7.5.2.4');
     if (no) return no;
     if (!ruledBy(g, seat).includes(at)) return because("You don't rule it.", '7.5.2.4');

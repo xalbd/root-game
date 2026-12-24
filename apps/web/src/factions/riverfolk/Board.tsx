@@ -115,7 +115,6 @@ function Posts({ seat, others }: Whose) {
         aria-label="Trade posts. Placing one empties its space, which can then hold a fund to craft with."
         className="absolute inset-0 h-full w-full table-fixed text-center"
       >
-        <caption className="sr-only">Trade posts</caption>
         <tbody>
           {SUITS.map((suit) => (
             <PostRow key={suit} suit={suit} {...posts[suit]} seat={seat} others={others} />
@@ -130,7 +129,7 @@ function PostRow({ suit, empty, gone, seat, others }: Whose & { suit: Suit; empt
   const used = totalIn(seat, box);
   return (
     <tr>
-      <th scope="row" className="w-14 pl-2 text-left font-heading text-sm">
+      <th scope="row" className="w-20 pl-2 text-left font-heading text-sm">
         {suit === 'fox' && (
           <Heading part="posts" as="span">
             Posts
@@ -154,7 +153,7 @@ function PostRow({ suit, empty, gone, seat, others }: Whose & { suit: Suit; empt
             state={spaceState(i, empty)}
           />
           {i === 0 && used > 0 && (
-            <span className="absolute inset-y-0 left-1 z-10 flex items-center rounded text-xs [text-shadow:0_0_3px_#fff]">
+            <span className="absolute inset-y-0 right-full z-10 -mr-3.5 flex items-center text-xs">
               <Purse seat={seat} others={others} box={box} />
             </span>
           )}

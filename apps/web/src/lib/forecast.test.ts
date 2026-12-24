@@ -48,5 +48,11 @@ test('says what else counts, and never whether an ambush is held', () => {
     'Bob may use Sappers.',
     'An ambush would deal you 2 hits first. Bob holds 2 cards.',
   ]);
+  expect(battleNotes({ ...all, ambushes: [] }, 0, 1, names)).toContain(
+    'Bob holds no ambush for this clearing.',
+  );
+  expect(battleNotes({ ...all, ambushes: ['ambush-fox-1'] }, 0, 1, names).at(-1)).toMatch(
+    /^Bob can play ambush-fox-1, which would deal you 2 hits first\.$/,
+  );
   expect(battleNotes({ ...all, mayAmbush: false }, 0, 1, names)).toContain("Bob can't ambush you.");
 });

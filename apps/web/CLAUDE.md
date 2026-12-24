@@ -29,7 +29,7 @@ React, Tailwind and an SVG board. The server's `PlayerView` is the only source o
   `lib/onTable.ts` finds no place for. A new action that a board offers itself goes into its faction's `onBoard`.
   A question that comes after drawing cards goes into `afterDrawing`, or the board would promise the draw again.
   `lib/whereToClick.ts` says where on the table the answer is. What the choices before the game are about is in each
-  faction's `setup`, and how to begin a first turn in its `firstTurn`. For the two turns after that, `soon` says what matters about an action. Until your first turn, `ui/YourFaction.tsx` has your faction's `basics` beside the map; it and the recap are both a `SideSheet`. When that column doesn't fit, `ui/useSqueeze.ts` marks it and `styles.css` takes away what matters least, in three levels: never cut off a question. In most windows (`useIsLow`) a shown hand is one row. The rules sheet (`ui/HowToPlay.tsx`) takes its words from `lib/basics.ts` and each faction's `basics`, and its points from each faction's `scores`. `ui/reach.test.tsx` plays random games to find choices that can't be reached. It takes most of a minute.
+  faction's `setup`, and how to begin a first turn in its `firstTurn`. For the two turns after that, `soon` says what matters about an action. Until your first turn, `ui/YourFaction.tsx` has your faction's `basics` beside the map; it and the recap are both a `SideSheet`. When that column doesn't fit, `ui/useSqueeze.ts` marks it and `styles.css` takes away what matters least, in three levels: never cut off a question. In most windows (`useIsLow`) a shown hand is one row. The rules sheet (`ui/HowToPlay.tsx`) takes its words from `lib/basics.ts` and each faction's `basics`, and its points from each faction's `scores`. `ui/reach.test.tsx` and `ui/reachExpansions.test.tsx` play random games to find choices that can't be reached (`test/reach.tsx`). They take some minutes.
 - On a phone, `ui/PhoneTabs.tsx` chooses which `data-part` is under the map (`styles.css`). Desktops come first.
 - `src/art` has our own drawings for styles: the torn parchment of `.board-box` and of every sheet that lies on the table (`note`). The page uses the `.webp`, a lossless picture of the `.svg` at four times its size, because Safari is slow with the SVG: make it again after changing that. The painted bars of a turn and what the boards are printed on are Leder's, in `public/art`.
 - A click on a player's board beside the map expands it (`SeatCard`): abilities, `more` from the `FactionUi`, card texts
@@ -100,12 +100,12 @@ React, Tailwind and an SVG board. The server's `PlayerView` is the only source o
 Shared code never names a faction. It asks `factions/index.ts`, which lists one `FactionUi` per folder:
 
 1. Make `factions/<id>/` with a `FactionUi` (see `factions/types.ts`): name, colour, figure, wooden piece, what its board is printed on (`hasBack` with a picture in `public/art/boards`, or a `motif`), pieces, words for its
-   decisions and actions, `intoPile` for cards that aren't simply added to a pile, `kept` for warriors in the boxes of its board, and `sentence` for its own log events. The order of `actions` is the order of the buttons.
+   decisions and actions, `reveals` for the pile of cards that were only shown, `intoPile` for cards that aren't simply added to a pile, `kept` for warriors in the boxes of its board, `ownClearing` for one that lies off the map (`ui/OffMapClearing.tsx`, its place in `ui/boardGeometry.ts`), and `sentence` for its own log events. The order of `actions` is the order of the buttons.
 2. Add a `Strip` for the panel that is always open, and `Details` for the rest. In the `Strip`, use `SupplyPiece` and
    `SupplyFact` for pieces in the supply, so that they can be dragged onto the map. Both read the summary type that the
    engine exports. A faction whose items are more than crafted ones sets `usesItems` and shows them with
    `ui/HeldItems.tsx`.
-3. Add its id to `OFFERED_FACTIONS` in the engine, and its reach to `reach.ts`. The lobby and the server follow. Add it to a table in `ui/reach.test.tsx` and its Law chapter to `lib/basics.test.ts`.
+3. Add its id to `OFFERED_FACTIONS` in the engine, and its reach to `reach.ts`. The lobby and the server follow. Add it to a table in `ui/reachExpansions.test.tsx` and its Law chapter to `lib/basics.test.ts`.
 
 4. Add a `Board` for the player's own faction, 830 by 200 pixels, from the parts in `ui/board/`: `Phase`, `BoardAction` for
    whatever is printed as an action (with `step` where the printed board numbers it, what it does goes into the faction's `explains.ts`), `BoardPiece`, `BoardItem` for the items a player holds, `TrackSpace`, `CraftedBox`,

@@ -66,7 +66,9 @@ export function whereToClickNext(stage: Stage, view: PlayerView, names: Names): 
   return card
     ? `Click a card with a violet edge ${ownCards(card, view, names)}.`
     : options.every((o) => o.to?.at === 'clearing') && !stage.known.to
-      ? 'Click a building on your board, or a clearing, with a violet edge.'
+      ? options.every((o) => o.from?.at === 'clearing')
+        ? 'Click a clearing with a violet edge.'
+        : 'Click a building on your board, or a clearing, with a violet edge.'
       : `Click ${options.every((o) => o.subject?.type === 'piece' && o.subject.kind === 'building') ? 'a building with' : 'what has'} a violet edge on your board.`;
 }
 
@@ -133,7 +135,7 @@ export function whereToClickThem(
   things: { thing: Thing }[],
   view: PlayerView,
   names: Names,
-  total: number,
+  total: string,
 ): string {
   const places = things.map(({ thing }) => {
     const card = cardOfThing(thing);
@@ -141,7 +143,7 @@ export function whereToClickThem(
     return thing.startsWith('item:') || !kind.startsWith('battle.') ? 'on your board' : 'on the map';
   });
   const kinds = new Set(things.map(({ thing }) => thing.split(':')[0]));
-  const noun = ['card', 'item', 'clearing'].find((kind) => kinds.size === 1 && kinds.has(kind));
-  const what = noun ? ` ${noun}${total === 1 ? '' : 's'}` : '';
+  const noun = ['card', 'item', 'clearing', 'warrior'].find((kind) => kinds.size === 1 && kinds.has(kind));
+  const what = noun ? ` ${noun}${total === '1' ? '' : 's'}` : '';
   return `Click ${total}${what} ${join([...new Set(places)])}.`;
 }

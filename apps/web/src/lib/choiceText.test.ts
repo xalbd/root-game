@@ -1,6 +1,6 @@
 import type { Option } from '@root/engine';
 import { expect, test } from 'vitest';
-import { choiceLabel, question, sharedStart } from './choiceText.ts';
+import { choiceLabel, describeOption, question, sharedStart } from './choiceText.ts';
 import type { Choice } from './choose.ts';
 import type { Names } from './names.ts';
 
@@ -8,6 +8,8 @@ const names = {
   faction: () => 'eyrie',
   seat: (n: number) => ['Ann', 'Bob'][n],
   card: () => 'Ambush! (Fox)',
+  clearing: () => 'Rabbit 2 (top)',
+  pieces: () => 'a sawmill',
 } as unknown as Names;
 
 test('giving a card asks for a player, not for a hand', () => {
@@ -98,4 +100,28 @@ test('two ways of the same thing are asked in the question, and the buttons are 
     'Score 2 points',
     'Draw 2 cards',
   ]);
+});
+
+test('a piece that is replaced where it stands is named with its owner, and goes nowhere', () => {
+  const at = { at: 'clearing', clearing: 'c2' };
+  const converts = [0, 1].map(
+    (target) =>
+      ({
+        id: `${target}`,
+        action: 'convert',
+        label: 'Convert',
+        subject: { type: 'warrior', seat: target },
+        from: at,
+        to: at,
+        target,
+      }) as Option,
+  );
+  const [first] = converts as [Option, Option];
+  expect(describeOption(first, names)).toBe("Convert Ann's warrior in Rabbit 2 (top)");
+  const subject = { type: 'piece', seat: 1, kind: 'building', name: 'sawmill' } as const;
+  expect(describeOption({ ...first, label: 'Sanctify', subject, target: 1 }, names)).toBe(
+    "Sanctify Bob's sawmill in Rabbit 2 (top)",
+  );
+  const choices = converts.map((o): Choice => ({ picks: { subject: `warrior:${o.target}` }, options: [o] }));
+  expect(question('subject', {}, choices, 'Convert', names)).toBe('Convert whose warrior?');
 });

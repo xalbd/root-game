@@ -5,6 +5,7 @@ import {
   type Item,
   type Option,
   type Place,
+  type Seat,
   type Subject,
 } from '@root/engine';
 import { factionUi, onTheirBoard } from '../factions/index.ts';
@@ -101,8 +102,19 @@ export function subjectName(s: Subject, names: Names): string {
 
 const isOnMap = (p: Place | undefined): p is Place => p?.at === 'clearing' || p?.at === 'forest';
 
+/** An enemy piece that makes way for one's own: it stays where it is. */
+const isReplaced = (o: Option): o is Option & { subject: Subject & { seat: Seat }; to: Place } =>
+  (o.subject?.type === 'warrior' || o.subject?.type === 'piece') &&
+  o.subject.seat === o.target &&
+  clearingOf(o.from) !== null &&
+  clearingOf(o.from) === clearingOf(o.to);
+
 /** "Move 2 warriors from Mouse 5 (left) to Fox 1 (top left)" */
 export function describeOption(o: Option, names: Names, amount?: number): string {
+  if (isReplaced(o)) {
+    const what = o.subject.type === 'warrior' ? 'warrior' : subjectName(o.subject, names).toLowerCase();
+    return `${o.label} ${names.seat(o.subject.seat)}'s ${what} in ${placeName(o.to, names)}`;
+  }
   const from = isOnMap(o.from) && placeName(o.from, names);
   const to = isOnMap(o.to) && placeName(o.to, names);
   const isGift = o.from?.at === 'hand' && o.to && 'seat' in o.to && o.to.seat !== o.from.seat;
@@ -201,6 +213,8 @@ export function question(
       if (facet === 'subject' && isBuilding && !to && options.every((o) => o.to?.at === 'clearing')) {
         return `${label}: which building, and in which clearing?`;
       }
+      if (options.every((o) => o.subject?.type === 'warrior'))
+        return `${bare(label)} whose warrior${to ? ` in ${to}` : ''}?`;
       const place = known.to && example.to?.at === 'pile' ? placeName(example.to, names) : '';
       const pile = place && !saysPile(label, place) ? ` (${place})` : '';
       const isPiece = example.subject?.type === 'piece' || example.subject?.type === 'warrior';
@@ -276,9 +290,6 @@ export function lookLabel({ picks, options }: Choice, names: Names, faction: str
   if (picks.to) return `${label} ${isOnMap(options[0].from) ? 'to here' : 'here'}${noteOf(options)}`;
   return options.length === 1 ? describeOption(options[0], names) : label;
 }
-
-export const leftToChoose = (left: number, total: number) =>
-  left === 0 ? 'All chosen.' : left === total ? `Choose ${total}.` : `${left} more to choose.`;
 
 /** What was clicked first. */
 export function thingName(thing: Thing, names: Names): string {

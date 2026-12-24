@@ -1,3 +1,4 @@
+import { anyParam } from '../src/bot/choices.ts';
 import { quests } from '../src/content/quests.ts';
 import { begin, step } from '../src/core/runtime.ts';
 import {
@@ -31,26 +32,8 @@ export function dice(seed: number) {
 }
 type Pick = ReturnType<typeof dice>;
 
-export function randomParam(p: Param | undefined, pick: Pick): Json | undefined {
-  if (!p) return undefined;
-  switch (p.type) {
-    case 'count':
-      return p.min + pick(p.max - p.min + 1);
-    case 'subset': {
-      const left = [...p.of];
-      return Array.from({ length: p.size }, () => left.splice(pick(left.length), 1)[0] as string);
-    }
-    case 'allocate': {
-      const units = Object.entries(p.max).flatMap(([key, n]) => Array.from({ length: n }, () => key));
-      const chosen: Record<string, number> = {};
-      for (let i = 0; i < p.total; i++) {
-        const key = units.splice(pick(units.length), 1)[0] as string;
-        chosen[key] = (chosen[key] ?? 0) + 1;
-      }
-      return chosen;
-    }
-  }
-}
+export const randomParam = (p: Param | undefined, pick: Pick): Json | undefined =>
+  p?.type === 'count' ? p.min + pick(p.max - p.min + 1) : anyParam(p, pick);
 
 /** First the kind of action, then one of its options. Otherwise moves would drown out everything else. */
 export function randomOption(options: Option[], pick: Pick): Option {
@@ -203,7 +186,7 @@ function checkCounts(rules: Rules, s: GameState, totals: Totals, events: GameEve
 /** Every clearing is either offered or refused, and never both. */
 function checkRefusals(s: GameState) {
   const clearing = (p: Option['to']) => (p?.at === 'clearing' ? p.clearing : undefined);
-  const clearings = Object.keys(s.board);
+  const clearings = getMap(s.setup.map).clearings.map((c) => c.id);
   for (const { refused = [], options, kind } of s.pending) {
     for (const [what, all] of Map.groupBy(refused, (r) => `${r.action} ${r.piece ?? ''}`)) {
       const [action, piece] = what.split(' ');
@@ -211,7 +194,9 @@ function checkRefusals(s: GameState) {
         (o) => o.action === action && (o.subject?.type === 'piece' ? o.subject.name : '') === piece,
       );
       for (const from of piece ? [undefined] : clearings) {
-        const open = new Set(offered.filter((o) => clearing(o.from) === from).map((o) => clearing(o.to)));
+        const open = new Set(
+          offered.filter((o) => piece || clearing(o.from) === from).map((o) => clearing(o.to)),
+        );
         const own = all.filter((r) => r.from === from);
         const isStuck = own.some((r) => !r.at);
         if (from && isStuck !== (open.size === 0))

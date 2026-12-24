@@ -1,6 +1,6 @@
 import type { FrameHandler, Game, Removal, Trigger } from '../../core/module.ts';
 import type { Seat } from '../../core/types.ts';
-import { discard } from '../../rules/cards.ts';
+import { discardAtRandom } from '../../rules/cards.ts';
 import { battleIn } from '../../rules/inBattle.ts';
 import { handOf } from '../../rules/queries.ts';
 import { isGarden } from './board.ts';
@@ -53,10 +53,6 @@ export const fear: FrameHandler = {
     const { seat, count } = f.data as Loss;
     c.pop();
     if (handOf(c, seat).length > 0) c.emit({ type: 'named', seat, name: 'Fear of the Faithful' });
-    for (let i = 0; i < count; i++) {
-      const hand = handOf(c, seat);
-      const card = hand[c.random(Math.max(1, hand.length))];
-      if (card !== undefined) discard(c, seat, card);
-    }
+    for (let i = 0; i < count; i++) discardAtRandom(c, seat);
   },
 };

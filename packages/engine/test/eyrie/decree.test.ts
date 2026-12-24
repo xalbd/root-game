@@ -334,6 +334,17 @@ describe('Battle', () => {
 });
 
 describe('Build', () => {
+  test('law 7.5.2.4: with every roost on the map, each clearing says that', () => {
+    const s = eyrieIn('daylight', (x) => {
+      lead(x, 'despot');
+      put(x, 0, 'warrior', 'a1', 3);
+      leave(x, 'roost', 0);
+    });
+    s.answer('order:vizier-move:move:a1:a2', 1);
+    const builds = (s.decision().refused ?? []).filter((r) => r.action === 'build');
+    expect(new Set(builds.map((r) => r.reason))).toEqual(new Set(['All your roosts are on the map.']));
+    expect(builds.map((r) => r.at)).toContain('a1');
+  });
   test('law 7.5.2.4: in a matching clearing they rule, with an open slot and no roost', () => {
     const s = eyrieIn('daylight', (x) => {
       lead(x, 'despot');

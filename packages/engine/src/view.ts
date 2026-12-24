@@ -7,7 +7,7 @@ import { rules as appRules } from './game.ts';
 import { activatedAt, craftingPower } from './rules/craft.ts';
 import { factionOf } from './rules/hooks.ts';
 import { battleIn, maxRolled, totalHits } from './rules/inBattle.ts';
-import { at, clearingsOf, handOf, mapOf, rulerOf, suitsOf } from './rules/queries.ts';
+import { at, clearingsOf, handOf, mapOf, rulerOf, suitsOf, warriorsAt } from './rules/queries.ts';
 
 /**
  * What one viewer may know. This is an allow-list: name each public field here, and never copy state across
@@ -28,6 +28,12 @@ export function viewFor(s: GameState, viewer: Seat | null, rules: Rules = appRul
       ruler: rulerOf(g, id),
     };
   });
+  const ownClearings = [...s.seats.keys()].flatMap((seat) => {
+    const own = factionOf(g, seat).ownClearing;
+    return own
+      ? [{ id: own.id, seat, warriors: warriorsAt(g, own.id, seat), nextTo: own.nextTo(g, seat) }]
+      : [];
+  });
   return {
     you: viewer,
     mapId: s.setup.map,
@@ -37,6 +43,7 @@ export function viewFor(s: GameState, viewer: Seat | null, rules: Rules = appRul
       seatView(g, seat, viewer, clearings.filter((c) => c.ruler === seat).length),
     ),
     clearings,
+    ...(ownClearings.length > 0 && { ownClearings }),
     pawns: { ...s.pawns },
     itemSupply: s.items.map(({ id, item }) => ({ id, item })),
     hand: viewer === null ? [] : [...handOf(g, viewer)],

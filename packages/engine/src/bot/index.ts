@@ -88,7 +88,7 @@ function playOut(table: GameState, seat: Seat, first: Intent, rules: Rules, pick
   for (;;) {
     const r = step(s, steps, by, intent, rules);
     steps++;
-    if (!r.ok) break;
+    if (!r.ok) return { value: Number.NEGATIVE_INFINITY, steps };
     s = r.state;
     const d = s.pending[0];
     if (steps === 1)
