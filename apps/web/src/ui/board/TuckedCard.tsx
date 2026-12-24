@@ -83,7 +83,8 @@ export function TuckedCard({
   const color = isOn
     ? 'bg-[#1c1c1c] text-[#fffdf8]'
     : `text-[#23201a] ${suit.done ? 'bg-[#9fb4cf]' : 'bg-[#fffdf8]'}`;
-  const look = `relative flex ${hasNames ? 'h-full' : 'h-6'} w-full items-center rounded-t-md border border-b-0 border-[#23201a] ${isLong ? 'gap-0.75 pl-0.75' : 'gap-1.5 px-1'} text-xs font-semibold ${color}`;
+  // Boards that are opened to look at are drawn a little smaller, and there too it has to be 24 pixels high.
+  const look = `relative flex ${hasNames ? 'h-full' : 'h-6.5'} w-full items-center rounded-t-md border border-b-0 border-[#23201a] ${isLong ? 'gap-0.75 pl-0.75' : 'gap-1.5 px-1'} text-xs font-semibold ${color}`;
   const zoom = picture ? reads(picture) : {};
   if (!onClick) {
     return (

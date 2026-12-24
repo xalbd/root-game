@@ -256,8 +256,19 @@ export function whatForbidsPlacing(g: Game, seat: Seat, clearing: ClearingId): F
       first(g, other, (h, self) => h.forbidsPlacing?.(g, self, seat, clearing) ?? undefined);
     if (what) return what;
   }
-  return null;
+  return whatForbidsChanges(g, seat, clearing);
 }
+/** Law 17.2.3: what stops a seat from activating, placing, taking, removing or flipping pieces here, except in battle. */
+export function whatForbidsChanges(g: Game, seat: Seat, clearing: ClearingId): Forbidder | null {
+  if (g.s.stack.some((f) => f.kind === 'battle')) return null;
+  return (
+    allSources(g)
+      .map(({ hooks, self }) => (self.seat === seat ? null : hooks.forbidsChanges?.(g, self, seat, clearing)))
+      .find((x) => x) ?? null
+  );
+}
+export const mayChange = (g: Game, seat: Seat, clearing: ClearingId): boolean =>
+  whatForbidsChanges(g, seat, clearing) === null;
 /** Law 13.7.2. */
 export const whatForbidsLeaving = (g: Game, seat: Seat, clearing: ClearingId): Forbidder | null =>
   allSources(g)

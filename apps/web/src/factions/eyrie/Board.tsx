@@ -178,7 +178,7 @@ function DecreeColumn({
       >
         {orders.map((order, i) => (
           // biome-ignore lint/suspicious/noArrayIndexKey: a column only grows, or is emptied
-          <li key={i} className={hasNames ? 'h-6 min-h-4.5 min-w-0 shrink' : ''}>
+          <li key={i} className={hasNames ? 'h-6.5 min-h-4.5 min-w-0 shrink' : ''}>
             <Order {...order} {...{ hasNames, onCard }} isTight={orders.length === ROOM_FOR_NAMES} />
           </li>
         ))}

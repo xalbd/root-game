@@ -2,7 +2,7 @@ import type { Option } from '../../core/decisions.ts';
 import type { Battle, FrameHandler, Game, Hooks } from '../../core/module.ts';
 import type { ClearingId, Seat } from '../../core/types.ts';
 import { inClearing, payPieces, placePieces } from '../../rules/pieces.ts';
-import { adjacentTo, canPlace, craftedItems, doesRule, inSupply } from '../../rules/queries.ts';
+import { adjacentTo, canPlace, craftedItems, doesRule } from '../../rules/queries.ts';
 import { MOB, MOODS, type Mood } from './board.ts';
 import { gain } from './hoard.ts';
 import { hasMob, hasMood, ownOf, say, warlordAt } from './state.ts';
@@ -71,7 +71,7 @@ export const battleHooks: Hooks = {
     const data = { seat, from: b.defender, at: b.at } satisfies Loot;
     return [{ because: seat, kind: 'hundreds.loot', step: 'declare', data, label: 'Looters' }];
   },
-  maxRolledHits: (g, { seat }, b) => (isLooting(g, seat, b) ? 0 : undefined),
+  stopsRolledHits: (g, { seat }, b) => (isLooting(g, seat, b) ? 'Looters' : undefined),
   onBattleEnd(g, { seat }, b) {
     if (!isLooting(g, seat, b)) return [];
     const data = { seat, from: b.defender, at: b.at } satisfies Loot;
@@ -91,7 +91,7 @@ export const battleHooks: Hooks = {
     repeats: true,
     options(g, { seat }, b) {
       if (!hasMoodThere(g, seat, b, 'bitter')) return [];
-      if (inSupply(g, seat, 'warrior') === 0 || !canPlace(g, seat, 'warrior', b.at)) return [];
+      if (!canPlace(g, seat, 'warrior', b.at)) return [];
       return [b.at, ...adjacentTo(g, b.at, seat)]
         .filter((at) => hasMob(g, seat, at))
         .map((at) => ({

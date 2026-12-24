@@ -12,6 +12,7 @@ import {
   handOf,
   inSupply,
   matchesClearing,
+  mayChange,
   warriorsAt,
 } from '../../rules/queries.ts';
 import { because, cannotPlace, refusedPlaces } from '../../rules/refusals.ts';
@@ -94,7 +95,8 @@ export function digOptions(g: Game, seat: Seat): Choices {
   const no = (reason: string) => unavailable('dig', reason, DIG);
   const waiting = warriorsAt(g, BURROW, seat);
   const sites = clearingsOf(g).filter((at) => !hasTunnel(g, seat, at) && canPlace(g, seat, TUNNEL, at));
-  const sources = inSupply(g, seat, TUNNEL) > 0 ? [null] : tunnelsOf(g, seat);
+  const sources =
+    inSupply(g, seat, TUNNEL) > 0 ? [null] : tunnelsOf(g, seat).filter((at) => mayChange(g, seat, at));
   const options = sites.flatMap((at) => {
     const cards = cardsFor(g, seat, at, 'assembly');
     // Without anyone in the Burrow, the tunnel is all there is.

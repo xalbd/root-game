@@ -3,7 +3,7 @@ import type { Ctx, FrameHandler, Game, Hooks } from '../../core/module.ts';
 import type { ClearingId, Seat } from '../../core/types.ts';
 import { giveCard } from '../../rules/cards.ts';
 import { inClearing, removePieces } from '../../rules/pieces.ts';
-import { handOf, isEnemy, isPresent, matchesClearing, placeName } from '../../rules/queries.ts';
+import { handOf, isEnemy, isPresent, matchesClearing, mayChange, placeName } from '../../rules/queries.ts';
 import { PLOT, PLOTS, type Plot } from './board.ts';
 import { say } from './plots.ts';
 import { faceDown, plotAt } from './state.ts';
@@ -15,7 +15,7 @@ type Exposing = { seat: Seat; by: Seat; at: ClearingId; guess: Plot | null };
 export const forOthers: NonNullable<Hooks['forOthers']> = {
   options(g, { seat }, who) {
     if (!isEnemy(g, who, seat) || handOf(g, who).length === 0) return { options: [], unavailable: [] };
-    const near = faceDown(g, seat).filter((at) => isPresent(g, at, who));
+    const near = faceDown(g, seat).filter((at) => isPresent(g, at, who) && mayChange(g, who, at));
     const places = near.filter((at) => handOf(g, who).some((card) => matchesClearing(g, card, at)));
     const missing =
       near.length > 0 && places.length === 0

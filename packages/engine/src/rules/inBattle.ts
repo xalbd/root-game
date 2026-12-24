@@ -13,12 +13,12 @@ export function battleIn({ s }: { s: GameState }): Battle | null {
 }
 
 export const other = (side: SideName): SideName => (side === 'attacker' ? 'defender' : 'attacker');
-/** Which side a seat fights on. An ally's warriors fight for the attacker. */
+/** Which side a seat fights on. An ally's warriors fight for the attacker, and those of a guard for the defender. */
 export function sideOf(
-  b: { attacker: Seat; defender: Seat; ally: Seat | null },
+  b: { attacker: Seat; defender: Seat; ally: Seat | null; guard?: Seat | undefined },
   seat: Seat,
 ): SideName | null {
-  if (seat === b.defender) return 'defender';
+  if (seat === b.defender || seat === b.guard) return 'defender';
   return seat === b.attacker || seat === b.ally ? 'attacker' : null;
 }
 
@@ -30,15 +30,22 @@ export function joinBattle(c: Ctx, seat: Seat) {
   c.emit({ type: 'battleJoined', seat, attacker: b.attacker, at: b.at });
 }
 
-/** Warriors that fight for a side, with those an attacker treats as its own (Law 9.2.9.2.3, 11.2.7.3). */
+/** Warriors that fight for a side, with those of others who fight along (Law 9.2.9.2.3, 11.2.7.3, 17.2.5). */
 export function fightersFor(g: Game, b: Battle, side: SideName): number {
-  const own = warriorsAt(g, b.at, b[side]);
-  return own + (side === 'attacker' && b.ally !== null ? warriorsAt(g, b.at, b.ally) : 0);
+  const other = (side === 'attacker' ? b.ally : b.guard) ?? null;
+  return warriorsAt(g, b.at, b[side]) + (other === null ? 0 : warriorsAt(g, b.at, other));
 }
 /** The most that a die shows. */
 const HIGHEST = 3;
 /** The most hits that a side's die can deal (Law 4.3.3.1). */
 export const maxRolled = (g: Game, b: Battle, side: SideName): number =>
+  whatStopsRolled(g, b, side) ? 0 : maxDealt(g, b, side);
+/** What keeps a side from dealing any rolled hits, by name (Law 14.2.5, 17.6.1.1). */
+export const whatStopsRolled = (g: Game, b: Battle, side: SideName): string | undefined =>
+  b.banishes && side === 'defender'
+    ? 'Banish'
+    : first(g, b[side], (h, self) => h.stopsRolledHits?.(g, self, b));
+const maxDealt = (g: Game, b: Battle, side: SideName): number =>
   Math.min(HIGHEST, first(g, b[side], (h, self) => h.maxRolledHits?.(g, self, b)) ?? fightersFor(g, b, side));
 /** Hits that a side adds for certain (Law 4.3.5.1). */
 export const certainHits = (g: Game, b: Battle, side: SideName): NamedHits[] =>
@@ -65,8 +72,15 @@ export const battleActionsOf = (g: Game, b: Battle, seat: Seat) =>
     action && (!action.side || b[action.side] === seat) ? [{ action, self }] : [],
   );
 
-export function forecastFor(g: Game, attacker: Seat, defender: Seat, at: ClearingId): BattleForecast {
-  const b = newBattle(g, attacker, defender, at);
+export function forecastFor(
+  g: Game,
+  attacker: Seat,
+  defender: Seat,
+  at: ClearingId,
+  banishes = false,
+): BattleForecast {
+  const b = newBattle(g, attacker, defender, at, banishes);
+  const joining = joinedSeat(g, b);
   const shields = {
     attacker: firstHitIgnored(g, b, 'attacker'),
     defender: firstHitIgnored(g, b, 'defender'),
@@ -77,10 +91,15 @@ export function forecastFor(g: Game, attacker: Seat, defender: Seat, at: Clearin
     defenseless: isDefenseless(g, b),
     swappedBy: highRollTaker(g, b) ?? null,
     ...((shields.attacker || shields.defender) && { shields }),
-    helpers: (first(g, attacker, (h, self) => h.mayBorrowFrom?.(g, self, b)) ?? []).map((seat) => ({
+    helpers: (joining?.side === 'attacker'
+      ? []
+      : (first(g, attacker, (h, self) => h.mayBorrowFrom?.(g, self, b)) ?? [])
+    ).map((seat) => ({
       seat,
       rolled: maxRolled(g, { ...b, ally: seat }, 'attacker'),
     })),
+    ...(joining && { joins: { ...joining, count: warriorsAt(g, at, joining.seat) } }),
+    ...(banishes && { banishes }),
     mayAmbush: !ignoresAmbush(g, b),
     held: handOf(g, defender).length,
     ...(factionOf(g, defender).openHand && {
@@ -124,11 +143,28 @@ export const totalHits = ({ capped, extra, ignored }: BattleSide): number =>
   Math.max(0, capped + extra - ignored);
 
 const noHits = (): BattleSide => ({ rolled: 0, capped: 0, extra: 0, ignored: 0, taken: {} });
-export const newBattle = (g: Game, attacker: Seat, defender: Seat, at: ClearingId): Battle => ({
+type Sides = Pick<Battle, 'attacker' | 'defender' | 'at'>;
+/** Law 17.2.5: someone else whose warriors must fight on a side. */
+function joinedSeat(g: Game, b: Sides): { seat: Seat; side: SideName } | null {
+  for (const seat of g.s.seats.keys()) {
+    if (seat === b.attacker || seat === b.defender || warriorsAt(g, b.at, seat) === 0) continue;
+    const side = first(g, seat, (h, self) => h.joinsBattle?.(g, self, b) ?? undefined);
+    if (side) return { seat, side };
+  }
+  return null;
+}
+export const newBattle = (
+  g: Game,
+  attacker: Seat,
+  defender: Seat,
+  at: ClearingId,
+  banishes = false,
+): Battle => ({
   attacker,
   defender,
   at,
-  ally: hiredAt(g, attacker, at, defender), // 11.2.7.3
+  ...alongside(g, { attacker, defender, at }),
+  ...(banishes && { banishes }),
   dice: null,
   sides: { attacker: noHits(), defender: noHits() },
   used: [],
@@ -137,3 +173,9 @@ export const newBattle = (g: Game, attacker: Seat, defender: Seat, at: ClearingI
   incoming: { attacker: 0, defender: 0 },
   chosen: {},
 });
+function alongside(g: Game, b: Sides): Pick<Battle, 'ally' | 'guard'> {
+  const joined = joinedSeat(g, b);
+  if (joined?.side === 'attacker') return { ally: joined.seat };
+  const ally = hiredAt(g, b.attacker, b.at, b.defender); // 11.2.7.3
+  return joined ? { ally, guard: joined.seat } : { ally };
+}

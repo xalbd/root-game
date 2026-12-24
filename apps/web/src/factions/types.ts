@@ -97,7 +97,18 @@ export interface FactionUi {
   id: FactionId;
   name: string;
   /** Matches the --color-player-*, --color-wooden-* and --color-tile-* tokens. */
-  color: 'orange' | 'blue' | 'green' | 'grey' | 'yellow' | 'teal' | 'rose' | 'plum' | 'red' | 'steel';
+  color:
+    | 'orange'
+    | 'blue'
+    | 'green'
+    | 'grey'
+    | 'yellow'
+    | 'teal'
+    | 'rose'
+    | 'plum'
+    | 'red'
+    | 'steel'
+    | 'brown';
   /** Its official figure, or a shape for a faction without one. */
   figure: Figure;
   /** Its warriors or pawn on the table. Without it, the figure stands for them. */

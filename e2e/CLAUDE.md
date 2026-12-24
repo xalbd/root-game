@@ -16,7 +16,7 @@ E2E_PORT=8897 bun run test:e2e                  # beside another run; the next p
   without an entry there, but games may take longer.
 - The list of all choices, which is closed for a new player, is open in these tests (`fixtures.ts`), and `choose` presses its
   buttons. A test of the table itself closes it first, as in `board.spec.ts`.
-- `startGameWithCult`, `startGameWithRiverfolk`, `startGameWithDuchy`, `startGameWithCorvids`, `startGameWithHundreds` and `startGameWithKeepers` add Lia, Rio, Mo, Cora, Rex and Kai to the first two.
+- `startGameWithCult`, `startGameWithRiverfolk`, `startGameWithDuchy`, `startGameWithCorvids`, `startGameWithHundreds`, `startGameWithKeepers` and `startGameWithCouncil` add Lia, Rio, Mo, Cora, Rex, Kai and Tia to the first two.
 - `startGameOfThree` adds Dot (Alliance), and `startGameOfFour` also Eve (Vagabond, who still has to choose a forest).
 - Dice and cards are random too. A test has to cope with every game, so run a new one with `--repeat-each 5`.
 - The limit on connections per minute (status 429) is real and stays on. It counts per address, so `meet` gives each

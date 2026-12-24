@@ -80,6 +80,10 @@ export interface BattleView {
   defender: Seat;
   /** The attacker treats this seat's warriors as its own. */
   ally: Seat | null;
+  /** This seat's warriors fight for the defender, and take hits after the defender's own (Law 17.2.5). */
+  guard?: Seat;
+  /** The attacker's hits move warriors instead of removing them (Law 17.6.1.1). */
+  banishes?: true;
   at: ClearingId;
   stage: string;
   /** The most hits each side's die can deal, with the warriors and swords that are there now (Law 4.3.3.1). */

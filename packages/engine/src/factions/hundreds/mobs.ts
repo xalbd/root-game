@@ -13,6 +13,7 @@ import {
   handOf,
   inSupply,
   matchesClearing,
+  mayChange,
   placesOf,
   removableAt,
   suitsOf,
@@ -26,9 +27,11 @@ import { hasMob, hasMood, say, warlordAt } from './state.ts';
 
 const SUITS: Suit[] = ['fox', 'rabbit', 'mouse'];
 
+/** Mobs that can do something where they are (Law 17.2.3). */
+const strikers = (g: Game, seat: Seat) => placesOf(g, seat, MOB).filter((at) => mayChange(g, seat, at));
 /** Law 14.4.1, the first part: enemy buildings and tokens. All mobs strike at once. */
 export function raze(c: Ctx, seat: Seat) {
-  const pieces = placesOf(c, seat, MOB).flatMap((at) =>
+  const pieces = strikers(c, seat).flatMap((at) =>
     enemiesOf(c, seat)
       .flatMap((x) => removableAt(c, at, x))
       .filter((p) => p.kind !== 'warrior')
@@ -40,7 +43,7 @@ export function raze(c: Ctx, seat: Seat) {
 }
 /** The second part. A ruin has a single item, because there is at most one Vagabond (9.7.1). */
 export function plunder(c: Ctx, seat: Seat) {
-  for (const at of placesOf(c, seat, MOB)) {
+  for (const at of strikers(c, seat)) {
     const [item] = clearing(c, at).ruin?.items ?? [];
     if (!item) continue;
     c.emit({ type: 'named', seat, name: 'Raze' });

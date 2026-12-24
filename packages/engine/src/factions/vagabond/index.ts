@@ -84,7 +84,7 @@ export const vagabond: FactionModule<Own, OwnEvent> = {
   crafters(g, seat) {
     const here = clearingOf(g, seat);
     const suits = here === null ? [] : suitsOf(g, here);
-    return readyItems(g, seat, 'hammer').map(({ id }) => ({ id, suits }));
+    return readyItems(g, seat, 'hammer').map(({ id }) => ({ id, suits, ...(here !== null && { at: here }) }));
   },
   activate: exhaust,
   evolve,

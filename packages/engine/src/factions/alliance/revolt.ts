@@ -2,7 +2,7 @@ import type { Option } from '../../core/decisions.ts';
 import type { Ctx, FrameHandler, Game } from '../../core/module.ts';
 import type { ClearingId, Json, Seat, Suit } from '../../core/types.ts';
 import { inClearing, placePieces, removeAllEnemies } from '../../rules/pieces.ts';
-import { inSupply, suitsOf } from '../../rules/queries.ts';
+import { inSupply, mayChange, suitsOf } from '../../rules/queries.ts';
 import { type Choices, orElse, unavailable } from '../choices.ts';
 import { baseName, basesOf, SUITS, sympathetic } from './board.ts';
 import { payment, spendSupporters } from './supporters.ts';
@@ -15,7 +15,7 @@ export function sites(g: Game, seat: Seat): Site[] {
   const taken = basesOf(g, seat);
   const left = SUITS.filter((suit) => inSupply(g, seat, baseName(suit)) > 0);
   return sympathetic(g, seat)
-    .filter((at) => !taken.includes(at))
+    .filter((at) => !taken.includes(at) && mayChange(g, seat, at))
     .flatMap((at) => left.filter((suit) => suitsOf(g, at).includes(suit)).map((suit) => ({ at, suit })));
 }
 

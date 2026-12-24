@@ -136,19 +136,17 @@ const LAVISH = 2;
 function askLavish(c: Ctx, seat: Seat) {
   const items = [...hoardOf(c, seat, 'command'), ...hoardOf(c, seat, 'prowess')];
   const at = warlordAt(c, seat);
-  if (
-    !hasMood(c, seat, 'lavish') ||
-    items.length === 0 ||
-    at === null ||
-    inSupply(c, seat, 'warrior') === 0 ||
-    !canPlace(c, seat, 'warrior', at)
-  )
+  if (!hasMood(c, seat, 'lavish') || items.length === 0 || at === null || !canPlace(c, seat, 'warrior', at))
     return c.pop();
   c.ask({
     seat,
     kind: 'hundreds.lavish',
     lawRef: '14.7.4',
-    prompt: 'Lavish: remove items from your Hoard for good? Each brings two warriors to your warlord.',
+    // Any number, even with nobody left to come: a mood opens again without its item (14.4.4).
+    prompt:
+      inSupply(c, seat, 'warrior') > 0
+        ? 'Lavish: remove items from your Hoard for good? Each brings two warriors to your warlord.'
+        : 'Lavish: remove items from your Hoard for good? You have no warriors left that could come for them.',
     options: [...giveUpOptions(items, seat), { id: 'end', action: 'end', label: 'Keep the rest' }],
     unavailable: [],
   });

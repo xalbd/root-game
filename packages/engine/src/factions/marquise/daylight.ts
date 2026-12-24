@@ -7,7 +7,15 @@ import { cardOptions, discard, subjectCard } from '../../rules/cards.ts';
 import { craftCard, craftOptions } from '../../rules/craft.ts';
 import { sharedActions, takeShared } from '../../rules/phaseActions.ts';
 import { inClearing, placePieces } from '../../rules/pieces.ts';
-import { clearingsOf, handOf, inSupply, matchesClearing, placesOf, warriorsAt } from '../../rules/queries.ts';
+import {
+  canPlace,
+  clearingsOf,
+  handOf,
+  inSupply,
+  matchesClearing,
+  placesOf,
+  warriorsAt,
+} from '../../rules/queries.ts';
 import { refusedMoves } from '../../rules/refusals.ts';
 import { buildOptions, cannotBuild, refusedBuilds, takeBuild } from './build.ts';
 import { chosenSpread, countPlaces, type Spread, spreadParam } from './spread.ts';
@@ -143,7 +151,7 @@ const cannotMarch = (g: Game, seat: Seat): Unavailable => ({
 
 /** Law 6.5.3: one for every recruiter, or as many as there are (1.5.4). */
 function recruits(g: Game, seat: Seat): { total: number; max: Spread } {
-  const recruiters = placesOf(g, seat, 'recruiter');
+  const recruiters = placesOf(g, seat, 'recruiter').filter((at) => canPlace(g, seat, 'warrior', at));
   return { total: Math.min(recruiters.length, inSupply(g, seat, 'warrior')), max: countPlaces(recruiters) };
 }
 
@@ -154,7 +162,12 @@ function recruitOptions(g: Game, seat: Seat, recruited: boolean): Choices {
   });
   if (recruited) return no('You can only recruit once per turn.');
   const { total, max } = recruits(g, seat);
-  if (Object.keys(max).length === 0) return no('You have no recruiters on the map.');
+  if (Object.keys(max).length === 0)
+    return no(
+      placesOf(g, seat, 'recruiter').length === 0
+        ? 'You have no recruiters on the map.'
+        : 'An enemy stops you from placing warriors at your recruiters.',
+    );
   if (total === 0) return no('All your warriors are on the map.');
   const option: Option = {
     id: 'recruit',
@@ -170,7 +183,8 @@ function recruitOptions(g: Game, seat: Seat, recruited: boolean): Choices {
 /** Law 6.5.5: one option for each sawmill clearing and card. */
 function overworkOptions(g: Game, seat: Seat): Option[] {
   if (inSupply(g, seat, 'wood') === 0) return [];
-  return Object.keys(countPlaces(placesOf(g, seat, 'sawmill'))).flatMap((at) =>
+  const open = placesOf(g, seat, 'sawmill').filter((at) => canPlace(g, seat, 'wood', at));
+  return Object.keys(countPlaces(open)).flatMap((at) =>
     handOf(g, seat)
       .filter((card) => matchesClearing(g, card, at))
       .map((card) => ({
