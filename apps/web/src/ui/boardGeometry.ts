@@ -220,6 +220,8 @@ const OFF_MAP_SPOTS: Record<string, { wide: Point; narrow: Point }> = {
 };
 
 export interface Layout {
+  /** Of the items left to craft. */
+  supply: Point;
   width: number;
   height: number;
   /** From the coordinates of the map to those of the board. */
@@ -251,6 +253,7 @@ export function layoutFor(map: MapInfo, narrow: boolean): Layout {
   const end = place({ x: Math.max(...xs), y: Math.max(...ys) });
   const spots = new Map(map.forests.map((f) => [f.id, narrow ? roomiest(map, f.id, place) : place(f)]));
   return {
+    supply: SUPPLY_SPOTS[map.id] ?? { x: 222, y: 7 },
     width: end.x + side,
     height: end.y + bottom,
     place,
@@ -327,7 +330,9 @@ export function distanceToClearing(p: Point, c: Point): number {
 const OUTSIDE = 720;
 
 /** The items left to craft, between the first two clearings and above the path. A narrow map has no room for them. */
-export const SUPPLY = { x: 222, y: 7, step: 43, width: 7 * 43, height: 2 * 43, minWidth: 1000 };
+export const SUPPLY = { step: 43, width: 7 * 43, height: 2 * 43, minWidth: 1000 };
+/** Or above the third, where that one lies lower. */
+const SUPPLY_SPOTS: Record<string, Point> = { lake: { x: 12, y: 7 } };
 
 /** Every path as it is drawn, with those that are closed or flooded: they enclose forests all the same. */
 export const waysOf = ({ paths, lines = paths, closed = [] }: MapInfo): MapInfo['paths'] => [

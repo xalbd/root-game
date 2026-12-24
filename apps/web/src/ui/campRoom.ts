@@ -79,7 +79,7 @@ export function campRoom(
     }),
     ...(layout.width < SUPPLY.minWidth
       ? []
-      : [{ ...SUPPLY, x: SUPPLY.x + SUPPLY.width / 2, y: SUPPLY.y + SUPPLY.height / 2 }]),
+      : [{ ...SUPPLY, x: layout.supply.x + SUPPLY.width / 2, y: layout.supply.y + SUPPLY.height / 2 }]),
     ...forestTokenSpots(tokens).map(({ x, y }) => ({
       x: letter.x + x,
       y: letter.y + y,

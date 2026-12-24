@@ -38,7 +38,7 @@ export const openHandWith = (view: PlayerView, card: string): SeatView | undefin
   view.seats.find((s) => s.seat !== view.you && s.hand?.includes(card));
 
 export function isThingOnTable(thing: Thing, view: PlayerView): boolean {
-  if (/^(clearing|forest):/.test(thing)) return true;
+  if (/^(clearing|forest|path):/.test(thing)) return true;
   const card = cardOfThing(thing);
   if (card) return ownsCard(view, card) || openHandWith(view, card) !== undefined;
   const own = ownSeat(view);

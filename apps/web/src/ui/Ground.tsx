@@ -43,7 +43,8 @@ const REEDS = [
   [64, 50],
 ] as const;
 
-/** Closed by rocks on the Mountain (Law 25.4.2), or flooded in the Marsh (25.5.2.1). They still divide forests. */
+/** Closed by rocks on the Mountain (Law 25.4.2), or flooded in the Marsh (25.5.2.1). They still divide forests. What opens one
+ * is in `PathMarkers.tsx`. */
 export function ClosedPaths({ map, layout }: Props) {
   const isFlooded = map.bends !== undefined;
   return map.closed?.map(([a, b]) => {

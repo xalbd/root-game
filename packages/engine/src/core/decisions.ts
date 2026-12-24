@@ -103,7 +103,9 @@ export type Subject =
   | { type: 'pawn'; seat: Seat }
   | { type: 'piece'; seat: Seat; kind: PieceKind; name: string }
   | { type: 'card'; card: CardId }
-  | { type: 'item'; id: string; item: Item };
+  | { type: 'item'; id: string; item: Item }
+  /** A closed path (Law 25.4.2), as its two clearings with a dash. */
+  | { type: 'path'; path: string };
 export type Place =
   | Location
   | { at: 'hand'; seat: Seat }

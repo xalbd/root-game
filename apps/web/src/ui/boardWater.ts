@@ -60,7 +60,7 @@ const COURSES: Record<string, Course[]> = {
       { x: 1140, y: 110 },
       { x: 1830, y: 60 },
     ],
-    ['c4', 'dam', { x: 405, y: 430 }, 'c11'],
+    ['c4', 'dam', { x: 405, y: 430 }, 'c11', { x: 390, y: 860 }, { x: 330, y: 1500 }],
   ],
   marsh: [
     [
@@ -121,9 +121,9 @@ const LAKES: Record<string, Point[]> = {
     { x: 585, y: 346 },
     { x: 640, y: 410 },
     { x: 700, y: 452 },
-    { x: 762, y: 498 },
-    { x: 822, y: 566 },
-    { x: 905, y: 622 },
+    { x: 766, y: 490 },
+    { x: 838, y: 540 },
+    { x: 918, y: 596 },
     { x: 960, y: 660 },
     { x: 890, y: 652 },
     { x: 800, y: 606 },
@@ -135,6 +135,15 @@ const LAKES: Record<string, Point[]> = {
     { x: 322, y: 440 },
   ],
 };
+/** Where the Ferry lies on the water, beside each clearing. */
+const LANDINGS: Record<string, Point> = {
+  c5: { x: 476, y: 388 },
+  c7: { x: 574, y: 412 },
+  c10: { x: 468, y: 538 },
+  c12: { x: 846, y: 590 },
+};
+export const landing = (id: string, layout: Layout): Point | undefined =>
+  LANDINGS[id] && layout.place(LANDINGS[id]);
 
 /** Its shore with bays, or nothing on a map without still water. */
 export function lakePoints(map: MapInfo, layout: Layout): Point[] {

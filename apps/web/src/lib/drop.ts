@@ -1,5 +1,5 @@
 import type { Decision, Option, Seat } from '@root/engine';
-import { isAlike, type Thing, thingOf } from './choose.ts';
+import { cardThing, isAlike, type Thing, thingOf } from './choose.ts';
 
 /*
  * What putting something down in a place means, as options the engine offered. It only compares what an option says it
@@ -56,6 +56,8 @@ function placesFor(o: Option, { thing, from }: Grab, holder: Seat): Spot[] {
     if (to.at === 'pile') return [thingOf(to), seatSpot(to.seat)];
     return 'seat' in to ? [seatSpot(to.seat)] : [];
   }
+  // What pays for it, put down on the rocks.
+  if (o.subject?.type === 'path') return o.card && cardThing(o.card) === thing ? [thingOf(o.subject)] : [];
   const isOwnPiece = /^(warrior|pawn|piece:warrior:[^:]+):/.test(thing) && thing.endsWith(`:${holder}`);
   if (isOwnPiece && !o.subject && o.target !== undefined && o.to && thingOf(o.to) === from)
     return [foeSpot(from, o.target), seatSpot(o.target)];

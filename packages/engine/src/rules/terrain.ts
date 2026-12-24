@@ -1,4 +1,5 @@
 import { getCard } from '../content/index.ts';
+import { pathKey } from '../content/terrain.ts';
 import type { Option, Unavailable } from '../core/decisions.ts';
 import type { Ctx, Game, Movement } from '../core/module.ts';
 import type { ClearingId, Seat } from '../core/types.ts';
@@ -66,14 +67,13 @@ export function openings(g: Game, seat: Seat): { options: Option[]; unavailable:
   const cards = handOf(g, seat);
   if (cards.length === 0) return no('You have no card to spend.');
   return {
-    options: near.flatMap(([a, b]) =>
+    options: near.flatMap((path) =>
       cards.map(
         (card): Option => ({
-          id: `${OPENED}:${a}-${b}:${card}`,
+          id: `${OPENED}:${pathKey(path)}:${card}`,
           action: OPENED,
           label: 'Open the path',
-          from: { at: 'clearing', clearing: a },
-          to: { at: 'clearing', clearing: b },
+          subject: { type: 'path', path: pathKey(path) },
           card,
           points: 1,
         }),
@@ -83,9 +83,9 @@ export function openings(g: Game, seat: Seat): { options: Option[]; unavailable:
   };
 }
 export function takeOpening(c: Ctx, seat: Seat, o: Option): boolean {
-  if (o.action !== OPENED || !o.card || o.from?.at !== 'clearing' || o.to?.at !== 'clearing') return false;
+  if (o.action !== OPENED || !o.card || o.subject?.type !== 'path') return false;
   spend(c, seat, o.card, [getCard(o.card).suit]);
-  c.emit({ type: 'pathOpened', seat, path: `${o.from.clearing}-${o.to.clearing}`, key: OPENED });
+  c.emit({ type: 'pathOpened', seat, path: o.subject.path, key: OPENED });
   score(c, [{ seat, points: 1, reason: 'opening a path' }]);
   return true;
 }
