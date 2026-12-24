@@ -9,15 +9,18 @@ export function UndoButton({
   undo: { mode, request },
   version,
   action,
+  isAlone,
   disabled,
 }: Pick<RoomState, 'undo' | 'version'> & {
   /** What it takes back, in a sentence. */
   action: string | undefined;
+  /** Only bots play along, and they always agree. */
+  isAlone: boolean;
   disabled: boolean;
 }) {
   if (request) return null;
-  const ask = mode === 'ask';
-  const why = ask ? WHY_ASK : 'Take back your last action.';
+  const ask = mode === 'ask' && !isAlone;
+  const why = ask ? WHY_ASK : TAKE_BACK[mode === 'ask' ? 'more' : 'last'];
   const help = mode !== 'none' && action ? `${why} It was: ${action}` : why;
   return (
     <>
@@ -39,6 +42,10 @@ export function UndoButton({
     </>
   );
 }
+const TAKE_BACK = {
+  last: 'Take back your last action.',
+  more: 'Take back your last action and everything after it.',
+};
 const WHY_ASK =
   "Dice, a new card or another player's choice came after your last action, so everyone must agree.";
 

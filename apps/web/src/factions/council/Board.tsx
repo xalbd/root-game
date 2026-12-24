@@ -21,7 +21,7 @@ import { revealedBy } from '../../ui/board/Revealed.tsx';
 import { ScrollList } from '../../ui/board/ScrollList.tsx';
 import { spaceState, TrackSpace } from '../../ui/board/TrackSpace.tsx';
 import { TuckedCard, TuckedSuit } from '../../ui/board/TuckedCard.tsx';
-import { useAsked } from '../../ui/board/useAsked.ts';
+import { useAction, useAsked } from '../../ui/board/useAsked.ts';
 import type { PanelProps } from '../types.ts';
 import { Loyalists } from './Loyalists.tsx';
 
@@ -99,8 +99,9 @@ function Turn({ seat, phase, willDraw }: PanelProps) {
         </span>
         <span className="tight-actions flex w-full gap-0.5 *:flex-auto">
           <BoardAction action="craft" step="2nd">
-            Craft, or draw {draw}
+            Craft
           </BoardAction>
+          <BoardAction action="draw">or draw {draw}</BoardAction>
           <BoardAction action="remove" step="3rd">
             Remove
           </BoardAction>
@@ -160,6 +161,9 @@ const Oversee = ({ points }: { points: number }) => (
 
 function Waiting({ seat }: { seat: SeatView }) {
   const { loyalists } = seat.summary as CouncilSummary;
+  // Only there while they are asked, for an assembly that closed or was empowered (Law 17.2.4, 17.6.1.3).
+  const gain = useAction('gainLoyalist');
+  const points = useAction('score');
   return (
     <BoardPart aria-label="Loyalists" className="board-box flex flex-col items-center px-2">
       <Heading part="loyalists" className="text-sm leading-5">
@@ -167,6 +171,10 @@ function Waiting({ seat }: { seat: SeatView }) {
       </Heading>
       <span className="my-auto">
         <Loyalists n={loyalists} className="size-9" />
+      </span>
+      <span className="tight-actions flex gap-0.5 pb-1 empty:hidden">
+        {gain.options.length > 0 && <BoardAction action="gainLoyalist">Gain</BoardAction>}
+        {points.options.length > 0 && <BoardAction action="score">Or score 1</BoardAction>}
       </span>
     </BoardPart>
   );

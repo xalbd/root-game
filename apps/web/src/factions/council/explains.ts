@@ -32,6 +32,10 @@ export const explains: Record<string, Explained> = {
     text: 'Get what a card in your hand gives. Each assembly works once a turn. If you craft nothing, you draw the cards that show on your Assemblies track instead.',
     law: '17.6.2',
   },
+  draw: {
+    text: 'Instead of crafting anything, draw a card for each card that shows on your Assemblies track.',
+    law: '17.6.2',
+  },
   remove: {
     text: 'Take any of your assemblies off the map. Those left where you rule then turn to governing.',
     law: '17.6.3',

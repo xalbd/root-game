@@ -15,25 +15,28 @@ const UNUSABLE = 0.35;
 const BOXED = 0.8;
 const PILED = 0.3;
 const WIN = 1000;
-const HELD_GOAL = 20;
-const OPEN_GOAL = 9;
+/** A dominance goal that is met: the others still have a round to break it, or this was their last chance. */
+const HELD_GOAL = 14;
+const HELD_BY_ANOTHER = 45;
+const OPEN_GOAL = 3;
 /** Points matter more as somebody nears the end. */
 const leading = (score: number) => (score > 20 ? (score - 20) * 0.5 : 0);
 
 /** Points, or how close a dominance goal is, since that player scores no more (Law 3.3.2). */
-function towardsWinning(g: Game, seat: Seat): number {
+function towardsWinning(g: Game, seat: Seat, isOwn: boolean): number {
   const { victory, score } = seatOf(g, seat);
   // Both win together (Law 9.2.8), whatever their own points say.
-  if (victory.type === 'coalition') return seatOf(g, victory.with).score - 2;
+  if (victory.type === 'coalition') return seatOf(g, victory.with).score - 6;
   if (victory.type === 'points') return score + leading(score);
-  return meetsGoal(g, seat) ? HELD_GOAL : OPEN_GOAL;
+  if (!meetsGoal(g, seat)) return OPEN_GOAL;
+  return isOwn ? HELD_GOAL : HELD_BY_ANOTHER;
 }
 
 /** How well a seat stands, in victory points. A rough guess from what lies on the table, the same for every faction. */
-function standing(g: Game, seat: Seat): number {
+function standing(g: Game, seat: Seat, isOwn: boolean): number {
   const { s, rules } = g;
   const st = seatOf(g, seat);
-  let sum = towardsWinning(g, seat);
+  let sum = towardsWinning(g, seat, isOwn);
   for (const id of clearingsOf(g)) {
     const here = s.board[id];
     if (!here) continue;
@@ -57,7 +60,7 @@ function standing(g: Game, seat: Seat): number {
 /** What a position is worth to a seat: how it stands, compared with the others and above all with the best of them. */
 export function worth(s: GameState, rules: Rules, seat: Seat): number {
   if (s.winners.length > 0) return s.winners.includes(seat) ? WIN : -WIN;
-  const others = [...s.seats.keys()].filter((x) => x !== seat).map((x) => standing({ s, rules }, x));
+  const others = [...s.seats.keys()].filter((x) => x !== seat).map((x) => standing({ s, rules }, x, false));
   const average = others.reduce((a, b) => a + b, 0) / others.length;
-  return standing({ s, rules }, seat) - 0.3 * Math.max(...others) - 0.3 * average;
+  return standing({ s, rules }, seat, true) - 0.3 * Math.max(...others) - 0.3 * average;
 }

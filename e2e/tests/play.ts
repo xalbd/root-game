@@ -220,6 +220,8 @@ const TASTE: [RegExp, number][] = [
   [/^(Hand Card|Riverboats|Mercenaries): cost/, 25],
   [/^(March|Move)$/, 9],
   [/^(End turn|End Daylight|Go to \w+|Resolve the Decree|Continue)$/, 20],
+  // It turns the steps of a turn round, and the tests go by the usual ones.
+  [/^Grandiose/, 20],
   [/turmoil/, 30],
 ];
 const taste = (name: string) => TASTE.find(([words]) => words.test(name))?.[1] ?? 10;

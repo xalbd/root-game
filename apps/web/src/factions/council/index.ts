@@ -58,6 +58,8 @@ export const council: FactionUi = {
     agitate: 'Agitate',
     empower: 'Empower',
     craft: 'Craft a card',
+    draw: 'Draw instead of crafting',
+    score: 'Score 1 point',
     remove: 'Remove an assembly',
     corner: 'Start here',
   },
@@ -87,6 +89,9 @@ export const council: FactionUi = {
   onBoard: [
     'return',
     'releaseLoyalist',
+    'gainLoyalist',
+    'score',
+    'draw',
     'move',
     'recruit',
     'battle',

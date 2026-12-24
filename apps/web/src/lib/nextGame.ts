@@ -1,6 +1,7 @@
 import type { NextRoom } from '@root/protocol';
 import { createRoom, joinRoom } from './api.ts';
 import { navigate, roomPath } from './router.ts';
+import { sendThere } from './sendThere.ts';
 import { notify, send, useRoom } from './store.ts';
 import { loadToken, saveToken } from './token.ts';
 
@@ -44,16 +45,13 @@ export async function playAgain() {
   }
 }
 
-/** Adds the same bots there, one after another, as soon as this player has a seat. */
+/** Adds the same bots there. */
 function bringBots(code: string) {
-  const { room, code: here } = useRoom.getState();
-  const factions = room?.players.flatMap((p) => (p.computer && p.faction ? [p.faction] : [])) ?? [];
-  const stop = useRoom.subscribe(({ code: now, room: there, status, busy }) => {
-    if (factions.length === 0 || (now !== null && now !== here && now !== code)) return stop();
-    if (now !== code || there?.code !== code || there.you === null || status !== 'live' || busy) return;
-    const faction = factions.shift();
-    if (faction) send({ type: 'addComputer', faction });
-  });
+  const players = useRoom.getState().room?.players ?? [];
+  sendThere(
+    code,
+    players.flatMap((p) => (p.computer && p.faction ? [{ type: 'addComputer', faction: p.faction }] : [])),
+  );
 }
 
 /** Players take a seat there under the same name. Whoever watched can choose there. */

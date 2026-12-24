@@ -2,9 +2,12 @@ import { OFFERED_FACTIONS } from '@root/engine';
 import { ROOM_CODE_LENGTH } from '@root/protocol';
 import { type SubmitEvent, useEffect, useState } from 'react';
 import { createRoom } from '../lib/api.ts';
+import { practise } from '../lib/practice.ts';
 import { navigate, readCode, roomPath } from '../lib/router.ts';
 import { HowToPlay, HowToPlayButton } from './HowToPlay.tsx';
 import { TitleScene } from './TitleScene.tsx';
+
+const withFriends = async () => navigate(roomPath((await createRoom()).code));
 
 export function Home() {
   const [code, setCode] = useState('');
@@ -15,11 +18,11 @@ export function Home() {
     document.title = 'Root';
   }, []);
 
-  async function create() {
+  async function create(open: () => Promise<void>) {
     setCreating(true);
     setError(null);
     try {
-      navigate(roomPath((await createRoom()).code));
+      await open();
     } catch (e) {
       setError((e as Error).message);
       setCreating(false);
@@ -47,8 +50,17 @@ export function Home() {
       <section className="note shadow-lg grid gap-3 p-4">
         <h2 className="text-lg font-semibold">New game</h2>
         <p className="text-sm text-muted">Create a room, then send its link to one, two or three friends.</p>
-        <button type="button" className="btn btn-main" disabled={creating} onClick={create}>
+        <button
+          type="button"
+          className="btn btn-main"
+          disabled={creating}
+          onClick={() => create(withFriends)}
+        >
           {creating ? 'Creating…' : 'Create a room'}
+        </button>
+        <p className="text-sm text-muted">Or try the game alone first. Nobody has to wait for you.</p>
+        <button type="button" className="btn" disabled={creating} onClick={() => create(practise)}>
+          Play against bots
         </button>
       </section>
       <form className="note shadow-lg grid gap-3 p-4" onSubmit={open}>

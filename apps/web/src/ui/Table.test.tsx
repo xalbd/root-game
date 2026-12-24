@@ -403,6 +403,15 @@ describe('undo', () => {
       { type: 'undo', expectedVersion: 1, mode: 'ask' },
     ]);
   });
+  test('asks nobody when only bots play along', () => {
+    const room = roomFor(play(newGame(2), 'draw'), 0);
+    show({
+      ...room,
+      players: room.players.map((p) => ({ ...p, ...(p.seat !== 0 && { computer: true as const }) })),
+    });
+    click('Undo');
+    expect(sent()).toEqual([{ type: 'undo', expectedVersion: 1, mode: 'ask' }]);
+  });
   const request = { id: 3, by: 0, approvals: [2] };
   const asked = (viewer: number): RoomState => {
     const room = roomFor(newGame(3), viewer);
