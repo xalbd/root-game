@@ -5,7 +5,7 @@ import { RiverfolkDetails } from './Details.tsx';
 import { explains, parts } from './explains.ts';
 import { FIGURE, STALL, WOODEN } from './icons.ts';
 import { RiverfolkStrip } from './Strip.tsx';
-import { kept, sentence } from './words.ts';
+import { kept, SERVICE_EFFECTS, sentence } from './words.ts';
 
 export const riverfolk: FactionUi = {
   id: 'riverfolk',
@@ -27,6 +27,7 @@ export const riverfolk: FactionUi = {
   },
   deciding: {
     'riverfolk.start': 'placing their first warriors',
+    'riverfolk.firstPrices': 'setting what their services cost',
     'riverfolk.prices': 'setting what their services cost',
     'riverfolk.services': 'deciding whether to buy services',
     'riverfolk.pay': 'choosing which funds to use',
@@ -45,6 +46,11 @@ export const riverfolk: FactionUi = {
   },
   piles: {},
   openHand: true,
+  forOthers: {
+    'buy-card': { name: 'Buy a hand card', text: SERVICE_EFFECTS.card },
+    'buy-boats': { name: 'Buy Riverboats', text: SERVICE_EFFECTS.boats },
+    'buy-mercenaries': { name: 'Buy Mercenaries', text: SERVICE_EFFECTS.mercenaries },
+  },
   sentence,
   kept,
   abilities: () => [
@@ -80,7 +86,7 @@ export const riverfolk: FactionUi = {
   ],
   setup: {
     'riverfolk.start': 'All your warriors start on the river, which is a path for you.',
-    'riverfolk.prices':
+    'riverfolk.firstPrices':
       'Click the costs on your board. The others pay with that many warriors, and every one of them is an action for you.',
   },
   firstTurn: {
@@ -89,7 +95,8 @@ export const riverfolk: FactionUi = {
     'riverfolk.prices': 'Low costs sell more. The others buy when their turns begin.',
   },
   soon: {
-    establish: 'A trade post scores 2 points, and lets every player with pieces in its clearing buy one more service.',
+    establish:
+      'A trade post scores 2 points, and lets every player with pieces in its clearing buy one more service.',
     export: 'A card that you export brings you 1 more fund next turn, instead of what the card gives.',
     draw: 'More cards in your hand are more to choose from for the others.',
   },

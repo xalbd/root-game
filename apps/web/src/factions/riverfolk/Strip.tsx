@@ -74,22 +74,27 @@ export function RiverfolkStrip({ seat, others, onCard }: PanelProps) {
   );
 }
 
+/** There is no room for more on the small board. */
+const SHORT: Record<Service, string> = { card: 'Card', boats: 'Boats', mercenaries: 'Mercenaries' };
+
 /** For a buyer it is a button. Which card they buy, they choose among the cards below. */
 function ServiceTag({ service, cost }: { service: Service; cost: number | null }) {
   const { decision } = useAsked();
   const options = decision?.options.filter((o) => o.action === `buy-${service}`) ?? [];
-  const look = 'flex w-full items-center justify-center gap-1 rounded border px-1 leading-5 whitespace-nowrap';
+  const look =
+    'flex w-full items-center justify-center gap-1 rounded border px-1 leading-5 whitespace-nowrap';
   const text = (
     <>
       <ServiceIcon service={service} />
-      <span>{SERVICE_LABELS[service]}</span>
+      <span aria-hidden="true">{SHORT[service]}</span>
+      <span className="sr-only">{SERVICE_LABELS[service]}</span>
       <strong className="text-sm">
         <span className="sr-only"> costs </span>
         {cost ?? '?'}
       </strong>
     </>
   );
-  const title = SERVICE_EFFECTS[service];
+  const title = `${SERVICE_LABELS[service]}: ${SERVICE_EFFECTS[service]}`;
   if (options.length === 0)
     return (
       <span title={title} className={`${look} border-line bg-panel`}>
@@ -124,9 +129,7 @@ function OpenHand({ cards, onCard }: { cards: CardId[]; onCard: PanelProps['onCa
               type="button"
               {...reads(card)}
               className={`relative block w-9 cursor-pointer rounded-sm shadow-md ${option ? 'board-piece-can' : ''}`}
-              onClick={() =>
-                option ? gesture({ type: 'pick', picks: { id: option.id } }) : onCard(card)
-              }
+              onClick={() => (option ? gesture({ type: 'pick', picks: { id: option.id } }) : onCard(card))}
             >
               <img src={cardArt(card)} alt="" draggable={false} className="w-full rounded-sm" />
               <span className="sr-only">

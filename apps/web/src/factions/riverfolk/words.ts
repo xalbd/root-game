@@ -1,4 +1,13 @@
-import type { FactionEvent, PublicEvent, RiverfolkEvent, RiverfolkSummary, Seat, SeatView, Service, Suit } from '@root/engine';
+import type {
+  FactionEvent,
+  PublicEvent,
+  RiverfolkEvent,
+  RiverfolkSummary,
+  Seat,
+  SeatView,
+  Service,
+  Suit,
+} from '@root/engine';
 import { count, join } from '../../lib/names.ts';
 import type { Words } from '../types.ts';
 
@@ -14,10 +23,10 @@ const IN_TEXT: Record<Service, string> = { ...SERVICE_LABELS, card: 'a hand card
 
 /** What a buyer gets for it (Law 11.2.7). */
 export const SERVICE_EFFECTS: Record<Service, string> = {
-  card: 'Take a card of your choice from the Riverfolk’s hand.',
-  boats: 'Rivers are paths for you until the end of your turn.',
+  card: 'take a card of your choice from their hand.',
+  boats: 'rivers are paths for you until the end of your turn.',
   mercenaries:
-    'In your Daylight and Evening, you rule and battle with the Riverfolk’s warriors as if they were yours. You share the hits you take with them.',
+    'in Daylight and Evening, their warriors rule and battle for you as if they were yours, and share the hits.',
 };
 
 export function sentence(event: FactionEvent, { seat, player }: Words): string {
@@ -51,7 +60,13 @@ export function kept(events: Kept[], { seat, player }: Words, previous?: PublicE
     );
     return `${seat} returned ${join(back)}.`;
   }
-  const whose = others.length > 0 ? ` (${join(others.map(([owner, n]) => `${n} of ${player(owner)}`))})` : '';
+  const [only] = others;
+  const whose =
+    only && of.size === 1
+      ? ` (${player(only[0])}'s)`
+      : others.length > 0
+        ? ` (${join(others.map(([owner, n]) => `${n} of ${player(owner)}`))})`
+        : '';
   return `${seat} committed ${count(total, 'fund')}${first.to === COMMITTED ? '' : ' to craft'}${whose}.`;
 }
 

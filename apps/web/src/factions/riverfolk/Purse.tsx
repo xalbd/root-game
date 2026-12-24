@@ -17,8 +17,7 @@ export const totalIn = (seat: SeatView, box: string): number =>
 export function Purse({ seat, others, box, size = 'size-6' }: Whose & { box: string; size?: string }) {
   const { decision, draft } = useAsked();
   const stage = decision && box === 'funds' && decision.seat === seat.seat ? stageOf(decision, draft) : null;
-  const factionOf = (owner: Seat): FactionId =>
-    others.find((o) => o.seat === owner)?.faction ?? seat.faction;
+  const factionOf = (owner: Seat): FactionId => others.find((o) => o.seat === owner)?.faction ?? seat.faction;
   const nameOf = (owner: Seat) => others.find((o) => o.seat === owner)?.name;
   const held = inBox(seat, box);
   if (held.length === 0) return <span className="text-muted">None</span>;

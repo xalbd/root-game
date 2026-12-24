@@ -110,6 +110,8 @@ export interface FactionUi {
   discards?: string;
   /** What happens to a card that goes into a pile, if it isn't simply added to it: "revealed Anvil (Fox)". */
   intoPile?: Record<string, { did: string; end: string }>;
+  /** What the others can do with its board, by action: a name for it, and what it is good for. */
+  forOthers?: Record<string, { name: string; text: string }>;
   /** Its hand always lies open, so everybody sees what it draws. */
   openHand?: true;
   /** What to say when warriors of any player go into, between or out of the boxes on its board. One or more in a row. */

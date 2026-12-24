@@ -29,6 +29,9 @@ const unknown = (id: FactionId): FactionUi => ({
 });
 
 export const factionUi = (id: FactionId): FactionUi => byId.get(id) ?? unknown(id);
+/** What an action on somebody else's board is called, and is good for. */
+export const onTheirBoard = (action: string) =>
+  factions.map((f) => f.forOthers?.[action]).find((x) => x !== undefined);
 /** By the kind of a decision, whoever has to make it. Kinds are unique, because they start with the faction's id. */
 export const decidingWords = (kind: string): string | undefined =>
   factions.map((f) => f.deciding[kind]).find((words) => words !== undefined);

@@ -48,7 +48,7 @@ export const shop: FrameHandler = {
       prompt: `Buy services of the Riverfolk? You can buy ${left === 1 ? 'one' : left}. You pay with ${
         paysWithItems(c, buyer) ? 'items that you exhaust' : 'warriors from your supply'
       }.`,
-      options: [...options, { id: 'continue', action: 'continue', label: 'Buy nothing more' }],
+      options: [...options, { id: 'continue', action: 'continue', label: 'Go on' }],
       unavailable: missing,
     });
   },
@@ -73,8 +73,7 @@ function offer(g: Game, seat: Seat, buyer: Seat, service: Service): Choices {
     id: action,
     action,
     label: service === 'boats' ? 'Buy Riverboats' : 'Buy Mercenaries',
-    note: paysWithItems(g, buyer) ? `${cost} ${cost === 1 ? 'item' : 'items'}` : `cost ${cost}`,
-    target: seat,
+    note: `costs ${cost} ${paysWithItems(g, buyer) ? 'item' : 'warrior'}${cost === 1 ? '' : 's'}`,
     ...payment(g, buyer, cost),
   };
   if (service !== 'card') return { options: [base], unavailable: [] };
@@ -85,7 +84,6 @@ function offer(g: Game, seat: Seat, buyer: Seat, service: Service): Choices {
       label: `Buy ${getCard(card).name}`,
       subject: { type: 'card', card },
       from: { at: 'hand', seat },
-      to: { at: 'hand', seat: buyer },
     })),
     unavailable: [],
   };

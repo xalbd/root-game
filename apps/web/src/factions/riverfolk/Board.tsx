@@ -23,12 +23,12 @@ export function RiverfolkBoard({ seat, others, phase, willDraw, onCard }: PanelP
   const warriors = seat.supply.warrior ?? 0;
   const score = dividends(seat);
   return (
-    <div className="grid min-h-0 flex-1 grid-cols-[14.5rem_minmax(0,1fr)_11.25rem_6.75rem_6.5rem] gap-1.5">
+    <div className="grid min-h-0 flex-1 grid-cols-[13.5rem_minmax(0,1fr)_11.5rem_6rem_6rem] @min-[60rem]:grid-cols-[14.5rem_minmax(0,1fr)_14.5rem_7.5rem_6.5rem] gap-1.5">
       <div className="grid grid-cols-[minmax(0,1fr)] content-between gap-1">
         <Phase phase="birdsong" now={phase}>
           <span className="flex w-full items-center gap-1" title="1 point for every 2 funds left by then">
             {score === null ? (
-              'Funds score once you have a trade post'
+              'Funds score with a trade post placed'
             ) : (
               <>
                 Funds score <LaurelIcon /> <strong>+{score}</strong> as it stands
@@ -140,7 +140,7 @@ function PostRow({ suit, empty, gone, seat, others }: Whose & { suit: Suit; empt
         <SuitIcon suit={suit} className="block size-5" />
       </th>
       {[0, 1, 2].map((i) => (
-        <td key={i} className="relative">
+        <td key={i} className="relative @min-[60rem]:[--grow:1.16]">
           {/* The ones that left the game are the last to be of any use. */}
           <TrackSpace
             seat={seat}
@@ -175,10 +175,12 @@ function Services({ seat, others }: Whose) {
       </Heading>
       <ul className="grid flex-1 content-evenly">
         {SERVICES.map((service) => (
-          <li key={service} className="grid grid-cols-[1.1rem_minmax(0,1fr)_auto] items-center gap-1">
-            <ServiceIcon service={service} />
-            <span className="leading-tight font-semibold">{SERVICE_LABELS[service]}</span>
-            <span className="flex gap-0.75">
+          <li key={service} className="flex items-center gap-1">
+            <span className="hidden w-5 @min-[60rem]:block">
+              <ServiceIcon service={service} />
+            </span>
+            <span className="flex-1 leading-tight font-semibold">{SERVICE_LABELS[service]}</span>
+            <span className="flex gap-1">
               {COSTS.map((cost) => (
                 <CostSpace key={cost} service={service} cost={cost} isSet={costs[service] === cost} />
               ))}
@@ -199,7 +201,7 @@ function Services({ seat, others }: Whose) {
 }
 function CostSpace({ service, cost, isSet }: { service: Service; cost: number; isSet: boolean }) {
   const option = useAction('price').options.find((o) => o.id === `price:${service}:${cost}`);
-  const look = `grid size-5.5 place-content-center rounded-full border text-xs leading-none font-bold tabular-nums ${
+  const look = `grid size-5 @min-[60rem]:size-5.5 place-content-center rounded-full border text-xs leading-none font-bold tabular-nums ${
     isSet ? 'border-ink bg-ink text-panel' : 'border-[#b79256] bg-panel'
   }`;
   if (!option)
@@ -213,7 +215,7 @@ function CostSpace({ service, cost, isSet }: { service: Service; cost: number; i
     <button
       type="button"
       aria-label={option.label}
-      className={`board-piece board-piece-can ${look} rounded-full`}
+      className={`board-piece-can ${look}`}
       onClick={() => gesture({ type: 'pick', picks: { id: option.id } })}
     >
       {cost}

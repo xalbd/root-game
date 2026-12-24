@@ -16,7 +16,7 @@ export const setup: FrameHandler = {
       const isDone = arePricesSet(c, seat);
       return c.ask({
         seat,
-        kind: 'riverfolk.prices',
+        kind: 'riverfolk.firstPrices',
         lawRef: '11.3.5',
         prompt: 'Set what each of your services costs. You can change it at the end of each of your turns.',
         options: [

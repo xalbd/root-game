@@ -230,7 +230,18 @@ function pair(d: Decision, first: Thing, second: Thing): Picks[] | null {
   return null;
 }
 
-const WAYS_OUT = ['end', 'done', 'stop', 'decline', 'continue', 'resolve', 'defer', 'stay', 'takeNothing', 'back'];
+const WAYS_OUT = [
+  'end',
+  'done',
+  'stop',
+  'decline',
+  'continue',
+  'resolve',
+  'defer',
+  'stay',
+  'takeNothing',
+  'back',
+];
 /** Moves on without doing anything else, so it comes last. */
 export const isWayOut = (action: string) => WAYS_OUT.includes(action);
 

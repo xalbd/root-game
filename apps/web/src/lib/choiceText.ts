@@ -7,7 +7,7 @@ import {
   type Place,
   type Subject,
 } from '@root/engine';
-import { factionUi } from '../factions/index.ts';
+import { factionUi, onTheirBoard } from '../factions/index.ts';
 import {
   type Choice,
   cardOfThing,
@@ -38,7 +38,7 @@ export const usedCard = (action: string): CardId | null => {
 
 /** Null for what has only its label. */
 export const verbOf = (action: string, faction: string): string | null =>
-  factionUi(faction).actions[action] ?? ACTIONS[action] ?? null;
+  factionUi(faction).actions[action] ?? ACTIONS[action] ?? onTheirBoard(action)?.name ?? null;
 
 /** For a button that covers several options, and for actions that are listed as unavailable. */
 export function actionName(action: string, faction: string): string {

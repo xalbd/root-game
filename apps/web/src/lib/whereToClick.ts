@@ -12,13 +12,15 @@ import {
   type Thing,
 } from './choose.ts';
 import { join, type Names } from './names.ts';
-import { asksWhom, isOnTable } from './onTable.ts';
+import { asksWhom, isOnTable, openHandWith, whoseBoard } from './onTable.ts';
 
 /* Says in words which part of the table answers a question, for someone who doesn't know yet where to look. */
 
 /** Such as "among your supporters", which lie where the hand was once they are asked about. */
-function ownCards(card: string, view: PlayerView): string {
+function ownCards(card: string, view: PlayerView, names: Names): string {
   if (view.hand.includes(card)) return 'in your hand';
+  const open = openHandWith(view, card);
+  if (open) return `in ${names.seat(open.seat)}'s hand`;
   const { secretPiles = [], piles } = factionUi(view.seats.find((s) => s.seat === view.you)?.faction ?? '');
   const [pile] = secretPiles;
   return pile ? `among your ${piles[pile]}` : 'beside your hand';
@@ -42,7 +44,7 @@ function placeOf(o: Option, view: PlayerView, names: Names): string {
   if (o.action === 'takeItem' && o.from?.at === 'items')
     return `an item with a violet edge beside ${names.seat(o.from.seat)}'s name`;
   if (own && factionUi(own.faction).onBoard?.includes(o.action)) return ON_BOARD;
-  if (card) return `a card with a violet edge ${ownCards(card, view)}`;
+  if (card) return `a card with a violet edge ${ownCards(card, view, names)}`;
   if (o.subject?.type === 'item' || o.costs?.some((c) => c.subject.type === 'item'))
     return 'an item with a violet edge on your board';
   // A pawn moves by a click on where it goes.
@@ -53,7 +55,7 @@ function placeOf(o: Option, view: PlayerView, names: Names): string {
 }
 
 /** For the next part of a choice that was begun, when it is on the table. */
-export function whereToClickNext(stage: Stage, view: PlayerView): string {
+export function whereToClickNext(stage: Stage, view: PlayerView, names: Names): string {
   if (stage.at !== 'choose') return 'What you can choose has a violet edge.';
   const options = stage.choices.map((c) => c.options[0]);
   const isIn = (kind: string) => options.every((o) => o[stage.facet === 'to' ? 'to' : 'from']?.at === kind);
@@ -62,7 +64,7 @@ export function whereToClickNext(stage: Stage, view: PlayerView): string {
   }
   const [card] = options.map((o) => (o.subject?.type === 'card' ? o.subject.card : o.card));
   return card
-    ? `Click a card with a violet edge ${ownCards(card, view)}.`
+    ? `Click a card with a violet edge ${ownCards(card, view, names)}.`
     : options.every((o) => o.to?.at === 'clearing') && !stage.known.to
       ? 'Click a building on your board, or a clearing, with a violet edge.'
       : `Click ${options.every((o) => o.subject?.type === 'piece' && o.subject.kind === 'building') ? 'a building with' : 'what has'} a violet edge on your board.`;
@@ -81,6 +83,9 @@ export function whereToClick(d: Decision, view: PlayerView, names: Names): strin
   // Giving up has a button of its own on the board, which needs no pointing out while something else will do.
   const options = all.every(isGivingUp) ? all : all.filter((o) => !isGivingUp(o));
   const [only] = options;
+  const theirs = options.map((o) => whoseBoard(view, o.action));
+  if (only && theirs[0] && theirs.every((s) => s === theirs[0]))
+    return `Click what you want on ${names.seat(theirs[0].seat)}'s board.`;
   const own = view.seats.find((s) => s.seat === view.you);
   if (
     only &&
@@ -120,11 +125,17 @@ function clickTo(options: Option[], view: PlayerView, where: string): string {
 }
 
 /** For as many of these things as are asked for, all of them on the table. */
-export function whereToClickThem(things: { thing: Thing }[], view: PlayerView, total: number): string {
+export function whereToClickThem(
+  { kind }: Decision,
+  things: { thing: Thing }[],
+  view: PlayerView,
+  names: Names,
+  total: number,
+): string {
   const places = things.map(({ thing }) => {
     const card = cardOfThing(thing);
-    if (card) return ownCards(card, view);
-    return thing.startsWith('item:') ? 'on your board' : 'on the map';
+    if (card) return ownCards(card, view, names);
+    return thing.startsWith('item:') || !kind.startsWith('battle.') ? 'on your board' : 'on the map';
   });
   const kinds = new Set(things.map(({ thing }) => thing.split(':')[0]));
   const noun = ['card', 'item', 'clearing'].find((kind) => kinds.size === 1 && kinds.has(kind));

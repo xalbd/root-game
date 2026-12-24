@@ -297,6 +297,7 @@ test('so do they with the Riverfolk Company', () => {
   }
   expect([...kinds].filter((k) => k.startsWith('riverfolk.')).toSorted()).toEqual([
     'riverfolk.disruption',
+    'riverfolk.firstPrices',
     'riverfolk.pay',
     'riverfolk.prices',
     'riverfolk.services',
