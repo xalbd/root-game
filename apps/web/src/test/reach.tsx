@@ -5,6 +5,7 @@ import {
   type Option,
   type Param,
   type Session,
+  STANDARD,
   setUp,
   startSession,
 } from '@root/engine';
@@ -220,14 +221,32 @@ export const testCharacters = (characters: string[], factions: string[], action:
   test.each(characters)(
     'every kind of choice can be made on the table by the %s',
     (character) => {
-      expect(playAndFind(factions, 2, { character, action })).toBeGreaterThan(0);
+      expect(
+        playAndFind(factions, 2, {
+          prefer: character,
+          isAsked: (d, o) => action.test(`${d.kind} ${o.action}`),
+        }),
+      ).toBeGreaterThan(0);
+    },
+    300_000,
+  );
+
+/** The same for what only a map of an expansion has: the Ferry and closed paths (Law 25). */
+export const testMaps = (tables: [string, string[]][]) =>
+  test.each(tables)(
+    'every kind of choice that the %s map adds can be made on the table by %s',
+    (map, factions) => {
+      const isAsked = (_: Decision, o: Option) => o.ferry === true || o.action === 'openPath';
+      expect(playAndFind(factions, 2, { map, isAsked })).toBeGreaterThan(0);
     },
     300_000,
   );
 
 interface Focus {
-  character: string;
-  action: RegExp;
+  /** The id of an option to take whenever it is there. */
+  prefer?: string;
+  map?: string;
+  isAsked: (d: Decision, o: Option) => boolean;
 }
 /** Returns how many kinds of choices came up. */
 function playAndFind(factions: string[], games: number, focus?: Focus): number {
@@ -236,15 +255,18 @@ function playAndFind(factions: string[], games: number, focus?: Focus): number {
   const listed = new Set<string>();
   for (let seed = 1; seed <= games; seed++) {
     const pick = dice(seed * 7919);
-    let game: Session = startSession(setUp(factions, [seed, 2, 3, 4]));
+    let game: Session = startSession(
+      setUp(factions, [seed, 2, 3, 4], { ...STANDARD, map: focus?.map ?? STANDARD.map }),
+    );
     for (let i = 0; i < STEPS && game.state.winners.length === 0; i++) {
       const d = any(game.state.pending, pick);
       const byAction = Map.groupBy(d.options, (o) => o.action);
-      for (const [action, options] of byAction) {
+      for (const [action, all] of byAction) {
+        const options = focus ? all.filter((o) => focus.isAsked(d, o)) : all;
         const faction = game.state.seats[d.seat]?.faction;
         const kind = `${faction} ${game.state.turn.phase} ${d.kind} ${action.startsWith('use:') ? 'use' : action}`;
         const times = found.get(kind) ?? 0;
-        if (times >= TIMES || (focus && !focus.action.test(`${d.kind} ${action}`))) continue;
+        if (times >= TIMES || options.length === 0) continue;
         found.set(kind, times + 1);
         const o = any(options, pick);
         const room = roomFor(game, d.seat);
@@ -262,7 +284,7 @@ function playAndFind(factions: string[], games: number, focus?: Focus): number {
         const took = only && fill(d, o) ? 1 : find(d, o);
         if (took === null) lost.push(`${kind}: ${o.id}`);
       }
-      const chosen = focus && d.options.find((x) => x.id === focus.character);
+      const chosen = focus && d.options.find((x) => x.id === focus.prefer);
       const o = chosen ?? any(any([...byAction.values()], pick), pick);
       const param = randomParam(o.param, pick);
       const r = applyIntent(game, d.seat, {

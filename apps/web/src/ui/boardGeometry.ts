@@ -217,6 +217,11 @@ export const OFF_MAP_ARMY = { x: 28, y: 1 };
 /** Where there is room for it between the clearings, on the finished board. */
 const OFF_MAP_SPOTS: Record<string, { wide: Point; narrow: Point }> = {
   autumn: { wide: { x: 795, y: 731 }, narrow: { x: 488, y: 1118 } },
+  winter: { wide: { x: 800, y: 717 }, narrow: { x: 318, y: 38 } },
+  lake: { wide: { x: 798, y: 758 }, narrow: { x: 102, y: 38 } },
+  mountain: { wide: { x: 330, y: 740 }, narrow: { x: 306, y: 38 } },
+  marsh: { wide: { x: 768, y: 818 }, narrow: { x: 834, y: 38 } },
+  gorge: { wide: { x: 1008, y: 668 }, narrow: { x: 750, y: 38 } },
 };
 
 export interface Layout {

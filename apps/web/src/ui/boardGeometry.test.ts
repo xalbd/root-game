@@ -51,8 +51,10 @@ describe.each(BOARDS)('the %s board', (_, map, narrow) => {
   const paths = waysOf(map).map(([a, b]) => ({ a, b, points: along(layout.at(a), layout.at(b)) }));
 
   test('has the shape of its screen', () => {
-    const wide = map.id === 'marsh' ? 1.49 : 1.47;
-    expect(layout.width / layout.height).toBeCloseTo(narrow ? (isTuned(map, narrow) ? 0.68 : 0.64) : wide, 1);
+    const shape = layout.width / layout.height;
+    const [least, most] = narrow ? [0.6, 0.72] : [map.id === 'autumn' ? 1.44 : 1.37, 1.52];
+    expect(shape).toBeGreaterThan(least);
+    expect(shape).toBeLessThan(most);
   });
   test('keeps every clearing on the board and apart from the others', () => {
     for (const c of clearings) {

@@ -13,7 +13,7 @@ export const winter: MapInfo = {
     { id: 'c2', suit: 'rabbit', x: 400, y: 205, slots: 2, ruin: false },
     { id: 'c3', suit: 'mouse', x: 695, y: 110, slots: 2, ruin: false },
     { id: 'c4', suit: 'fox', x: 985, y: 175, slots: 1, ruin: false },
-    { id: 'c5', suit: 'mouse', x: 95, y: 370, slots: 1, ruin: false },
+    { id: 'c5', suit: 'mouse', x: 95, y: 385, slots: 1, ruin: false },
     { id: 'c6', suit: 'fox', x: 395, y: 425, slots: 3, ruin: true },
     { id: 'c7', suit: 'rabbit', x: 690, y: 355, slots: 3, ruin: true },
     { id: 'c8', suit: 'mouse', x: 988, y: 415, slots: 1, ruin: false },
@@ -48,7 +48,7 @@ export const winter: MapInfo = {
   // The river divides them like a path (25.2.1).
   forests: [
     { id: 'A', x: 545, y: 300, clearings: ['c1', 'c2', 'c3', 'c4', 'c7', 'c6'] },
-    { id: 'B', x: 150, y: 229, clearings: ['c1', 'c6', 'c5'] },
+    { id: 'B', x: 150, y: 236, clearings: ['c1', 'c6', 'c5'] },
     { id: 'C', x: 862, y: 330, clearings: ['c4', 'c8', 'c7'] },
     { id: 'D', x: 214, y: 480, clearings: ['c5', 'c6', 'c9'] },
     { id: 'E', x: 545, y: 510, clearings: ['c6', 'c7', 'c11', 'c10'] },

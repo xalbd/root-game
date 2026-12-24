@@ -1,4 +1,4 @@
-import { runInDurableObject } from 'cloudflare:test';
+import { evictDurableObject, runInDurableObject } from 'cloudflare:test';
 import { env } from 'cloudflare:workers';
 import { ROOM_CODE_ALPHABET } from '@root/protocol';
 import { expect, test, vi } from 'vitest';
@@ -267,4 +267,39 @@ test('nobody can be removed once the game has started', async () => {
   await tab.state((s) => s.status === 'playing');
   tab.send({ type: 'removePlayer', playerId: bob.playerId });
   expect((await tab.error()).error).toBe('already-started');
+});
+
+test('any player can choose the map, which is kept and played on', async () => {
+  const code = await createRoom();
+  const watcher = await Tab.enter(code);
+  expect(watcher.latest.map).toBe('autumn');
+  const tabs: Tab[] = [];
+  for (const [name, faction] of [
+    ['Ann', 'marquise'],
+    ['Bob', 'eyrie'],
+  ] as const) {
+    const tab = await Tab.enter(code, (await joinRoom(code, name)).token);
+    tab.send({ type: 'chooseFaction', faction });
+    tabs.push(tab);
+  }
+  const [ann, bob] = tabs as [Tab, Tab];
+  bob.send({ type: 'chooseMap', map: 'atlantis' });
+  expect(await bob.error()).toMatchObject({ detail: 'no-such-map' });
+  watcher.send({ type: 'chooseMap', map: 'winter' });
+  expect(await watcher.error()).toMatchObject({ error: 'not-a-player' });
+  bob.send({ type: 'chooseMap', map: 'marsh' });
+  await watcher.state((s) => s.map === 'marsh');
+  await evictDurableObject(stubOf(code));
+  expect((await Tab.enter(code)).latest.map).toBe('marsh');
+
+  await ann.state((s) => s.players.every((p) => p.faction !== null));
+  ann.send({ type: 'start' });
+  const { view, map } = await ann.state((s) => s.status === 'playing');
+  expect(map).toBe('marsh');
+  expect(view).toMatchObject({
+    mapId: 'marsh',
+    terrain: { flooded: [expect.any(String), expect.any(String), expect.any(String)] },
+  });
+  ann.send({ type: 'chooseMap', map: 'winter' });
+  expect(await ann.error()).toMatchObject({ error: 'already-started' });
 });

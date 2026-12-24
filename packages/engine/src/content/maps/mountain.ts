@@ -57,7 +57,7 @@ export const mountain: MapInfo = {
     { id: 'B', x: 490, y: 205, clearings: ['c2', 'c5', 'c4'] },
     { id: 'C', x: 645, y: 225, clearings: ['c2', 'c8', 'c5'] },
     { id: 'D', x: 800, y: 305, clearings: ['c2', 'c3', 'c8'] },
-    { id: 'E', x: 915, y: 315, clearings: ['c3', 'c7', 'c8'] },
+    { id: 'E', x: 922, y: 300, clearings: ['c3', 'c7', 'c8'] },
     { id: 'F', x: 425, y: 405, clearings: ['c4', 'c5', 'c9'] },
     { id: 'G', x: 585, y: 470, clearings: ['c5', 'c8', 'c9'] },
     { id: 'H', x: 871, y: 516, clearings: ['c7', 'c12', 'c8'] },
