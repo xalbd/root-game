@@ -20,12 +20,16 @@ export const birdsong: FrameHandler = {
     const canCraft = handOf(c, seat).length > 0 && crafters(c, seat).length > 0;
     const shared = sharedActions(c, seat);
     if (!canCraft && shared.options.length === 0) return c.goto('choose');
-    const { options, unavailable: missing } = together([canCraft ? craftOptions(c, seat) : NOTHING, shared]);
+    const craft = canCraft ? craftOptions(c, seat) : NOTHING;
+    const { options, unavailable: missing } = together([craft, shared]);
     c.ask({
       seat,
       kind: 'turn.action',
       lawRef: LAW.craft,
-      prompt: 'Craft with your enclaves, or go on.',
+      prompt:
+        craft.options.length > 0
+          ? 'Craft with your enclaves, or go on.'
+          : "You can't craft anything now. Go on whenever you like.",
       options: [
         ...options,
         {
