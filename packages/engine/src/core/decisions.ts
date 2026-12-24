@@ -87,6 +87,8 @@ export type Place =
   | { at: 'items'; seat: Seat }
   /** Pieces not on the map. */
   | { at: 'supply'; seat: Seat }
+  /** Warriors on a faction board. */
+  | { at: 'box'; seat: Seat; box: string }
   | { at: 'deck' }
   | { at: 'discard' }
   | { at: 'available' };

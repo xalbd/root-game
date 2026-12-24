@@ -3,7 +3,7 @@ import { expect, test } from 'vitest';
 import { factionUi } from '../factions/index.ts';
 import { BASICS } from './basics.ts';
 
-const LAW_CHAPTER = { marquise: '6', eyrie: '7', alliance: '8', vagabond: '9', cult: '10' } as Record<
+const LAW_CHAPTER = { marquise: '6', eyrie: '7', alliance: '8', vagabond: '9', cult: '10', riverfolk: '11' } as Record<
   string,
   string
 >;

@@ -5,6 +5,7 @@ import { cult } from './cult/index.ts';
 import { eyrie } from './eyrie/index.ts';
 import { marquise } from './marquise/index.ts';
 import { practiceFaction } from './practice/index.ts';
+import { riverfolk } from './riverfolk/index.ts';
 import { vagabond } from './vagabond/index.ts';
 
 /** What players can choose from. A faction that is added here appears in the lobby. */
@@ -21,4 +22,5 @@ export const factions: FactionModule[] = [
   alliance,
   vagabond,
   cult,
+  riverfolk,
 ];

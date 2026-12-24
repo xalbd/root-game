@@ -3,7 +3,7 @@ import type { Ctx, Hooks, Movement, Removal, Self, Trigger } from '../core/modul
 import type { ClearingId, Location, PieceGroup, Seat } from '../core/types.ts';
 import { allSources, seatsFromCurrent, sourcesOf } from './hooks.ts';
 import { battleIn } from './inBattle.ts';
-import { canPlace, inSupply, isEnemy, openSlots, pieceKind, piecesAt } from './queries.ts';
+import { canPlace, hiredBy, inSupply, isEnemy, openSlots, pieceKind, piecesAt } from './queries.ts';
 import { score } from './score.ts';
 import { runTriggers } from './triggers.ts';
 
@@ -42,7 +42,11 @@ export function removeAllEnemies(c: Ctx, by: Seat, clearings: ClearingId[]) {
   const pieces = clearings.flatMap((at) =>
     [...c.s.seats.keys()]
       .filter((seat) => isEnemy(c, by, seat))
-      .flatMap((seat) => piecesAt(c, at, seat).map((p) => ({ ...p, at, by }))),
+      .flatMap((seat) =>
+        piecesAt(c, at, seat)
+          .filter((p) => p.kind !== 'warrior' || hiredBy(c, seat) !== by) // 11.2.7.3
+          .map((p) => ({ ...p, at, by })),
+      ),
   );
   removePieces(c, 'effect', pieces, { by, clearings });
 }

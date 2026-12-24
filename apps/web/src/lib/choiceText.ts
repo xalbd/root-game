@@ -72,6 +72,8 @@ export function placeName(p: Place, names: Names): string {
       return factionUi(names.faction(p.seat)).piles[p.pile] ?? p.pile;
     case 'items':
       return `${names.seat(p.seat)}'s items`;
+    case 'box':
+      return `${names.seat(p.seat)}'s board`;
     case 'supply':
       return `${names.seat(p.seat)}'s supply`;
     case 'deck':

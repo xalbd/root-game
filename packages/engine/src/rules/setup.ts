@@ -48,6 +48,7 @@ export function newGame(
         ),
       ),
       boxed: 0,
+      ...(m.boxes && { boxes: Object.fromEntries(m.boxes.map((name) => [name, {}])) }),
       items: [],
       play: [],
       piles: Object.fromEntries(Object.keys(m.piles ?? {}).map((name) => [name, []])),

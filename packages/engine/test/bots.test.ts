@@ -60,6 +60,14 @@ const CULT_TABLES: FactionId[][] = [
   ['cult', 'alliance', 'vagabond'],
   ['marquise', 'eyrie', 'vagabond', 'cult'],
 ];
+const RIVERFOLK_TABLES: FactionId[][] = [
+  ['riverfolk', 'marquise'],
+  ['eyrie', 'riverfolk'],
+  ['mice', 'riverfolk', 'cats'],
+  ['riverfolk', 'alliance', 'vagabond'],
+  ['cult', 'riverfolk', 'marquise'],
+  ['marquise', 'eyrie', 'vagabond', 'riverfolk'],
+];
 const GAMES = 10;
 const MAX_STEPS = 4000;
 
@@ -95,7 +103,9 @@ test('random players finish every game, and nothing is lost, leaked or stuck on 
     'turn.effect',
   ]);
   expect(kinds).toContain('cats.hospitals');
-  expect([...EVENTS].filter((e) => !events.has(e) && e !== 'battleJoined')).toEqual([]);
+  expect([...EVENTS].filter((e) => !events.has(e) && e !== 'battleJoined' && e !== 'warriorsKept')).toEqual(
+    [],
+  );
 }, 60_000);
 
 /** Every type there is, or this won't compile. */
@@ -132,6 +142,7 @@ const EVENTS = new Set(
     turnStarted: 0,
     victoryChanged: 0,
     warriorsBoxed: 0,
+    warriorsKept: 0,
   } satisfies Record<GameEvent['type'], 0>),
 );
 
@@ -265,6 +276,44 @@ test('so do they with the Lizard Cult', () => {
   }
   expect(kinds).toContain('cult.crusade');
   for (const x of ['Crusade', 'Convert', 'Sanctify', 'Fear of the Faithful']) expect(seen).toContain(x);
+}, 60_000);
+
+test('so do they with the Riverfolk Company', () => {
+  const kinds = new Set<string>();
+  const seen = new Set<string>();
+  for (const factions of RIVERFOLK_TABLES) {
+    for (let seed = 1; seed <= 4; seed++) {
+      const on = (_s: GameState, events: GameEvent[]) => {
+        for (const e of events) {
+          if (e.type === 'named') seen.add(e.name);
+          if (e.type === 'battleJoined') seen.add(e.type);
+          if (e.type === 'scored') seen.add(e.reason);
+          if (e.type === 'faction' && e.event.service) seen.add(`${e.event.type} ${e.event.service}`);
+        }
+      };
+      const game = playBots(realCardRules, autumnGame(factions, seed), seed, MAX_STEPS, { on });
+      for (const k of game.kinds) kinds.add(k);
+    }
+  }
+  expect([...kinds].filter((k) => k.startsWith('riverfolk.')).toSorted()).toEqual([
+    'riverfolk.disruption',
+    'riverfolk.pay',
+    'riverfolk.prices',
+    'riverfolk.services',
+    'riverfolk.start',
+  ]);
+  for (const x of [
+    'Trade Disruption',
+    'Protectionism',
+    'Export',
+    'dividends',
+    'battleJoined',
+    'serviceBought card',
+    'serviceBought boats',
+    'serviceBought mercenaries',
+  ]) {
+    expect(seen).toContain(x);
+  }
 }, 60_000);
 
 test('so do players of the practice faction', () => {

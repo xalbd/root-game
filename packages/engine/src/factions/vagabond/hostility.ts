@@ -1,5 +1,6 @@
 import type { FrameHandler, Game, Hooks, Removal, Trigger } from '../../core/module.ts';
 import type { Seat } from '../../core/types.ts';
+import { battleIn } from '../../rules/inBattle.ts';
 import { isEnemy } from '../../rules/queries.ts';
 import { pickedItems, pickItems, undamagedItems } from './items.ts';
 import { clearingOf, isHostile, record } from './state.ts';
@@ -65,6 +66,8 @@ const isWiped = (g: Game, seat: Seat, { wiped }: Removal): boolean => {
 export const removalHooks: Hooks = {
   onRemoved(g, { seat }, removal) {
     const offended = [...removedBy(seat, removal)]
+      // Not with whoever's hired warriors fight for the attacker (11.2.7.3.2).
+      .filter(([other]) => removal.cause !== 'battle' || battleIn(g)?.ally !== other)
       .filter(([other, pieces]) => countOf(pieces, 'warrior') > 0 && !isHostile(g, seat, other))
       .map(([other]) => turnsHostile(seat, other));
     if (!isWiped(g, seat, removal)) return offended;

@@ -230,11 +230,11 @@ function pair(d: Decision, first: Thing, second: Thing): Picks[] | null {
   return null;
 }
 
-const WAYS_OUT = ['end', 'done', 'stop', 'decline', 'continue', 'resolve', 'defer', 'stay', 'takeNothing'];
+const WAYS_OUT = ['end', 'done', 'stop', 'decline', 'continue', 'resolve', 'defer', 'stay', 'takeNothing', 'back'];
 /** Moves on without doing anything else, so it comes last. */
 export const isWayOut = (action: string) => WAYS_OUT.includes(action);
 
-const ANSWERS = ['decline', 'defer', 'takeNothing'];
+const ANSWERS = ['decline', 'defer', 'takeNothing', 'back'];
 /** Goes on with the turn, as printed on the board. Saying no to a question, or anything in a battle, does not. */
 export const isNextStep = ({ kind }: Decision, action: string) =>
   isWayOut(action) && !ANSWERS.includes(action) && !kind.startsWith('battle.');
