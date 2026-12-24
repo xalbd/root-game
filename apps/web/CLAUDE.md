@@ -3,6 +3,7 @@
 React, Tailwind and an SVG board. The server's `PlayerView` is the only source of truth.
 
 - Where discarded cards go depends on the factions (`discards` in `FactionUi`). Ask `lib/discards.ts`, never `to.zone === 'discard'`.
+- A token with a hidden or turned side has a `face` in the view, drawn on the colour of its back (`tile`) while only its owner sees it. One that a choice is about is clicked itself (`ui/TokenAsked.tsx`).
 - What a faction offers the others on its own board (`forOthers` in `FactionUi`, such as services) is clicked there, on the small board. A hand that lies
   open is `seat.hand`, and its cards can be answers too (`lib/onTable.ts`).
 - **No rules here.** `lib/choose.ts` turns clicks on buttons, clearings and cards, and drops, into one of the options the engine

@@ -21,8 +21,8 @@ export function viewFor(s: GameState, viewer: Seat | null, rules: Rules = appRul
       id,
       suit: suitsOf(g, id)[0] as PlayerView['clearings'][number]['suit'],
       warriors: { ...warriors },
-      buildings: piecesAt(g, id, buildings),
-      tokens: piecesAt(g, id, tokens),
+      buildings: piecesAt(g, id, buildings, viewer),
+      tokens: piecesAt(g, id, tokens, viewer),
       slots: getClearing(mapOf(g), id).slots,
       ruin: ruin !== null, // never what is under it
       ruler: rulerOf(g, id),
@@ -69,12 +69,18 @@ export function viewFor(s: GameState, viewer: Seat | null, rules: Rules = appRul
   };
 }
 
-function piecesAt(g: Game, id: ClearingId, pieces: { seat: Seat; name: string }[]): PieceView[] {
+function piecesAt(
+  g: Game,
+  id: ClearingId,
+  pieces: { seat: Seat; name: string }[],
+  viewer: Seat | null,
+): PieceView[] {
   const activated = new Map<string, number>();
   return pieces.map(({ seat, name }) => {
     const left = seat === g.s.turn.seat ? (activated.get(name) ?? activatedAt(g, name, id)) : 0;
     activated.set(name, left - 1);
-    return { seat, name, ...(left > 0 && { activated: true as const }) };
+    const face = factionOf(g, seat).faceOf?.(g, seat, name, id, seat === viewer);
+    return { seat, name, ...(face && { face }), ...(left > 0 && { activated: true as const }) };
   });
 }
 
@@ -255,6 +261,8 @@ export function revealsNothing(
         return true;
       case 'itemMoved':
         return e.from.zone === 'ruin';
+      case 'faction':
+        return rules.factions[s.setup.factions[e.seat] ?? '']?.reveals?.(e.event) ?? false;
       case 'cardMoved': {
         const { from, to } = e;
         if (from.zone === 'deck') return true;

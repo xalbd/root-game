@@ -40,6 +40,8 @@ export interface PieceLook {
   /** In a 24 by 24 box, filled, with holes by the even-odd rule. In parts, where it is printed in colours: these may
    * reach 3 beyond the box, where the piece ends. */
   icon: string | readonly Painted[];
+  /** The colour of the piece, if it isn't its faction's. */
+  tile?: string;
   /** Drawn on top of it, in the middle, for a piece that belongs to a suit. */
   suit?: Suit;
   /** The action that a card put down on it is for. */
@@ -56,6 +58,8 @@ export interface Words {
 
 export interface PanelProps {
   seat: SeatView;
+  /** What only this player knows about their own board (`secrets` in the engine), or null on anybody else's. */
+  own: PlayerView['own'];
   /** The current turn is this seat's. */
   isTurn: boolean;
   /** Which part of it, or null outside the seat's own turn. */
@@ -88,7 +92,7 @@ export interface FactionUi {
   id: FactionId;
   name: string;
   /** Matches the --color-player-*, --color-wooden-* and --color-tile-* tokens. */
-  color: 'orange' | 'blue' | 'green' | 'grey' | 'yellow' | 'teal' | 'rose';
+  color: 'orange' | 'blue' | 'green' | 'grey' | 'yellow' | 'teal' | 'rose' | 'plum';
   /** Its official figure, or a shape for a faction without one. */
   figure: Figure;
   /** Its warriors or pawn on the table. Without it, the figure stands for them. */

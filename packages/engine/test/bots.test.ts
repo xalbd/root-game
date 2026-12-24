@@ -4,6 +4,7 @@ import {
   type GameEvent,
   type GameState,
   getCard,
+  PLOTS,
   rules,
   setUp,
   TOY_FACTIONS,
@@ -75,6 +76,14 @@ const DUCHY_TABLES: FactionId[][] = [
   ['duchy', 'alliance', 'vagabond'],
   ['cult', 'riverfolk', 'duchy'],
   ['marquise', 'eyrie', 'vagabond', 'duchy'],
+];
+const CORVID_TABLES: FactionId[][] = [
+  ['corvid', 'marquise'],
+  ['eyrie', 'corvid'],
+  ['mice', 'corvid', 'cats'],
+  ['corvid', 'alliance', 'vagabond'],
+  ['cult', 'riverfolk', 'corvid'],
+  ['duchy', 'eyrie', 'vagabond', 'corvid'],
 ];
 const GAMES = 10;
 const MAX_STEPS = 4000;
@@ -350,6 +359,31 @@ test('so do they with the Underground Duchy', () => {
   for (const x of ['Dig', 'Foremole', 'Captain', 'Marshal', 'Brigadier', 'Banker', 'Mayor as Captain'])
     expect(seen).toContain(x);
   for (const x of ['duchess', 'baron', 'earl']) expect(seen).toContain(`swayed ${x}`);
+}, 60_000);
+
+test('so do they with the Corvid Conspiracy', () => {
+  const kinds = new Set<string>();
+  const seen = new Set<string>();
+  for (const factions of CORVID_TABLES) {
+    for (let seed = 1; seed <= 4; seed++) {
+      const on = (_s: GameState, events: GameEvent[]) => {
+        for (const e of events) {
+          if (e.type === 'named') seen.add(e.name);
+          if (e.type === 'faction' && e.event.plot) seen.add(`${e.event.type} ${e.event.plot}`);
+          if (e.type === 'faction' && e.event.type === 'exposed') seen.add(`exposed ${e.event.isRight}`);
+        }
+      };
+      const game = playBots(realCardRules, autumnGame(factions, seed), seed, MAX_STEPS, { on });
+      for (const k of game.kinds) kinds.add(k);
+    }
+  }
+  expect([...kinds].filter((k) => k.startsWith('corvid.') && k !== 'corvid.muster').toSorted()).toEqual([
+    'corvid.expose',
+    'corvid.scatter',
+  ]);
+  for (const what of ['plotted', 'flipped', 'plotLost'])
+    for (const plot of PLOTS) expect(seen).toContain(`${what} ${plot}`);
+  for (const x of ['Exert', 'exposed true', 'exposed false']) expect(seen).toContain(x);
 }, 60_000);
 
 test('so do players of the practice faction', () => {

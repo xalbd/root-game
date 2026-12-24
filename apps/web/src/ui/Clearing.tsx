@@ -1,4 +1,4 @@
-import type { ClearingId, ClearingView, MapInfo, PlayerView, Seat } from '@root/engine';
+import type { ClearingId, ClearingView, MapInfo, PieceView, PlayerView, Seat } from '@root/engine';
 import type { KeyboardEvent, SVGProps } from 'react';
 import { factionUi } from '../factions/index.ts';
 import { clearingThing, thingOf } from '../lib/choose.ts';
@@ -28,6 +28,7 @@ import { CountPill, CrowdCount, Foe, FoeBadge, MovablePawn, MovableWarriors, Sta
 import { PieceShape } from './PieceIcon.tsx';
 import { FigureShape } from './PlayerMark.tsx';
 import { Swords } from './Swords.tsx';
+import { TokenAsked } from './TokenAsked.tsx';
 import { Turf } from './Turf.tsx';
 import { useIsCost } from './useCosts.ts';
 import { useDrop } from './useDrag.ts';
@@ -220,17 +221,29 @@ const crowdLean = (x: number) => (x > 0 ? -1 : 1);
 const fromTheEdges = (view: PlayerView, armies: Seat[]) =>
   view.seats.toSorted((a, b) => Math.abs(spotFor(b.seat, armies).x) - Math.abs(spotFor(a.seat, armies).x));
 
-type Group = { seat: Seat; name: string; count: number };
+type Group = { seat: Seat; name: string; count: number; face?: PieceView['face'] };
 /** Pieces of one kind and owner, which lie together. */
-export const grouped = (pieces: { seat: Seat; name: string }[]): Group[] =>
-  [...Map.groupBy(pieces, (p) => `${p.seat}:${p.name}`).values()].flatMap((list) =>
-    list[0] ? [{ seat: list[0].seat, name: list[0].name, count: list.length }] : [],
+export const grouped = (pieces: PieceView[]): Group[] =>
+  [...Map.groupBy(pieces, (p) => `${p.seat}:${p.name}:${p.face?.name}`).values()].flatMap((list) =>
+    list[0]
+      ? [
+          {
+            seat: list[0].seat,
+            name: list[0].name,
+            count: list.length,
+            ...(list[0].face && { face: list[0].face }),
+          },
+        ]
+      : [],
   );
 
 /** "4 warriors", "a sawmill", "3 wood" */
 export function piecesOf(clearing: ClearingView, seat: Seat, names: Names): string[] {
   const own = (kind: 'building' | 'token', pieces: ClearingView['tokens']) =>
-    grouped(pieces.filter((p) => p.seat === seat)).map((p) => names.pieces({ ...p, kind }));
+    grouped(pieces.filter((p) => p.seat === seat)).map((p) => {
+      const what = names.pieces({ ...p, name: p.face?.name ?? p.name, kind });
+      return p.face ? `${what} (${p.face.isHidden ? 'hidden from the others' : 'face up'})` : what;
+    });
   const n = clearing.warriors[seat] ?? 0;
   return [
     ...(n > 0 ? [warriors(n)] : []),
@@ -366,7 +379,15 @@ function Tokens({ clearing, view }: { clearing: ClearingView; view: PlayerView }
             <Stack count={token.count}>
               <PieceShape kind="token" name={token.name} faction={factionAt(view, token.seat)} size={TOKEN} />
             </Stack>
-            <PieceShape kind="token" name={token.name} faction={factionAt(view, token.seat)} size={TOKEN} />
+            <TokenAsked seat={token.seat} name={token.name} at={clearing.id}>
+              <PieceShape
+                kind="token"
+                name={token.face?.name ?? token.name}
+                faction={factionAt(view, token.seat)}
+                isFaceDown={token.face?.isHidden ?? false}
+                size={TOKEN}
+              />
+            </TokenAsked>
             <CardSpot {...token} faction={factionAt(view, token.seat)} />
             {clearing.tokens.some((t) => t.activated && t.seat === token.seat && t.name === token.name) && (
               <Activated from={TOKEN / 2 - 3} />

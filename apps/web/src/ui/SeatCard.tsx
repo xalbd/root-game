@@ -50,6 +50,7 @@ export function panelProps({
   const afterDrawing = ['hand.discard', ...(factionUi(seat.faction).afterDrawing ?? [])];
   return {
     seat,
+    own: seat.seat === view.you ? view.own : null,
     isTurn: view.turn.seat === seat.seat,
     phase: isPlaying ? view.turn.phase : null,
     willDraw: isPlaying && !view.waitingOn.some((w) => w.seat === seat.seat && afterDrawing.includes(w.kind)),

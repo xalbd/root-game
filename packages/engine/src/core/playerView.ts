@@ -17,6 +17,8 @@ import type {
 export interface PieceView {
   seat: Seat;
   name: string;
+  /** Which side is up, or for its owner what the others can't see (Law 13.2.2.1). */
+  face?: { name: string; isHidden: boolean };
   /** It crafted this turn, so it can't again (Law 4.1.1). */
   activated?: true;
 }

@@ -11,6 +11,7 @@ import {
   openSlots,
   pieceKind,
   warriorsAt,
+  whatForbidsLeaving,
   whatForbidsPlacing,
 } from './queries.ts';
 
@@ -22,9 +23,10 @@ export const because = (reason: string, lawRef: string): Why => ({ reason, lawRe
 /** Why one more of these can't be placed here, or null if it can. */
 export function cannotPlace(g: Game, seat: Seat, piece: string, at: ClearingId): Why | null {
   if (canPlace(g, seat, piece, at)) return null;
-  return pieceKind(g, seat, piece) === 'building' && openSlots(g, at) <= 0
-    ? because('There is no open slot.', '2.2.3')
-    : because(`${whatForbidsPlacing(g, seat, at)} stops you from placing pieces there.`, '6.2.2');
+  const forbidder = whatForbidsPlacing(g, seat, at);
+  return forbidder && !(pieceKind(g, seat, piece) === 'building' && openSlots(g, at) <= 0)
+    ? because(`${forbidder.name} stops you from placing pieces there.`, forbidder.lawRef)
+    : because('There is no open slot.', '2.2.3');
 }
 
 /** Every clearing that `why` has something against, for one action with one piece. */
@@ -51,6 +53,9 @@ export function refusedMoves(
       return [{ action, from: origin, ...because('You have no warriors there.', '4.2') }];
     const no = from(origin);
     if (no) return [{ action, from: origin, ...no }];
+    const holder = whatForbidsLeaving(g, seat, origin);
+    if (holder)
+      return [{ action, from: origin, ...because(`${holder.name} stops you from leaving.`, holder.lawRef) }];
     const next = adjacentTo(g, origin, seat);
     const closed = next.filter((at) => !mayMove(g, seat, origin, at));
     if (closed.length === next.length)

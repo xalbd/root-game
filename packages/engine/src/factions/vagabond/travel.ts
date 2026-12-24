@@ -12,6 +12,7 @@ import {
   mayMove,
   pawnAt,
   warriorsAt,
+  whatForbidsLeaving,
 } from '../../rules/queries.ts';
 import { pay, readyItems } from './items.ts';
 import { alliesAt, isHostile, othersOf } from './state.ts';
@@ -88,6 +89,7 @@ export const ownMoves: NonNullable<Hooks['ownMoves']> = {
   options(g, { seat }, from) {
     const pawn = pawnAt(g, seat);
     if (!pawn || (from && (pawn.at !== 'clearing' || !from(pawn.clearing)))) return [];
+    if (pawn.at === 'clearing' && whatForbidsLeaving(g, seat, pawn.clearing)) return [];
     const boots = readyItems(g, seat, 'boot').length;
     const places = clearingsNextTo(g, seat, pawn).filter((to) => {
       const at = clearingAt(to);

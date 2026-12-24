@@ -1,4 +1,4 @@
-import type { Decision, Option } from './decisions.ts';
+import type { Decision, Option, Unavailable } from './decisions.ts';
 import type { FactionEvent, GameEvent, NamedHits, RemovalCause, RemovedGroup } from './events.ts';
 import type {
   CardId,
@@ -55,6 +55,9 @@ export interface Rules {
 /** `all` sees the cards, only the `owner` does, or `none`, as in a face-down deck. Everyone knows the count. */
 export type PileVisibility = 'all' | 'owner' | 'none';
 
+/** `isHidden` if only the owner sees it. */
+export type PieceFace = { name: string; isHidden: boolean };
+
 /** Everything the rest of the game needs to know about a faction. `S` is its own state, `E` its own events. */
 export interface FactionModule<S extends Json = Json, E extends FactionEvent = FactionEvent> {
   id: FactionId;
@@ -100,6 +103,10 @@ export interface FactionModule<S extends Json = Json, E extends FactionEvent = F
   evolve(own: S, e: E): void;
   /** What a viewer may know about an own event. List every type, and throw on others. */
   redact(e: E, isOwner: boolean): FactionEvent;
+  /** Whether an own event tells the others something they could not know, so that it can't simply be undone. */
+  reveals?(e: E): boolean;
+  /** What is on the hidden or turned side of a piece on the map (Law 13.2.2.1), for its owner or for everyone else. */
+  faceOf?(g: Game, seat: Seat, name: string, at: ClearingId, isOwner: boolean): PieceFace | null;
   /** What everyone may know about `own`. Name each field, and never copy the state across. */
   summary(g: Game, seat: Seat): Json;
   /** What only the owner may know. */
@@ -129,6 +136,9 @@ export interface EffectModule {
   frames?: Handlers;
 }
 
+/** `name` begins a sentence, such as "The Marquise's keep". */
+export type Forbidder = { name: string; lawRef: string };
+
 /** Whose hook is called. `card` is null for a faction's own hooks. */
 export interface Self {
   seat: Seat;
@@ -146,8 +156,10 @@ export interface Hooks {
   winsRuleTies?(g: Game, self: Self, at: ClearingId): boolean;
   /** Rules here whoever else is there (Law 10.2.4). Comes before ties. */
   alwaysRules?(g: Game, self: Self, at: ClearingId): boolean;
-  /** What stops another seat from placing any piece here, such as "The keep", or null (Law 6.2.2). */
-  forbidsPlacing?(g: Game, self: Self, who: Seat, at: ClearingId): string | null;
+  /** What stops another seat from placing any piece here (Law 6.2.2, 13.7.2), or null. */
+  forbidsPlacing?(g: Game, self: Self, who: Seat, at: ClearingId): Forbidder | null;
+  /** What stops another seat from moving any piece out of here (Law 13.7.2), or null. A Slip ignores it (9.4.2). */
+  forbidsLeaving?(g: Game, self: Self, who: Seat, at: ClearingId): Forbidder | null;
   /** Rivers are paths for `who` now (Law 11.2.2, 11.2.7.2). Asked of every seat, whoever `who` is. */
   makesRiversPaths?(g: Game, self: Self, who: Seat): boolean;
   /** Needs no rule to move along a river (Law 11.2.2). */
@@ -214,6 +226,16 @@ export interface Hooks {
    * May only depend on what everyone knows. Only asked of factions.
    */
   foretells?(g: Game, self: Self, who: Seat, o: Option): string | null;
+
+  /**
+   * What another player may do because of this faction, any number of times in their own turn and at any time (Law 13.2.4).
+   * It joins every menu but one in the last step of a turn (1.4.3). Only asked of factions.
+   */
+  forOthers?: {
+    options(g: Game, self: Self, who: Seat): { options: Option[]; unavailable: Unavailable[] };
+    /** Returns false if the option is another one's. */
+    take(c: Ctx, self: Self, who: Seat, o: Option): boolean;
+  };
 
   /** At the very start of Birdsong of any turn (Law 11.2.6). */
   onTurnStart?(g: Game, self: Self, who: Seat): Trigger[];

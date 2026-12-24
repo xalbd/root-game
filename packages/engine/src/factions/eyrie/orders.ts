@@ -3,7 +3,14 @@ import type { Ctx, Game } from '../../core/module.ts';
 import type { CardSuit, ClearingId, Json, Seat } from '../../core/types.ts';
 import { battleOptions, moveOptions, takeBattle, takeMove } from '../../rules/actions.ts';
 import { inClearing, placePieces } from '../../rules/pieces.ts';
-import { canPlace, clearingsOf, inSupply, ruledBy, warriorsAt } from '../../rules/queries.ts';
+import {
+  canPlace,
+  clearingsOf,
+  inSupply,
+  ruledBy,
+  warriorsAt,
+  whatForbidsLeaving,
+} from '../../rules/queries.ts';
 import { because, cannotPlace, refusedMoves, refusedPlaces } from '../../rules/refusals.ts';
 import { roostsOf } from './board.ts';
 import { allows, nameOf, type Order, openOrders } from './decree.ts';
@@ -50,6 +57,11 @@ function recruit(g: Game, seat: Seat, order: Order): Ways {
 function move(g: Game, seat: Seat, order: Order): Ways {
   const options = moveOptions(g, seat, (at) => allows(g, order, at));
   if (options.length > 0) return { options };
+  const holder = clearingsOf(g)
+    .filter((at) => allows(g, order, at) && warriorsAt(g, at, seat) > 0)
+    .map((at) => whatForbidsLeaving(g, seat, at))
+    .find((x) => x);
+  if (holder) return fails(`${holder.name} holds your warriors there.`, holder.lawRef);
   return hasWarriors(g, seat, order)
     ? fails('You must rule the clearing you leave or the one you enter.', '4.2.1')
     : fails(`You have no warriors in ${a(order)} clearing.`, '7.5.2.2');
