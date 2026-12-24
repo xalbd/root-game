@@ -52,6 +52,17 @@ test.each([
   180_000,
 );
 
+test.each([
+  { map: 'autumn', factions: ['marquise', 'eyrie', 'duchy', 'cult', 'alliance'] },
+  { map: 'marsh', factions: ['keepers', 'corvid', 'hundreds', 'riverfolk', 'council', 'diaspora'] },
+])(
+  'and with a table of $factions.length on the $map map',
+  ({ map, factions }) => {
+    finish(factions, { map });
+  },
+  180_000,
+);
+
 test('and with bandits and the Exile, who is never there with a Vagabond', () => {
   finish(['eyrie', 'alliance', 'marquise'], { hirelings: ['bandits', 'exile', 'roamers'] });
 }, 180_000);

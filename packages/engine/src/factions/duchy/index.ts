@@ -67,6 +67,7 @@ function summary(g: Game, seat: Seat): DuchySummary {
 export const duchy: FactionModule<Own, DuchyEvent> = {
   id: 'duchy',
   setupOrder: 'H',
+  startsInCorner: true,
   pieces: {
     warrior: { kind: 'warrior', count: 20 },
     [TUNNEL]: { kind: 'token', count: TUNNEL_COUNT },

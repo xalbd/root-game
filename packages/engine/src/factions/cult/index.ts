@@ -49,6 +49,7 @@ function summary(g: Game, seat: Seat): CultSummary {
 export const cult: FactionModule<Own, CultEvent> = {
   id: 'cult',
   setupOrder: 'F',
+  startsInCorner: true,
   pieces: {
     warrior: { kind: 'warrior', count: 25 },
     [gardenName('fox')]: { kind: 'building', count: GARDEN_COUNT },

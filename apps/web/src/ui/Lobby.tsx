@@ -1,4 +1,13 @@
-import { clashIn, MAPS, MAX_PLAYERS, MIN_PLAYERS, OFFERED_FACTIONS, reachCheck, reachOf } from '@root/engine';
+import {
+  clashIn,
+  crowdIn,
+  MAPS,
+  MAX_PLAYERS,
+  MIN_PLAYERS,
+  OFFERED_FACTIONS,
+  reachCheck,
+  reachOf,
+} from '@root/engine';
 import type { RoomState } from '@root/protocol';
 import { type SubmitEvent, useState } from 'react';
 import { factionUi } from '../factions/index.ts';
@@ -142,28 +151,30 @@ function Players({ room }: { room: RoomState }) {
     room.status === 'lobby' &&
     !room.readOnly &&
     (p.id === room.you || p.computer || !p.connected);
+  // So that the button to start stays in sight.
+  const isLong = room.players.length > 4;
   return (
-    <section className="note grid gap-2 p-4">
+    <section className={`note grid px-4 ${isLong ? 'gap-1 py-2.5' : 'gap-2 py-4'}`}>
       <h2 className="text-lg font-semibold">
         Players ({room.players.length} of {SEATS})
       </h2>
       {room.players.length === 0 && <p className="text-sm text-muted">Nobody has joined yet.</p>}
       <ul className="divide-y divide-line">
         {room.players.map((p) => (
-          <li key={p.id} className="flex items-center justify-between gap-3 py-2">
+          <li key={p.id} className={`flex items-center justify-between gap-3 ${isLong ? 'py-0.5' : 'py-2'}`}>
             <span className="flex items-center gap-2">
               {p.faction ? (
                 <PlayerMark faction={p.faction} />
               ) : (
                 <span aria-hidden="true" className="size-8 rounded-full border-2 border-dashed border-edge" />
               )}
-              <span className="leading-tight">
+              <span className={`leading-tight ${isLong ? 'text-sm' : ''}`}>
                 <strong className="font-medium">
                   {p.name}
                   {p.id === room.you && ' (you)'}
                 </strong>
                 <br />
-                <span className="text-sm text-muted">
+                <span className={`text-muted ${isLong ? 'text-xs' : 'text-sm'}`}>
                   {p.faction ? factionUi(p.faction).name : 'No faction yet'}
                 </span>
               </span>
@@ -302,15 +313,20 @@ function Start({ room }: { room: RoomState }) {
   const { status, busy } = useRoom();
   const undecided = room.players.filter((p) => !p.faction);
   const chosen = room.players.flatMap((p) => p.faction ?? []);
-  const isReady = room.players.length >= MIN_PLAYERS && undecided.length === 0;
+  const isFull = room.players.length >= MIN_PLAYERS && undecided.length === 0;
+  const crowd = crowdIn(chosen);
+  const isReady = isFull && !crowd;
   const text =
     room.players.length < MIN_PLAYERS
       ? 'You need someone to play against. Share the link, or let a bot play a faction.'
       : undecided.length > 0
         ? `Waiting for ${list(undecided.map((p) => p.name))} to choose a faction.`
-        : 'Nobody can join after the start. Turn order is random.';
+        : crowd
+          ? 'Change one of the factions that start in a corner to start the game.'
+          : 'Nobody can join after the start. Turn order is random.';
   return (
     <section className="order-2 grid gap-1.5">
+      {crowd && <CrowdedCorners factions={crowd} />}
       {isReady && <ReachWarning factions={chosen} />}
       <button
         type="button"
@@ -322,6 +338,18 @@ function Start({ room }: { room: RoomState }) {
       </button>
       <p className="text-center text-sm text-on-wood">{text}</p>
     </section>
+  );
+}
+
+/** Law 5: then there aren't enough corners on the map. */
+function CrowdedCorners({ factions }: { factions: string[] }) {
+  return (
+    <p role="status" className="rounded-lg border-2 border-ink bg-panel px-4 py-2 text-sm">
+      <strong className="font-semibold">
+        {factions.length} of these factions start in a corner, but the map has only four.
+      </strong>{' '}
+      They are {list(factions.map((id) => `the ${factionUi(id).name}`))}. <LawRef rule="5" />
+    </p>
   );
 }
 
