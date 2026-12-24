@@ -16,9 +16,11 @@ test('on the Mountain, a card opens a closed path for everybody', async ({ meet 
   const sign = cats.map.getByRole('button', { name: /^Closed path between/ }).first();
   await expect(sign).toBeVisible();
   const before = await cats.score('Ann');
+  // The Eyrie may have opened one, if they went first.
+  const closed = await cats.map.locator('[data-closed-path]').count();
   await change(players, () => sign.click());
   for (const p of players) {
-    await expect(p.map.locator('[data-closed-path]')).toHaveCount(5);
+    await expect(p.map.locator('[data-closed-path]')).toHaveCount(closed - 1);
     await expect(p.log).toContainText(/(Ann|You) opened the path between/);
     expect(await p.score('Ann')).toBe(before + 1);
   }
