@@ -239,13 +239,15 @@ function remove(room: Room, by: number, id: number, connected: ReadonlySet<numbe
 function chooseFaction(room: Room, player: Player, faction: FactionId | null): Outcome {
   if (room.session) return refuse('already-started');
   if (faction !== null && !OFFERED_FACTIONS.includes(faction)) return refuse('refused', 'no-such-faction');
-  if (faction !== null && room.players.some((p) => p !== player && p.faction === faction)) {
-    return refuse('refused', 'faction-taken');
-  }
-  return {
-    ok: true,
-    room: { ...room, players: room.players.map((p) => (p === player ? { ...p, faction } : p)) },
-  };
+  const owner =
+    faction === null ? undefined : room.players.find((p) => p !== player && p.faction === faction);
+  // A computer player doesn't mind changing places, but has to have a faction.
+  if (owner && !(owner.computer && player.faction)) return refuse('refused', 'faction-taken');
+  const players = room.players.map((p) => {
+    if (p === player) return { ...p, faction };
+    return p === owner ? { ...p, faction: player.faction } : p;
+  });
+  return { ok: true, room: { ...room, players } };
 }
 
 function addComputer(room: Room, faction: FactionId): Outcome {

@@ -50,15 +50,17 @@ export const goesOn = (o: Option) => !o.subject && !o.to && !o.from && !o.points
 
 /**
  * What a player might do without thinking long: first the kind of action, so that the many moves don't drown out the
- * rest, then one of its options. Points are welcome, stopping early and turmoil are not.
+ * rest, then one of its options. Points are welcome, stopping early and turmoil are not, unless
+ * the player is about to stop.
  */
-export function likelyOption({ options }: Decision, pick: Pick): Option {
+export function likelyOption({ options }: Decision, pick: Pick, isStopping = false): Option {
   const kinds = new Map<string, Option[]>();
   for (const o of onwards(options)) kinds.set(o.action, [...(kinds.get(o.action) ?? []), o]);
   const weighed = [...kinds.values()].map((same) => {
     const best = Math.max(...same.map((o) => o.points ?? 0));
     const stops = same.every((o) => goesOn(o) || o.causesTurmoil);
-    return { same, best, weight: stops ? 1 : 6 + 6 * best };
+    const eager = isStopping && same.every(goesOn) ? 60 : 1;
+    return { same, best, weight: stops ? eager : 6 + 6 * best };
   });
   let at = pick(weighed.reduce((sum, w) => sum + w.weight, 0));
   const chosen = weighed.find((w) => {

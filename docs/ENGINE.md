@@ -201,7 +201,7 @@ Names in *italics* are hooks.
 ## Bots
 
 `decide` in `src/bot` answers for a computer player. It deals out again whatever the seat can't see (`imagine.ts`), tries
-each option on such tables, plays on at random until the turn is over (`choices.ts`), and compares how the seat stands
+each option on such tables, plays on at random until the turn is over (`choices.ts`), once doing much and once stopping soon, and compares how the seat stands
 (`worth.ts`). It never asks which faction it is, so a new faction needs nothing here but a place in
 `test/computer.test.ts`, and `imagined` in its module if it has `secrets`. That test also proves that nothing hidden changes what a bot does.
 

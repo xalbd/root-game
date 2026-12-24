@@ -219,7 +219,9 @@ function Factions({ room }: { room: RoomState }) {
               style={boardColor({ faction: id })}
             >
               <BoardTitle faction={id} name={name} as="h3" narrow isLow={isCrowded} />
-              <div className="parchment grid content-between gap-2 rounded-sm p-3">
+              <div
+                className={`parchment grid content-between rounded-sm ${isCrowded ? 'gap-1 px-3 py-2' : 'gap-2 p-3'}`}
+              >
                 <div className={`grid ${isCrowded ? 'gap-0.5' : 'gap-2'}`}>
                   <div className="flex items-center gap-3">
                     {!isCrowded && <Portrait faction={id} className="size-20 shrink-0" />}
@@ -245,6 +247,17 @@ function Factions({ room }: { room: RoomState }) {
                       onClick={() => send({ type: 'addComputer', faction: id })}
                     >
                       Add a bot
+                    </button>
+                  )}
+                  {me?.faction && owner?.computer && (
+                    <button
+                      type="button"
+                      className="btn"
+                      aria-label={`Swap factions with ${owner.name}`}
+                      disabled={busy || status !== 'live'}
+                      onClick={() => choose(id)}
+                    >
+                      Swap
                     </button>
                   )}
                   {me && (!owner || isMine) && (
