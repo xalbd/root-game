@@ -52,7 +52,10 @@ const reason = (s: Scene, action: string) =>
   s.decision().unavailable.find((u) => u.action === action)?.reason;
 const score = (s: Scene, seat: Seat = 0) => s.state.seats[seat]?.score;
 const warriors = (s: Scene, at: ClearingId, seat: Seat = 0) => warriorsAt(s.g, at, seat);
-const warlord = (s: Scene) => s.state.seats[0]?.champion;
+const warlord = (s: Scene) => {
+  const place = s.view(0).seats[0]?.champions?.[0]?.at;
+  return place?.at === 'clearing' ? place.clearing : null;
+};
 const tokens = (s: Scene, at: ClearingId) => s.state.board[at]?.tokens.map((t) => t.name);
 const summaryOf = (s: Scene) => s.view(null).seats[0]?.summary as HundredsSummary;
 const hoard = (s: Scene) => s.state.seats[0]?.items.map((x) => x.item);

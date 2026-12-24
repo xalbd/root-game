@@ -1,4 +1,5 @@
 import { findCard, getClearing } from './content/index.ts';
+import { championsOf } from './core/champions.ts';
 import type { FactionEvent, GameEvent, PublicEvent } from './core/events.ts';
 import type { BattleSide, FactionModule, Game, Rules } from './core/module.ts';
 import type { BattleView, PieceView, PlayerView, SeatView } from './core/playerView.ts';
@@ -55,6 +56,9 @@ export function viewFor(s: GameState, viewer: Seat | null, rules: Rules = appRul
     clearings,
     ...(ownClearings.length > 0 && { ownClearings }),
     ...(s.forests && { forests: forestsView(s.forests) }),
+    ...(s.camps && {
+      camps: Object.fromEntries(Object.entries(s.camps).map(([id, here]) => [id, { ...here }])),
+    }),
     pawns: { ...s.pawns },
     itemSupply: s.items.map(({ id, item }) => ({ id, item })),
     hand: viewer === null ? [] : [...handOf(g, viewer)],
@@ -122,7 +126,9 @@ function seatView(g: Game, seat: Seat, viewer: Seat | null, clearingsRuled: numb
     score: st.score,
     victory: st.victory,
     supply: { ...st.supply },
-    ...(module.champion && { champion: { name: module.champion, at: st.champion ?? null } }),
+    ...(module.champions && {
+      champions: module.champions.names.map((name) => ({ name, at: championsOf(st, module)[name] ?? null })),
+    }),
     boxed: st.boxed,
     ...(st.boxes && {
       boxes: Object.fromEntries(Object.entries(st.boxes).map(([box, kept]) => [box, { ...kept }])),
@@ -239,6 +245,7 @@ export function redactEvent(
     case 'startingClearing':
     case 'piecesPlaced':
     case 'forestsFilled':
+    case 'warriorsCamped':
     case 'tokenTurned':
     case 'piecesMoved':
     case 'piecesRemoved':

@@ -1,6 +1,7 @@
 import type { Option, RuleChange } from '../core/decisions.ts';
-import type { Ctx, Game } from '../core/module.ts';
-import type { ClearingId, Json, Seat } from '../core/types.ts';
+import { type Ctx, clearingAt, type Game } from '../core/module.ts';
+import type { ClearingId, Json, Location, Seat } from '../core/types.ts';
+import { banishable } from './hits.ts';
 import { first } from './hooks.ts';
 import { forecastFor, newBattle } from './inBattle.ts';
 import { inClearing, movePieces } from './pieces.ts';
@@ -9,7 +10,6 @@ import {
   clearingsFor,
   clearingsOf,
   enemiesOf,
-  followersAt,
   hasPawnAt,
   hiredAt,
   isPresent,
@@ -49,19 +49,30 @@ export function plainMoves(g: Game, seat: Seat, from?: (at: ClearingId) => boole
     );
 }
 
-/** What moving any number of this seat's warriors does to who rules. */
-export function ruleAfter(g: Game, seat: Seat, origin: ClearingId, to: ClearingId): Pick<Option, 'rule'> {
-  const changes = (at: ClearingId, sign: 1 | -1): RuleChange[] => {
+/**
+ * What moving any number of this seat's warriors, up to `most`, does to who rules. A forest has no ruler, so only the
+ * other end counts.
+ */
+export function ruleAfter(
+  g: Game,
+  seat: Seat,
+  from: ClearingId | Location,
+  to: ClearingId | Location,
+  most = typeof from === 'string' ? warriorsAt(g, from, seat) : 0,
+): Pick<Option, 'rule'> {
+  const changes = (place: ClearingId | Location, sign: 1 | -1): RuleChange[] => {
+    const at = typeof place === 'string' ? place : clearingAt(place);
+    if (at === null) return [];
     const found: RuleChange[] = [];
     let before = rulerOf(g, at);
-    for (let n = 1; n <= warriorsAt(g, origin, seat); n++) {
+    for (let n = 1; n <= most; n++) {
       const ruler = rulerOf(g, at, { seat, count: sign * n });
       if (ruler !== before) found.push({ at, from: n, ruler });
       before = ruler;
     }
     return found;
   };
-  const rule = [...changes(origin, -1), ...changes(to, 1)];
+  const rule = [...changes(from, -1), ...changes(to, 1)];
   return rule.length > 0 ? { rule } : {};
 }
 
@@ -109,7 +120,9 @@ export function takeBattle(c: Ctx, seat: Seat, o: Option) {
 /** Law 17.6.1.1: a battle that sends the defender's warriors away, wherever there are any to send. */
 export const banishOptions = (g: Game, seat: Seat, where: (at: ClearingId) => boolean): Option[] =>
   battleOptions(g, seat, where).flatMap((o) =>
-    o.to?.at === 'clearing' && o.target !== undefined && followersAt(g, o.to.clearing, o.target) > 0
+    o.to?.at === 'clearing' &&
+    o.target !== undefined &&
+    banishable(g, { at: o.to.clearing, defender: o.target }).length > 0
       ? [
           {
             ...o,

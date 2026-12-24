@@ -8,7 +8,7 @@ import {
   clearingsOf,
   enemiesOf,
   inSupply,
-  removableAt,
+  replaceableAt,
   suitsOf,
   whatForbidsPlacing,
 } from '../../rules/queries.ts';
@@ -89,7 +89,7 @@ function replacements(g: Game, seat: Seat, what: 'convert' | 'sanctify'): Option
     .filter((at) => isOutcast(g, seat, at) && whatForbidsPlacing(g, seat, at) === null)
     .flatMap((at) =>
       enemiesOf(g, seat).flatMap((target) =>
-        removableAt(g, at, target)
+        replaceableAt(g, at, target)
           .filter((p) => p.kind === kind)
           .map(
             (p): Option => ({

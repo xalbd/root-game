@@ -360,7 +360,7 @@ describe('law 17.6.1.1: banish', () => {
     ).answer('banish:c6:1');
     both.answer(both.options()[0] as string);
     expect(warriors(both, 'c6', 1)).toBe(1);
-    expect(both.state.seats[1]?.champion).toBe('c6');
+    expect(both.view(1).seats[1]?.champions?.[0]?.at).toEqual({ at: 'clearing', clearing: 'c6' });
   });
   test('law 8.2.6: whoever is banished pays for Outrage', () => {
     const s = banish(

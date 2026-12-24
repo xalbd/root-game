@@ -6,6 +6,7 @@ import {
   type Ctx,
   type Decision,
   type FactionId,
+  type ForestId,
   type FrameHandler,
   type GameEvent,
   type GameState,
@@ -122,12 +123,25 @@ export function put(s: GameState, seat: Seat, name: string, at: ClearingId, coun
     return;
   }
   st.supply[name] = (st.supply[name] ?? 0) - count;
-  if (stubRules.factions[st.faction]?.champion === name) st.champion = at;
+  if (stubRules.factions[st.faction]?.champions?.names.includes(name))
+    st.champions = { ...st.champions, [name]: { at: 'clearing', clearing: at } };
   if (kind === 'warrior') c.warriors[seat] = (c.warriors[seat] ?? 0) + count;
   else {
     const list = kind === 'building' ? c.buildings : c.tokens;
     for (let i = 0; i < count; i++) list.push({ seat, name });
   }
+}
+
+/** Puts warriors in a forest, without any rule. */
+export function camp(s: GameState, seat: Seat, name: string, forest: ForestId, count = 1) {
+  const st = s.seats[seat];
+  if (!st) throw new Error(`no seat ${seat}`);
+  st.supply[name] = (st.supply[name] ?? 0) - count;
+  if (name !== 'warrior') st.champions = { ...st.champions, [name]: { at: 'forest', forest } };
+  s.camps ??= {};
+  s.camps[forest] ??= {};
+  const here = s.camps[forest] as Record<Seat, number>;
+  here[seat] = (here[seat] ?? 0) + count;
 }
 
 /** Takes cards out of the deck. */

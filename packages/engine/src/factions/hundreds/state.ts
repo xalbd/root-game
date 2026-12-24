@@ -1,9 +1,9 @@
 import type { FactionEvent } from '../../core/events.ts';
-import type { Ctx, Game } from '../../core/module.ts';
+import { type Ctx, clearingAt, type Game } from '../../core/module.ts';
 import type { ClearingId, HeldItem, Seat, Suit } from '../../core/types.ts';
 import { seatOf } from '../../rules/hooks.ts';
-import { hiredBy, isEnemy, isPresent, piecesAt, tokensAt } from '../../rules/queries.ts';
-import { MOB, type Mood, STRENGTH, type Track, trackOf } from './board.ts';
+import { championAt, hiredBy, isEnemy, isPresent, piecesAt, tokensAt } from '../../rules/queries.ts';
+import { MOB, type Mood, STRENGTH, type Track, trackOf, WARLORD } from './board.ts';
 
 /** `looting` is set during a battle in which they loot the defender (Law 14.2.5). */
 export type Own = { mood: Mood; looting: Seat | null };
@@ -24,7 +24,10 @@ export const hoardOf = (g: Game, seat: Seat, track: Track): HeldItem[] =>
 export const strengthOf = (g: Game, seat: Seat, track: Track): number =>
   STRENGTH[hoardOf(g, seat, track).length] ?? 4;
 
-export const warlordAt = (g: Game, seat: Seat): ClearingId | null => seatOf(g, seat).champion ?? null;
+export function warlordAt(g: Game, seat: Seat): ClearingId | null {
+  const place = championAt(g, seat, WARLORD);
+  return place && clearingAt(place);
+}
 export const hasMob = (g: Game, seat: Seat, at: ClearingId): boolean => tokensAt(g, at, seat, MOB) > 0;
 
 /** Pieces of all enemies here, pawns too. Hired warriors count as one's own (FAQ on 14.6.2). */

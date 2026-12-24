@@ -67,6 +67,17 @@ export {
   WAYSTATIONS,
   wayType,
 } from './factions/keepers/index.ts';
+export {
+  ACCLAIM,
+  CAPTAIN_IDS,
+  CAPTAINS,
+  type Captain,
+  DEEDS,
+  type Deed,
+  isCaptain,
+  type KnavesEvent,
+  type KnavesSummary,
+} from './factions/knaves/index.ts';
 export { TRACKS as MARQUISE_TRACKS } from './factions/marquise/board.ts';
 export type { MarquiseSummary } from './factions/marquise/index.ts';
 export {
@@ -80,7 +91,7 @@ export {
 } from './factions/riverfolk/index.ts';
 export { CHARACTERS, POINTS_FOR_AIDING_ALLY, STEPS } from './factions/vagabond/board.ts';
 export type { Character, Relationship, VagabondEvent, VagabondSummary } from './factions/vagabond/index.ts';
-export { MAX_PLAYERS, MIN_PLAYERS, RULES_VERSION, rules, SCHEMA, setUp } from './game.ts';
+export { clashIn, MAX_PLAYERS, MIN_PLAYERS, RULES_VERSION, rules, SCHEMA, setUp } from './game.ts';
 export { reachCheck, reachOf } from './reach.ts';
 export { ASKED_ANYWAY, HAND_LIMIT } from './rules/cards.ts';
 export { newGame, type Setup } from './rules/setup.ts';

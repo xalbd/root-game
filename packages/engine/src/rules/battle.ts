@@ -1,6 +1,7 @@
 import { getCard } from '../content/index.ts';
 import type { Option } from '../core/decisions.ts';
-import type { Battle, Ctx, FrameHandler, SideName } from '../core/module.ts';
+import type { RemovedGroup } from '../core/events.ts';
+import type { Battle, Ctx, Fled, FrameHandler, SideName } from '../core/module.ts';
 import type { Frame, Seat } from '../core/types.ts';
 import { askWhereTo, banish } from './banish.ts';
 import { answerBattleAction, askForBattleAction } from './battleActions.ts';
@@ -22,7 +23,7 @@ import {
   totalHits,
   whatStopsRolled,
 } from './inBattle.ts';
-import { removePieces } from './pieces.ts';
+import { inClearing, movePieces, removePieces } from './pieces.ts';
 import { suitsOf } from './queries.ts';
 import { runTriggers } from './triggers.ts';
 
@@ -85,6 +86,8 @@ export const battle: FrameHandler = {
       case 'battle.hits':
         b.chosen[d.seat === b.attacker ? 'attacker' : 'defender'] = param as Record<string, number>;
         return;
+      case 'battle.flee':
+        return flee(b, d.seat, o);
       case 'battle.banish':
         c.goto('end');
         return banish(c, b, o);
@@ -218,6 +221,10 @@ function takeHits(c: Ctx, b: Battle, next: string) {
   if (asked) return;
 
   const lost = SIDES.map((side) => ({ side, ...losses(c, b, side, taken[side]) }));
+  // Law 17.6.1.1: whoever is banished moves, in the next step.
+  const hit = lost.filter((l) => !b.banishes || l.side === 'attacker').flatMap((l) => l.pieces);
+
+  if (divert(c, b, hit)) return;
   for (const { side, items } of lost) {
     for (const [key, n] of Object.entries(taken[side])) {
       b.sides[side].taken[key] = (b.sides[side].taken[key] ?? 0) + n;
@@ -226,8 +233,71 @@ function takeHits(c: Ctx, b: Battle, next: string) {
   }
   b.incoming = { attacker: 0, defender: 0 };
   b.chosen = {};
+  const { fled = [] } = b;
+  const pieces = withoutFled(hit, fled);
+  delete b.fled;
   c.goto(next);
-  // Law 17.6.1.1: whoever is banished moves, in the next step.
-  const pieces = lost.filter((l) => !b.banishes || l.side === 'attacker').flatMap((l) => l.pieces);
   if (pieces.length > 0) removePieces(c, 'battle', pieces);
+  for (const { seat, name, to, by } of fled) {
+    const named = name === 'warrior' ? {} : { name };
+    movePieces(c, {
+      actor: by,
+      from: inClearing(b.at),
+      to: { at: 'forest', forest: to },
+      pieces: [{ seat, kind: 'warrior', ...named, count: 1 }],
+    });
+  }
 }
+
+/** Hits that something turns into a move to a forest (Law 18.2.6, 18.5.1.4.4). Returns whether somebody was asked. */
+function divert(c: Ctx, b: Battle, lost: RemovedGroup[]): boolean {
+  for (;;) {
+    const next = nextDiversion(c, b, withoutFled(lost, b.fled ?? []));
+    if (!next) return false;
+    const { by, lawRef, prompt, label, ways } = next;
+    const [only, another] = ways;
+    if (only && !another) {
+      b.fled = [...(b.fled ?? []), { ...only, by }];
+      continue;
+    }
+    c.ask({
+      seat: by,
+      kind: 'battle.flee',
+      lawRef,
+      prompt,
+      options: ways.map(
+        ({ seat, name, to }): Option => ({
+          id: `flee:${seat}:${name}:${to}`,
+          action: 'flee',
+          label,
+          subject:
+            name === 'warrior' ? { type: 'warrior', seat } : { type: 'piece', seat, kind: 'warrior', name },
+          from: inClearing(b.at),
+          to: { at: 'forest', forest: to },
+        }),
+      ),
+      unavailable: [],
+    });
+    return true;
+  }
+}
+function nextDiversion(c: Ctx, b: Battle, lost: RemovedGroup[]) {
+  for (const { hooks, self } of allSources(c)) {
+    const found = hooks.divertsHits?.(c, self, b, lost);
+    if (found && found.ways.length > 0) return { ...found, by: self.seat };
+  }
+  return null;
+}
+function flee(b: Battle, by: Seat, o: Option) {
+  const { subject, to } = o;
+  if ((subject?.type !== 'warrior' && subject?.type !== 'piece') || to?.at !== 'forest')
+    throw new Error(`${o.id} is no way out`);
+  const name = subject.type === 'piece' ? subject.name : 'warrior';
+  b.fled = [...(b.fled ?? []), { seat: subject.seat, name, to: to.forest, by }];
+}
+/** What is still to be removed when these go into a forest instead. */
+const withoutFled = (lost: RemovedGroup[], fled: Fled[]): RemovedGroup[] =>
+  lost.flatMap((p) => {
+    const count = p.count - fled.filter((x) => x.seat === p.seat && x.name === p.name).length;
+    return count > 0 ? [{ ...p, count }] : [];
+  });

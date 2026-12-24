@@ -75,7 +75,7 @@ export const hundreds: FactionModule<Own, HundredsEvent> = {
     [STRONGHOLD]: { kind: 'building', count: 6 },
     [MOB]: { kind: 'token', count: 5 },
   },
-  champion: WARLORD, // 14.2.2
+  champions: { names: [WARLORD], staysPut: true }, // 14.2.2
   keepsItems: true, // 14.2.4
   initial: () => ({ mood: 'stubborn', looting: null }), // 14.3.4
   setup: 'hundreds.setup',

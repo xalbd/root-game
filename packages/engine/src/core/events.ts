@@ -56,6 +56,8 @@ export type GameEvent =
   | ({ type: 'piecesPlaced'; at: ClearingId } & PieceGroup)
   /** Tokens put into forests, one for each (Law 15.3.1). */
   | { type: 'forestsFilled'; seat: Seat; tokens: { name: string; forest: ForestId }[] }
+  /** Warriors placed in a forest, or removed from it if `count` is negative (Law 18.2.4). */
+  | { type: 'warriorsCamped'; seat: Seat; name: string; forest: ForestId; count: number }
   /** A token shows its other side, which has a name of its own. The two sides trade places with the supply. */
   | { type: 'tokenTurned'; seat: Seat; at: Location; from: string; to: string }
   /** `actor` takes the move. The pieces' owner may differ, if the actor forces them along (Law 1.5.5). */

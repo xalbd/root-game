@@ -1,3 +1,4 @@
+import { championsOf } from './champions.ts';
 import type { GameEvent } from './events.ts';
 import type { Rules } from './module.ts';
 import type { CardId, ClearingId, GameState, ItemPiece, ItemZone, Location, Seat, Zone } from './types.ts';
@@ -33,7 +34,7 @@ export function evolve(rules: Rules, s: GameState, e: GameEvent): void {
     case 'piecesPlaced':
       addToSupply(s, e.seat, e.name, -e.count);
       addPieces(s, e.at, e, e.count);
-      trackChampion(rules, s, e, e.at);
+      trackChampion(rules, s, e, { at: 'clearing', clearing: e.at });
       return;
     case 'forestsFilled':
       for (const { name, forest } of e.tokens) {
@@ -41,6 +42,13 @@ export function evolve(rules: Rules, s: GameState, e: GameEvent): void {
         addTokens(s, { at: 'forest', forest }, e.seat, name, 1);
       }
       return;
+    case 'warriorsCamped': {
+      const forest = { at: 'forest', forest: e.forest } as const;
+      addToSupply(s, e.seat, e.name, -e.count);
+      addWarriors(s, forest, e.seat, e.count);
+      trackChampion(rules, s, e, e.count > 0 ? forest : null);
+      return;
+    }
     case 'tokenTurned':
       addTokens(s, e.at, e.seat, e.from, -1);
       addToSupply(s, e.seat, e.from, 1);
@@ -49,7 +57,7 @@ export function evolve(rules: Rules, s: GameState, e: GameEvent): void {
       return;
     case 'piecesMoved':
       movePieces(s, e);
-      for (const p of e.pieces) if (p.kind === 'warrior') trackChampion(rules, s, p, clearingOf(e.to));
+      for (const p of e.pieces) if (p.kind === 'warrior') trackChampion(rules, s, p, e.to);
       return;
     case 'piecesRemoved':
       for (const p of e.pieces) {
@@ -149,10 +157,14 @@ function trackChampion(
   rules: Rules,
   s: GameState,
   { seat, name }: { seat: Seat; name?: string },
-  at: ClearingId | null,
+  at: Location | null,
 ) {
   const st = seatState(s, seat);
-  if (name !== undefined && rules.factions[st.faction]?.champion === name) st.champion = at;
+  const module = rules.factions[st.faction];
+  if (name === undefined || !module?.champions?.names.includes(name)) return;
+  const { [name]: _, ...others } = championsOf(st, module);
+  st.champions = at ? { ...others, [name]: at } : others;
+  delete st.champion;
 }
 function clearing(s: GameState, at: ClearingId) {
   const c = s.board[at];
@@ -206,7 +218,7 @@ function addPieces(
   p: { seat: Seat; kind: string; name: string },
   delta: number,
 ) {
-  if (p.kind === 'warrior') return addWarriors(s, at, p.seat, delta);
+  if (p.kind === 'warrior') return addWarriors(s, { at: 'clearing', clearing: at }, p.seat, delta);
   const c = clearing(s, at);
   addTo(p.kind === 'building' ? c.buildings : c.tokens, p.seat, p.name, delta);
 }
@@ -225,10 +237,10 @@ function addTo(list: { seat: Seat; name: string }[], seat: Seat, name: string, d
   }
 }
 
-function addWarriors(s: GameState, at: ClearingId, seat: Seat, delta: number) {
-  const { warriors } = clearing(s, at);
+function addWarriors(s: GameState, at: Location, seat: Seat, delta: number) {
+  const warriors = warriorsIn(s, at);
   const count = (warriors[seat] ?? 0) + delta;
-  if (count < 0) throw new Error(`seat ${seat} has no such warriors in ${at}`);
+  if (count < 0) throw new Error(`seat ${seat} has no such warriors there`);
   if (count === 0) delete warriors[seat];
   else warriors[seat] = count;
 }
@@ -240,14 +252,16 @@ function movePieces(s: GameState, { from, to, pieces }: Extract<GameEvent, { typ
       addTokens(s, from, p.seat, p.name ?? '', -p.count);
       addTokens(s, to, p.seat, p.name ?? '', p.count);
     } else {
-      addWarriors(s, clearingOf(from), p.seat, -p.count);
-      addWarriors(s, clearingOf(to), p.seat, p.count);
+      addWarriors(s, from, p.seat, -p.count);
+      addWarriors(s, to, p.seat, p.count);
     }
   }
 }
-function clearingOf(l: Location): ClearingId {
-  if (l.at !== 'clearing') throw new Error('warriors only move between clearings');
-  return l.clearing;
+function warriorsIn(s: GameState, l: Location): Record<Seat, number> {
+  if (l.at === 'clearing') return clearing(s, l.clearing).warriors;
+  s.camps ??= {};
+  s.camps[l.forest] ??= {};
+  return s.camps[l.forest] as Record<Seat, number>;
 }
 
 function ruinItems(s: GameState, at: ClearingId): ItemPiece[] {
