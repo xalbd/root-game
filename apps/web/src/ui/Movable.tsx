@@ -225,11 +225,17 @@ export function Foe({
           )}
         </g>
       )}
-      {dropping && canFight && (
-        <g data-can-fight="" transform="translate(17 -19)">
-          <Swords r={15} fill={color} />
-        </g>
-      )}
+    </g>
+  );
+}
+
+/** Crossed swords on pieces that what is held can battle. To be drawn above all pieces, or a neighbour would hide them. */
+export function FoeBadge({ seat, at }: { seat: Seat; at: Thing }) {
+  const drop = useDrop(foeSpot(at, seat));
+  if (!useCanFight(foeSpot(at, seat))) return null;
+  return (
+    <g {...drop} data-can-fight="" transform="translate(17 -19)">
+      <Swords r={15} fill={drop['data-dropping'] === 'over' ? '#1c1c1c' : 'var(--color-can)'} />
     </g>
   );
 }
