@@ -41,6 +41,7 @@ function summary(g: Game, seat: Seat): MarquiseSummary {
 export const marquise: FactionModule = {
   id: 'marquise',
   setupOrder: 'A',
+  startsInCorner: true,
   pieces: {
     warrior: { kind: 'warrior', count: 25 },
     wood: { kind: 'token', count: 8 },

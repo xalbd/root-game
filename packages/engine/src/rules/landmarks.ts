@@ -38,7 +38,9 @@ export const landmarkSetup: FrameHandler = {
   enter(c, f) {
     if (f.step === 'deal') {
       const { count, from } = f.data as unknown as LandmarkChoice;
-      const dealt = c.shuffle(from.filter((id) => (PLACES[id]?.(c) ?? []).length > 0)).slice(0, count);
+      const placed = (c.s.terrain?.landmarks ?? []).map((x) => x.id); // 25.5.1.2
+      const left = from.filter((id) => !placed.includes(id) && (PLACES[id]?.(c) ?? []).length > 0);
+      const dealt = c.shuffle(left).slice(0, count);
       c.goto('place', { left: dealt, seat: c.s.seats.length - 1 } satisfies Deal);
       c.emit({ type: 'landmarksDealt', dealt });
       return;

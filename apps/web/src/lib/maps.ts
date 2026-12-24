@@ -11,7 +11,7 @@ export const MAP_INTROS: Record<string, { text: string; law: string }> = {
     law: '25.4',
   },
   marsh: {
-    text: 'Three clearings are flooded, others in every game. Only paths are left of them.',
+    text: 'Three clearings are flooded, others in every game. Only paths are left of them. With five or more players nothing is flooded, and Mousehold, Foxburrow and Rabbittown lie there.',
     law: '25.5',
   },
   gorge: {

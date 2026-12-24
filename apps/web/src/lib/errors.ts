@@ -20,6 +20,8 @@ const REFUSED: Record<string, string> = {
   stale: 'The game changed just before you chose. Look again, then choose.',
   'not-your-decision': 'The game has moved on, so that choice is no longer yours to make.',
   'faction-taken': 'Somebody else has just chosen that faction.',
+  'corners-taken':
+    'The map has four corners, so at most four of the factions can be ones that start in a corner.',
   'faction-clash': "That faction can't be in the same game as one that is already chosen.",
   'faction-missing': 'Everyone has to choose a faction before the game can start.',
   'no-such-faction': "That faction can't be played yet.",

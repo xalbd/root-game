@@ -1,4 +1,4 @@
-import type { ClearingId, MapInfo, Suit, Terrain } from '../core/types.ts';
+import type { ClearingId, LandmarkId, MapInfo, Suit, Terrain } from '../core/types.ts';
 import { getMap } from './index.ts';
 import { getLandmark } from './landmarks.ts';
 import { FLOODS, marsh, RUIN_NUMBERS } from './maps/marsh.ts';
@@ -45,7 +45,7 @@ function withMarkers(printed: MapInfo, terrain: Terrain): MapInfo {
   };
   const all = landmarksOn({ landmarks, ...(ferry && { ferry }), ...(tower && { tower }) });
   if (all.length > 0) map.landmarks = all;
-  return flooded.length > 0 ? flood(map, flooded) : map;
+  return printed.id === marsh.id ? flood(map, flooded) : map;
 }
 
 /** Law 25.5.2: such a clearing is none any more, and what its paths still link is next to each other. */
@@ -93,14 +93,33 @@ function flood(map: MapInfo, flooded: ClearingId[]): MapInfo {
 }
 const RUINS_WITH_NUMBERS = 2;
 
+/** From this many players on, landmarks lie where the Marsh would be flooded (Law 25.5.1.2). */
+const CROWD = 5;
+const MARSH_LANDMARKS: { id: LandmarkId; suit: Suit }[] = [
+  { id: 'mousehold', suit: 'mouse' },
+  { id: 'foxburrow', suit: 'fox' },
+  { id: 'rabbittown', suit: 'rabbit' },
+];
 /** What is dealt or placed on the map before a game (Law 19.1, 25). Undefined for a map with nothing to place. */
-export function dealTerrain(map: MapInfo, shuffle: <T>(list: T[]) => T[]): Terrain | undefined {
+export function dealTerrain(
+  map: MapInfo,
+  players: number,
+  shuffle: <T>(list: T[]) => T[],
+): Terrain | undefined {
   if (!map.dealsSuits) return undefined;
-  const flooded = map.id === marsh.id ? FLOODS.map(({ choices }) => shuffle([...choices])[0] as string) : [];
-  const places = map.clearings.map((c) => c.id).filter((id) => !flooded.includes(id));
+  const special = map.id === marsh.id ? FLOODS.map(({ choices }) => shuffle([...choices])[0] as string) : [];
+  const flooded = players < CROWD ? special : [];
+  const landmarks = flooded === special ? [] : shuffle(MARSH_LANDMARKS).slice(0, special.length);
+  const places = map.clearings.map((c) => c.id).filter((id) => !special.includes(id));
   const markers = shuffle(SUITS.flatMap((suit) => Array<Suit>(places.length / SUITS.length).fill(suit)));
   return {
-    suits: Object.fromEntries(places.map((id, i) => [id, markers[i] as Suit])),
+    suits: Object.fromEntries([
+      ...places.map((id, i) => [id, markers[i] as Suit]),
+      ...landmarks.map(({ suit }, i) => [special[i], suit]),
+    ]),
+    ...(landmarks.length > 0 && {
+      landmarks: landmarks.map(({ id }, i) => ({ id, at: special[i] as string })),
+    }),
     ...(flooded.length > 0 && { flooded }),
     ...(map.ferry && { ferry: map.ferry }),
   };

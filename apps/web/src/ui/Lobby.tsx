@@ -1,4 +1,13 @@
-import { clashIn, MAPS, MAX_PLAYERS, MIN_PLAYERS, OFFERED_FACTIONS, reachCheck, reachOf } from '@root/engine';
+import {
+  clashIn,
+  crowdIn,
+  MAPS,
+  MAX_PLAYERS,
+  MIN_PLAYERS,
+  OFFERED_FACTIONS,
+  reachCheck,
+  reachOf,
+} from '@root/engine';
 import type { RoomState } from '@root/protocol';
 import { type SubmitEvent, useState } from 'react';
 import { factionUi } from '../factions/index.ts';
@@ -302,15 +311,20 @@ function Start({ room }: { room: RoomState }) {
   const { status, busy } = useRoom();
   const undecided = room.players.filter((p) => !p.faction);
   const chosen = room.players.flatMap((p) => p.faction ?? []);
-  const isReady = room.players.length >= MIN_PLAYERS && undecided.length === 0;
+  const isFull = room.players.length >= MIN_PLAYERS && undecided.length === 0;
+  const crowd = crowdIn(chosen);
+  const isReady = isFull && !crowd;
   const text =
     room.players.length < MIN_PLAYERS
       ? 'You need someone to play against. Share the link, or let a bot play a faction.'
       : undecided.length > 0
         ? `Waiting for ${list(undecided.map((p) => p.name))} to choose a faction.`
-        : 'Nobody can join after the start. Turn order is random.';
+        : crowd
+          ? 'Change one of the factions that start in a corner to start the game.'
+          : 'Nobody can join after the start. Turn order is random.';
   return (
     <section className="order-2 grid gap-1.5">
+      {crowd && <CrowdedCorners factions={crowd} />}
       {isReady && <ReachWarning factions={chosen} />}
       <button
         type="button"
@@ -322,6 +336,18 @@ function Start({ room }: { room: RoomState }) {
       </button>
       <p className="text-center text-sm text-on-wood">{text}</p>
     </section>
+  );
+}
+
+/** Law 5: then there aren't enough corners on the map. */
+function CrowdedCorners({ factions }: { factions: string[] }) {
+  return (
+    <p role="status" className="rounded-lg border-2 border-ink bg-panel px-4 py-2 text-sm">
+      <strong className="font-semibold">
+        {factions.length} of these factions start in a corner, but the map has only four.
+      </strong>{' '}
+      They are {list(factions.map((id) => `the ${factionUi(id).name}`))}. <LawRef rule="5" />
+    </p>
   );
 }
 

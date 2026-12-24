@@ -108,6 +108,8 @@ export { CHARACTERS, POINTS_FOR_AIDING_ALLY, STEPS } from './factions/vagabond/b
 export type { Character, Relationship, VagabondEvent, VagabondSummary } from './factions/vagabond/index.ts';
 export {
   clashIn,
+  crowdIn,
+  MAX_IN_CORNERS,
   MAX_PLAYERS,
   MIN_PLAYERS,
   OFFERED_HIRELINGS,

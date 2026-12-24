@@ -17,7 +17,7 @@ const REACH: Record<FactionId, number> = {
   knaves: 4,
 };
 /** The least recommended total, by number of players. */
-const NEEDED: Record<number, number> = { 2: 17, 3: 18, 4: 21 };
+const NEEDED: Record<number, number> = { 2: 17, 3: 18, 4: 21, 5: 25, 6: 28 };
 
 export const reachOf = (faction: FactionId): number => REACH[faction] ?? 0;
 

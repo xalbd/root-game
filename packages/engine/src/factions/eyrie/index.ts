@@ -59,6 +59,7 @@ function summary(g: Game, seat: Seat): EyrieSummary {
 export const eyrie: FactionModule<Own, EyrieEvent> = {
   id: 'eyrie',
   setupOrder: 'B',
+  startsInCorner: true,
   pieces: { warrior: { kind: 'warrior', count: 20 }, roost: { kind: 'building', count: 7 } },
   piles: { recruit: 'all', move: 'all', battle: 'all', build: 'all' },
   initial,

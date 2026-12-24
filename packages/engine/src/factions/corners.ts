@@ -18,7 +18,10 @@ export function garrison(c: Ctx, seat: Seat, places: ClearingId[], each: number)
 
 export function startingCorners(g: Game, seat: Seat): ClearingId[] {
   const homes = g.s.seats.flatMap((s) => s.home ?? []);
-  const free = openCorners(g, seat).filter((at) => !homes.includes(at));
+  const isFree = (at: ClearingId) => !homes.includes(at);
+  const open = openCorners(g, seat).filter(isFree);
+  // If the only corners left are closed to them, they start in one of them all the same.
+  const free = open.length > 0 ? open : cornersOf(g).filter(isFree);
   const opposite = free.filter((at) => homes.includes(oppositeOf(g, at) ?? ''));
   return opposite.length > 0 ? opposite : free;
 }

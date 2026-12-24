@@ -46,6 +46,7 @@ const summary = (g: Game, seat: Seat): CouncilSummary => ({
 export const council: FactionModule<Own, CouncilEvent> = {
   id: 'council',
   setupOrder: 'M',
+  startsInCorner: true,
   pieces: {
     warrior: { kind: 'warrior', count: 20 },
     [CLOSED]: { kind: 'token', count: ASSEMBLY_COUNT },
