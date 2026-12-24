@@ -1,8 +1,10 @@
-import { MAPS, mapFor } from '@root/engine';
+import { type LandmarkId, MAPS, mapFor } from '@root/engine';
 import { expect, test } from 'vitest';
 import {
+  CLEARING,
   distanceToClearing,
   distanceToShield,
+  LABEL_HEIGHT,
   layoutFor,
   type Point,
   SIGN,
@@ -51,4 +53,19 @@ test.each(BOARDS)('a pawn beside relics on the $name map is in sight', (map) => 
           .soft(distanceToClearing(p, layout.at(c.id)), `${tokens.length} in ${forest.id}`)
           .toBeGreaterThan(12);
     }
+});
+
+test('the Lost City leaves the signs of all three suits in sight, and others leave room for one more suit', () => {
+  const placed = (id: LandmarkId) => {
+    const map = mapFor('winter', { suits: {}, landmarks: [{ id, at: 'c6' }] });
+    const layout = layoutFor(map, false);
+    const [spot] = landmarkSpots(map, layout);
+    if (!spot) throw new Error(`${id} isn't drawn`);
+    const c = layout.at('c6');
+    const top = c.y - CLEARING.height / 2;
+    return { left: spot.x - spot.width / 2 - c.x, gap: top - spot.y - spot.height / 2 };
+  };
+  expect(placed('lostcity').gap).toBeGreaterThan(LABEL_HEIGHT / 2 - 5);
+  for (const id of ['mousehold', 'foxburrow', 'rabbittown'] as const)
+    expect(placed(id).left, id).toBeGreaterThanOrEqual(-6);
 });

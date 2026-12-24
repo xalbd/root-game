@@ -1289,5 +1289,8 @@ body:has([data-held]) .group\/tip > .board-tip {
   transition: transform 0.6s ease-in-out;
 }
 .landmark-cut {
-  filter: drop-shadow(0 0 1.5px #fff) drop-shadow(0 0 1px #fff) drop-shadow(0 2px 1px #0006);
+  /* A white edge and a dark line around it, or a red one is lost among red trees and a black one in the forest. */
+  filter: drop-shadow(1px 0 0 #fff) drop-shadow(-1px 0 0 #fff) drop-shadow(0 1px 0 #fff)
+    drop-shadow(0 -1px 0 #fff) drop-shadow(1px 0 0 #1c1c1c) drop-shadow(-1px 0 0 #1c1c1c)
+    drop-shadow(0 1px 0 #1c1c1c) drop-shadow(0 -1px 0 #1c1c1c) drop-shadow(0 2px 1px #0006);
 }
