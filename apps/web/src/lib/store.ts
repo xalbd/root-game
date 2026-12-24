@@ -8,6 +8,7 @@ import { errorText, REJOIN_GONE, rejoinEndText } from './errors.ts';
 import { spliceLog } from './log.ts';
 import { playerName } from './names.ts';
 import { watchForNewVersion } from './newVersion.ts';
+import { withNamedLabels } from './prompt.ts';
 import {
   forgetPending,
   forgetToken,
@@ -129,7 +130,7 @@ export function receive(code: string, m: ServerMessage) {
       promotePending(code, usedPending);
       [usedToken, usedPending] = [usedPending, null];
     }
-    set({ room: m, log: next, busy: false, ...(newDecision ? { draft: emptyDraft } : {}) });
+    set({ room: withNamedLabels(m), log: next, busy: false, ...(newDecision ? { draft: emptyDraft } : {}) });
     return;
   }
   if (m.type === 'past') {

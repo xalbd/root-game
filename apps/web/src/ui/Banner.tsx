@@ -1,4 +1,4 @@
-import type { PlayerView, SeatView } from '@root/engine';
+import type { HirelingId, PlayerView, SeatView } from '@root/engine';
 import { useEffect } from 'react';
 import { clearTurn, tellTurn } from '../lib/notify.ts';
 import type { Headline } from '../lib/waiting.ts';
@@ -7,6 +7,7 @@ import { HowToPlayButton } from './HowToPlay.tsx';
 import { LawRef } from './LawRef.tsx';
 import { PlayerMark } from './PlayerMark.tsx';
 import { WithPlaces } from './WithPlaces.tsx';
+import { WoodenIcon } from './Wooden.tsx';
 
 /** Says how things stand on the browser's tab, and in a notification. */
 export function useTabTitle({ tone, title, tab }: Headline, isAnswered = false) {
@@ -29,11 +30,14 @@ export function Banner({
   headline,
   turn,
   who,
+  hireling,
 }: {
   headline: Headline;
   turn: PlayerView['turn'] | null;
   /** Whose turn it is, unless it is over or hasn't begun. */
   who: SeatView | null;
+  /** The one that acts now. */
+  hireling?: HirelingId | undefined;
 }) {
   const { tone, title, detail, lawRef } = headline;
   const isLong = (detail?.length ?? 0) > ONE_LINE;
@@ -60,6 +64,7 @@ export function Banner({
         {tone === 'you' && <span aria-hidden="true">▶ </span>}
         <WithPlaces text={title} />
       </h2>
+      {hireling && <WoodenIcon faction={hireling} className="-mr-2 size-8 max-lg:hidden" />}
       <p
         // All of it is in the panel beside the map. Two small lines are as high as a large one with its margins, so the
         // map stays where it is.

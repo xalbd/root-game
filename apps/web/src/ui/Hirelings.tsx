@@ -1,6 +1,6 @@
 import { type CardId, getHireling, type HirelingView, type PlayerView } from '@root/engine';
 import { hirelingCard } from '../lib/art.ts';
-import { controlText, hiresText, isUseOf } from '../lib/hirelings.ts';
+import { actingHireling, controlText, hiresText, isUseOf } from '../lib/hirelings.ts';
 import type { Names } from '../lib/names.ts';
 import { gesture } from '../lib/store.ts';
 import { useAsked } from './board/useAsked.ts';
@@ -78,14 +78,20 @@ function Hireling({ hireling: h, view, names, onCard }: Props & { hireling: Hire
   const card = hirelingCard(h.id);
   const by = view.seats.find((s) => s.seat === h.controller);
   const isFree = by === undefined;
+  const isActing = actingHireling(view) === h;
   return (
     <button
       type="button"
       {...reads(card)}
       aria-pressed={use && isOne ? isChosen : undefined}
       data-hireling={h.id}
+      data-acting={isActing || undefined}
       className={`grid cursor-pointer content-between gap-0.5 rounded-md border border-edge p-1 text-left ${
-        isChosen ? 'board-piece-on bg-ink text-panel' : `bg-parchment ${picks ? 'board-piece-can' : ''}`
+        isChosen
+          ? 'board-piece-on bg-ink text-panel'
+          : isActing
+            ? 'bg-ink text-panel outline-2 outline-panel'
+            : `bg-parchment ${picks ? 'board-piece-can' : ''}`
       }`}
       onClick={() => (picks ? gesture({ type: 'pick', picks, isBrief: true }) : onCard(card))}
     >
@@ -106,7 +112,8 @@ function Hireling({ hireling: h, view, names, onCard }: Props & { hireling: Hire
           </>
         )}
         <span className="sr-only">
-          . {controlText(h, names)} {picks ? (chosen ? 'Choose them' : 'Use them') : 'Read the card'}
+          . {isActing && 'They act now. '}
+          {controlText(h, names)} {picks ? (chosen ? 'Choose them' : 'Use them') : 'Read the card'}
         </span>
       </span>
     </button>

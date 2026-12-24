@@ -1,4 +1,12 @@
-import { answerUndo, logRejoin, type PublicEvent, requestUndo, type Session } from '@root/engine';
+import {
+  answerUndo,
+  type HirelingView,
+  logRejoin,
+  type PlayerView,
+  type PublicEvent,
+  requestUndo,
+  type Session,
+} from '@root/engine';
 import type { PublicLogEntry } from '@root/protocol';
 import { describe, expect, test } from 'vitest';
 import { act, namesFor, newGame, publicLog, realGame } from '../test/fixtures.ts';
@@ -8,6 +16,7 @@ import {
   groupLog,
   isNewToTheTable,
   type LogGroup,
+  markOf,
   sinceLastTurn,
   spliceLog,
   undoneVersions,
@@ -15,6 +24,7 @@ import {
 } from './log.ts';
 import { sentence, sentences } from './sentence.ts';
 
+const flotilla = { seat: 1, id: 'flotilla' } as HirelingView;
 const names = namesFor(newGame(3));
 const say = (e: PublicEvent) => sentence(e, names);
 const texts = (s: Session, viewer: number | null = null) =>
@@ -28,6 +38,13 @@ function undo(s: Session, seat: number, others: number[]): Session {
   if (!r.ok) throw new Error(r.error);
   return r.session;
 }
+
+test('beside what a hireling did stands the hireling, and beside the rest whoever did it', () => {
+  const table = { seats: [{ seat: 0, faction: 'eyrie' }] as PlayerView['seats'], hirelings: [flotilla] };
+  expect(markOf({ seat: 0, by: 1 }, table)).toBe('flotilla');
+  expect(markOf({ seat: 0, by: 0 }, table)).toBe('eyrie');
+  expect(markOf({ seat: 0 }, table)).toBe('eyrie');
+});
 
 describe('sentences', () => {
   test('a hidden card is just a card', () => {

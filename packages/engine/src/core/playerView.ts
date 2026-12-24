@@ -160,7 +160,8 @@ export interface PlayerView {
   /** Kinds of items that lie on the card of the Legendary Forge. They are in `itemSupply` too. */
   forge?: Item[];
   battle: BattleView | null;
-  waitingOn: { seat: Seat; kind: string; lawRef: string }[];
+  /** `as` is the hireling that a player decides for. */
+  waitingOn: { seat: Seat; as?: Seat; kind: string; lawRef: string }[];
   decisions: Decision[];
   winners: Seat[];
   /** Those in play (Law 22). Their `seat` is what pieces and rulers name. */

@@ -468,6 +468,7 @@ describe('Warm Sun Prophets and Lizard Envoys', () => {
       loadDice(x, 1, 1);
     });
     expect(s.options()).toContain('preach:1:battle:c7:0');
+    expect(s.decision().prompt).toBe('Make {player 1} battle at a Prophet, or move away from there.');
     s.answer('preach:1:battle:c7:0');
     expect(s.find('battleStarted')).toMatchObject([{ attacker: 1, defender: 0 }]);
     expect(at(s, 1, 'c7')).toBe(3);
@@ -615,6 +616,12 @@ describe('Vault Keepers and Badger Bodyguards', () => {
     expect(s.options()).toEqual(['battle', 'grow', 'done']);
     s.answer('grow');
     expect([at(s, H, 'c7'), at(s, H, 'c6')]).toEqual([2, 1]);
+  });
+  test('with nobody to battle, only the warriors are asked about', () => {
+    const s = turn((x) => put(x, hire(x, 'vaults', 0), 'vault', 'c7'));
+    use(s, 'vaults', 'act').answer('done');
+    expect(s.options()).toEqual(['grow', 'done']);
+    expect(s.decision().prompt).toBe('Place a Keeper warrior at each vault?');
   });
   test('with no vault left, one comes anywhere with a warrior', () => {
     const s = turn((x) => void hire(x, 'vaults', 0));

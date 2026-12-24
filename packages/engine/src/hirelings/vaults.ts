@@ -81,7 +81,14 @@ const act: FrameHandler = {
       seat,
       kind: 'vaults.act',
       lawRef: LAW,
-      prompt: 'Battle in each clearing with a vault, or place a Keeper warrior at each vault?',
+      prompt: [
+        ...(canFight ? ['Battle in each clearing with a vault'] : []),
+        ...(canGrow
+          ? [canFight ? 'place a Keeper warrior at each vault' : 'Place a Keeper warrior at each vault']
+          : []),
+      ]
+        .join(', or ')
+        .concat('?'),
       options: [
         ...(canFight ? [start('battle', 'Battle at each vault')] : []),
         ...(canGrow ? [start('grow', 'Place a warrior at each vault')] : []),

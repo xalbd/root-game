@@ -1,5 +1,6 @@
 import {
   type CardId,
+  type Decision,
   findCard,
   findQuest,
   type Item,
@@ -35,6 +36,7 @@ const ACTIONS: Record<string, string> = {
   openPath: 'Open a path',
   move: 'Move',
   battle: 'Battle',
+  drive: 'Send away',
   flee: 'Move into a forest',
   sendAway: 'Send warriors away',
   give: 'Give a card',
@@ -387,7 +389,17 @@ export function inOrder<T>(all: readonly T[], faction: string, actionOf: (x: T) 
 }
 
 /** Names of what can be done now on your turn, apart from ending it. */
-export function possibleNow(options: readonly Option[], faction: string): string[] {
-  const actions = new Set(options.map((o) => o.action).filter((action) => !isWayOut(action)));
-  return inOrder([...actions], faction, (action) => action).map((action) => actionName(action, faction));
+export function possibleNow(
+  { options, seat, as }: Pick<Decision, 'options' | 'seat' | 'as'>,
+  faction: string,
+): string[] {
+  // Whom others are made to attack with is worth a name, or it reads like an action of one's own.
+  const [forced, own] = [true, false].map((x) =>
+    options.filter((o) => (o.battle !== undefined && ![seat, as].includes(o.battle.attacker)) === x),
+  ) as [Option[], Option[]];
+  const actions = new Set(own.map((o) => o.action).filter((action) => !isWayOut(action)));
+  return [
+    ...new Set(forced.map((o) => o.label)),
+    ...inOrder([...actions], faction, (action) => action).map((action) => actionName(action, faction)),
+  ];
 }

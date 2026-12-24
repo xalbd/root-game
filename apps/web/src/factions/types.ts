@@ -168,7 +168,7 @@ export interface FactionUi {
     previous?: PublicEvent,
   ) => string | null;
   /** Warriors kept on the faction board, such as officers. `gone` is for those that pay for something: "spent". */
-  boxed?: { one: string; many: string; gone?: string };
+  boxed?: { one: string; many: string; came?: string; gone?: string };
   /** Actions that are about another player and can still be taken back, so they need no second look. */
   undoable?: string[];
   /** The panel shows this faction's items, because they are more than crafted ones. */
