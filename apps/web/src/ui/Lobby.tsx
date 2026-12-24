@@ -27,7 +27,7 @@ export function Lobby({ room }: { room: RoomState }) {
   return (
     <main
       className={`before-game mx-auto flex flex-col gap-3 p-4 lg:min-h-dvh lg:justify-center lg:gap-5 ${
-        isOpen ? 'max-w-xl lg:max-w-6xl xl:max-w-[88rem] lg:flex-row lg:items-start lg:pt-6' : 'max-w-xl'
+        isOpen ? 'max-w-xl lg:max-w-6xl xl:max-w-[88rem] lg:flex-row lg:items-start lg:py-3' : 'max-w-xl'
       }`}
     >
       {/* One column on a phone, with the factions in the middle of it. */}
@@ -185,13 +185,19 @@ function Players({ room }: { room: RoomState }) {
   );
 }
 
+/** With more than two rows of factions, there is only room for the faces beside their names and for how hard they are. */
+const isCrowded = OFFERED_FACTIONS.length > 8;
+
 /** Everyone can read about the factions. Players choose one, and can change their mind until the start. */
 function Factions({ room }: { room: RoomState }) {
   const { status, busy } = useRoom();
   const me = room.players.find((p) => p.id === room.you);
   const choose = (faction: string | null) => send({ type: 'chooseFaction', faction });
   return (
-    <section aria-labelledby="factions" className="order-1 grid min-w-0 flex-1 gap-3 lg:order-first">
+    <section
+      aria-labelledby="factions"
+      className="order-1 grid min-w-0 flex-1 gap-3 lg:order-first lg:gap-2.5"
+    >
       <div className="flex items-center justify-between gap-3">
         <h2 id="factions" className="font-heading text-2xl leading-none text-on-wood">
           {me && !me.faction ? 'Choose your faction' : 'Factions'}
@@ -199,7 +205,7 @@ function Factions({ room }: { room: RoomState }) {
         <HowToPlayButton />
       </div>
       <HowToPlay factions={OFFERED_FACTIONS} />
-      <ul className="grid gap-3 lg:grid-cols-2 lg:gap-4 xl:grid-cols-3">
+      <ul className="grid gap-3 lg:grid-cols-3 xl:grid-cols-4">
         {OFFERED_FACTIONS.map((id) => {
           const { name, intro } = factionUi(id);
           const owner = room.players.find((p) => p.faction === id);
@@ -207,20 +213,24 @@ function Factions({ room }: { room: RoomState }) {
           return (
             <li
               key={id}
-              className={`faction-board grid grid-rows-[auto_minmax(0,1fr)] gap-2 rounded-lg p-2.5 shadow-lg ${
+              className={`faction-board grid min-w-0 grid-cols-[minmax(0,1fr)] grid-rows-[auto_minmax(0,1fr)] gap-2 rounded-lg p-2 shadow-lg ${
                 isMine ? 'outline-4 outline-offset-2 outline-on-wood' : ''
               }`}
               style={boardColor({ faction: id })}
             >
-              <BoardTitle faction={id} name={name} as="h3" />
-              <div className="parchment grid grid-cols-[auto_minmax(0,1fr)] content-between gap-x-3 gap-y-3 rounded-sm p-4 lg:p-3">
-                <Portrait faction={id} className="size-20 lg:size-24" />
-                <div>
-                  <p className="text-sm lg:text-[0.9375rem] lg:leading-snug">{intro?.style}</p>
-                  <p className="mt-2 text-sm font-semibold">{intro?.difficulty}</p>
+              <BoardTitle faction={id} name={name} as="h3" narrow isLow={isCrowded} />
+              <div className="parchment grid content-between gap-2 rounded-sm p-3">
+                <div className={`grid ${isCrowded ? 'gap-0.5' : 'gap-2'}`}>
+                  <div className="flex items-center gap-3">
+                    {!isCrowded && <Portrait faction={id} className="size-20 shrink-0" />}
+                    <p className="text-sm leading-snug font-semibold">
+                      {isCrowded ? intro?.difficulty.split(':')[0] : intro?.difficulty}
+                    </p>
+                  </div>
+                  <p className="text-sm leading-snug">{intro?.style}</p>
                 </div>
-                <div className="col-span-2 flex min-h-9 items-center justify-end gap-3">
-                  <WoodenIcon faction={id} className="mr-auto size-10 lg:ml-7" />
+                <div className="flex min-h-9 items-center justify-end gap-2">
+                  <WoodenIcon faction={id} className="mr-auto size-9" />
                   {owner && (
                     <p className="flex-1 text-sm font-medium">
                       {isMine ? 'You play this' : `${owner.name} plays this`}

@@ -15,27 +15,36 @@ export const BoardHeads = ({ faction }: { faction: FactionId }) => (
   </span>
 );
 
-/** The whole strip with the name of a faction, as much of it as there is room for. */
+/** The name of a faction beside its animals: the whole strip where it fits, only the faces where it is `narrow`. */
 export const BoardTitle = ({
   faction,
   name,
   as: Heading,
+  narrow = false,
+  isLow = false,
 }: {
   faction: FactionId;
   name: string;
   as: 'h3' | 'h4';
+  narrow?: boolean;
+  isLow?: boolean;
 }) => (
-  <div className="-mb-2 flex h-16 items-end">
-    <Heading className="shrink-0 self-center pl-1 font-heading text-2xl leading-none text-(--on-board)">
+  <div className={`-mb-2 flex items-end ${isLow ? 'h-13' : 'h-16'}`}>
+    <Heading
+      className={`shrink-0 self-center pl-1 font-heading leading-none text-(--on-board) ${narrow ? 'text-xl' : 'text-2xl'}`}
+    >
       {name}
     </Heading>
-    <span aria-hidden="true" className="fades-in pointer-events-none relative flex-1 self-stretch">
+    <span
+      aria-hidden="true"
+      className={`fades-in pointer-events-none flex min-w-0 flex-1 items-end self-stretch overflow-hidden ${narrow ? 'justify-end-safe' : 'justify-end'}`}
+    >
       <img
-        src={stripArt(faction)}
+        src={narrow ? headsArt(faction) : stripArt(faction)}
         alt=""
         draggable={false}
         onError={hide}
-        className="absolute right-0 bottom-0 h-14 max-w-none"
+        className={`max-w-none ${isLow ? 'h-12' : 'h-14'}`}
       />
     </span>
   </div>

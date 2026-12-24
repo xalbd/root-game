@@ -1,0 +1,61 @@
+import { afterEach, beforeEach, expect, test, vi } from 'vitest';
+import { FakeSocket } from '../test/fakeSocket.ts';
+import { newGame, roomFor } from '../test/fixtures.ts';
+import { playAgain } from './nextGame.ts';
+import { enterRoom, leaveRoom } from './store.ts';
+
+const [OLD, NEW, OTHER] = ['BCDFGH', 'GHJKLM', 'ZZZZZZ'];
+
+/** The end of a game that we played against two bots. */
+const played = roomFor(newGame(3), 0);
+const over = {
+  ...played,
+  code: OLD,
+  status: 'finished' as const,
+  players: played.players.map((p, i) => (i === 0 ? p : { ...p, computer: true as const })),
+};
+const lobby = { ...over, code: NEW, status: 'lobby' as const, view: null, players: over.players.slice(0, 1) };
+const added = () => FakeSocket.last.sent.map((m) => JSON.parse(m)).filter((m) => m.type === 'addComputer');
+
+beforeEach(() => {
+  vi.stubGlobal('WebSocket', FakeSocket);
+  vi.stubGlobal('fetch', async (url: string) =>
+    Response.json(url.endsWith('/players') ? { playerId: 1, token: 'new' } : { code: NEW }),
+  );
+  FakeSocket.all = [];
+  enterRoom(OLD);
+  FakeSocket.last.accept();
+  FakeSocket.last.receive(over);
+});
+afterEach(() => {
+  leaveRoom();
+  localStorage.clear();
+  vi.unstubAllGlobals();
+});
+
+/** Presses "Play again", hears which room it is, and arrives there. */
+async function goOnTo(code: string) {
+  const going = playAgain();
+  await vi.waitFor(() => expect(FakeSocket.last.sent.join()).toContain('nextRoom'));
+  FakeSocket.last.receive({ ...over, next: { code, by: 1 } });
+  await going;
+  enterRoom(code);
+  FakeSocket.last.accept();
+  FakeSocket.last.receive({ ...lobby, code });
+}
+
+test('whoever opens the next room brings the bots, one after another', async () => {
+  await goOnTo(NEW);
+  const [, first, second] = over.players;
+  expect(added()).toEqual([{ type: 'addComputer', faction: first?.faction }]);
+  FakeSocket.last.receive({ ...lobby, players: over.players.slice(0, 2) });
+  expect(added()).toHaveLength(2);
+  expect(added()[1]).toEqual({ type: 'addComputer', faction: second?.faction });
+  FakeSocket.last.receive({ ...lobby, players: over.players });
+  expect(added()).toHaveLength(2);
+});
+
+test('nobody brings them to the room of somebody else', async () => {
+  await goOnTo(OTHER);
+  expect(added()).toEqual([]);
+});
