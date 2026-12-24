@@ -1,4 +1,5 @@
 import { describe, expect, test } from 'vitest';
+import { mapFor } from '../src/content/terrain.ts';
 import {
   type ClearingId,
   type FactionId,
@@ -22,7 +23,7 @@ import {
   warriorsAt,
 } from '../src/kit.ts';
 import { revealsNothing } from '../src/view.ts';
-import { autumnWorld, deal, hire, loadDice, pull, put, Scene } from './scene.ts';
+import { autumnWorld, deal, equip, hire, loadDice, pull, put, Scene } from './scene.ts';
 
 /** Law 22 and 19.6, and the cards of the hirelings, which say the rest. On the Autumn map. */
 
@@ -1014,4 +1015,187 @@ test('a roll for control, and one of the uprising die, can not simply be undone'
   const hired = { type: 'hirelingHired', hireling: H, seat: 0, from: null, pips, count: 2 } as const;
   const rolled = { type: 'faction', seat: H, event: { type: 'rolled', suit: 'fox' } } as const;
   for (const e of [hired, rolled]) expect(revealsNothing(s, 0, [e])).toBe(false);
+});
+
+describe('Highway Bandits and Bandit Gangs', () => {
+  const paths = (s: Scene) =>
+    (s.state.hirelings?.[0]?.state.own as { paths: string[] } | undefined)?.paths ?? [];
+  const lurk = (s: GameState, controller: Seat | null, ...on: string[]) => {
+    hire(s, 'bandits', controller);
+    const own = s.hirelings?.at(-1)?.state.own as { paths: string[] } | undefined;
+    own?.paths.push(...on);
+  };
+  test('two are set up, each on a path of its own', () => {
+    const s = still((x) => {
+      hire(x, 'bandits', null);
+      x.stack.push({ id: 1, kind: 'hirelings.setup', step: 'next', data: 0 });
+    });
+    const [first] = s.options();
+    s.answer(first as string);
+    expect(s.options()).not.toContain(first);
+    s.answer(s.options()[0] as string);
+    expect(paths(s)).toHaveLength(2);
+    expect(s.asked).toEqual(['0 idle']);
+  });
+  test('an enemy that passes one loses one of the pieces that moved', () => {
+    const s = turn((x) => {
+      lurk(x, 1, 'c1-c5');
+      put(x, 0, 'warrior', 'c1', 5);
+    });
+    const o = s.decision().options.find((x) => x.to?.at === 'clearing' && x.to.clearing === 'c5');
+    expect(o?.consequences?.join()).toMatch(/bandit on this path/);
+    s.answer(o?.id ?? '', 3);
+    expect([at(s, 0, 'c1'), at(s, 0, 'c5')]).toEqual([2, 2]);
+  });
+  test('whoever controls them passes unharmed and may place a warrior', () => {
+    const s = turn((x) => {
+      lurk(x, 0, 'c1-c5');
+      put(x, 0, 'warrior', 'c1', 5);
+    });
+    const o = s.decision().options.find((x) => x.to?.at === 'clearing' && x.to.clearing === 'c5');
+    s.answer(o?.id ?? '', 3);
+    expect(s.asked).toEqual(['0 hirelings.place']);
+    s.answer(s.options().find((x) => x.includes('c5')) ?? '');
+    expect(at(s, 0, 'c5')).toBe(4);
+  });
+  test('a Vagabond damages an item instead', () => {
+    const s = turn(
+      (x) => {
+        lurk(x, 1, 'c1-c5');
+        x.pawns[0] = { at: 'clearing', clearing: 'c1' };
+        equip(x, 0, 'boot', 'sword');
+      },
+      'daylight',
+      ['vagabond', 'eyrie'],
+    );
+    const o = s.decision().options.find((x) => x.to?.at === 'clearing' && x.to.clearing === 'c5');
+    s.answer(o?.id ?? '');
+    expect(s.asked).toEqual(['0 bandits.rob']);
+    s.answer('damage:sword');
+    expect(s.state.seats[0]?.items.find((x) => x.id === 'sword')?.damaged).toBe(true);
+  });
+  test('with all four on the map, one is taken away first', () => {
+    const s = turn((x) => {
+      lurk(x, 0, 'c1-c5', 'c1-c9', 'c1-c10', 'c2-c5');
+      put(x, 0, 'warrior', 'c1');
+    });
+    const before = paths(s);
+    use(s, 'bandits', 'place');
+    expect(s.asked).toEqual(usable(s, 'bandits').length ? [] : ['0 bandits.remove']);
+    s.answer(`takeBandit:${before[3]}`);
+    expect(s.asked).toEqual(['0 bandits.place']);
+    s.answer(s.options()[0] as string);
+    expect(paths(s)).toHaveLength(4);
+  });
+  test('law 9.2.2: a Vagabond has no warrior to join the Gangs', () => {
+    const s = turn(
+      (x) => {
+        hire(x, 'gangs', 0);
+        put(x, H, 'warrior', 'c1');
+        x.pawns[0] = { at: 'clearing', clearing: 'c1' };
+      },
+      'daylight',
+      ['vagabond', 'eyrie'],
+    );
+    expect(usable(s, 'gangs')).toEqual(['gather:c1']);
+  });
+  test('the Gangs fight nobody beside their controller, and bring a warrior to each of theirs', () => {
+    const s = turn((x) => {
+      hire(x, 'gangs', 0);
+      put(x, H, 'warrior', 'c1');
+      put(x, 0, 'warrior', 'c5');
+    });
+    expect(usable(s, 'gangs')).toEqual(['join', 'gather:c5']);
+    use(s, 'gangs', 'join');
+    expect(at(s, 0, 'c1')).toBe(1);
+    expect(usable(s, 'gangs')).toEqual([]);
+  });
+});
+
+describe('The Exile and The Brigand', () => {
+  const lair = (s: GameState, controller: Seat | null, forest = 'f1') => {
+    hire(s, 'exile', controller);
+    s.pawns[H] = { at: 'forest', forest };
+    s.hirelings?.at(-1)?.state.items.push(
+      ...[1, 2, 3].map((n) => ({
+        id: `club-${n}`,
+        item: 'club' as const,
+        exhausted: false,
+        damaged: false,
+      })),
+    );
+  };
+  const items = (s: Scene) => s.state.hirelings?.[0]?.state.items ?? [];
+  const tired = (s: Scene) => items(s).filter((x) => x.exhausted).length;
+  const NEXT = 'c1';
+  const forestAt = (s: GameState) => {
+    const { forests } = mapFor(s.setup.map, s.terrain);
+    return forests.find((f) => f.clearings.includes(NEXT))?.id ?? '';
+  };
+  test('it comes to any forest with three Clubs', () => {
+    const s = still((x) => {
+      hire(x, 'exile', null);
+      x.stack.push({ id: 1, kind: 'hirelings.setup', step: 'next', data: 0 });
+    });
+    s.answer(s.options()[0] as string);
+    expect(s.state.pawns[H]?.at).toBe('forest');
+    expect(items(s).map((x) => x.item)).toEqual(['club', 'club', 'club']);
+  });
+  test('it moves for one item and battles for two, and then all are ready again', () => {
+    const s = turn((x) => {
+      lair(x, 0, forestAt(x));
+      put(x, 1, 'warrior', NEXT, 4);
+      loadDice(x, 3, 0);
+    });
+    use(s, 'exile', 'act');
+    s.answer(s.options().find((o) => o.startsWith('battle')) as string);
+    while (s.asked[0] !== '0 exile.act') s.answer(s.options()[0] as string);
+    expect(at(s, 1, NEXT)).toBe(1);
+    expect(s.state.seats[0]?.score ?? 0).toBe(0);
+    expect(tired(s)).toBe(2);
+    expect(s.options().some((o) => o.startsWith('battle'))).toBe(false);
+    s.answer(s.options().find((o) => o.startsWith('move')) as string);
+    expect(tired(s)).toBe(0);
+    expect(usable(s, 'exile')).toEqual([]);
+  });
+  test('a hit exhausts an item, and removes one when none is ready', () => {
+    const s = turn((x) => {
+      lair(x, 0, forestAt(x));
+      put(x, 1, 'warrior', NEXT, 4);
+      loadDice(x, 2, 2);
+    });
+    use(s, 'exile', 'act');
+    s.answer(s.options().find((o) => o.startsWith('battle')) as string);
+    while (s.state.stack.some((f) => f.kind === 'battle')) s.answer(s.options()[0] as string);
+    expect(items(s)).toHaveLength(2);
+  });
+  test('anyone near it may give it a crafted item for a card and a point', () => {
+    const s = turn((x) => {
+      lair(x, 1, forestAt(x));
+      put(x, 0, 'warrior', NEXT);
+      equip(x, 0, 'boot');
+    });
+    s.answer(`aid:${H}:boot`);
+    expect(items(s).map((x) => x.item)).toEqual(['club', 'club', 'club', 'boot']);
+    expect(s.state.seats[0]?.items).toEqual([]);
+    expect(s.state.hands[0]).toHaveLength(1);
+    expect(s.state.seats[0]?.score).toBe(1);
+  });
+  test('the Brigand takes from a ruin, and robs somebody for a crafted item', () => {
+    const s = turn((x) => {
+      hire(x, 'brigand', 0);
+      const ruin = Object.entries(x.board).find(([, c]) => c.ruin);
+      if (!ruin) throw new Error('no ruin');
+      ruin[1].ruin = { items: [{ id: 'ruin-boot', item: 'boot' }] };
+      put(x, 0, 'warrior', ruin[0]);
+      put(x, 1, 'warrior', ruin[0]);
+      deal(x, 1, 'root-tea-fox-1');
+    });
+    use(s, 'brigand', usable(s, 'brigand')[0] ?? '');
+    expect(s.state.seats[0]?.items.map((x) => x.id)).toEqual(['ruin-boot']);
+    use(s, 'brigand', 'rob:ruin-boot:1');
+    expect(s.state.hands[0]).toEqual(['root-tea-fox-1']);
+    expect(s.state.seats[0]?.items[0]?.exhausted).toBe(true);
+    expect(usable(s, 'brigand')).toEqual([]);
+  });
 });

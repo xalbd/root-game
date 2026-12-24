@@ -12,6 +12,7 @@ import type {
   HirelingId,
   Item,
   ItemPiece,
+  ItemZone,
   Json,
   LandmarkId,
   Location,
@@ -276,6 +277,8 @@ export interface Hooks {
   onOthersItem?(g: Game, self: Self, who: Seat): Trigger[];
   /** What the owner may do instead of drawing these cards into their hand, or null. */
   insteadOfDrawing?(g: Game, self: Self, count: number): Pick<Trigger, 'kind' | 'step' | 'data'> | null;
+  /** Takes an item from a ruin in a way of its own (Law 14.2.4). */
+  takesItem?(c: Ctx, seat: Seat, item: ItemPiece, from: ItemZone): void;
   /** Does something else with a crafted item than taking it for its points (Law 14.2.3). It is still in the supply. */
   onItemCrafted?(c: Ctx, self: Self, item: ItemPiece, printed: number): void;
   /** A dominance card joins another player instead of setting a goal of its own (Law 9.2.8). */
@@ -309,6 +312,8 @@ export interface Hooks {
    * be removed, and `b.fled` who goes already. The owner of the hook chooses one of the ways, and is asked again.
    */
   divertsHits?(g: Game, self: Self, b: Battle, lost: RemovedGroup[]): Diversion | null;
+  /** Takes hits in a way of its own (Law 22.2), besides whatever `absorbs` them. */
+  takesHits?(c: Ctx, self: Self, count: number): void;
   /** What can absorb hits, in the order the groups must be used up (Law 9.2.7, 9.2.9.2.4). */
   absorbs?(g: Game, self: Self, b: Battle): HitTarget[][];
   /** As defender: a matching card or the owner's own card can be spent to ambush for this many hits. */
@@ -355,13 +360,13 @@ export interface Hooks {
 
   /**
    * What someone else should know before they choose this option, because of the owner. One whole sentence, or null.
-   * May only depend on what everyone knows. Only asked of factions.
+   * May only depend on what everyone knows. Only asked of factions and hirelings.
    */
   foretells?(g: Game, self: Self, who: Seat, o: Option): string | null;
 
   /**
    * What another player may do because of this faction, any number of times in their own turn and at any time (Law 13.2.4).
-   * It joins every menu but one in the last step of a turn (1.4.3). Only asked of factions.
+   * It joins every menu but one in the last step of a turn (1.4.3). Only asked of factions and hirelings.
    */
   forOthers?: {
     options(g: Game, self: Self, who: Seat): { options: Option[]; unavailable: Unavailable[] };

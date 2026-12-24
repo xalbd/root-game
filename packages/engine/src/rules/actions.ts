@@ -122,6 +122,8 @@ export function battleOptions(
   seat: Seat,
   where?: (at: ClearingId) => boolean,
   chooser: Seat | null = seat,
+  /** Where it can battle without being there. */
+  from: ClearingId[] = [],
 ): Option[] {
   return clearingsOf(g)
     .filter((at) => !where || where(at))
@@ -130,7 +132,10 @@ export function battleOptions(
         .filter((target) => isBattleable(g, at, target) && canPay(g, seat, target, at, chooser))
         .filter(
           (target) =>
-            warriorsAt(g, at, seat) > 0 || hasPawnAt(g, at, seat) || hiredAt(g, seat, at, target) !== null,
+            from.includes(at) ||
+            warriorsAt(g, at, seat) > 0 ||
+            hasPawnAt(g, at, seat) ||
+            hiredAt(g, seat, at, target) !== null,
         )
         .map((target) => ({
           id: `battle:${at}:${target}`,

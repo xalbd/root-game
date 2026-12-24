@@ -5,6 +5,7 @@ import type { Names } from '../lib/names.ts';
 import { gesture } from '../lib/store.ts';
 import { useAsked } from './board/useAsked.ts';
 import { reads } from './CardZoom.tsx';
+import { HeldItems } from './HeldItems.tsx';
 import { PlayerMark } from './PlayerMark.tsx';
 import { WoodenIcon } from './Wooden.tsx';
 
@@ -44,6 +45,16 @@ export function Hirelings({ view, names, onCard }: Props) {
             {getHireling(h.id).name}: <b>{names.card(card)}</b> can pay for crafting.
           </button>
         )),
+      )}
+      {/* What the Exile can use, and how many hits it can roll. */}
+      {hirelings.map(
+        ({ seat, id, items }) =>
+          items.length > 0 && (
+            <div key={seat} className="flex items-center gap-1 px-1 text-on-wood">
+              <span>{getHireling(id).name}:</span>
+              <HeldItems items={items} />
+            </div>
+          ),
       )}
       {soon.map(({ seat }) => (
         <p key={seat} className="px-1 leading-tight text-on-wood">

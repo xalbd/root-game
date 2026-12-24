@@ -166,7 +166,7 @@ export function describeOption(o: Option, names: Names, amount?: number): string
     return `${o.label} ${names.seat(o.subject.seat)}'s ${what} in ${placeName(o.to, names)}`;
   }
   if (o.subject?.type === 'path')
-    return `Open ${subjectName(o.subject, names).replace('The', 'the')}${o.card ? ` with ${names.card(o.card)}` : ''}`;
+    return `${o.label} ${subjectName(o.subject, names).replace('The', 'the')}${o.card ? ` with ${names.card(o.card)}` : ''}`;
   const from = isOnMap(o.from) && placeName(o.from, names);
   const to = isOnMap(o.to) && placeName(o.to, names);
   const isGift = o.from?.at === 'hand' && o.to && 'seat' in o.to && o.to.seat !== o.from.seat;

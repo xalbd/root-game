@@ -5,6 +5,7 @@ import { factionUi } from '../factions/index.ts';
 import type { LoggedBattle } from '../lib/battle.ts';
 import { clearingThing, type Marks, type Thing, takenFrom } from '../lib/choose.ts';
 import { MAP } from '../lib/drop.ts';
+import { watchedPaths } from '../lib/hirelings.ts';
 import type { Deed } from '../lib/lastDeed.ts';
 import type { Names } from '../lib/names.ts';
 import type { Changes } from '../lib/recap.ts';
@@ -148,12 +149,12 @@ export function Board({
             at={layout.forest(forest)}
             ground={forest.ground}
             room={rooms.get(forest.id) ?? null}
-            pawnsAt={pawnSpot(map, layout, forest.id, othersIn(view, forest.id))}
+            pawnsAt={pawnSpot(map, layout, forest.id, othersIn(view, forest.id), watchedPaths(view))}
             {...{ view, names, marks, onThing }}
           />
         ))}
         <PointedPlaces layout={layout} />
-        <PathMarkers {...{ map, layout, names }} />
+        <PathMarkers {...{ map, layout, names, view }} />
         {map.clearings.map((place) => {
           const clearing = view.clearings.find((c) => c.id === place.id);
           return (

@@ -52,6 +52,14 @@ export function takeFerry(c: Ctx, { to, pieces }: Movement) {
   for (const seat of seats) if (!isHireling(c.s, seat)) drawCards(c, seat);
 }
 
+/** The path that a move goes along, if it goes along one. */
+export function pathOf(g: Game, { from, to, ferry }: Pick<Movement, 'from' | 'to' | 'ferry'>): string | null {
+  if (ferry || from.at !== 'clearing' || to.at !== 'clearing') return null;
+  const ends = [from.clearing, to.clearing];
+  const path = mapOf(g).paths.find((x) => x.every((end) => ends.includes(end)));
+  return path ? pathKey(path) : null;
+}
+
 /** Law 25.4.3: spend any card to open a closed path for good. */
 export function openings(g: Game, seat: Seat): { options: Option[]; unavailable: Unavailable[] } {
   const none = { options: [], unavailable: [] };

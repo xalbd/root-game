@@ -1,4 +1,5 @@
 import {
+  type BanditsSummary,
   getHireling,
   type HirelingId,
   type HirelingInfo,
@@ -34,3 +35,13 @@ export function hiresText(seat: Seat, { hiring, you }: PlayerView, names: Names)
     ? `You will hire ${whom} at the end of your turn.`
     : `${names.seat(seat)} will hire ${whom} at the end of their turn.`;
 }
+
+type Path = [string, string];
+export const endsOf = (path: string) => path.split('-') as Path;
+/** Where the Highway Bandits lie in wait. Every hireling that is on paths says so in its summary. */
+export const banditsIn = ({ hirelings = [] }: PlayerView): { seat: Seat; id: HirelingId; path: string }[] =>
+  hirelings.flatMap(({ seat, id, summary }) => {
+    const { paths = [] } = (summary ?? {}) as Partial<BanditsSummary>;
+    return paths.map((path) => ({ seat, id, path }));
+  });
+export const watchedPaths = (view: PlayerView): Path[] => banditsIn(view).map((x) => endsOf(x.path));

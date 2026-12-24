@@ -1,4 +1,4 @@
-import { type FactionId, HIRELINGS, type HirelingId } from '@root/engine';
+import { type BanditsEvent, type FactionId, HIRELINGS, type HirelingId } from '@root/engine';
 import { FIGURE as ALLIANCE } from '../factions/alliance/icons.ts';
 import { FIGURE as CORVID } from '../factions/corvid/icons.ts';
 import { FIGURE as COUNCIL } from '../factions/council/icons.ts';
@@ -69,6 +69,20 @@ const LOOKS: Record<HirelingId, Look> = {
     wooden: wood.FARMER,
     more: { pieces: { farm: { one: 'a farm', many: 'farms', icon: wood.FARM } } },
   },
+  bandits: {
+    color: 'pink',
+    figure: wood.outlineOf(wood.BANDIT, '#f58fb9'),
+    wooden: wood.BANDIT,
+    more: {
+      sentence(e, { clearing }) {
+        const { type, path } = e as BanditsEvent;
+        const [a = '', b = ''] = path.split('-');
+        const where = `the path between ${clearing(a)} and ${clearing(b)}`;
+        return type === 'lurks' ? `A bandit lies in wait on ${where}.` : `The bandit on ${where} left.`;
+      },
+    },
+  },
+  exile: { color: 'umber', figure: wood.outlineOf(wood.BEAR, '#6e4630'), wooden: wood.BEAR },
 };
 
 const uis = HIRELINGS.flatMap(({ id, front, demoted }) => {

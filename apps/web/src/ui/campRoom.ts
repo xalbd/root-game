@@ -7,10 +7,10 @@ import {
   LABEL_HEIGHT,
   type Layout,
   type Point,
+  pathSpot,
   RULER,
   SIGN,
   SUPPLY,
-  signSpot,
   TOKEN,
 } from './boardGeometry.ts';
 import { landmarkSpots } from './landmarkSpots.ts';
@@ -27,6 +27,9 @@ const EACH = 8;
 
 /** Below a clearing hangs what has changed there. */
 const TAG = 22;
+
+/** With a bandit on them. */
+type Path = MapInfo['paths'][number];
 
 interface Box extends Point {
   width: number;
@@ -59,7 +62,7 @@ const shared = (a: Box, b: Box) =>
   Math.max(0, (a.height + b.height) / 2 - Math.abs(a.y - b.y));
 
 /** What nobody in a forest should stand on or under. */
-const obstacles = (map: MapInfo, layout: Layout): Box[] => [
+const obstacles = (map: MapInfo, layout: Layout, watched: Path[]): Box[] => [
   ...map.clearings.map((c) => {
     const { x, y } = layout.at(c.id);
     const [above, below] = [LABEL_HEIGHT / 2, TAG];
@@ -75,8 +78,8 @@ const obstacles = (map: MapInfo, layout: Layout): Box[] => [
     return { ...RULER, x: x + RULER.x, y: y + RULER.y };
   }),
   ...landmarkSpots(map, layout),
-  ...(map.bends ? [] : (map.closed ?? [])).map(([a, b]) => ({
-    ...signSpot(layout.at(a), layout.at(b)),
+  ...[...(map.bends ? [] : (map.closed ?? [])), ...watched].map((path) => ({
+    ...pathSpot(map, layout, path),
     width: 2 * SIGN,
     height: 2 * SIGN,
   })),
@@ -92,12 +95,13 @@ export function pawnSpot(
   layout: Layout,
   id: string,
   { tokens, pawns }: { tokens: { count: number }[]; pawns: number },
+  watched: Path[] = [],
 ): Point {
   const forest = map.forests.find((f) => f.id === id);
   const spots = forestTokenSpots(tokens);
   if (!forest || spots.length === 0) return { x: 0, y: 0 };
   const letter = layout.forest(forest);
-  const taken = obstacles(map, layout);
+  const taken = obstacles(map, layout, watched);
   const [xs, ys] = [spots.map((p) => p.x), spots.map((p) => p.y)];
   const [left, right, top, bottom] = [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)];
   const [aside, numbers] = [(TOKEN + pawns * PAWN.width) / 2 + 2, tokens.some((t) => t.count > 1) ? 23 : 0];
@@ -122,14 +126,15 @@ export function campRoom(
   layout: Layout,
   id: string,
   { figures, tokens, pawns }: { figures: number; tokens: { count: number }[]; pawns: number },
+  watched: Path[] = [],
 ): CampRoom {
   const forest = map.forests.find((f) => f.id === id);
   if (!forest) return rowsOf(figures, 3);
   const letter = layout.forest(forest);
   const ground = forestGround(map, layout, id);
-  const pawn = pawnSpot(map, layout, id, { tokens, pawns });
+  const pawn = pawnSpot(map, layout, id, { tokens, pawns }, watched);
   const taken: Box[] = [
-    ...obstacles(map, layout),
+    ...obstacles(map, layout, watched),
     ...forestTokenSpots(tokens).map(({ x, y }) => ({
       x: letter.x + x,
       y: letter.y + y,

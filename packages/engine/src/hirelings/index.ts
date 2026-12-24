@@ -1,8 +1,10 @@
 import type { HirelingModule } from '../core/module.ts';
 import { advocates, messengers } from './advocates.ts';
 import { band, streetBand } from './band.ts';
+import { bandits, gangs } from './bandits.ts';
 import { bearers, smugglers } from './bearers.ts';
 import { dynasty, nobles } from './dynasty.ts';
+import { brigand, exile } from './exile.ts';
 import { artisans, expedition } from './expedition.ts';
 import { farmers, struggling } from './farmers.ts';
 import { divers, flotilla } from './flotilla.ts';
@@ -44,6 +46,10 @@ const all: HirelingModule[] = [
   tinkers,
   expedition,
   artisans,
+  bandits,
+  gangs,
+  exile,
+  brigand,
 ];
 /** Hirelings (Law 22), by the sides of their cards. A card can be dealt once both of its sides are here. */
 export const hirelings: HirelingModule[] = all.map((m) => ({ ...m, frames: { ...shared, ...m.frames } }));

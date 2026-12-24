@@ -48,7 +48,8 @@ const oneOf = ({ seat, name }: { seat: Seat; name: string }, names: Names): stri
   factionUi(names.faction(seat)).pieces[name]?.one ?? 'a piece';
 
 function placeOf(o: Option, view: PlayerView, names: Names, isOnMap: boolean): string {
-  if (o.subject?.type === 'path') return 'a closed path with a violet edge';
+  if (o.subject?.type === 'path')
+    return `a ${o.action === 'openPath' ? 'closed path' : 'path'} with a violet edge`;
   const own = view.seats.find((s) => s.seat === view.you);
   // A card that lies beside the map is taken by clicking what pays for it.
   const card = [o.subject?.type === 'card' ? o.subject.card : null, o.card, ...(o.spends ?? [])].find(

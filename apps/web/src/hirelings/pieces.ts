@@ -79,6 +79,19 @@ export const FARMER: Wooden = {
   lines: `${ring(0.2, -0.14, 0.21)}M-.36-.2L.0-.28M-.3 .02L-.06-.06`,
   fills: `${ring(0.27, -0.12, 0.09)}M-.34-.5Q-.3-.68-.14-.62Q-.06-.82 .08-.68Q.26-.74 .26-.56Q.1-.42-.06-.46Q-.24-.38-.34-.5Z`,
 };
+export const BANDIT: Wooden = {
+  body: 'M-.84 .92L-.9 .42Q-1.08 .1-.98-.12L-1.04-.36L-.82-.5L-.74-.8L-.46-.8L-.26-1.04L0-.92L.26-1.04L.46-.8L.74-.8L.82-.5L1.04-.36L.98-.12Q1.08 .1 .9 .36L1.02 .56L.78 .62L.84 .92Z',
+  lines: `${ring(-0.27, 0.04, 0.17)}${ring(0.27, 0.04, 0.17)}M-.52-.26L-.12-.1M.52-.26L.12-.1M-.14 .52Q0 .38 .14 .52Q0 .74-.14 .52M-.12-.66L-.04-.42M.12-.66L.06-.42M-.42-.6L-.3-.4M.42-.6L.3-.4M-.72-.3L-.56-.2M.72-.3L.56-.2M-.84 .02H-.62M.84 .02H.62M-.78 .34L-.58 .26M.78 .34L.58 .26`,
+  fills: `${ring(-0.22, 0.05, 0.07)}${ring(0.22, 0.05, 0.07)}M-.08 .24H.08L0 .36Z`,
+  print: '#26235e',
+};
+/** There is no picture of the real one, so this is the bear on its card. */
+export const BEAR: Wooden = {
+  body: 'M-.78 .92L-.7 .36Q-.88 .1-.8-.3Q-1.06-.46-.98-.76Q-.8-1.04-.5-.86Q-.42-.76-.4-.7Q0-.86 .4-.7Q.42-.76 .5-.86Q.8-1.04 .98-.76Q1.06-.46 .8-.3Q.88 .1 .7 .36L.78 .92Z',
+  lines: 'M-.6-.4L-.14-.22M.6-.4L.14-.22M0 .3V.42M-.24 .56Q0 .3 .24 .56',
+  fills: `${ring(-0.34, -0.1, 0.17)}${ring(-0.3, -0.1, 0.07)}${ring(0.34, -0.1, 0.17)}${ring(0.3, -0.1, 0.07)}M-.14 .14H.14Q.1 .3 0 .32Q-.1 .3-.14 .14Z${ring(-0.72, -0.66, 0.1)}${ring(0.72, -0.66, 0.1)}`,
+  print: LIGHT,
+};
 
 /** For those that come from no faction: a figure of their own, in the outline of the piece. */
 export const outlineOf = ({ body }: Wooden, fill: string): Figure => ({ path: body, fill });

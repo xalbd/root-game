@@ -304,6 +304,8 @@ function takeHits(c: Ctx, b: Battle, next: string) {
     }
     if (items.length > 0) c.emit({ type: 'itemsChanged', seat: b[side], ids: items, damaged: true });
   }
+  for (const side of SIDES)
+    for (const { hooks, self } of sourcesOf(c, b[side])) hooks.takesHits?.(c, self, b.incoming[side]);
   b.incoming = { attacker: 0, defender: 0 };
   b.chosen = {};
   const { fled = [] } = b;

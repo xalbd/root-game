@@ -2,7 +2,7 @@ import { findCard } from '../content/index.ts';
 import type { Intent, Option, Param, PendingDecision } from './decisions.ts';
 import type { GameEvent } from './events.ts';
 import { evolve } from './evolve.ts';
-import { decider } from './hirelings.ts';
+import { decider, hirelingSeats, moduleOf, seatState } from './hirelings.ts';
 import type { Ctx, FrameHandler, Game, Rules } from './module.ts';
 import { nextInt, shuffled } from './rng.ts';
 import { endTreated } from './treated.ts';
@@ -83,6 +83,11 @@ function foretold(g: Game, who: Seat, o: Option): Option {
     if (seat === who) return [];
     return g.rules.factions[faction]?.hooks?.foretells?.(g, { seat, card: null }, who, o) ?? [];
   });
+  for (const seat of hirelingSeats(g.s)) {
+    const { hooks } = moduleOf(g.rules, seatState(g.s, seat));
+    const more = hooks?.foretells?.(g, { seat, card: null }, who, o);
+    if (more) consequences.push(more);
+  }
   return consequences.length > 0 ? { ...o, consequences: [...(o.consequences ?? []), ...consequences] } : o;
 }
 

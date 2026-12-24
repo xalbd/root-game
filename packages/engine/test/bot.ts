@@ -176,6 +176,7 @@ const countAll = (s: GameState): Totals => ({
 const allItems = (s: GameState) => [
   ...s.items,
   ...s.seats.flatMap((p) => p.items),
+  ...(s.hirelings ?? []).flatMap((h) => h.state.items),
   ...Object.values(s.board).flatMap((c) => c.ruin?.items ?? []),
 ];
 
