@@ -1,5 +1,6 @@
 import { type HundredsSummary, MOOD_IDS, MOODS } from '@root/engine';
 import type { ReactNode } from 'react';
+import { thingOf } from '../../lib/choose.ts';
 import { count, itemsInText, join } from '../../lib/names.ts';
 import { reads } from '../../ui/CardZoom.tsx';
 import { WithPlaces } from '../../ui/WithPlaces.tsx';
@@ -9,6 +10,7 @@ import { MOOD_WORDS } from './words.ts';
 
 export function HundredsDetails({ seat, clearing, places }: PanelProps) {
   const { mood, hoard, oppressed, points } = seat.summary as HundredsSummary;
+  const at = seat.champions?.[0]?.at;
   const listed = (at: string[]) => (at.length > 0 ? <WithPlaces text={join(at.map(clearing))} /> : 'none');
   const placesOf = (name: string) => places.filter((p) => p.name === name).map((p) => p.at);
   const closed = (id: (typeof MOOD_IDS)[number]) => seat.items.some((x) => x.item === MOODS[id].item);
@@ -20,8 +22,8 @@ export function HundredsDetails({ seat, clearing, places }: PanelProps) {
       <Block title="On the map">
         <p>
           Warlord:{' '}
-          {seat.champion?.at ? (
-            <WithPlaces text={clearing(seat.champion.at)} />
+          {at ? (
+            <WithPlaces text={clearing(thingOf(at).split(':')[1] ?? '')} />
           ) : (
             'gone, a new one is anointed next Birdsong'
           )}

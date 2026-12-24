@@ -1,0 +1,186 @@
+import { DEEDS, type Deed, type KnavesSummary, type SeatView } from '@root/engine';
+import { count, itemName } from '../../lib/names.ts';
+import { ActionDots } from '../../ui/board/ActionDots.tsx';
+import { BoardAction, MoveOn } from '../../ui/board/BoardAction.tsx';
+import { BoardItem } from '../../ui/board/BoardItem.tsx';
+import { BoardPart } from '../../ui/board/BoardPart.tsx';
+import { BoardPiece } from '../../ui/board/BoardPiece.tsx';
+import { CraftedBox } from '../../ui/board/CraftedBox.tsx';
+import { DrawAndKeep } from '../../ui/board/DrawAndKeep.tsx';
+import { Heading } from '../../ui/board/Heading.tsx';
+import { Laurel } from '../../ui/board/Laurel.tsx';
+import { Phase } from '../../ui/board/Phase.tsx';
+import { ScrollList } from '../../ui/board/ScrollList.tsx';
+import { useAction } from '../../ui/board/useAsked.ts';
+import { ItemIcon } from '../../ui/icons.tsx';
+import { PieceIcon } from '../../ui/PieceIcon.tsx';
+import { PlayerMark } from '../../ui/PlayerMark.tsx';
+import type { PanelProps } from '../types.ts';
+import { CaptainChoice, Captains } from './Captains.tsx';
+
+const ACTIONS = 4;
+const DRAWS = 1;
+const ACCLAIM = 8;
+
+/** The same parts as the printed board, side by side. */
+export function KnavesBoard(props: PanelProps) {
+  const { seat, onCard, others } = props;
+  const { options } = useAction('chooseCaptain');
+  if (options.length > 0) return <CaptainChoice {...{ seat, options }} />;
+  return (
+    <div className="grid min-h-0 flex-1 grid-cols-[19rem_13.5rem_minmax(0,1fr)_5.5rem] gap-1.5 @min-[60rem]:grid-cols-[22rem_22.5rem_minmax(0,1fr)_7rem]">
+      <Turn {...props} />
+      <Captains seat={seat} />
+      <div className="flex min-h-0 min-w-0 flex-col gap-1.5">
+        <Stash seat={seat} />
+        <Mock {...{ seat, others }} />
+      </div>
+      <div className="flex min-h-0 flex-col gap-1.5">
+        <CraftedBox seat={seat} onCard={onCard} />
+        <Crew seat={seat} />
+      </div>
+    </div>
+  );
+}
+
+function Turn({ seat, phase, willDraw }: PanelProps) {
+  const { day } = seat.summary as KnavesSummary;
+  // Only the Captains who can use other items than the printed ones have it.
+  const trick = useAction('trick');
+  const hasTrick = trick.options.length > 0 || trick.why !== undefined;
+  return (
+    <div className="grid grid-cols-[minmax(0,1fr)] content-between gap-1">
+      <Phase phase="birdsong" now={phase}>
+        <span className="flex-1">Ready a Captain who is face up</span>
+        <MoveOn isTurn={phase === 'birdsong'} />
+      </Phase>
+      <Phase
+        phase="daylight"
+        now={phase}
+        aside={<ActionDots label="Actions" left={day?.left ?? ACTIONS} of={day?.of ?? ACTIONS} />}
+      >
+        <div className="tight-actions grid w-full grid-cols-4 gap-0.5">
+          <BoardAction action="move">Move</BoardAction>
+          <BoardAction action="battle">Battle</BoardAction>
+          <BoardAction action="filch">Filch</BoardAction>
+          {hasTrick ? <BoardAction action="trick">Any item</BoardAction> : <span />}
+          {(['dash', 'assault', 'skirmish', 'nab', 'revel', 'gift', 'serve'] as const).map((deed) => (
+            <DeedAction key={deed} deed={deed} />
+          ))}
+        </div>
+      </Phase>
+      <Phase
+        phase="evening"
+        now={phase}
+        aside={
+          <>
+            Score, <DrawAndKeep {...{ seat, draw: DRAWS, willDraw }} />
+          </>
+        }
+      >
+        <span className="tight-actions flex w-full gap-1 *:flex-1">
+          <BoardAction action="protect">Protect the Weak</BoardAction>
+          <MoveOn idle="End turn" isTurn={phase !== null && phase !== 'birdsong'} />
+        </span>
+      </Phase>
+    </div>
+  );
+}
+
+const DeedAction = ({ deed }: { deed: Deed }) => (
+  <BoardAction action={deed}>
+    <ItemIcon item={DEEDS[deed].item} className="size-4.5" />
+    <span className="sr-only">{itemName(DEEDS[deed].item)}: </span>
+    {DEEDS[deed].name}
+  </BoardAction>
+);
+
+function Stash({ seat }: { seat: SeatView }) {
+  const items = seat.items.toSorted(
+    (a, b) => Number(a.exhausted) - Number(b.exhausted) || a.item.localeCompare(b.item),
+  );
+  return (
+    <BoardPart aria-label="Stash" className="board-box flex min-h-0 flex-1 flex-col px-2 pb-1">
+      <Heading part="stash" className="text-sm leading-5">
+        Stash
+      </Heading>
+      <ScrollList className="relative -mx-1 flex flex-1 flex-wrap content-start gap-1 px-1.5 py-1">
+        {items.map((held) => (
+          <li key={held.id}>
+            <BoardItem seat={seat.seat} held={held} className="size-8" />
+          </li>
+        ))}
+      </ScrollList>
+    </BoardPart>
+  );
+}
+
+/** What the next Evening brings as things are (Law 18.6.1). */
+function Mock({ seat, others }: Pick<PanelProps, 'seat' | 'others'>) {
+  const { prisoners, points } = seat.summary as KnavesSummary;
+  const acclaim = ACCLAIM - (seat.supply.acclaim ?? 0);
+  return (
+    <BoardPart aria-label="Mock the Powerful" className="board-box px-2 pb-1 text-xs">
+      <Heading part="mock" className="text-sm leading-5">
+        Mock the Powerful
+      </Heading>
+      <dl className="grid grid-cols-[1fr_auto] items-center gap-x-1">
+        <dt className="flex h-6 items-center gap-1">
+          Prisoners
+          {prisoners.length === 0 && <span className="text-muted">none</span>}
+          {prisoners.map(({ seat: who, count: n }) => {
+            const other = others.find((x) => x.seat === who);
+            return (
+              <span
+                key={who}
+                title={`${n} of ${other?.name}`}
+                className="flex items-center text-sm font-bold tabular-nums"
+              >
+                <PlayerMark faction={other?.faction ?? ''} className="size-4.5" />
+                <span className="sr-only">{other?.name}: </span>
+                {n}
+              </span>
+            );
+          })}
+        </dt>
+        <dd>
+          <Laurel>+{points.prisoners}</Laurel>
+        </dd>
+        <dt className="flex h-6 items-center gap-1">
+          Acclaim
+          <PieceIcon faction={seat.faction} kind="token" name="acclaim" className="size-4.5" />
+          <span className="text-sm font-bold tabular-nums">{acclaim}</span>
+        </dt>
+        <dd>
+          <Laurel>+{points.acclaim}</Laurel>
+        </dd>
+      </dl>
+    </BoardPart>
+  );
+}
+
+function Crew({ seat }: { seat: SeatView }) {
+  const { warrior: skunks = 0, acclaim = 0 } = seat.supply;
+  const own = { seat: seat.seat, faction: seat.faction, className: 'size-8' };
+  return (
+    <BoardPart aria-label="Supply" className="board-box px-1.5 pb-1.5">
+      <Heading part="crew" className="text-sm leading-5">
+        Supply
+      </Heading>
+      <div className="flex items-end justify-around pr-1">
+        <BoardPiece
+          {...own}
+          piece="warrior"
+          count={skunks}
+          label={`${count(skunks, 'Skunk')} not on the map`}
+        />
+        <BoardPiece
+          {...own}
+          piece={{ kind: 'token', name: 'acclaim' }}
+          count={acclaim}
+          label={`${acclaim} acclaim left to place`}
+        />
+      </div>
+    </BoardPart>
+  );
+}

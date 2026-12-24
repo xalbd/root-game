@@ -61,7 +61,9 @@ export interface SeatState {
   home: ClearingId | null;
   /** Faction pieces that are neither on the map nor boxed, by name. Tracks follow from this. */
   supply: Record<string, number>;
-  /** Where a warrior with a name of its own is (Law 14.2.2). The clearing's `warriors` include it. */
+  /** Where warriors with names of their own are (Law 14.2.2, 18.2.4). The `warriors` there include them. */
+  champions?: Record<string, Location>;
+  /** The same for a single one, in games from before there could be several. */
   champion?: ClearingId | null;
   /** Warriors kept on the faction board, such as officers. */
   boxed: number;
@@ -110,6 +112,8 @@ export interface GameState {
   board: Record<ClearingId, ClearingState>;
   /** Tokens in forests (Law 15.2.1). Only if a faction ever put one there. */
   forests?: Record<ForestId, { seat: Seat; name: string }[]>;
+  /** Warriors in forests (Law 18.2.4). Only once there were any. Zero counts are removed. */
+  camps?: Record<ForestId, Record<Seat, number>>;
   pawns: Record<Seat, Location>;
   /** Items that can be crafted. */
   items: ItemPiece[];

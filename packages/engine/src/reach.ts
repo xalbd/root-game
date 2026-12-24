@@ -14,6 +14,7 @@ const REACH: Record<FactionId, number> = {
   keepers: 8,
   council: 4,
   diaspora: 7,
+  knaves: 4,
 };
 /** The least recommended total, by number of players. */
 const NEEDED: Record<number, number> = { 2: 17, 3: 18, 4: 21 };

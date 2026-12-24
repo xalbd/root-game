@@ -14,6 +14,7 @@ import {
   startGameWithDuchy,
   startGameWithHundreds,
   startGameWithKeepers,
+  startGameWithKnaves,
   startGameWithRiverfolk,
   untilActing,
   whoDecides,
@@ -220,6 +221,20 @@ test('nor on the board of the Diaspora, with frogs in every pile', async ({ meet
   await expectAccessible(cats, 'table with the Diaspora');
   await cats.openBoard('Fern');
   await expectAccessible(cats, 'details of the Diaspora');
+});
+
+test('nor on the board of the Knaves, with warriors in the forests', async ({ meet }) => {
+  test.setTimeout(150_000);
+  const { cats, knaves, players } = await startGameWithKnaves(meet);
+  await expectAccessible(knaves, 'table, Knaves, first turns');
+  for (let i = 0; i < 40; i++) {
+    const next = await whoDecides(players);
+    await change(players, () => choose(next));
+  }
+  await expectAccessible(knaves, 'table, Knaves');
+  await expectAccessible(cats, 'table with the Knaves');
+  await cats.openBoard('Nell');
+  await expectAccessible(cats, 'details of the Knaves');
 });
 
 test('nor on the board of the Council, with assemblies on the map', async ({ meet }) => {

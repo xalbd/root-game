@@ -13,7 +13,7 @@ export const hundreds: FactionUi = {
   color: 'red',
   figure: FIGURE,
   wooden: WOODEN,
-  champion: { name: 'warlord', flag: FLAG },
+  champions: { warlord: { flag: FLAG } },
   hasBack: true,
   intro: {
     style:

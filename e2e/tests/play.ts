@@ -144,6 +144,23 @@ export async function startGameWithDiaspora(meet: Meet) {
   return { cats, birds, frogs, players };
 }
 
+/** The Marquise and the Eyrie with Nell as the Knaves, whose three Captains start in forests B, D and G. */
+export async function startGameWithKnaves(meet: Meet) {
+  const factions = { Ann: 'Marquise de Cat', Bob: 'Eyrie Dynasties', Nell: 'Knaves of the Deepwood' };
+  const { players } = await openRoom(meet, '/', factions);
+  const [cats, birds, knaves] = players as [Person, Person, Person];
+  await setUpSides(cats, birds, players);
+  for (const captain of ['Thief', 'Gladiator', 'Jailor'])
+    await change(players, () =>
+      knaves.actions.getByRole('button', { name: new RegExp(`^${captain}`) }).click(),
+    );
+  for (const forest of ['B', 'D', 'G'])
+    await change(players, () =>
+      knaves.map.getByRole('button', { name: new RegExp(`^Forest ${forest}\\b`) }).click(),
+    );
+  return { cats, birds, knaves, players };
+}
+
 async function setUpSides(cats: Person, birds: Person, players: Person[]) {
   // The keep, then a building at a time. The last one is the only one left, so nobody asks which.
   for (const [place, building] of [['Fox 1'], ['Fox 1', 'Sawmill'], ['Mouse 5', 'Workshop'], ['Rabbit 4']]) {
@@ -222,6 +239,9 @@ const TASTE: [RegExp, number][] = [
   [/^(Choose another card|Remove an assembly|Return a Loyalist)/, 26],
   [/^(Only return it|Return all|Not now)/, 20],
   [/^Act with/, 4],
+  [/^(Assault|Nab|Skirmish|Filch)$/, 5],
+  [/^(Dash|Revel|Serve|Gift)\b/, 8],
+  [/^(Retire|Dash no further|Stay there|Leave them there)/, 20],
   [/^Mobilize/, 7],
   [/^Recruit/, 7],
   [/^Aid$/, 7],

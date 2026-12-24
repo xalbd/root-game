@@ -1,4 +1,4 @@
-import { MAX_PLAYERS, MIN_PLAYERS, OFFERED_FACTIONS, reachCheck, reachOf } from '@root/engine';
+import { clashIn, MAX_PLAYERS, MIN_PLAYERS, OFFERED_FACTIONS, reachCheck, reachOf } from '@root/engine';
 import type { RoomState } from '@root/protocol';
 import { type SubmitEvent, useState } from 'react';
 import { factionUi } from '../factions/index.ts';
@@ -214,6 +214,10 @@ function Factions({ room }: { room: RoomState }) {
           const { name, intro } = factionUi(id);
           const owner = room.players.find((p) => p.faction === id);
           const isMine = owner !== undefined && owner.id === room.you;
+          const taken = (players: RoomState['players']) => players.flatMap((p) => p.faction ?? []);
+          // Whoever plays the one may change to the other.
+          const clash = owner ? null : clashIn([...taken(room.players.filter((p) => p !== me)), id]);
+          const clashesWithBot = clashIn([...taken(room.players), id]) !== null;
           return (
             <li
               key={id}
@@ -242,7 +246,14 @@ function Factions({ room }: { room: RoomState }) {
                       {isMine ? 'You play this' : `${owner.name} plays this`}
                     </p>
                   )}
-                  {me && !owner && room.players.length < SEATS && (
+                  {clash && (
+                    <p className="flex-1 text-sm leading-snug font-medium">
+                      Not in the same game as the{' '}
+                      {list(clash.factions.filter((x) => x !== id).map((x) => factionUi(x).name))}.{' '}
+                      <LawRef rule={clash.law} />
+                    </p>
+                  )}
+                  {me && !owner && !clashesWithBot && room.players.length < SEATS && (
                     <button
                       type="button"
                       className="btn"
@@ -264,7 +275,7 @@ function Factions({ room }: { room: RoomState }) {
                       Swap
                     </button>
                   )}
-                  {me && (!owner || isMine) && (
+                  {me && (isMine || !(owner || clash)) && (
                     <button
                       type="button"
                       className={`btn ${isMine ? '' : 'btn-main'}`}

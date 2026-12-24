@@ -120,12 +120,18 @@ export function whereToClick(d: Decision, view: PlayerView, names: Names): strin
   if (options.length > 0 && d.kind === 'turn.action') {
     const isFromHand = options.every((o) => o.subject?.type === 'card' && view.hand.includes(o.subject.card));
     const elsewhere = isFromHand ? 'a card with a violet edge in your hand' : ANYTHING;
+    const { onBoard } = factionUi(own?.faction ?? '');
+    if (options.every((o) => o.action === only?.action && onBoard?.includes(o.action)))
+      return clickTo(options, view, 'one with a violet edge on your board');
     return clickTo(options, view, isOnMap ? 'a clearing with a violet edge' : elsewhere);
   }
   const from = [...new Set(options.map((o) => o.from?.at === 'clearing' && o.from.clearing))];
   const isMove = options.every((o) => o.subject?.type === 'warrior' && o.to?.at === 'clearing');
   if (isMove && from.length === 1 && from[0])
     return `To move from ${names.shortClearing(from[0])}, click a clearing with a violet edge.`;
+  // Such as where a prisoner is taken.
+  if (from.length === 1 && from[0] && options.every((o) => o.to?.at === 'forest'))
+    return 'Click a forest with a violet edge.';
   const places = [...new Set(options.map((o) => placeOf(o, view, names)))];
   if (places.length === 2 && places.every((p) => PLACE.test(p)))
     return clickTo(options, view, 'a clearing or forest with a violet edge');

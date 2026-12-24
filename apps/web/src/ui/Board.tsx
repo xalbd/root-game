@@ -1,6 +1,7 @@
 import type { ClearingId, MapInfo, PlayerView } from '@root/engine';
 import type { PublicLogEntry } from '@root/protocol';
 import { useMemo, useRef } from 'react';
+import { factionUi } from '../factions/index.ts';
 import type { LoggedBattle } from '../lib/battle.ts';
 import { clearingThing, type Marks, type Thing } from '../lib/choose.ts';
 import { MAP } from '../lib/drop.ts';
@@ -8,7 +9,8 @@ import type { Deed } from '../lib/lastDeed.ts';
 import type { Names } from '../lib/names.ts';
 import type { Changes } from '../lib/recap.ts';
 import { useRoom } from '../lib/store.ts';
-import { forestGround, type Layout, layoutFor, line } from './boardGeometry.ts';
+import { campsIn, forestGround, type Layout, layoutFor, line } from './boardGeometry.ts';
+import { campsRoom } from './Camps.tsx';
 import { Clearing } from './Clearing.tsx';
 import { Forest } from './Forest.tsx';
 import { HitPieces } from './HitPieces.tsx';
@@ -60,8 +62,15 @@ export function Board({
   const ref = useRef<SVGSVGElement>(null);
   const narrow = useIsNarrow(ref, NARROW);
   const layout = useMemo(() => layoutFor(map, narrow), [map, narrow]);
-  const covered = Object.entries(view.forests ?? {})
-    .flatMap(([id, tokens]) => (tokens.length > 0 ? id : []))
+  const rooms = new Map(
+    map.forests
+      .filter(({ id }) => campsIn(view, id).length > 0)
+      .map(({ id }) => [id, campsRoom(view, map, layout, id)]),
+  );
+  // Whoever is there covers the letter that is printed there.
+  const covered = map.forests
+    .filter(({ id }) => view.forests?.[id]?.length || rooms.has(id))
+    .map(({ id }) => id)
     .join('');
   const scenery = useMemo(() => <Scenery {...{ map, layout, covered }} />, [map, layout, covered]);
   const forests = useMemo(
@@ -82,7 +91,9 @@ export function Board({
   // Going back in time or returning isn't something that happened, so nothing moves.
   const time = useRoom(({ past }) => (past ? 'past' : 'now'));
   const viewBox = `0 0 ${layout.width} ${layout.height}`;
-  const inForests = (view.you !== null && view.pawns[view.you] !== undefined) || undefined;
+  const own = view.seats.find((s) => s.seat === view.you);
+  const inForests =
+    (own && (view.pawns[own.seat] !== undefined || factionUi(own.faction).roams)) || undefined;
   return (
     <>
       {/* A layer of its own, because it never changes. Drawing its thousand shapes again with every change on the map takes
@@ -102,7 +113,7 @@ export function Board({
         viewBox={viewBox}
         role="group"
         aria-label="Map"
-        // Only a pawn goes into forests, so for everybody else their letters step back.
+        // Few go into forests, so for everybody else their letters step back.
         data-in-forests={inForests}
         // Then the places are marked, and not what stands there as well. Nor is it part of an action that was begun.
         data-choosing={hasPlaces || isBegun || undefined}
@@ -130,6 +141,7 @@ export function Board({
             id={forest.id}
             at={layout.forest(forest)}
             ground={forest.ground}
+            room={rooms.get(forest.id) ?? null}
             {...{ view, names, marks, onThing }}
           />
         ))}

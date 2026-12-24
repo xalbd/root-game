@@ -1,13 +1,4 @@
-import type {
-  CardId,
-  ClearingId,
-  ItemPiece,
-  ItemZone,
-  Location,
-  PublicEvent,
-  Seat,
-  Zone,
-} from '@root/engine';
+import type { CardId, ItemPiece, ItemZone, Location, PublicEvent, Seat, Zone } from '@root/engine';
 import type { PublicLogEntry } from '@root/protocol';
 
 /*
@@ -25,8 +16,8 @@ interface Pieces {
 export type Motion = Pieces &
   (
     | { type: 'move'; from: Location; to: Location }
-    | { type: 'arrive'; at: ClearingId }
-    | { type: 'leave'; at: ClearingId }
+    | { type: 'arrive'; at: Location }
+    | { type: 'leave'; at: Location }
   );
 
 function motionsOf(e: PublicEvent): Motion[] {
@@ -35,21 +26,29 @@ function motionsOf(e: PublicEvent): Motion[] {
       return e.pieces.map((p) => ({ ...p, name: p.name ?? p.kind, type: 'move', from: e.from, to: e.to }));
     case 'piecesPlaced': {
       const { at, seat, kind, name, count } = e;
-      return [{ type: 'arrive', at, seat, kind, name, count }];
+      return [{ type: 'arrive', at: inClearing(at), seat, kind, name, count }];
     }
     case 'piecesRemoved':
       return e.pieces.map(({ at, seat, kind, name, count }) => ({
         type: 'leave',
-        at,
+        at: inClearing(at),
         seat,
         kind,
         name,
         count,
       }));
+    case 'warriorsCamped': {
+      const { seat, name, forest, count } = e;
+      const at = { at: 'forest', forest } as const;
+      return [
+        { type: count > 0 ? 'arrive' : 'leave', at, seat, kind: 'warrior', name, count: Math.abs(count) },
+      ];
+    }
     default:
       return [];
   }
 }
+const inClearing = (clearing: string): Location => ({ at: 'clearing', clearing });
 
 /** More than this was missed, for example while the connection was lost. The log says what it was. */
 const MAX_ENTRIES = 3;

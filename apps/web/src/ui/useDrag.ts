@@ -24,17 +24,20 @@ export const useHeldFrom = (thing: Thing, from: Thing) =>
     return isOnlyToFight ? 0 : (held.amount?.value ?? 1);
   });
 
-/** Whether a warrior with a name of its own is in the player's hand, and how many of the others go along. */
-const useLed = (thing: Thing | null, from: Thing): number | null =>
+/** Whether one of these is in the player's hand, and how many of the others go along: warriors with names of their own. */
+const useLed = (things: Thing[], from: Thing): number | null =>
   useHeld(({ held }) => {
-    if (held?.grab.thing !== thing || held?.grab.from !== from || !isInHand(held)) return null;
+    if (!held || !things.includes(held.grab.thing) || held.grab.from !== from || !isInHand(held)) return null;
     return [...held.spots].some(isPlace) ? (held.amount?.value ?? 0) : null;
   });
-export const useIsLeaving = (thing: Thing, from: Thing) => useLed(thing, from) !== null;
-/** How many warriors are in the player's hand, by themselves or behind that one. */
-export const useWarriorsHeld = (seat: Seat, from: Thing, champion: string | undefined) => {
+export const useIsLeaving = (thing: Thing, from: Thing) => useLed([thing], from) !== null;
+/** How many warriors are in the player's hand, by themselves or behind one of those. */
+export const useWarriorsHeld = (seat: Seat, from: Thing, champions: string[]) => {
   const alone = useHeldFrom(thingOf({ type: 'warrior', seat }), from);
-  const led = useLed(champion === undefined ? null : championThing(seat, champion), from);
+  const led = useLed(
+    champions.map((name) => championThing(seat, name)),
+    from,
+  );
   return alone + (led ?? 0);
 };
 

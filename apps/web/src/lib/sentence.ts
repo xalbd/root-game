@@ -34,6 +34,14 @@ export function sentence(e: PublicEvent, names: Names, previous?: PublicEvent): 
         ? `${upper(what)} was put into forest ${first.forest}.`
         : `${count(e.tokens.length, 'token')} of ${seat(e.seat)} were put into the forests.`;
     }
+    case 'warriorsCamped': {
+      const what = names.pieces({ ...e, kind: 'warrior', count: Math.abs(e.count) });
+      const { roams } = factionUi(names.faction(e.seat));
+      if (e.count > 0) return `${seat(e.seat)} placed ${what} in forest ${e.forest}.`;
+      return roams
+        ? `${seat(e.seat)} took ${what} from forest ${e.forest}.`
+        : `${upper(what)} of ${seat(e.seat)} in forest ${e.forest} ${e.count === -1 ? 'is' : 'are'} free again.`;
+    }
     case 'tokenTurned': {
       const side = (name: string) => names.pieces({ seat: e.seat, kind: 'token', name, count: 1 });
       return `${seat(e.seat)} turned over ${side(e.from)} in ${locationName(e.at, names)}: it is ${side(e.to)}.`;

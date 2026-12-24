@@ -67,7 +67,7 @@ export function playBots(
   const kinds = new Set<string>();
   const seen = new Set<string>();
   const first = begin(start, 0, rules);
-  const totals = check ? countAll(rules, first.state) : null;
+  const totals = check ? countAll(first.state) : null;
   const items = new Set(first.state.items.map((i) => i.id));
   let { state, events } = first;
   let steps = 0;
@@ -130,7 +130,7 @@ const allCards = (s: GameState): CardId[] =>
     ...s.seats.flatMap((p) => [...p.play, ...Object.values(p.piles).flat()]),
   ].filter((id) => !id.startsWith('quest') && !QUESTS.has(id) && !FROGS.has(id));
 /** Per seat and name, wherever they are. */
-function allPieces(rules: Rules, s: GameState): Record<string, number> {
+function allPieces(s: GameState): Record<string, number> {
   const n: Record<string, number> = {};
   const add = (seat: Seat, name: string, count: number) => {
     const key = `${seat} ${name}`;
@@ -139,8 +139,8 @@ function allPieces(rules: Rules, s: GameState): Record<string, number> {
   s.seats.forEach((p, seat) => {
     for (const [name, count] of Object.entries(p.supply)) add(seat, name, count);
     // Counted among the warriors of its clearing.
-    if (p.champion) {
-      add(seat, rules.factions[p.faction]?.champion ?? '', 1);
+    for (const name of Object.keys(p.champions ?? {})) {
+      add(seat, name, 1);
       add(seat, 'warrior', -1);
     }
     if (p.boxed > 0) add(seat, 'warrior', p.boxed);
@@ -151,12 +151,14 @@ function allPieces(rules: Rules, s: GameState): Record<string, number> {
     for (const [seat, count] of Object.entries(warriors)) add(Number(seat), 'warrior', count);
     for (const p of [...buildings, ...tokens]) add(p.seat, p.name, 1);
   }
+  for (const here of Object.values(s.camps ?? {}))
+    for (const [seat, count] of Object.entries(here)) add(Number(seat), 'warrior', count);
   for (const p of Object.values(s.forests ?? {}).flat()) add(p.seat, p.name, 1);
   return n;
 }
-const countAll = (rules: Rules, s: GameState): Totals => ({
+const countAll = (s: GameState): Totals => ({
   cards: allCards(s).toSorted().join(),
-  pieces: JSON.stringify(allPieces(rules, s)),
+  pieces: JSON.stringify(allPieces(s)),
 });
 const allItems = (s: GameState) => [
   ...s.items,
@@ -174,7 +176,7 @@ function checkCounts(rules: Rules, s: GameState, totals: Totals, events: GameEve
       totals.pieces = JSON.stringify(pieces);
     }
   }
-  const now = countAll(rules, s);
+  const now = countAll(s);
   if (now.cards !== totals.cards) throw new Error('cards appeared or vanished');
   const all = [
     s.deck,

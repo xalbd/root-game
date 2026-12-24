@@ -14,7 +14,6 @@ import {
   LABEL_HEIGHT,
   lakePoints,
   layoutFor,
-  middleOf,
   PATH_WIDTH,
   type Point,
   pines,
@@ -24,6 +23,7 @@ import {
   riverPoints,
   rocks,
   spotFor,
+  standOf,
 } from './boardGeometry.ts';
 
 const map = getMap('autumn');
@@ -163,7 +163,7 @@ describe('where warriors stand', () => {
     expect(rows(5)).toEqual([0, 0, 1, 1]);
     expect(rows(20)).toEqual([0, 0, 1, 1, 2, 2, 2]);
     expect(rows(3)).toBeUndefined();
-    expect(middleOf(ranksOf({ 0: 5 }, three).get(0))).toBe(39);
+    expect(standOf([], 1, undefined, ranksOf({ 0: 5 }, three).get(0)).number).toBe(39);
   });
   test('a large army leaves the spots of others alone', () => {
     for (const others of [{ 1: 1 }, { 1: 5 }, { 2: 1 }, { 1: 2, 2: 6 }]) {
@@ -174,6 +174,26 @@ describe('where warriors stand', () => {
       }
     }
     expect(ranksOf({ 0: 5, 1: 1 }, three).has(0)).toBe(false);
+  });
+  test('those with names of their own take the first places of their army', () => {
+    const stand = (count: number, names: string[]) =>
+      standOf(names, 1, besideFirst({ 0: count }, three).get(0), ranksOf({ 0: count }, three).get(0));
+    expect(stand(3, ['thief'])).toMatchObject({
+      champions: [{ name: 'thief', x: 0 }],
+      places: [{ x: 39 }, { x: 78 }],
+      number: null,
+    });
+    expect(stand(7, ['thief', 'cheat'])).toMatchObject({ champions: [{ x: 0 }, { x: 39 }], number: 78 });
+    // Without room for them, they stand close together, and the others behind them.
+    expect(standOf(['thief', 'cheat'], -1, undefined, undefined)).toEqual({
+      champions: [
+        { name: 'thief', x: 0 },
+        { name: 'cheat', x: -19 },
+      ],
+      places: null,
+      aside: -38,
+      number: -38,
+    });
   });
   test('nobody stands on anybody else', () => {
     for (const all of [[0, 1], three, [0, 1, 2, 3]])

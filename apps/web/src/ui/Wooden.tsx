@@ -1,5 +1,6 @@
 import type { FactionId } from '@root/engine';
 import { factionUi } from '../factions/index.ts';
+import type { Wooden } from '../factions/types.ts';
 import { FigureShape } from './PlayerMark.tsx';
 
 const INK = '#1c1c1c';
@@ -9,30 +10,40 @@ const DEPTH = [0.75, 0.5, 0.25, 0].map(
 );
 const FRONT = DEPTH.at(-1);
 
+/** An ordinary warrior is one without a name. */
+const isNamed = (name: string | undefined): name is string => name !== undefined && name !== 'warrior';
+/** One with a name is a piece of its own, or an ordinary one with a flag. */
+function carved(
+  faction: FactionId,
+  name: string | undefined,
+): { wooden?: Wooden | undefined; flag?: string } {
+  const { wooden, champions } = factionUi(faction);
+  const own = isNamed(name) ? champions?.[name] : undefined;
+  if (!own) return { wooden };
+  return 'flag' in own ? { wooden, flag: own.flag } : { wooden: own };
+}
+
 /** A warrior or pawn as it stands on the table. For use within an SVG, around 0,0 with a radius of about 1. */
 export function WoodenShape({
   faction,
   isBehind = false,
-  isChampion = false,
+  name,
 }: {
   faction: FactionId;
-  /** The one with a name of its own. */
-  isChampion?: boolean;
+  /** The engine's, for one with a name of its own. */
+  name?: string | undefined;
   /** Behind another one, where a face would only be in the way. */
   isBehind?: boolean;
 }) {
-  const { wooden, color, champion } = factionUi(faction);
+  const { color } = factionUi(faction);
+  const { wooden, flag } = carved(faction, name);
   if (!wooden) return <FigureShape faction={faction} />;
-  const { body, lines, fills } = wooden;
+  const { body, lines, fills, print = INK } = wooden;
   const wood = { d: body, fill: `var(--color-wooden-${color})`, stroke: INK, strokeWidth: 0.08 };
   return (
     <g strokeLinejoin="round" strokeLinecap="round">
-      {isChampion && champion && (
-        <>
-          <Rim faction={faction} color="#fff" width={0.16} isChampion />
-          <path {...wood} d={champion.flag} />
-        </>
-      )}
+      {isNamed(name) && <Rim {...{ faction, name }} color="#fff" width={0.16} />}
+      {flag && <path {...wood} d={flag} />}
       {DEPTH.map((at) => (
         <path key={at} transform={at} d={body} fill={INK} stroke={INK} strokeWidth={0.08} />
       ))}
@@ -47,8 +58,8 @@ export function WoodenShape({
       ))}
       <g transform={FRONT}>
         <path {...wood} />
-        {lines && !isBehind && <path d={lines} fill="none" stroke={INK} strokeWidth={0.08} />}
-        {!isBehind && <path d={fills} fill={INK} fillRule="evenodd" />}
+        {lines && !isBehind && <path d={lines} fill="none" stroke={print} strokeWidth={0.08} />}
+        {!isBehind && <path d={fills} fill={print} fillRule="evenodd" />}
       </g>
     </g>
   );
@@ -59,19 +70,20 @@ export function Rim({
   faction,
   color,
   width,
-  isChampion = false,
+  name,
 }: {
   faction: FactionId;
   color: string;
   width: number;
-  isChampion?: boolean;
+  name?: string | undefined;
 }) {
-  const { wooden, figure, champion } = factionUi(faction);
+  const { figure } = factionUi(faction);
+  const { wooden, flag } = carved(faction, name);
   const look = { stroke: color, fill: color, strokeWidth: 2 * width, strokeLinejoin: 'round' } as const;
   if (!wooden) return <path d={figure.path} {...look} />;
   return (
     <>
-      {isChampion && champion && <path d={champion.flag} {...look} />}
+      {flag && <path d={flag} {...look} />}
       {DEPTH.map((at) => (
         <path key={at} d={wooden.body} transform={at} {...look} />
       ))}
@@ -90,20 +102,20 @@ export const Pawn = ({ faction, size }: { faction: FactionId; size: number }) =>
 /** The same outside the map. Say what it is in text beside it. */
 export function WoodenIcon({
   faction,
-  isChampion = false,
+  name,
   className = 'size-9',
 }: {
   faction: FactionId;
-  isChampion?: boolean;
+  name?: string | undefined;
   className?: string;
 }) {
   return (
     <svg
-      viewBox={isChampion ? '-1.55 -2.15 3.4 3.4' : '-1.25 -1.2 2.5 2.5'}
+      viewBox={carved(faction, name).flag ? '-1.55 -2.15 3.4 3.4' : '-1.25 -1.2 2.5 2.5'}
       className={`shrink-0 ${className}`}
       aria-hidden="true"
     >
-      <WoodenShape faction={faction} isChampion={isChampion} />
+      <WoodenShape {...{ faction, name }} />
     </svg>
   );
 }

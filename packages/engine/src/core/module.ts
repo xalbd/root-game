@@ -5,6 +5,7 @@ import type {
   ClearingId,
   ClearingSuit,
   FactionId,
+  ForestId,
   Frame,
   GameState,
   Item,
@@ -63,6 +64,8 @@ export type PieceFace = { name: string; isHidden: boolean };
 /** Everything the rest of the game needs to know about a faction. `S` is its own state, `E` its own events. */
 export interface FactionModule<S extends Json = Json, E extends FactionEvent = FactionEvent> {
   id: FactionId;
+  /** Factions that can't be in the same game, and the Law number that says so. */
+  notWith?: Record<FactionId, string>;
   /** The letter on the faction board (Law 5.1.7). */
   setupOrder: string;
   /**
@@ -71,10 +74,13 @@ export interface FactionModule<S extends Json = Json, E extends FactionEvent = F
    */
   pieces: Record<string, { kind: PieceKind; count: number; leavesForGood?: true; craftsAs?: string }>;
   /**
-   * One of `pieces`: a warrior with a name of its own. It counts as a warrior, but only a battle can remove it, and only
-   * its own faction moves it (Law 14.2.2).
+   * Some of `pieces`: warriors with names of their own. They count as warriors, but nobody can replace them. One that
+   * `staysPut` can only be removed by a battle, and only its own faction moves it (Law 14.2.2). Those that `fallLast`
+   * are only hit once no others are left (18.2.5).
    */
-  champion?: string;
+  champions?: { names: string[]; staysPut?: true; fallLast?: true };
+  /** Its warriors can move in and out of forests, whoever rules (Law 18.2.4). */
+  roams?: true;
   /** Its items don't lie in a Crafted Items box, so nobody else can take them (Law 9.5.4, 14.2.4, 14.2.5). */
   keepsItems?: true;
   /** Boxes that hold warriors, also those of others (Law 11.2.4). They start empty. */
@@ -231,6 +237,11 @@ export interface Hooks {
   ignoresFirstHit?(g: Game, self: Self, b: Battle): string | undefined;
   /** As attacker. The defender is then not asked for an ambush. */
   ignoresAmbush?(g: Game, self: Self, b: Battle): boolean;
+  /**
+   * Hit warriors that move into a forest instead of being removed (Law 18.2.6, 18.5.1.4.4). `lost` is what is still to
+   * be removed, and `b.fled` who goes already. The owner of the hook chooses one of the ways, and is asked again.
+   */
+  divertsHits?(g: Game, self: Self, b: Battle, lost: RemovedGroup[]): Diversion | null;
   /** What can absorb hits, in the order the groups must be used up (Law 9.2.7, 9.2.9.2.4). */
   absorbs?(g: Game, self: Self, b: Battle): HitTarget[][];
   /** Something the player may choose to do, once per battle (Law 4.3.2, 4.3.4). */
@@ -313,6 +324,10 @@ export type HitTarget =
   | { type: 'piece'; seat: Seat; kind: 'warrior' | 'building' | 'token'; name: string; count: number }
   | { type: 'item'; id: string; item: Item };
 
+/** Different ways for a single warrior to go. */
+export type Diversion = { lawRef: string; prompt: string; label: string; ways: Fled[] };
+export type Fled = { seat: Seat; name: string; to: ForestId };
+
 export type SideName = 'attacker' | 'defender';
 /** The hits one side deals and has taken. */
 export type BattleSide = {
@@ -354,6 +369,8 @@ export type Battle = {
   /** Hits each side has to take now, and how the ones who had a choice take them. */
   incoming: Record<SideName, number>;
   chosen: Partial<Record<SideName, Record<string, number>>>;
+  /** Warriors that were hit just now and move into a forest instead of being removed. */
+  fled?: (Fled & { by: Seat })[];
 };
 
 /** Where `Location` is a clearing. */

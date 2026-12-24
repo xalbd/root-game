@@ -20,6 +20,7 @@ const TABLES: FactionId[][] = [
   ['marquise', 'eyrie', 'alliance', 'vagabond'],
   ['cult', 'riverfolk', 'duchy', 'corvid'],
   ['hundreds', 'keepers', 'council', 'diaspora'],
+  ['knaves', 'marquise', 'eyrie'],
 ];
 
 /** The position after this many random decisions. */

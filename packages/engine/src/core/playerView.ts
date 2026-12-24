@@ -55,8 +55,8 @@ export interface SeatView {
   victory: Victory;
   /** Faction pieces not on the map, by name. */
   supply: Record<string, number>;
-  /** A warrior with a name of its own, and where it is (Law 14.2.2). The clearing's `warriors` include it. */
-  champion?: { name: string; at: ClearingId | null };
+  /** Warriors with names of their own, and where they are (Law 14.2.2). The `warriors` there include them. */
+  champions?: { name: string; at: Location | null }[];
   /** Warriors kept on the faction board, such as officers. */
   boxed: number;
   /** Warriors on the faction board by box, and by whose they are. Only for factions with such boxes. */
@@ -113,6 +113,8 @@ export interface PlayerView {
   ownClearings?: OwnClearingView[];
   /** Tokens in forests, if there are any (Law 15.2.1). */
   forests?: Record<ForestId, PieceView[]>;
+  /** Warriors in forests, by whose they are, if there are any (Law 18.2.4). */
+  camps?: Record<ForestId, Record<Seat, number>>;
   pawns: Record<Seat, Location>;
   itemSupply: ItemPiece[];
   hand: CardId[];

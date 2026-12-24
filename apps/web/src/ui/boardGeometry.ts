@@ -2,11 +2,13 @@ import {
   type ClearingId,
   type ClearingView,
   forestOutline,
+  type Location,
   type MapInfo,
   type PlayerView,
   type Seat,
   type Suit,
 } from '@root/engine';
+import { thingOf } from '../lib/choose.ts';
 
 /** Where everything on the board goes, in SVG units. A clearing is the same size in both layouts. */
 export interface Point {
@@ -118,22 +120,51 @@ export function ranksOf(warriors: Record<Seat, number | undefined>, all: Seat[])
   }
   return result;
 }
-/** Where the number of such an army goes: in the middle of its front row. */
-export function middleOf(ranks: Place[] = []): number {
-  const front = [0, ...ranks.filter((p) => p.row === 0).map((p) => p.x)];
-  return (Math.min(...front) + Math.max(...front)) / 2;
+/** The warriors with names of their own that a player has here. They are among the warriors, and take the first places. */
+export function championsIn(view: PlayerView, seat: Seat, at: Location): string[] {
+  const all = view.seats.find((s) => s.seat === seat)?.champions ?? [];
+  return all.filter((x) => x.at && thingOf(x.at) === thingOf(at)).map((x) => x.name);
 }
 
-/** The same without the first place, which a warrior with a name of its own has. Null if nobody else is in front. */
-export function middleOfRest(ranks: Place[] = []): number | null {
-  const front = ranks.filter((p) => p.row === 0).map((p) => p.x);
-  return front.length > 0 ? (Math.min(...front) + Math.max(...front)) / 2 : null;
+/** Where each of an army's figures stands, from the spot of its first. */
+export interface Stand {
+  champions: { name: string; x: number }[];
+  /** The others, or null for a crowd that is drawn as one figure with more behind it. */
+  places: Place[] | null;
+  /** Where that crowd stands: behind the champions, a little to the side. */
+  aside: number;
+  /** Where the number of the others goes. Null if each of them can be seen. */
+  number: number | null;
 }
-
-/** The warrior with a name of its own that a player has here. It is one of the warriors, and takes the first place. */
-export function championIn(view: PlayerView, seat: Seat, id: ClearingId): string | undefined {
-  const champion = view.seats.find((s) => s.seat === seat)?.champion;
-  return champion?.at === id ? champion.name : undefined;
+/** How far those stand apart that have no spot of their own. */
+const CLOSE = 19;
+/** `lean` is the side where there is room: 1 is right. */
+export function standOf(
+  names: string[],
+  lean: number,
+  apart: number[] | undefined,
+  ranks: Place[] | undefined,
+): Stand {
+  const all = apart?.map((x) => ({ x, row: 0 })) ?? ranks;
+  const places = all && [{ x: 0, row: 0 }, ...all];
+  const inFront = places?.filter((p) => p.row === 0).length ?? 0;
+  if (!places || inFront < names.length) {
+    const aside = lean * CLOSE * names.length;
+    return {
+      champions: names.map((name, i) => ({ name, x: i && lean * CLOSE * i })),
+      places: null,
+      aside,
+      number: aside,
+    };
+  }
+  const rest = places.slice(names.length);
+  const front = (rest.some((p) => p.row === 0) ? rest : places).filter((p) => p.row === 0).map((p) => p.x);
+  return {
+    champions: names.map((name, i) => ({ name, x: places[i]?.x ?? 0 })),
+    places: rest,
+    aside: 0,
+    number: apart ? null : (Math.min(...front) + Math.max(...front)) / 2,
+  };
 }
 
 export const SLOT = 40;
@@ -166,6 +197,19 @@ export function forestTokenSpots(groups: { count: number }[]): Point[] {
   }));
 }
 
+/** Whoever camps in a forest: each player's warriors, those with names of their own apart from the others. */
+export interface Camp {
+  seat: Seat;
+  champions: string[];
+  /** The others. */
+  rest: number;
+}
+export const campsIn = (view: PlayerView, forest: string): Camp[] =>
+  view.seats.flatMap(({ seat }) => {
+    const all = view.camps?.[forest]?.[seat] ?? 0;
+    const champions = championsIn(view, seat, { at: 'forest', forest });
+    return all > 0 ? [{ seat, champions, rest: all - champions.length }] : [];
+  });
 /** A clearing that isn't on the map, such as the Burrow (Law 12.2.2): lower than the others, for a single army. */
 export const OFF_MAP = { width: 196, height: 68 };
 /** Where its army stands, clear of its name. */
@@ -267,6 +311,9 @@ export function distanceToClearing(p: Point, c: Point): number {
 
 /** How far the woodland goes on around the board, for a screen of another shape. */
 const OUTSIDE = 720;
+
+/** The items left to craft, between the first two clearings and above the path. A narrow map has no room for them. */
+export const SUPPLY = { x: 222, y: 7, step: 43, width: 7 * 43, height: 2 * 43, minWidth: 1000 };
 
 /** Places where the river would otherwise run behind a clearing that isn't on it. */
 const RIVER_BENDS: Record<string, Record<string, Point>> = {
@@ -387,7 +434,7 @@ export function forestGround(map: MapInfo, layout: Layout, id: string): Point[] 
   });
 }
 
-function isInside(p: Point, outline: Point[]): boolean {
+export function isInside(p: Point, outline: Point[]): boolean {
   let inside = false;
   outline.forEach((a, i) => {
     const b = outline[(i + 1) % outline.length] as Point;

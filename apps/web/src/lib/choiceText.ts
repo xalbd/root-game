@@ -29,6 +29,7 @@ const ACTIONS: Record<string, string> = {
   formCoalition: 'Form a coalition',
   move: 'Move',
   battle: 'Battle',
+  flee: 'Move into a forest',
   sendAway: 'Send warriors away',
   give: 'Give a card',
   drawFromDeck: 'Draw from the deck',

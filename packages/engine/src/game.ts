@@ -15,12 +15,23 @@ export const MAX_PLAYERS = 4;
 /** What the app plays by. */
 export const rules: Rules = createRules(sharedFrames, factions, effects);
 
+/** Two of these that can't play together, or null (Law 18.2.1). */
+export function clashIn(chosen: FactionId[]): { factions: [FactionId, FactionId]; law: string } | null {
+  for (const id of chosen) {
+    for (const [other, law] of Object.entries(rules.factions[id]?.notWith ?? {}))
+      if (chosen.includes(other)) return { factions: [id, other], law };
+  }
+  return null;
+}
+
 /** Law 5.1. `chosen` is in turn order. */
 export function setUp(chosen: FactionId[], seed: RngState): GameState {
   if (chosen.length < MIN_PLAYERS || chosen.length > MAX_PLAYERS) {
     throw new Error('this game is for 2 to 4 players');
   }
   if (new Set(chosen).size < chosen.length) throw new Error('two players have the same faction');
+  const clash = clashIn(chosen);
+  if (clash) throw new Error(`${clash.factions.join(' and ')} can't play together (Law ${clash.law})`);
   const setup = { map: 'autumn', deck: 'base', factions: chosen, targetScore: 30 };
   const state = newGame(rules, setup, seed, { schema: SCHEMA, rulesVersion: RULES_VERSION });
   arrangePractice(state, TOY_FACTIONS);

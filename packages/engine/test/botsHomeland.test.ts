@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { type FactionId, type GameEvent, type GameState, getCard } from '../src/index.ts';
+import { CAPTAIN_IDS, DEEDS, type FactionId, type GameEvent, type GameState, getCard } from '../src/index.ts';
 import { MAX_STEPS, playBots } from './bot.ts';
 import { autumnGame, realCardRules } from './stubs/index.ts';
 
@@ -20,6 +20,15 @@ const DIASPORA_TABLES: FactionId[][] = [
   ['cult', 'riverfolk', 'diaspora'],
   ['hundreds', 'corvid', 'diaspora', 'duchy'],
   ['keepers', 'diaspora', 'council'],
+];
+const KNAVES_TABLES: FactionId[][] = [
+  ['knaves', 'marquise'],
+  ['eyrie', 'knaves'],
+  ['mice', 'knaves', 'cats'],
+  ['knaves', 'alliance', 'corvid'],
+  ['cult', 'riverfolk', 'knaves'],
+  ['hundreds', 'keepers', 'knaves', 'duchy'],
+  ['diaspora', 'knaves', 'council'],
 ];
 
 test('random players finish every game with the Twilight Council, and nobody else changes a governed clearing', () => {
@@ -99,4 +108,43 @@ test('random players finish every game with the Lilypad Diaspora and its frog ca
     expect(seen).toContain(x);
   for (const x of ['Negotiations', 'Fears Come to Pass', 'Frog Partisans', 'Companions', 'Stewards'])
     expect(seen).toContain(x);
+}, 180_000);
+
+test('random players finish every game with the Knaves of the Deepwood', () => {
+  const kinds = new Set<string>();
+  const seen = new Set<string>();
+  for (const factions of KNAVES_TABLES) {
+    for (let seed = 1; seed <= 4; seed++) {
+      const on = (s: GameState, events: GameEvent[]) => {
+        for (const e of events) {
+          if (e.type === 'named') seen.add(e.name);
+          if (e.type === 'scored') seen.add(e.reason);
+          if (e.type === 'faction' && e.event.type === 'readied') seen.add(`${e.event.captain}`);
+        }
+        // Law 18.2.3
+        for (const { tokens } of Object.values(s.board))
+          expect(tokens.filter((t) => t.name === 'acclaim').length).toBeLessThan(2);
+      };
+      const game = playBots(realCardRules, autumnGame(factions, seed), seed, MAX_STEPS, { on });
+      for (const k of game.kinds) kinds.add(k);
+    }
+  }
+  expect([...kinds].filter((k) => k.startsWith('knaves.')).toSorted()).toEqual([
+    'knaves.away',
+    'knaves.captain',
+    'knaves.charge',
+    'knaves.dash',
+    'knaves.flight',
+    'knaves.forest',
+    'knaves.release',
+    'knaves.serve',
+    'knaves.thief',
+    'knaves.tie',
+    'knaves.trick',
+  ]);
+  for (const captain of CAPTAIN_IDS) expect(seen).toContain(captain);
+  for (const { name } of Object.values(DEEDS)) expect(seen).toContain(name);
+  for (const x of ['Filch', 'Run Away', 'Protect the Weak', 'Adventurer', 'Gladiator', 'Tinker'])
+    expect(seen).toContain(x);
+  for (const x of ['prisoners', 'acclaim']) expect(seen).toContain(x);
 }, 180_000);

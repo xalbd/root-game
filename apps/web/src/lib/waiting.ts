@@ -14,6 +14,7 @@ const DECIDING: Record<string, string> = {
   'battle.foil': 'deciding whether to foil the ambush',
   'battle.effect': 'choosing battle effects',
   'battle.hits': 'choosing what takes the hits',
+  'battle.flee': 'choosing which forest a warrior goes to',
   'battle.banish': 'choosing where warriors are banished to',
   'hand.discard': 'discarding cards',
   'triggers.order': 'choosing what is resolved first',

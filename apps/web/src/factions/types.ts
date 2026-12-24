@@ -18,6 +18,8 @@ export interface Figure {
   path: string;
   /** Its official colour, which it has together with a black outline. */
   fill?: string;
+  /** The colour of that outline, for a figure as dark as the ones around it. */
+  outline?: string;
 }
 
 /** A piece cut from wood: its outline, and the face printed on it as thin lines and filled areas. Around 0,0 as well. */
@@ -25,6 +27,8 @@ export interface Wooden {
   body: string;
   lines?: string;
   fills: string;
+  /** The colour of that face, if it isn't black. */
+  print?: string;
 }
 
 export interface Painted {
@@ -109,13 +113,16 @@ export interface FactionUi {
     | 'red'
     | 'steel'
     | 'brown'
-    | 'moss';
+    | 'moss'
+    | 'black';
   /** Its official figure, or a shape for a faction without one. */
   figure: Figure;
   /** Its warriors or pawn on the table. Without it, the figure stands for them. */
   wooden?: Wooden;
-  /** What tells the warrior with a name of its own from the others, drawn onto one of them: a flag. */
-  champion?: { name: string; flag: string };
+  /** Its warriors with names of their own: a flag that is drawn onto an ordinary one, or a piece of its own. */
+  champions?: Record<string, { flag: string } | Wooden>;
+  /** Its warriors move through forests. Those of others who are there are prisoners. */
+  roams?: true;
   /** Whether there is an official picture of what its board is printed on. */
   hasBack?: boolean;
   /** Otherwise, the sign printed all over its board, about 18 wide, around 0,0. */

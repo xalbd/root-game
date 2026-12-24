@@ -86,7 +86,14 @@ test('random players finish every game, and nothing is lost, leaked or stuck on 
     'turn.effect',
   ]);
   expect(kinds).toContain('cats.hospitals');
-  const rare = ['battleJoined', 'warriorsKept', 'forestsFilled', 'tokenTurned', 'pondOpened'];
+  const rare = [
+    'battleJoined',
+    'warriorsKept',
+    'forestsFilled',
+    'tokenTurned',
+    'pondOpened',
+    'warriorsCamped',
+  ];
   expect([...EVENTS].filter((e) => !events.has(e) && !rare.includes(e))).toEqual([]);
 }, 180_000);
 
@@ -127,6 +134,7 @@ const EVENTS = new Set(
     turnStarted: 0,
     victoryChanged: 0,
     warriorsBoxed: 0,
+    warriorsCamped: 0,
     warriorsKept: 0,
   } satisfies Record<GameEvent['type'], 0>),
 );

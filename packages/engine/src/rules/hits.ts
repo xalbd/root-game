@@ -2,9 +2,9 @@ import type { ParamKeys, Subject } from '../core/decisions.ts';
 import type { RemovedGroup } from '../core/events.ts';
 import type { Battle, Game, HitTarget, SideName } from '../core/module.ts';
 import type { ClearingId, Seat } from '../core/types.ts';
-import { first } from './hooks.ts';
+import { factionOf, first } from './hooks.ts';
 import { other } from './inBattle.ts';
-import { followersAt, piecesAt, warriorsAt } from './queries.ts';
+import { followersAt, piecesAt, removableAt, warriorsAt } from './queries.ts';
 
 /** How `Battle.sides.taken` and an allocation of hits name what takes them. */
 export const targetKey = (t: HitTarget): string =>
@@ -20,7 +20,7 @@ const subjectOf = (t: HitTarget): Subject => {
 /** Law 4.3.6: all warriors before any building or token, unless a faction takes hits in its own way (9.2.7). */
 export function absorbers(g: Game, b: Battle, side: SideName): HitTarget[][] {
   const seat = b[side];
-  if (b.banishes && side === 'defender') return [banishable(g, b)];
+  if (b.banishes && side === 'defender') return banishable(g, b);
   const own = first(g, seat, (h, self) => h.absorbs?.(g, self, b));
   if (own) return own;
   const pieces = piecesAt(g, b.at, seat).map((p): HitTarget => ({ type: 'piece', ...p }));
@@ -31,7 +31,7 @@ export function absorbers(g: Game, b: Battle, side: SideName): HitTarget[][] {
   );
   const hired = side === 'attacker' && b.ally !== null ? warriorsAt(g, b.at, b.ally) : 0;
   return [
-    ...(hired > 0 ? splitHits(names, seat, hired, b.ally as Seat) : [warriors]),
+    ...(hired > 0 ? splitHits(names, seat, hired, b.ally as Seat) : inTurn(g, seat, warriors)),
     ...(side === 'defender' && b.guards ? [guards(g, b, b.guards)] : []),
     pieces.filter((t) => !isWarrior(t)),
   ];
@@ -42,8 +42,22 @@ const plainWarriors = (g: Game, at: ClearingId, seat: Seat): HitTarget[] => {
 };
 /** Law 17.2.5. Among several, the defender chooses (16.2.2.1.2). */
 const guards = (g: Game, b: Battle, seats: Seat[]) => seats.flatMap((seat) => plainWarriors(g, b.at, seat));
+/** Law 18.2.5: those with names may only fall once no others are left. */
+function inTurn(g: Game, seat: Seat, warriors: HitTarget[]): HitTarget[][] {
+  const { champions } = factionOf(g, seat);
+  const isNamed = (t: HitTarget) =>
+    !!champions?.fallLast && t.type === 'piece' && champions.names.includes(t.name);
+  return [warriors.filter((t) => !isNamed(t)), warriors.filter(isNamed)].filter((group) => group.length > 0);
+}
 /** Law 17.6.1.1: no buildings, no tokens, no warlord and no Vagabond. */
-const banishable = (g: Game, b: Battle) => plainWarriors(g, b.at, b.defender);
+export function banishable(g: Game, b: Pick<Battle, 'at' | 'defender'>): HitTarget[][] {
+  const warriors = removableAt(g, b.at, b.defender).filter((p) => p.kind === 'warrior');
+  return inTurn(
+    g,
+    b.defender,
+    warriors.map((p): HitTarget => ({ type: 'piece', ...p })),
+  );
+}
 
 /** Law 11.2.7.3.1: own and hired warriors take turns, and an own one is first. One with a name is the last of them. */
 function splitHits(own: string[], seat: Seat, hired: number, from: Seat): HitTarget[][] {

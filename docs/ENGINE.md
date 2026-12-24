@@ -173,7 +173,7 @@ Names in *italics* are hooks.
 | 13.2.4 Exposure | *forOthers*: options for everybody else, in every menu made with `sharedActions` |
 | 13.2.5 Embedded Agents | *extraHits* |
 | 13.7.2 Snare | *forbidsPlacing* and *forbidsLeaving*, which name what stops them and its Law number |
-| **Lord of the Hundreds** 14.2.2 The warlord | `champion`: a named warrior who counts as one of the warriors. The seat says where. `move:a:b:warlord` leads the others, whose number starts at 0 |
+| **Lord of the Hundreds** 14.2.2 The warlord | `champions`: named warriors who count among the warriors. The seat says where each is (`championAt`). `move:a:b:warlord` leads the others, whose number starts at 0 |
 | 14.2.4 The Hoard | `keepsItems`: crafted items go to the faction, which decides what they are worth |
 | 14.4.1, 14.6.1 Mobs | a token; razing is one `removePieces` for all clearings; `foretells` warns whoever builds there; the mob die uses `random` |
 | 14.7.7 Stubborn | *ignoresFirstHit* |
@@ -193,6 +193,11 @@ Names in *italics* are hooks.
 | 17.2.5 Peacekeepers | *joinsBattle*: warriors for either side. A `guard` takes hits after the defender's own warriors |
 | 17.4 Revealed cards | an open pile. The card is chosen in one question and the action in the next, and only then is it shown |
 | 17.6.1.1 Banish | `banishOptions` and `takeBanish`: a battle with `banishes`, where the attacker's hits move warriors (`rules/banish.ts`). *stopsRolledHits* names what cancels a side's dice, as in looting |
+| **Knaves of the Deepwood** 18.2.1 Not with the Vagabond | `notWith`, which `clashIn` reads for the lobby, the server and `setUp` |
+| 18.2.4 Deepwood Runners | `roams`: warriors in forests stand in `camps`, moved by `warriorsCamped`. *ownMoves* adds the moves |
+| 18.2.5 Captains | `champions` with `fallLast` |
+| 18.2.6, 18.2.7 Prisoners, and getting away | *divertsHits*: a lost warrior goes to a forest instead (`battle.flee`) |
+| 18.5.1.3 Filch | *itemPoints* |
 
 | Card | Uses |
 |---|---|

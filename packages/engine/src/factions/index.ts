@@ -9,6 +9,7 @@ import { duchy } from './duchy/index.ts';
 import { eyrie } from './eyrie/index.ts';
 import { hundreds } from './hundreds/index.ts';
 import { keepers } from './keepers/index.ts';
+import { knaves } from './knaves/index.ts';
 import { marquise } from './marquise/index.ts';
 import { practiceFaction } from './practice/index.ts';
 import { riverfolk } from './riverfolk/index.ts';
@@ -28,6 +29,7 @@ export const OFFERED_FACTIONS: FactionId[] = [
   'keepers',
   'council',
   'diaspora',
+  'knaves',
 ];
 
 /** For tests only. */
@@ -48,4 +50,5 @@ export const factions: FactionModule[] = [
   keepers,
   council,
   diaspora,
+  knaves,
 ];

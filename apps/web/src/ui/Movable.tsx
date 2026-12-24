@@ -1,9 +1,9 @@
 import type { FactionId, Seat } from '@root/engine';
 import type { ReactNode } from 'react';
 import { useArrivingAt } from '../lib/arriving.ts';
-import { championThing, clearingOfThing, type Thing, thingOf } from '../lib/choose.ts';
+import { championThing, type Thing, thingOf } from '../lib/choose.ts';
 import { foeSpot } from '../lib/drop.ts';
-import { type Place, SPOT } from './boardGeometry.ts';
+import { SPOT, type Stand } from './boardGeometry.ts';
 import { Swords } from './Swords.tsx';
 import { useCanFight, useDrop, useGrab, useHeldFrom, useIsLeaving, useWarriorsHeld } from './useDrag.ts';
 import { Pawn, Rim, WoodenShape } from './Wooden.tsx';
@@ -25,56 +25,43 @@ export function MovableWarriors({
   size,
   count,
   lean,
-  beside,
-  ranks,
-  champion,
+  stand: { champions, places, aside },
 }: Owned & {
-  /** Without the champion. */
+  /** Without the champions. */
   count: number;
-  /** Who has the first place, if one of them has a name of its own. */
-  champion?: string | undefined;
   /** To which side the others stand behind the first, and how far: 1 is right. */
   lean: number;
-  /** Where each of the others stands next to the first, if there is room for all of them. */
-  beside: number[] | undefined;
-  /** Where each of the others stands if the army is too large for that, but has room on a side. */
-  ranks?: Place[] | undefined;
+  stand: Stand;
 }) {
   const grab = useGrab(thingOf({ type: 'warrior', seat }), at);
   const isFoe = useCanFight(foeSpot(at, seat));
-  const held = useWarriorsHeld(seat, at, champion);
-  const arriving = useArrivingAt(seat, clearingOfThing(at));
-  const here = count - arriving;
+  const held = useWarriorsHeld(seat, at, namesOf(champions));
+  const here = count - useArrivingAt(seat, at);
   const left = here - held;
-  // Once all of them are held, the whole crowd is faint.
-  const places = beside?.map((x) => ({ x, row: 0 })) ?? ranks ?? [];
-  // Somebody else may have the first place: then the crowd stands behind it, a little to the side.
-  const first = champion === undefined ? 1 : 0;
-  const aside = first === 1 ? 0 : asideOf(lean);
-  const hasCrowd = first === 1 || places.length === 0;
-  const behind = beside || ranks ? 0 : CROWD.filter((from) => (left || here) >= from).length;
-  // From the back to the front.
-  const crowd = Array.from({ length: hasCrowd ? behind + 1 : 0 }, (_, i) => {
+  const isLed = champions.length > 0;
+  const behind = CROWD.filter((from) => (left || here) >= from).length;
+  // From the back to the front. Once all of them are held, the whole crowd is faint.
+  const crowd = Array.from({ length: behind + 1 }, (_, i) => {
     const n = behind - i;
+    const y = -n * 1.5 - (isLed ? 8 : 0);
     return {
       n,
       isHeld: left < 1,
-      transform: `translate(${aside + lean * n * CROWD_STEP} ${-n * 1.5 - (first === 1 ? 0 : 8)}) scale(${size})`,
+      transform: `translate(${aside + lean * n * CROWD_STEP} ${y}) scale(${size})`,
     };
   });
-  const shown = places.slice(0, Math.max(0, here - first));
-  const front = shown.filter((p) => p.row === 0);
-  const figures = [
-    // Those furthest from the first go first, and arrive last.
-    ...shown
+  const front = places?.slice(0, here).filter((p) => p.row === 0) ?? [];
+  const figures =
+    places
+      ?.slice(0, here)
       .map(({ x, row }, i) => ({
         n: row,
-        isHeld: i + first >= left,
+        isHeld: i >= left,
         transform: `translate(${x} ${row * ROW_BEHIND}) scale(${size})`,
       }))
-      .toSorted((a, b) => b.n - a.n),
-    ...crowd,
-  ];
+      // Those furthest from the first go first, and arrive last.
+      .reverse()
+      .toSorted((a, b) => b.n - a.n) ?? crowd;
   if (here < 1) return null;
   return (
     <g {...grab}>
@@ -82,11 +69,11 @@ export function MovableWarriors({
         <ellipse key={x} cx={x} cy={size * 1.08} rx={size} ry={size / 4} fill="#0005" />
       ))}
       {/* Also beside them, but not over whoever stands between them. */}
-      {front.length > 0 &&
-        [...(first === 1 ? [0] : []), ...front.map((p) => p.x)].map((x) => (
+      {(front.length > 1 || isLed) &&
+        front.map(({ x }) => (
           <rect key={x} x={x - SPOT / 2} y={-size} width={SPOT} height={2 * size} fill="transparent" />
         ))}
-      {hasCrowd && (
+      {!places && (
         <ellipse
           cx={aside + lean * behind * 2}
           cy={size * 1.08}
@@ -119,6 +106,7 @@ export function MovableWarriors({
     </g>
   );
 }
+const namesOf = (champions: Stand['champions']) => champions.map((x) => x.name);
 
 /** A stack of tokens of one kind that can be picked up, one at a time. */
 export function MovableToken({
@@ -148,30 +136,27 @@ export function MovableToken({
   );
 }
 
-/** Where the others stand from a champion, if they have no spot of their own. */
-export const asideOf = (lean: number) => lean * 19;
-
-/** The warrior with a name of its own, on the first spot of its army. */
+/** A warrior with a name of its own. */
 export function MovableChampion({ seat, faction, at, size, name }: Owned & { name: string }) {
   const thing = championThing(seat, name);
   const grab = useGrab(thing, at);
   const isFoe = useCanFight(foeSpot(at, seat));
   const isLeaving = useIsLeaving(thing, at);
-  if (useArrivingAt(seat, clearingOfThing(at), name) > 0) return null;
+  if (useArrivingAt(seat, at, name) > 0) return null;
   return (
-    <g {...grab} data-champion="">
+    <g {...grab} data-champion={name}>
       <ellipse cy={size * 1.08} rx={size} ry={size / 4} fill="#0005" />
       {('data-grab' in grab || isFoe) && (
         <CanRim isFoe={isFoe}>
           {(rim) => (
             <g transform={`scale(${size})`}>
-              <Rim faction={faction} isChampion {...rim} />
+              <Rim {...{ faction, name }} {...rim} />
             </g>
           )}
         </CanRim>
       )}
       <g transform={`scale(${size})`} opacity={isLeaving ? 0.35 : undefined}>
-        <WoodenShape faction={faction} isChampion />
+        <WoodenShape {...{ faction, name }} />
       </g>
     </g>
   );
@@ -211,10 +196,10 @@ export function CrowdCount({
   at,
   size,
   count,
-  champion,
-}: Omit<Owned, 'faction'> & { count: number; champion?: string | undefined }) {
-  const held = useWarriorsHeld(seat, at, champion);
-  const here = count - useArrivingAt(seat, clearingOfThing(at));
+  champions,
+}: Omit<Owned, 'faction'> & { count: number; champions: Stand['champions'] }) {
+  const held = useWarriorsHeld(seat, at, namesOf(champions));
+  const here = count - useArrivingAt(seat, at);
   return here > 1 && here > held ? <Count n={here - held} size={size} /> : null;
 }
 
