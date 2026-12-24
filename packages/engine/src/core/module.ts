@@ -119,6 +119,11 @@ export interface FactionModule<S extends Json = Json, E extends FactionEvent = F
   summary(g: Game, seat: Seat): Json;
   /** What only the owner may know. */
   secrets?(g: Game, seat: Seat): Json;
+  /**
+   * `own` as somebody else may imagine it, with everything that `secrets` tells dealt out again by `mixed`. Bots think
+   * with it, so nothing in the result may depend on how things really are.
+   */
+  imagined?(own: S, mixed: <T extends string>(items: T[]) => T[]): S;
   hooks?: Hooks;
 }
 

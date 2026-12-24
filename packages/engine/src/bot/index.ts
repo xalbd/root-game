@@ -1,0 +1,104 @@
+import type { Intent, PendingDecision } from '../core/decisions.ts';
+import type { Rules } from '../core/module.ts';
+import { nextInt, seedRng } from '../core/rng.ts';
+import { step } from '../core/runtime.ts';
+import type { GameState, Json, RngState, Seat } from '../core/types.ts';
+import { rules as appRules } from '../game.ts';
+import { anyParam, goesOn, likelyOption, onwards, type Pick } from './choices.ts';
+import { imagine } from './imagine.ts';
+import { worth } from './worth.ts';
+
+/** Steps it may try out for one decision. Each takes about a third of a millisecond. */
+const EFFORT = 500;
+/** Steps after which a try is judged as it stands. */
+const FAR_ENOUGH = 40;
+/** What it must be worth to change something, such as a price, that leads back to the same question. */
+const FIDDLING = 1.5;
+/** How many ways to fill in a count or a choice of cards are compared. */
+const PARAMS = 4;
+
+interface Try {
+  intent: Intent;
+  sum: number;
+  times: number;
+}
+
+/**
+ * What a computer player does. It tries each option several times on tables that look the same to its seat, plays on
+ * without much thought until the turn is over, and takes what turned out best. It knows only what a player there knows.
+ */
+export function decide(
+  s: GameState,
+  seat: Seat,
+  entropy: RngState,
+  { rules = appRules, effort = EFFORT }: { rules?: Rules; effort?: number } = {},
+): Intent | null {
+  const d = s.pending.find((p) => p.seat === seat);
+  if (!d) return null;
+  let rng = seedRng(entropy);
+  const pick: Pick = (bound) => {
+    const [n, next] = nextInt(rng, bound);
+    rng = next;
+    return n;
+  };
+  const newSeed = (): RngState => [pick(2 ** 32), pick(2 ** 32), pick(2 ** 32), pick(2 ** 32)];
+
+  let left = waysToAnswer(d, pick);
+  let spent = 0;
+  // Everything gets a try, then the better half again and again.
+  while (left.length > 1 && spent < effort) {
+    const table = imagine(s, seat, rules, newSeed());
+    for (const t of left) {
+      const { value, steps } = playOut(table, seat, t.intent, rules, pick);
+      t.sum += value;
+      t.times++;
+      spent += steps;
+    }
+    left.sort((a, b) => b.sum / b.times - a.sum / a.times);
+    if ((left[0]?.times ?? 0) >= 2) left = left.slice(0, Math.max(2, Math.ceil(left.length / 2)));
+  }
+  return left[0]?.intent ?? null;
+}
+
+function waysToAnswer(d: PendingDecision, pick: Pick): Try[] {
+  return onwards(d.options).flatMap((o) => {
+    const params = new Map<string, Json | undefined>();
+    for (let i = 0; i < (o.param ? PARAMS : 1); i++) {
+      const param = anyParam(o.param, pick);
+      params.set(JSON.stringify(param), param);
+    }
+    return [...params.values()].map((param) => ({
+      intent: { decisionId: d.id, optionId: o.id, ...(param === undefined ? {} : { param }) },
+      sum: 0,
+      times: 0,
+    }));
+  });
+}
+
+/** Answers like this, then plays on until this turn is over, or the seat's first if the game is being set up. */
+function playOut(table: GameState, seat: Seat, first: Intent, rules: Rules, pick: Pick) {
+  const { number } = table.turn;
+  let s = table;
+  let intent = first;
+  let by = seat;
+  let steps = 0;
+  const { kind, options } = table.pending.find((p) => p.id === first.decisionId) ?? {};
+  const option = options?.find((o) => o.id === first.optionId);
+  let fiddles = false;
+  for (;;) {
+    const r = step(s, steps, by, intent, rules);
+    steps++;
+    if (!r.ok) return { value: Number.NEGATIVE_INFINITY, steps };
+    s = r.state;
+    const d = s.pending[0];
+    if (steps === 1)
+      fiddles =
+        d !== undefined && d.kind === kind && d.seat === seat && option !== undefined && goesOn(option);
+    if (!d || s.turn.number !== number || steps === FAR_ENOUGH) break;
+    const o = likelyOption(d, pick);
+    const param = anyParam(o.param, pick);
+    intent = { decisionId: d.id, optionId: o.id, ...(param === undefined ? {} : { param }) };
+    by = d.seat;
+  }
+  return { value: worth(s, rules, seat) - (fiddles ? FIDDLING : 0), steps };
+}

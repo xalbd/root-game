@@ -12,9 +12,11 @@ import {
   askToRejoin,
   type Change,
   cancelRejoin,
+  computerToMove,
   declineInTime,
   endPointlessRejoins,
   join,
+  moveComputer,
   newRoom,
   pastState,
   type Room,
@@ -24,6 +26,8 @@ import {
 import { lastChanged, loadRoom, positionAt, saveRoom } from './store.ts';
 
 const KEEP_ROOM_MS = 90 * 24 * 60 * 60 * 1000;
+/** Between two decisions of computer players, so that people can follow what they do. */
+const COMPUTER_PACE_MS = 1500;
 const MAX_SOCKETS = 40;
 const MAX_SOCKETS_PER_PLAYER = 5;
 const MAX_MESSAGE_LENGTH = 4096;
@@ -128,10 +132,16 @@ export class GameRoom extends DurableObject<Env> {
     this.#tidyRejoins();
     const declined = declineInTime(this.#room, Date.now());
     if (declined) this.#commit(declined);
+    if (this.#connected().size > 0) this.#moveComputer();
     const expires = lastChanged(this.ctx.storage.sql) + KEEP_ROOM_MS;
     if (expires > Date.now()) {
       const { rejoins, declineAt } = this.#room;
-      const next = Math.min(expires, ...rejoins.map((r) => r.expiresAt), declineAt?.time ?? expires);
+      const next = Math.min(
+        expires,
+        ...rejoins.map((r) => r.expiresAt),
+        declineAt?.time ?? expires,
+        this.#computerMovesAt() ?? expires,
+      );
       return this.ctx.storage.setAlarm(next);
     }
     // First, because an alarm that fails runs again, and must then still find the room.
@@ -161,9 +171,11 @@ export class GameRoom extends DurableObject<Env> {
       const before = this.#connected();
       setViewer(ws, { ...viewer, logSent: 0 });
       if (viewer.playerId !== null) this.#closeExtras(ws, viewer.playerId);
-      if (this.#tidyRejoins()) return;
+      if (this.#tidyRejoins()) return this.#wakeForComputer();
       const after = this.#connected();
-      return after.symmetricDifference(before).size > 0 ? this.#broadcast() : this.#show(ws, after);
+      if (after.symmetricDifference(before).size > 0) this.#broadcast();
+      else this.#show(ws, after);
+      return this.#wakeForComputer();
     }
 
     const viewer = viewerOf(ws);
@@ -178,6 +190,29 @@ export class GameRoom extends DurableObject<Env> {
     this.#tidyRejoins();
     if (!outcome.ok) return this.#refuse(ws, outcome.error);
     if (this.#room.declineAt) await this.#wakeAt(this.#room.declineAt.time);
+    await this.#wakeForComputer();
+  }
+
+  /** Null while nobody is there to watch, so that people come back to the table as they left it. */
+  #computerMovesAt(): number | null {
+    const now = Date.now();
+    const isDue = this.#room && this.#connected().size > 0 && computerToMove(this.#room, now);
+    return isDue ? now + COMPUTER_PACE_MS : null;
+  }
+
+  async #wakeForComputer() {
+    const time = this.#computerMovesAt();
+    if (time !== null) await this.#wakeAt(time);
+  }
+
+  #moveComputer() {
+    if (!this.#room) return;
+    try {
+      const moved = moveComputer(this.#room, Date.now());
+      if (moved) this.#commit(moved);
+    } catch (error) {
+      console.error('A computer player is stuck', error);
+    }
   }
 
   #lookBack(ws: WebSocket, viewer: Viewer, version: number) {

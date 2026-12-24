@@ -12,6 +12,7 @@ A Cloudflare Worker, with one Durable Object per room.
 - **Save first, then send.** Each viewer gets their own `viewFor` and `redactEvent`. Never send a `Session` or `GameState`.
 - The object sleeps between messages, so anything kept only in memory is lost. What belongs to a socket goes in its
   attachment.
+- Bots are players without a token. The alarm makes one decision for them every 1.5 seconds, while somebody is connected.
 - A token is a player's only credential. Only its hash is stored, and it never appears in a URL or log.
 - Randomness for the game comes from `random.ts` as a seed. The engine does the rest.
 - Tests run in the real Workers runtime (`@cloudflare/vitest-plugin`).

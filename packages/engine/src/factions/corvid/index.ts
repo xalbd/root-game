@@ -16,6 +16,7 @@ import {
   evolve,
   faceDown,
   faceUp,
+  imagined,
   type Own,
   ownOf,
   plotAt,
@@ -87,6 +88,7 @@ export const corvid: FactionModule<Own, CorvidEvent> = {
     down: named(g, seat, faceDown(g, seat)),
     left: plotsLeft(g, seat),
   }),
+  imagined,
   hooks: {
     movesWithoutRule: () => true, // 13.2.3
     // 13.2.5
