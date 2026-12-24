@@ -71,3 +71,17 @@ test('says what else counts, and never whether an ambush is held', () => {
   );
   expect(battleNotes({ ...all, mayAmbush: false }, 0, 1, names)).toContain("Bob can't ambush you.");
 });
+
+test('says who else may lend the defender swords (Law 26.5.2)', () => {
+  const lent = { ...none, enlists: [{ seat: 2, rolled: 3 }] };
+  expect(battleNotes(lent, 0, 1, names)[0]).toBe('Bob can enlist Bob, and then deals 0 to 3 hits.');
+  expect(battleNotes(lent, 2, 1, names)[0]).toBe('Bob can enlist you, and then deals 0 to 3 hits.');
+});
+
+test('names who attacks if it is somebody else (Law 26.4.2)', () => {
+  const forced = { ...none, attacker: 2, defenseless: true };
+  expect(battleNotes(forced, 0, 1, names)).toEqual([
+    'Bob is defenseless, which gives Bob +1.',
+    'Bob gets the higher roll.',
+  ]);
+});

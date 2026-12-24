@@ -33,8 +33,8 @@ export function redact(e: CouncilEvent): FactionEvent {
 export const say = (c: Ctx, seat: Seat, event: CouncilEvent) => c.emit({ type: 'faction', seat, event });
 
 /** Turn an assembly to one of its sides, if it isn't there yet (Law 17.2.2). */
-export function turn(c: Ctx, seat: Seat, at: ClearingId, to: typeof CLOSED | typeof GOVERNING) {
+export function turn(c: Ctx, seat: Seat, at: ClearingId, to: typeof CLOSED | typeof GOVERNING, by = seat) {
   if (isGoverning(c, seat, at) === (to === GOVERNING)) return;
   const from = to === GOVERNING ? CLOSED : GOVERNING;
-  c.emit({ type: 'tokenTurned', seat, at: inClearing(at), from, to });
+  c.emit({ type: 'tokenTurned', seat, at: inClearing(at), from, to, ...(by !== seat && { by }) });
 }

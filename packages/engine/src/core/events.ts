@@ -20,6 +20,8 @@ export type RemovedGroup = PieceGroup & {
   at: ClearingId;
   /** Whoever removed it, who scores for it (Law 3.2.1). */
   by: Seat;
+  /** It doesn't turn a relationship hostile (Law 26.11.2). */
+  forgiven?: true;
 };
 /** `name` is there for a token (Law 15.2.4), and for a warrior with a name of its own (14.2.2). */
 export type MovedGroup = { seat: Seat; kind: 'warrior' | 'pawn' | 'token'; count: number; name?: string };
@@ -51,6 +53,7 @@ export type GameEvent =
   | { type: 'pondOpened'; cards: CardId[] }
   /** Cards from outside the deck, such as quests, top last. */
   | { type: 'pileFilled'; seat: Seat; pile: string; cards: CardId[] }
+  | { type: 'pileShuffled'; seat: Seat; pile: string; order: CardId[] }
   | { type: 'handShown'; seat: Seat; to: Seat; cards: CardId[] }
   | { type: 'startingClearing'; seat: Seat; at: ClearingId }
   | ({ type: 'piecesPlaced'; at: ClearingId } & PieceGroup)
@@ -59,7 +62,8 @@ export type GameEvent =
   /** Warriors placed in a forest, or removed from it if `count` is negative (Law 18.2.4). */
   | { type: 'warriorsCamped'; seat: Seat; name: string; forest: ForestId; count: number }
   /** A token shows its other side, which has a name of its own. The two sides trade places with the supply. */
-  | { type: 'tokenTurned'; seat: Seat; at: Location; from: string; to: string }
+  /** `by` is there if it wasn't the owner who turned it. */
+  | { type: 'tokenTurned'; seat: Seat; at: Location; from: string; to: string; by?: Seat }
   /** `actor` takes the move. The pieces' owner may differ, if the actor forces them along (Law 1.5.5). */
   | { type: 'piecesMoved'; actor: Seat; from: Location; to: Location; pieces: MovedGroup[] }
   /** Everything removed at the same moment (Law 1.5.4). */
@@ -74,6 +78,8 @@ export type GameEvent =
   | { type: 'itemsChanged'; seat: Seat; ids: string[]; exhausted?: boolean; damaged?: boolean }
   | { type: 'ruinsFilled'; items: Record<ClearingId, ItemPiece[]> }
   | { type: 'ruinRemoved'; at: ClearingId }
+  /** The item, a torch, leaves the game (Law 26.6.2). */
+  | { type: 'clearingScorched'; seat: Seat; at: ClearingId; item: string }
   | { type: 'craftersActivated'; seat: Seat; ids: string[]; at?: ClearingId[] }
   | { type: 'cardCrafted'; seat: Seat; card: CardId }
   /** Counts as used until the end of the turn. `card` is set if a crafted card did it. */
@@ -111,13 +117,15 @@ export type GameEvent =
   | { type: 'gameWon'; winners: Seat[] }
   | { type: 'faction'; seat: Seat; event: FactionEvent };
 
-type Redacted = 'cardMoved' | 'deckShuffled' | 'pileFilled' | 'handShown' | 'ruinsFilled' | 'faction';
+type Redacted =
+  'cardMoved' | 'deckShuffled' | 'pileFilled' | 'pileShuffled' | 'handShown' | 'ruinsFilled' | 'faction';
 /** What one viewer is told. A hidden card appears as `null`. */
 export type PublicEvent =
   | Exclude<GameEvent, { type: Redacted }>
   | { type: 'cardMoved'; card: CardId | null; from: Zone; to: Zone }
   | { type: 'deckShuffled' }
   | { type: 'pileFilled'; seat: Seat; pile: string; count: number; cards: CardId[] | null }
+  | { type: 'pileShuffled'; seat: Seat; pile: string }
   | { type: 'handShown'; seat: Seat; to: Seat; count: number; cards: CardId[] | null }
   | { type: 'ruinsFilled' }
   /** `event` is what the faction's module lets this viewer see. */

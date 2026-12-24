@@ -7,7 +7,7 @@ import { craftedItems, handOf, isOfClearing, isPresent } from '../../rules/queri
 import { score } from '../../rules/score.ts';
 import type { TurnAction } from './action.ts';
 import { POINTS_FOR_AIDING_ALLY, STEPS } from './board.ts';
-import { costOf, exhaust, pickedItems, pickItems, readyItems } from './items.ts';
+import { exhaust, paidItems, payAny, readyItems } from './items.ts';
 import { hereOf, othersOf, record, relationOf } from './state.ts';
 
 /** Law 9.5.4: "a player", so a coalition partner too. A parameter says what to exhaust, if there is a choice. */
@@ -16,8 +16,7 @@ export const aid: TurnAction = {
   options(g, seat) {
     const items = readyItems(g, seat);
     if (items.length === 0) return [];
-    const choice = pickItems(items, 1);
-    const pay = choice.param ? choice : { costs: costOf(seat, items.slice(0, 1)) };
+    const pay = payAny(seat, items, 1);
     const here = hereOf(g, seat);
     const cards = handOf(g, seat).filter((card) => isOfClearing(g, card, here));
     return othersOf(g, seat)
@@ -45,7 +44,7 @@ export const aid: TurnAction = {
   },
   take(c, seat, o, param) {
     if (o.target === undefined) throw new Error(`${o.id} is not about a player`);
-    exhaust(c, seat, pickedItems(readyItems(c, seat), 1, param));
+    exhaust(c, seat, paidItems(readyItems(c, seat), 1, param));
     c.emit({ type: 'named', seat, name: 'Aid' });
     giveCard(c, seat, subjectCard(o), { zone: 'hand', seat: o.target });
     c.push('vagabond.aid', 'item', { to: o.target } satisfies Aided);

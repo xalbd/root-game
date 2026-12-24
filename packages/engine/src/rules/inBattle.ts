@@ -3,7 +3,7 @@ import type { BattleForecast } from '../core/decisions.ts';
 import type { NamedHits } from '../core/events.ts';
 import type { Battle, BattleSide, Ctx, Game, SideName } from '../core/module.ts';
 import type { CardId, ClearingId, GameState, Seat } from '../core/types.ts';
-import { factionOf, first, some, sourcesOf } from './hooks.ts';
+import { allSources, factionOf, first, some, sourcesOf } from './hooks.ts';
 import { handOf, hasPawnAt, hiredAt, matchesClearing, warriorsAt } from './queries.ts';
 
 /** The innermost battle in progress, live: changing it changes the battle. */
@@ -46,7 +46,20 @@ export const whatStopsRolled = (g: Game, b: Battle, side: SideName): string | un
     ? 'Banish'
     : first(g, b[side], (h, self) => h.stopsRolledHits?.(g, self, b));
 const maxDealt = (g: Game, b: Battle, side: SideName): number =>
-  Math.min(HIGHEST, first(g, b[side], (h, self) => h.maxRolledHits?.(g, self, b)) ?? fightersFor(g, b, side));
+  Math.min(
+    HIGHEST,
+    (first(g, b[side], (h, self) => h.maxRolledHits?.(g, self, b)) ?? fightersFor(g, b, side)) +
+      (side === 'defender' ? (b.enlisted?.count ?? 0) : 0),
+  );
+/** Law 26.5.2: everybody the defender may enlist, until one of them is. */
+export const enlistable = (g: Game, b: Battle) =>
+  b.enlisted
+    ? []
+    : allSources(g).flatMap(({ hooks: { forDefender }, self }) => {
+        if (!forDefender || self.seat === b.attacker || self.seat === b.defender) return [];
+        const count = forDefender.raises(g, self, b);
+        return count === null ? [] : [{ ...forDefender, self, seat: self.seat, count }];
+      });
 /** Hits that a side adds for certain (Law 4.3.5.1). */
 export const certainHits = (g: Game, b: Battle, side: SideName): NamedHits[] =>
   sourcesOf(g, b[side]).flatMap(({ hooks, self }) => hooks.extraHits?.(g, self, b) ?? []);
@@ -85,6 +98,10 @@ export function forecastFor(
     attacker: firstHitIgnored(g, b, 'attacker'),
     defender: firstHitIgnored(g, b, 'defender'),
   };
+  const enlists = enlistable(g, b).map(({ seat, count }) => ({
+    seat,
+    rolled: maxRolled(g, { ...b, enlisted: { seat, count } }, 'defender'),
+  }));
   return {
     rolled: { attacker: maxRolled(g, b, 'attacker'), defender: maxRolled(g, b, 'defender') },
     extra: { attacker: certainHits(g, b, 'attacker'), defender: certainHits(g, b, 'defender') },
@@ -102,6 +119,7 @@ export function forecastFor(
       joins: joining.map((x) => ({ ...x, count: warriorsAt(g, at, x.seat) })),
     }),
     ...(banishes && { banishes }),
+    ...(enlists.length > 0 && { enlists }),
     mayAmbush: !ignoresAmbush(g, b),
     held: handOf(g, defender).length,
     ...(factionOf(g, defender).openHand && {

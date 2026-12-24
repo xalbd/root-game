@@ -214,3 +214,18 @@ test('names the only crafted card that can be used', () => {
     'To use Tax Collector, click a clearing with a violet edge.',
   );
 });
+
+test('tells an enclave to negotiate about from a roost to build, before either is chosen', () => {
+  const game = realGame(undefined, ['eyrie', 'diaspora', 'marquise']);
+  const to = { at: 'clearing', clearing: 'c11' } as const;
+  const piece = (seat: number, kind: 'building' | 'token', name: string) =>
+    ({ type: 'piece', seat, kind, name }) as const;
+  const options: Option[] = [
+    { id: 'a', action: 'build', label: 'Build a roost', subject: piece(0, 'building', 'roost'), to },
+    { id: 'b', action: 'negotiate', label: 'Negotiate', subject: piece(1, 'token', 'militant'), to },
+  ];
+  const d = { ...decisionOf(game), seat: 0, kind: 'eyrie.decree', options };
+  expect(whereToClick(d, viewFor(game.state, 0), namesFor(game))).toBe(
+    'Click a roost with a violet edge on your board or a Militant enclave with a violet edge on the map.',
+  );
+});

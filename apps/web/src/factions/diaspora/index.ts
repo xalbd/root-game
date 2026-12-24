@@ -60,7 +60,7 @@ export const diaspora: FactionUi = {
   },
   sentence: () => null,
   abilities: () => [
-    { name: 'Fears', text: 'Attack a Peaceful enclave, and all you are at turn' },
+    { name: 'Fears', text: 'Attack a Peaceful enclave, and all where you have pieces turn Militant' },
     { name: 'Swimmers', text: 'They move along the river, whoever rules' },
   ],
   more: () => [

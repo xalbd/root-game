@@ -7,6 +7,8 @@ export interface TurnAction {
   law: string;
   /** The menu checks for this item, and exhausts it before `take`. */
   pays?: Item;
+  /** The item is only checked for, and `take` or what follows exhausts it. */
+  paysLater?: true;
   /** How many of it this option uses up in all, if that is more than one. */
   uses?(g: Game, seat: Seat, o: Option): number;
   /** Also possible in a forest. */

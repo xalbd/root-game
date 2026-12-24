@@ -11,9 +11,17 @@ const LONG = 84;
 const FOREST_ROOM = 30;
 /** Slipping follows no path, so a longer arrow would only run across other clearings. */
 const SLIP = 74;
+/** Where that would still cover the sign of a clearing it passes. */
+const SHORT_SLIP = 46;
 
 /** Where an arrow from one place to another begins and ends. Null if they are so close that it would cover the pawn. */
 export function arrowEnds(from: string, to: string, map: MapInfo, layout: Layout): [Point, Point] | null {
+  const ends = endsOf(from, to, map, layout, SLIP);
+  return ends && to.startsWith('forest:') && crossesClearing(ends, [from, to], map, layout)
+    ? endsOf(from, to, map, layout, SHORT_SLIP)
+    : ends;
+}
+function endsOf(from: string, to: string, map: MapInfo, layout: Layout, slip: number): [Point, Point] | null {
   // Such as an enemy that is replaced where it stands (Law 10.4.3.2).
   if (from === to) return null;
   // No path leads off the map. What glows says it.
@@ -34,7 +42,7 @@ export function arrowEnds(from: string, to: string, map: MapInfo, layout: Layout
   const end = b.isForest ? b.at : besideForest(a.at, b.at)[1];
   const whole = Math.hypot(end.x - start.x, end.y - start.y);
   const last = whole - (b.isForest ? FOREST_ROOM : 0);
-  const first = Math.max(a.isForest ? FOREST_ROOM : 0, last - SLIP);
+  const first = Math.max(a.isForest ? FOREST_ROOM : 0, last - slip);
   if (last - first < HEAD.length + 6) return null;
   const point = (t: number) => ({
     x: start.x + ((end.x - start.x) * t) / whole,

@@ -1,10 +1,11 @@
 import type { Battle, FrameHandler, Game, HitTarget, Hooks } from '../../core/module.ts';
 import type { Seat } from '../../core/types.ts';
-import { joinBattle } from '../../rules/inBattle.ts';
+import { addHits, joinBattle } from '../../rules/inBattle.ts';
 import { piecesAt, warriorsAt } from '../../rules/queries.ts';
+import { score } from '../../rules/score.ts';
 import { turnsHostile } from './hostility.ts';
-import { undamagedItems } from './items.ts';
-import { alliesAt } from './state.ts';
+import { costOf, pay, readyItems, undamagedItems } from './items.ts';
+import { alliesAt, characterOf, clearingOf } from './state.ts';
 
 /** Who the attacker can treat as their own warriors: any ally here but the defender (Law 9.2.9.2.3). */
 const helpers = (g: Game, seat: Seat, b: Pick<Battle, 'attacker' | 'defender' | 'at'>): Seat[] =>
@@ -45,7 +46,43 @@ const borrowed = (g: Game, seat: Seat, b: Battle): number => {
 /** Whose warriors this seat treats as their own. */
 const borrowedFrom = (seat: Seat, b: Battle): Seat | null => (b.attacker === seat ? b.ally : null);
 
+/** Law 26.9.2: after the roll, once per battle. */
+const swiftStrike: Hooks['battleAction'] = {
+  when: 'afterRoll',
+  options(g, { seat }) {
+    const [sword] = characterOf(g, seat) === 'ronin' ? readyItems(g, seat, 'sword') : [];
+    return sword
+      ? [
+          {
+            id: 'swift',
+            action: 'swift',
+            label: 'Swift Strike: deal an extra hit',
+            costs: costOf(seat, [sword]),
+          },
+        ]
+      : [];
+  },
+  use(c, { seat }, b) {
+    pay(c, seat, 'sword');
+    addHits(b, seat, 1, 'Swift Strike');
+  },
+};
+/** Law 26.5.2. Damaged swords don't count, exhausted ones do. */
+const protector: Hooks['forDefender'] = {
+  label: 'Enlist the Arbiter',
+  raises: (g, { seat }, b) =>
+    characterOf(g, seat) === 'arbiter' && clearingOf(g, seat) === b.at
+      ? undamagedItems(g, seat, 'sword').length
+      : null,
+  enlist(c, { seat }) {
+    c.emit({ type: 'named', seat, name: 'Protector' });
+    score(c, [{ seat, points: 1, reason: 'protecting a defender' }]);
+  },
+};
+
 export const battleHooks: Hooks = {
+  battleAction: swiftStrike,
+  forDefender: protector,
   onBattleStart(g, { seat }, b) {
     const allies = helpers(g, seat, b);
     // One who has to fight along leaves no choice (17.2.5.1).

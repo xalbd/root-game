@@ -28,6 +28,11 @@ export function evolve(rules: Rules, s: GameState, e: GameEvent): void {
     case 'pileFilled':
       cardsIn(s, { zone: 'pile', seat: e.seat, pile: e.pile }).push(...e.cards);
       return;
+    case 'pileShuffled': {
+      const cards = cardsIn(s, { zone: 'pile', seat: e.seat, pile: e.pile });
+      cards.splice(0, cards.length, ...e.order);
+      return;
+    }
     case 'startingClearing':
       seatState(s, e.seat).home = e.at;
       return;
@@ -109,6 +114,12 @@ export function evolve(rules: Rules, s: GameState, e: GameEvent): void {
     case 'ruinRemoved':
       clearing(s, e.at).ruin = null;
       return;
+    case 'clearingScorched': {
+      const st = seatState(s, e.seat);
+      st.items = st.items.filter((i) => i.id !== e.item);
+      s.scorched = [...(s.scorched ?? []), e.at];
+      return;
+    }
     case 'craftersActivated':
       s.turn.activated.push(...e.ids);
       return;

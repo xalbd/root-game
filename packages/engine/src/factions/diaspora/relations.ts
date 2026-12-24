@@ -135,7 +135,7 @@ export const forOthers: NonNullable<Hooks['forOthers']> = {
 function agree(c: Ctx, seat: Seat, by: Seat, at: ClearingId) {
   c.emit({ type: 'abilityUsed', seat: by, key: KEY, card: null });
   c.emit({ type: 'named', seat: by, name: 'Negotiations' });
-  turnOver(c, seat, at);
+  turnOver(c, seat, at, by);
 }
 export const negotiate: FrameHandler = {
   enter(c, f) {

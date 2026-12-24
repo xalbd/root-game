@@ -2,6 +2,7 @@ import { describe, expect, test } from 'vitest';
 import { quests } from '../../src/content/quests.ts';
 import { seedRng } from '../../src/core/rng.ts';
 import { factions } from '../../src/factions/index.ts';
+import { CHARACTERS } from '../../src/factions/vagabond/board.ts';
 import type { FactionId } from '../../src/index.ts';
 import { reseed } from '../../src/reseed.ts';
 import { startOfGame } from '../../src/rules/turn.ts';
@@ -31,7 +32,7 @@ describe('law 9.3: setup', () => {
   test('law 9.3.1: they choose one of the characters', () => {
     const s = setup(['vagabond', 'orange']);
     expect(s.asked).toEqual(['0 vagabond.character']);
-    expect(s.options()).toEqual(['thief', 'tinker', 'ranger']);
+    expect(s.options()).toEqual(Object.keys(CHARACTERS));
     expect(summaryOf(s).character).toBeNull();
     expect(summaryOf(s.answer('tinker')).character).toBe('tinker');
   });
@@ -91,4 +92,12 @@ describe('law 9.3: setup', () => {
     expect(s.asked).toEqual(['0 vagabond.slip']);
     expect(s.state.seats[0]?.home).toBeNull();
   });
+});
+
+test('law 26: every character starts with the items on their card', () => {
+  for (const [character, { items }] of Object.entries(CHARACTERS)) {
+    const held = alone(character).state.seats[0]?.items ?? [];
+    expect(held.map((i) => i.item).slice(0, items.length)).toEqual(items);
+    expect(new Set(held.map((i) => i.id)).size).toBe(held.length);
+  }
 });

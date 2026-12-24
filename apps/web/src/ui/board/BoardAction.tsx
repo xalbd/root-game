@@ -4,6 +4,7 @@ import { actionSpot } from '../../lib/drop.ts';
 import { gesture } from '../../lib/store.ts';
 import { useLookingOnly } from '../lookingOnly.ts';
 import { useDrop } from '../useDrag.ts';
+import { WithPlaces } from '../WithPlaces.tsx';
 import { useExplained } from './boardFaction.ts';
 import { type Order, Step } from './Step.tsx';
 import { Tip } from './Tip.tsx';
@@ -102,7 +103,7 @@ export function MoveOn({
   }
   return ways.map(({ id, label }) => (
     <button key={id} type="button" className="board-action board-action-on px-3" onClick={() => pick({ id })}>
-      {label}
+      <WithPlaces text={label} />
     </button>
   ));
 }

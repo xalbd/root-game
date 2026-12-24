@@ -115,6 +115,8 @@ export interface PlayerView {
   forests?: Record<ForestId, PieceView[]>;
   /** Warriors in forests, by whose they are, if there are any (Law 18.2.4). */
   camps?: Record<ForestId, Record<Seat, number>>;
+  /** Where nothing can be placed or moved any more, if that is anywhere (Law 26.6.2). */
+  scorched?: ClearingId[];
   pawns: Record<Seat, Location>;
   itemSupply: ItemPiece[];
   hand: CardId[];

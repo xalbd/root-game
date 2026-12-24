@@ -52,7 +52,7 @@ export const damage: FrameHandler = {
 
 const removedBy = (seat: Seat, { pieces }: Removal) =>
   Map.groupBy(
-    pieces.filter((p) => p.by === seat && p.seat !== seat),
+    pieces.filter((p) => p.by === seat && p.seat !== seat && !p.forgiven),
     (p) => p.seat,
   );
 const countOf = (pieces: Removal['pieces'], kind?: string) =>

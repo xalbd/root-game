@@ -3,7 +3,7 @@ import type { ReactNode } from 'react';
 import { clearingNumber, type Names, upper, warriors } from '../lib/names.ts';
 import { campsIn, championsIn, pawnsAt } from './boardGeometry.ts';
 import { campText } from './Camps.tsx';
-import { grouped, piecesOf, slotText } from './Clearing.tsx';
+import { grouped, isScorchedIn, piecesOf, slotText } from './Clearing.tsx';
 
 const numeric = new Intl.Collator('en', { numeric: true });
 /** The numbers of the clearings at the other end, for a list of paths or rivers. */
@@ -48,7 +48,7 @@ export function MapTable({ map, view, names }: { map: MapInfo; view: PlayerView;
         columns={['Clearing', 'Building slots', 'Paths to', 'River to']}
         rows={view.clearings.map((c) => [
           names.clearing(c.id),
-          slotText(c).replace(/ building slots?/, ''),
+          slotText(c).replace(/ building slots?/, '') + (isScorchedIn(view, c.id) ? ', burned down' : ''),
           leadingFrom(map.paths, c.id),
           leadingFrom(map.rivers, c.id),
         ])}

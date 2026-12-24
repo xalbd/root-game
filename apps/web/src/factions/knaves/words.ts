@@ -1,5 +1,5 @@
 import { CAPTAINS, type Captain, type FactionEvent, type KnavesEvent } from '@root/engine';
-import { ITEMS_IN_TEXT, join } from '../../lib/names.ts';
+import { itemsInText, join } from '../../lib/names.ts';
 import type { Explained, Words } from '../types.ts';
 
 /** Whose picture is on the card of a Captain. Vagabonds of the same name have others. */
@@ -66,7 +66,7 @@ export function sentence(event: FactionEvent, { seat }: Words): string | null {
   switch (e.type) {
     case 'captainChosen': {
       const { name, items } = CAPTAINS[e.captain];
-      return `${seat} chose the ${name}, who brings ${join(items.map((item) => ITEMS_IN_TEXT[item]))}.`;
+      return `${seat} chose the ${name}, who brings ${join(itemsInText(items))}.`;
     }
     case 'readied':
       return `${seat} readied the ${CAPTAINS[e.captain].name}, who acts this turn.`;

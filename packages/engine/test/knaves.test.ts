@@ -226,6 +226,42 @@ describe('battle', () => {
     expect(acclaimed(s)).toEqual(['c6']);
     expect(summaryOf(s).prisoners).toEqual([{ seat: 1, count: 2 }]);
   });
+  test('law 18.2.6: a battle that a card allows counts as well', () => {
+    const s = new Scene(
+      ['knaves', 'marquise'],
+      (x) => {
+        crew(x, TRIO, 'thief');
+        put(x, 0, 'thief', 'c6');
+        put(x, 1, 'warrior', 'c6', 3);
+        loadDice(x, 1, 0);
+      },
+      (c) => startBattle(c, 0, 1, 'c6'),
+      autumnWorld,
+    );
+    calm(s);
+    expect(s.asked).toEqual(['0 battle.flee']);
+    s.answer('flee:1:warrior:B');
+    expect(camped(s, 'B', 1)).toBe(1);
+    expect(acclaimed(s)).toEqual(['c6']);
+  });
+  test('law 18.2.6: but not one of Skunks alone', () => {
+    const s = new Scene(
+      ['knaves', 'marquise'],
+      (x) => {
+        crew(x, TRIO, 'thief');
+        put(x, 0, 'warrior', 'c6', 3);
+        put(x, 1, 'warrior', 'c6', 3);
+        put(x, 0, 'thief', 'c1');
+        loadDice(x, 1, 0);
+      },
+      (c) => startBattle(c, 0, 1, 'c6'),
+      autumnWorld,
+    );
+    calm(s);
+    expect(acclaimed(s)).toEqual([]);
+    expect(warriors(s, 'c6', 1)).toBe(2);
+    expect(summaryOf(s).prisoners).toEqual([]);
+  });
   test('law 18.2.6: removed as normal if there is no such forest', () => {
     const s = attack((x) => {
       loadDice(x, 1, 0);
@@ -309,14 +345,14 @@ describe('items', () => {
     s.answer('dash:move:c1:c5:thief');
     expect(down(s)).toEqual(['boot']);
     expect(s.asked).toEqual(['0 knaves.dash']);
-    s.answer('move:c5:c9:thief');
+    s.answer('dash:move:c5:c9:thief');
     expect(s.asked).toEqual(['0 turn.action']);
     expect([where(s, 'thief'), left(s)]).toEqual(['c9', 3]);
     expect(reason(s, 'dash')).toBe('You have no boot face up.');
   });
   test('law 23.8.2: the Harrier dashes three times', () => {
     const s = day('harrier', 'A', (x) => own(x, 'boot'));
-    s.answer('dash:move:A:B:harrier').answer('move:B:D:harrier');
+    s.answer('dash:move:A:B:harrier').answer('dash:move:B:D:harrier');
     expect(s.asked).toEqual(['0 knaves.dash']);
     s.answer('stop');
     expect(where(s, 'harrier')).toBe('D');

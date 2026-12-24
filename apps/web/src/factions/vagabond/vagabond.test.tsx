@@ -178,7 +178,18 @@ test('refreshing says which items are damaged', () => {
 });
 
 test('others read what the Vagabond is deciding', () => {
-  const kinds = ['character', 'forest', 'refresh', 'slip', 'aid', 'ally', 'damage', 'capacity'];
+  const kinds = [
+    'character',
+    'forest',
+    'refresh',
+    'slip',
+    'aid',
+    'ally',
+    'damage',
+    'capacity',
+    'instigate',
+    'coerce',
+  ];
   for (const kind of kinds) expect(deciding(`vagabond.${kind}`)).not.toBe('making a decision');
   expect(decisionOf(vagabondGame()).kind).toBe('vagabond.slip');
 });
@@ -190,4 +201,38 @@ test('the log tells about aid and relationships', () => {
   const lines = texts(act(game, aid.id, ['start-tea']));
   expect(lines.some((x) => /^Aid: Ana gave Ben .+\.$/.test(x))).toBe(true);
   expect(lines).toContain("Ana's relationship with Ben is now Friendly 1.");
+});
+
+describe('the other characters', () => {
+  const board = () => within(document.querySelector('[data-board]') as HTMLElement);
+
+  test('a burned clearing says so, and the log too', () => {
+    const game = act(inFox6('scoundrel'), 'scorch');
+    show(roomFor(game, 1));
+    expect(screen.getByRole('button', { name: /^Fox 6.*burned down/ })).toBeTruthy();
+    expect(document.querySelectorAll('[data-scorched]')).toHaveLength(1);
+    expect(texts(game)).toContain(
+      'Scorched Earth: Ana left the torch in Fox 6. Nothing can be placed or moved there any more.',
+    );
+  });
+  test('the Vagrant sees what somebody else would deal', () => {
+    const game = act(inFox6('vagrant'), 'instigate:1');
+    show(roomFor(game, 0));
+    fireEvent.click(button(/^Make them attack/));
+    const text = document.querySelector('[data-forecast]')?.textContent;
+    expect(text).toMatch(/Ben deals.*Ana deals|Ben deals.*You deal/);
+    expect(document.body.textContent).toContain('Ben gets the higher roll.');
+  });
+  test('those without an action of their own show what they do in battle', () => {
+    show(roomFor(inFox6('ronin'), 0));
+    const strike = board().getByRole('button', { name: /Swift Strike/ });
+    expect(strike.getAttribute('aria-disabled')).toBe('true');
+  });
+  test('what a card of the Jailor can do is on the same buttons', () => {
+    const start = inFox6('jailor');
+    const spend = decisionOf(start).options.find((o) => o.action === 'coerce');
+    if (!spend) return; // no card of the suit
+    show(roomFor(act(start, spend.id), 0));
+    expect(board().getByRole('button', { name: /Move$/ }).getAttribute('aria-disabled')).toBe('false');
+  });
 });

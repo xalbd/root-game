@@ -13,7 +13,7 @@ import type { CSSProperties, ReactNode } from 'react';
 import { cardArt } from '../../lib/art.ts';
 import { cardThing } from '../../lib/choose.ts';
 import { seatSpot } from '../../lib/drop.ts';
-import { count, ITEMS_IN_TEXT, itemName, join, suitName } from '../../lib/names.ts';
+import { count, itemName, join, suitName } from '../../lib/names.ts';
 import { gesture } from '../../lib/store.ts';
 import { BoardAction, MoveOn } from '../../ui/board/BoardAction.tsx';
 import { BoardItem } from '../../ui/board/BoardItem.tsx';
@@ -21,8 +21,8 @@ import { BoardPart } from '../../ui/board/BoardPart.tsx';
 import { DrawAndKeep } from '../../ui/board/DrawAndKeep.tsx';
 import { Heading } from '../../ui/board/Heading.tsx';
 import { Phase } from '../../ui/board/Phase.tsx';
-import { PickCard } from '../../ui/board/PickCard.tsx';
 import { ScrollList } from '../../ui/board/ScrollList.tsx';
+import { SmallChoice } from '../../ui/board/SmallChoice.tsx';
 import { useAction } from '../../ui/board/useAsked.ts';
 import { reads } from '../../ui/CardZoom.tsx';
 import { ItemIcon, SuitIcon } from '../../ui/icons.tsx';
@@ -30,7 +30,7 @@ import { PlayedCard, usePlayed } from '../../ui/PlayedCard.tsx';
 import { PlayerMark } from '../../ui/PlayerMark.tsx';
 import { useDrop } from '../../ui/useDrag.ts';
 import type { PanelProps } from '../types.ts';
-import { RELATIONSHIPS, SPECIAL } from './words.ts';
+import { RELATIONSHIPS, SPECIAL, specialAction, specialLabel } from './words.ts';
 
 /** The same parts as the printed board, side by side. */
 export function VagabondBoard(props: PanelProps) {
@@ -41,18 +41,19 @@ export function VagabondBoard(props: PanelProps) {
   const crafted = [...usable, ...rest];
   if (options.length > 0) {
     return (
-      <BoardPart aria-label="Choose your character" className="flex min-h-0 flex-1 justify-center gap-1.5">
+      <BoardPart
+        aria-label="Choose your character"
+        className="grid min-h-0 flex-1 auto-rows-fr grid-cols-6 gap-1"
+      >
         {options.map((o) => {
-          const special = SPECIAL[o.id as Character];
           const { name, items } = CHARACTERS[o.id as Character];
-          const has = join(items.map((item) => ITEMS_IN_TEXT[item]));
+          const special = SPECIAL[o.id as Character];
           return (
-            <PickCard
+            <SmallChoice
               key={o.id}
-              option={o}
-              art={cardArt(o.id)}
-              name={name}
-              gives={`Has ${has}`}
+              {...{ option: o, name, items }}
+              card={o.id}
+              short={special.short}
               text={`${special.name}: ${special.text}`}
             />
           );
@@ -120,7 +121,7 @@ function Phases({ seat, phase, willDraw }: PanelProps) {
         <MoveOn isTurn={phase === 'birdsong'} />
       </Phase>
       <Phase phase="daylight" now={phase}>
-        <div className="tight-actions grid w-full grid-cols-3 gap-0.5">
+        <div className="tight-actions grid w-full grid-cols-[1fr_1fr_1.25fr] gap-0.5">
           <Act action="move" item="boot">
             Move
           </Act>
@@ -146,8 +147,8 @@ function Phases({ seat, phase, willDraw }: PanelProps) {
             Repair
           </Act>
           {character && (
-            <Act action={CHARACTERS[character].action} item="torch">
-              {SPECIAL[character].name}
+            <Act action={specialAction(character)} {...costOf(SPECIAL[character].cost)}>
+              {specialLabel(character)}
             </Act>
           )}
         </div>
@@ -164,6 +165,9 @@ function Phases({ seat, phase, willDraw }: PanelProps) {
   );
 }
 
+const costOf = (cost: (typeof SPECIAL)[Character]['cost']) =>
+  cost === 'torch' || cost === 'sword' ? { item: cost } : { any: cost };
+const ANY_IN_WORDS: Record<string, string> = { any: 'any item', '2': '2 items', card: 'a card' };
 /** With the item it takes. */
 function Act({
   action,
@@ -192,7 +196,7 @@ function Act({
           >
             {any}
           </span>
-          <span className="sr-only">{any === 'any' ? 'any item' : `${any} items`}: </span>
+          <span className="sr-only">{ANY_IN_WORDS[any]}: </span>
         </>
       )}
       {children}

@@ -44,7 +44,7 @@ export function KnavesStrip({ seat, others }: PanelProps) {
         <Fact
           label="Prisoners"
           title={held === 0 ? 'Holds nobody prisoner' : `Holds ${whose} prisoner in the forests`}
-          unit="prisoners"
+          unit={held === 1 ? 'prisoner' : 'prisoners'}
         >
           {held}
         </Fact>

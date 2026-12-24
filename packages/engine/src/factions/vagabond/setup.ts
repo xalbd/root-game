@@ -60,8 +60,9 @@ function askForCharacter(c: Ctx, seat: Seat) {
 function takeStartingItems(c: Ctx, seat: Seat) {
   const character = characterOf(c, seat);
   if (!character) throw new Error('no character has been chosen');
-  for (const item of CHARACTERS[character].items) {
-    const piece = { id: `start-${item}`, item };
+  const { items } = CHARACTERS[character];
+  for (const [i, item] of items.entries()) {
+    const piece = { id: items.indexOf(item) === i ? `start-${item}` : `start-${item}-2`, item };
     c.emit({ type: 'itemMoved', item: piece, from: { zone: 'box' }, to: { zone: 'seat', seat } });
   }
 }

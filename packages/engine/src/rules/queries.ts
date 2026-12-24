@@ -122,7 +122,8 @@ export const championAt = (g: Game, seat: Seat, name: string): Location | null =
 /** Every place next to this one where a seat's warriors could go, whoever rules (Law 4.2, 18.2.4). */
 export function waysOut(g: Game, from: Location, seat: Seat): Location[] {
   const isHere = from.at === 'clearing';
-  const clearings = isHere ? adjacentTo(g, from.clearing, seat) : clearingsAround(g, from.forest);
+  const next = isHere ? adjacentTo(g, from.clearing, seat) : clearingsAround(g, from.forest);
+  const clearings = next.filter((at) => !isScorched(g, at));
   const forests = isHere ? forestsAt(g, from.clearing) : adjacentForests(g, from.forest);
   return [
     ...clearings.map((clearing): Location => ({ at: 'clearing', clearing })),
@@ -259,9 +260,13 @@ export const doesRule = (g: Game, seat: Seat, clearing: ClearingId): boolean => 
 export const ruledBy = (g: Game, seat: Seat): ClearingId[] =>
   clearingsFor(g, seat).filter((c) => doesRule(g, seat, c));
 
+/** Law 26.6.2: nothing can be placed in or moved into this clearing any more. */
+export const isScorched = (g: Game, clearing: ClearingId): boolean => !!g.s.scorched?.includes(clearing);
+export const SCORCHED: Forbidder = { name: 'The torch of the Scoundrel', lawRef: '26.6.2' };
 /** Law 4.2.1: you must rule where you leave, where you arrive, or both. */
 export function mayMove(g: Game, seat: Seat, from: ClearingId, to: ClearingId): boolean {
-  if (!adjacentTo(g, from, seat).includes(to) || whatForbidsLeaving(g, seat, from)) return false;
+  if (!adjacentTo(g, from, seat).includes(to) || isScorched(g, to) || whatForbidsLeaving(g, seat, from))
+    return false;
   return (
     (linkedTo(mapOf(g).rivers, from).includes(to) && some(g, seat, (h) => h.swims)) ||
     some(g, seat, (h, self) => h.movesWithoutRule?.(g, self)) ||
@@ -276,6 +281,7 @@ export function canPlace(g: Game, seat: Seat, name: string, clearing: ClearingId
   return whatForbidsPlacing(g, seat, clearing) === null;
 }
 export function whatForbidsPlacing(g: Game, seat: Seat, clearing: ClearingId): Forbidder | null {
+  if (isScorched(g, clearing)) return SCORCHED;
   const owner = ownerOf(g, clearing);
   if (owner !== undefined && owner !== seat) return { name: placeName(g, clearing), lawRef: '12.2.2' };
   for (const other of g.s.seats.keys()) {
