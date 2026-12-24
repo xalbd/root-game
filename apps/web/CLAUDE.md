@@ -90,6 +90,7 @@ React, Tailwind and an SVG board. The server's `PlayerView` is the only source o
   what is chosen, and a player's colour with the number of warriors for what they did last. The place aimed at (`lib/aim.ts`)
   has a row of numbers beside it (`ui/Destination.tsx`, placed by `ui/besidePlace.ts`). What goes is read from under the
   pointer when it is let go, so a fast click never sends another number. A move begun with buttons, or the only one there is, is held too (`implied`).
+  Enemies that what is held can battle have crossed swords (`Foe` in `ui/Movable.tsx`). With a card or an item in hand they have only an edge, because it may be a gift.
 
 ## Adding a faction
 

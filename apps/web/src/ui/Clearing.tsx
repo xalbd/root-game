@@ -27,6 +27,7 @@ import { CROWN, suitPath } from './icons.tsx';
 import { CountPill, CrowdCount, Foe, MovablePawn, MovableWarriors, Stack } from './Movable.tsx';
 import { PieceShape } from './PieceIcon.tsx';
 import { FigureShape } from './PlayerMark.tsx';
+import { Swords } from './Swords.tsx';
 import { Turf } from './Turf.tsx';
 import { useIsCost } from './useCosts.ts';
 import { useDrop } from './useDrag.ts';
@@ -153,7 +154,7 @@ export function Clearing({
         return (
           <g key={seat} className="piece" transform={`translate(${x} ${y})`}>
             {n > 0 && (
-              <Foe seat={seat} at={thing}>
+              <Foe seat={seat} at={thing} shape="figure">
                 <MovableWarriors
                   {...{ seat, faction }}
                   at={thing}
@@ -166,7 +167,7 @@ export function Clearing({
               </Foe>
             )}
             {pawns.includes(seat) && (
-              <Foe seat={seat} at={thing}>
+              <Foe seat={seat} at={thing} shape="figure">
                 <MovablePawn {...{ seat, faction }} at={thing} size={FIGURE} />
               </Foe>
             )}
@@ -311,7 +312,7 @@ function Slots({
           {isRuin && <Ruin />}
         </g>
         {building && (
-          <Foe seat={building.seat} at={clearingThing(id)}>
+          <Foe seat={building.seat} at={clearingThing(id)} shape="square">
             <PieceShape
               kind="building"
               name={building.name}
@@ -333,7 +334,7 @@ function Tokens({ clearing, view }: { clearing: ClearingView; view: PlayerView }
     return (
       token && (
         <g key={`${token.seat}:${token.name}`} transform={`translate(${x} ${y})`}>
-          <Foe seat={token.seat} at={clearingThing(clearing.id)}>
+          <Foe seat={token.seat} at={clearingThing(clearing.id)} shape="round">
             <Stack count={token.count}>
               <PieceShape kind="token" name={token.name} faction={factionAt(view, token.seat)} size={TOKEN} />
             </Stack>
@@ -490,14 +491,9 @@ export function RulerShield({ faction, winsBy }: { faction: string; winsBy?: boo
 
 /** Crossed swords on the rim, where they cover neither pieces nor labels. */
 function BattleMarker() {
-  const sword = 'M-1.8 7v-16l1.8-4 1.8 4v16h3.7v3h-3.7v5h-3.6v-5h-3.7v-3z';
   return (
     <g transform={`translate(${-LEFT - 8} ${-TOP - 2})`}>
-      <circle r={20} fill="var(--color-ink)" stroke="var(--color-panel)" strokeWidth={3} />
-      <g fill="var(--color-panel)">
-        <path d={sword} transform="rotate(45) scale(.85)" />
-        <path d={sword} transform="rotate(-45) scale(.85)" />
-      </g>
+      <Swords r={20} fill="#1c1c1c" />
     </g>
   );
 }

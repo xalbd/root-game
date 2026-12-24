@@ -10,6 +10,8 @@ export type Aim = Spot | null;
 
 const PLACE = /^(clearing|forest):[^/]+$/;
 export const isPlace = (spot: string | null): spot is string => spot !== null && PLACE.test(spot);
+/** Somebody's pieces in a place, to fight them there. */
+export const isFoe = (spot: string): boolean => /^(clearing|forest):[^/]+\/\d+$/.test(spot);
 /** Whether it was picked up on the map, and not from a hand or a board. */
 export const isFromMap = ({ grab }: Pick<Held, 'grab'>) => isPlace(grab.from);
 
