@@ -153,7 +153,7 @@
   @apply panel;
   @media (width >= 64rem) {
     border-radius: 0;
-    border-image: var(--torn) 10 fill / 6px / 2px round;
+    border-image: var(--torn) 40 fill / 6px / 2px round;
     background: none;
     box-shadow:
       0 3px 3px -1px #0006,
@@ -804,12 +804,13 @@ svg:not([data-in-forests]) > g > .forest-names {
     0 0 0 2px #1c1c1c,
     0 8px 16px #000a;
 }
+/* Pictures of the drawings beside them, four times as large, because Safari draws an SVG again for every box and change. */
 :root {
-  --torn: url("./art/torn.svg");
+  --torn: url("./art/torn.webp");
 }
 @media (prefers-color-scheme: dark) {
   :root {
-    --torn: url("./art/torn-dark.svg");
+    --torn: url("./art/torn-dark.webp");
   }
 }
 @media (width >= 64rem) {
@@ -933,7 +934,7 @@ svg:not([data-in-forests]) > g > .forest-names {
 .board-box {
   border: 1px solid transparent;
   /* The parchment and its torn edge. */
-  border-image: var(--torn) 10 fill / 7px / 2px round;
+  border-image: var(--torn) 40 fill / 7px / 2px round;
 }
 .board-now {
   outline: 3px solid #fffdf8;
