@@ -47,7 +47,7 @@ export function sentence(e: PublicEvent, names: Names, previous?: PublicEvent): 
       const what = names.pieces({ seat: e.seat, kind: 'token', name: first.name, count: 1 });
       return others.length === 0
         ? `${upper(what)} was put into forest ${first.forest}.`
-        : `${count(e.tokens.length, 'token')} of ${seat(e.seat)} were put into the forests.`;
+        : `${seat(e.seat)} placed ${count(e.tokens.length, 'token')} in the forests.`;
     }
     case 'warriorsCamped': {
       const what = names.pieces({ ...e, kind: 'warrior', count: Math.abs(e.count) });

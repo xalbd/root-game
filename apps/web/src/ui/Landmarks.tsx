@@ -5,25 +5,10 @@ import { thingOf } from '../lib/choose.ts';
 import type { Names } from '../lib/names.ts';
 import { gesture } from '../lib/store.ts';
 import { useAsked } from './board/useAsked.ts';
-import { CLEARING, type Layout, type Point } from './boardGeometry.ts';
-import { landing } from './boardWater.ts';
+import type { Layout, Point } from './boardGeometry.ts';
 import { reads } from './CardZoom.tsx';
+import { landmarkSpots } from './landmarkSpots.ts';
 import { useDrop } from './useDrag.ts';
-
-const SIZES: Record<LandmarkId, { width: number; height: number }> = {
-  ferry: { width: 60, height: 45 },
-  tower: { width: 35, height: 58 },
-  lostcity: { width: 68, height: 46 },
-  blackmarket: { width: 60, height: 46 },
-  legendaryforge: { width: 62, height: 43 },
-  mousehold: { width: 70, height: 45 },
-  foxburrow: { width: 72, height: 44 },
-  rabbittown: { width: 70, height: 47 },
-};
-/** How far a piece overlaps the rim of its clearing. There may be buildings at the lower one. */
-const OVERLAP = { above: 14, below: 4 };
-/** A clearing further up than this has its landmark below it. */
-const UPPER_EDGE = 190;
 
 /**
  * The pieces that belong to a map and to nobody (Law 24). Pointing at one shows its card. The Elder Treetop is around
@@ -40,27 +25,13 @@ export function Landmarks({
   view: PlayerView;
   names: Names;
 }) {
-  return map.landmarks?.map(({ id, at }) => {
-    const size = SIZES[id];
-    if (!size) return null;
-    const clearing = layout.at(at);
-    const isBelow = clearing.y < UPPER_EDGE;
-    const beside = {
-      x: clearing.x + 8,
-      y:
-        clearing.y +
-        (isBelow ? 1 : -1) *
-          (CLEARING.height / 2 + size.height / 2 - (isBelow ? OVERLAP.below : OVERLAP.above)),
-    };
-    const water = id === 'ferry' ? landing(at, layout) : undefined;
-    return (
-      <Landmark key={id} {...{ id, at, names }} place={water ?? beside} size={size}>
-        {id === 'blackmarket' && view.market && (
-          <Market cards={view.market} names={names} you={view.you} isBelow={isBelow} height={size.height} />
-        )}
-      </Landmark>
-    );
-  });
+  return landmarkSpots(map, layout).map(({ id, at, isBelow, x, y, width, height }) => (
+    <Landmark key={id} {...{ id, at, names }} place={{ x, y }} size={{ width, height }}>
+      {id === 'blackmarket' && view.market && (
+        <Market cards={view.market} names={names} you={view.you} isBelow={isBelow} height={height} />
+      )}
+    </Landmark>
+  ));
 }
 
 function Landmark({

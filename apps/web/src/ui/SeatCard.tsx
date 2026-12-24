@@ -118,7 +118,10 @@ export function SeatCard({
         />
       )}
       {/* On one line, so that nothing below it moves when the turn passes, and four players fit. */}
-      <div className="relative flex h-8 items-center gap-1.5 px-1 text-(--on-board) lg:h-7 lg:gap-1">
+      <div
+        // Over the frame of a choice, but a click there still chooses.
+        className={`relative flex h-8 items-center gap-1.5 px-1 text-(--on-board) lg:h-7 lg:gap-1 ${picks ? 'pointer-events-none z-20' : ''}`}
+      >
         <span className={`rounded-full bg-parchment ${isTurn ? 'p-px' : 'p-0.5'}`}>
           <PlayerMark faction={seat.faction} className={isTurn ? 'size-6.5' : 'size-5.5 lg:size-5'} />
         </span>
