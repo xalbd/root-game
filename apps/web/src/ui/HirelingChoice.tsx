@@ -55,8 +55,8 @@ function Hirelings({ room }: { room: RoomState }) {
         first hires one for a few turns. Then it moves on to another player. <LawRef rule="22" />
       </p>
       <p className="mt-1 text-sm">
-        With three players one of them shows its weaker side, and with four players two of them do.{' '}
-        <LawRef rule="19.6.2" />
+        With three players one of them shows its weaker side, with four players two do, and with more all
+        three. <LawRef rule="19.6.2" />
       </p>
       <fieldset aria-label="Play with hirelings" className="mt-3 flex items-center gap-2">
         <span className="text-sm font-medium">Play with hirelings:</span>

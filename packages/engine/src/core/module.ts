@@ -74,6 +74,8 @@ export interface FactionModule<S extends Json = Json, E extends FactionEvent = F
   notWith?: Record<FactionId, string>;
   /** The letter on the faction board (Law 5.1.7). */
   setupOrder: string;
+  /** Its setup starts in a corner clearing (Law 5). */
+  startsInCorner?: true;
   /**
    * Faction pieces (Law 1.5.2). All but a pawn start in the supply. Those that `leavesForGood` never return to it
    * from the map (Law 11.2.5.1). `craftsAs` is the name in the ids of its crafters, if both sides of a token share it.

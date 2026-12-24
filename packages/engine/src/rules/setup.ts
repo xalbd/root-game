@@ -51,7 +51,7 @@ export function newGame(
   const inPlay = cards.filter((id) => factions.length > 2 || getCard(id).kind !== 'dominance');
   const [deck, afterDeck] = shuffled(seedRng(seed), inPlay);
   let rng = afterDeck;
-  const terrain = dealTerrain(getMap(setup.map), (list) => {
+  const terrain = dealTerrain(getMap(setup.map), factions.length, (list) => {
     const [mixed, next] = shuffled(rng, list);
     rng = next;
     return mixed;

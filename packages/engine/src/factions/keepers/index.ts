@@ -94,6 +94,7 @@ const tokens = Object.fromEntries(
 export const keepers: FactionModule<Own, KeepersEvent> = {
   id: 'keepers',
   setupOrder: 'K',
+  startsInCorner: true,
   pieces: {
     warrior: { kind: 'warrior', count: 15 },
     ...Object.fromEntries(WAY_NAMES.map((name) => [name, { kind: 'building', count: 1 } as const])),

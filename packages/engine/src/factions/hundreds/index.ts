@@ -69,6 +69,7 @@ function foretellRaze(g: Game, seat: Seat, who: Seat, { subject, from, to }: Opt
 export const hundreds: FactionModule<Own, HundredsEvent> = {
   id: 'hundreds',
   setupOrder: 'J',
+  startsInCorner: true,
   pieces: {
     warrior: { kind: 'warrior', count: 20 },
     [WARLORD]: { kind: 'warrior', count: 1 },

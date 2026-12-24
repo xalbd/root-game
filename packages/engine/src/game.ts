@@ -14,7 +14,7 @@ import { newGame } from './rules/setup.ts';
 export const SCHEMA = 3;
 export const RULES_VERSION = 'm2';
 export const MIN_PLAYERS = 2;
-export const MAX_PLAYERS = 4;
+export const MAX_PLAYERS = 6;
 
 /** What the app plays by. */
 export const rules: Rules = createRules(sharedFrames, factions, effects, landmarks, hirelings);
@@ -31,6 +31,14 @@ export function clashIn(chosen: FactionId[]): { factions: [FactionId, FactionId]
   return null;
 }
 
+/** With more of these, there aren't enough corners (Law 5). */
+export const MAX_IN_CORNERS = 4;
+/** The factions that start in corners, if they are too many. */
+export function crowdIn(chosen: FactionId[]): FactionId[] | null {
+  const inCorners = chosen.filter((id) => rules.factions[id]?.startsInCorner);
+  return inCorners.length > MAX_IN_CORNERS ? inCorners : null;
+}
+
 /** Which map, deck, landmarks and hirelings are on the table (Law 19.1, 19.2, 19.5, 19.6). */
 export type Table = Pick<GameState['setup'], 'map' | 'deck' | 'landmarks' | 'hirelings'>;
 export const STANDARD: Table = { map: 'autumn', deck: 'base' };
@@ -38,11 +46,12 @@ export const STANDARD: Table = { map: 'autumn', deck: 'base' };
 /** Law 5.1. `chosen` is in turn order. */
 export function setUp(chosen: FactionId[], seed: RngState, table: Table = STANDARD): GameState {
   if (chosen.length < MIN_PLAYERS || chosen.length > MAX_PLAYERS) {
-    throw new Error('this game is for 2 to 4 players');
+    throw new Error('this game is for 2 to 6 players');
   }
   if (new Set(chosen).size < chosen.length) throw new Error('two players have the same faction');
   const clash = clashIn(chosen);
   if (clash) throw new Error(`${clash.factions.join(' and ')} can't play together (Law ${clash.law})`);
+  if (crowdIn(chosen)) throw new Error('too many factions start in corners (Law 5)');
   const setup = { ...table, factions: chosen, targetScore: 30 };
   const state = newGame(rules, setup, seed, { schema: SCHEMA, rulesVersion: RULES_VERSION });
   arrangePractice(state, TOY_FACTIONS);

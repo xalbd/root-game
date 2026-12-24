@@ -3,6 +3,7 @@ import {
   answerUndo,
   applyIntent,
   clashIn,
+  crowdIn,
   DECKS,
   decide,
   type FactionId,
@@ -127,7 +128,7 @@ const refuse = (error: ErrorCode, detail?: string): Outcome & { ok: false } => (
   error: detail === undefined ? { error } : { error, detail },
 });
 /** Short, easy to tell apart, and clearly not a person. */
-const COMPUTER_NAMES = ['Bot Hazel', 'Bot Clover', 'Bot Moss', 'Bot Fern'];
+const COMPUTER_NAMES = ['Bot Hazel', 'Bot Clover', 'Bot Moss', 'Bot Fern', 'Bot Willow', 'Bot Bramble'];
 const OLD_RULES = 'This game was saved by a different version of the rules, so it can only be viewed.';
 
 export const newRoom = (code: string): Room => ({
@@ -391,6 +392,7 @@ function start(room: Room): Outcome {
   const seated = shuffle(room.players); // Law 5.1.1
   const factions = seated.flatMap((p) => p.faction ?? []);
   if (factions.length < seated.length) return refuse('refused', 'faction-missing');
+  if (crowdIn(factions)) return refuse('refused', 'corners-taken');
   const session = startSession(setUp(factions, randomSeed(), tableOf(room)));
   return {
     ok: true,
