@@ -13,6 +13,7 @@ import type {
   Phase,
   Seat,
   Suit,
+  Terrain,
   Victory,
 } from './types.ts';
 
@@ -105,6 +106,8 @@ export interface BattleView {
 export interface PlayerView {
   you: Seat | null;
   mapId: string;
+  /** What was dealt or placed on that map, for `mapFor` (Law 25). */
+  terrain?: Terrain;
   turn: { seat: Seat; number: number; phase: Phase };
   targetScore: number;
   seats: SeatView[];

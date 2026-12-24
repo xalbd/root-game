@@ -9,6 +9,7 @@ import {
   OFFERED_FACTIONS,
   type Param,
   rules,
+  STANDARD,
   setUp,
   validParam,
 } from '../src/index.ts';
@@ -40,20 +41,41 @@ function played(factions: FactionId[], seed: number, moves: number): GameState {
   return state;
 }
 
+/** Until somebody wins. */
+function finish(factions: FactionId[], map = STANDARD.map) {
+  let { state } = begin(setUp(factions, [7, 7, 7, 7], { ...STANDARD, map }), 0, rules);
+  const used = new Set<string>();
+  let version = 0;
+  while (state.winners.length === 0 && version < 900) {
+    const seat = state.pending[0]?.seat ?? 0;
+    const intent = decide(state, seat, [version, 1, 2, 3], { effort: 15 });
+    const r = intent && step(state, version++, seat, intent, rules);
+    if (!r?.ok) throw new Error(`could not answer ${state.pending[0]?.kind}: ${r?.error}`);
+    state = r.state;
+    for (const e of r.events) used.add(e.type);
+  }
+  expect(state.winners).not.toEqual([]);
+  return used;
+}
+
 test.each(TABLES)(
   'computer players finish a game: %s, %s, %s',
   (...factions) => {
-    const table = factions.filter((f) => f !== undefined);
-    let { state } = begin(setUp(table, [7, 7, 7, 7]), 0, rules);
-    let version = 0;
-    while (state.winners.length === 0 && version < 900) {
-      const seat = state.pending[0]?.seat ?? 0;
-      const intent = decide(state, seat, [version, 1, 2, 3], { effort: 15 });
-      const r = intent && step(state, version++, seat, intent, rules);
-      if (!r?.ok) throw new Error(`could not answer ${state.pending[0]?.kind}: ${r?.error}`);
-      state = r.state;
-    }
-    expect(state.winners).not.toEqual([]);
+    finish(factions.filter((f) => f !== undefined));
+  },
+  180_000,
+);
+test.each([
+  ['winter', null],
+  ['lake', 'ferryMoved'],
+  ['mountain', 'pathOpened'],
+  ['marsh', null],
+  ['gorge', null],
+])(
+  'and on the %s map, where they use what is there',
+  (map, sign) => {
+    const used = finish(['marquise', 'vagabond', 'eyrie'], map);
+    if (sign) expect(used).toContain(sign);
   },
   180_000,
 );
