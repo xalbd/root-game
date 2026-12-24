@@ -9,7 +9,8 @@ export interface Deed {
   version: number;
   /** Clearings where something was placed, removed, fought over or used to craft. */
   places: ClearingId[];
-  moves: { from: Location; to: Location }[];
+  /** A pawn alone is no warrior. */
+  moves: { from: Location; to: Location; warriors: number }[];
 }
 
 type Step = { seat: Seat; version: number; events: PublicEvent[] };
@@ -71,7 +72,11 @@ function deedOf(events: PublicEvent[]): Omit<Deed, 'seat' | 'version'> {
         return [];
     }
   });
-  const moves = events.flatMap((e) => (e.type === 'piecesMoved' ? [{ from: e.from, to: e.to }] : []));
+  const moves = events.flatMap((e) => {
+    if (e.type !== 'piecesMoved') return [];
+    const warriors = e.pieces.reduce((n, p) => n + (p.kind === 'warrior' ? p.count : 0), 0);
+    return [{ from: e.from, to: e.to, warriors }];
+  });
   return { places: [...new Set(places)], moves };
 }
 

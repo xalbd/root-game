@@ -325,6 +325,13 @@ svg:not([data-in-forests]) > g > .forest-names {
   stroke-width: 10;
   filter: drop-shadow(0 0 7px #fff) drop-shadow(0 0 12px #fff);
 }
+.deed-forest {
+  fill: #fff2;
+  stroke: #fff;
+  stroke-width: 5px;
+  stroke-linejoin: round;
+  pointer-events: none;
+}
 /* Where the small boards don't fit, the names of crafted cards give way, on one line. */
 /* Not by `zoom`, which leaves lengths in rem as they are in WebKit. */
 [data-tight] > * {

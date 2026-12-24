@@ -1,9 +1,11 @@
 import type { Location, MapInfo, PlayerView, Seat } from '@root/engine';
 import { factionUi } from '../factions/index.ts';
+import { clearingThing } from '../lib/choose.ts';
 import type { Deed } from '../lib/lastDeed.ts';
 import { usePointedAt } from '../lib/pointedAt.ts';
 import type { Changes } from '../lib/recap.ts';
-import { besideForest, between, CLEARING, clearingRim, LABEL_HEIGHT, type Layout } from './boardGeometry.ts';
+import { CLEARING, clearingRim, LABEL_HEIGHT, type Layout } from './boardGeometry.ts';
+import { arrowEnds, crossesClearing, MapArrow } from './MapArrow.tsx';
 import { PieceShape } from './PieceIcon.tsx';
 import { FigureShape } from './PlayerMark.tsx';
 
@@ -32,6 +34,14 @@ export function DeedPlaces({
       />
     );
   });
+}
+
+/** The forest that a pawn slipped into. */
+export function DeedForests({ deed, forests }: { deed: Deed; forests: { id: string; ground: string }[] }) {
+  const reached = new Set(deed.moves.flatMap(({ to }) => (to.at === 'forest' ? [to.forest] : [])));
+  return forests
+    .filter(({ id }) => reached.has(id))
+    .map(({ id, ground }) => <path key={id} data-deed={id} d={ground} className="deed-forest" />);
 }
 
 /** Around the clearings that a line beside the map is about. */
@@ -94,41 +104,27 @@ export function ChangeTags({ changes, view, layout }: { changes: Changes } & Pic
   });
 }
 
-/** Which way pieces went, in the colour of whoever moved them. */
+/** Which way pieces went and how many warriors, in the colour of whoever moved them. */
 export function DeedMoves({ deed: { seat, moves }, map, view, layout }: Props) {
   const faction = view.seats.find((s) => s.seat === seat)?.faction ?? '';
-  const spot = (at: Location) => {
-    if (at.at === 'clearing') return layout.at(at.clearing);
-    const forest = map.forests.find((f) => f.id === at.forest);
-    return forest && layout.forest(forest);
-  };
+  const thing = (at: Location) => (at.at === 'clearing' ? clearingThing(at.clearing) : `forest:${at.forest}`);
   return (
     // biome-ignore lint/a11y/noAriaHiddenOnFocusable: nothing in it can have the focus
-    <g aria-hidden="true" pointerEvents="none" color={`var(--color-player-${factionUi(faction).color})`}>
-      {moves.map(({ from, to }) => {
-        const [start, end] = [spot(from), spot(to)];
-        if (!start || !end) return null;
-        const [a, b] =
-          from.at === 'forest' && to.at === 'clearing'
-            ? besideForest(start, end)
-            : from.at === 'clearing' && to.at === 'forest'
-              ? besideForest(end, start).toReversed()
-              : between(start, end);
-        if (!a || !b) return null;
-        const length = Math.hypot(b.x - a.x, b.y - a.y);
-        // With the head alone there is nothing to point with, and the glow says where.
-        if (length < 24) return null;
-        const angle = (Math.atan2(b.y - a.y, b.x - a.x) * 180) / Math.PI;
+    <g aria-hidden="true" pointerEvents="none">
+      {moves.map(({ from, to, warriors }) => {
+        const [start, end] = [thing(from), thing(to)];
+        const ends = arrowEnds(start, end, map, layout);
+        // Then the glow says where.
+        if (!ends || crossesClearing(ends, [start, end], map, layout)) return null;
+        const key = `${start} ${end}`;
         return (
-          <path
-            key={`${JSON.stringify(from)} ${JSON.stringify(to)}`}
-            d={`M0-4H${length - 20}v-9L${length} 0L${length - 20} 13v-9H0z`}
-            transform={`translate(${a.x} ${a.y}) rotate(${angle})`}
-            fill="currentColor"
-            stroke="#fff"
-            strokeWidth={3}
-            strokeLinejoin="round"
-          />
+          <g key={key} data-moved={key}>
+            <MapArrow
+              ends={ends}
+              fill={`var(--color-player-${factionUi(faction).color})`}
+              amount={warriors || undefined}
+            />
+          </g>
         );
       })}
     </g>

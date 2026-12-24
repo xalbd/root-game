@@ -86,7 +86,8 @@ React, Tailwind and an SVG board. The server's `PlayerView` is the only source o
   `lib/drop.ts` says where something can go, from the options alone, `lib/drag.ts` follows the pointer, and
   `ui/OnTheSpot.tsx` asks what is still open, unless the map, the hand or the board can answer it, or only cards in sight have to be chosen. To make something draggable or a place to drop, spread
   `useGrab` or `useDrop` (`ui/useDrag.ts`) onto its element.
-- Whatever is picked up on the map gets arrows to where it can go (`ui/MoveArrows.tsx`). The place aimed at (`lib/aim.ts`)
+- Whatever is picked up on the map gets arrows to where it can go (`ui/MoveArrows.tsx`). All arrows on the map look alike (`ui/MapArrow.tsx`): violet for what can be done, black for
+  what is chosen, and a player's colour with the number of warriors for what they did last. The place aimed at (`lib/aim.ts`)
   has a row of numbers beside it (`ui/Destination.tsx`, placed by `ui/besidePlace.ts`). What goes is read from under the
   pointer when it is let go, so a fast click never sends another number. A move begun with buttons, or the only one there is, is held too (`implied`).
 
