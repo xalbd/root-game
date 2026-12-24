@@ -5,7 +5,7 @@ import type { CardId, HeldItem, QuestInfo, Seat, Suit } from '../../core/types.t
 import { drawCards, subjectCard } from '../../rules/cards.ts';
 import { seatOf } from '../../rules/hooks.ts';
 import { suitsOf } from '../../rules/queries.ts';
-import { score } from '../../rules/score.ts';
+import { isScoring, score } from '../../rules/score.ts';
 import type { TurnAction } from './action.ts';
 import { costOf, exhaust, paidItems, payAny, pickedItems, pickItems, readyItems } from './items.ts';
 import { hereOf, isSpent, ONCE, useUp } from './state.ts';
@@ -50,7 +50,7 @@ const doneOf = (g: Game, seat: Seat, suit: Suit): number =>
 /** The two rewards for a quest, as options that need what they exhaust. */
 function rewards(g: Game, seat: Seat, q: QuestInfo, action: string, name = q.name): Option[] {
   // Law 3.3.1: without a score marker there are no points to choose.
-  const scores = seatOf(g, seat).victory.type === 'points';
+  const scores = isScoring(g, seat);
   const points = doneOf(g, seat, q.suit) + 1;
   const reward = (id: string, label: string): Option => ({
     id: `${action}:${q.id}:${id}`,

@@ -2,15 +2,14 @@ import type { Ctx, Game } from '../../core/module.ts';
 import type { Seat } from '../../core/types.ts';
 import { discard } from '../../rules/cards.ts';
 import { seatOf } from '../../rules/hooks.ts';
-import { score } from '../../rules/score.ts';
+import { isScoring, score } from '../../rules/score.ts';
 import { birdsIn, columns, columnZone } from './decree.ts';
 import { leadersLeft } from './leaders.ts';
 import { type EyrieEvent, ownOf } from './state.ts';
 
 /** Points they would lose now: a score never drops below zero, and without a score marker there is none (3.3.1). */
 export function turmoilCost(g: Game, seat: Seat): number {
-  const { score: points, victory } = seatOf(g, seat);
-  return victory.type === 'points' ? Math.min(birdsIn(g, seat), points) : 0;
+  return isScoring(g, seat) ? Math.min(birdsIn(g, seat), seatOf(g, seat).score) : 0;
 }
 
 /** Law 7.7, up to the point where they choose a new leader. Returns what to tell them when they do. */

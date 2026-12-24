@@ -3,7 +3,7 @@ import { useEffect, useRef } from 'react';
 import { factionUi } from '../factions/index.ts';
 import { cardArt } from '../lib/art.ts';
 import { closeDetail, type Detail, openWithin, useDetails } from '../lib/details.ts';
-import { goalOf } from '../lib/goal.ts';
+import { goalOf, isScoring } from '../lib/goal.ts';
 import { count, itemName, itemState, join, type Names, upper } from '../lib/names.ts';
 import { warriorsOn } from '../lib/onCards.ts';
 import { CardChip } from './CardChip.tsx';
@@ -157,7 +157,9 @@ function SeatDetails({ seat, view, names }: { seat: SeatView; view: PlayerView; 
         <p>
           <strong className="font-semibold">{name}</strong>
           <br />
-          {goal ? `${goal.text}. ${goal.progress}` : `${seat.score} of ${view.targetScore} points`}
+          {isScoring(seat) && `${seat.score} of ${view.targetScore} points`}
+          {isScoring(seat) && goal && <br />}
+          {goal && `${goal.text}. ${goal.progress}`}
         </p>
       </div>
       {intro && <p className="text-muted">{intro.style}</p>}

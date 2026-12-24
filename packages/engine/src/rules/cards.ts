@@ -3,7 +3,7 @@ import type { Option, Place } from '../core/decisions.ts';
 import type { Ctx, FrameHandler, Game } from '../core/module.ts';
 import type { CardId, CardSuit, Json, Seat, Zone } from '../core/types.ts';
 import { factionOf, first } from './hooks.ts';
-import { frogHelper, handOf, isOfSuit } from './queries.ts';
+import { handOf, isOfSuit, wildBy } from './queries.ts';
 
 export const HAND_LIMIT = 5;
 
@@ -83,19 +83,32 @@ export function discard(c: Ctx, seat: Seat, card: CardId, from: Zone = { zone: '
   if (from.zone === 'play') leavePlay(c, from.seat, card);
 }
 
+/** A crafted card of `owner` goes to the hand of `to`. */
+export function takeFromPlay(c: Ctx, owner: Seat, card: CardId, to: Seat = owner) {
+  c.emit({
+    type: 'cardMoved',
+    card,
+    from: { zone: 'play', seat: owner },
+    to: { zone: 'hand', seat: to },
+  });
+  leavePlay(c, owner, card);
+}
+
 /** Call it after a card has gone from the play area. */
 function leavePlay(c: Ctx, seat: Seat, card: CardId) {
   const info = getCard(card);
   if (info.kind === 'effect') c.rules.effects[info.effect]?.leave?.(c, seat);
 }
 
-/** Whether a frog card is only good for these suits thanks to another card, which `spend` and `reveal` then discard. */
-const needsHelper = (card: CardId, suits: readonly CardSuit[]) =>
-  getCard(card).suit === 'frog' && !suits.some((suit) => isOfSuit(card, suit));
+/** What makes a card good for these suits, if it isn't by itself. `spend` and `reveal` then use it up. */
+const helperFor = (g: Game, seat: Seat, card: CardId, suits: readonly CardSuit[]) =>
+  suits.some((suit) => isOfSuit(card, suit)) ? null : wildBy(g, seat, getCard(card).suit);
 /** Call it after the card has gone. `suits` are those that it could be used for. */
 export function useHelper(c: Ctx, seat: Seat, card: CardId, suits: readonly CardSuit[]) {
-  const helper = needsHelper(card, suits) ? frogHelper(c, seat) : null;
-  if (helper) discard(c, seat, helper, { zone: 'play', seat });
+  const helper = helperFor(c, seat, card, suits);
+  if (!helper) return;
+  if (helper.per === 'card') discard(c, seat, helper.card, { zone: 'play', seat });
+  else c.emit({ type: 'abilityUsed', seat, key: helper.card, card: helper.card });
 }
 /** Spend a card for its suit, after `matchesSuit` or `matchesClearing`. */
 export function spend(c: Ctx, seat: Seat, card: CardId, suits: readonly CardSuit[], from?: Zone) {
@@ -109,10 +122,11 @@ export function reveal(c: Ctx, seat: Seat, card: CardId, suits: readonly CardSui
 }
 /** What a player should know about an option that uses a card for one of these suits. */
 export function helperNote(g: Game, seat: Seat, card: CardId, suits: readonly CardSuit[]): string[] {
-  const helper = needsHelper(card, suits) ? frogHelper(g, seat) : null;
-  return helper
-    ? [`${getCard(card).name} counts as another suit, and ${getCard(helper).name} is discarded.`]
-    : [];
+  const helper = helperFor(g, seat, card, suits);
+  if (!helper) return [];
+  const { name } = getCard(helper.card);
+  const then = helper.per === 'card' ? `and ${name} is discarded` : `thanks to ${name}, once this turn`;
+  return [`${getCard(card).name} counts as another suit, ${then}.`];
 }
 
 /** For an option without any other consequences. */
@@ -190,19 +204,21 @@ interface CardRequest {
   decline?: string;
   /** Told to the player if no card fits. */
   none?: string;
+  /** Other choices that everybody can see. */
+  more?: Option[];
 }
 /**
  * Ask a player for a card from their hand. Returns false without asking if the hand is empty. Otherwise the player is
  * asked even if no card fits, or only one does, because skipping the question would tell everyone so.
  */
 export function askForCard(c: Ctx, r: CardRequest): boolean {
-  const { seat, kind, lawRef, prompt, action } = r;
+  const { seat, kind, lawRef, prompt, action, more = [] } = r;
   const hand = handOf(c, seat);
-  if (hand.length === 0) return false;
+  if (hand.length + more.length === 0) return false;
   const cards = hand.filter(r.fits);
   // Everyone can see that there is nothing to ask (11.2.3).
-  if (cards.length === 0 && r.decline && factionOf(c, seat).openHand) return false;
-  if (cards.length === 0 && !r.decline) throw new Error(`seat ${seat} has no card for ${kind}`);
+  if (cards.length + more.length === 0 && r.decline && factionOf(c, seat).openHand) return false;
+  if (cards.length + more.length === 0 && !r.decline) throw new Error(`seat ${seat} has no card for ${kind}`);
   c.ask({
     seat,
     kind,
@@ -210,6 +226,7 @@ export function askForCard(c: Ctx, r: CardRequest): boolean {
     prompt,
     options: [
       ...cardOptions(cards, action, r.verb, { zone: 'hand', seat }, r.to),
+      ...more,
       ...(r.decline ? [{ id: 'decline', action: 'decline', label: r.decline }] : []),
     ],
     unavailable: cards.length === 0 && r.none ? [{ action, reason: r.none, lawRef }] : [],

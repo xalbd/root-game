@@ -8,6 +8,7 @@ import { lake } from './maps/lake.ts';
 import { marsh } from './maps/marsh.ts';
 import { mountain } from './maps/mountain.ts';
 import { winter } from './maps/winter.ts';
+import { squiresDeck } from './squiresDeck.ts';
 
 /** In the order in which they are offered. */
 export const MAPS: readonly MapInfo[] = [autumn, winter, lake, mountain, marsh, gorge];
@@ -16,8 +17,9 @@ const maps: Record<string, MapInfo> = Object.fromEntries(MAPS.map((m) => [m.id, 
 export const DECKS: readonly { id: string; name: string }[] = [
   { id: 'base', name: 'Standard' },
   { id: 'exiles', name: 'Exiles & Partisans' },
+  { id: 'squires', name: 'Squires & Disciples' },
 ];
-const decks: Record<string, CardInfo[]> = { base: baseDeck, exiles: exilesDeck };
+const decks: Record<string, CardInfo[]> = { base: baseDeck, exiles: exilesDeck, squires: squiresDeck };
 const cards = new Map([...Object.values(decks).flat(), ...frogCards].map((c) => [c.id, c]));
 
 /** As it is printed. `mapFor` adds the markers on it. */

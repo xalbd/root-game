@@ -256,13 +256,17 @@ export const testDecks = (tables: [string, string[]][]) =>
       const effects = getDeck(deck).flatMap((c) => (c.kind === 'effect' && isNew(c.id) ? [c.effect] : []));
       const arrange = (s: GameState) => {
         s.deck = s.deck.filter((card, i) => {
-          if (findCard(card)?.kind !== 'effect') return true;
+          const info = findCard(card);
+          if (info?.kind !== 'effect' || !info.lasting) return true;
           s.seats[i % factions.length]?.play.push(card);
           return false;
         });
       };
       const isAsked = (d: Decision, o: Option) =>
-        effects.includes(d.kind) || (o.action.startsWith('use:') && isNew(o.action.slice('use:'.length)));
+        effects.includes(d.kind) ||
+        /^(leap|keep-or-spend)$/.test(d.kind) ||
+        o.action === 'spring' ||
+        (o.action.startsWith('use:') && isNew(o.action.slice('use:'.length)));
       expect(playAndFind(factions, 1, { table: { deck }, arrange, byCard: true, isAsked })).toBeGreaterThan(
         9,
       );
@@ -329,12 +333,12 @@ function playAndFind(factions: string[], games: number, focus?: Focus): number {
       game = r.session;
     }
   }
-  // These have no place on the table, so each has a button. The two piles to draw from have both, because they
+  // These have no place on the table, or one far from where the player looks, so each has a button. The two piles to draw from have both, because they
   // lie far from where one was looking.
   expect(
     [...listed].filter(
       (x) =>
-        !/^(triggers\.|better-burrow-bank |corvid\.expose |card\.draw |informants |hundreds\.(loot|trade) )/.test(
+        !/^(triggers\.|better-burrow-bank |corvid\.expose |card\.draw |informants |silver-tongue |brazen-demagogue |battle\.ambush spring|hundreds\.(loot|trade) )/.test(
           x,
         ),
     ),

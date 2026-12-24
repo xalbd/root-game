@@ -5,7 +5,7 @@ import type { CardId, Seat, Victory } from '../core/types.ts';
 import { consequence, helperNote, spend } from './cards.ts';
 import { seatOf, some, sourcesOf } from './hooks.ts';
 import { doesRule, handOf, mapOf, matchesSuit, riverside, ruledBy, suitsOf } from './queries.ts';
-import { win } from './score.ts';
+import { isScoring, win } from './score.ts';
 
 export const MIN_POINTS = 10;
 
@@ -81,7 +81,7 @@ function activations(g: Game, seat: Seat, card: CardId): Option[] {
  */
 export function coalitionPartners(g: Game, seat: Seat): Seat[] {
   if (g.s.seats.length < 4) return [];
-  const others = [...g.s.seats.keys()].filter((x) => x !== seat && seatOf(g, x).victory.type === 'points');
+  const others = [...g.s.seats.keys()].filter((x) => x !== seat && isScoring(g, x));
   const least = Math.min(...others.map((x) => seatOf(g, x).score));
   const taken = (x: Seat) => g.s.seats.some(({ victory: v }) => v.type === 'coalition' && v.with === x);
   return others.filter((x) => seatOf(g, x).score === least && !taken(x));

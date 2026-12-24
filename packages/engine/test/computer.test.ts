@@ -80,9 +80,13 @@ test.each([
   180_000,
 );
 
-test('and with the Exiles and Partisans deck', () => {
-  finish(['marquise', 'alliance', 'eyrie', 'vagabond'], { deck: 'exiles' });
-}, 180_000);
+test.each(['exiles', 'squires'])(
+  'and with the %s deck',
+  (deck) => {
+    finish(['marquise', 'alliance', 'eyrie', 'vagabond'], { deck });
+  },
+  180_000,
+);
 
 test('every faction on offer is played in one of these games', () => {
   expect(new Set(TABLES.flat())).toEqual(new Set(OFFERED_FACTIONS));

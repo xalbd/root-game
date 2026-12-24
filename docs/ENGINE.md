@@ -48,10 +48,11 @@ Make `effects/<effect>.ts` with an `EffectModule`, and add it to `effects/index.
   enemy piece from some clearings, name them in `clears`, so that players are told beforehand what that sets off.
 - **Lasting:** `hooks`, which apply while the card is in the play area. `self` is the owner and the card. If the card
   says to discard it, do so in `use`: `discard(c, self.seat, card, { zone: 'play', seat })`. Warriors can lie on it, in the
-  `box` that the module names; `leave` returns them when the card goes.
+  `box` that the module names; `leave` returns them when the card goes. "Return this to hand" is `takeFromPlay`.
+- **Must** in the text: `must` on a `phaseAction` at the start or on a `battleAction`. Then there is no way to skip it.
 
 A deck is a file in `content`, named in `DECKS`. A new one also needs its pictures, a line in `apps/web/src/lib/decks.ts`,
-a test like `test/botsExiles.test.ts`, and a place in `apps/web/src/ui/reachDecks.test.tsx`.
+a test like `test/botsSquires.test.ts`, and a place in `apps/web/src/ui/reachDecks.test.tsx`.
 
 A card whose effect has no module can't be crafted.
 

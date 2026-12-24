@@ -72,3 +72,16 @@ test('in a few words, how somebody wins who is near it or no longer scores', () 
   ]);
   expect(ways(seats, 3, [1])).toEqual([null, null, null]);
 });
+
+test('someone with a dominance card who kept their score can win both ways', () => {
+  const seats = [
+    { score: 9, victory: points },
+    { score: 12, victory: { ...fox, keepsScore: true } },
+  ];
+  expect(near(seats, 2)[1]).toBeNull();
+  expect(ways(seats, 2)[1]).toEqual({ text: 'Also wins by ruling three fox clearings', isNear: false });
+  expect(ways(seats)[1]).toEqual({ text: 'Wins next turn unless stopped', isNear: true });
+  const late = [seats[0], { ...seats[1], score: 28 }] as typeof seats;
+  expect(near(late, 2)[1]).toBe('Bob needs only 2 more points to win');
+  expect(ways(late, 2)[1]).toEqual({ text: '2 points from winning', isNear: true });
+});

@@ -29,6 +29,7 @@ export function evolve(rules: Rules, s: GameState, e: GameEvent): void {
       return;
     case 'deckShuffled':
       s.deck = [...e.order];
+      if (e.keepsDiscard) return;
       s.discard = [];
       if (s.pond) s.pond = []; // 16.2.3.2
       return;
@@ -41,6 +42,11 @@ export function evolve(rules: Rules, s: GameState, e: GameEvent): void {
     case 'pileShuffled': {
       const cards = cardsIn(s, { zone: 'pile', seat: e.seat, pile: e.pile });
       cards.splice(0, cards.length, ...e.order);
+      return;
+    }
+    case 'ruleTreated': {
+      const { seat, at, menu, step } = e;
+      s.turn.treated = { seat, at, menu, step };
       return;
     }
     case 'startingClearing':

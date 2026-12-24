@@ -70,8 +70,16 @@ export function obstacle(g: Game, seat: Seat, card: CardId): string | null {
         const there = getCard(x);
         return there.kind === 'effect' && there.effect === info.effect;
       };
-      const has = info.lasting && seatOf(g, seat).play.some(same); // 4.1.4
-      return has ? 'You already have this effect.' : null;
+      const { play } = seatOf(g, seat);
+      if (info.lasting && play.some(same)) return 'You already have this effect.'; // 4.1.4
+      const { family } = g.rules.effects[info.effect] ?? {};
+      const familyOf = (x: CardId) => {
+        const there = getCard(x);
+        return there.kind === 'effect' ? g.rules.effects[there.effect]?.family : undefined;
+      };
+      return family && play.some((x) => familyOf(x) === family)
+        ? `You already have another ${family} card.`
+        : null;
     }
     default:
       return 'This card has nothing to craft.';
@@ -169,12 +177,13 @@ export function craftFor(c: Ctx, seat: Seat, card: CardId) {
 export const craft: FrameHandler = {
   enter(c, f) {
     const { seat, card } = f.data as { seat: Seat; card: CardId };
+    const info = getCard(card);
     if (f.step === 'discard') {
-      discard(c, seat, card, { zone: 'play', seat });
+      if (info.kind === 'effect' && c.rules.effects[info.effect]?.reshuffles) intoDeck(c, seat, card);
+      else discard(c, seat, card, { zone: 'play', seat });
       return c.pop();
     }
     c.goto('discard');
-    const info = getCard(card);
     if (info.kind === 'item') return takeItem(c, seat, info.item, info.points);
     if (info.kind !== 'effect') throw new Error(`${card} has no effect`);
     const effect = c.rules.effects[info.effect];
@@ -182,6 +191,11 @@ export const craft: FrameHandler = {
     effect.craft(c, { seat, card });
   },
 };
+
+function intoDeck(c: Ctx, seat: Seat, card: CardId) {
+  c.emit({ type: 'cardMoved', card, from: { zone: 'play', seat }, to: { zone: 'deck' } });
+  c.emit({ type: 'deckShuffled', order: c.shuffle([...c.s.deck]), keepsDiscard: true });
+}
 
 function takeItem(c: Ctx, seat: Seat, name: string, printed: number) {
   // Below what follows, so it runs after that.

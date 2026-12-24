@@ -18,6 +18,13 @@ export const dominanceNeeds = (suit: CardSuit): string =>
       ? 'two enclaves on the river'
       : `three ${suit} clearings`;
 
+/**
+ * Whether a player still has a score. Someone who plays for dominance hasn't (Law 3.3.1), unless a card lets them keep
+ * it. They have both a score and a goal.
+ */
+export const isScoring = ({ victory }: Pick<SeatView, 'victory'>): boolean =>
+  victory.type === 'points' || (victory.type === 'dominance' && !!victory.keepsScore);
+
 /** How far a player is towards winning by dominance (Law 3.3.1), or null for someone who scores points. */
 export function goalOf(seat: SeatView, view: PlayerView, names: Names): Goal | null {
   const { victory } = seat;

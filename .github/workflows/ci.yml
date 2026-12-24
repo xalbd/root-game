@@ -21,7 +21,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        part: [rules, web]
+        part: [rules, web 1, web 2]
     steps:
       - uses: actions/checkout@v7
         with:
@@ -37,8 +37,10 @@ jobs:
         run: bun run check
       - if: matrix.part == 'rules'
         run: bun run --filter '@root/engine' --filter '@root/server' test
-      - if: matrix.part == 'web'
-        run: bun run --filter '@root/web' test
+      - if: matrix.part == 'web 1'
+        run: bun run --filter '@root/web' test --shard=1/2
+      - if: matrix.part == 'web 2'
+        run: bun run --filter '@root/web' test --shard=2/2
 
   # Beside the others, because all of it together takes longer than a job should.
   browser:

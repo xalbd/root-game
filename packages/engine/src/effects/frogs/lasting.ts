@@ -7,9 +7,9 @@ import {
   discard,
   doesRule,
   handOf,
+  isScoring,
   mayChange,
   score,
-  seatOf,
   suitsOf,
 } from '../../kit.ts';
 
@@ -64,7 +64,7 @@ function laborers(suit: Suit): EffectModule {
   };
 }
 
-export const companions: EffectModule = { id: 'companions', hooks: { frogsAreWild: true } };
+export const companions: EffectModule = { id: 'companions', hooks: { wild: { suit: 'frog', per: 'card' } } };
 
 const ADVOCATES = 'frogs.advocates';
 type Advocacy = { seat: Seat; card: CardId };
@@ -81,7 +81,7 @@ export const advocates: EffectModule = {
         const { seat, card } = f.data as Advocacy;
         const best = SUITS.some((suit) => worth(c, seat, suit) > 0);
         // Without any points there is nothing to choose, but the card goes all the same.
-        if (!best || seatOf(c, seat).victory.type !== 'points') {
+        if (!best || !isScoring(c, seat)) {
           c.pop();
           return discard(c, seat, card, { zone: 'play', seat });
         }

@@ -125,9 +125,10 @@ export function forecastFor(
     ...(factionOf(g, defender).openHand && {
       ambushes: handOf(g, defender).filter((card) => isAmbushAt(g, card, at)),
     }),
-    cards: [attacker, defender].flatMap((seat) =>
-      battleActionsOf(g, b, seat).flatMap(({ self: { card } }) => (card ? [{ seat, card }] : [])),
-    ),
+    cards: [
+      ...[attacker, defender].flatMap((seat) => battleActionsOf(g, b, seat).map(({ self }) => self)),
+      ...sourcesOf(g, defender).flatMap(({ hooks, self }) => (hooks.ambushesFor ? [self] : [])),
+    ].flatMap(({ seat, card }) => (card ? [{ seat, card }] : [])),
   };
 }
 

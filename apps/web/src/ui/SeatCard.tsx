@@ -11,7 +11,7 @@ import { factionUi } from '../factions/index.ts';
 import type { PanelProps, ScoreRow } from '../factions/types.ts';
 import { type Picks, thingOf } from '../lib/choose.ts';
 import { seatSpot } from '../lib/drop.ts';
-import { alliesOf, goalOf } from '../lib/goal.ts';
+import { alliesOf, goalOf, isScoring } from '../lib/goal.ts';
 import { count, itemName, type Names, signed, suitName } from '../lib/names.ts';
 import { nearWin, wayToWin } from '../lib/nearWin.ts';
 import { countOn } from '../lib/onCards.ts';
@@ -371,7 +371,7 @@ export function SeatFacts({
 const NEAR_WIN = 'rounded-md bg-near-win px-1 text-[#1c1c1c] shadow-[0_0_0_1.5px_#1c1c1c]';
 
 export function Score({ seat, view, names }: Pick<SeatProps, 'seat' | 'view' | 'names'>) {
-  const goal = goalOf(seat, view, names);
+  const goal = isScoring(seat) ? null : goalOf(seat, view, names);
   const near = nearWin(seat, view, names);
   if (goal) {
     return (

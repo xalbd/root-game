@@ -73,6 +73,7 @@ export function adjacentTo(g: Game, clearing: ClearingId, who?: Seat): ClearingI
   const own = who === undefined ? undefined : factionOf(g, who).ownClearing;
   if (own && who !== undefined && clearing === own.id) return own.nextTo(g, who);
   const next = linkedTo(paths, clearing);
+  if (who !== undefined && isLeaping(g, who)) next.push(...sameSuit(g, clearing));
   if (who !== undefined) next.push(...linkedByCrafters(g, who, clearing));
   if (own && who !== undefined && own.nextTo(g, who).includes(clearing)) next.push(own.id);
   if (who === undefined || !hasRivers(g, who)) return [...new Set(next)];
@@ -80,6 +81,16 @@ export function adjacentTo(g: Game, clearing: ClearingId, who?: Seat): ClearingI
 }
 const linkedTo = (links: [ClearingId, ClearingId][], clearing: ClearingId): ClearingId[] =>
   links.flatMap(([a, b]) => (a === clearing ? [b] : b === clearing ? [a] : []));
+/** The frame that asks for a move to any clearing of the same suit, ignoring rule and paths. */
+export const LEAP = 'leap';
+const isLeaping = (g: Game, who: Seat): boolean => {
+  const f = g.s.stack.at(-1);
+  return f?.kind === LEAP && f.step === 'ask' && (f.data as { seat: Seat }).seat === who;
+};
+export const sameSuit = (g: Game, clearing: ClearingId): ClearingId[] => {
+  const suits = suitsOf(g, clearing);
+  return clearingsOf(g).filter((at) => at !== clearing && suitsOf(g, at).some((x) => suits.includes(x)));
+};
 /** By a crafted card, Tunnels. */
 function linkedByCrafters(g: Game, who: Seat, clearing: ClearingId): ClearingId[] {
   if (!some(g, who, (h) => h.linksCrafters)) return [];
@@ -242,6 +253,8 @@ export const hiredAt = (g: Game, seat: Seat, clearing: ClearingId, opponent: Sea
 export function rulerOf(g: Game, clearing: ClearingId, more?: { seat: Seat; count: number }): Seat | null {
   const owner = ownerOf(g, clearing);
   if (owner !== undefined) return owner; // 12.2.2
+  const { treated } = g.s.turn;
+  if (treated?.at === clearing) return treated.seat;
   for (const seat of g.s.seats.keys()) {
     if (some(g, seat, (h, self) => h.alwaysRules?.(g, self, clearing))) return seat; // 10.2.4
   }
@@ -285,6 +298,7 @@ export function mayMove(g: Game, seat: Seat, from: ClearingId, to: ClearingId): 
   return (
     (linkedTo(mapOf(g).rivers, from).includes(to) && some(g, seat, (h) => h.swims)) ||
     movesWithoutRule(g, seat) ||
+    isLeaping(g, seat) ||
     doesRule(g, seat, from) ||
     doesRule(g, seat, to)
   );
@@ -337,17 +351,23 @@ export function isOfSuit(card: CardId, suit: CardSuit): boolean {
 export const isOfClearing = (g: Game, card: CardId, clearing: ClearingId): boolean =>
   suitsOf(g, clearing).some((suit) => isOfSuit(card, suit));
 
-/** The card that lets a seat spend or reveal a frog as any other suit, birds too. It is discarded for that. */
-export const frogHelper = (g: Game, seat: Seat): CardId | null =>
-  sourcesOf(g, seat).find(({ hooks }) => hooks.frogsAreWild)?.self.card ?? null;
-/** Whether whoever holds this frog card could spend or reveal it as something else. */
-export function isWild(g: Game, card: CardId): boolean {
-  if (g.s.pond === undefined || getCard(card).suit !== 'frog') return false;
-  const holder = g.s.seats.findIndex(
-    ({ piles }, seat) =>
-      g.s.hands[seat]?.includes(card) || Object.values(piles).some((cards) => cards.includes(card)),
+type Helper = { card: CardId; suit: CardSuit; per: 'turn' | 'card' };
+/** Cards that let a seat spend or reveal a card of one suit as any other, birds too, as long as they can be used. */
+export const helpersOf = (g: Game, seat: Seat): Helper[] =>
+  sourcesOf(g, seat).flatMap(({ hooks: { wild }, self: { card } }) =>
+    wild && card && !g.s.turn.used.includes(card) ? [{ ...wild, card }] : [],
   );
-  return holder >= 0 && frogHelper(g, holder) !== null;
+export const wildBy = (g: Game, seat: Seat, suit: CardSuit): Helper | null =>
+  helpersOf(g, seat).find((x) => x.suit === suit) ?? null;
+export const whyOne = (suit: CardSuit) => `Only one ${suit} card can count as another suit.`;
+/** Whether whoever holds this card could spend or reveal it as something else. */
+export function isWild(g: Game, card: CardId): boolean {
+  const { suit } = getCard(card);
+  return g.s.seats.some(
+    ({ piles }, seat) =>
+      wildBy(g, seat, suit) !== null &&
+      (g.s.hands[seat]?.includes(card) || Object.values(piles).some((cards) => cards.includes(card))),
+  );
 }
 /** Whether its holder can spend or reveal a card for a suit. Then do it with `spend` or `reveal`. */
 export const matchesSuit = (g: Game, card: CardId, suit: CardSuit): boolean =>

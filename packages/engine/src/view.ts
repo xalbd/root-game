@@ -223,7 +223,7 @@ export function redactEvent(
     case 'cardMoved':
       return { ...e, card: sees(e.from) || sees(e.to) ? e.card : null };
     case 'deckShuffled':
-      return { type: 'deckShuffled' };
+      return { type: 'deckShuffled', ...(e.keepsDiscard && { keepsDiscard: true }) };
     case 'pileShuffled':
       return { type: 'pileShuffled', seat: e.seat, pile: e.pile };
     case 'pileFilled': {
@@ -246,6 +246,7 @@ export function redactEvent(
     case 'pondOpened':
     case 'turnStarted':
     case 'phaseStarted':
+    case 'ruleTreated':
     case 'startingClearing':
     case 'piecesPlaced':
     case 'forestsFilled':
