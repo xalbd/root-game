@@ -73,7 +73,7 @@ export function sentence(event: FactionEvent, { seat }: Words): string | null {
     case 'retired':
       return `The ${CAPTAINS[e.captain].name} retires until all three Captains have acted.`;
     case 'tookItEasy':
-      return `${seat} takes it easy: all three Captains can act again.`;
+      return `${seat} took it easy: all three Captains can act again.`;
     // What it is called stands in front of the battle or the card.
     default:
       return null;

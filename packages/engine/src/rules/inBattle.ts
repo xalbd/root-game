@@ -69,7 +69,7 @@ export const isDefenseless = (g: Game, b: Battle): boolean =>
   first(g, b.defender, (h, self) => h.isDefenseless?.(g, self, b)) ?? fightersFor(g, b, 'defender') === 0;
 /** Law 8.2.2. */
 export const highRollTaker = (g: Game, b: Battle): string | undefined =>
-  first(g, b.defender, (h, self) => h.takesHighRoll?.(g, self, b));
+  b.highRoll ?? first(g, b.defender, (h, self) => h.takesHighRoll?.(g, self, b));
 /** What ignores the first hit that a side takes (Law 14.7.7), whether or not that has happened. */
 export const firstHitIgnored = (g: Game, b: Battle, side: SideName): string | undefined =>
   first(g, b[side], (h, self) => h.ignoresFirstHit?.(g, self, b));

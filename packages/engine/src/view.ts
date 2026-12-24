@@ -168,6 +168,7 @@ function hirelingView(g: Game, seat: Seat): HirelingView {
   const h = hirelingIn(g.s, seat);
   if (!h) throw new Error(`no hireling at ${seat}`);
   const { id, controller, left, state } = h;
+  const open = Object.values(state.piles).flat();
   return {
     seat,
     id,
@@ -175,6 +176,7 @@ function hirelingView(g: Game, seat: Seat): HirelingView {
     left,
     supply: { ...state.supply },
     boxed: state.boxed,
+    ...(open.length > 0 && { cards: open }),
     items: state.items.map(({ id, item, exhausted, damaged }) => ({ id, item, exhausted, damaged })),
     summary: factionOf(g, seat).summary(g, seat),
   };

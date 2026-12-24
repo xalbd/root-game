@@ -138,6 +138,7 @@ const allCards = (s: GameState): CardId[] =>
     ...(s.market ?? []).map((x) => x.card),
     ...s.hands.flat(),
     ...s.seats.flatMap((p) => [...p.play, ...Object.values(p.piles).flat()]),
+    ...(s.hirelings ?? []).flatMap((h) => Object.values(h.state.piles).flat()),
   ].filter((id) => !id.startsWith('quest') && !QUESTS.has(id) && !FROGS.has(id));
 /** Per seat and name, wherever they are. */
 function allPieces(s: GameState): Record<string, number> {

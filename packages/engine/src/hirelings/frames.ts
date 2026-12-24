@@ -3,7 +3,10 @@ import type { Option } from '../core/decisions.ts';
 import type { Ctx, FrameHandler, Handlers } from '../core/module.ts';
 import type { ClearingId, Seat } from '../core/types.ts';
 import { battleOptions, moveOptions, takeBattle, takeMove } from '../rules/actions.ts';
+import { placeAmong } from '../rules/hirelings.ts';
 import { seatOf } from '../rules/hooks.ts';
+import { placePieces } from '../rules/pieces.ts';
+import { canPlace, inSupply } from '../rules/queries.ts';
 import { dataOf } from './base.ts';
 
 /* What several hirelings do. The hireling itself is asked, so whoever controls it answers. */
@@ -76,5 +79,16 @@ const march: FrameHandler = {
     else takeBattle(c, seat, o);
   },
 };
+
+/** A warrior in each of these. If there are too few, whoever controls them says where they go (Law 1.5.4). */
+export function oneAtEach(c: Ctx, seat: Seat, at: ClearingId[], prompt: string) {
+  const among = at.filter((x) => canPlace(c, seat, 'warrior', x));
+  if (inSupply(c, seat, 'warrior') >= among.length) {
+    for (const x of among) placePieces(c, seat, 'warrior', x);
+    return;
+  }
+  const times = among.length;
+  placeAmong(c, { by: seat, hireling: seat, group: { warrior: 1 }, among, times, apart: true, prompt });
+}
 
 export const shared: Handlers = { 'hirelings.battles': battles, 'hirelings.march': march };

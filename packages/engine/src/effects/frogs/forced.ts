@@ -53,7 +53,7 @@ export const settlers = forced({
 export const agitators = forced({
   id: 'agitators',
   prompt: 'Agitators: choose where the Diaspora battles, and against whom.',
-  options: (g, _seat, diaspora) => battleOptions(g, diaspora),
+  options: (g, seat, diaspora) => battleOptions(g, diaspora, undefined, seat),
   take: (c, _seat, diaspora, o) => takeBattle(c, diaspora, o),
 });
 

@@ -32,6 +32,19 @@ export function Hirelings({ view, names, onCard }: Props) {
           </li>
         ))}
       </ul>
+      {hirelings.flatMap((h) =>
+        (h.cards ?? []).map((card) => (
+          <button
+            key={card}
+            type="button"
+            {...reads(card)}
+            className="cursor-pointer px-1 text-left leading-tight text-on-wood"
+            onClick={() => onCard(card)}
+          >
+            {getHireling(h.id).name}: <b>{names.card(card)}</b> can pay for crafting.
+          </button>
+        )),
+      )}
       {soon.map(({ seat }) => (
         <p key={seat} className="px-1 leading-tight text-on-wood">
           {hiresText(seat, view, names)}

@@ -10,8 +10,18 @@ import {
   STANDARD,
   setUp,
 } from '../src/index.ts';
-import { canPlace, doesRule, removePieces, rulerOf, score, startBattle, warriorsAt } from '../src/kit.ts';
-import { autumnWorld, deal, hire, loadDice, put, Scene } from './scene.ts';
+import {
+  canPlace,
+  doesRule,
+  placePieces,
+  removePieces,
+  rulerOf,
+  score,
+  startBattle,
+  suitsOf,
+  warriorsAt,
+} from '../src/kit.ts';
+import { autumnWorld, deal, hire, loadDice, pull, put, Scene } from './scene.ts';
 
 /** Law 22 and 19.6, and the cards of the hirelings, which say the rest. On the Autumn map. */
 
@@ -30,6 +40,7 @@ const turn = (arrange: Arrange, phase: Phase = 'daylight', factions: FactionId[]
 const still = (arrange: Arrange, factions: FactionId[] = ['marquise', 'eyrie']) =>
   new Scene(factions, arrange, undefined, autumnWorld);
 const H: Seat = 2;
+const RIVER = 'c7';
 const usable = (s: Scene, id: HirelingId) =>
   s
     .options()
@@ -705,5 +716,293 @@ describe('Furious and Stoic Protector', () => {
       put(x, 1, 'warrior', 'c1');
     }, 'birdsong');
     expect(at(bearers, 1, 'c1')).toBe(1);
+  });
+});
+
+describe('Spring Uprising and Rabbit Scouts', () => {
+  const suitOf = (s: Scene, where: ClearingId) => suitsOf(s.g, where)[0];
+  const revolt = (arrange: Arrange = () => {}) =>
+    turn((x) => {
+      hire(x, 'uprising', 0);
+      arrange(x);
+    }, 'birdsong');
+  test('the die says where: a warrior goes for all enemies there, or one more comes', () => {
+    const s = revolt((x) => {
+      for (const c of ['c1', 'c2', 'c5'] as const) {
+        put(x, H, 'warrior', c);
+        put(x, 1, 'warrior', c, 2);
+        put(x, 1, 'roost', c);
+        put(x, 0, 'warrior', c);
+      }
+    });
+    const suit = s.find('faction').map((e) => (e.event as { suit?: string }).suit)[0];
+    expect(s.decision()).toMatchObject({ seat: 0, as: H, kind: 'uprising.act' });
+    for (const o of s.options()) expect(suitOf(s, o.split(':')[1] as string)).toBe(suit);
+    const revolts = s.options().filter((o) => o.startsWith('revolt:'));
+    expect(revolts).toHaveLength(1);
+    s.answer(revolts[0] as string);
+    const where = revolts[0]?.split(':')[1] as string;
+    expect([at(s, 0, where), at(s, 1, where), at(s, H, where)]).toEqual([1, 0, 0]);
+    expect(s.state.board[where]?.buildings).toEqual([]);
+    expect(s.find('scored')).toEqual([]);
+  });
+  test('two rolls set them up, and each brings one', () => {
+    const s = still((x) => {
+      const seat = hire(x, 'uprising', null);
+      x.stack.push({ id: 1, kind: 'uprising.setup', step: 'start', data: { seat, by: 1 } });
+    });
+    expect(s.asked).toEqual(['1 hirelings.place']);
+    s.answer(s.options()[0] as string);
+    s.answer(s.options()[0] as string);
+    expect(s.find('faction')).toHaveLength(2);
+    expect(total(s, H)).toBe(2);
+  });
+  const attack = (...cards: string[]) =>
+    turn((x) => {
+      put(x, hire(x, 'uprising', 1), 'warrior', 'c1');
+      put(x, 0, 'warrior', 'c1', 3);
+      deal(x, 0, ...cards);
+    });
+  test('whoever battles them spends a card of the clearing first', () => {
+    expect(attack('ambush-mouse-1').options()).not.toContain('battle:c1:2');
+    const s = attack('ambush-mouse-1', 'root-tea-fox-1').answer('battle:c1:2');
+    expect(s.asked).toEqual(['0 battle.toll']);
+    expect(s.options()).toEqual(['toll:root-tea-fox-1']);
+    s.answer('toll:root-tea-fox-1');
+    expect(s.state.discard).toContain('root-tea-fox-1');
+    expect(s.find('battleStarted')).toHaveLength(1);
+  });
+  test('somebody who is made to battle them and has no such card does not', () => {
+    const s = turn((x) => {
+      put(x, hire(x, 'prophets', 0), 'warrior', 'c1');
+      put(x, hire(x, 'uprising', 0), 'warrior', 'c1');
+      put(x, 1, 'warrior', 'c1');
+      deal(x, 1, 'ambush-mouse-1');
+    });
+    use(s, 'prophets', s.options().some((o) => o.endsWith(':act')) ? 'act' : 'preach');
+    s.answer('preach:1:battle:c1:3');
+    expect(s.asked).toEqual(['1 battle.toll']);
+    expect(s.options()).toEqual(['decline']);
+    s.answer('decline');
+    expect(s.find('battleStarted')).toEqual([]);
+  });
+  const defended = (...cards: string[]) =>
+    new Scene(
+      ['marquise', 'eyrie'],
+      (x) => {
+        hire(x, 'scouts', 1);
+        put(x, 0, 'warrior', 'c1', 4);
+        put(x, 1, 'warrior', 'c1', 4);
+        deal(x, 1, ...cards);
+        loadDice(x, 0, 3);
+      },
+      (c) => startBattle(c, 0, 1, 'c1'),
+      autumnWorld,
+    );
+  test('a card for the Scouts gives the defender the higher roll', () => {
+    const s = defended('root-tea-fox-1').answer('decline');
+    expect(s.asked).toEqual(['1 battle.effect']);
+    s.answer(s.options()[0] as string);
+    expect(s.state.discard).toContain('root-tea-fox-1');
+    expect([at(s, 0, 'c1'), at(s, 1, 'c1')]).toEqual([1, 4]);
+  });
+  test('without one that fits they are asked all the same', () => {
+    const s = defended('ambush-mouse-1').answer('decline');
+    expect(s.asked).toEqual(['1 battle.effect']);
+    expect(s.decision().unavailable).toHaveLength(1);
+    s.answer('done');
+    expect([at(s, 0, 'c1'), at(s, 1, 'c1')]).toEqual([4, 1]);
+    expect(defended().asked).toEqual(['0 idle']);
+  });
+});
+
+describe('Prosperous and Struggling Farmers', () => {
+  test('whoever rules a farm draws a card and places a farm where the fewest warriors are', () => {
+    const s = turn((x) => {
+      put(x, hire(x, 'farmers', 0), 'farm', 'c1');
+      put(x, H, 'warrior', 'c1');
+      for (const c of ['c2', 'c3', 'c4', 'c5', 'c6', 'c7', 'c8', 'c9', 'c10', 'c11'] as const)
+        put(x, 1, 'warrior', c);
+    });
+    use(s, 'farmers', 'act');
+    expect(s.state.hands[0]).toHaveLength(1);
+    expect(s.state.board.c12?.buildings).toEqual([{ seat: H, name: 'farm' }]);
+    expect(s.options()).toEqual(['grow']);
+    s.answer('grow');
+    expect([at(s, H, 'c1'), at(s, H, 'c12')]).toEqual([2, 1]);
+  });
+  test('nobody scores for removing farms', () => {
+    const s = new Scene(
+      ['marquise', 'eyrie'],
+      (x) => put(x, hire(x, 'farmers', 1), 'farm', 'c1'),
+      (c) =>
+        removePieces(c, 'effect', [{ seat: H, kind: 'building', name: 'farm', count: 1, at: 'c1', by: 0 }]),
+      autumnWorld,
+    );
+    expect(s.find('scored')).toEqual([]);
+  });
+  test('the Struggling Farmers keep only what their former controller rules', () => {
+    const s = new Scene(
+      ['marquise', 'eyrie'],
+      (x) => {
+        hire(x, 'struggling', 1);
+        for (const c of ['c1', 'c2'] as const) {
+          put(x, H, 'farm', c);
+          put(x, H, 'warrior', c);
+        }
+        put(x, 0, 'warrior', 'c1', 3);
+      },
+      (c) => c.push('struggling.hired', 'start', { seat: H, from: 0 }),
+      autumnWorld,
+    );
+    expect(Object.entries(s.state.board).filter(([, c]) => c.buildings.length > 0)).toHaveLength(1);
+    expect([at(s, H, 'c1'), at(s, H, 'c2')]).toEqual([1, 0]);
+  });
+  test('and settle where you rule: both pieces bring a card', () => {
+    const s = turn((x) => {
+      hire(x, 'struggling', 0);
+      put(x, 0, 'warrior', 'c1');
+    });
+    expect(usable(s, 'struggling')).toEqual(['settle:c1']);
+    use(s, 'struggling', 'settle:c1');
+    expect(s.state.board.c1?.buildings).toEqual([{ seat: H, name: 'farm' }]);
+    expect(s.state.hands[0]).toHaveLength(1);
+  });
+});
+
+describe('Sunny Advocates and Bat Messengers', () => {
+  test('in each clearing of the suit an enemy warrior becomes yours, and one more of them comes', () => {
+    const s = turn((x) => {
+      hire(x, 'advocates', 0);
+      put(x, H, 'warrior', 'c1');
+      put(x, 1, 'warrior', 'c1', 2);
+      put(x, 0, 'warrior', 'c5');
+      put(x, 0, 'warrior', 'c7');
+    });
+    use(s, 'advocates', 'act');
+    expect(s.options()).toEqual(['fox', 'mouse', 'rabbit']);
+    s.answer('fox');
+    expect([at(s, 0, 'c1'), at(s, 1, 'c1')]).toEqual([1, 1]);
+    expect(s.options()).toEqual(['place:c5', 'place:c7']);
+    s.answer('place:c7');
+    expect(at(s, H, 'c7')).toBe(1);
+  });
+  test('with two enemies there, you choose', () => {
+    const s = turn(
+      (x) => {
+        const seat = hire(x, 'advocates', 0);
+        put(x, seat, 'warrior', 'c1');
+        put(x, 1, 'warrior', 'c1');
+        put(x, 2, 'warrior', 'c1');
+      },
+      'daylight',
+      ['marquise', 'eyrie', 'alliance'],
+    );
+    use(s, 'advocates', 'act');
+    s.answer('fox');
+    expect(s.options()).toEqual(['replace:c1:1', 'replace:c1:2']);
+    s.answer('replace:c1:2');
+    expect([at(s, 0, 'c1'), at(s, 1, 'c1'), at(s, 2, 'c1')]).toEqual([1, 1, 0]);
+  });
+  test('the Messengers bring a warrior to each building of your own', () => {
+    const s = new Scene(
+      ['marquise', 'eyrie'],
+      (x) => void hire(x, 'messengers', 0),
+      (c) => {
+        placePieces(c, 0, 'sawmill', 'c5');
+        placePieces(c, 1, 'roost', 'c5');
+      },
+      autumnWorld,
+    );
+    expect(s.options()).toEqual(['place:c5', 'done']);
+    s.answer('place:c5');
+    expect(at(s, 0, 'c5')).toBe(1);
+    expect(s.asked).toEqual(['0 idle']);
+  });
+});
+
+describe('River Roamers and Frog Tinkers', () => {
+  test('craft with the lilypads, then battle at each', () => {
+    const s = turn((x) => {
+      hire(x, 'roamers', 0);
+      put(x, H, 'lilypad', RIVER);
+      put(x, H, 'warrior', RIVER, 2);
+      put(x, 1, 'warrior', RIVER);
+      deal(x, 0, 'root-tea-fox-1');
+    });
+    use(s, 'roamers', 'act');
+    expect(s.asked).toEqual(['0 roamers.craft']);
+    s.answer(s.options().at(-1) as string);
+    expect(s.options()).toContain('battle');
+    s.answer('battle').answer(`battle:${RIVER}:1`);
+    expect(s.find('battleStarted')).toMatchObject([{ attacker: H, defender: 1 }]);
+  });
+  test('or place two in a river clearing, with a lilypad', () => {
+    const s = turn((x) => void hire(x, 'roamers', 0));
+    use(s, 'roamers', 'act');
+    s.answer(`settle:${RIVER}`);
+    expect(at(s, H, RIVER)).toBe(2);
+    expect(s.state.board[RIVER]?.tokens).toEqual([{ seat: H, name: 'lilypad' }]);
+  });
+  test("the Tinkers' card lies open, pays for crafting once, and is discarded", () => {
+    const drawn = turn((x) => {
+      hire(x, 'tinkers', 0);
+      x.deck.push(...pull(x, ['ambush-mouse-1']));
+    }, 'birdsong');
+    expect(drawn.view(1).hirelings?.[0]?.cards).toEqual(['ambush-mouse-1']);
+    const s = turn((x) => {
+      hire(x, 'tinkers', 0);
+      const piles = x.hirelings?.[0]?.state.piles as Record<string, string[]>;
+      piles.wares = pull(x, ['ambush-mouse-1']);
+      deal(x, 0, 'root-tea-fox-1', 'root-tea-mouse-1');
+    });
+    const crafts = () => s.options().filter((o) => o.startsWith('craft:'));
+    expect(crafts()).toHaveLength(2);
+    s.answer(crafts()[0] as string);
+    expect(s.state.discard.toSorted()).toEqual(['ambush-mouse-1', 'root-tea-fox-1']);
+    expect(s.state.seats[0]?.items).toHaveLength(1);
+    expect(crafts()).toEqual([]);
+  });
+});
+
+describe('Sunward Expedition and Mole Artisans', () => {
+  test('a foothold with three warriors, and then a warrior at each', () => {
+    const s = turn((x) => {
+      hire(x, 'expedition', 0);
+      put(x, H, 'foothold', 'c1');
+    });
+    use(s, 'expedition', 'act');
+    expect(s.options()).not.toContain('place:c1');
+    s.answer('place:c5');
+    expect(at(s, H, 'c5')).toBe(3);
+    s.answer('grow');
+    expect([at(s, H, 'c1'), at(s, H, 'c5')]).toEqual([1, 4]);
+  });
+  test('with all three on the map, one is removed first', () => {
+    const s = turn((x) => {
+      hire(x, 'expedition', 0);
+      for (const c of ['c1', 'c2', 'c3'] as const) put(x, H, 'foothold', c);
+    });
+    use(s, 'expedition', 'act');
+    s.answer('remove:c2').answer('place:c2').answer('march');
+    expect(s.asked).toEqual(['0 hirelings.move']);
+  });
+  test('the Artisans keep a crafted item card open and give it back after the Evening', () => {
+    const s = turn((x) => {
+      hire(x, 'artisans', 0);
+      put(x, 0, 'workshop', 'c5');
+      put(x, 0, 'workshop', 'c1');
+      put(x, 0, 'workshop', 'c7');
+      deal(x, 0, 'root-tea-fox-1');
+    });
+    s.answer(s.options().find((o) => o.startsWith('craft:')) as string);
+    expect(s.asked).toEqual(['0 artisans.keep']);
+    s.answer('keep');
+    expect(s.state.seats[0]?.play).toEqual(['root-tea-fox-1']);
+    expect(s.state.seats[0]?.items).toHaveLength(1);
+    for (let i = 0; i < 20 && s.state.turn.seat === 0; i++)
+      s.answer(s.options().find((o) => /^(end|done|evening)/.test(o)) ?? (s.options()[0] as string));
+    expect(s.state.seats[0]?.play).toEqual([]);
+    expect(s.state.hands[0]).toContain('root-tea-fox-1');
   });
 });

@@ -1,6 +1,10 @@
 import { type FactionId, HIRELINGS, type HirelingId } from '@root/engine';
+import { FIGURE as ALLIANCE } from '../factions/alliance/icons.ts';
 import { FIGURE as CORVID } from '../factions/corvid/icons.ts';
+import { FIGURE as COUNCIL } from '../factions/council/icons.ts';
 import { FIGURE as CULT } from '../factions/cult/icons.ts';
+import { FIGURE as DIASPORA } from '../factions/diaspora/icons.ts';
+import { FIGURE as DUCHY } from '../factions/duchy/icons.ts';
 import { FIGURE as EYRIE } from '../factions/eyrie/icons.ts';
 import { FIGURE as HUNDREDS } from '../factions/hundreds/icons.ts';
 import { FIGURE as KEEPERS } from '../factions/keepers/icons.ts';
@@ -36,6 +40,35 @@ const LOOKS: Record<HirelingId, Look> = {
   },
   band: { color: 'magenta', figure: wood.outlineOf(wood.PLAYER, '#c3329f'), wooden: wood.PLAYER },
   protector: { color: 'gold', figure: wood.outlineOf(wood.PROTECTOR, '#a9791d'), wooden: wood.PROTECTOR },
+  uprising: {
+    color: 'green',
+    figure: ALLIANCE,
+    wooden: wood.REBEL,
+    more: { sentence: (e, { seat }) => (e.type === 'rolled' ? `The ${seat} die showed a ${e.suit}.` : null) },
+  },
+  expedition: {
+    color: 'rose',
+    figure: DUCHY,
+    wooden: wood.DIGGER,
+    more: { pieces: { foothold: { one: 'a foothold', many: 'footholds', icon: wood.FOOTHOLD } } },
+  },
+  roamers: {
+    color: 'moss',
+    figure: DIASPORA,
+    wooden: wood.ROAMER,
+    more: {
+      pieces: { lilypad: { one: 'a lilypad', many: 'lilypads', icon: wood.LILYPAD } },
+      piles: { wares: 'card' },
+      intoPile: { wares: { did: 'turned up by the Frog Tinkers', end: '' } },
+    },
+  },
+  advocates: { color: 'brown', figure: COUNCIL, wooden: wood.ADVOCATE },
+  farmers: {
+    color: 'corn',
+    figure: wood.outlineOf(wood.FARMER, '#e2bd22'),
+    wooden: wood.FARMER,
+    more: { pieces: { farm: { one: 'a farm', many: 'farms', icon: wood.FARM } } },
+  },
 };
 
 const uis = HIRELINGS.flatMap(({ id, front, demoted }) => {

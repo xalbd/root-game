@@ -4,7 +4,7 @@ import type { Option, Unavailable } from '../core/decisions.ts';
 import type { Crafter, Ctx, FrameHandler, Game } from '../core/module.ts';
 import type { CardId, ClearingId, ClearingSuit, CraftCost, ItemPiece, Seat } from '../core/types.ts';
 import { discard, drawCards } from './cards.ts';
-import { allSources, factionOf, first, seatOf } from './hooks.ts';
+import { allSources, factionOf, first, seatOf, sourcesOf } from './hooks.ts';
 import {
   clearingsOf,
   handOf,
@@ -34,11 +34,18 @@ export const activatedAt = (g: Game, name: string, at: ClearingId): number =>
 export const readyCrafters = (g: Game, seat: Seat): Crafter[] =>
   factionOf(g, seat)
     .crafters(g, seat)
+    .concat(extras(g, seat).map((x) => x.crafter))
     .filter((x) => !g.s.turn.activated.includes(x.id) && (x.at === undefined || mayChange(g, seat, x.at)));
+
+const extras = (g: Game, seat: Seat) =>
+  sourcesOf(g, seat).flatMap(({ hooks, self }) =>
+    (hooks.extraCrafters?.(g, self) ?? []).map((crafter) => ({ crafter, hooks, self })),
+  );
+const kindOf = ({ suits, name }: Crafter) => [suits.join('/'), ...(name ? [name] : [])].join(' ');
 
 /** Every different way to pay, leaving out those that only swap pieces of the same suit. */
 export function payments(cost: CraftCost, ready: readonly Crafter[]): Crafter[][] {
-  const kinds = [...Map.groupBy(ready, (x) => x.suits.join()).values()];
+  const kinds = [...Map.groupBy(ready, kindOf).values()];
   const used = kinds.map(() => 0);
   const found = new Map<string, Crafter[]>();
   const ordered = cost.toSorted((a, b) => Number(a === 'any') - Number(b === 'any'));
@@ -112,7 +119,7 @@ function plans(g: Game, seat: Seat, others?: Crafter[]): Plan[] {
   return handOf(g, seat).flatMap((card) => {
     const info = getCard(card);
     if (!('cost' in info) || obstacle(g, seat, card)) return [];
-    const ways = payments(info.cost, ready).filter((way) => way.length <= limit);
+    const ways = payments(info.cost, ready).filter((way) => way.filter((x) => !x.name).length <= limit);
     const lasting = info.kind === 'effect' && info.lasting;
     return ways.map((crafters): Plan => {
       const paid = describe(crafters);
@@ -132,8 +139,8 @@ function plans(g: Game, seat: Seat, others?: Crafter[]): Plan[] {
   });
 }
 function describe(crafters: Crafter[]): string {
-  const bySuit = Map.groupBy(crafters, (x) => x.suits.join('/'));
-  return [...bySuit].map(([suits, list]) => `${list.length} ${suits}`).join(', ');
+  const bySuit = Map.groupBy(crafters, kindOf);
+  return [...bySuit].map(([suits, list]) => list[0]?.name ?? `${list.length} ${suits}`).join(', ');
 }
 
 /**
@@ -170,7 +177,11 @@ export function payToCraft(
 ): { card: CardId; crafters: Crafter[] } {
   const plan = plans(c, seat, others).find((p) => p.option.id === o.id);
   if (!plan) throw new Error(`${o.id} can't be crafted`);
-  const ids = plan.crafters.map((x) => x.id);
+  const extra = others ? [] : extras(c, seat);
+  const helping = extra.filter(({ crafter }) => plan.crafters.some((x) => x.id === crafter.id));
+  for (const { hooks, self, crafter } of helping) hooks.useCrafter?.(c, self, crafter.id);
+  const ids = plan.crafters.filter((x) => !extra.some((y) => y.crafter.id === x.id)).map((x) => x.id);
+  if (ids.length === 0) return plan;
   const { activate } = factionOf(c, seat);
   if (activate && !others) activate(c, seat, ids);
   else {
@@ -203,6 +214,13 @@ export const craft: FrameHandler = {
       return c.pop();
     }
     c.goto('discard');
+    const instead = first(c, seat, (h, self) =>
+      info.kind === 'item' ? (h.insteadOfDiscarding?.(c, self, card) ?? undefined) : undefined,
+    );
+    if (instead) {
+      c.pop();
+      c.push(instead.kind, instead.step, instead.data);
+    }
     if (info.kind === 'item') return takeItem(c, seat, info.item, info.points);
     if (info.kind !== 'effect') throw new Error(`${card} has no effect`);
     const effect = c.rules.effects[info.effect];
