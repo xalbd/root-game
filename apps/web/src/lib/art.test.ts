@@ -20,6 +20,7 @@ test('there is a picture of every card, quest, leader, character, minister, mood
       ...Object.keys(CHARACTERS),
       ...MINISTER_IDS,
       ...MOOD_IDS,
+      'faithful-retainer',
     ].map(cardArt),
     ...(Object.keys(ITEMS_IN_TEXT) as (keyof typeof ITEMS_IN_TEXT)[]).map(itemArt),
     ...OFFERED_FACTIONS.flatMap((id) => [stripArt(id), headsArt(id), portraitArt(id)]),

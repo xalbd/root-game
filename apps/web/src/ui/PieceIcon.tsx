@@ -21,7 +21,7 @@ export function PieceShape({
   size: number;
 }) {
   const { color, pieces } = factionUi(faction);
-  const { icon, suit, tile } = pieces[name] ?? {};
+  const { icon, suit, tile, value } = pieces[name] ?? {};
   const scale = size / (kind === 'building' ? 30 : 35);
   const half = size / 2;
   const back = Object.values(pieces).find((p) => p.tile)?.tile;
@@ -42,13 +42,27 @@ export function PieceShape({
       {outline({ transform: `translate(0 ${size / 11})`, fill })}
       {outline({ transform: `translate(0 ${size / 11})`, fill: '#0009' })}
       {outline({ fill, stroke: 'white', strokeWidth: size / (kind === 'building' ? 17 : 14) })}
-      <g transform={`scale(${scale}) translate(-12 -12)`}>
+      <g
+        transform={`scale(${scale})${value === undefined ? '' : ' translate(-6 0) scale(.72)'} translate(-12 -12)`}
+      >
         {typeof icon === 'object' ? (
           icon.map((part) => <path key={part.d} strokeLinejoin="round" {...part} />)
         ) : (
           <path d={icon} fill={`var(--color-on-tile-${color})`} fillRule="evenodd" />
         )}
       </g>
+      {value !== undefined && (
+        <text
+          x={size * 0.2}
+          textAnchor="middle"
+          dominantBaseline="central"
+          fontSize={size * 0.56}
+          fontWeight={800}
+          fill={`var(--color-on-tile-${color})`}
+        >
+          {value}
+        </text>
+      )}
       {suit && (
         <g transform={`scale(${scale}) translate(0 1.5)`}>
           <circle r={7} fill={`var(--color-suit-${suit})`} />

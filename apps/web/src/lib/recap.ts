@@ -191,7 +191,13 @@ function deedsOf(
     );
 
   const reached = events.flatMap((e) =>
-    e.type === 'piecesMoved' && e.actor === seat && e.to.at === 'clearing' ? [e.to.clearing] : [],
+    // A relic that is dug up comes by itself (Law 15.5.2.2.1).
+    e.type === 'piecesMoved' &&
+    e.actor === seat &&
+    e.to.at === 'clearing' &&
+    e.pieces.some((p) => p.kind !== 'token')
+      ? [e.to.clearing]
+      : [],
   );
   if (reached.length > 0) tell('Moved to', reached);
 

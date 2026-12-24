@@ -26,8 +26,17 @@ import { MapTitle } from './MapTitle.tsx';
 /** How much wider it is than what lies in it. */
 const EARTH = { path: 25, river: 21, clearing: 19 };
 
-/** Everything on the board that never changes: forests, river and paths. */
-export function Scenery({ map, layout }: { map: MapInfo; layout: Layout }) {
+/** Everything on the board that hardly ever changes: forests, river and paths. */
+export function Scenery({
+  map,
+  layout,
+  covered,
+}: {
+  map: MapInfo;
+  layout: Layout;
+  /** Letters of forests that have tokens on them. Those show it themselves. */
+  covered: string;
+}) {
   const forests = forestShapes(map, layout);
   const river = riverPoints(map, layout);
   const water = line(river);
@@ -136,12 +145,14 @@ export function Scenery({ map, layout }: { map: MapInfo; layout: Layout }) {
         fontSize={24}
         fontWeight={700}
       >
-        {forests.map((f) => (
-          // biome-ignore lint/a11y/noAriaHiddenOnFocusable: SVG text can't be focused, and the text version lists forests
-          <text key={f.id} x={f.at.x} y={f.at.y} aria-hidden="true">
-            {f.id}
-          </text>
-        ))}
+        {forests
+          .filter((f) => !covered.includes(f.id))
+          .map((f) => (
+            // biome-ignore lint/a11y/noAriaHiddenOnFocusable: SVG text can't be focused, and the text version lists forests
+            <text key={f.id} x={f.at.x} y={f.at.y} aria-hidden="true">
+              {f.id}
+            </text>
+          ))}
       </g>
     </g>
   );

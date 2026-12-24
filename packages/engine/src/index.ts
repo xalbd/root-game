@@ -47,6 +47,18 @@ export {
   type Track as HoardTrack,
 } from './factions/hundreds/index.ts';
 export { OFFERED_FACTIONS, TOY_FACTIONS } from './factions/index.ts';
+export {
+  type KeepersEvent,
+  type KeepersSummary,
+  RELICS,
+  RETINUE,
+  RETINUE_LIMIT,
+  type Relic,
+  relicOf,
+  type Slot,
+  WAYSTATIONS,
+  wayType,
+} from './factions/keepers/index.ts';
 export { TRACKS as MARQUISE_TRACKS } from './factions/marquise/board.ts';
 export type { MarquiseSummary } from './factions/marquise/index.ts';
 export {

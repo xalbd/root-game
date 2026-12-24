@@ -2,6 +2,7 @@ import type {
   CardId,
   ClearingId,
   FactionId,
+  ForestId,
   ItemPiece,
   ItemZone,
   Json,
@@ -20,8 +21,8 @@ export type RemovedGroup = PieceGroup & {
   /** Whoever removed it, who scores for it (Law 3.2.1). */
   by: Seat;
 };
-/** `name` is only there for a warrior with a name of its own (Law 14.2.2). */
-export type MovedGroup = { seat: Seat; kind: 'warrior' | 'pawn'; count: number; name?: string };
+/** `name` is there for a token (Law 15.2.4), and for a warrior with a name of its own (14.2.2). */
+export type MovedGroup = { seat: Seat; kind: 'warrior' | 'pawn' | 'token'; count: number; name?: string };
 
 /** Hits that an effect or ability added to a side's own, or took off them if `count` is negative. */
 export type NamedHits = { name: string; count: number };
@@ -49,6 +50,10 @@ export type GameEvent =
   | { type: 'handShown'; seat: Seat; to: Seat; cards: CardId[] }
   | { type: 'startingClearing'; seat: Seat; at: ClearingId }
   | ({ type: 'piecesPlaced'; at: ClearingId } & PieceGroup)
+  /** Tokens put into forests, one for each (Law 15.3.1). */
+  | { type: 'forestsFilled'; seat: Seat; tokens: { name: string; forest: ForestId }[] }
+  /** A token shows its other side, which has a name of its own. The two sides trade places with the supply. */
+  | { type: 'tokenTurned'; seat: Seat; at: Location; from: string; to: string }
   /** `actor` takes the move. The pieces' owner may differ, if the actor forces them along (Law 1.5.5). */
   | { type: 'piecesMoved'; actor: Seat; from: Location; to: Location; pieces: MovedGroup[] }
   /** Everything removed at the same moment (Law 1.5.4). */

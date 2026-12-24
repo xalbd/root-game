@@ -64,6 +64,7 @@ export const vagabond: FactionModule<Own, OwnEvent> = {
   id: 'vagabond',
   setupOrder: 'D',
   pieces: { pawn: { kind: 'pawn', count: 1 } },
+  keepsItems: true, // 9.2.5, 14.2.5
   piles: { [DECK]: 'none', [OPEN]: 'all', [DONE]: 'all' },
   initial: () => ({ character: null, relations: {} }),
   setup: 'vagabond.setup',

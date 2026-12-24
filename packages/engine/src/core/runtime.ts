@@ -79,7 +79,7 @@ function foretold(g: Game, who: Seat, o: Option): Option {
     if (seat === who) return [];
     return g.rules.factions[faction]?.hooks?.foretells?.(g, { seat, card: null }, who, o) ?? [];
   });
-  return consequences.length > 0 ? { ...o, consequences } : o;
+  return consequences.length > 0 ? { ...o, consequences: [...(o.consequences ?? []), ...consequences] } : o;
 }
 
 /** Law 10.2.6. Done here for the same reason as below. What leaves that pile again is discarded for good. */
@@ -189,7 +189,7 @@ export function validParam(spec: Param | undefined, value: Json | undefined): bo
         if (max === undefined || !isCount(n) || n > max) return false;
         sum += n;
       }
-      return sum === spec.total;
+      return sum <= spec.total && sum >= (spec.min ?? spec.total);
     }
   }
 }

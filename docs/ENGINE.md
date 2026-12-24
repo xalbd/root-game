@@ -65,7 +65,7 @@ Hooks return triggers. They never emit or ask.
 - Give each option an `id` that is unique in the decision, an `action` for its kind, and `subject`, `from`, `to`, `target`
   and `card` as far as they apply. The client uses these for clicking and dragging.
 - One option takes at most one parameter: `count`, `subset` or `allocate`. Ask anything else as a second decision.
-  A `subset` can also take from `min` to `size` of them, and `atMost` names groups of which only so many go together.
+  A `subset` or `allocate` can also take fewer, down to `min`, and `atMost` names groups of which only so many go together.
 - Say in `costs` which pieces or items an option uses up, if there is no choice, and in `points` what it is certain to score. The
   client shows both before the player decides.
 - Explain what can't be done in `unavailable`, with a Law number.
@@ -177,6 +177,13 @@ Names in *italics* are hooks.
 | 14.2.4 The Hoard | `keepsItems`: crafted items go to the faction, which decides what they are worth |
 | 14.4.1, 14.6.1 Mobs | a token; razing is one `removePieces` for all clearings; `foretells` warns whoever builds there; the mob die uses `random` |
 | 14.7.7 Stubborn | *ignoresFirstHit* |
+| **Keepers in Iron** 15.2.1 Relics | tokens in `forests`, put there by `forestsFilled`. `tokenTurned` swaps one for its other side, which is a piece with another name (`figure`, then `figure-3`). `forestTokens` lists them |
+| 15.2.2 Waystations | a building for each side, `way-<up>-<down>`; `waysLeft` counts both as one |
+| 15.2.4 Devout Knights | *ignoresFirstHit*; *ownMoves* asks which relics go along, with an `allocate` that has a `min` |
+| 15.2.5 Prized Trophies | *pointsForRemover*, and *onRemoved* to put the relic into a forest |
+| 15.3.3 Setup | `edgeOf`: clearings at the edge of the map |
+| 15.5.2 Retinue | an open pile for each column; the options of each card have ids of their own and a `note` that names it |
+| 15.5.2.2, 15.5.2.3 Losing a card | `consequences` say beforehand if a card will or may be lost |
 
 | Card | Uses |
 |---|---|

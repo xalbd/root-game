@@ -60,6 +60,7 @@ export const autumn: MapInfo = {
     { id: 'F', x: 862, y: 445, clearings: ['c7', 'c8', 'c12'] },
     { id: 'G', x: 264, y: 604, clearings: ['c6', 'c9', 'c10', 'c11'] },
   ],
+  inner: ['c4', 'c6', 'c7'],
   opposites: [
     ['c1', 'c12'],
     ['c3', 'c9'],

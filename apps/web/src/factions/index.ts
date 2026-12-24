@@ -5,6 +5,7 @@ import { cult } from './cult/index.ts';
 import { duchy } from './duchy/index.ts';
 import { eyrie } from './eyrie/index.ts';
 import { hundreds } from './hundreds/index.ts';
+import { keepers } from './keepers/index.ts';
 import { marquise } from './marquise/index.ts';
 import { practice } from './practice.ts';
 import { riverfolk } from './riverfolk/index.ts';
@@ -25,6 +26,7 @@ const factions: FactionUi[] = [
   duchy,
   corvid,
   hundreds,
+  keepers,
   ...practice,
 ];
 

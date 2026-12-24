@@ -106,6 +106,10 @@ function candidates(o: Option): Element[] {
   const things = [
     ...[o.subject, o.from, o.to].flatMap((x) => (x ? [thingOf(x)] : [])),
     ...(o.costs ?? []).map((c) => thingOf(c.subject)),
+    // Pieces to choose several from, if that is asked at once.
+    ...(isSpread(o.param) ? spreadOf(o.param, {}).map((s) => s.thing) : []).filter((x) =>
+      x.startsWith('piece:'),
+    ),
   ];
   const cards = [o.card, ...(o.spends ?? []), o.subject?.type === 'card' ? o.subject.card : undefined];
   const inHand = cards.flatMap((card) => (card ? all(`[data-card="${cardThing(card)}"]`) : []));
@@ -114,7 +118,9 @@ function candidates(o: Option): Element[] {
     ...all('[data-part=actions] fieldset button'),
     ...things.flatMap((thing) =>
       // A forest can be entered anywhere, but its letter is the button.
-      all(`[data-drop="${thing}"], [data-drop="${thing}"] [role=button], button[data-grab="${thing}"]`),
+      all(
+        `[data-drop="${thing}"], [data-drop="${thing}"] [role=button], button[data-grab="${thing}"], [data-pick-piece="${thing}"]`,
+      ),
     ),
     ...inHand,
     // Where one can begin.
@@ -183,7 +189,10 @@ function fill(d: Decision, o: Option): boolean {
     for (let i = 0; i < Math.min(max, stage.left); i++) {
       const places = card
         ? all(`[data-card="${card}"]`)
-        : [...all(`[data-hit-piece="${thing}"]`), ...all(`[data-drop="${thing}"]`)];
+        : [
+            ...all(`[data-hit-piece="${thing}"], [data-pick-piece="${thing}"]`),
+            ...all(`[data-drop="${thing}"]`),
+          ];
       if (!places[0]) return false;
       press(places[0]);
     }

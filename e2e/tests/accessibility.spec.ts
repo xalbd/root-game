@@ -10,6 +10,7 @@ import {
   startGameWithCult,
   startGameWithDuchy,
   startGameWithHundreds,
+  startGameWithKeepers,
   startGameWithRiverfolk,
   untilActing,
   whoDecides,
@@ -167,4 +168,18 @@ test('nor on the board of the Hundreds, or while they choose a mood', async ({ m
   await expectAccessible(cats, 'table with the Hundreds');
   await cats.openBoard('Rex');
   await expectAccessible(cats, 'details of the Hundreds');
+});
+
+test('nor on the board of the Keepers, with relics in the forests', async ({ meet }) => {
+  test.setTimeout(150_000);
+  const { cats, badgers, players } = await startGameWithKeepers(meet);
+  await expectAccessible(badgers, 'table, Keepers, first turns');
+  for (let i = 0; i < 40; i++) {
+    const next = await whoDecides(players);
+    await change(players, () => choose(next));
+  }
+  await expectAccessible(badgers, 'table, Keepers');
+  await expectAccessible(cats, 'table with the Keepers');
+  await cats.openBoard('Kai');
+  await expectAccessible(cats, 'details of the Keepers');
 });

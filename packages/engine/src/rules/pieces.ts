@@ -71,12 +71,16 @@ function basePoints(c: Ctx, { pieces }: Removal) {
   }));
 }
 function extraPoints(c: Ctx, removal: Removal) {
-  return seatsFromCurrent(c).flatMap((seat) =>
-    sourcesOf(c, seat).flatMap(({ hooks, self }) => {
+  return seatsFromCurrent(c).flatMap((seat) => [
+    ...sourcesOf(c, seat).flatMap(({ hooks, self }) => {
       const extra = hooks.removalPoints?.(c, self, removal);
       return extra ? [{ seat, ...extra }] : [];
     }),
-  );
+    ...allSources(c).flatMap(({ hooks, self }) => {
+      const extra = self.seat === seat ? null : hooks.pointsForRemover?.(c, self, seat, removal);
+      return extra ? [{ seat, ...extra }] : [];
+    }),
+  ]);
 }
 
 /** Move pieces that are allowed to go. Whether the move is legal is for `moveOptions` to say. */

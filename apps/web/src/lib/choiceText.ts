@@ -212,6 +212,7 @@ export function question(
       return 'What do you want to do?';
     case 'from':
       if (options.every((o) => o.from?.at === 'hand')) return `${bare(label)} from whom?`;
+      if (!isOnMap(example.from)) return `${label}: from where?`;
       return `${label}${to ? ` to ${to}` : ''} from which clearing?`;
     case 'to': {
       const card =

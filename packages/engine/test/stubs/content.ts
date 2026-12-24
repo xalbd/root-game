@@ -58,6 +58,7 @@ export const stubMap: MapInfo = {
     { id: 'west', x: 40, y: 80, clearings: ['a1', 'a2', 'b2'] },
     { id: 'south', x: 120, y: 160, clearings: ['b2', 'b3', 'c3'] },
   ],
+  inner: ['b2'],
   opposites: [
     ['a1', 'c3'],
     ['c1', 'a3'],

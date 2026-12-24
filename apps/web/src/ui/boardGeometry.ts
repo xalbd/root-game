@@ -153,6 +153,19 @@ export function tokenSpots(groups: { count: number }[]): Point[] {
   });
 }
 
+/** Forests are narrow, so there they lie below each other, and in two columns from the third on. */
+export function forestTokenSpots(groups: { count: number }[]): Point[] {
+  const { length } = groups;
+  const columns = length > 2 ? 2 : 1;
+  const rows = Math.ceil(length / columns);
+  // Room for a number at the right.
+  const left = columns > 1 ? 18 : groups.some((g) => g.count > 1) ? 8 : 0;
+  return Array.from({ length }, (_, i) => ({
+    x: ((i % columns) - (columns - 1) / 2) * (TOKEN + TOKEN_COUNT) - left,
+    y: (Math.floor(i / columns) - (rows - 1) / 2) * (TOKEN + 2),
+  }));
+}
+
 /** A clearing that isn't on the map, such as the Burrow (Law 12.2.2): lower than the others, for a single army. */
 export const OFF_MAP = { width: 196, height: 68 };
 /** Where its army stands, clear of its name. */

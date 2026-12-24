@@ -23,6 +23,18 @@ export function sentence(e: PublicEvent, names: Names, previous?: PublicEvent): 
     }
     case 'piecesPlaced':
       return `${seat(e.seat)} placed ${names.pieces(e)} in ${clearing(e.at)}.`;
+    case 'forestsFilled': {
+      const [first, ...others] = e.tokens;
+      if (!first) return null;
+      const what = names.pieces({ seat: e.seat, kind: 'token', name: first.name, count: 1 });
+      return others.length === 0
+        ? `${upper(what)} was put into forest ${first.forest}.`
+        : `${count(e.tokens.length, 'token')} of ${seat(e.seat)} were put into the forests.`;
+    }
+    case 'tokenTurned': {
+      const side = (name: string) => names.pieces({ seat: e.seat, kind: 'token', name, count: 1 });
+      return `${seat(e.seat)} turned over ${side(e.from)} in ${locationName(e.at, names)}: it is ${side(e.to)}.`;
+    }
     case 'piecesMoved':
       return moveSentence(e, names);
     case 'piecesRemoved':
