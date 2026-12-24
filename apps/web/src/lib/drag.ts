@@ -284,7 +284,8 @@ export function listenForDrags(): () => void {
       return putDownAt(inHand, spot, at);
     }
     const held = inHand?.implied ? null : inHand;
-    if (inHand?.implied && grab && isSame(grab, inHand.grab)) return;
+    // It is on its way already.
+    if (inHand?.implied && grab && isSame(grab, inHand.grab)) return skipNextClick();
     // Then a click only chooses it, and the question stays where it is.
     if (grab && !canHold(held) && isPartOfAnswer(grab)) return;
     pressedAt(e.target as Element, at);
