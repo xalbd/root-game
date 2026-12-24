@@ -96,7 +96,7 @@ describe('law 9.3: setup', () => {
 
 test('law 26: every character starts with the items on their card', () => {
   for (const [character, { items }] of Object.entries(CHARACTERS)) {
-    const held = alone(character).state.seats[0]?.items ?? [];
+    const held = alone(character).answer('forest:west').state.seats[0]?.items ?? [];
     expect(held.map((i) => i.item).slice(0, items.length)).toEqual(items);
     expect(new Set(held.map((i) => i.id)).size).toBe(held.length);
   }
