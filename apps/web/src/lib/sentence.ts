@@ -145,6 +145,7 @@ function moveSentence({ actor, from, to, pieces: moved }: Of<'piecesMoved'>, nam
   const { seat } = names;
   const what = moved.map((p) => {
     if (p.kind === 'pawn') return p.seat === actor ? 'their pawn' : `${seat(p.seat)}'s pawn`;
+    if (p.name) return names.pieces({ ...p, name: p.name });
     return p.seat === actor ? warriors(p.count) : `${p.count} of ${seat(p.seat)}'s warriors`;
   });
   return `${seat(actor)} moved ${join(what)} from ${locationName(from, names)} to ${locationName(to, names)}.`;

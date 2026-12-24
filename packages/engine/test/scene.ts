@@ -122,6 +122,7 @@ export function put(s: GameState, seat: Seat, name: string, at: ClearingId, coun
     return;
   }
   st.supply[name] = (st.supply[name] ?? 0) - count;
+  if (stubRules.factions[st.faction]?.champion === name) st.champion = at;
   if (kind === 'warrior') c.warriors[seat] = (c.warriors[seat] ?? 0) + count;
   else {
     const list = kind === 'building' ? c.buildings : c.tokens;

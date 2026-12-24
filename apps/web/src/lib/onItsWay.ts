@@ -15,7 +15,6 @@ export function onItsWay(decision: Decision | null, draft: Draft): Grab | null {
 const isPlace = (place: Option['from']) => place?.at === 'clearing' || place?.at === 'forest';
 function grabOf({ subject, from, to }: Option): Grab | null {
   if (!subject || !from || !isPlace(from) || !isPlace(to)) return null;
-  return subject.type === 'warrior' || subject.type === 'pawn'
-    ? { thing: thingOf(subject), from: thingOf(from) }
-    : null;
+  const isArmy = subject.type === 'warrior' || (subject.type === 'piece' && subject.kind === 'warrior');
+  return isArmy || subject.type === 'pawn' ? { thing: thingOf(subject), from: thingOf(from) } : null;
 }

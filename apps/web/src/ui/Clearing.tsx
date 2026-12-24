@@ -9,10 +9,12 @@ import {
   armiesOf,
   besideFirst,
   CLEARING,
+  championIn,
   clearingRim,
   FIGURE,
   LABEL_HEIGHT,
   middleOf,
+  middleOfRest,
   type Point,
   pawnsAt,
   ranksOf,
@@ -24,7 +26,17 @@ import {
   tokenSpots,
 } from './boardGeometry.ts';
 import { CROWN, suitPath } from './icons.tsx';
-import { CountPill, CrowdCount, Foe, FoeBadge, MovablePawn, MovableWarriors, Stack } from './Movable.tsx';
+import {
+  asideOf,
+  CountPill,
+  CrowdCount,
+  Foe,
+  FoeBadge,
+  MovableChampion,
+  MovablePawn,
+  MovableWarriors,
+  Stack,
+} from './Movable.tsx';
 import { PieceShape } from './PieceIcon.tsx';
 import { FigureShape } from './PlayerMark.tsx';
 import { Swords } from './Swords.tsx';
@@ -82,7 +94,7 @@ export function Clearing({
   const ranks = ranksOf(standing, armies);
   const pawns = pawnsAt(view, clearing.id);
   const present = view.seats.flatMap(({ seat }) => {
-    const pieces = piecesOf(clearing, seat, names);
+    const pieces = piecesOf(clearing, seat, names, championIn(view, seat, clearing.id));
     if (pawns.includes(seat)) pieces.push('their pawn');
     return pieces.length > 0 ? [`${names.seat(seat)}: ${pieces.join(', ')}`] : [];
   });
@@ -150,14 +162,15 @@ export function Clearing({
       <Turf id={clearing.id} />
       <Slots clearing={clearing} view={view} />
       {fromTheEdges(view, armies).map(({ seat, faction }) => {
-        const n = clearing.warriors[seat] ?? 0;
+        const champion = championIn(view, seat, clearing.id);
+        const n = (clearing.warriors[seat] ?? 0) - (champion ? 1 : 0);
         const { x, y } = spotFor(seat, armies);
         return (
           <g key={seat} className="piece" transform={`translate(${x} ${y})`}>
-            {n > 0 && (
+            {(n > 0 || champion) && (
               <Foe seat={seat} at={thing} shape="figure">
                 <MovableWarriors
-                  {...{ seat, faction }}
+                  {...{ seat, faction, champion }}
                   at={thing}
                   count={n}
                   size={FIGURE}
@@ -165,6 +178,9 @@ export function Clearing({
                   beside={apart.get(seat)}
                   ranks={ranks.get(seat)}
                 />
+                {champion && (
+                  <MovableChampion {...{ seat, faction }} name={champion} at={thing} size={FIGURE} />
+                )}
               </Foe>
             )}
             {pawns.includes(seat) && (
@@ -178,13 +194,17 @@ export function Clearing({
       <Tokens clearing={clearing} view={view} />
       {/* Over the tokens, so that no number is ever hidden. */}
       {armies.map((seat) => {
-        const n = clearing.warriors[seat] ?? 0;
+        const champion = championIn(view, seat, clearing.id);
+        const n = (clearing.warriors[seat] ?? 0) - (champion ? 1 : 0);
         const { x, y } = spotFor(seat, armies);
+        const middle = champion
+          ? (middleOfRest(ranks.get(seat)) ?? asideOf(crowdLean(x)))
+          : middleOf(ranks.get(seat));
         return (
           n > 1 &&
           !apart.has(seat) && (
-            <g key={seat} pointerEvents="none" transform={`translate(${x + middleOf(ranks.get(seat))} ${y})`}>
-              <CrowdCount seat={seat} size={FIGURE} at={thing} count={n} />
+            <g key={seat} pointerEvents="none" transform={`translate(${x + middle} ${y})`}>
+              <CrowdCount {...{ seat, champion }} size={FIGURE} at={thing} count={n} />
             </g>
           )
         );
@@ -215,7 +235,7 @@ export function Clearing({
 }
 
 /** Inwards, and only as far as the front figure of the next army. */
-const crowdLean = (x: number) => (x > 0 ? -1 : 1);
+export const crowdLean = (x: number) => (x > 0 ? -1 : 1);
 
 /** Crowds lean inwards, so the armies further in are drawn later: no front figure is ever covered. */
 const fromTheEdges = (view: PlayerView, armies: Seat[]) =>
@@ -238,14 +258,15 @@ export const grouped = (pieces: PieceView[]): Group[] =>
   );
 
 /** "4 warriors", "a sawmill", "3 wood" */
-export function piecesOf(clearing: ClearingView, seat: Seat, names: Names): string[] {
+export function piecesOf(clearing: ClearingView, seat: Seat, names: Names, champion?: string): string[] {
   const own = (kind: 'building' | 'token', pieces: ClearingView['tokens']) =>
     grouped(pieces.filter((p) => p.seat === seat)).map((p) => {
       const what = names.pieces({ ...p, name: p.face?.name ?? p.name, kind });
       return p.face ? `${what} (${p.face.isHidden ? 'hidden from the others' : 'face up'})` : what;
     });
-  const n = clearing.warriors[seat] ?? 0;
+  const n = (clearing.warriors[seat] ?? 0) - (champion ? 1 : 0);
   return [
+    ...(champion ? [names.pieces({ seat, kind: 'warrior', name: champion, count: 1 })] : []),
     ...(n > 0 ? [warriors(n)] : []),
     ...own('building', clearing.buildings),
     ...own('token', clearing.tokens),

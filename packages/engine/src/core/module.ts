@@ -7,6 +7,7 @@ import type {
   Frame,
   GameState,
   Item,
+  ItemPiece,
   Json,
   Location,
   Phase,
@@ -68,6 +69,13 @@ export interface FactionModule<S extends Json = Json, E extends FactionEvent = F
    * from the map (Law 11.2.5.1).
    */
   pieces: Record<string, { kind: PieceKind; count: number; leavesForGood?: true }>;
+  /**
+   * One of `pieces`: a warrior with a name of its own. It counts as a warrior, but only a battle can remove it, and only
+   * its own faction moves it (Law 14.2.2).
+   */
+  champion?: string;
+  /** Its items don't lie in a Crafted Items box, so nobody else can take them (Law 9.5.4, 14.2.4, 14.2.5). */
+  keepsItems?: true;
   /** Boxes that hold warriors, also those of others (Law 11.2.4). They start empty. */
   boxes?: string[];
   /**
@@ -180,14 +188,16 @@ export interface Hooks {
   /* Cards and points */
   /** What crafting an item scores, instead of the printed points (Law 7.2.3, 7.8.1). */
   itemPoints?(g: Game, self: Self, printed: number): number;
+  /** Does something else with a crafted item than taking it for its points (Law 14.2.3). It is still in the supply. */
+  onItemCrafted?(c: Ctx, self: Self, item: ItemPiece, printed: number): void;
   /** A dominance card joins another player instead of setting a goal of its own (Law 9.2.8). */
   formsCoalitions?: boolean;
   /** Runs when the coalition has been formed (Law 9.2.9.3.4). */
   onCoalition?(c: Ctx, self: Self, partner: Seat): void;
 
   /* Battle */
-  /** Law 9.2.6, 9.2.9.2.3. Default: warriors there, including an ally's. */
-  maxRolledHits?(g: Game, self: Self, b: Battle): number;
+  /** Law 9.2.6, 9.2.9.2.3, 14.2.5. Default, also if undefined: warriors there, including an ally's. */
+  maxRolledHits?(g: Game, self: Self, b: Battle): number | undefined;
   /** As attacker: whose warriors they may treat as their own (Law 9.2.9.2.3). `onBattleStart` asks. */
   mayBorrowFrom?(g: Game, self: Self, b: Battle): Seat[];
   /** Law 9.2.4. Default: no warriors there. */
@@ -196,6 +206,8 @@ export interface Hooks {
   takesHighRoll?(g: Game, self: Self, b: Battle): string | undefined;
   /** Hits this always adds (Law 4.3.5.1, 7.8.3). Null on the side it doesn't apply to. */
   extraHits?(g: Game, self: Self, b: Battle): NamedHits | null;
+  /** The name of what ignores the first hit this side takes in a battle, also from an ambush (Law 14.7.7). */
+  ignoresFirstHit?(g: Game, self: Self, b: Battle): string | undefined;
   /** As attacker. The defender is then not asked for an ambush. */
   ignoresAmbush?(g: Game, self: Self, b: Battle): boolean;
   /** What can absorb hits, in the order the groups must be used up (Law 9.2.7, 9.2.9.2.4). */
@@ -205,6 +217,8 @@ export interface Hooks {
     when: 'beforeRoll' | 'afterRoll';
     /** If only one side can use it. */
     side?: SideName;
+    /** It can be used again and again (Law 14.7.1). */
+    repeats?: true;
     /** Empty if it can't be used now. */
     options(g: Game, self: Self, b: Battle): Option[];
     /** Change `b.sides` with `addHits` and `ignoreHits`. */
@@ -303,6 +317,8 @@ export type Battle = {
   passed: Seat[];
   /** The attacker lets the defender use effects first. */
   deferred: boolean;
+  /** Sides that have ignored their first hit (Law 14.7.7). */
+  shielded?: SideName[];
   /** Hits each side has to take now, and how the ones who had a choice take them. */
   incoming: Record<SideName, number>;
   chosen: Partial<Record<SideName, Record<string, number>>>;

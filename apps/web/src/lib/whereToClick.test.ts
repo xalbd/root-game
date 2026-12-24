@@ -83,6 +83,7 @@ test('several things at once', () => {
   expect(where('item:x:boot', 1)).toBe('Click 1 item on your board.');
   expect(where('warrior:1', 1)).toBe('Click 1 warrior on your board.');
   expect(where('warrior:1', 1, 'battle.hits')).toBe('Click 1 warrior on the map.');
+  expect(where('clearing:c1', 3)).toBe('Click 3 clearings on the map.');
 });
 
 test('a question about players is answered on their faction boards', () => {

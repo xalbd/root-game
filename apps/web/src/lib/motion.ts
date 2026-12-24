@@ -32,7 +32,7 @@ export type Motion = Pieces &
 function motionsOf(e: PublicEvent): Motion[] {
   switch (e.type) {
     case 'piecesMoved':
-      return e.pieces.map((p) => ({ ...p, name: p.kind, type: 'move', from: e.from, to: e.to }));
+      return e.pieces.map((p) => ({ ...p, name: p.name ?? p.kind, type: 'move', from: e.from, to: e.to }));
     case 'piecesPlaced': {
       const { at, seat, kind, name, count } = e;
       return [{ type: 'arrive', at, seat, kind, name, count }];

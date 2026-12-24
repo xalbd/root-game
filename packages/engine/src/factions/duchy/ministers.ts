@@ -132,7 +132,7 @@ function deposits(g: Game, seat: Seat): Option[] {
     cards
       .slice(i + 1)
       .filter((b) => suitOf(a) !== suitOf(b) && suitOf(a) !== 'bird' && suitOf(b) !== 'bird')
-      .map((b) => ({ count: 1, of: [a, b] })),
+      .map((b) => ({ count: 1, of: [a, b], why: 'All must be of one suit, or birds.' })),
   );
   const size = Math.max(...cards.map((a) => cards.filter((b) => matchesSuit(b, suitOf(a))).length));
   return [

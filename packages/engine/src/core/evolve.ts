@@ -28,13 +28,16 @@ export function evolve(rules: Rules, s: GameState, e: GameEvent): void {
     case 'piecesPlaced':
       addToSupply(s, e.seat, e.name, -e.count);
       addPieces(s, e.at, e, e.count);
+      trackChampion(rules, s, e, e.at);
       return;
     case 'piecesMoved':
       movePieces(s, e);
+      for (const p of e.pieces) if (p.kind === 'warrior') trackChampion(rules, s, p, clearingOf(e.to));
       return;
     case 'piecesRemoved':
       for (const p of e.pieces) {
         addPieces(s, p.at, p, -p.count);
+        trackChampion(rules, s, p, null);
         const isGone = rules.factions[seatState(s, p.seat).faction]?.pieces[p.name]?.leavesForGood;
         if (!isGone) addToSupply(s, p.seat, p.name, p.count);
       }
@@ -123,6 +126,16 @@ function seatState(s: GameState, seat: Seat) {
   const st = s.seats[seat];
   if (!st) throw new Error(`no seat ${seat}`);
   return st;
+}
+/** Law 14.2.2. */
+function trackChampion(
+  rules: Rules,
+  s: GameState,
+  { seat, name }: { seat: Seat; name?: string },
+  at: ClearingId | null,
+) {
+  const st = seatState(s, seat);
+  if (name !== undefined && rules.factions[st.faction]?.champion === name) st.champion = at;
 }
 function clearing(s: GameState, at: ClearingId) {
   const c = s.board[at];

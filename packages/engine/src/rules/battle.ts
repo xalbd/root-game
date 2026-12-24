@@ -9,11 +9,14 @@ import {
   addHits,
   attackersRemain,
   certainHits,
+  firstHitIgnored,
   highRollTaker,
+  ignoreHits,
   ignoresAmbush,
   isAmbushAt,
   isDefenseless,
   maxRolled,
+  other,
   totalHits,
 } from './inBattle.ts';
 import { removePieces } from './pieces.ts';
@@ -41,7 +44,7 @@ export const battle: FrameHandler = {
       case 'foil': // 4.3.1.1
         return askForAmbush(c, b, attacker, true) ? undefined : c.goto('ambushHits');
       case 'ambushHits': // 4.3.1.2
-        b.incoming = { attacker: 2, defender: 0 };
+        b.incoming = { attacker: 2 - (shield(c, b, 'attacker') ? 1 : 0), defender: 0 };
         return takeHits(c, b, 'afterAmbush');
       case 'afterAmbush':
         // Its own step, because effects such as Field Hospitals resolve before this check.
@@ -142,10 +145,23 @@ function roll(c: Ctx, b: Battle) {
   });
 }
 
+/** Law 14.7.7: the first hit of the battle, if something ignores it. Returns what did. */
+function shield(c: Ctx, b: Battle, side: SideName): string | undefined {
+  const name = b.shielded?.includes(side) ? undefined : firstHitIgnored(c, b, side);
+  if (!name) return undefined;
+  b.shielded = [...(b.shielded ?? []), side];
+  c.emit({ type: 'named', seat: b[side], name });
+  return name;
+}
+
 function countHits(c: Ctx, b: Battle) {
+  for (const side of SIDES) {
+    const name = totalHits(b.sides[other(side)]) > 0 ? shield(c, b, side) : undefined;
+    if (name) ignoreHits(b, b[side], 1, name);
+  }
   const hits = { attacker: totalHits(b.sides.attacker), defender: totalHits(b.sides.defender) };
   b.incoming = { attacker: hits.defender, defender: hits.attacker };
-  if (b.used.length === 0) return;
+  if (b.used.length === 0 && !b.shielded) return;
   const from = { attacker: [...(b.sides.attacker.from ?? [])], defender: [...(b.sides.defender.from ?? [])] };
   c.emit({ type: 'hitsCounted', attacker: b.attacker, defender: b.defender, hits, from });
 }

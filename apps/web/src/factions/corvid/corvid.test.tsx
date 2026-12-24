@@ -1,9 +1,12 @@
-import type { ClearingId, GameState, Plot, Session } from '@root/engine';
+import { type ClearingId, type GameState, type Option, type Plot, type Session, viewFor } from '@root/engine';
 import type { RoomState } from '@root/protocol';
 import { act as change, cleanup, render, screen, within } from '@testing-library/react';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
+import { question } from '../../lib/choiceText.ts';
+import { emptyDraft, stageOf } from '../../lib/choose.ts';
 import { groupLog } from '../../lib/log.ts';
 import { deciding } from '../../lib/waiting.ts';
+import { whereToClick, whereToClickNext } from '../../lib/whereToClick.ts';
 import { FakeSocket } from '../../test/fakeSocket.ts';
 import { act, decisionOf, namesFor, publicLog, realGame, roomFor } from '../../test/fixtures.ts';
 import { playAtRandom } from '../../test/randomGame.ts';
@@ -68,6 +71,40 @@ test('only the Corvids are told what lies face down, on the map and on their boa
   expect(clearing(/^Fox 6/)).toContain('a plot');
   expect(clearing(/^Fox 6/)).not.toContain('bomb');
   expect(clearing(/^Mouse 3/)).toContain('a snare (face up)');
+});
+
+test('plots are called plots, and one to guess is on the map', () => {
+  const game = daylight();
+  const names = namesFor(game);
+  const option = (plot: string, clearing: ClearingId): Option => ({
+    id: `plot:${plot}:${clearing}`,
+    action: 'plot',
+    label: `Place a ${plot}`,
+    subject: { type: 'piece', seat: 0, kind: 'token', name: plot },
+    from: { at: 'supply', seat: 0 },
+    to: { at: 'clearing', clearing },
+  });
+  const options = ['bomb', 'raid'].flatMap((plot) => (['c6', 'c3'] as const).map((at) => option(plot, at)));
+  const d = { ...decisionOf(game), options };
+  const stage = stageOf(d, { ...emptyDraft, decisionId: d.id, steps: [{ action: 'plot' }] });
+  if (stage.at !== 'choose') throw new Error('nothing to choose');
+  expect(question(stage.facet, stage.known, stage.choices, 'Place a plot', names)).toBe(
+    'Place a plot: which plot, and in which clearing?',
+  );
+  expect(whereToClickNext(stage, viewFor(game.state, 0), names)).toBe(
+    'Click a plot on your board, or a clearing, with a violet edge.',
+  );
+  const guess: Option = {
+    id: 'expose:0:c6',
+    action: 'expose',
+    label: 'Guess the plot',
+    subject: { type: 'piece', seat: 0, kind: 'token', name: 'plot' },
+    to: { at: 'clearing', clearing: 'c6' },
+  };
+  const asked = { ...d, seat: 1, options: [guess, { id: 'end', action: 'end', label: 'End turn' }] };
+  expect(whereToClick(asked, viewFor(game.state, 1), names)).toBe(
+    'Click a plot with a violet edge on the map.',
+  );
 });
 
 test('whole games have words for every decision and everything that happens', () => {

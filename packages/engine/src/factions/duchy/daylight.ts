@@ -151,7 +151,12 @@ function askParliament(c: Ctx, seat: Seat, { worked }: Day) {
   const waiting = ministers.options.length > 0;
   const warned = sway.options.map((o) => ({
     ...o,
-    ...(waiting && { consequences: ['Ministers who have not acted yet can no longer do so this turn.'] }),
+    ...(waiting && {
+      consequences: [
+        'Ministers who have not acted yet can no longer do so this turn.',
+        ...(o.consequences ?? []),
+      ],
+    }),
   }));
   const shared = sharedActions(c, seat);
   c.ask({

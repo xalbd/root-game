@@ -2,13 +2,13 @@ import type { FactionModule, Game } from '../../core/module.ts';
 import type { ClearingId, Seat } from '../../core/types.ts';
 import { pieceCrafters } from '../../rules/craft.ts';
 import { isEnemy } from '../../rules/queries.ts';
+import { muster } from '../muster.ts';
 import { birdsong } from './birdsong.ts';
 import { PER_PLOT, PLOT, PLOTS, type Plot, WARRIOR_COUNT } from './board.ts';
 import { actionsLeft, daylight, drawCount, evening } from './daylight.ts';
 import { expose, forOthers } from './exposure.ts';
 import { bomb } from './flip.ts';
 import { lossTriggers, lost } from './losses.ts';
-import { muster } from './muster.ts';
 import { costOf } from './plots.ts';
 import { setup } from './setup.ts';
 import {

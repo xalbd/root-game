@@ -7,6 +7,7 @@ import type {
   ClearingId,
   ClearingState,
   ForestId,
+  HeldItem,
   Location,
   PieceGroup,
   Seat,
@@ -99,6 +100,12 @@ export const adjacentForests = (g: Game, forest: ForestId): ForestId[] => nextTo
 export function warriorsAt(g: Game, clearing: ClearingId, seat: Seat): number {
   return at(g, clearing).warriors[seat] ?? 0;
 }
+/** The warrior with a name of its own that is here, if there is one (Law 14.2.2). `warriorsAt` counts it too. */
+export const championAt = (g: Game, clearing: ClearingId, seat: Seat): string | null =>
+  seatOf(g, seat).champion === clearing ? (factionOf(g, seat).champion ?? null) : null;
+/** Warriors that anyone's effects can remove or move. */
+export const followersAt = (g: Game, clearing: ClearingId, seat: Seat): number =>
+  warriorsAt(g, clearing, seat) - (championAt(g, clearing, seat) ? 1 : 0);
 export function buildingsAt(g: Game, clearing: ClearingId, seat: Seat, name?: string): number {
   return countOf(at(g, clearing).buildings, seat, name);
 }
@@ -114,11 +121,18 @@ export function hasPawnAt(g: Game, clearing: ClearingId, seat: Seat): boolean {
   return pawn?.at === 'clearing' && pawn.clearing === clearing;
 }
 
-/** A seat's pieces in a clearing, warriors first. A pawn isn't included, since it can't be removed. */
+/**
+ * A seat's pieces in a clearing, warriors first. A pawn isn't included, since it can't be removed. One with a name of
+ * its own is a group by itself, and only a battle removes it (Law 14.2.2): see `removableAt`.
+ */
 export function piecesAt(g: Game, clearing: ClearingId, seat: Seat): PieceGroup[] {
   const { buildings, tokens } = at(g, clearing);
-  const count = warriorsAt(g, clearing, seat);
-  const groups: PieceGroup[] = count > 0 ? [{ seat, kind: 'warrior', name: 'warrior', count }] : [];
+  const count = followersAt(g, clearing, seat);
+  const champion = championAt(g, clearing, seat);
+  const groups: PieceGroup[] = [
+    ...(count > 0 ? [{ seat, kind: 'warrior' as const, name: 'warrior', count }] : []),
+    ...(champion ? [{ seat, kind: 'warrior' as const, name: champion, count: 1 }] : []),
+  ];
   const add = (kind: 'building' | 'token', list: { seat: Seat; name: string }[]) => {
     for (const name of new Set(list.filter((p) => p.seat === seat).map((p) => p.name))) {
       groups.push({ seat, kind, name, count: countOf(list, seat, name) });
@@ -129,6 +143,9 @@ export function piecesAt(g: Game, clearing: ClearingId, seat: Seat): PieceGroup[
   return groups;
 }
 
+/** What an effect outside of battle can remove (Law 14.2.2). */
+export const removableAt = (g: Game, clearing: ClearingId, seat: Seat): PieceGroup[] =>
+  piecesAt(g, clearing, seat).filter((p) => p.name !== factionOf(g, seat).champion);
 /** Whether a seat has any faction piece here, its pawn included (Law 21.10). */
 export const isPresent = (g: Game, clearing: ClearingId, seat: Seat): boolean =>
   piecesAt(g, clearing, seat).length > 0 || hasPawnAt(g, clearing, seat);
@@ -141,6 +158,10 @@ export const placesOf = (g: Game, seat: Seat, name: string): ClearingId[] =>
   });
 
 export const inSupply = (g: Game, seat: Seat, name: string): number => seatOf(g, seat).supply[name] ?? 0;
+
+/** The Crafted Items box, from which others can take (Law 9.5.4, 14.2.5). */
+export const craftedItems = (g: Game, seat: Seat): HeldItem[] =>
+  factionOf(g, seat).keepsItems ? [] : seatOf(g, seat).items;
 
 /** Law 2.2.3. */
 export function openSlots(g: Game, clearing: ClearingId): number {

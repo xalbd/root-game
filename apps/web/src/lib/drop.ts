@@ -56,7 +56,7 @@ function placesFor(o: Option, { thing, from }: Grab, holder: Seat): Spot[] {
     if (to.at === 'pile') return [thingOf(to), seatSpot(to.seat)];
     return 'seat' in to ? [seatSpot(to.seat)] : [];
   }
-  const isOwnPiece = thing === thingOf({ type: 'warrior', seat: holder }) || thing === `pawn:${holder}`;
+  const isOwnPiece = /^(warrior|pawn|piece:warrior:[^:]+):/.test(thing) && thing.endsWith(`:${holder}`);
   if (isOwnPiece && !o.subject && o.target !== undefined && o.to && thingOf(o.to) === from)
     return [foeSpot(from, o.target), seatSpot(o.target)];
   return [];

@@ -1,8 +1,8 @@
 import type { FrameHandler, Game, Removal, Trigger } from '../../core/module.ts';
 import type { ClearingId, Seat } from '../../core/types.ts';
 import { adjacentTo } from '../../rules/queries.ts';
+import { musterIn } from '../muster.ts';
 import { PLOT } from './board.ts';
-import { musterIn } from './muster.ts';
 import { say } from './plots.ts';
 import { plotAt } from './state.ts';
 
@@ -28,6 +28,8 @@ export const lost: FrameHandler = {
     c.pop();
     if (!plot) return;
     say(c, seat, { type: 'plotLost', at, plot });
-    if (plot === 'raid') musterIn(c, { seat, places: adjacentTo(c, at), lawRef: '13.7.4' });
+    if (plot !== 'raid') return;
+    const places = Object.fromEntries(adjacentTo(c, at).map((next) => [next, 1]));
+    musterIn(c, 'corvid.muster', { seat, places, lawRef: '13.7.4' });
   },
 };

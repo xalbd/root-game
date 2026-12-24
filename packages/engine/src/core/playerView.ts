@@ -50,6 +50,8 @@ export interface SeatView {
   victory: Victory;
   /** Faction pieces not on the map, by name. */
   supply: Record<string, number>;
+  /** A warrior with a name of its own, and where it is (Law 14.2.2). The clearing's `warriors` include it. */
+  champion?: { name: string; at: ClearingId | null };
   /** Warriors kept on the faction board, such as officers. */
   boxed: number;
   /** Warriors on the faction board by box, and by whose they are. Only for factions with such boxes. */

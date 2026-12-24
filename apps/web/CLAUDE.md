@@ -57,6 +57,8 @@ React, Tailwind and an SVG board. The server's `PlayerView` is the only source o
 - `ui/BoardHeads.tsx` puts Leder's strip with the animals along the top of a board (`BoardHeads`) or behind a faction's name (`BoardTitle`). A new faction needs both pictures in `public/art/boards`; without them nothing shows.
 - `boardColor()` colours a faction board after the printed one, and sets `--on-board`: what can be read on it (dark on the Marquise's orange, white on the others).
   `e2e/tests/accessibility.spec.ts` scans every screen: add new ones to it.
+- A piece on the map that a choice is about, such as an enemy building that makes way, gets a violet ring to click (`ui/PickPieces.tsx`).
+- A warrior with a name (`champion` in `FactionUi`, such as the warlord) stands on the first spot of its army and is held apart from the others: `MovableChampion` in `ui/Movable.tsx`, `championThing` in `lib/choose.ts`. The number beside its goal is how many go along.
 - `ui/OwnCards.tsx` shows the hand and a faction's `secretPiles`, one at a time. What is asked about comes up by itself.
 - `lib/replay.ts` looks back. `Table` then draws `past.view` and the log up to there, and `openDecision` gives nothing. Use the
   `log` that `Table` passes down, not the store's, for whatever belongs to the position on screen.

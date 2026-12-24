@@ -2,7 +2,7 @@ import type { Option } from '../../core/decisions.ts';
 import type { Ctx, FrameHandler, Game } from '../../core/module.ts';
 import type { ClearingId, Seat } from '../../core/types.ts';
 import { takeRandomCard } from '../../rules/cards.ts';
-import { inClearing, payPieces, removeAllEnemies } from '../../rules/pieces.ts';
+import { inClearing, removeAllEnemies, removePieces } from '../../rules/pieces.ts';
 import { enemiesOf, isPresent, warriorsAt } from '../../rules/queries.ts';
 import { score } from '../../rules/score.ts';
 import { type Choices, orElse, unavailable } from '../choices.ts';
@@ -67,7 +67,8 @@ export const bomb: FrameHandler = {
     }
     c.pop();
     // What the blast set off may have moved it away.
-    if (plotAt(c, seat, at)?.plot === 'bomb')
-      payPieces(c, [{ seat, kind: 'token', name: PLOT, count: 1, at }]);
+    if (plotAt(c, seat, at)?.plot !== 'bomb') return;
+    c.emit({ type: 'named', seat, name: 'Bomb' });
+    removePieces(c, 'effect', [{ seat, kind: 'token', name: PLOT, count: 1, at, by: seat }]);
   },
 };

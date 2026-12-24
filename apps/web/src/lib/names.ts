@@ -131,8 +131,9 @@ export function makeNames(
       return `${itemName(item)}${state ? ` (${state})` : ''}`;
     },
     pieces({ seat, kind, name, count: n }) {
-      if (kind === 'warrior') return warriors(n);
-      const piece = factionUi(factions[seat] ?? '').pieces[name] ?? { one: `a ${name}`, many: `${name}s` };
+      const own = factionUi(factions[seat] ?? '').pieces[name];
+      if (kind === 'warrior' && !own) return warriors(n);
+      const piece = own ?? { one: `a ${name}`, many: `${name}s` };
       return n === 1 ? piece.one : `${n} ${piece.many}`;
     },
   };

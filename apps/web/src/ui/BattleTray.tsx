@@ -10,6 +10,7 @@ import { PieceIcon } from './PieceIcon.tsx';
 import { PlayerMark } from './PlayerMark.tsx';
 import { useDrop } from './useDrag.ts';
 import { WithPlaces } from './WithPlaces.tsx';
+import { WoodenIcon } from './Wooden.tsx';
 
 interface Props {
   view: PlayerView;
@@ -231,7 +232,9 @@ function Losses({
         <span className="flex flex-wrap justify-center gap-0.5">
           {drawn.map(({ kind, name, key }) => (
             <span key={key} className="relative">
-              {kind === 'warrior' ? (
+              {kind === 'warrior' && name !== kind ? (
+                <WoodenIcon faction={faction} isChampion className="size-6" />
+              ) : kind === 'warrior' ? (
                 <PlayerMark faction={faction} className="size-6" />
               ) : (
                 <PieceIcon {...{ faction, kind, name }} className="size-6" />
@@ -253,7 +256,15 @@ function Losses({
 function forceOf(view: PlayerView, names: Names, seat: Seat, at: ClearingId, ally: Seat | null): string {
   const here = view.clearings.find((c) => c.id === at)?.warriors ?? {};
   const own = view.seats.find((s) => s.seat === seat);
-  const force = (own && factionUi(own.faction).strength?.(own)) ?? warriors(here[seat] ?? 0);
+  const n = here[seat] ?? 0;
+  const champion = own?.champion?.at === at ? own.champion : undefined;
+  const led =
+    champion &&
+    join([
+      names.pieces({ seat, kind: 'warrior', name: champion.name, count: 1 }),
+      ...(n > 1 ? [warriors(n - 1)] : []),
+    ]);
+  const force = (own && factionUi(own.faction).strength?.(own)) ?? led ?? warriors(n);
   return ally === null ? force : `${force} and ${here[ally] ?? 0} of ${names.seat(ally)}`;
 }
 

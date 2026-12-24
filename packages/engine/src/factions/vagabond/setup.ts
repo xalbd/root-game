@@ -1,12 +1,11 @@
 import { quests } from '../../content/quests.ts';
 import type { Ctx, FrameHandler } from '../../core/module.ts';
-import type { Item, ItemPiece, Seat } from '../../core/types.ts';
-import { at, clearingsOf, mapOf } from '../../rules/queries.ts';
+import type { Seat } from '../../core/types.ts';
+import { mapOf } from '../../rules/queries.ts';
+import { fillRuins } from '../../rules/ruins.ts';
 import { CHARACTERS, type Character } from './board.ts';
 import { DECK, drawQuest, OPEN_QUESTS } from './quests.ts';
 import { characterOf, record } from './state.ts';
-
-const RUIN_ITEMS: Item[] = ['bag', 'boot', 'hammer', 'sword'];
 
 /** Law 9.3. */
 export const setup: FrameHandler = {
@@ -37,7 +36,7 @@ export const setup: FrameHandler = {
     c.emit({ type: 'pawnPlaced', seat, at: o.to });
     c.emit({ type: 'pileFilled', seat, pile: DECK, cards: c.shuffle(quests.map((q) => q.id)) });
     for (let i = 0; i < OPEN_QUESTS; i++) drawQuest(c, seat);
-    fillRuins(c);
+    fillRuins(c); // 9.3.4
     takeStartingItems(c, seat);
   },
 };
@@ -55,13 +54,6 @@ function askForCharacter(c: Ctx, seat: Seat) {
     })),
     unavailable: [],
   });
-}
-
-/** Law 9.3.4. */
-function fillRuins(c: Ctx) {
-  const ruins = clearingsOf(c).filter((x) => at(c, x).ruin);
-  const items = c.shuffle(RUIN_ITEMS.map((item): ItemPiece => ({ id: `ruin-${item}`, item })));
-  c.emit({ type: 'ruinsFilled', items: Object.fromEntries(ruins.map((x, i) => [x, items.slice(i, i + 1)])) });
 }
 
 /** Law 9.3.5. Each finds its place by itself. */

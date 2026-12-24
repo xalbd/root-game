@@ -173,6 +173,8 @@ export const craft: FrameHandler = {
 function takeItem(c: Ctx, seat: Seat, name: string, printed: number) {
   const item = itemInSupply(c, name);
   if (!item) throw new Error(`no ${name} left`);
+  const own = first(c, seat, (h, self) => h.onItemCrafted && { take: h.onItemCrafted, self });
+  if (own) return own.take(c, own.self, { ...item }, printed);
   c.emit({ type: 'itemMoved', item: { ...item }, from: { zone: 'supply' }, to: { zone: 'seat', seat } });
   const points = first(c, seat, (h, self) => h.itemPoints?.(c, self, printed)) ?? printed;
   score(c, [{ seat, points, reason: 'crafting an item' }]);

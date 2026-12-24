@@ -1,6 +1,6 @@
 import type { Option } from '../core/decisions.ts';
 import type { EffectModule } from '../core/module.ts';
-import { clearingsOf, drawCards, inClearing, payPieces, warriorsAt } from '../kit.ts';
+import { clearingsOf, drawCards, followersAt, inClearing, payPieces } from '../kit.ts';
 
 export const taxCollector: EffectModule = {
   id: 'tax-collector',
@@ -10,7 +10,7 @@ export const taxCollector: EffectModule = {
       at: 'any',
       options: (g, { seat }) =>
         clearingsOf(g)
-          .filter((at) => warriorsAt(g, at, seat) > 0)
+          .filter((at) => followersAt(g, at, seat) > 0)
           .map(
             (at): Option => ({
               id: at,

@@ -13,17 +13,26 @@ const FRONT = DEPTH.at(-1);
 export function WoodenShape({
   faction,
   isBehind = false,
+  isChampion = false,
 }: {
   faction: FactionId;
+  /** The one with a name of its own. */
+  isChampion?: boolean;
   /** Behind another one, where a face would only be in the way. */
   isBehind?: boolean;
 }) {
-  const { wooden, color } = factionUi(faction);
+  const { wooden, color, champion } = factionUi(faction);
   if (!wooden) return <FigureShape faction={faction} />;
   const { body, lines, fills } = wooden;
   const wood = { d: body, fill: `var(--color-wooden-${color})`, stroke: INK, strokeWidth: 0.08 };
   return (
     <g strokeLinejoin="round" strokeLinecap="round">
+      {isChampion && champion && (
+        <>
+          <Rim faction={faction} color="#fff" width={0.16} isChampion />
+          <path {...wood} d={champion.flag} />
+        </>
+      )}
       {DEPTH.map((at) => (
         <path key={at} transform={at} d={body} fill={INK} stroke={INK} strokeWidth={0.08} />
       ))}
@@ -46,11 +55,28 @@ export function WoodenShape({
 }
 
 /** An edge round a piece, to be drawn under it. As thick as `width` where the piece leaves it in sight. */
-export function Rim({ faction, color, width }: { faction: FactionId; color: string; width: number }) {
-  const { wooden, figure } = factionUi(faction);
+export function Rim({
+  faction,
+  color,
+  width,
+  isChampion = false,
+}: {
+  faction: FactionId;
+  color: string;
+  width: number;
+  isChampion?: boolean;
+}) {
+  const { wooden, figure, champion } = factionUi(faction);
   const look = { stroke: color, fill: color, strokeWidth: 2 * width, strokeLinejoin: 'round' } as const;
   if (!wooden) return <path d={figure.path} {...look} />;
-  return DEPTH.map((at) => <path key={at} d={wooden.body} transform={at} {...look} />);
+  return (
+    <>
+      {isChampion && champion && <path d={champion.flag} {...look} />}
+      {DEPTH.map((at) => (
+        <path key={at} d={wooden.body} transform={at} {...look} />
+      ))}
+    </>
+  );
 }
 
 /** A pawn, with a white rim so that nobody takes it for a warrior and it stands out in a forest. For use within an SVG. */
@@ -62,10 +88,22 @@ export const Pawn = ({ faction, size }: { faction: FactionId; size: number }) =>
 );
 
 /** The same outside the map. Say what it is in text beside it. */
-export function WoodenIcon({ faction, className = 'size-9' }: { faction: FactionId; className?: string }) {
+export function WoodenIcon({
+  faction,
+  isChampion = false,
+  className = 'size-9',
+}: {
+  faction: FactionId;
+  isChampion?: boolean;
+  className?: string;
+}) {
   return (
-    <svg viewBox="-1.25 -1.2 2.5 2.5" className={`shrink-0 ${className}`} aria-hidden="true">
-      <WoodenShape faction={faction} />
+    <svg
+      viewBox={isChampion ? '-1.55 -2.15 3.4 3.4' : '-1.25 -1.2 2.5 2.5'}
+      className={`shrink-0 ${className}`}
+      aria-hidden="true"
+    >
+      <WoodenShape faction={faction} isChampion={isChampion} />
     </svg>
   );
 }

@@ -19,6 +19,7 @@ import { Motions } from './Motions.tsx';
 import { MoveArrows } from './MoveArrows.tsx';
 import { NoteTags } from './NoteTags.tsx';
 import { OffMapClearing } from './OffMapClearing.tsx';
+import { PickPieces } from './PickPieces.tsx';
 import { Paths, Scenery } from './Scenery.tsx';
 import { ThrownDice } from './ThrownDice.tsx';
 import { useDrop, useWhereTo } from './useDrag.ts';
@@ -172,6 +173,7 @@ export function Board({
         {deed && <DeedMoves {...{ deed, map, view, layout }} />}
         <Motions key={time} {...{ map, view, layout, log }} />
         {battleAt && <HitPieces {...{ view, names }} id={battleAt} at={layout.at(battleAt)} />}
+        <PickPieces {...{ view, names, layout }} />
         <MoveArrows {...{ map, layout }} />
         {arrow && (
           <g pointerEvents="none">

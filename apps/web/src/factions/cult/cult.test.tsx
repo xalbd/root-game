@@ -105,6 +105,35 @@ describe('the log', () => {
   });
 });
 
+test('of two enemy buildings, the one that makes way for a garden is clicked on the map', () => {
+  const game = act(settled([ANVIL, COBBLER], 'fox'), 'end');
+  const s = game.state;
+  const decision = decisionOf(game);
+  const at = { at: 'clearing', clearing: 'c6' } as const;
+  const [clearing] = [s.board.c6];
+  if (!clearing) throw new Error('no such clearing');
+  clearing.buildings = ['sawmill', 'workshop'].map((name) => ({ seat: 1, name }));
+  decision.options = ['sawmill', 'workshop'].map((name) => ({
+    id: `sanctify:c6:${name}`,
+    action: 'sanctify',
+    label: 'Sanctify',
+    subject: { type: 'piece', seat: 1, kind: 'building', name },
+    from: at,
+    to: at,
+    target: 1,
+  }));
+  decision.seat = 0;
+  show(roomFor(game, 0));
+  const [sanctify] = screen.getAllByRole('button', { name: /^Sanctify/ });
+  fireEvent.click(sanctify as HTMLElement);
+  expect(document.body.textContent).toMatch(/Sanctify in .*which building\?/);
+  expect(document.body.textContent).toContain('Click a building with a violet edge in');
+  fireEvent.click(screen.getByRole('button', { name: 'Ben: Workshop' }));
+  const [confirm] = screen.getAllByRole('button', { name: /^Sanctify Ben's workshop/ });
+  fireEvent.click(confirm as HTMLElement);
+  expect(sent()).toMatchObject({ optionId: 'sanctify:c6:workshop' });
+});
+
 test('revealed cards can be seen, and scoring 0 points needs a second look', () => {
   let game = settled([ANVIL, COBBLER, SAPPERS]);
   for (let i = 0; i < 40 && !(decisionOf(game).seat === 0 && game.state.turn.phase === 'daylight'); i++)

@@ -1,11 +1,11 @@
 import type { FactionId, Seat } from '@root/engine';
 import type { ReactNode } from 'react';
 import { useArrivingAt } from '../lib/arriving.ts';
-import { clearingOfThing, type Thing, thingOf } from '../lib/choose.ts';
+import { championThing, clearingOfThing, type Thing, thingOf } from '../lib/choose.ts';
 import { foeSpot } from '../lib/drop.ts';
 import { type Place, SPOT } from './boardGeometry.ts';
 import { Swords } from './Swords.tsx';
-import { useCanFight, useDrop, useGrab, useHeldFrom } from './useDrag.ts';
+import { useCanFight, useDrop, useGrab, useIsLeaving, useWarriorsHeld } from './useDrag.ts';
 import { Pawn, Rim, WoodenShape } from './Wooden.tsx';
 
 /* Pieces on the map that can be dragged, or that others can be dragged onto. For use within an SVG, around 0,0. */
@@ -27,8 +27,12 @@ export function MovableWarriors({
   lean,
   beside,
   ranks,
+  champion,
 }: Owned & {
+  /** Without the champion. */
   count: number;
+  /** Who has the first place, if one of them has a name of its own. */
+  champion?: string | undefined;
   /** To which side the others stand behind the first, and how far: 1 is right. */
   lean: number;
   /** Where each of the others stands next to the first, if there is room for all of them. */
@@ -38,30 +42,34 @@ export function MovableWarriors({
 }) {
   const grab = useGrab(thingOf({ type: 'warrior', seat }), at);
   const isFoe = useCanFight(foeSpot(at, seat));
-  const held = useHeldFrom(thingOf({ type: 'warrior', seat }), at);
+  const held = useWarriorsHeld(seat, at, champion);
   const arriving = useArrivingAt(seat, clearingOfThing(at));
   const here = count - arriving;
   const left = here - held;
   // Once all of them are held, the whole crowd is faint.
+  const places = beside?.map((x) => ({ x, row: 0 })) ?? ranks ?? [];
+  // Somebody else may have the first place: then the crowd stands behind it, a little to the side.
+  const first = champion === undefined ? 1 : 0;
+  const aside = first === 1 ? 0 : asideOf(lean);
+  const hasCrowd = first === 1 || places.length === 0;
   const behind = beside || ranks ? 0 : CROWD.filter((from) => (left || here) >= from).length;
   // From the back to the front.
-  const crowd = Array.from({ length: behind + 1 }, (_, i) => {
+  const crowd = Array.from({ length: hasCrowd ? behind + 1 : 0 }, (_, i) => {
     const n = behind - i;
     return {
       n,
       isHeld: left < 1,
-      transform: `translate(${lean * n * CROWD_STEP} ${-n * 1.5}) scale(${size})`,
+      transform: `translate(${aside + lean * n * CROWD_STEP} ${-n * 1.5 - (first === 1 ? 0 : 8)}) scale(${size})`,
     };
   });
-  const places = beside?.map((x) => ({ x, row: 0 })) ?? ranks ?? [];
-  const front = places.slice(0, Math.max(0, here - 1)).filter((p) => p.row === 0);
+  const shown = places.slice(0, Math.max(0, here - first));
+  const front = shown.filter((p) => p.row === 0);
   const figures = [
     // Those furthest from the first go first, and arrive last.
-    ...places
-      .slice(0, Math.max(0, here - 1))
+    ...shown
       .map(({ x, row }, i) => ({
         n: row,
-        isHeld: i + 1 >= left,
+        isHeld: i + first >= left,
         transform: `translate(${x} ${row * ROW_BEHIND}) scale(${size})`,
       }))
       .toSorted((a, b) => b.n - a.n),
@@ -75,10 +83,18 @@ export function MovableWarriors({
       ))}
       {/* Also beside them, but not over whoever stands between them. */}
       {front.length > 0 &&
-        [0, ...front.map((p) => p.x)].map((x) => (
+        [...(first === 1 ? [0] : []), ...front.map((p) => p.x)].map((x) => (
           <rect key={x} x={x - SPOT / 2} y={-size} width={SPOT} height={2 * size} fill="transparent" />
         ))}
-      <ellipse cx={lean * behind * 2} cy={size * 1.08} rx={size + behind * 3} ry={size / 4} fill="#0005" />
+      {hasCrowd && (
+        <ellipse
+          cx={aside + lean * behind * 2}
+          cy={size * 1.08}
+          rx={size + behind * 3}
+          ry={size / 4}
+          fill="#0005"
+        />
+      )}
       {('data-grab' in grab || isFoe) && (
         <CanRim isFoe={isFoe}>
           {(rim) =>
@@ -100,6 +116,35 @@ export function MovableWarriors({
           <WoodenShape faction={faction} isBehind={n > 0} />
         </g>
       ))}
+    </g>
+  );
+}
+
+/** Where the others stand from a champion, if they have no spot of their own. */
+export const asideOf = (lean: number) => lean * 19;
+
+/** The warrior with a name of its own, on the first spot of its army. */
+export function MovableChampion({ seat, faction, at, size, name }: Owned & { name: string }) {
+  const thing = championThing(seat, name);
+  const grab = useGrab(thing, at);
+  const isFoe = useCanFight(foeSpot(at, seat));
+  const isLeaving = useIsLeaving(thing, at);
+  if (useArrivingAt(seat, clearingOfThing(at), name) > 0) return null;
+  return (
+    <g {...grab} data-champion="">
+      <ellipse cy={size * 1.08} rx={size} ry={size / 4} fill="#0005" />
+      {('data-grab' in grab || isFoe) && (
+        <CanRim isFoe={isFoe}>
+          {(rim) => (
+            <g transform={`scale(${size})`}>
+              <Rim faction={faction} isChampion {...rim} />
+            </g>
+          )}
+        </CanRim>
+      )}
+      <g transform={`scale(${size})`} opacity={isLeaving ? 0.35 : undefined}>
+        <WoodenShape faction={faction} isChampion />
+      </g>
     </g>
   );
 }
@@ -133,8 +178,14 @@ export const Count = ({ n, size }: { n: number; size: number }) => (
 );
 
 /** How many warriors are left of a crowd while some are held, over everything else in the clearing. None once all are. */
-export function CrowdCount({ seat, at, size, count }: Omit<Owned, 'faction'> & { count: number }) {
-  const held = useHeldFrom(thingOf({ type: 'warrior', seat }), at);
+export function CrowdCount({
+  seat,
+  at,
+  size,
+  count,
+  champion,
+}: Omit<Owned, 'faction'> & { count: number; champion?: string | undefined }) {
+  const held = useWarriorsHeld(seat, at, champion);
   const here = count - useArrivingAt(seat, clearingOfThing(at));
   return here > 1 && here > held ? <Count n={here - held} size={size} /> : null;
 }

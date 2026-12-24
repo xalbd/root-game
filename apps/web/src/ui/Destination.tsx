@@ -5,7 +5,7 @@ import { meaningsOf } from '../lib/choiceText.ts';
 import { clearingOfThing } from '../lib/choose.ts';
 import { useHeld } from '../lib/drag.ts';
 import { droppedOn } from '../lib/drop.ts';
-import type { Names } from '../lib/names.ts';
+import { type Names, upper } from '../lib/names.ts';
 import { ruleAfter } from '../lib/ruleChange.ts';
 import { besidePlace } from './besidePlace.ts';
 import { CrownIcon } from './icons.tsx';
@@ -41,7 +41,9 @@ export function Destination({ view, names }: { view: PlayerView; names: Names })
   const value = amount?.value ?? 1;
   const rules = numbers.map((n) => (only ? ruleAfter(only, n, decision.seat, names) : null));
   const rule = rules[numbers.indexOf(value)];
-  const goes = amount && howMany(value, amount.max);
+  // Then the numbers are those of the others.
+  const led = only?.subject?.type === 'piece' ? names.pieces({ ...only.subject, count: 1 }) : null;
+  const goes = amount && (led ? withLeader(led, value, amount.max) : howMany(value, amount.max));
   const crowned = only && firstToRule(only, clearingOfThing(aim), decision.seat);
   const faction = names.faction(decision.seat);
   return (
@@ -61,7 +63,12 @@ export function Destination({ view, names }: { view: PlayerView; names: Names })
             className={`mx-auto grid w-fit ${crowned ? 'gap-y-2 pt-2' : ''} ${numbers.length > 10 ? 'grid-cols-6' : 'grid-flow-col'}`}
           >
             {numbers.map((n) => (
-              <span key={n} data-amount={n} data-on={n <= value || undefined} className="amount-cell">
+              <span
+                key={n}
+                data-amount={n}
+                data-on={(n <= value && (n > 0 || value === 0)) || undefined}
+                className="amount-cell"
+              >
                 {n === crowned && <CrownIcon className="amount-crown" />}
                 <span>{n}</span>
               </span>
@@ -98,6 +105,9 @@ const howMany = (n: number, all: number) =>
   n === all
     ? `All ${all} go`
     : `${n} ${n === 1 ? 'goes' : 'go'}, ${all - n} ${all - n === 1 ? 'stays' : 'stay'}`;
+
+const withLeader = (leader: string, n: number, all: number) =>
+  n === 0 ? upper(`${leader} goes alone`) : upper(`${leader} and ${n === all && n > 1 ? `all ${n}` : n} go`);
 
 /** From how many on they rule the place they go to, if that is new. */
 const firstToRule = ({ rule = [] }: Option, clearing: string | null, you: number) =>

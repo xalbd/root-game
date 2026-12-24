@@ -1,4 +1,4 @@
-export type Order = '1st' | '2nd';
+export type Order = '1st' | '2nd' | '3rd';
 
 /** The small number that a faction board prints before what has to be done in order. */
 export const Step = ({ order }: { order: Order }) => (
