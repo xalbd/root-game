@@ -122,6 +122,8 @@ const fits = (o: Option, picks: Picks) =>
   FACETS.every((f) => picks[f] === undefined || picks[f] === facetOf(o, f));
 const narrow = (options: Option[], steps: Picks[]) =>
   options.filter((o) => steps.every((picks) => fits(o, picks)));
+/** What the choices so far leave. */
+export const optionsLeft = (d: Decision, draft: Draft) => narrow(d.options, draft.steps);
 const known = (steps: Picks[]): Picks => Object.assign({}, ...steps);
 
 function choicesFor(options: Option[], facet: Facet): Choice[] {

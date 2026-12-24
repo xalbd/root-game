@@ -1,6 +1,6 @@
 import type { Option } from '@root/engine';
 import { expect, test } from 'vitest';
-import { choiceLabel, describeOption, question, sharedStart, startOf } from './choiceText.ts';
+import { choiceLabel, describeOption, lawOfUse, question, sharedStart, startOf } from './choiceText.ts';
 import type { Choice } from './choose.ts';
 import type { Names } from './names.ts';
 
@@ -156,4 +156,12 @@ test('two things of which only one is about a piece are told apart by what they 
     'Place a warrior at each Bandit',
     'Place one more Bandit',
   ]);
+});
+
+test('what a hireling or a landmark does is in their part of the Law', () => {
+  const uses = (...actions: string[]) => lawOfUse(actions.map((action) => ({ action }) as Option));
+  expect(uses('use:gangs.0', 'use:gangs.0')).toBe('22.2');
+  expect(uses('use:rabbittown')).toBe('24');
+  expect(uses('move')).toBeNull();
+  expect(uses('use:gangs.0', 'move')).toBeNull();
 });

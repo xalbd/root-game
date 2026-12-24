@@ -14,10 +14,13 @@ export function BoardItem({
   seat,
   held,
   className = 'size-8.5',
+  isSmall = false,
 }: {
   seat: Seat;
   held: HeldItem;
   className?: string;
+  /** Right beside a heading, which its edge must not cover. */
+  isSmall?: boolean;
 }) {
   const { id, item, exhausted, damaged } = held;
   const isReady = !exhausted && !damaged;
@@ -48,12 +51,12 @@ export function BoardItem({
       title={label}
       data-item={id}
       data-cost={isCost || undefined}
-      className={`board-piece board-item relative ${can && !isChosen ? 'board-piece-can' : ''} ${isChosen ? 'board-piece-on' : ''} ${isHeld ? 'opacity-35' : ''}`}
+      className={`board-piece board-item relative ${isSmall ? 'board-item-small' : ''} ${can && !isChosen ? 'board-piece-can' : ''} ${isChosen ? 'board-piece-on' : ''} ${isHeld ? 'opacity-35' : ''}`}
       onClick={() => (can || isChosen) && gesture({ type: 'thing', thing })}
     >
       <ItemIcon item={item} className={`${className} ${exhausted ? 'item-down' : ''}`} />
       {damaged && <DamageMark />}
-      {isChosen && <ChosenMark />}
+      {isChosen && <ChosenMark {...(isSmall && { className: '-right-1.5 -bottom-1.5 size-3.5' })} />}
     </button>
   );
 }

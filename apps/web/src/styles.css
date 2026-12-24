@@ -1178,6 +1178,11 @@ svg:not([data-in-forests]) > g > .forest-names {
   outline-offset: 2.5px;
   box-shadow: 0 0 0 3px #fff;
 }
+.board-item-small.board-piece-on {
+  outline-width: 2px;
+  outline-offset: 1px;
+  box-shadow: 0 0 0 1px #fff;
+}
 .board-item[data-cost] {
   outline: 3px dashed #b3261e;
 }

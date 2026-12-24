@@ -58,6 +58,14 @@ export const usedCard = (action: string): CardId | null => {
 export const usedLandmark = (action: string): LandmarkInfo | null =>
   LANDMARKS.find((x) => action === `use:${x.id}`) ?? null;
 
+/** What a hireling or a landmark does is in their part of the Law, not in that of the faction whose turn it is. */
+export const lawOfUse = (options: readonly Option[]): string | null => {
+  const [action = '', another] = new Set(options.map((o) => o.action));
+  if (another !== undefined) return null;
+  if (usedHireling(action)) return '22.2';
+  return usedLandmark(action) ? '24' : null;
+};
+
 /** Null for what has only its label. */
 export const verbOf = (action: string, faction: string): string | null =>
   factionUi(faction).actions[action] ?? ACTIONS[action] ?? onTheirBoard(action)?.name ?? null;
