@@ -21,6 +21,7 @@ import {
   suitsOf,
   warriorsAt,
 } from '../src/kit.ts';
+import { revealsNothing } from '../src/view.ts';
 import { autumnWorld, deal, hire, loadDice, pull, put, Scene } from './scene.ts';
 
 /** Law 22 and 19.6, and the cards of the hirelings, which say the rest. On the Autumn map. */
@@ -1005,4 +1006,12 @@ describe('Sunward Expedition and Mole Artisans', () => {
     expect(s.state.seats[0]?.play).toEqual([]);
     expect(s.state.hands[0]).toContain('root-tea-fox-1');
   });
+});
+
+test('a roll for control, and one of the uprising die, can not simply be undone', () => {
+  const s = still((x) => void hire(x, 'uprising', 0)).state;
+  const pips = { gold: 1, red: 1 };
+  const hired = { type: 'hirelingHired', hireling: H, seat: 0, from: null, pips, count: 2 } as const;
+  const rolled = { type: 'faction', seat: H, event: { type: 'rolled', suit: 'fox' } } as const;
+  for (const e of [hired, rolled]) expect(revealsNothing(s, 0, [e])).toBe(false);
 });

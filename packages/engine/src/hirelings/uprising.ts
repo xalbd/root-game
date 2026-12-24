@@ -89,6 +89,7 @@ export const uprising = hireling({
   whenHired: 'uprising.hired',
   evolve: () => {},
   redact: (e) => e,
+  reveals: () => true,
   frames: {
     'uprising.setup': {
       enter(c, f) {

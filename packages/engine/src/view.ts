@@ -1,7 +1,7 @@
 import { findCard, getClearing } from './content/index.ts';
 import { championsOf } from './core/champions.ts';
 import type { FactionEvent, GameEvent, PublicEvent } from './core/events.ts';
-import { hirelingIn, hirelingSeats, moduleOf } from './core/hirelings.ts';
+import { hirelingIn, hirelingSeats, moduleOf, seatState } from './core/hirelings.ts';
 import type { BattleSide, FactionModule, Game, Rules } from './core/module.ts';
 import type { BattleView, HirelingView, PieceView, PlayerView, SeatView } from './core/playerView.ts';
 import type { CardId, ClearingId, GameState, Seat, Zone } from './core/types.ts';
@@ -335,8 +335,7 @@ export function revealsNothing(
   events: GameEvent[],
   rules: Rules = appRules,
 ): boolean {
-  const visibilityOf = (seat: Seat, pile: string) =>
-    rules.factions[s.setup.factions[seat] ?? '']?.piles?.[pile];
+  const visibilityOf = (seat: Seat, pile: string) => moduleOf(rules, seatState(s, seat)).piles?.[pile];
   const hidesCards = (seat: Seat) =>
     Object.entries(s.seats[seat]?.piles ?? {}).some(
       ([pile, cards]) => cards.length > 0 && visibilityOf(seat, pile) === 'owner',
@@ -348,6 +347,7 @@ export function revealsNothing(
         return e.pieces.some((p) => p.kind === 'building' && p.seat !== by && hidesCards(p.seat));
       case 'marketSwapped':
       case 'diceRolled':
+      case 'hirelingHired':
       case 'deckShuffled':
       case 'handShown':
       case 'pileFilled':
@@ -357,7 +357,7 @@ export function revealsNothing(
       case 'itemMoved':
         return e.from.zone === 'ruin';
       case 'faction':
-        return rules.factions[s.setup.factions[e.seat] ?? '']?.reveals?.(e.event) ?? false;
+        return moduleOf(rules, seatState(s, e.seat)).reveals?.(e.event) ?? false;
       case 'cardMoved': {
         const { from, to } = e;
         if (from.zone === 'deck') return true;
