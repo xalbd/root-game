@@ -17,6 +17,8 @@ export function MoveArrows({ map, layout }: { map: MapInfo; layout: Layout }) {
   );
   if (from === null || !spots) return null;
   const places = [...spots].filter((spot) => isPlace(spot) && spot !== from);
+  // Easier to hit, but the letters of forests lie close to the paths.
+  const reach = places.some((spot) => spot.startsWith('forest:')) ? 0 : 46;
   // The one pointed at lies over the others.
   return places
     .toSorted((a, b) => Number(a === aim) - Number(b === aim))
@@ -39,6 +41,7 @@ export function MoveArrows({ map, layout }: { map: MapInfo; layout: Layout }) {
             ends={ends}
             fill={isAim ? '#1c1c1c' : 'var(--color-can)'}
             amount={isAim ? amount : undefined}
+            reach={reach}
           />
         </g>
       );

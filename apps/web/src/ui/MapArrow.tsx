@@ -59,10 +59,13 @@ export function MapArrow({
   ends: [a, b],
   fill,
   amount,
+  reach = 0,
 }: {
   ends: [Point, Point];
   fill: string;
   amount?: number | undefined;
+  /** How wide it is for the pointer, if that is more than what can be seen. */
+  reach?: number;
 }) {
   const length = Math.hypot(b.x - a.x, b.y - a.y);
   const angle = (Math.atan2(b.y - a.y, b.x - a.x) * 180) / Math.PI;
@@ -70,8 +73,7 @@ export function MapArrow({
   const middle = length < LONG ? 0 : neck / 2;
   return (
     <g transform={`translate(${a.x} ${a.y}) rotate(${angle})`} strokeLinejoin="round">
-      {/* Easier to hit. */}
-      <path d={`M0 0H${length}`} stroke="transparent" strokeWidth={46} />
+      {reach > 0 && <path d={`M0 0H${length}`} stroke="transparent" strokeWidth={reach} />}
       <path
         d={`M0 ${-SHAFT}H${neck}V${-HEAD.width}L${length} 0L${neck} ${HEAD.width}V${SHAFT}H0z`}
         fill={fill}
