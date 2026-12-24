@@ -48,7 +48,9 @@ test('bots agree to every undo, so only people are asked', async () => {
   let state = await tab.state((s) => s.status === 'playing');
   const answer = () => {
     const [d] = state.view?.decisions ?? [];
-    if (d) tab.send({ type: 'intent', intent: { decisionId: d.id, optionId: 'end' } });
+    // A bot may attack in the meantime.
+    const option = d?.options.find((o) => ['end', 'decline'].includes(o.id)) ?? d?.options[0];
+    if (d && option) tab.send({ type: 'intent', intent: { decisionId: d.id, optionId: option.id } });
     return d !== undefined;
   };
   // Until a bot has moved after a turn of ours.
