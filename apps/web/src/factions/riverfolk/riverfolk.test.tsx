@@ -73,7 +73,7 @@ describe('a buyer', () => {
     show(roomFor(game, seat));
     const services = screen.getByRole('list', { name: 'Services and what they cost' });
     expect(within(services).getAllByRole('button')).toHaveLength(3);
-    expect(document.body.textContent).toContain('rivers are paths for you until the end of your turn');
+    expect(document.body.textContent).toContain('rivers are paths for you this turn');
     fireEvent.click(within(services).getByRole('button', { name: /Riverboats/ }));
     expect(sent()).toMatchObject({ optionId: 'buy-boats' });
   });
