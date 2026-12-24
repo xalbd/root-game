@@ -15,6 +15,10 @@ test('no arrow along a path lies on another clearing', () => {
     expect(crosses(`clearing:${a}`, `clearing:${b}`), `${a} to ${b}`).toBe(false);
 });
 
+test('no arrow for what stays where it is', () => {
+  expect(arrowEnds('clearing:c1', 'clearing:c1', map, layout)).toBeNull();
+});
+
 test('slipping past a clearing would look as if the pawn came from there', () => {
   const past = map.forests.flatMap((f) =>
     f.clearings.filter((c) => crosses(`clearing:${c}`, `forest:${f.id}`)).map((c) => `${c} ${f.id}`),
