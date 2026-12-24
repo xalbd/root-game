@@ -1,4 +1,5 @@
 import type { ClearingId, LandmarkId, MapInfo } from '@root/engine';
+import { clearingNumber } from '../lib/names.ts';
 import { CLEARING, type Layout, type Point } from './boardGeometry.ts';
 import { landing } from './boardWater.ts';
 
@@ -12,11 +13,15 @@ const SIZES: Record<LandmarkId, { width: number; height: number }> = {
   foxburrow: { width: 72, height: 44 },
   rabbittown: { width: 70, height: 47 },
 };
+/** Around each piece, a part of its picture: Safari and Firefox can't draw one around a picture on the map. */
+export const EDGE = 3;
 /** How far a piece overlaps the rim of its clearing. There may be buildings at the lower one. */
 const OVERLAP = { above: 14, below: 4 };
 /** Between the shield of the ruler and the sign of one more suit. */
 const ASIDE = 30;
-/** The Lost City has all three suits (Law 24.3), so it lies above their signs. */
+/** Up to this wide, one fits there beside any number. */
+const NARROW = 40;
+/** The Lost City has all three suits (Law 24.3), so it lies above their signs. So do others where a long number leaves no room. */
 const ABOVE_SUITS = -14;
 /** A clearing further up than this has its landmark below it. */
 const UPPER_EDGE = 190;
@@ -35,9 +40,11 @@ export const landmarkSpots = (map: MapInfo, layout: Layout): LandmarkSpot[] =>
     if (!size) return [];
     const clearing = layout.at(at);
     const isBelow = clearing.y < UPPER_EDGE;
-    const overlap = isBelow ? OVERLAP.below : id === 'lostcity' ? ABOVE_SUITS : OVERLAP.above;
+    const isHigh = id === 'lostcity' || (size.width > NARROW && clearingNumber(at).length > 1);
+    const overlap = isBelow ? OVERLAP.below : isHigh ? ABOVE_SUITS : OVERLAP.above;
     const beside = {
-      x: clearing.x + (isBelow || id === 'lostcity' ? 8 : ASIDE),
+      // The cards of the Black Market lie to its left if it is below.
+      x: clearing.x + (id === 'blackmarket' && isBelow ? 50 : isBelow || id === 'lostcity' ? 8 : ASIDE),
       y: clearing.y + (isBelow ? 1 : -1) * (CLEARING.height / 2 + size.height / 2 - overlap),
     };
     const water = id === 'ferry' ? landing(at, layout) : undefined;

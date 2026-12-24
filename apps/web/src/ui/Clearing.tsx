@@ -36,6 +36,7 @@ import {
 } from './boardGeometry.ts';
 import { reads } from './CardZoom.tsx';
 import { CROWN, suitPath } from './icons.tsx';
+import { EDGE } from './landmarkSpots.ts';
 import {
   CountPill,
   CrowdCount,
@@ -391,11 +392,10 @@ function Slots({
           data-landmark="treetop"
           href={landmarkArt('treetop')}
           // Its frame is around the slot.
-          x={top.x - 47}
-          y={top.y - 28}
-          width={86}
-          height={76}
-          className="landmark-cut"
+          x={top.x - 47 - EDGE}
+          y={top.y - 28 - EDGE}
+          width={86 + 2 * EDGE}
+          height={76 + 2 * EDGE}
         />
       )}
       {list}

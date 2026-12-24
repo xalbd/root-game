@@ -92,7 +92,7 @@ test('whole games have words for every decision and everything that happens', ()
     }
   }
   for (const what of [
-    'tokens in the forests.',
+    'relics in the forests.',
     'Ana placed a waystation for',
     'Ana used a Faithful Retainer to move.',
     'turned over a',

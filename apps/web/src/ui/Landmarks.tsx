@@ -7,7 +7,7 @@ import { gesture } from '../lib/store.ts';
 import { useAsked } from './board/useAsked.ts';
 import type { Layout, Point } from './boardGeometry.ts';
 import { reads } from './CardZoom.tsx';
-import { landmarkSpots } from './landmarkSpots.ts';
+import { EDGE, landmarkSpots } from './landmarkSpots.ts';
 import { useDrop } from './useDrag.ts';
 
 /**
@@ -28,7 +28,7 @@ export function Landmarks({
   return landmarkSpots(map, layout).map(({ id, at, isBelow, x, y, width, height }) => (
     <Landmark key={id} {...{ id, at, names }} place={{ x, y }} size={{ width, height }}>
       {id === 'blackmarket' && view.market && (
-        <Market cards={view.market} names={names} you={view.you} isBelow={isBelow} height={height} />
+        <Market cards={view.market} names={names} you={view.you} {...{ isBelow, width, height }} />
       )}
     </Landmark>
   ));
@@ -56,11 +56,10 @@ function Landmark({
       <g {...reads(landmarkCard(id))} role="img" aria-label={`${name} in ${names.clearing(at)}. ${text}`}>
         <image
           href={landmarkArt(id)}
-          x={-width / 2}
-          y={-height / 2}
-          width={width}
-          height={height}
-          className="landmark-cut"
+          x={-width / 2 - EDGE}
+          y={-height / 2 - EDGE}
+          width={width + 2 * EDGE}
+          height={height + 2 * EDGE}
         />
       </g>
       {children}
@@ -75,21 +74,25 @@ function Market({
   names,
   you,
   isBelow,
+  width,
   height,
 }: {
   cards: NonNullable<PlayerView['market']>;
   names: Names;
   you: number | null;
   isBelow: boolean;
+  width: number;
   height: number;
 }) {
-  const y = isBelow ? height / 2 + 4 : -height / 2 - CARD.height - 4;
+  // Below a clearing they lie in a row with the piece, or they would seem to belong to the next clearing.
+  const y = isBelow ? -CARD.height / 2 : -height / 2 - CARD.height - 4;
+  const middle = isBelow ? -width / 2 - EDGE - 1.5 * CARD.step : 0;
   return cards.map(({ by, card }, slot) => (
     <MarketCard
       // biome-ignore lint/suspicious/noArrayIndexKey: places next to the landmark
       key={slot}
       slot={slot}
-      x={(slot - 1) * CARD.step - CARD.width / 2}
+      x={middle + (slot - 1) * CARD.step - CARD.width / 2}
       y={y}
       label={
         card
