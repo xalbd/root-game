@@ -21,7 +21,7 @@ export const knaves: FactionUi = {
     'M0-8.5Q4.5-4.5 0 0Q-4.5-4.5 0-8.5ZM0 8.5Q4.5 4.5 0 0Q-4.5 4.5 0 8.5ZM-8.5 0Q-4.5-4.5 0 0Q-4.5 4.5-8.5 0ZM8.5 0Q4.5-4.5 0 0Q4.5 4.5 8.5 0Z',
   intro: {
     style:
-      'Three Captains and a rowdy crew hide in the forests. One Captain acts each turn. Raid clearings for acclaim and drag prisoners into the woods.',
+      'Three Captains and a rowdy crew hide in the forests. Raid clearings for acclaim and drag prisoners into the woods.',
     difficulty: 'Medium: many tricks, but every Captain and item needs a rest',
   },
   pieces: {

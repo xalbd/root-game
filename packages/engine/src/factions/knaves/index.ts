@@ -63,8 +63,8 @@ function summary(g: Game, seat: Seat): KnavesSummary {
 /** Law 18. */
 export const knaves: FactionModule<Own, KnavesEvent> = {
   id: 'knaves',
-  notWith: ['vagabond'], // 18.2.1
-  setupOrder: 'M',
+  notWith: { vagabond: '18.2.1' },
+  setupOrder: 'N',
   pieces: {
     warrior: { kind: 'warrior', count: SKUNKS },
     [ACCLAIM]: { kind: 'token', count: 8 },

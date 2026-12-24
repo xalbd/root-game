@@ -64,8 +64,8 @@ export type PieceFace = { name: string; isHidden: boolean };
 /** Everything the rest of the game needs to know about a faction. `S` is its own state, `E` its own events. */
 export interface FactionModule<S extends Json = Json, E extends FactionEvent = FactionEvent> {
   id: FactionId;
-  /** Factions that can't be in the same game (Law 18.2.1). */
-  notWith?: FactionId[];
+  /** Factions that can't be in the same game, and the Law number that says so. */
+  notWith?: Record<FactionId, string>;
   /** The letter on the faction board (Law 5.1.7). */
   setupOrder: string;
   /**

@@ -35,7 +35,7 @@ export const BoardTitle = ({
 }) => (
   <div className={`-mb-2 flex items-end ${isLow ? 'h-13' : 'h-16'} ${isPacked ? 'xl:h-10' : ''}`}>
     <Heading
-      className={`shrink-0 self-center pl-1 font-heading leading-none text-(--on-board) ${narrow ? 'text-xl' : 'text-2xl'} ${isPacked ? 'xl:text-[1.05rem]' : ''}`}
+      className={`shrink-0 self-center pl-1 font-heading leading-none text-(--on-board) ${narrow ? 'text-xl' : 'text-2xl'} ${isPacked ? 'xl:min-w-0 xl:shrink xl:text-[1.05rem]' : ''}`}
     >
       {name}
     </Heading>

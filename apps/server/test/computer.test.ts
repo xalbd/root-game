@@ -36,6 +36,19 @@ test('a computer player swaps factions with a person who wants its own', async (
   expect(await tab.error()).toMatchObject({ error: 'refused', detail: 'faction-taken' });
 });
 
+test('the Knaves and the Vagabond are never in one game, whoever plays them (Law 18.2.1)', async () => {
+  const { tab } = await against('vagabond');
+  tab.chooseFaction('knaves');
+  expect(await tab.error()).toMatchObject({ error: 'refused', detail: 'faction-clash' });
+  // Whoever plays the one may change to the other.
+  tab.chooseFaction('vagabond');
+  await tab.state((s) => s.players[0]?.faction === 'vagabond');
+  tab.chooseFaction('knaves');
+  await tab.state((s) => s.players[0]?.faction === 'knaves');
+  tab.send({ type: 'addComputer', faction: 'vagabond' });
+  expect(await tab.error()).toMatchObject({ error: 'refused', detail: 'faction-clash' });
+});
+
 test('computer players answer one question at a time, and stop when a person has to', async () => {
   const { code, tab } = await against('blue');
   tab.send({ type: 'start' });

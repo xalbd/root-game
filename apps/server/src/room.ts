@@ -2,6 +2,7 @@ import {
   ASKED_ANYWAY,
   answerUndo,
   applyIntent,
+  clashIn,
   decide,
   type FactionId,
   type GameState,
@@ -267,6 +268,7 @@ function chooseFaction(room: Room, player: Player, faction: FactionId | null): O
     if (p === player) return { ...p, faction };
     return p === owner ? { ...p, faction: player.faction } : p;
   });
+  if (clashIn(players.flatMap((p) => p.faction ?? []))) return refuse('refused', 'faction-clash');
   return { ok: true, room: { ...room, players } };
 }
 

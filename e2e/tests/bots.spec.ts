@@ -23,6 +23,10 @@ test('one person plays against bots, who move by themselves until it is their tu
   await ann.button('Remove Bot Clover').click();
   await ann.button('Add a bot as Vagabond').click();
   await expect(ann.page.getByText('Bot Clover plays this')).toBeVisible();
+  // Law 18.2.1.
+  const knaves = ann.page.getByRole('listitem').filter({ hasText: 'Knaves of the Deepwood' });
+  await expect(knaves).toContainText('Not in the same game as the Vagabond.');
+  await expect(knaves.getByRole('button')).toHaveCount(0);
   await ann.button('Start the game').click();
   await expect(ann.banner).toContainText('Waiting on Bot');
   await expect.poll(() => ann.mustDecide(), { timeout: 90_000 }).toBe(true);
