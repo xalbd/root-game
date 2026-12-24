@@ -158,7 +158,9 @@ export const ForestLetter = ({
       stroke={legal ? '#fff' : 'var(--color-on-forest)'}
       strokeWidth={legal ? 2.5 : 1.5}
     />
+    {/* biome-ignore lint/a11y/noAriaHiddenOnFocusable: SVG text can't be focused, and the forest is named after it */}
     <text
+      aria-hidden="true"
       textAnchor="middle"
       dominantBaseline="central"
       fontSize={15}
