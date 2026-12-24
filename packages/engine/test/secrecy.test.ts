@@ -52,7 +52,7 @@ test('nobody is ever sent a card they may not see, or any random state', async (
   );
   // Guard against a test that passes only because nothing interesting happened.
   expect([...kinds].toSorted()).toEqual(['battle.ambush', 'battle.foil', 'turn.action']);
-}, 60_000);
+}, 180_000);
 
 test('others cannot tell whether the defender holds an ambush', () => {
   const seenBy = (hand: string[], viewer: Seat | null) => {

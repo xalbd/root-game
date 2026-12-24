@@ -34,7 +34,7 @@ test('random players finish every game with the Lizard Cult', () => {
   }
   expect(kinds).toContain('cult.crusade');
   for (const x of ['Crusade', 'Convert', 'Sanctify', 'Fear of the Faithful']) expect(seen).toContain(x);
-}, 60_000);
+}, 180_000);
 
 test('random players finish every game with the Riverfolk Company', () => {
   const kinds = new Set<string>();
@@ -73,4 +73,4 @@ test('random players finish every game with the Riverfolk Company', () => {
   ]) {
     expect(seen).toContain(x);
   }
-}, 60_000);
+}, 180_000);

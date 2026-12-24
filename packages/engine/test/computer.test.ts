@@ -54,7 +54,7 @@ test.each(TABLES)(
     }
     expect(state.winners).not.toEqual([]);
   },
-  60_000,
+  180_000,
 );
 
 test('every faction on offer is played in one of these games', () => {

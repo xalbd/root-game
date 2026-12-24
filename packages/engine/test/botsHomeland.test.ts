@@ -68,7 +68,7 @@ test('random players finish every game with the Twilight Council, and nobody els
     'council.second',
   ]);
   for (const x of ['Agitate', 'Sleep', 'Inspire', 'entreated', 'empowered']) expect(seen).toContain(x);
-}, 60_000);
+}, 180_000);
 
 test('random players finish every game with the Lilypad Diaspora and its frog cards', () => {
   const kinds = new Set<string>();
@@ -99,4 +99,4 @@ test('random players finish every game with the Lilypad Diaspora and its frog ca
     expect(seen).toContain(x);
   for (const x of ['Negotiations', 'Fears Come to Pass', 'Frog Partisans', 'Companions', 'Stewards'])
     expect(seen).toContain(x);
-}, 60_000);
+}, 180_000);

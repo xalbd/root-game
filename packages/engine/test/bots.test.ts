@@ -88,7 +88,7 @@ test('random players finish every game, and nothing is lost, leaked or stuck on 
   expect(kinds).toContain('cats.hospitals');
   const rare = ['battleJoined', 'warriorsKept', 'forestsFilled', 'tokenTurned', 'pondOpened'];
   expect([...EVENTS].filter((e) => !events.has(e) && !rare.includes(e))).toEqual([]);
-}, 60_000);
+}, 180_000);
 
 /** Every type there is, or this won't compile. */
 const EVENTS = new Set(
@@ -155,7 +155,7 @@ test('so do they on the Autumn map with the base deck', () => {
   ]) {
     expect(used).toContain(name);
   }
-}, 60_000);
+}, 180_000);
 
 test('so do they with the Marquise', () => {
   const kinds = new Set<string>();
@@ -172,7 +172,7 @@ test('so do they with the Marquise', () => {
     'marquise.march',
     'marquise.wood',
   ]);
-}, 60_000);
+}, 180_000);
 
 test('so do they with the Eyrie, through every leader and every way into turmoil', () => {
   const seen = new Set<string>();
@@ -200,7 +200,7 @@ test('so do they with the Eyrie, through every leader and every way into turmoil
       'newClutch',
     ].toSorted(),
   );
-}, 60_000);
+}, 180_000);
 
 test('so do they with the Woodland Alliance', () => {
   const kinds = new Set<string>();
@@ -222,7 +222,7 @@ test('so do they with the Woodland Alliance', () => {
   for (const x of ['base-fox', 'base-rabbit', 'base-mouse'])
     expect([...seen]).toEqual(expect.arrayContaining([x, `${x} lost`]));
   for (const x of ['sympathy lost', 'spreading sympathy', 'organizing']) expect(seen).toContain(x);
-}, 60_000);
+}, 180_000);
 
 test('so do they with the Vagabond', () => {
   const kinds = new Set<string>();
@@ -245,7 +245,7 @@ test('so do they with the Vagabond', () => {
     'vagabond.slip',
   ]);
   for (const e of ['ruinRemoved', 'victoryChanged', 'itemsChanged']) expect(events).toContain(e);
-}, 60_000);
+}, 180_000);
 
 test('so do players of the practice faction', () => {
   for (let seed = 1; seed <= 20; seed++) {

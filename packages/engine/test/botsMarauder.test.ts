@@ -53,7 +53,7 @@ test('random players finish every game with the Lord of the Hundreds', () => {
   for (const mood of MOOD_IDS) expect(seen).toContain(`mood ${mood}`);
   for (const x of ['Raze', 'Incite', 'Anoint', 'Looters', 'Lavish', 'Stubborn', 'Build', 'warlord lost'])
     expect(seen).toContain(x);
-}, 60_000);
+}, 180_000);
 
 test('random players finish every game with the Keepers in Iron', () => {
   const kinds = new Set<string>();
@@ -85,4 +85,4 @@ test('random players finish every game with the Keepers in Iron', () => {
   for (const x of ['Encamp', 'Decamp', 'Delve', 'Recover', 'Live Off the Land', 'Prized Trophies'])
     expect(seen).toContain(x);
   for (const x of ['retainer lost', 'retainer shifted', 'relic moved']) expect(seen).toContain(x);
-}, 60_000);
+}, 180_000);

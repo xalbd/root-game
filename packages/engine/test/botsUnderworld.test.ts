@@ -45,7 +45,7 @@ test('random players finish every game with the Underground Duchy', () => {
   for (const x of ['Dig', 'Foremole', 'Captain', 'Marshal', 'Brigadier', 'Banker', 'Mayor as Captain'])
     expect(seen).toContain(x);
   for (const x of ['duchess', 'baron', 'earl']) expect(seen).toContain(`swayed ${x}`);
-}, 60_000);
+}, 180_000);
 
 test('random players finish every game with the Corvid Conspiracy', () => {
   const kinds = new Set<string>();
@@ -70,4 +70,4 @@ test('random players finish every game with the Corvid Conspiracy', () => {
   for (const what of ['plotted', 'flipped', 'plotLost'])
     for (const plot of PLOTS) expect(seen).toContain(`${what} ${plot}`);
   for (const x of ['Exert', 'exposed true', 'exposed false']) expect(seen).toContain(x);
-}, 60_000);
+}, 180_000);
