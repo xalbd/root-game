@@ -1,0 +1,63 @@
+import type { Game, Rules } from '../core/module.ts';
+import type { GameState, Seat } from '../core/types.ts';
+import { meetsGoal } from '../rules/dominance.ts';
+import { seatOf } from '../rules/hooks.ts';
+import { clearingsOf, rulerOf } from '../rules/queries.ts';
+
+const WARRIOR = 0.25;
+const BUILDING = 1.2;
+const TOKEN = 0.5;
+const RULE = 0.35;
+const CARD = 0.45;
+const IN_PLAY = 1.2;
+const ITEM = 0.7;
+const UNUSABLE = 0.35;
+const BOXED = 0.8;
+const PILED = 0.3;
+const WIN = 1000;
+const HELD_GOAL = 20;
+const OPEN_GOAL = 9;
+/** Points matter more as somebody nears the end. */
+const leading = (score: number) => (score > 20 ? (score - 20) * 0.5 : 0);
+
+/** Points, or how close a dominance goal is, since that player scores no more (Law 3.3.2). */
+function towardsWinning(g: Game, seat: Seat): number {
+  const { victory, score } = seatOf(g, seat);
+  // Both win together (Law 9.2.8), whatever their own points say.
+  if (victory.type === 'coalition') return seatOf(g, victory.with).score - 2;
+  if (victory.type === 'points') return score + leading(score);
+  return meetsGoal(g, seat) ? HELD_GOAL : OPEN_GOAL;
+}
+
+/** How well a seat stands, in victory points. A rough guess from what lies on the table, the same for every faction. */
+function standing(g: Game, seat: Seat): number {
+  const { s, rules } = g;
+  const st = seatOf(g, seat);
+  let sum = towardsWinning(g, seat);
+  for (const id of clearingsOf(g)) {
+    const here = s.board[id];
+    if (!here) continue;
+    sum += WARRIOR * Math.min(here.warriors[seat] ?? 0, 6);
+    sum += BUILDING * here.buildings.filter((b) => b.seat === seat).length;
+    sum += TOKEN * here.tokens.filter((t) => t.seat === seat).length;
+    if (rulerOf(g, id) === seat) sum += RULE;
+  }
+  // Cards beyond the hand limit are lost at the end of the turn (Law 2.2).
+  sum += CARD * Math.min(s.hands[seat]?.length ?? 0, 5);
+  sum += IN_PLAY * st.play.length + BOXED * st.boxed;
+  for (const item of st.items) sum += item.damaged ? ITEM - UNUSABLE : ITEM;
+  const { piles = {} } = rules.factions[st.faction] ?? {};
+  for (const [name, cards] of Object.entries(st.piles)) {
+    // An open pile is a duty as often as a treasure. One that its owner alone sees is a stock.
+    if (piles[name] === 'owner') sum += PILED * Math.min(cards.length, 5);
+  }
+  return sum;
+}
+
+/** What a position is worth to a seat: how it stands, compared with the others and above all with the best of them. */
+export function worth(s: GameState, rules: Rules, seat: Seat): number {
+  if (s.winners.length > 0) return s.winners.includes(seat) ? WIN : -WIN;
+  const others = [...s.seats.keys()].filter((x) => x !== seat).map((x) => standing({ s, rules }, x));
+  const average = others.reduce((a, b) => a + b, 0) / others.length;
+  return standing({ s, rules }, seat) - 0.3 * Math.max(...others) - 0.3 * average;
+}

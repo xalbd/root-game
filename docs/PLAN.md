@@ -17,7 +17,7 @@ Last updated 2026-12-24.
 | 6. Polish | Recap, notifications, replay and an accessibility check done. The look and controls of the real game: all 6 steps below, the map drawn after the printed one with bare earth between its woods and the items left to craft at its upper edge, and a lobby and an ending that match. Play again with the same people. The faction boards have the torn parchment, painted bars, wreaths, step numbers (1st, 2nd) and special abilities of the printed ones. The other players' numbers are on small faction boards in their colours, and the shared cards and items lie on the table. A click on a player lays their faction board on the map to read. When the question is which player, a click on it answers that. Pointing at any small card or quest shows it whole. Your leader or character card is as high as your board, and the hand is a narrow strip whose cards come up large. "How to play" is a one-page rules sheet for a first game, with a drawing for each rule (`ui/RulePicture.tsx`) and what each faction scores with. Every question says where on the table to answer it, when only one kind of action is possible the map shows at once where, a clearing that won't do says why, a choice that will cost a card for Outrage says so first, the Eyrie are told which later orders of the Decree aren't possible yet, a hand you were shown lies beside the map as cards, and the choices before the game say what they are about. While you wait, the map shows where the last action was, with an arrow that says how many warriors went where, and the panel says in large print what it was. On the map, what you can use has a violet edge and what you chose a black one, clearings are named by icon and number as everywhere else, warriors and the pawn stand as wooden figures of one size, up to three side by side and more in rows with their number, or as a pile where other armies leave no room, the ruler's colour goes round the clearing, and black tags show what changed since your last turn. A tick is on every piece that crafted this turn. The bar on top has the colour of whoever plays, and their small board lies further forward than the others. The first row is the same on every small board. Everything about a battle, and all of the Vagabond's items, fit without scrolling at 1440 by 900. Until your first turn, how your faction scores and plays is beside the map. The list of choices is never cut off for anything else there, and the summary of the others' turns or the log fills what it leaves free. Whoever only watches has the faction board of the player whose turn it is below the map. |
 | 8. Expansions | **Begun.** The Lizard Cult, the Riverfolk Company, the Underground Duchy and the Corvid Conspiracy can be played. Next: the Lord of the Hundreds and the Keepers in Iron, then the rest in the order of section 9 |
 
-The lobby offers the four base factions, the Lizard Cult, the Riverfolk Company, the Underground Duchy and the Corvid Conspiracy, one seat for each, for two to four players. Milestone 6 goes on **for desktops only**,
+The lobby offers the four base factions, the Lizard Cult, the Riverfolk Company, the Underground Duchy and the Corvid Conspiracy, one seat for each, for two to four players. Bots can take any of them, so that one person can practise alone. Milestone 6 goes on **for desktops only**,
 beside the expansions. Phones have a working layout, and any more work on it comes last (milestone 7).
 
 **Not checked yet**
@@ -48,7 +48,7 @@ them. **Correct rules come first, visuals second**, so early milestones are plai
 |---|---|
 | Marquise, Eyrie, Alliance, Vagabond | Expansion factions (being added, section 9) |
 | Base 54-card deck, 15 quests, Autumn map, standard setup | Other decks and maps, advanced setup, hirelings, landmarks |
-| 2-4 players, live or spread over days | 5-6 players, bots as opponents |
+| 2-4 players, live or spread over days, with simple bots | 5-6 players |
 | Join by link, reconnect, undo, log, turn recap | Accounts, matchmaking, public release |
 
 ## 2. Decisions
@@ -446,4 +446,4 @@ tests are done. Nothing changes for a table that chooses none of it.
    Lilypad Diaspora, Twilight Council, Knaves of the Deepwood. The other Vagabond characters along the way.
 2. Maps: Winter, Lake, Mountain, Marsh, Gorge. Decks: Exiles and Partisans, Squires and Disciples.
 3. Landmarks, hirelings, advanced setup, tables of five and six.
-4. The Clockwork bots, last.
+4. The Clockwork bots, last. They follow Leder's own rules. The bots of today play like people, but not cleverly.

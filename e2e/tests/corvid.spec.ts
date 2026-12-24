@@ -1,5 +1,13 @@
 import { expect, test } from './fixtures.ts';
+import type { Person } from './person.ts';
 import { change, startGameWithCorvids, untilActing } from './play.ts';
+
+async function firstOpen(player: Person, places: string[]): Promise<string> {
+  for (const place of places) {
+    if ((await player.clearing(place).getAttribute('aria-disabled')) !== 'true') return place;
+  }
+  throw new Error(`none of ${places.join(', ')} can be chosen`);
+}
 
 test('a plot is hidden from the others until somebody guesses what it is', async ({ meet }) => {
   test.setTimeout(150_000);
@@ -11,11 +19,14 @@ test('a plot is hidden from the others until somebody guesses what it is', async
   await untilActing(crows, players, 'Go to Evening');
   const bomb = crows.page.getByRole('button', { name: 'Bomb: 2 left to place' });
   await bomb.click();
-  await change(players, () => crows.clearing('Fox 6').click());
-  await expect(crows.clearing('Fox 6')).toHaveAccessibleName(/a bomb \(hidden from the others\)/);
+  // Where they still have a warrior: the others may have chased some of them away by now.
+  const place = await firstOpen(crows, ['Fox 6', 'Mouse 7', 'Rabbit 2', 'Rabbit 4', 'Fox 8', 'Mouse 3']);
+  await change(players, () => crows.clearing(place).click());
+  await expect(crows.clearing(place)).toHaveAccessibleName(/a bomb \(hidden from the others\)/);
   await expect(crows.page.getByRole('button', { name: 'Bomb: 1 left to place' })).toBeVisible();
   for (const p of [cats, birds]) {
-    await expect(p.clearing('Fox 6')).toHaveAccessibleName(/Cora: a plot/);
+    // A warrior of theirs may stand beside it, if they mustered one there before.
+    await expect(p.clearing(place)).toHaveAccessibleName(/Cora: (\d+ warriors?, )?a plot/);
     await expect(p.log).toContainText('Cora placed a plot in');
     await expect(p.page.locator('body')).not.toContainText(/bomb/i);
   }

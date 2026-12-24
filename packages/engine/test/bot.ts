@@ -1,3 +1,4 @@
+import { anyParam } from '../src/bot/choices.ts';
 import { quests } from '../src/content/quests.ts';
 import { begin, step } from '../src/core/runtime.ts';
 import {
@@ -31,39 +32,8 @@ export function dice(seed: number) {
 }
 type Pick = ReturnType<typeof dice>;
 
-export function randomParam(p: Param | undefined, pick: Pick): Json | undefined {
-  if (!p) return undefined;
-  switch (p.type) {
-    case 'count':
-      return p.min + pick(p.max - p.min + 1);
-    case 'subset': {
-      const chosen: string[] = [];
-      const fits = (key: string) =>
-        !chosen.includes(key) &&
-        (p.atMost ?? []).every(
-          ({ count, of }) => !of.includes(key) || chosen.filter((x) => of.includes(x)).length < count,
-        );
-      const min = p.min ?? p.size;
-      const size = min + (p.size > min ? pick(p.size - min + 1) : 0);
-      while (chosen.length < size) {
-        const left = p.of.filter(fits);
-        // The first ones can rule out all the others.
-        if (left.length === 0 && chosen.length >= min) break;
-        chosen.push(left[pick(left.length)] as string);
-      }
-      return chosen;
-    }
-    case 'allocate': {
-      const units = Object.entries(p.max).flatMap(([key, n]) => Array.from({ length: n }, () => key));
-      const chosen: Record<string, number> = {};
-      for (let i = 0; i < p.total; i++) {
-        const key = units.splice(pick(units.length), 1)[0] as string;
-        chosen[key] = (chosen[key] ?? 0) + 1;
-      }
-      return chosen;
-    }
-  }
-}
+export const randomParam = (p: Param | undefined, pick: Pick): Json | undefined =>
+  p?.type === 'count' ? p.min + pick(p.max - p.min + 1) : anyParam(p, pick);
 
 /** First the kind of action, then one of its options. Otherwise moves would drown out everything else. */
 export function randomOption(options: Option[], pick: Pick): Option {

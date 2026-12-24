@@ -41,6 +41,20 @@ export function placedThisTurn(g: Game, seat: Seat): number {
   return turn === g.s.turn.number ? count : 0;
 }
 
+/** Any plot that isn't face up can be under any face-down one, or still with the Corvids. */
+export function imagined(own: Own, mixed: (plots: Plot[]) => Plot[]): Own {
+  const up = Object.values(own.plots).filter((x) => x.isUp);
+  const unseen = PLOTS.flatMap((plot) =>
+    Array<Plot>(PER_PLOT - up.filter((x) => x.plot === plot).length).fill(plot),
+  );
+  const dealt = mixed(unseen);
+  const plots = Object.entries(own.plots).map(([at, x]) => [
+    at,
+    x.isUp ? x : { ...x, plot: dealt.pop() ?? x.plot },
+  ]);
+  return { ...own, plots: Object.fromEntries(plots) };
+}
+
 export function evolve(own: Own, e: CorvidEvent): void {
   switch (e.type) {
     case 'plotted':

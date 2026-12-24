@@ -75,12 +75,16 @@ for (const by of ['mouse', 'keyboard'] as const) {
 }
 
 test('the Eyrie play a turn on their board and the map', async ({ meet }) => {
-  const { birds, players } = await startGame(meet);
+  const { cats, birds, players } = await startGame(meet);
   for (;;) {
     const next = await whoDecides(players);
     // Not if they are only being attacked.
     if (next === birds && /Your turn/.test((await birds.banner.textContent()) ?? '')) break;
-    await change(players, () => choose(next));
+    // Ann does nothing if she goes first, or the Eyrie might be too weak for what follows.
+    const end = cats.button('End turn');
+    const isEnd = next === cats && (await end.isVisible()) && (await end.isEnabled());
+    if (isEnd) await end.click(); // and once more, because she has actions left
+    await change(players, () => (isEnd ? end.click() : choose(next)));
   }
   const { page } = birds;
   const board = page.getByRole('region', { name: 'Your board' });
