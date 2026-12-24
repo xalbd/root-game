@@ -9,7 +9,7 @@ import {
 import { useState } from 'react';
 import { factionUi } from '../factions/index.ts';
 import type { PanelProps, ScoreRow } from '../factions/types.ts';
-import { type Picks, thingOf } from '../lib/choose.ts';
+import { cardThing, type Picks, stageOf, thingOf } from '../lib/choose.ts';
 import { seatSpot } from '../lib/drop.ts';
 import { alliesOf, goalOf, isScoring } from '../lib/goal.ts';
 import { count, itemName, type Names, signed, suitName } from '../lib/names.ts';
@@ -503,10 +503,28 @@ function CraftedList({
       ))}
       {play.map((card) => (
         <li key={card} data-chip="" className="min-w-7">
-          <CardChip card={card} onOpen={onCard} holds={countOn({ boxes }, card)} />
+          <CraftedCard card={card} onCard={onCard} holds={countOn({ boxes }, card)} />
         </li>
       ))}
     </ul>
+  );
+}
+
+/** Another player's crafted card, which some cards take or discard. */
+function CraftedCard({ card, onCard, holds }: Pick<SeatProps, 'onCard'> & { card: CardId; holds: number }) {
+  const { decision, draft } = useAsked();
+  const stage = decision && stageOf(decision, draft);
+  const choice =
+    stage?.at === 'choose' && stage.facet === 'subject'
+      ? stage.choices.find((c) => c.picks.subject === cardThing(card) && c.options[0].from?.at === 'play')
+      : undefined;
+  return (
+    <CardChip
+      card={card}
+      onOpen={onCard}
+      holds={holds}
+      onChoose={choice && (() => gesture({ type: 'pick', picks: choice.picks }))}
+    />
   );
 }
 

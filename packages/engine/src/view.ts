@@ -5,7 +5,7 @@ import type { BattleSide, FactionModule, Game, Rules } from './core/module.ts';
 import type { BattleView, PieceView, PlayerView, SeatView } from './core/playerView.ts';
 import type { CardId, ClearingId, FactionId, GameState, Seat, Zone } from './core/types.ts';
 import { rules as appRules } from './game.ts';
-import { activatedAt, craftingPower } from './rules/craft.ts';
+import { activatedAt, craftingPower, isAtForge } from './rules/craft.ts';
 import { factionOf } from './rules/hooks.ts';
 import { battleIn, maxRolled, totalHits } from './rules/inBattle.ts';
 import {
@@ -45,6 +45,7 @@ export function viewFor(s: GameState, viewer: Seat | null, rules: Rules = appRul
       ? [{ id: own.id, seat, warriors: warriorsAt(g, own.id, seat), nextTo: own.nextTo(g, seat) }]
       : [];
   });
+  const forge = [...new Set(s.items.map((x) => x.item))].filter((item) => isAtForge(g, item));
   return {
     you: viewer,
     mapId: s.setup.map,
@@ -70,6 +71,11 @@ export function viewFor(s: GameState, viewer: Seat | null, rules: Rules = appRul
     discard: [...s.discard],
     ...(s.pond && { pond: [...s.pond] }),
     available: [...s.available],
+    ...(s.market && {
+      market: s.market.map(({ card, by }) => ({ by, card: by !== null && by === viewer ? card : null })),
+    }),
+    ...(s.treetop && { treetop: { ...s.treetop } }),
+    ...(forge.length > 0 && { forge }),
     battle: battleView(g),
     waitingOn: s.pending.map(({ seat, kind, lawRef }) => ({ seat, kind, lawRef })),
     decisions: s.pending
@@ -236,6 +242,12 @@ export function redactEvent(
       const seen = viewer === to || sees({ zone: 'hand', seat });
       return { type, seat, to, count: cards.length, cards: seen ? cards : null };
     }
+    case 'marketStocked':
+      return { type: 'marketStocked', count: e.cards.length };
+    case 'marketSwapped': {
+      const seen = sees({ zone: 'hand', seat: e.seat });
+      return { ...e, gives: seen ? e.gives : null, takes: seen ? e.takes : null };
+    }
     case 'ruinsFilled':
       return { type: 'ruinsFilled' };
     case 'faction': {
@@ -255,6 +267,9 @@ export function redactEvent(
     case 'piecesMoved':
     case 'ferryMoved':
     case 'pathOpened':
+    case 'landmarksDealt':
+    case 'landmarkPlaced':
+    case 'warriorsReturned':
     case 'piecesRemoved':
     case 'pawnPlaced':
     case 'warriorsBoxed':
@@ -305,6 +320,7 @@ export function revealsNothing(
       // 8.2.4: which supporters go with a base tells something, even if none do.
       case 'piecesRemoved':
         return e.pieces.some((p) => p.kind === 'building' && p.seat !== by && hidesCards(p.seat));
+      case 'marketSwapped':
       case 'diceRolled':
       case 'deckShuffled':
       case 'handShown':

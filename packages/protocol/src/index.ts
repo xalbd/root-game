@@ -1,4 +1,4 @@
-import type { FactionId, Json, PlayerView, PublicEvent, Seat } from '@root/engine';
+import type { FactionId, Json, LandmarkId, PlayerView, PublicEvent, Seat } from '@root/engine';
 import { z } from 'zod';
 
 /*
@@ -47,6 +47,12 @@ export const clientMessage = z.discriminatedUnion('type', [
   /** Before the start only, for everybody. */
   z.object({ type: z.literal('chooseMap'), map: z.string().max(40) }),
   z.object({ type: z.literal('chooseDeck'), deck: z.string().max(40) }),
+  /** How many landmarks are dealt, and which of them can be (Law 19.5.1). */
+  z.object({
+    type: z.literal('chooseLandmarks'),
+    count: z.union([z.literal(0), z.literal(1), z.literal(2)]),
+    from: z.array(z.string().max(40)).max(20),
+  }),
   /** Before the start only: a computer player, with a faction that nobody has. */
   z.object({ type: z.literal('addComputer'), faction: z.string().max(40) }),
   /** Before the start only: yourself, a computer player, or a player who isn't connected. */
@@ -101,6 +107,8 @@ export interface RoomState {
   map: string;
   /** The same for the deck. */
   deckId: string;
+  /** How many landmarks are dealt, and out of which. Without this, none. */
+  landmarks?: { count: 0 | 1 | 2; from: LandmarkId[] };
   /** Your player id, or null for a spectator. */
   you: number | null;
   version: number;

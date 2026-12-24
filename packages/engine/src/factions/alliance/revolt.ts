@@ -9,6 +9,9 @@ import { payment, spendSupporters } from './supporters.ts';
 
 const REVOLT_COST = 2;
 type Site = { at: ClearingId; suit: Suit };
+/** The Lost City can hold any base, so there the suit is part of the choice. */
+const idOf = (g: Game, { at, suit }: Site) =>
+  `revolt:${at}${SUITS.every((x) => suitsOf(g, at).includes(x)) ? `:${suit}` : ''}`;
 
 /** Law 8.4.1.1. */
 export function sites(g: Game, seat: Seat): Site[] {
@@ -29,7 +32,7 @@ export function revoltChoices(g: Game, seat: Seat): Choices {
     const { spending, ...cards } = pay;
     return [
       {
-        id: `revolt:${at}`,
+        id: idOf(g, { at, suit }),
         action: 'revolt',
         label: `Revolt${spending}`,
         subject: { type: 'piece', seat, kind: 'building', name: baseName(suit) },
@@ -50,7 +53,7 @@ export function revoltChoices(g: Game, seat: Seat): Choices {
 
 /** Carry out a choice from `revoltChoices`. */
 export function takeRevolt(c: Ctx, seat: Seat, o: Option, param: Json | undefined) {
-  const site = sites(c, seat).find(({ at }) => o.id === `revolt:${at}`);
+  const site = sites(c, seat).find((x) => o.id === idOf(c, x));
   if (!site) throw new Error(`${o.id} is not a revolt`);
   c.emit({ type: 'faction', seat, event: { type: 'revolt', at: site.at } });
   spendSupporters(c, seat, site.at, param);

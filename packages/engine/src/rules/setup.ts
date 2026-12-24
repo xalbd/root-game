@@ -3,7 +3,7 @@ import { getCard, getDeck, getMap } from '../content/index.ts';
 import { dealTerrain, mapFor } from '../content/terrain.ts';
 import type { Ctx, FrameHandler, Rules } from '../core/module.ts';
 import { seedRng, shuffled } from '../core/rng.ts';
-import type { FactionId, GameState, Item, ItemPiece, RngState } from '../core/types.ts';
+import type { FactionId, GameState, Item, ItemPiece, LandmarkChoice, RngState } from '../core/types.ts';
 import { factionOf } from './hooks.ts';
 import { startOfGame } from './turn.ts';
 
@@ -16,6 +16,8 @@ export interface Setup {
   /** In turn order. */
   factions: FactionId[];
   targetScore: number;
+  /** Law 19.5. */
+  landmarks?: LandmarkChoice;
 }
 
 /** Law 5.1, up to the point where players start to choose. Runs to the first decision with `begin`. */
@@ -83,8 +85,18 @@ export function newGame(
     stack: [
       { id: 0, kind: 'turn', step: 'begin', data: startOfGame },
       { id: 1, kind: 'setup', step: 'next', data: 0 },
+      ...(setup.landmarks
+        ? [
+            {
+              id: 2,
+              kind: 'landmarks',
+              step: 'deal',
+              data: { ...setup.landmarks, from: [...setup.landmarks.from] },
+            },
+          ]
+        : []),
     ],
-    nextFrameId: 2,
+    nextFrameId: setup.landmarks ? 3 : 2,
     pending: [],
     winners: [],
   };

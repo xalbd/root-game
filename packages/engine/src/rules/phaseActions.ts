@@ -20,7 +20,9 @@ function usable(g: Game, seat: Seat, when: When): Usable[] {
 }
 const mustUse = (g: Game, seat: Seat): Usable[] =>
   usable(g, seat, ['start']).filter(({ self }) =>
-    sourcesOf(g, seat).some((x) => x.self.card === self.card && x.hooks.phaseAction?.must),
+    sourcesOf(g, seat).some(
+      (x) => x.self.card === self.card && x.self.landmark === self.landmark && x.hooks.phaseAction?.must,
+    ),
   );
 const phaseOptions = (g: Game, seat: Seat, when: When): Option[] => usable(g, seat, when).flatMap(ownOptions);
 

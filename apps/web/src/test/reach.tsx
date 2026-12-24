@@ -346,3 +346,16 @@ function playAndFind(factions: string[], games: number, focus?: Focus): number {
   expect(lost).toEqual([]);
   return found.size;
 }
+
+/** The same for what only landmarks bring: placing them, and what they offer (Law 24). */
+export const testLandmarks = (tables: [string[], string[]][]) =>
+  test.each(tables)(
+    'every kind of choice that %s bring can be made on the table by %s',
+    (from, factions) => {
+      const isAsked = (d: Decision, o: Option) =>
+        d.kind === 'landmark.place' || from.some((id) => o.action.startsWith(`use:${id}`));
+      const landmarks = { count: 2 as const, from };
+      expect(playAndFind(factions, 2, { table: { landmarks }, isAsked })).toBeGreaterThan(2);
+    },
+    300_000,
+  );

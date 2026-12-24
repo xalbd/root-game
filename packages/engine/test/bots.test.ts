@@ -101,6 +101,12 @@ test('random players finish every game, and nothing is lost, leaked or stuck on 
     // For the maps of the expansions.
     'ferryMoved',
     'pathOpened',
+    // For landmarks.
+    'landmarksDealt',
+    'landmarkPlaced',
+    'marketStocked',
+    'marketSwapped',
+    'warriorsReturned',
   ];
   expect([...EVENTS].filter((e) => !events.has(e) && !rare.includes(e))).toEqual([]);
 }, 180_000);
@@ -131,6 +137,10 @@ const EVENTS = new Set(
     hitsCounted: 0,
     itemMoved: 0,
     itemsChanged: 0,
+    landmarkPlaced: 0,
+    landmarksDealt: 0,
+    marketStocked: 0,
+    marketSwapped: 0,
     pathOpened: 0,
     pawnPlaced: 0,
     phaseStarted: 0,
@@ -149,6 +159,7 @@ const EVENTS = new Set(
     warriorsBoxed: 0,
     warriorsCamped: 0,
     warriorsKept: 0,
+    warriorsReturned: 0,
   } satisfies Record<GameEvent['type'], 0>),
 );
 

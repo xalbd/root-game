@@ -5,12 +5,15 @@ export function TableThing({
   sheet,
   name,
   button,
+  label,
   picture,
   children,
 }: {
   sheet: string;
   name: string;
   button: string;
+  /** For the button, where its text says too little by itself. */
+  label?: string | undefined;
   picture: ReactNode;
   /** The sheet, with the id `sheet`. */
   children: ReactNode;
@@ -19,7 +22,7 @@ export function TableThing({
     <div className="flex items-center gap-3">
       <span className="grid w-18 shrink-0 justify-items-center">{picture}</span>
       <h3 className="min-w-0 flex-1 leading-tight font-semibold">{name}</h3>
-      <button type="button" className="btn" popoverTarget={sheet}>
+      <button type="button" className="btn" aria-label={label} popoverTarget={sheet}>
         {button}
       </button>
       {children}

@@ -72,6 +72,7 @@ export function Supplies({ view, low }: { view: PlayerView; low: boolean }) {
             item={item}
             start={start}
             left={view.itemSupply.filter((x) => x.item === item).length}
+            isForged={view.forge?.includes(item) ?? false}
           />
         ))}
       </ul>
@@ -184,10 +185,20 @@ function Pile({
 }
 
 /** One picture for each that is left, over a faint one for each that is gone. */
-function Items({ item, start, left }: { item: Item; start: number; left: number }) {
+function Items({
+  item,
+  start,
+  left,
+  isForged,
+}: {
+  item: Item;
+  start: number;
+  left: number;
+  isForged: boolean;
+}) {
   return (
     <li
-      title={`${itemName(item)}: ${left} left to craft`}
+      title={`${itemName(item)}: ${left} left to craft${isForged ? ' at the Legendary Forge' : ''}`}
       data-zone={supplyOf(item)}
       className="relative h-9 w-9.5"
     >
@@ -203,6 +214,7 @@ function Items({ item, start, left }: { item: Item; start: number; left: number 
       ))}
       <span className="sr-only">
         {itemName(item)}: {count(left, 'left', 'left')}
+        {isForged && ', at the Legendary Forge'}
       </span>
     </li>
   );

@@ -6,6 +6,7 @@ import type {
   ItemPiece,
   ItemZone,
   Json,
+  LandmarkId,
   Location,
   Phase,
   PieceGroup,
@@ -73,8 +74,17 @@ export type GameEvent =
   | { type: 'ferryMoved'; to: ClearingId; key: string }
   /** Law 25.4.3. */
   | { type: 'pathOpened'; seat: Seat; path: string; key: string }
+  /** In the order in which they are placed. The pieces that the map itself has are taken off it (Law 19.5). */
+  | { type: 'landmarksDealt'; dealt: LandmarkId[] }
+  /** Law 19.5.3. */
+  | { type: 'landmarkPlaced'; seat: Seat; landmark: LandmarkId; at: ClearingId }
+  /** Cards from the deck, face down next to the Black Market. Nobody has seen them. */
+  | { type: 'marketStocked'; cards: CardId[] }
+  | { type: 'marketSwapped'; seat: Seat; slot: number; gives: CardId; takes: CardId }
+  /** The warriors of one removal are back on the map, so nothing else can bring them there. */
+  | { type: 'warriorsReturned'; seat: Seat; removal: number }
   /** Everything removed at the same moment (Law 1.5.4). */
-  | { type: 'piecesRemoved'; cause: RemovalCause; pieces: RemovedGroup[] }
+  | { type: 'piecesRemoved'; cause: RemovalCause; pieces: RemovedGroup[]; fromTreetop?: Seat }
   | { type: 'pawnPlaced'; seat: Seat; at: Location }
   /** From the supply onto the faction board, or back if `count` is negative. */
   | { type: 'warriorsBoxed'; seat: Seat; count: number }
@@ -128,7 +138,15 @@ export type GameEvent =
   | { type: 'faction'; seat: Seat; event: FactionEvent };
 
 type Redacted =
-  'cardMoved' | 'deckShuffled' | 'pileFilled' | 'pileShuffled' | 'handShown' | 'ruinsFilled' | 'faction';
+  | 'marketStocked'
+  | 'marketSwapped'
+  | 'cardMoved'
+  | 'deckShuffled'
+  | 'pileFilled'
+  | 'pileShuffled'
+  | 'handShown'
+  | 'ruinsFilled'
+  | 'faction';
 /** What one viewer is told. A hidden card appears as `null`. */
 export type PublicEvent =
   | Exclude<GameEvent, { type: Redacted }>
@@ -136,6 +154,8 @@ export type PublicEvent =
   | { type: 'deckShuffled'; keepsDiscard?: true }
   | { type: 'pileFilled'; seat: Seat; pile: string; count: number; cards: CardId[] | null }
   | { type: 'pileShuffled'; seat: Seat; pile: string }
+  | { type: 'marketStocked'; count: number }
+  | { type: 'marketSwapped'; seat: Seat; slot: number; gives: CardId | null; takes: CardId | null }
   | { type: 'handShown'; seat: Seat; to: Seat; count: number; cards: CardId[] | null }
   | { type: 'ruinsFilled' }
   /** `event` is what the faction's module lets this viewer see. */

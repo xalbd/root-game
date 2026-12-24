@@ -52,7 +52,8 @@ function placesFor(o: Option, { thing, from }: Grab, holder: Seat): Spot[] {
     if (o.action === 'craft') return [seatSpot(holder)];
     const { to } = o;
     if (!to) return o.from?.at === 'supply' ? [MAP] : [];
-    if (to.at === 'clearing' || to.at === 'forest' || to.at === 'discard') return [thingOf(to)];
+    if (to.at === 'clearing' || to.at === 'forest' || to.at === 'discard' || to.at === 'market')
+      return [thingOf(to)];
     if (to.at === 'pile') return [thingOf(to), seatSpot(to.seat)];
     return 'seat' in to ? [seatSpot(to.seat)] : [];
   }

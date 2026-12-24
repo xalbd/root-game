@@ -120,7 +120,9 @@ export type Place =
   | { at: 'deck' }
   | { at: 'discard' }
   | { at: 'pond' }
-  | { at: 'available' };
+  | { at: 'available' }
+  /** One of the cards next to the Black Market. */
+  | { at: 'market'; slot: number };
 
 /** An action the player might expect but can't take now, and why. */
 export interface Unavailable {

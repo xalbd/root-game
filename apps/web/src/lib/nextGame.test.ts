@@ -55,15 +55,18 @@ test('whoever opens the next room brings the bots, one after another', async () 
   expect(added()).toHaveLength(2);
 });
 
-test('they play on the same map and with the same deck again', async () => {
+test('they play on the same map again, with the same deck and landmarks', async () => {
   const { map, deckId } = over;
-  Object.assign(over, { map: 'lake', deckId: 'exiles' });
+  const landmarks = { count: 1, from: ['tower'] };
+  Object.assign(over, { map: 'lake', deckId: 'exiles', landmarks });
   await goOnTo(NEW);
-  Object.assign(over, { map, deckId });
+  Object.assign(over, { map, deckId, landmarks: undefined });
   const last = () => FakeSocket.last.sent.map((m) => JSON.parse(m)).at(-1);
   expect(last()).toEqual({ type: 'chooseMap', map: 'lake' });
   FakeSocket.last.receive({ ...lobby, map: 'lake' });
   expect(last()).toEqual({ type: 'chooseDeck', deck: 'exiles' });
+  FakeSocket.last.receive({ ...lobby, map: 'lake', deckId: 'exiles' });
+  expect(last()).toEqual({ type: 'chooseLandmarks', ...landmarks });
 });
 
 test('nobody brings them to the room of somebody else', async () => {

@@ -124,4 +124,12 @@ test('a piece that is replaced where it stands is named with its owner, and goes
   );
   const choices = converts.map((o): Choice => ({ picks: { subject: `warrior:${o.target}` }, options: [o] }));
   expect(question('subject', {}, choices, 'Convert', names)).toBe('Convert whose warrior?');
+  // The name of a card is no verb.
+  const orders = converts.map(
+    (o): Choice => ({
+      picks: { subject: `warrior:${o.target}` },
+      options: [{ ...o, action: 'use:false-orders-fox-1' }],
+    }),
+  );
+  expect(question('subject', {}, orders, 'False Orders', names)).toBe('False Orders: whose warriors?');
 });

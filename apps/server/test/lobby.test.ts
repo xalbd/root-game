@@ -293,13 +293,20 @@ test('any player can choose the map and the deck, which are kept and played with
   expect(await bob.error()).toMatchObject({ detail: 'no-such-deck' });
   bob.send({ type: 'chooseDeck', deck: 'exiles' });
   await watcher.state((s) => s.deckId === 'exiles');
+  bob.send({ type: 'chooseLandmarks', count: 1, from: ['tower', 'atlantis'] });
+  expect(await bob.error()).toMatchObject({ detail: 'no-such-landmarks' });
+  bob.send({ type: 'chooseLandmarks', count: 2, from: ['tower'] });
+  expect(await bob.error()).toMatchObject({ detail: 'no-such-landmarks' });
+  const landmarks = { count: 1, from: ['ferry', 'rabbittown'] } as const;
+  bob.send({ type: 'chooseLandmarks', count: 1, from: ['rabbittown', 'ferry'] });
+  await watcher.state((s) => s.landmarks?.count === 1);
   await evictDurableObject(stubOf(code));
-  expect((await Tab.enter(code)).latest).toMatchObject({ map: 'marsh', deckId: 'exiles' });
+  expect((await Tab.enter(code)).latest).toMatchObject({ map: 'marsh', deckId: 'exiles', landmarks });
 
   await ann.state((s) => s.players.every((p) => p.faction !== null));
   ann.send({ type: 'start' });
-  const { view, map, deckId } = await ann.state((s) => s.status === 'playing');
-  expect([map, deckId]).toEqual(['marsh', 'exiles']);
+  const { view, map, deckId, landmarks: dealt } = await ann.state((s) => s.status === 'playing');
+  expect([map, deckId, dealt]).toEqual(['marsh', 'exiles', landmarks]);
   expect(view).toMatchObject({
     mapId: 'marsh',
     terrain: { flooded: [expect.any(String), expect.any(String), expect.any(String)] },
