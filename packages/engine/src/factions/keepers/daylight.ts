@@ -15,7 +15,11 @@ import { relicsAt, say } from './state.ts';
 /** The column it is, and whether they can still craft, which comes before it all (Law 15.5.1). */
 type Day = { index: number; isFresh: boolean };
 const DAWN: Day = { index: 0, isFresh: true };
-const TITLES: Record<Slot, string> = { move: 'Move', delve: 'Battle then delve', recover: 'Move or recover' };
+const TITLES: Record<Slot, string> = {
+  move: 'Move',
+  delve: 'Battle, then delve,',
+  recover: 'Move or recover',
+};
 const LAW: Record<Slot, string> = { move: '15.5.2.1', delve: '15.5.2.2', recover: '15.5.2.3' };
 
 /** The column that acts now, for everyone to see. Null outside the seat's own Daylight. */
@@ -44,7 +48,7 @@ export const daylight: FrameHandler = {
     if (options.length === 0 && handOf(c, seat).length === 0) return go();
     const prompt =
       helpers.length > 0
-        ? `${TITLES[slot]} (${helpers.length} left).`
+        ? `${TITLES[slot]} once for each card in this column. ${helpers.length} left.`
         : 'Your Retinue has nothing left to do.';
     c.ask({
       seat,
@@ -56,7 +60,9 @@ export const daylight: FrameHandler = {
         {
           id: 'end',
           action: 'end',
-          label: next ? `Go on to ${TITLES[next].toLowerCase()}` : 'Go to Evening',
+          label: next
+            ? `Go on to ${next === 'delve' ? 'battle and delve' : 'move or recover'}`
+            : 'Go to Evening',
         },
       ],
       unavailable,

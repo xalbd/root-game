@@ -222,7 +222,7 @@ const TASTE: [RegExp, number][] = [
   [/^Complete a quest/, 2],
   [/^Explore/, 3],
   [/^Spread sympathy/, 3],
-  [/^(Craft no more|Do no more|Rally or reconcile|Reconcile none)/, 20],
+  [/^(Craft no more|Do no more|Reconcile none)/, 20],
   [/^Craft/, 3],
   [/^(Place a Peaceful enclave|Integrate|Rally)/, 3],
   [/^(Reconcile|Provoke)/, 8],

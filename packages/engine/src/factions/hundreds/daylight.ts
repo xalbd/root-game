@@ -62,8 +62,9 @@ export const daylight: FrameHandler = {
     // Anything else would tell the others about dominance cards.
     if (options.length === 0 && handOf(c, seat).length === 0)
       return isLast ? c.pop() : c.goto('act', { index: 1, used: 0 } satisfies Day);
-    const what = step === 'command' ? 'Command the Hundreds' : 'Advance your warlord';
-    const prompt = left > 0 ? `${what} (${left} left).` : 'You have no actions left.';
+    const what =
+      step === 'command' ? 'Command: move, battle or build' : 'Advance your warlord: move, then battle';
+    const prompt = left > 0 ? `${what}. ${left} left.` : 'You have no actions left.';
     c.ask({
       seat,
       kind: 'turn.action',

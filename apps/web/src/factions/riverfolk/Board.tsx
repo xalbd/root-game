@@ -35,6 +35,7 @@ export function RiverfolkBoard({ seat, others, phase, willDraw, onCard }: PanelP
               </>
             )}
           </span>
+          <MoveOn isTurn={phase === 'birdsong'} />
         </Phase>
         <Phase phase="daylight" now={phase} aside="a fund for each">
           <Row>
@@ -57,7 +58,7 @@ export function RiverfolkBoard({ seat, others, phase, willDraw, onCard }: PanelP
             <span className="flex-1">
               <DrawAndKeep {...{ seat, draw: 0, willDraw }} />, set costs
             </span>
-            <MoveOn idle="End turn" isTurn={phase !== null} />
+            <MoveOn idle="End turn" isTurn={phase !== null && phase !== 'birdsong'} />
           </span>
         </Phase>
       </div>
