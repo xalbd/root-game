@@ -26,11 +26,16 @@ export interface Wooden {
   fills: string;
 }
 
+export interface Painted {
+  d: string;
+  fill: string;
+}
+
 export interface PieceLook {
   one: string;
   many: string;
-  /** In a 24 by 24 box, filled, with holes by the even-odd rule. */
-  icon: string;
+  /** In a 24 by 24 box, filled, with holes by the even-odd rule. In parts, where it is printed in colours. */
+  icon: string | readonly Painted[];
   /** Drawn on top of it, in the middle, for a piece that belongs to a suit. */
   suit?: Suit;
   /** The action that a card put down on it is for. */

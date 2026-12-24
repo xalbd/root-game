@@ -3,7 +3,7 @@ import { expect, test } from 'vitest';
 import { LEADERS } from '../factions/eyrie/words.ts';
 import { factionUi } from '../factions/index.ts';
 import { vagabondGame } from '../test/fixtures.ts';
-import { backArt, cardArt, headsArt, itemArt, portraitArt, stripArt } from './art.ts';
+import { backArt, cardArt, cardBackArt, headsArt, itemArt, portraitArt, stripArt } from './art.ts';
 import { ITEMS_IN_TEXT } from './names.ts';
 
 test('there is a picture of every card, quest, leader, character, item and faction board, and no other', () => {
@@ -17,6 +17,7 @@ test('there is a picture of every card, quest, leader, character, item and facti
     ...(Object.keys(ITEMS_IN_TEXT) as (keyof typeof ITEMS_IN_TEXT)[]).map(itemArt),
     ...OFFERED_FACTIONS.flatMap((id) => [stripArt(id), headsArt(id), portraitArt(id)]),
     ...OFFERED_FACTIONS.filter((id) => factionUi(id).hasBack).map(backArt),
+    cardBackArt,
     // In styles.css.
     ...['birdsong', 'daylight', 'evening'].map((phase) => `/art/phases/${phase}.webp`),
   ];

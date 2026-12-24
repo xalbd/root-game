@@ -7,7 +7,8 @@ is about things for sale and doesn't mention apps.
 | Folder | From | Names |
 |---|---|---|
 | `cards` | [LederCards/cards](https://github.com/LederCards/cards), `content/card-images/root/en-US` | Card id without the number of the copy, quest id, leader or character |
-| `items` | The same, `content/card-symbols/root` | Item |
+| `cards/back` | [Their photo](https://ledergames.com/products/root-a-game-of-woodland-might-and-right) of the Marquise's board, straightened | |
+| `items` | [LederCards/cards](https://github.com/LederCards/cards), `content/card-symbols/root` | Item |
 | `boards` | [Learning to Play Root](https://ledergames.com/cdn/shop/files/Root_Base_Learn_to_Play_web_Oct_15_2020.pdf), headings of pages 10, 12, 14 and 17 | Faction, whole or only the animals (`-heads`) |
 | `boards`, `-back` | The same, the pictures of the boards on pages 7, 12 and 15. It has none of the Vagabond's | Faction |
 | `figures` | The same, pages 9, 16 and 20, and the cat from page 4 of [Walking through Root](https://ledergames.com/cdn/shop/files/Root_Base_Walking_Through_Root_web_Oct_15_2020.pdf) | Faction |

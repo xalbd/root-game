@@ -91,7 +91,7 @@ the second garden), from haunt-roll-fail.
 
 **Cards use the official text.** Where Leder Games has published artwork in its two repositories, we use it: cards, quests,
 leaders, Vagabond characters, items and faction figures ([details](../apps/web/public/art/README.md)). The animals along the
-top of the faction boards are from the headings of their booklet "Learning to Play". They have no map or building artwork, so the map, wooden warriors, buildings, tokens and suit icons are our own drawings, after photos of the real ones. The artwork has no open licence, so
+top of the faction boards are from the headings of their booklet "Learning to Play". The back of the cards is from Leder's photo of the Marquise's board. They have no map or building artwork, so the map, wooden warriors, buildings, tokens and suit icons are our own drawings, after photos of the real ones. The artwork has no open licence, so
 the game stays private, unofficial, free and out of search engines, credits it, and drops it if Leder Games asks.
 
 ### Our rulings
