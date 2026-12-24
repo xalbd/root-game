@@ -10,8 +10,9 @@ import type { Names } from '../lib/names.ts';
 import type { Changes } from '../lib/recap.ts';
 import { useRoom } from '../lib/store.ts';
 import { campsIn, forestGround, type Layout, layoutFor, line, wayBetween } from './boardGeometry.ts';
-import { campsRoom } from './Camps.tsx';
+import { campsRoom, othersIn } from './Camps.tsx';
 import { Clearing } from './Clearing.tsx';
+import { pawnSpot } from './campRoom.ts';
 import { Forest } from './Forest.tsx';
 import { HitPieces } from './HitPieces.tsx';
 import { Landmarks } from './Landmarks.tsx';
@@ -144,6 +145,7 @@ export function Board({
             at={layout.forest(forest)}
             ground={forest.ground}
             room={rooms.get(forest.id) ?? null}
+            pawnsAt={pawnSpot(map, layout, forest.id, othersIn(view, forest.id))}
             {...{ view, names, marks, onThing }}
           />
         ))}

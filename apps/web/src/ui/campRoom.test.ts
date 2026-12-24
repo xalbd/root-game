@@ -10,7 +10,7 @@ import {
   TOWER,
   towerSpot,
 } from './boardGeometry.ts';
-import { CAMP_FIGURE, campRoom } from './campRoom.ts';
+import { CAMP_FIGURE, campRoom, pawnSpot } from './campRoom.ts';
 
 test.each(MAPS)('camps on the $name map are clear of clearings, shields, signs and the Tower', (map) => {
   const layout = layoutFor(map, false);
@@ -33,5 +33,18 @@ test.each(MAPS)('camps on the $name map are clear of clearings, shields, signs a
         expect
           .soft(roomAt({ x: at.x + x + spot.x, y: at.y + y + spot.y }), `${figures} in ${forest.id}`)
           .toBeGreaterThan(CAMP_FIGURE - 5.5);
+    }
+});
+
+test.each(MAPS)('a pawn beside relics on the $name map is in sight', (map) => {
+  const layout = layoutFor(map, false);
+  for (const forest of map.forests)
+    for (const tokens of [[{ count: 1 }], [{ count: 1 }, { count: 1 }]]) {
+      const [at, spot] = [layout.forest(forest), pawnSpot(map, layout, forest.id, { tokens, pawns: 1 })];
+      const p = { x: at.x + spot.x, y: at.y + spot.y };
+      for (const c of map.clearings)
+        expect
+          .soft(distanceToClearing(p, layout.at(c.id)), `${tokens.length} in ${forest.id}`)
+          .toBeGreaterThan(12);
     }
 });

@@ -1,7 +1,6 @@
 import type { MapInfo } from '@root/engine';
 import {
   CLEARING,
-  FIGURE,
   forestGround,
   forestTokenSpots,
   isInside,
@@ -60,6 +59,64 @@ const shared = (a: Box, b: Box) =>
   Math.max(0, (a.width + b.width) / 2 - Math.abs(a.x - b.x)) *
   Math.max(0, (a.height + b.height) / 2 - Math.abs(a.y - b.y));
 
+/** What nobody in a forest should stand on or under. */
+const obstacles = (map: MapInfo, layout: Layout): Box[] => [
+  ...map.clearings.map((c) => {
+    const { x, y } = layout.at(c.id);
+    const [above, below] = [LABEL_HEIGHT / 2, TAG];
+    return {
+      x,
+      y: y + (below - above) / 2,
+      width: CLEARING.width,
+      height: CLEARING.height + above + below,
+    };
+  }),
+  ...map.clearings.map((c) => {
+    const { x, y } = layout.at(c.id);
+    return { ...RULER, x: x + RULER.x, y: y + RULER.y };
+  }),
+  ...(map.tower ? [{ ...TOWER, ...towerSpot(layout.at(map.tower)) }] : []),
+  ...(map.bends ? [] : (map.closed ?? [])).map(([a, b]) => ({
+    ...signSpot(layout.at(a), layout.at(b)),
+    width: 2 * SIGN,
+    height: 2 * SIGN,
+  })),
+  ...(layout.width < SUPPLY.minWidth
+    ? []
+    : [{ ...SUPPLY, x: layout.supply.x + SUPPLY.width / 2, y: layout.supply.y + SUPPLY.height / 2 }]),
+];
+/** Of a pawn, and to the next one. */
+const PAWN = { width: 44, height: 48 };
+/** Where the pawns in a forest stand, from its letter: above its tokens, or beside or below them where a clearing is in the way. */
+export function pawnSpot(
+  map: MapInfo,
+  layout: Layout,
+  id: string,
+  { tokens, pawns }: { tokens: { count: number }[]; pawns: number },
+): Point {
+  const forest = map.forests.find((f) => f.id === id);
+  const spots = forestTokenSpots(tokens);
+  if (!forest || spots.length === 0) return { x: 0, y: 0 };
+  const letter = layout.forest(forest);
+  const taken = obstacles(map, layout);
+  const [xs, ys] = [spots.map((p) => p.x), spots.map((p) => p.y)];
+  const [left, right, top, bottom] = [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)];
+  const [aside, numbers] = [(TOKEN + pawns * PAWN.width) / 2 + 2, tokens.some((t) => t.count > 1) ? 23 : 0];
+  const away = (TOKEN + PAWN.height) / 2 + 2;
+  const places = [
+    { x: 0, y: top - away },
+    { x: right + aside + numbers, y: (top + bottom) / 2 },
+    { x: left - aside, y: (top + bottom) / 2 },
+    { x: 0, y: bottom + away },
+  ];
+  const hidden = ({ x, y }: Point) => {
+    const box = { x: letter.x + x, y: letter.y + y, width: pawns * PAWN.width, height: PAWN.height };
+    // A corner under something does no harm.
+    return Math.max(0, taken.reduce((sum, other) => sum + shared(box, other), 0) - 60);
+  };
+  return places.reduce((best, p) => (hidden(p) < hidden(best) ? p : best));
+}
+
 /** Where so many figures have the most room, from the letter of the forest: clear of clearings, tokens and pawns. */
 export function campRoom(
   map: MapInfo,
@@ -71,37 +128,18 @@ export function campRoom(
   if (!forest) return rowsOf(figures, 3);
   const letter = layout.forest(forest);
   const ground = forestGround(map, layout, id);
+  const pawn = pawnSpot(map, layout, id, { tokens, pawns });
   const taken: Box[] = [
-    ...map.clearings.map((c) => {
-      const { x, y } = layout.at(c.id);
-      const [above, below] = [LABEL_HEIGHT / 2, TAG];
-      return {
-        x,
-        y: y + (below - above) / 2,
-        width: CLEARING.width,
-        height: CLEARING.height + above + below,
-      };
-    }),
-    ...map.clearings.map((c) => {
-      const { x, y } = layout.at(c.id);
-      return { ...RULER, x: x + RULER.x, y: y + RULER.y };
-    }),
-    ...(map.tower ? [{ ...TOWER, ...towerSpot(layout.at(map.tower)) }] : []),
-    ...(map.bends ? [] : (map.closed ?? [])).map(([a, b]) => ({
-      ...signSpot(layout.at(a), layout.at(b)),
-      width: 2 * SIGN,
-      height: 2 * SIGN,
-    })),
-    ...(layout.width < SUPPLY.minWidth
-      ? []
-      : [{ ...SUPPLY, x: layout.supply.x + SUPPLY.width / 2, y: layout.supply.y + SUPPLY.height / 2 }]),
+    ...obstacles(map, layout),
     ...forestTokenSpots(tokens).map(({ x, y }) => ({
       x: letter.x + x,
       y: letter.y + y,
       width: TOKEN + 6,
       height: TOKEN + 4,
     })),
-    ...(pawns > 0 ? [{ ...letter, width: pawns * 2 * FIGURE, height: 2 * FIGURE }] : []),
+    ...(pawns > 0
+      ? [{ x: letter.x + pawn.x, y: letter.y + pawn.y, width: pawns * PAWN.width, height: PAWN.height }]
+      : []),
   ];
   const badness = (box: Box) => {
     const [w, h] = [box.width / 2 - 8, box.height / 2 - 8];

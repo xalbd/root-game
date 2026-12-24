@@ -19,15 +19,15 @@ interface Props {
   view: PlayerView;
   /** Where warriors camp, if there are any. */
   room: CampRoom | null;
+  /** Where pawns stand, from its letter. */
+  pawnsAt: Point;
   names: Names;
   marks: Marks;
   onThing: (thing: Thing) => void;
 }
 
-/** From the pawns down to the tokens, if there are both. */
-const PAWNS_ABOVE = 46;
 /** Pawns and tokens in a forest, and an edge round all of the forest if it can be chosen. */
-export function Forest({ id, at, ground, view, room, names, marks, onThing }: Props) {
+export function Forest({ id, at, ground, view, room, pawnsAt, names, marks, onThing }: Props) {
   const thing = `forest:${id}`;
   const pawns = view.seats.filter(({ seat }) => {
     const place = view.pawns[seat];
@@ -72,10 +72,7 @@ export function Forest({ id, at, ground, view, room, names, marks, onThing }: Pr
       ? [<ForestLetter key="letter" id={id} first={letterAt ?? undefined} legal={marks.legal.has(thing)} />]
       : []),
     ...pawns.map(({ seat, faction }, i) => (
-      <g
-        key={seat}
-        transform={`translate(${(i - (pawns.length - 1) / 2) * 48} ${(spots[0]?.y ?? PAWNS_ABOVE) - PAWNS_ABOVE})`}
-      >
+      <g key={seat} transform={`translate(${pawnsAt.x + (i - (pawns.length - 1) / 2) * 48} ${pawnsAt.y})`}>
         <MovablePawn {...{ seat, faction }} at={thing} size={FIGURE} />
       </g>
     )),
