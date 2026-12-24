@@ -1,7 +1,15 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from './fixtures.ts';
 import type { Person } from './person.ts';
-import { change, choose, createRoom, startGameOfFour, untilActing, whoDecides } from './play.ts';
+import {
+  change,
+  choose,
+  createRoom,
+  startGameOfFour,
+  startGameWithCult,
+  untilActing,
+  whoDecides,
+} from './play.ts';
 
 /** A clearing's name starts with the one on the map, and says in words how many pieces the numbers on them stand for. */
 const isNumberOnPiece = (rule: string, html: string) =>
@@ -73,4 +81,18 @@ test('no known accessibility problem on any screen', async ({ meet }) => {
   if (await recap.isVisible()) await recap.getByRole('button', { name: 'Close' }).click();
   await cats.log.getByRole('button', { name: 'Look back' }).click();
   await expectAccessible(cats, 'looking back');
+});
+
+test('nor on the boards of the expansions', async ({ meet }) => {
+  test.setTimeout(150_000);
+  const { cats, lizards, players } = await startGameWithCult(meet);
+  await expectAccessible(lizards, 'table, Cult, first turns');
+  for (let i = 0; i < 40; i++) {
+    const next = await whoDecides(players);
+    await change(players, () => choose(next));
+  }
+  await expectAccessible(lizards, 'table, Cult');
+  await expectAccessible(cats, 'table with the Cult');
+  await cats.openBoard('Lia');
+  await expectAccessible(cats, 'details of the Cult');
 });

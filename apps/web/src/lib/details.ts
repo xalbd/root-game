@@ -5,7 +5,9 @@ import { create } from 'zustand';
 export type Detail =
   | { type: 'card'; card: CardId }
   | { type: 'seat'; seat: Seat }
-  | { type: 'pile'; pile: 'discard' | 'available' };
+  | { type: 'pile'; pile: 'discard' | 'available' }
+  /** One of a player's piles that lies open beside the map. */
+  | { type: 'pile'; pile: string; seat: Seat };
 
 interface Details {
   /** The last one is shown, and closing it goes back to the one before. */

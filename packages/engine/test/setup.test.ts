@@ -7,6 +7,8 @@ test.each([
   [['marquise', 'vagabond', 'alliance'], 18, 18, true],
   [['eyrie', 'vagabond', 'alliance'], 15, 18, false],
   [['marquise', 'eyrie', 'vagabond', 'alliance'], 25, 21, true],
+  [['marquise', 'eyrie', 'cult'], 19, 18, true],
+  [['eyrie', 'vagabond', 'alliance', 'cult'], 17, 21, false],
   [['marquise'], 10, 0, true],
 ])('law 5.2.1: %s have a reach of %i, and need %i', (factions, total, needed, enough) => {
   expect(reachCheck(factions)).toEqual({ total, needed, enough });

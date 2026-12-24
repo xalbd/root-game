@@ -1,19 +1,20 @@
 import { getCard } from '../../content/index.ts';
-import type { Ctx, FrameHandler } from '../../core/module.ts';
+import type { FrameHandler, Game } from '../../core/module.ts';
 import type { Seat, Suit } from '../../core/types.ts';
 import { discard } from '../../rules/cards.ts';
 import { sharedActions, takeShared } from '../../rules/phaseActions.ts';
 import { together } from '../choices.ts';
 import { SUITS } from './board.ts';
 import { acolytesOf, conspiracies, refusedConspiracies, takeConspiracy } from './conspiracies.ts';
-import { LOST_SOULS, ownOf, pileOf, zoneOf } from './state.ts';
+import { LOST_SOULS, type Own, ownOf, pileOf, zoneOf } from './state.ts';
 
 /** Law 10.4. */
 export const birdsong: FrameHandler = {
   enter(c, f) {
     const { seat } = c.s.turn;
     if (f.step === 'start') {
-      adjustOutcast(c, seat);
+      const { outcast, hated } = nextOutcast(c, seat);
+      if (outcast) c.emit({ type: 'faction', seat, event: { type: 'outcast', suit: outcast, hated } });
       for (const card of [...pileOf(c, seat, LOST_SOULS)]) discard(c, seat, card, zoneOf(seat, LOST_SOULS)); // 10.4.2
       return c.goto('conspire');
     }
@@ -38,13 +39,13 @@ export const birdsong: FrameHandler = {
   },
 };
 
-/** Law 10.4.1. Birds don't count. */
-function adjustOutcast(c: Ctx, seat: Seat) {
+/** Law 10.4.1: where the marker goes with the Lost Souls as they are now. Birds don't count. */
+export function nextOutcast(g: Game, seat: Seat): Own {
   const count = (suit: Suit) =>
-    pileOf(c, seat, LOST_SOULS).filter((card) => getCard(card).suit === suit).length;
+    pileOf(g, seat, LOST_SOULS).filter((card) => getCard(card).suit === suit).length;
   const most = Math.max(...SUITS.map(count));
   const leading = SUITS.filter((suit) => count(suit) === most);
-  const { outcast } = ownOf(c, seat);
-  const suit = (leading.length === 1 ? leading[0] : outcast) as Suit;
-  c.emit({ type: 'faction', seat, event: { type: 'outcast', suit, hated: suit === outcast } });
+  const now = ownOf(g, seat).outcast;
+  const outcast = (leading.length === 1 ? leading[0] : now) ?? now;
+  return { outcast, hated: outcast === now };
 }

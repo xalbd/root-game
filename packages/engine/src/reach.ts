@@ -1,7 +1,7 @@
 import type { FactionId } from './core/types.ts';
 
 /** Law 5.2.1: how much each faction adds to the conflict on the map. */
-const REACH: Record<FactionId, number> = { marquise: 10, eyrie: 7, vagabond: 5, alliance: 3 };
+const REACH: Record<FactionId, number> = { marquise: 10, eyrie: 7, vagabond: 5, alliance: 3, cult: 2 };
 /** The least recommended total, by number of players. */
 const NEEDED: Record<number, number> = { 2: 17, 3: 18, 4: 21 };
 

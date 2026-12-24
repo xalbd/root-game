@@ -63,6 +63,7 @@ function titleOf(detail: Detail, names: Names): string {
     case 'seat':
       return names.seat(detail.seat);
     case 'pile':
+      if ('seat' in detail) return factionUi(names.faction(detail.seat)).piles[detail.pile] ?? detail.pile;
       return detail.pile === 'discard' ? 'Discard pile' : 'Dominance cards beside the map';
   }
 }
@@ -76,6 +77,16 @@ function Content({ detail, view, names }: { detail: Detail; view: PlayerView; na
       return card ? <CardFace card={card} /> : <p>There is nothing to read on this card.</p>;
     }
     case 'pile':
+      if ('seat' in detail) {
+        const { parts } = factionUi(names.faction(detail.seat));
+        const cards = view.seats[detail.seat]?.piles[detail.pile]?.cards ?? [];
+        return (
+          <>
+            <p className="text-muted">{parts?.[detail.pile]?.text}</p>
+            <Spread cards={cards.toReversed()} />
+          </>
+        );
+      }
       return (
         <>
           {detail.pile === 'available' && (

@@ -1,4 +1,4 @@
-import { applyIntent, type CardId, type GameState, type Json, type Param, type Session } from '@root/engine';
+import type { CardId, GameState, Session } from '@root/engine';
 import type { RoomState } from '@root/protocol';
 import { act as change, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
@@ -7,6 +7,7 @@ import { groupLog } from '../../lib/log.ts';
 import { deciding } from '../../lib/waiting.ts';
 import { FakeSocket } from '../../test/fakeSocket.ts';
 import { act, allianceGame, decisionOf, namesFor, publicLog, roomFor } from '../../test/fixtures.ts';
+import { playAtRandom } from '../../test/randomGame.ts';
 import { Room } from '../../ui/Room.tsx';
 
 /* The table with Ana as the Alliance, Ben as the Marquise and Cat as the Eyrie. */
@@ -309,24 +310,7 @@ describe('the log', () => {
   test('whole games have words for every decision and everything that happens', () => {
     const kinds = new Set<string>();
     for (let seed = 1; seed <= 6; seed++) {
-      let game = allianceGame([]);
-      const pick = dice(seed);
-      for (let i = 0; i < 500 && game.state.winners.length === 0; i++) {
-        const d = decisionOf(game);
-        kinds.add(d.kind);
-        const useful = d.options.filter((o) => !o.causesTurmoil && o.action !== 'end');
-        const choices = useful.length > 0 && pick(6) > 0 ? useful : d.options;
-        const option = choices[pick(choices.length)];
-        const param = anyParam(option?.param, pick);
-        const intent = {
-          decisionId: d.id,
-          optionId: option?.id ?? '',
-          ...(param === undefined ? {} : { param }),
-        };
-        const r = applyIntent(game, d.seat, intent);
-        if (!r.ok) throw new Error(`${option?.id}: ${r.error}`);
-        game = r.session;
-      }
+      const game = playAtRandom(allianceGame([]), seed, 500, (d) => kinds.add(d.kind));
       for (const viewer of [0, 1, null]) {
         expect(texts(game, viewer).filter((x) => /undefined|null|alliance|base-|\bc\d/.test(x))).toEqual([]);
       }
@@ -335,23 +319,3 @@ describe('the log', () => {
     for (const kind of kinds) expect(deciding(kind), kind).not.toBe('making a decision');
   });
 });
-
-function dice(seed: number) {
-  let x = seed;
-  return (sides: number) => {
-    x = (x * 48271) % 2147483647;
-    return x % sides;
-  };
-}
-function anyParam(p: Param | undefined, pick: (sides: number) => number): Json | undefined {
-  if (p?.type === 'count') return p.min + pick(p.max - p.min + 1);
-  if (p?.type === 'subset') return p.of.slice(0, p.size);
-  if (!p) return undefined;
-  let left = p.total;
-  const take = Object.entries(p.max).map(([key, max]) => {
-    const n = Math.min(left, max);
-    left -= n;
-    return [key, n] as const;
-  });
-  return Object.fromEntries(take.filter(([, n]) => n > 0));
-}

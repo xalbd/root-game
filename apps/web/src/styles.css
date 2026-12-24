@@ -39,6 +39,7 @@
   /* The lines on the printed green are so light that they need more of the plain colour over them. */
   --board-veil-green: 72%;
   --color-board-grey: #434d5a;
+  --color-board-yellow: #d2c44a;
   --color-track: light-dark(#e9d9b4, #3f3728);
   --color-track-space: light-dark(#fbf6e9, #3f3728);
   --color-track-ten: light-dark(#dcc794, #5a4d33);
@@ -55,23 +56,28 @@
   --color-player-blue: #1f5fbf;
   --color-player-green: #1f7a3d;
   --color-player-grey: #5d6470;
+  --color-player-yellow: #978f00;
   /* The same on wooden pieces, and on cardboard ones, with what is printed on those. */
   --color-wooden-orange: #f47a20;
   --color-wooden-blue: #2b74d8;
   --color-wooden-green: #62bd45;
   --color-wooden-grey: #b3b8c0;
+  --color-wooden-yellow: #e9da2c;
   --color-tile-orange: #c4521f;
   --color-tile-blue: #2351b5;
   --color-tile-green: #2f7a3c;
   --color-tile-grey: #dcdde6;
+  --color-tile-yellow: #efe05a;
   --color-on-tile-orange: #fff;
   --color-on-tile-blue: #fff;
   --color-on-tile-green: #fff;
   --color-on-tile-grey: #3b3d45;
+  --color-on-tile-yellow: #3f3b08;
   --color-on-orange: #201300;
   --color-on-blue: #ffffff;
   --color-on-green: #ffffff;
   --color-on-grey: #ffffff;
+  --color-on-yellow: #211e00;
 
   /* Whoever may win soon. Always with ink on it. */
   --color-near-win: #ffd24a;

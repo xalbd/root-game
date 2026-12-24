@@ -45,8 +45,11 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-const FACTIONS = ['marquise', 'eyrie', 'alliance', 'vagabond'];
-const GAMES = 2;
+/** Tables that together have every faction, and how many games they play. */
+const TABLES: [string[], number][] = [
+  [['marquise', 'eyrie', 'alliance', 'vagabond'], 2],
+  [['cult', 'marquise', 'alliance'], 2],
+];
 const STEPS = 500;
 /** How often each action of each kind of question is looked for. */
 const TIMES = 1;
@@ -185,51 +188,55 @@ function fill(d: Decision, o: Option): boolean {
   return sentOption(d) === o.id;
 }
 
-test('every kind of choice can be made on the table', () => {
-  const found = new Map<string, number>();
-  const lost: string[] = [];
-  const listed = new Set<string>();
-  for (let seed = 1; seed <= GAMES; seed++) {
-    const pick = dice(seed * 7919);
-    let game: Session = startSession(setUp(FACTIONS, [seed, 2, 3, 4]));
-    for (let i = 0; i < STEPS && game.state.winners.length === 0; i++) {
-      const d = any(game.state.pending, pick);
-      const byAction = Map.groupBy(d.options, (o) => o.action);
-      for (const [action, options] of byAction) {
-        const faction = game.state.seats[d.seat]?.faction;
-        const kind = `${faction} ${game.state.turn.phase} ${d.kind} ${action.startsWith('use:') ? 'use' : action}`;
-        const times = found.get(kind) ?? 0;
-        if (times >= TIMES) continue;
-        found.set(kind, times + 1);
-        const o = any(options, pick);
-        const room = roomFor(game, d.seat);
-        cleanup();
-        render(<Room code={room.code} />);
-        act(() => FakeSocket.last.accept());
-        FakeSocket.last.readyState = FakeSocket.OPEN;
-        act(() => FakeSocket.last.receive({ ...room, log: { from: 0, entries: PLAYING } }));
-        const question = [...document.querySelectorAll('[data-part=actions] fieldset .btn')].map(
-          (b) => b.textContent,
-        );
-        if (!isWayOut(action) && !isSpread(o.param) && question.length > 0 && question.includes(o.label))
-          listed.add(`${d.kind} ${action}`);
-        const only = d.options.length === 1 && isSpread(o.param);
-        const took = only && fill(d, o) ? 1 : find(d, o);
-        if (took === null) lost.push(`${kind}: ${o.id}`);
+test.each(TABLES)(
+  'every kind of choice can be made on the table by %s',
+  (factions, games) => {
+    const found = new Map<string, number>();
+    const lost: string[] = [];
+    const listed = new Set<string>();
+    for (let seed = 1; seed <= games; seed++) {
+      const pick = dice(seed * 7919);
+      let game: Session = startSession(setUp(factions, [seed, 2, 3, 4]));
+      for (let i = 0; i < STEPS && game.state.winners.length === 0; i++) {
+        const d = any(game.state.pending, pick);
+        const byAction = Map.groupBy(d.options, (o) => o.action);
+        for (const [action, options] of byAction) {
+          const faction = game.state.seats[d.seat]?.faction;
+          const kind = `${faction} ${game.state.turn.phase} ${d.kind} ${action.startsWith('use:') ? 'use' : action}`;
+          const times = found.get(kind) ?? 0;
+          if (times >= TIMES) continue;
+          found.set(kind, times + 1);
+          const o = any(options, pick);
+          const room = roomFor(game, d.seat);
+          cleanup();
+          render(<Room code={room.code} />);
+          act(() => FakeSocket.last.accept());
+          FakeSocket.last.readyState = FakeSocket.OPEN;
+          act(() => FakeSocket.last.receive({ ...room, log: { from: 0, entries: PLAYING } }));
+          const question = [...document.querySelectorAll('[data-part=actions] fieldset .btn')].map(
+            (b) => b.textContent,
+          );
+          if (!isWayOut(action) && !isSpread(o.param) && question.length > 0 && question.includes(o.label))
+            listed.add(`${d.kind} ${action}`);
+          const only = d.options.length === 1 && isSpread(o.param);
+          const took = only && fill(d, o) ? 1 : find(d, o);
+          if (took === null) lost.push(`${kind}: ${o.id}`);
+        }
+        const o = any(any([...byAction.values()], pick), pick);
+        const param = randomParam(o.param, pick);
+        const r = applyIntent(game, d.seat, {
+          decisionId: d.id,
+          optionId: o.id,
+          ...(param === undefined ? {} : { param }),
+        });
+        if (!r.ok) throw new Error(`${o.id}: ${r.error}`);
+        game = r.session;
       }
-      const o = any(any([...byAction.values()], pick), pick);
-      const param = randomParam(o.param, pick);
-      const r = applyIntent(game, d.seat, {
-        decisionId: d.id,
-        optionId: o.id,
-        ...(param === undefined ? {} : { param }),
-      });
-      if (!r.ok) throw new Error(`${o.id}: ${r.error}`);
-      game = r.session;
     }
-  }
-  expect(found.size).toBeGreaterThan(90);
-  // These have no place on the table, so each has a button.
-  expect([...listed].filter((x) => !/^(triggers\.|better-burrow-bank )/.test(x))).toEqual([]);
-  expect(lost).toEqual([]);
-}, 300_000);
+    expect(found.size).toBeGreaterThan(factions.length > 3 ? 90 : 60);
+    // These have no place on the table, so each has a button.
+    expect([...listed].filter((x) => !/^(triggers\.|better-burrow-bank )/.test(x))).toEqual([]);
+    expect(lost).toEqual([]);
+  },
+  300_000,
+);

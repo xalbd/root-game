@@ -2,6 +2,7 @@
 
 React, Tailwind and an SVG board. The server's `PlayerView` is the only source of truth.
 
+- Where discarded cards go depends on the factions (`discards` in `FactionUi`). Ask `lib/discards.ts`, never `to.zone === 'discard'`.
 - **No rules here.** `lib/choose.ts` turns clicks on buttons, clearings and cards, and drops, into one of the options the engine
   offered. If something can't be done, show the engine's reason.
 - Anything others see about a decision depends only on its public `kind`. A new kind needs words in its faction's
@@ -97,12 +98,12 @@ React, Tailwind and an SVG board. The server's `PlayerView` is the only source o
 Shared code never names a faction. It asks `factions/index.ts`, which lists one `FactionUi` per folder:
 
 1. Make `factions/<id>/` with a `FactionUi` (see `factions/types.ts`): name, colour, figure, wooden piece, what its board is printed on (`hasBack` with a picture in `public/art/boards`, or a `motif`), pieces, words for its
-   decisions and actions, and `sentence` for its own log events. The order of `actions` is the order of the buttons.
+   decisions and actions, `intoPile` for cards that aren't simply added to a pile, and `sentence` for its own log events. The order of `actions` is the order of the buttons.
 2. Add a `Strip` for the panel that is always open, and `Details` for the rest. In the `Strip`, use `SupplyPiece` and
    `SupplyFact` for pieces in the supply, so that they can be dragged onto the map. Both read the summary type that the
    engine exports. A faction whose items are more than crafted ones sets `usesItems` and shows them with
    `ui/HeldItems.tsx`.
-3. Add its id to `OFFERED_FACTIONS` in the engine. The lobby and the server follow.
+3. Add its id to `OFFERED_FACTIONS` in the engine, and its reach to `reach.ts`. The lobby and the server follow. Add it to a table in `ui/reach.test.tsx` and its Law chapter to `lib/basics.test.ts`.
 
 4. Add a `Board` for the player's own faction, 830 by 200 pixels, from the parts in `ui/board/`: `Phase`, `BoardAction` for
    whatever is printed as an action (with `step` where the printed board numbers it, what it does goes into the faction's `explains.ts`), `BoardPiece`, `BoardItem` for the items a player holds, `TrackSpace`, `CraftedBox`,
@@ -131,6 +132,6 @@ Shared code never names a faction. It asks `factions/index.ts`, which lists one 
 - The board repeats some of the buttons in the actions panel. Tests find the panel's with `button()`, which leaves out
   whatever is in `data-board` or `data-on-the-spot`.
 - Buttons outside the actions panel that change the question need `data-asks` around them, or keyboard users lose their place.
-- `test/fixtures.ts` has `realGame` (Marquise and Eyrie, set up), `allianceGame` (those two and the
+- `test/randomGame.ts` plays on by chance. `test/fixtures.ts` has `realGame` (Marquise and Eyrie, set up), `allianceGame` (those two and the
   Alliance, which goes first), `vagabondGame` (the same with the Vagabond) and `newGame` (simple factions that nobody is offered).
 - The text is in Inter, shipped with the app. The table is laid out for its widths, so never rely on a font of the computer.

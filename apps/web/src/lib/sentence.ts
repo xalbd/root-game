@@ -1,5 +1,6 @@
 import type { Hits, ItemZone, Location, PublicEvent, Seat, Zone } from '@root/engine';
 import { factionUi } from '../factions/index.ts';
+import { isDiscarded, isDiscardPile } from './discards.ts';
 import { count, ITEMS_IN_TEXT, join, type Names, upper, warriors } from './names.ts';
 
 type Of<T extends PublicEvent['type']> = Extract<PublicEvent, { type: T }>;
@@ -136,8 +137,10 @@ function moveSentence({ actor, from, to, pieces: moved }: Of<'piecesMoved'>, nam
 }
 
 /** What was paid for a piece comes before it in the rules, but whoever reads wants to know first what was done. */
-function costsLast(events: PublicEvent[]): PublicEvent[] {
+function costsLast(events: PublicEvent[], names: Names): PublicEvent[] {
   const sorted: PublicEvent[] = [];
+  const isCost = (e: PublicEvent) =>
+    isFromPile(e, names) || (e.type === 'piecesRemoved' && e.cause === 'cost');
   for (let i = 0; i < events.length; ) {
     const paid = countWhile(events, i, isCost);
     const placed = paid > 0 ? countWhile(events, i + paid, (e) => e.type === 'piecesPlaced') : 0;
@@ -148,7 +151,6 @@ function costsLast(events: PublicEvent[]): PublicEvent[] {
   }
   return sorted;
 }
-const isCost = (e: PublicEvent) => isFromPile(e) || (e.type === 'piecesRemoved' && e.cause === 'cost');
 function countWhile(events: PublicEvent[], from: number, is: (e: PublicEvent) => boolean): number {
   const end = events.findIndex((e, i) => i >= from && !is(e));
   return (end < 0 ? events.length : end) - from;
@@ -157,13 +159,13 @@ function countWhile(events: PublicEvent[], from: number, is: (e: PublicEvent) =>
 /** Setup and drawing repeat one thing many times over, which is easier to read as one sentence. */
 export function sentences(happened: PublicEvent[], long: Names): { event: PublicEvent; text: string }[] {
   const names = { ...long, clearing: long.shortClearing };
-  const events = costsLast(happened);
+  const events = costsLast(happened, names);
   const lines: { event: PublicEvent; text: string }[] = [];
   let why = '';
   for (let i = 0; i < events.length; i++) {
     const event = events[i] as PublicEvent;
     const run = [event];
-    while (isRepeat(event, events[i + run.length])) run.push(events[i + run.length] as PublicEvent);
+    while (isRepeat(event, events[i + run.length], names)) run.push(events[i + run.length] as PublicEvent);
     const text = run.length > 1 ? repeated(run, names) : sentence(event, names, events[i - 1]);
     if (event.type === 'named') why = `${event.name}: `;
     if (text) {
@@ -176,17 +178,20 @@ export function sentences(happened: PublicEvent[], long: Names): { event: Public
 }
 const isDraw = (e: PublicEvent): e is Of<'cardMoved'> =>
   e.type === 'cardMoved' && e.from.zone === 'deck' && (e.to.zone === 'hand' || e.to.zone === 'pile');
-const isDiscard = (e: PublicEvent): e is Of<'cardMoved'> => e.type === 'cardMoved' && e.to.zone === 'discard';
-/** Dominance cards go beside the map instead. */
-const isFromPile = (e: PublicEvent) =>
-  e.type === 'cardMoved' && e.from.zone === 'pile' && (e.to.zone === 'discard' || e.to.zone === 'available');
+/** Spent from a faction's own cards. What the Lost Souls lose paid for nothing. */
+const isFromPile = (e: PublicEvent, { faction }: Names) =>
+  isDiscarded(e, faction) && e.from.zone === 'pile' && !isDiscardPile(e.from, faction);
+/** Back to the hand of whoever had put it there. */
+const isTakenBack = (e: PublicEvent) =>
+  e.type === 'cardMoved' && e.from.zone === 'pile' && e.to.zone === 'hand' && e.from.seat === e.to.seat;
 const same = (a: Zone, b: Zone) => JSON.stringify(a) === JSON.stringify(b);
-function isRepeat(a: PublicEvent, b: PublicEvent | undefined): boolean {
+function isRepeat(a: PublicEvent, b: PublicEvent | undefined, { faction }: Names): boolean {
   if (a.type === 'piecesPlaced' && b?.type === 'piecesPlaced') {
     return a.seat === b.seat && a.name === b.name && a.count === b.count;
   }
   if (!b) return false;
-  if (isDiscard(a) && isDiscard(b)) return same(a.from, b.from);
+  if (isDiscarded(a, faction) && isDiscarded(b, faction)) return same(a.from, b.from) && same(a.to, b.to);
+  if (isTakenBack(a) && isTakenBack(b)) return true;
   return isDraw(a) && isDraw(b) && same(a.to, b.to) && (a.card === null) === (b.card === null);
 }
 function repeated(run: PublicEvent[], names: Names): string {
@@ -255,10 +260,18 @@ function cardSentence(
       if (from.zone === 'hand') return `${seat(from.seat)} gave ${seat(to.seat)} ${what}.`;
       if (from.zone === 'discard') return `${seat(to.seat)} took ${what} from the discard pile.`;
       if (from.zone === 'available') return `${seat(to.seat)} took ${what} from beside the map.`;
+      if (from.zone === 'pile' && from.seat === to.seat) return `${seat(to.seat)} took back ${what}.`;
       return `${seat(to.seat)} drew ${what}.${id === null ? '' : ' Only you see which.'}`;
     case 'play':
       return `${seat(to.seat)} put ${what} into play.`;
     case 'pile': {
+      const into = factionUi(names.faction(to.seat)).intoPile?.[to.pile];
+      if (into) {
+        const { did, end } = into;
+        return 'seat' in from
+          ? `${seat(from.seat)} ${did} ${what}${end}.`
+          : `${upper(what)} was ${did}${end}.`;
+      }
       const pile = pileName(to, names);
       const isGift = 'seat' in from && from.seat !== to.seat;
       const isSecret = factionUi(names.faction(to.seat)).secretPiles?.includes(to.pile);

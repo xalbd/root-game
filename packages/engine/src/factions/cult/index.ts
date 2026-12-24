@@ -1,7 +1,7 @@
 import type { FactionModule, Game } from '../../core/module.ts';
 import type { Seat, Suit } from '../../core/types.ts';
 import { pieceCrafters } from '../../rules/craft.ts';
-import { birdsong } from './birdsong.ts';
+import { birdsong, nextOutcast } from './birdsong.ts';
 import { drawCount, GARDEN_COUNT, gardenName, gardensOf, hasGarden, ritualPoints } from './board.ts';
 import { costOf, crusade, replace } from './conspiracies.ts';
 import { evening } from './evening.ts';
@@ -15,6 +15,8 @@ export type CultSummary = {
   /** Null before setup. */
   outcast: Suit | null;
   hated: boolean;
+  /** What their next Birdsong makes of it, if the Lost Souls stay as they are (Law 10.4.1). */
+  next: { outcast: Suit | null; hated: boolean };
   /** Gardens on the map, and what a ritual with a card of that suit scores now. */
   gardens: Record<Suit, { built: number; points: number }>;
   /** Acolytes that each conspiracy costs now. */
@@ -32,6 +34,7 @@ function summary(g: Game, seat: Seat): CultSummary {
   return {
     outcast,
     hated,
+    next: nextOutcast(g, seat),
     gardens: { fox: gardens('fox'), rabbit: gardens('rabbit'), mouse: gardens('mouse') },
     costs: {
       crusade: costOf(g, seat, 'crusade'),

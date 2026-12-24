@@ -147,6 +147,14 @@ Names in *italics* are hooks.
 | 9.5.4 Aid | `isPresent`, `giveCard`, `itemMoved` |
 | 9.5.6 Strike | `removePieces` with cause `effect` |
 | 9.6.4 Capacity | a `subset`, then `itemMoved` to `box` |
+| **Lizard Cult** 10.2.1, 10.6.2 | `pieceCrafters` of the Outcast's gardens |
+| 10.2.3 Revenge | *onRemoved*, `independent`; `battleIn` says who defends |
+| 10.2.4 Pilgrims | *alwaysRules* |
+| 10.2.5 Fear of the Faithful | *onRemoved*, `random`, `discard` |
+| 10.2.6 Lost Souls | `takesDiscards`: every `discard` goes to that pile, and only from there to the discard pile |
+| 10.3.2 Setup | `startingCorners` in `factions/corners.ts` |
+| 10.4.3 Conspiracies | `battleOptions` and `moveOptions` with a clearing filter; replacing is `removePieces`, then `placePieces` in a new frame |
+| 10.5 Rituals | an open pile for revealed cards, `giveCard` |
 
 | Card | Uses |
 |---|---|

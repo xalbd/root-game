@@ -1,7 +1,13 @@
-import type { PublicEvent, Seat } from '@root/engine';
+import type { FactionId, PublicEvent, Seat } from '@root/engine';
+import { isDiscarded } from './discards.ts';
 
 /** Players whom something was done to: they lost, were given or were shown something, or were attacked. */
-export function touchedBy(e: PublicEvent, actor: Seat | null): Seat[] {
+export function touchedBy(
+  e: PublicEvent,
+  actor: Seat | null,
+  faction: (seat: Seat) => FactionId = () => '',
+): Seat[] {
+  if (isDiscarded(e, faction)) return [];
   return [...new Set(seatsIn(e))].filter((seat) => seat !== actor);
 }
 

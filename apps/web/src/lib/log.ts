@@ -1,5 +1,6 @@
 import type { CardId, PublicEvent, Seat } from '@root/engine';
 import type { PublicLogEntry, RoomState } from '@root/protocol';
+import { isDiscarded } from './discards.ts';
 import type { Names } from './names.ts';
 import { sentences } from './sentence.ts';
 import { touchedBy } from './touched.ts';
@@ -119,7 +120,7 @@ export function groupLog(log: PublicLogEntry[], of: Names, you: Seat | null = nu
         const before = groups.findLast((g) => g.kind === 'turn' || (g.kind === 'action' && g.seat === turn));
         if (!isSame && before?.kind === 'action') began = before.began ?? before.lines[0]?.text;
       }
-      const touched = isPlaying ? touchedBy(event, group?.seat ?? actor) : [];
+      const touched = isPlaying ? touchedBy(event, group?.seat ?? actor, names.faction) : [];
       if (event.type === 'turnStarted') {
         add(event.seat, 'turn', text, isUndone);
         group = undefined;
@@ -128,8 +129,7 @@ export function groupLog(log: PublicLogEntry[], of: Names, you: Seat | null = nu
         group.lines.push({
           text: spoken(text),
           undone: isUndone,
-          isAside:
-            event.type === 'cardMoved' && (event.to.zone === 'discard' || event.to.zone === 'available'),
+          isAside: isDiscarded(event, names.faction),
           touched,
           points: event.type === 'scored' && event.seat === group.seat ? event.points : undefined,
         });
