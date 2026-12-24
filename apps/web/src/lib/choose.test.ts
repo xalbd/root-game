@@ -211,8 +211,14 @@ describe('questions about one thing', () => {
     expect(marksFor(steps, emptyDraft).notes).toEqual(new Map([['clearing:c1', '1 extra boot']]));
   });
   test('but not if that would hide an action that is unavailable', () => {
-    const d = ask(march.options, [{ action: 'battle', reason: 'No', lawRef: '4.3' }]);
-    expect(stageOf(d, emptyDraft)).toEqual({ at: 'start' });
+    const no = [{ action: 'battle', reason: 'No', lawRef: '4.3' }];
+    const crafting = ask(
+      ['anvil-fox-1', 'root-tea-mouse-1'].map((c) => ({ action: 'craft', subject: held(c) })),
+      no,
+    );
+    expect(stageOf(crafting, emptyDraft)).toEqual({ at: 'start' });
+    // The map shows where at once, and the reasons are below.
+    expect(stageOf(ask(march.options, no), emptyDraft)).toMatchObject({ at: 'choose', facet: 'to' });
   });
 });
 

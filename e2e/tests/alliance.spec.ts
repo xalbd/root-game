@@ -18,7 +18,7 @@ test('three players, with sympathy, new supporters and an Outrage that each sees
   await untilActing(rebels, players, 'Go to Daylight');
   await expect(rebels.secrets('Your supporters').getByRole('listitem')).toHaveCount(3);
   for (const p of others) await expect(p.secrets('Your supporters')).toHaveCount(0);
-  await rebels.button(/^Spread sympathy/).click();
+  // Nothing else can be done yet, so the choice of a clearing is there at once.
   await change(players, () => choose(rebels));
   for (const p of players) {
     await expect(p.log).toContainText(/(Dot|You) placed a sympathy token in \w+ \d+\./);

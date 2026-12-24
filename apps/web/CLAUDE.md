@@ -125,6 +125,7 @@ Shared code never names a faction. It asks `factions/index.ts`, which lists one 
 - Three other players only just fit beside the map at 1440 by 900, so a line more in a `Strip` needs one less elsewhere.
 - Anything with `sr-only` inside a list that scrolls needs a `relative` parent there, or the whole page grows.
 - If all options are about one thing, `mainQuestion` skips the list of actions and asks directly. Ways out sit beside it.
+  Reasons why other actions can't be done only prevent that when the answer isn't a place on the map.
 - During setup the engine already says that the first seat has the turn. Use `isSettingUp`.
 - The strip along the bottom has a fixed height, so that the map never moves. Long content scrolls inside it.
 - The table is a grid in `styles.css`. Someone who only watches has no board or hand, so they get another one, without

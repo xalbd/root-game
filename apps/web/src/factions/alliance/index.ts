@@ -105,7 +105,7 @@ export const alliance: FactionUi = {
   },
   firstTurn: {
     birdsong:
-      'Click Spread sympathy on your board, then a clearing. Your supporters pay for it, with cards of that clearing’s suit. The more sympathy, the more points.',
+      'Spread sympathy with your supporters: they pay for it, with cards of the clearing’s suit. The more sympathy, the more points.',
     daylight:
       'Mobilize cards from your hand to get supporters for your next turn. You need a base before you can train officers.',
   },
