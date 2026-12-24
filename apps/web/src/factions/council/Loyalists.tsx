@@ -3,7 +3,7 @@ import { WoodenIcon } from '../../ui/Wooden.tsx';
 
 /** They hang upside down, like the bats printed on the board. Faint ones are free places. */
 export const Loyalists = ({ n, className }: { n: number; className: string }) => (
-  <span className="flex gap-1">
+  <span className="flex gap-0.5">
     <span className="sr-only">
       {n} of {LOYALIST_LIMIT}
     </span>
