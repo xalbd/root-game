@@ -5,16 +5,7 @@ import type { CardId, CardSuit, ClearingId, Seat, Suit } from '../../core/types.
 import { consequence, helperNote, reveal, spend, subjectCard } from '../../rules/cards.ts';
 import { sharedActions, takeShared } from '../../rules/phaseActions.ts';
 import { inClearing, placePieces } from '../../rules/pieces.ts';
-import {
-  canPlace,
-  clearingsOf,
-  handOf,
-  inSupply,
-  isWild,
-  printedSuit,
-  ruledBy,
-  suitsOf,
-} from '../../rules/queries.ts';
+import { canPlace, clearingsOf, handOf, inSupply, isWild, ruledBy, suitsOf } from '../../rules/queries.ts';
 import { score } from '../../rules/score.ts';
 import { type Choices, orElse, together, unavailable } from '../choices.ts';
 import { gardenName, gardensOf, ritualPoints, SUITS } from './board.ts';
@@ -67,8 +58,11 @@ function takeRitual(c: Ctx, seat: Seat, o: Option) {
   if (o.to?.at !== 'clearing') throw new Error(`${o.id} has no clearing`);
   const at = o.to.clearing;
   if (o.action === 'recruit') placePieces(c, seat, 'warrior', at);
-  else placePieces(c, seat, gardenName(printedSuit(c, at)), at);
+  else placePieces(c, seat, gardenName(SUITS.find((x) => o.id.endsWith(`:${x}`)) ?? plantable(c, at)[0]), at);
 }
+/** The suits of gardens that match this clearing now. More than one only in the Lost City. */
+const plantable = (g: Game, at: ClearingId) =>
+  SUITS.filter((x) => suitsOf(g, at).includes(x)) as [Suit, ...Suit[]];
 
 /** Law 10.2.2: only the card's own suit, unless it is a frog that counts as another. */
 const matches = (g: Game, card: CardId, at: ClearingId) =>
@@ -79,26 +73,31 @@ function placings(g: Game, seat: Seat, action: 'build' | 'recruit'): Choices {
   const building = action === 'build';
   const lawRef = building ? '10.5.1' : '10.5.2';
   const no = (reason: string) => unavailable(action, reason, lawRef);
-  const piece = (at: ClearingId) => (building ? gardenName(printedSuit(g, at)) : 'warrior');
   if (!building && inSupply(g, seat, 'warrior') === 0) return no('You have no warriors left in your supply.');
-  const sites = (building ? ruledBy(g, seat) : clearingsOf(g)).filter(
-    (at) =>
-      inSupply(g, seat, piece(at)) > 0 &&
-      canPlace(g, seat, piece(at), at) &&
-      // 16.2.1.1: a garden needs its suit, which can be covered.
-      (!building || suitsOf(g, at).includes(printedSuit(g, at))),
-  );
+  // 16.2.1.1: a garden needs its suit, which can be covered.
+  const sites = building
+    ? ruledBy(g, seat).flatMap((at) =>
+        plantable(g, at)
+          .filter(
+            (suit) => inSupply(g, seat, gardenName(suit)) > 0 && canPlace(g, seat, gardenName(suit), at),
+          )
+          .map((suit) => ({ at, suit, isOne: plantable(g, at).length > 1 })),
+      )
+    : clearingsOf(g)
+        .filter((at) => canPlace(g, seat, 'warrior', at))
+        .map((at) => ({ at, suit: null, isOne: false }));
   if (sites.length === 0)
     return no(
       building ? 'No clearing you rule has room for a garden.' : 'There is nowhere you can place a warrior.',
     );
   const options = handOf(g, seat).flatMap((card) =>
     sites
-      .filter((at) => matches(g, card, at))
+      .filter(({ at }) => matches(g, card, at))
       .map(
-        (at): Option => ({
-          id: `${action}:${at}:${card}`,
+        ({ at, suit, isOne }): Option => ({
+          id: `${action}:${at}:${card}${isOne ? `:${suit}` : ''}`,
           action,
+          ...(isOne && { note: `${suit} garden` }),
           label: `${building ? 'Build a garden' : 'Recruit'} with ${getCard(card).name}`,
           subject: { type: 'card', card },
           from: { at: 'hand', seat },

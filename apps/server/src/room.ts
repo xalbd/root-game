@@ -7,6 +7,7 @@ import {
   decide,
   type FactionId,
   type GameState,
+  LANDMARKS,
   type LogEntry,
   logRejoin,
   MAPS,
@@ -83,6 +84,8 @@ export interface Room {
   map?: string;
   /** The same for the deck. */
   deck?: string;
+  /** The same for landmarks. Without them, none are dealt. */
+  landmarks?: Landmarks;
   /** Never reused, or the open tab of a player who left would speak for whoever joined next. */
   nextPlayerId: number;
   /** Open requests, oldest first. */
@@ -165,6 +168,7 @@ export function act(
   if (action.type === 'chooseFaction') return chooseFaction(room, player, action.faction);
   if (action.type === 'chooseMap') return chooseMap(room, action.map);
   if (action.type === 'chooseDeck') return chooseDeck(room, action.deck);
+  if (action.type === 'chooseLandmarks') return chooseLandmarks(room, action);
   if (action.type === 'addComputer') return addComputer(room, action.faction);
   if (action.type === 'removePlayer') return remove(room, player.id, action.playerId, connected);
   const { session } = room;
@@ -294,6 +298,16 @@ function chooseDeck(room: Room, deck: string): Outcome {
   return { ok: true, room: { ...room, deck } };
 }
 
+type Landmarks = NonNullable<RoomState['landmarks']>;
+function chooseLandmarks(room: Room, { count, from }: Landmarks): Outcome {
+  if (room.session) return refuse('already-started');
+  // In the order of the list, and each at most once.
+  const known = LANDMARKS.map((x) => x.id).filter((id) => from.includes(id));
+  if (known.length < Math.max(count, 1) || known.length < from.length)
+    return refuse('refused', 'no-such-landmarks');
+  return { ok: true, room: { ...room, landmarks: { count, from: known } } };
+}
+
 function addComputer(room: Room, faction: FactionId): Outcome {
   if (room.session) return refuse('already-started');
   if (room.players.length >= seatsIn()) return refuse('room-full');
@@ -340,7 +354,16 @@ function withConsent(result: SessionResult, players: Player[], now: number): Ses
   return agreed;
 }
 
-const tableOf = ({ map = STANDARD.map, deck = STANDARD.deck }: Room): Table => ({ map, deck });
+const tableOf = ({ map = STANDARD.map, deck = STANDARD.deck, landmarks }: Room): Table => ({
+  map,
+  deck,
+  ...(landmarks && landmarks.count !== 0 && { landmarks: { count: landmarks.count, from: landmarks.from } }),
+});
+
+const landmarksOf = ({ session, landmarks }: Room): Pick<RoomState, 'landmarks'> => {
+  const chosen = session ? session.state.setup.landmarks : landmarks;
+  return chosen ? { landmarks: chosen } : {};
+};
 
 function start(room: Room): Outcome {
   if (room.session) return refuse('already-started');
@@ -487,6 +510,7 @@ export function roomState(
     })),
     map: (session?.state.setup ?? tableOf(room)).map,
     deckId: (session?.state.setup ?? tableOf(room)).deck,
+    ...landmarksOf(room),
     you: you?.id ?? null,
     version: session?.version ?? 0,
     view,

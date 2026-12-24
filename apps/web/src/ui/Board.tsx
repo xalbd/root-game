@@ -187,8 +187,7 @@ export function Board({
         })}
         {/* Above the clearings, because the large picture of an item is. */}
         <MapItems {...{ view, layout }} aside={hasPlaces} />
-        <Landmarks {...{ map, layout }} />
-        <NoteTags notes={marks.notes} layout={layout} />
+        <Landmarks {...{ map, layout, view, names }} />
         {tags && <ChangeTags {...{ changes: tags, view, layout }} />}
         {fight && <ThrownDice {...{ fight, names }} at={layout.at(fight.at)} />}
         {deed && <DeedMoves {...{ deed, map, view, layout }} />}
@@ -196,6 +195,7 @@ export function Board({
         {battleAt && <HitPieces {...{ view, names }} id={battleAt} at={layout.at(battleAt)} />}
         <PickPieces {...{ view, names, layout }} forests={map.forests} />
         <MoveArrows {...{ map, layout }} />
+        <NoteTags notes={marks.notes} layout={layout} />
         {arrow && (
           <g pointerEvents="none">
             <MapArrow ends={arrow} fill="#1c1c1c" />

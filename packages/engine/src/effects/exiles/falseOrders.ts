@@ -3,7 +3,6 @@ import type { MovedGroup } from '../../core/events.ts';
 import type { EffectModule, Game } from '../../core/module.ts';
 import type { ClearingId, Seat } from '../../core/types.ts';
 import {
-  adjacentTo,
   championsAt,
   clearingsFor,
   enemiesOf,
@@ -11,6 +10,7 @@ import {
   inClearing,
   isScorched,
   movePieces,
+  stepsFrom,
   warriorsAt,
   whatForbidsLeaving,
 } from '../../kit.ts';
@@ -42,7 +42,7 @@ export const falseOrders: EffectModule = {
           clearingsFor(g, target)
             .filter((from) => countOf(ordered(g, target, from)) > 0 && !whatForbidsLeaving(g, target, from))
             .flatMap((from) =>
-              adjacentTo(g, from, target)
+              stepsFrom(g, from, target)
                 .filter((to) => !isScorched(g, to))
                 .map(
                   (to): Option => ({

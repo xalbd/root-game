@@ -1,10 +1,20 @@
 import { getCard } from '../content/index.ts';
+import { FORGE_ITEMS } from '../content/landmarks.ts';
 import type { Option, Unavailable } from '../core/decisions.ts';
 import type { Crafter, Ctx, FrameHandler, Game } from '../core/module.ts';
 import type { CardId, ClearingId, ClearingSuit, CraftCost, ItemPiece, Seat } from '../core/types.ts';
-import { discard } from './cards.ts';
+import { discard, drawCards } from './cards.ts';
 import { allSources, factionOf, first, seatOf } from './hooks.ts';
-import { clearingsOf, handOf, mayChange, placesOf, suitsOf } from './queries.ts';
+import {
+  clearingsOf,
+  handOf,
+  isPresent,
+  mapOf,
+  mayChange,
+  placesOf,
+  printedSuit,
+  suitsOf,
+} from './queries.ts';
 import { score } from './score.ts';
 import { runTriggers } from './triggers.ts';
 
@@ -63,7 +73,10 @@ export function obstacle(g: Game, seat: Seat, card: CardId): string | null {
   const info = getCard(card);
   switch (info.kind) {
     case 'item':
-      return itemInSupply(g, info.item) ? null : 'The item is no longer in the supply.';
+      if (!itemInSupply(g, info.item)) return 'The item is no longer in the supply.';
+      return isAtForge(g, info.item) && !isPresent(g, forgeOf(g) as ClearingId, seat)
+        ? 'This item lies on the card of the Legendary Forge, and you have no pieces in its clearing.'
+        : null;
     case 'effect': {
       if (!g.rules.effects[info.effect]) return 'This card has no effect in this version of the game.';
       const same = (x: CardId) => {
@@ -84,6 +97,12 @@ export function obstacle(g: Game, seat: Seat, card: CardId): string | null {
     default:
       return 'This card has nothing to craft.';
   }
+}
+const forgeOf = (g: Game) => mapOf(g).landmarks?.find((x) => x.id === 'legendaryforge')?.at;
+/** Whether this kind of item lies on the card of the Legendary Forge. If one does, all of its kind do. */
+export function isAtForge(g: Game, item: string): boolean {
+  const at = forgeOf(g);
+  return at !== undefined && FORGE_ITEMS[printedSuit(g, at)].some((x) => x === item);
 }
 const itemInSupply = (g: Game, item: string): ItemPiece | undefined => g.s.items.find((x) => x.item === item);
 
@@ -210,14 +229,22 @@ function takeItem(c: Ctx, seat: Seat, name: string, printed: number) {
   if (!item) throw new Error(`no ${name} left`);
   const own = first(c, seat, (h, self) => h.onItemCrafted && { take: h.onItemCrafted, self });
   const bonus = first(c, seat, (h) => h.itemBonus);
+  const forged = isAtForge(c, name);
   if (own) {
     own.take(c, own.self, { ...item }, printed);
     if (bonus) score(c, [{ seat, ...bonus }]); // 14.2.3
+    if (forged) fromForge(c, seat);
     return;
   }
   c.emit({ type: 'itemMoved', item: { ...item }, from: { zone: 'supply' }, to: { zone: 'seat', seat } });
   const points = first(c, seat, (h, self) => h.itemPoints?.(c, self, printed)) ?? printed;
   score(c, [{ seat, points, reason: 'crafting an item' }, ...(bonus ? [{ seat, ...bonus }] : [])]);
+  if (forged) fromForge(c, seat);
+}
+/** Also with Disdain for Trade or Contempt for Trade. */
+function fromForge(c: Ctx, seat: Seat) {
+  score(c, [{ seat, points: 1, reason: 'the Legendary Forge' }]);
+  drawCards(c, seat);
 }
 
 /** How many ready crafters there are of each suit. */

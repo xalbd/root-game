@@ -12,9 +12,8 @@ import {
   SUPPLY,
   signSpot,
   TOKEN,
-  TOWER,
-  towerSpot,
 } from './boardGeometry.ts';
+import { landmarkSpots } from './landmarkSpots.ts';
 
 /* Forests are narrow and none has the shape of another, so a camp looks for the best place in its own. */
 
@@ -75,7 +74,7 @@ const obstacles = (map: MapInfo, layout: Layout): Box[] => [
     const { x, y } = layout.at(c.id);
     return { ...RULER, x: x + RULER.x, y: y + RULER.y };
   }),
-  ...(map.tower ? [{ ...TOWER, ...towerSpot(layout.at(map.tower)) }] : []),
+  ...landmarkSpots(map, layout),
   ...(map.bends ? [] : (map.closed ?? [])).map(([a, b]) => ({
     ...signSpot(layout.at(a), layout.at(b)),
     width: 2 * SIGN,

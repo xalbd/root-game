@@ -6,7 +6,6 @@ import { first } from './hooks.ts';
 import { forecastFor, newBattle } from './inBattle.ts';
 import { inClearing, movePieces } from './pieces.ts';
 import {
-  adjacentTo,
   clearingsFor,
   clearingsOf,
   enemiesOf,
@@ -15,6 +14,7 @@ import {
   isPresent,
   mayMove,
   rulerOf,
+  stepsFrom,
   warriorsAt,
 } from './queries.ts';
 
@@ -36,7 +36,7 @@ export const everyWay = (
   from: ClearingId,
   move: (to: ClearingId) => Option,
 ): Option[] => [
-  ...adjacentTo(g, from, seat)
+  ...stepsFrom(g, from, seat)
     .filter((to) => mayMove(g, seat, from, to))
     .map(move),
   ...ferriesFor(g, seat, from).map((to) => byFerry(move(to))),

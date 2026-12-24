@@ -135,6 +135,7 @@ const allCards = (s: GameState): CardId[] =>
     ...s.discard,
     ...(s.pond ?? []),
     ...s.available,
+    ...(s.market ?? []).map((x) => x.card),
     ...s.hands.flat(),
     ...s.seats.flatMap((p) => [...p.play, ...Object.values(p.piles).flat()]),
   ].filter((id) => !id.startsWith('quest') && !QUESTS.has(id) && !FROGS.has(id));
@@ -193,6 +194,7 @@ function checkCounts(rules: Rules, s: GameState, totals: Totals, events: GameEve
     s.deck,
     s.pond ?? [],
     s.available,
+    (s.market ?? []).map((x) => x.card),
     ...s.hands,
     ...s.seats.flatMap((p) => [p.play, ...Object.values(p.piles)]),
   ];
@@ -267,6 +269,7 @@ export function checkSecrets(rules: Rules, s: GameState, events: GameEvent[]) {
     const told = toldBy(rules, s, events, viewer);
     const hidden = [
       ...s.deck,
+      ...(s.market ?? []).filter((x) => x.by === null || x.by !== viewer).map((x) => x.card),
       ...s.hands.flatMap((hand, seat) => (seat === viewer || hasOpenHand(rules, s, seat) ? [] : hand)),
       ...s.seats.flatMap((p, seat) =>
         Object.entries(p.piles).flatMap(([name, cards]) => {
@@ -301,6 +304,7 @@ function toldBy(rules: Rules, s: GameState, events: GameEvent[], viewer: Seat | 
     // The list, not where any of them is (Law 16.3.4).
     if (e.type === 'pondOpened') for (const x of e.cards) told.add(x);
     if (e.type === 'faction' && e.seat === viewer) for (const x of cardsNamedIn(e.event)) told.add(x);
+    if (e.type === 'marketSwapped' && sees({ zone: 'hand', seat: e.seat })) told.add(e.gives).add(e.takes);
     if (e.type === 'handShown' && (e.to === viewer || sees({ zone: 'hand', seat: e.seat })))
       for (const x of e.cards) told.add(x);
   }
@@ -314,7 +318,9 @@ function checkOptions(s: GameState) {
   for (const d of s.pending) {
     if (d.options.length === 0) throw new Error(`${d.kind} has no options`);
     if (new Set(d.options.map((o) => o.id)).size < d.options.length)
-      throw new Error(`${d.kind} repeats an id`);
+      throw new Error(
+        `${d.kind} repeats an id: ${d.options.map((o) => o.id).filter((x, i, all) => all.indexOf(x) !== i)}`,
+      );
     if (d.options.some((o) => o.id.length > 200)) throw new Error(`${d.kind} has an id that is too long`);
   }
 }

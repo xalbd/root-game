@@ -2,6 +2,7 @@ import type { Option } from '@root/engine';
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import { showAllChoices } from '../lib/allChoices.ts';
+import { gesture } from '../lib/store.ts';
 import { FakeSocket } from '../test/fakeSocket.ts';
 import { allianceGame, realGame, roomFor } from '../test/fixtures.ts';
 import { Room } from './Room.tsx';
@@ -122,4 +123,33 @@ test('only points that a player gained are shown as a change, not the difference
   act(() => FakeSocket.last.receive(later));
   // On the small board and on the one that lies open.
   expect(changes()).toBe(2);
+});
+
+test('a crafted card that can be discarded is chosen where it lies, and says whose it is in the list', () => {
+  const room = roomFor(realGame(), 0);
+  const decision = room.view?.decisions[0];
+  const other = room.view?.seats.find((s) => s.seat !== 0);
+  if (!decision || !other) throw new Error('nothing to decide');
+  other.play = ['tax-collector-fox-1', 'cobbler-rabbit-1'];
+  decision.unavailable = [];
+  decision.options = other.play.map((card) => ({
+    id: card,
+    action: 'use:saboteurs-bird-1',
+    label: 'Discard it',
+    subject: { type: 'card', card },
+    from: { at: 'play', seat: other.seat },
+    to: { at: 'discard' },
+    target: other.seat,
+  }));
+  render(<Room code={room.code} />);
+  act(() => FakeSocket.last.accept());
+  FakeSocket.last.readyState = FakeSocket.OPEN;
+  act(() => FakeSocket.last.receive(room));
+
+  act(() => gesture({ type: 'pick', picks: { action: 'use:saboteurs-bird-1' } }));
+  screen.getByRole('button', { name: /'s Cobbler \(Rabbit\)$/ });
+  fireEvent.click(screen.getByRole('button', { name: /^Cobbler ?\(Rabbit\), choose it/ }));
+  fireEvent.click(screen.getByRole('button', { name: /^Discard it/ }));
+  const sent = FakeSocket.last.sent.map((x) => JSON.parse(x)).at(-1);
+  expect(sent.intent).toMatchObject({ optionId: 'cobbler-rabbit-1' });
 });

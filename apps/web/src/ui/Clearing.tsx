@@ -9,7 +9,7 @@ import type {
 } from '@root/engine';
 import type { KeyboardEvent, SVGProps } from 'react';
 import { factionUi } from '../factions/index.ts';
-import { itemArt } from '../lib/art.ts';
+import { itemArt, landmarkArt, landmarkCard } from '../lib/art.ts';
 import { clearingThing, thingOf } from '../lib/choose.ts';
 import { actionSpot } from '../lib/drop.ts';
 import { goalOf } from '../lib/goal.ts';
@@ -34,6 +34,7 @@ import {
   TOKEN,
   tokenSpots,
 } from './boardGeometry.ts';
+import { reads } from './CardZoom.tsx';
 import { CROWN, suitPath } from './icons.tsx';
 import {
   CountPill,
@@ -225,7 +226,7 @@ export function Clearing({
           )
         );
       })}
-      <FoeBadges {...{ clearing, armies, pawns }} />
+      <FoeBadges {...{ clearing, armies, pawns }} tree={treetopIn(view, clearing.id)} />
       {aside && !dropping && (
         <Ground id={clearing.id} grow={3} fill="#141a14" opacity={0.35} pointerEvents="none" />
       )}
@@ -342,9 +343,13 @@ function Slots({
   clearing: ClearingView;
   view: PlayerView;
 }) {
-  return slotSpots(slots).map(({ x, y }, i) => {
-    const building = buildings[i];
-    const isRuin = ruin && i === slots - 1;
+  const tree = treetopIn(view, id);
+  const inside = inSlots({ slots, buildings, ruin }, tree);
+  const spots = slotSpots(slots);
+  const top = tree && spots.at(-1);
+  const list = spots.map(({ x, y }, i) => {
+    const building = inside[i];
+    const isRuin = building === undefined && ruin && i === slots - (tree ? 2 : 1);
     return (
       <g key={x} transform={`translate(${x} ${y})`}>
         <rect
@@ -378,22 +383,56 @@ function Slots({
       </g>
     );
   });
+  return (
+    <>
+      {top && (
+        <image
+          {...reads(landmarkCard('treetop'))}
+          data-landmark="treetop"
+          href={landmarkArt('treetop')}
+          // Its frame is around the slot.
+          x={top.x - 47}
+          y={top.y - 28}
+          width={86}
+          height={76}
+          className="landmark-cut"
+        />
+      )}
+      {list}
+    </>
+  );
+}
+
+/** The slot of the Elder Treetop is the last one, and a ruin is in the one before it. */
+type Tree = { building: PlayerView['treetop'] } | null;
+const treetopIn = (view: PlayerView, id: ClearingId): Tree =>
+  view.terrain?.landmarks?.some((x) => x.id === 'treetop' && x.at === id) ? { building: view.treetop } : null;
+/** What is in each slot. Undefined for one that is empty or has a ruin. */
+function inSlots({ slots, buildings }: Pick<ClearingView, 'slots' | 'buildings' | 'ruin'>, tree: Tree) {
+  const inTree = tree?.building;
+  if (!inTree) return Array.from({ length: slots }, (_, i) => buildings[i]);
+  const top = buildings.findLastIndex((b) => b.seat === inTree.seat && b.name === inTree.name);
+  const others = buildings.filter((_, i) => i !== top);
+  return Array.from({ length: slots }, (_, i) => (i === slots - 1 ? buildings[top] : others[i]));
 }
 
 /** One for each player, because it is one battle: on their figures, or else on a building or token. */
 function FoeBadges({
-  clearing: { id, warriors, slots, buildings, tokens },
+  clearing: { id, warriors, slots, buildings, ruin, tokens },
+  tree,
   armies,
   pawns,
 }: {
   clearing: ClearingView;
+  tree: Tree;
   armies: Seat[];
   pawns: Seat[];
 }) {
   const figures = [...new Set([...armies.filter((seat) => warriors[seat]), ...pawns])];
+  const inside = inSlots({ slots, buildings, ruin }, tree);
   const all = [
     ...figures.map((seat) => ({ seat, ...spotFor(seat, armies) })),
-    ...slotSpots(slots).flatMap((at, i) => (buildings[i] ? [{ seat: buildings[i].seat, ...at }] : [])),
+    ...slotSpots(slots).flatMap((at, i) => (inside[i] ? [{ seat: inside[i].seat, ...at }] : [])),
     ...tokenSpots(grouped(tokens)).flatMap((at, i) => {
       const token = grouped(tokens)[i];
       return token ? [{ seat: token.seat, ...at }] : [];

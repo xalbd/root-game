@@ -12,6 +12,7 @@ import type {
   Item,
   ItemPiece,
   Json,
+  LandmarkId,
   Location,
   Phase,
   PieceKind,
@@ -54,6 +55,7 @@ export interface Rules {
   handlers: Handlers;
   factions: Record<FactionId, FactionModule>;
   effects: Record<string, EffectModule>;
+  landmarks: Record<LandmarkId, LandmarkModule>;
 }
 
 /** `all` sees the cards, only the `owner` does, or `none`, as in a face-down deck. Everyone knows the count. */
@@ -165,13 +167,24 @@ export interface EffectModule {
   leave?(c: Ctx, seat: Seat): void;
 }
 
+/** What a landmark on the map lets everyone do (Law 24). `content/landmarks.ts` has what it changes about the map. */
+export interface LandmarkModule {
+  id: LandmarkId;
+  /** Each seat is the owner in turn, whether or not it has pieces there. */
+  hooks?: Hooks;
+  frames?: Handlers;
+  /** After a player has placed it. */
+  placed?(c: Ctx, at: ClearingId): void;
+}
+
 /** `name` begins a sentence, such as "The Marquise's keep". */
 export type Forbidder = { name: string; lawRef: string };
 
-/** Whose hook is called. `card` is null for a faction's own hooks. */
+/** Whose hook is called. `card` is null for the hooks of a faction and of a landmark. */
 export interface Self {
   seat: Seat;
   card: CardId | null;
+  landmark?: LandmarkId;
 }
 
 /**
@@ -224,6 +237,8 @@ export interface Hooks {
   itemPoints?(g: Game, self: Self, printed: number): number;
   /** Points for crafting any item, on top of the others (Law 7.2.3, 14.2.3). */
   itemBonus?: { points: number; reason: string };
+  /** Its defending warriors go somewhere else than into the supply (Law 10.2.3). */
+  keepsFallen?: true;
   /** After another player, `who`, has crafted an item. */
   onOthersItem?(g: Game, self: Self, who: Seat): Trigger[];
   /** What the owner may do instead of drawing these cards into their hand, or null. */
@@ -346,6 +361,10 @@ export type Removal = {
   pieces: RemovedGroup[];
   /** Set if an effect removed all enemy pieces from these clearings, which also hurts a pawn (Law 9.2.2.1). */
   wiped?: { by: Seat; clearings: ClearingId[] };
+  /** Tells removals apart, so that the same warriors come back only once. */
+  id: number;
+  /** Who removed an enemy building from the slot of the Elder Treetop, if somebody did. */
+  fromTreetop?: Seat;
 };
 export type Movement = Omit<Extract<GameEvent, { type: 'piecesMoved' }>, 'type'>;
 

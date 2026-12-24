@@ -1,4 +1,5 @@
 import { findCard } from '../content/index.ts';
+import { mapFor } from '../content/terrain.ts';
 import type { FactionModule, Game, Hooks, Self } from '../core/module.ts';
 import type { Seat, SeatState } from '../core/types.ts';
 
@@ -20,7 +21,7 @@ export interface Source {
   hooks: Hooks;
 }
 
-/** What changes the rules for one seat: its faction first, then the effects it has crafted. */
+/** What changes the rules for one seat: its faction first, then the effects it has crafted, then landmarks (Law 24). */
 export function sourcesOf(g: Game, seat: Seat): Source[] {
   const { hooks } = factionOf(g, seat);
   const found: Source[] = hooks ? [{ self: { seat, card: null }, hooks }] : [];
@@ -28,6 +29,10 @@ export function sourcesOf(g: Game, seat: Seat): Source[] {
     const info = findCard(card);
     const effect = info?.kind === 'effect' ? g.rules.effects[info.effect] : undefined;
     if (effect?.hooks) found.push({ self: { seat, card }, hooks: effect.hooks });
+  }
+  for (const { id } of mapFor(g.s.setup.map, g.s.terrain).landmarks ?? []) {
+    const there = g.rules.landmarks[id]?.hooks;
+    if (there) found.push({ self: { seat, card: null, landmark: id }, hooks: there });
   }
   return found;
 }

@@ -3,6 +3,7 @@ export { decide } from './bot/index.ts';
 export { itemSupply } from './content/baseDeck.ts';
 export { adjacentForests, forestOutline } from './content/forests.ts';
 export { allCards, DECKS, findCard, getCard, getDeck, getMap, MAPS } from './content/index.ts';
+export { FORGE_ITEMS, getLandmark, LANDMARKS, type LandmarkInfo } from './content/landmarks.ts';
 export { findQuest, quests } from './content/quests.ts';
 export { mapFor } from './content/terrain.ts';
 export type * from './core/decisions.ts';

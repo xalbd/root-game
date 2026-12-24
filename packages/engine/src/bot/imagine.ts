@@ -40,6 +40,14 @@ export function imagine(real: GameState, seat: Seat, rules: Rules, entropy: RngS
       hidden.push({ cards, put: (dealt) => (st.piles[name] = dealt) });
     }
   }
+  // Cards at the Black Market that this seat didn't put there.
+  const unknown = (s.market ?? []).filter((x) => x.by !== seat);
+  hidden.push({
+    cards: unknown.map((x) => x.card),
+    put: (cards) => {
+      for (const [i, x] of unknown.entries()) x.card = cards[i] as CardId;
+    },
+  });
   const top = s.deck.at(-1);
   const dealt: CardId[][] = hidden.map(() => []);
   for (const back of ['quest', 'plain', 'frog']) {

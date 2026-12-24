@@ -6,7 +6,6 @@ import { ruleAfter } from '../../rules/actions.ts';
 import { inClearing, movePieces } from '../../rules/pieces.ts';
 import {
   adjacentForests,
-  adjacentTo,
   clearingsAround,
   clearingsOf,
   followersAt,
@@ -14,6 +13,7 @@ import {
   isScorched,
   mayMove,
   pawnAt,
+  stepsFrom,
   warriorsAt,
   whatForbidsLeaving,
 } from '../../rules/queries.ts';
@@ -24,7 +24,7 @@ import { alliesAt, isHostile, othersOf } from './state.ts';
 const inForest = (forest: string): Location => ({ at: 'forest', forest });
 
 function clearingsNextTo(g: Game, seat: Seat, place: Location): Location[] {
-  const next = place.at === 'forest' ? clearingsAround(g, place.forest) : adjacentTo(g, place.clearing, seat);
+  const next = place.at === 'forest' ? clearingsAround(g, place.forest) : stepsFrom(g, place.clearing, seat);
   return next.filter((at) => !isScorched(g, at)).map(inClearing);
 }
 /** By the Ferry, which needs no rule here (Law 9.2.2, 25.3.5). */

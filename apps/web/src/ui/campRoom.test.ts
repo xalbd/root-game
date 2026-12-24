@@ -1,4 +1,4 @@
-import { MAPS } from '@root/engine';
+import { MAPS, mapFor } from '@root/engine';
 import { expect, test } from 'vitest';
 import {
   distanceToClearing,
@@ -7,22 +7,26 @@ import {
   type Point,
   SIGN,
   signSpot,
-  TOWER,
-  towerSpot,
 } from './boardGeometry.ts';
 import { CAMP_FIGURE, campRoom, pawnSpot } from './campRoom.ts';
+import { landmarkSpots } from './landmarkSpots.ts';
 
-test.each(MAPS)('camps on the $name map are clear of clearings, shields, signs and the Tower', (map) => {
+/** With the Ferry and the Tower on them, and the Marsh under water. */
+const BOARDS = MAPS.map(({ id }) =>
+  mapFor(id, { suits: {}, flooded: id === 'marsh' ? ['c7', 'c3', 'c5'] : [] }),
+);
+
+test.each(BOARDS)('camps on the $name map are clear of clearings, shields, signs and landmarks', (map) => {
   const layout = layoutFor(map, false);
   const clearings = map.clearings.map((c) => layout.at(c.id));
   const signs = map.bends ? [] : (map.closed ?? []).map(([a, b]) => signSpot(layout.at(a), layout.at(b)));
-  const towers = map.tower ? [towerSpot(layout.at(map.tower))] : [];
+  const landmarks = landmarkSpots(map, layout);
   const roomAt = (p: Point) =>
     Math.min(
       ...clearings.flatMap((c) => [distanceToClearing(p, c), distanceToShield(p, c)]),
       ...signs.map((s) => Math.hypot(p.x - s.x, p.y - s.y) - SIGN),
-      ...towers.map((t) =>
-        Math.max(Math.abs(p.x - t.x) - TOWER.width / 2, Math.abs(p.y - t.y) - TOWER.height / 2),
+      ...landmarks.map((t) =>
+        Math.max(Math.abs(p.x - t.x) - t.width / 2, Math.abs(p.y - t.y) - t.height / 2),
       ),
     );
   for (const forest of map.forests)
@@ -36,7 +40,7 @@ test.each(MAPS)('camps on the $name map are clear of clearings, shields, signs a
     }
 });
 
-test.each(MAPS)('a pawn beside relics on the $name map is in sight', (map) => {
+test.each(BOARDS)('a pawn beside relics on the $name map is in sight', (map) => {
   const layout = layoutFor(map, false);
   for (const forest of map.forests)
     for (const tokens of [[{ count: 1 }], [{ count: 1 }, { count: 1 }]]) {

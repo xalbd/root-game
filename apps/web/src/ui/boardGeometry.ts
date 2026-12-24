@@ -340,13 +340,6 @@ export const distanceToShield = (p: Point, c: Point): number =>
     Math.max(0, Math.abs(p.y - c.y - RULER.y) - RULER.height / 2),
   );
 
-export const TOWER = { width: 35, height: 58 };
-/** On the rim of its clearing (Law 25.4.4). */
-export const towerSpot = (c: Point): Point => ({
-  x: c.x + 8,
-  y: c.y - CLEARING.height / 2 - TOWER.height / 2 + 14,
-});
-
 /** Of the sign on a closed path. */
 export const SIGN = 17;
 /** Near the middle of the path, but clear of the clearings and their shields. */

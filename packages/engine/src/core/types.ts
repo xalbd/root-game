@@ -6,6 +6,7 @@ export type CardId = string;
 export type ClearingId = string;
 export type ForestId = string;
 export type FactionId = string;
+export type LandmarkId = string;
 export type Suit = 'fox' | 'rabbit' | 'mouse';
 /** A clearing can also be a frog one, whatever is printed on it (Law 16.2.1.1). */
 export type ClearingSuit = Suit | 'frog';
@@ -113,7 +114,14 @@ export interface TurnState {
 export interface GameState {
   schema: number;
   rulesVersion: string;
-  setup: { map: string; deck: string; factions: FactionId[]; targetScore: number };
+  setup: {
+    map: string;
+    deck: string;
+    factions: FactionId[];
+    targetScore: number;
+    /** How many landmarks are dealt, and out of which (Law 19.5). */
+    landmarks?: LandmarkChoice;
+  };
   seats: SeatState[];
   board: Record<ClearingId, ClearingState>;
   /** Tokens in forests (Law 15.2.1). Only if a faction ever put one there. */
@@ -122,7 +130,7 @@ export interface GameState {
   camps?: Record<ForestId, Record<Seat, number>>;
   /** Clearings with the Scoundrel's torch, where nothing can be placed or moved any more (Law 26.6.2). */
   scorched?: ClearingId[];
-  /** Only on a map with markers of its own (Law 25). */
+  /** Only on a map with markers of its own (Law 25), or with landmarks (Law 24). */
   terrain?: Terrain;
   pawns: Record<Seat, Location>;
   /** Items that can be crafted. */
@@ -133,6 +141,10 @@ export interface GameState {
   /** Discarded frog cards, top last (Law 16.2.3). Only if somebody brought frog cards. */
   pond?: CardId[];
   available: CardId[];
+  /** Face down next to the Black Market, and who put them there, if that was a player. Only with that landmark. */
+  market?: { card: CardId; by: Seat | null }[];
+  /** The building in the slot that the Elder Treetop adds, if there is one. */
+  treetop?: { seat: Seat; name: string } | null;
   hands: CardId[][];
   rng: RngState;
   turn: TurnState;
@@ -190,6 +202,8 @@ export interface MapInfo {
     /** Building slots, including one that starts under a ruin. */
     slots: number;
     ruin: boolean;
+    /** Suits that a landmark here adds, even if the printed one is covered. */
+    adds?: Suit[];
   }[];
   paths: [ClearingId, ClearingId][];
   rivers: [ClearingId, ClearingId][];
@@ -219,6 +233,16 @@ export interface MapInfo {
   /** Where the Ferry (Law 25.3.1) and the Tower (25.4.1) are, if the map has them. */
   ferry?: ClearingId;
   tower?: ClearingId;
+  /** Every landmark on the map, the Ferry and the Tower among them (Law 24). */
+  landmarks?: PlacedLandmark[];
+}
+export interface PlacedLandmark {
+  id: LandmarkId;
+  at: ClearingId;
+}
+export interface LandmarkChoice {
+  count: 1 | 2;
+  from: LandmarkId[];
 }
 
 /** What markers change about a printed map. A new object after each change, so that `mapFor` can remember its answer. */
@@ -228,5 +252,9 @@ export interface Terrain {
   flooded?: ClearingId[];
   /** Paths that are closed no longer (Law 25.4.3), as "c2-c5". */
   opened?: string[];
-  ferry?: ClearingId;
+  /** Where these two are now. Null while a player still has to place them (Law 19.5), wherever the map puts them. */
+  ferry?: ClearingId | null;
+  tower?: ClearingId | null;
+  /** The other landmarks. */
+  landmarks?: PlacedLandmark[];
 }

@@ -1,4 +1,4 @@
-import type { CardId, FactionId, Item } from '@root/engine';
+import type { CardId, FactionId, Item, LandmarkId } from '@root/engine';
 
 /* Leder Games' own pictures, in public/art. See the README there. */
 
@@ -17,5 +17,7 @@ export const portraitArt = (faction: FactionId) => `/art/figures/${faction}.webp
 /** What is printed along the top of a faction's board, and only the animals in it. */
 export const stripArt = (faction: FactionId) => `/art/boards/${faction}.webp`;
 export const headsArt = (faction: FactionId) => `/art/boards/${faction}-heads.webp`;
-/** The pieces that some maps come with (Law 25). */
-export const landmarkArt = (name: 'ferry' | 'tower') => `/art/landmarks/${name}.webp`;
+/** What identifies the card of a landmark for `cardArt` and `reads`. */
+export const landmarkCard = (id: LandmarkId): CardId => `landmark-${id}`;
+/** Its piece (Law 24). */
+export const landmarkArt = (name: LandmarkId) => `/art/landmarks/${name}.webp`;

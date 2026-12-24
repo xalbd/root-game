@@ -7,6 +7,7 @@ import type {
   FactionId,
   ForestId,
   HeldItem,
+  Item,
   ItemPiece,
   Json,
   Location,
@@ -133,6 +134,12 @@ export interface PlayerView {
   pond?: CardId[];
   /** Dominance cards anyone may take (Law 3.3.3). */
   available: CardId[];
+  /** Face down next to the Black Market. Whoever put a card there still knows it. Only with that landmark. */
+  market?: { by: Seat | null; card: CardId | null }[];
+  /** The building in the slot of the Elder Treetop. */
+  treetop?: { seat: Seat; name: string };
+  /** Kinds of items that lie on the card of the Legendary Forge. They are in `itemSupply` too. */
+  forge?: Item[];
   battle: BattleView | null;
   waitingOn: { seat: Seat; kind: string; lawRef: string }[];
   decisions: Decision[];

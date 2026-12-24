@@ -1,4 +1,4 @@
-import { type ReactNode, useId } from 'react';
+import { type ReactNode, use, useId } from 'react';
 import { isNextStep, type Thing, thingOf } from '../../lib/choose.ts';
 import { actionSpot } from '../../lib/drop.ts';
 import { gesture } from '../../lib/store.ts';
@@ -6,6 +6,7 @@ import { useLookingOnly } from '../lookingOnly.ts';
 import { useDrop } from '../useDrag.ts';
 import { WithPlaces } from '../WithPlaces.tsx';
 import { useExplained } from './boardFaction.ts';
+import { NotNow } from './Phase.tsx';
 import { type Order, Step } from './Step.tsx';
 import { Tip } from './Tip.tsx';
 import { useAction, useAsked } from './useAsked.ts';
@@ -37,7 +38,14 @@ export function BoardAction({
   /** Its place in the order of this part of the turn, where the printed board numbers it. */
   step?: Order;
 }) {
-  const { options, why, isChosen: isActionChosen } = useAction(action);
+  const notNow = use(NotNow);
+  const asked = useAction(action);
+  // A card can let a player do the same in another part of their turn, but then it isn't this.
+  const {
+    options,
+    why,
+    isChosen: isActionChosen,
+  } = notNow ? { ...asked, options: [], isChosen: false } : asked;
   const { decision, draft } = useAsked();
   const drop = useDrop(actionSpot(action));
   const tip = useId();

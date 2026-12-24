@@ -2,7 +2,6 @@ import type { Refused } from '../core/decisions.ts';
 import type { Game } from '../core/module.ts';
 import type { ClearingId, Seat } from '../core/types.ts';
 import {
-  adjacentTo,
   canPlace,
   clearingsFor,
   clearingsOf,
@@ -13,6 +12,7 @@ import {
   openSlots,
   pieceKind,
   SCORCHED,
+  stepsFrom,
   warriorsAt,
   whatForbidsChanges,
   whatForbidsLeaving,
@@ -70,7 +70,7 @@ export function refusedMoves(
     const holder = whatForbidsLeaving(g, seat, origin);
     if (holder)
       return [{ action, from: origin, ...because(`${holder.name} stops you from leaving.`, holder.lawRef) }];
-    const next = adjacentTo(g, origin, seat);
+    const next = stepsFrom(g, origin, seat);
     const ferried = ferriesFor(g, seat, origin);
     const closed = next.filter((at) => !mayMove(g, seat, origin, at) && !ferried.includes(at));
     if (ferried.length === 0 && closed.length === next.length)

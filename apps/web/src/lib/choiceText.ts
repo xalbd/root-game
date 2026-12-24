@@ -3,6 +3,8 @@ import {
   findCard,
   findQuest,
   type Item,
+  LANDMARKS,
+  type LandmarkInfo,
   type Option,
   type Place,
   type Seat,
@@ -47,6 +49,10 @@ export const usedCard = (action: string): CardId | null => {
   return id !== null && findCard(id) ? id : null;
 };
 
+/** The same for a landmark, such as "use:blackmarket". */
+export const usedLandmark = (action: string): LandmarkInfo | null =>
+  LANDMARKS.find((x) => action === `use:${x.id}`) ?? null;
+
 /** Null for what has only its label. */
 export const verbOf = (action: string, faction: string): string | null =>
   factionUi(faction).actions[action] ?? ACTIONS[action] ?? onTheirBoard(action)?.name ?? null;
@@ -55,6 +61,8 @@ export const verbOf = (action: string, faction: string): string | null =>
 export function actionName(action: string, faction: string): string {
   const card = usedCard(action);
   if (card) return findCard(card)?.name ?? '';
+  const landmark = usedLandmark(action);
+  if (landmark) return landmark.name;
   return verbOf(action, faction) ?? upper(action.replace(/([A-Z])/g, (letter) => ` ${letter.toLowerCase()}`));
 }
 export function groupName(options: readonly Option[], faction: string): string {
@@ -67,6 +75,7 @@ export function groupName(options: readonly Option[], faction: string): string {
 export const startName = (options: readonly Option[], faction: string): string =>
   options[0]?.target === undefined ? groupName(options, faction) : actionName(options[0].action, faction);
 
+const ORDER = ['first', 'second', 'third'];
 const clearingOf = (p: Place | undefined) => (p?.at === 'clearing' ? p.clearing : null);
 
 export function placeName(p: Place, names: Names): string {
@@ -95,6 +104,8 @@ export function placeName(p: Place, names: Names): string {
       return 'the discard pile';
     case 'available':
       return 'beside the map';
+    case 'market':
+      return `the ${ORDER[p.slot]} card at the Black Market`;
   }
 }
 export function subjectName(s: Subject, names: Names): string {
@@ -263,7 +274,10 @@ export function question(
       if (options.some(isLed) && options.some((o) => o.subject?.type === 'warrior'))
         return `${bare(label)}${from ? ` from ${from}` : ''}${to ? ` to ${to}` : ''}: who?`;
       if (options.every((o) => o.subject?.type === 'warrior'))
-        return `${bare(label)} whose warrior${to ? ` in ${to}` : ''}?`;
+        // The name of a card is no verb.
+        return usedCard(example.action)
+          ? `${label}: whose warriors${to ? ` in ${to}` : ''}?`
+          : `${bare(label)} whose warrior${to ? ` in ${to}` : ''}?`;
       const place = known.to && example.to?.at === 'pile' ? placeName(example.to, names) : '';
       const pile = place && !saysPile(label, place) ? ` (${place})` : '';
       const isQuest = example.subject?.type === 'card' && findQuest(example.subject.card) !== undefined;
@@ -314,6 +328,13 @@ export function choiceLabel(
     case 'subject':
       if (example.subject?.type === 'warrior' && ['move', 'sendAway'].includes(example.action))
         return 'Warriors';
+      // Crafted cards of several players can have the same name.
+      if (
+        example.subject?.type === 'card' &&
+        example.from?.at === 'play' &&
+        example.from.seat === example.target
+      )
+        return `${names.seat(example.target)}'s ${subjectName(example.subject, names)}`;
       return example.subject ? subjectName(example.subject, names) : example.label;
     case 'card':
       return example.note ?? (example.card === undefined ? example.label : names.card(example.card));

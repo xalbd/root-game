@@ -239,6 +239,14 @@ option and the movement), so every faction that moves by its own rules offers it
 Then add it to `test/maps.test.ts`, `test/botsMaps.test.ts` and, on the web side, `boardGeometry.test.ts`, `lib/names.ts` and `lib/maps.ts`.
 The `x` and `y` of a forest are where its letter and relics lie: clear of the clearings, and of the shield at their top right corner.
 
+## Landmarks
+
+What a landmark is called, says and needs is in `content/landmarks.ts`, and `rules/landmarks.ts` deals and places them before
+the factions set up (Law 19.5). Those that only add a suit, a building slot or a way to go are part of the map: `withMarkers`
+in `content/terrain.ts` puts them on what `mapOf` returns, so ask `suitsOf`, `stepsFrom` and `openSlots` instead of the
+map's own data. The others are modules in `landmarks/`, with the same hooks as a card, except that no seat owns them.
+`test/botsLandmarks.test.ts` plays random games with each.
+
 ## Bots
 
 `decide` in `src/bot` answers for a computer player. It deals out again whatever the seat can't see (`imagine.ts`), tries

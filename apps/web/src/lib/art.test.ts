@@ -1,4 +1,12 @@
-import { allCards, CAPTAIN_IDS, CHARACTERS, MINISTER_IDS, MOOD_IDS, OFFERED_FACTIONS } from '@root/engine';
+import {
+  allCards,
+  CAPTAIN_IDS,
+  CHARACTERS,
+  LANDMARKS,
+  MINISTER_IDS,
+  MOOD_IDS,
+  OFFERED_FACTIONS,
+} from '@root/engine';
 import { expect, test } from 'vitest';
 import { LEADERS } from '../factions/eyrie/words.ts';
 import { factionUi } from '../factions/index.ts';
@@ -11,6 +19,7 @@ import {
   headsArt,
   itemArt,
   landmarkArt,
+  landmarkCard,
   portraitArt,
   stripArt,
 } from './art.ts';
@@ -37,8 +46,7 @@ test('there is a picture of every card, quest, leader, character, minister, mood
     ...OFFERED_FACTIONS.flatMap((id) => [stripArt(id), headsArt(id), portraitArt(id)]),
     ...OFFERED_FACTIONS.filter((id) => factionUi(id).hasBack).map(backArt),
     cardBackArt,
-    landmarkArt('ferry'),
-    landmarkArt('tower'),
+    ...LANDMARKS.flatMap(({ id }) => [landmarkArt(id), cardArt(landmarkCard(id))]),
     // In styles.css.
     ...['birdsong', 'daylight', 'evening'].map((phase) => `/art/phases/${phase}.webp`),
   ];
