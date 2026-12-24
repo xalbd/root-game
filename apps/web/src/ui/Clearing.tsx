@@ -24,7 +24,7 @@ import {
   tokenSpots,
 } from './boardGeometry.ts';
 import { CROWN, suitPath } from './icons.tsx';
-import { CountPill, CrowdCount, Foe, MovablePawn, MovableWarriors, Stack } from './Movable.tsx';
+import { CountPill, CrowdCount, Foe, FoeBadge, MovablePawn, MovableWarriors, Stack } from './Movable.tsx';
 import { PieceShape } from './PieceIcon.tsx';
 import { FigureShape } from './PlayerMark.tsx';
 import { Swords } from './Swords.tsx';
@@ -188,6 +188,7 @@ export function Clearing({
           )
         );
       })}
+      <FoeBadges {...{ clearing, armies, pawns }} />
       {aside && !dropping && (
         <Ground id={clearing.id} grow={3} fill="#141a14" opacity={0.35} pointerEvents="none" />
       )}
@@ -325,6 +326,32 @@ function Slots({
       </g>
     );
   });
+}
+
+/** On the figures of each player, and on each of their buildings and tokens. */
+function FoeBadges({
+  clearing: { id, warriors, slots, buildings, tokens },
+  armies,
+  pawns,
+}: {
+  clearing: ClearingView;
+  armies: Seat[];
+  pawns: Seat[];
+}) {
+  const figures = [...new Set([...armies.filter((seat) => warriors[seat]), ...pawns])];
+  const all = [
+    ...figures.map((seat) => ({ seat, ...spotFor(seat, armies) })),
+    ...slotSpots(slots).flatMap((at, i) => (buildings[i] ? [{ seat: buildings[i].seat, ...at }] : [])),
+    ...tokenSpots(grouped(tokens)).flatMap((at, i) => {
+      const token = grouped(tokens)[i];
+      return token ? [{ seat: token.seat, ...at }] : [];
+    }),
+  ];
+  return all.map(({ seat, x, y }) => (
+    <g key={`${x} ${y}`} transform={`translate(${x} ${y})`}>
+      <FoeBadge seat={seat} at={clearingThing(id)} />
+    </g>
+  ));
 }
 
 function Tokens({ clearing, view }: { clearing: ClearingView; view: PlayerView }) {

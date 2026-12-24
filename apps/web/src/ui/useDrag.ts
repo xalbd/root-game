@@ -15,11 +15,13 @@ export function useGrab(thing: Thing, from: Thing | null = null) {
   return can && !looking ? { 'data-grab': thing, 'data-from': from ?? undefined } : {};
 }
 
-/** How many of these are in the player's hand, so that they don't seem to be here as well. */
+/** How many of these are in the player's hand, so that they don't seem to be here as well. For a battle, all of them stay. */
 export const useHeldFrom = (thing: Thing, from: Thing) =>
-  useHeld(({ held }) =>
-    held?.grab.thing === thing && held.grab.from === from && isInHand(held) ? (held.amount?.value ?? 1) : 0,
-  );
+  useHeld(({ held }) => {
+    if (held?.grab.thing !== thing || held.grab.from !== from || !isInHand(held)) return 0;
+    const isOnlyToFight = [...held.spots].every((spot) => isFoe(spot) || spot.startsWith('seat:'));
+    return isOnlyToFight ? 0 : (held.amount?.value ?? 1);
+  });
 
 /** What to ask while an army or a pawn was clicked, and arrows and swords show what it can do. Buttons have a question of their own. */
 export const useWhereTo = (): string | null =>

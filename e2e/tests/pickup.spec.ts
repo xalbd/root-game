@@ -93,7 +93,7 @@ test('a march, a building and a battle take only clicks on the table', async ({ 
     const { choices } = cats;
     await expect(cats.actions).toContainText(/an enemy to battle\./);
     const enemy = page.locator('[data-dropping][data-drop^="clearing:c12/"]').first();
-    await expect(enemy.locator('[data-can-fight]')).toBeVisible();
+    await expect(page.locator('[data-can-fight]').first()).toBeVisible();
     await enemy.click();
     const question = page.getByRole('region', { name: 'Your choice, here' });
     await expect(question).toContainText(/You deal (0 to 1 hit|1 to 2 hits)/);
