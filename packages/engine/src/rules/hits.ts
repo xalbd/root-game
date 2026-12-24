@@ -12,7 +12,7 @@ export const targetKey = (t: HitTarget): string =>
 const sizeOf = (t: HitTarget) => (t.type === 'item' ? 1 : t.count);
 const subjectOf = (t: HitTarget): Subject => {
   if (t.type === 'item') return { type: 'item', id: t.id, item: t.item };
-  return t.kind === 'warrior'
+  return t.kind === 'warrior' && t.name === 'warrior'
     ? { type: 'warrior', seat: t.seat }
     : { type: 'piece', seat: t.seat, kind: t.kind, name: t.name };
 };
@@ -25,21 +25,24 @@ export function absorbers(g: Game, b: Battle, side: SideName): HitTarget[][] {
   const pieces = piecesAt(g, b.at, seat).map((p): HitTarget => ({ type: 'piece', ...p }));
   const isWarrior = (t: HitTarget) => t.type === 'piece' && t.kind === 'warrior';
   const warriors = pieces.filter(isWarrior);
+  const names = piecesAt(g, b.at, seat).flatMap((p) =>
+    p.kind === 'warrior' ? Array.from({ length: p.count }, () => p.name) : [],
+  );
   const hired = side === 'attacker' && b.ally !== null ? warriorsAt(g, b.at, b.ally) : 0;
   return [
-    ...(hired > 0 ? splitHits(warriorsAt(g, b.at, seat), seat, hired, b.ally as Seat) : [warriors]),
+    ...(hired > 0 ? splitHits(names, seat, hired, b.ally as Seat) : [warriors]),
     pieces.filter((t) => !isWarrior(t)),
   ];
 }
 
-/** Law 11.2.7.3.1: own and hired warriors take turns, and an own one is first. */
-function splitHits(own: number, seat: Seat, hired: number, from: Seat): HitTarget[][] {
-  const one = (whose: Seat): HitTarget[] => [
-    { type: 'piece', seat: whose, kind: 'warrior', name: 'warrior', count: 1 },
+/** Law 11.2.7.3.1: own and hired warriors take turns, and an own one is first. One with a name is the last of them. */
+function splitHits(own: string[], seat: Seat, hired: number, from: Seat): HitTarget[][] {
+  const one = (whose: Seat, name: string): HitTarget[] => [
+    { type: 'piece', seat: whose, kind: 'warrior', name, count: 1 },
   ];
-  return Array.from({ length: Math.max(own, hired) }, (_, i) => [
-    ...(i < own ? [one(seat)] : []),
-    ...(i < hired ? [one(from)] : []),
+  return Array.from({ length: Math.max(own.length, hired) }, (_, i) => [
+    ...own.slice(i, i + 1).map((name) => one(seat, name)),
+    ...(i < hired ? [one(from, 'warrior')] : []),
   ]).flat();
 }
 

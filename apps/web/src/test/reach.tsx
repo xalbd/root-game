@@ -242,9 +242,11 @@ export const testReach = (tables: [string[], number][]) =>
       }
       expect(found.size).toBeGreaterThan(factions.length > 3 ? 90 : 60);
       // These have no place on the table, so each has a button.
-      expect([...listed].filter((x) => !/^(triggers\.|better-burrow-bank |corvid\.expose )/.test(x))).toEqual(
-        [],
-      );
+      expect(
+        [...listed].filter(
+          (x) => !/^(triggers\.|better-burrow-bank |corvid\.expose |hundreds\.(loot|trade) )/.test(x),
+        ),
+      ).toEqual([]);
       expect(lost).toEqual([]);
     },
     300_000,

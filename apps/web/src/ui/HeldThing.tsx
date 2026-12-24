@@ -55,6 +55,7 @@ export function HeldThing({ view, names }: { view: PlayerView; names: Names }) {
             <Picture thing={grab.thing} view={view} />
             {amount && (
               <span className="absolute -right-2 -bottom-1 rounded-full bg-ink px-1.5 text-sm font-semibold text-panel">
+                {isLed(grab.thing) && '+'}
                 {amount.value}
               </span>
             )}
@@ -68,6 +69,9 @@ export function HeldThing({ view, names }: { view: PlayerView; names: Names }) {
     </>
   );
 }
+
+/** Then the number is that of the others who go along. */
+const isLed = (thing: Thing) => thing.startsWith('piece:warrior:');
 
 function capture(it: Element, pointer: number) {
   if (it.hasPointerCapture?.(pointer)) return;
@@ -128,6 +132,10 @@ function Picture({ thing, view }: { thing: Thing; view: PlayerView }) {
   return type === 'piece' && (kind === 'building' || kind === 'token') ? (
     <PieceIcon {...{ faction, kind, name }} className="size-10" />
   ) : (
-    <WoodenIcon faction={faction} className="size-11" />
+    <WoodenIcon
+      faction={faction}
+      isChampion={type === 'piece'}
+      className={type === 'piece' ? 'size-14' : 'size-11'}
+    />
   );
 }

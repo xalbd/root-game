@@ -1,4 +1,5 @@
 import type { CardId, SeatView } from '@root/engine';
+import { factionUi } from '../../factions/index.ts';
 import { actionSpot } from '../../lib/drop.ts';
 import { itemName } from '../../lib/names.ts';
 import { craftedOf } from '../Flights.tsx';
@@ -13,6 +14,7 @@ import { ScrollList } from './ScrollList.tsx';
 const ROOM = 4;
 
 /** Lasting effects first, because they can still be used, then crafted items. Putting a card here crafts it. */
+/** Items that are more than crafted ones have a place of their own on the board. */
 export function CraftedBox({ seat, onCard }: { seat: SeatView; onCard: (card: CardId) => void }) {
   const drop = useDrop(actionSpot('craft'));
   const { usable, rest } = usePlayed(seat.play);
@@ -23,7 +25,8 @@ export function CraftedBox({ seat, onCard }: { seat: SeatView; onCard: (card: Ca
         <PlayedCard card={card} onOpen={onCard} isLow={isFull} />
       </li>
     ));
-  const items = seat.items.toSorted((a, b) => a.item.localeCompare(b.item));
+  const { usesItems } = factionUi(seat.faction);
+  const items = (usesItems ? [] : seat.items).toSorted((a, b) => a.item.localeCompare(b.item));
   const hasCards = seat.play.length > 0;
   // Beside the heading they stay in sight whatever the cards take, and slide over each other when there are many.
   const icons = items.map(({ id, item }, i) => (

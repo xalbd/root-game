@@ -377,7 +377,7 @@ export function listenForDrags(): () => void {
     if (!/^\d$/.test(e.key)) return by !== undefined;
     const digits = e.timeStamp - typed.at < 900 ? typed.digits + e.key : e.key;
     typed = { digits: Number(digits) > held.amount.max ? e.key : digits, at: e.timeStamp };
-    if (Number(typed.digits) > 0) setAmount(Number(typed.digits));
+    if (Number(typed.digits) >= held.amount.min) setAmount(Number(typed.digits));
     return true;
   };
   const onKey = (e: KeyboardEvent) => {

@@ -9,6 +9,7 @@ import {
   startGameWithCorvids,
   startGameWithCult,
   startGameWithDuchy,
+  startGameWithHundreds,
   startGameWithRiverfolk,
   untilActing,
   whoDecides,
@@ -146,4 +147,24 @@ test('nor on the board of the Duchy, or in the Burrow', async ({ meet }) => {
   await expectAccessible(cats, 'table with the Duchy');
   await cats.openBoard('Mo');
   await expectAccessible(cats, 'details of the Duchy');
+});
+
+test('nor on the board of the Hundreds, or while they choose a mood', async ({ meet }) => {
+  test.setTimeout(150_000);
+  const { cats, rats, players } = await startGameWithHundreds(meet);
+  await expectAccessible(rats, 'table, Hundreds, first turns');
+  let isSeen = false;
+  for (let i = 0; i < 40; i++) {
+    const next = await whoDecides(players);
+    if (!isSeen && next === rats && (await rats.button(/^Bitter/).isVisible())) {
+      await expectAccessible(rats, 'table, choosing a mood');
+      isSeen = true;
+    }
+    await change(players, () => choose(next));
+  }
+  expect(isSeen).toBe(true);
+  await expectAccessible(rats, 'table, Hundreds');
+  await expectAccessible(cats, 'table with the Hundreds');
+  await cats.openBoard('Rex');
+  await expectAccessible(cats, 'details of the Hundreds');
 });

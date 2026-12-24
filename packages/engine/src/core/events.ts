@@ -20,7 +20,8 @@ export type RemovedGroup = PieceGroup & {
   /** Whoever removed it, who scores for it (Law 3.2.1). */
   by: Seat;
 };
-export type MovedGroup = { seat: Seat; kind: 'warrior' | 'pawn'; count: number };
+/** `name` is only there for a warrior with a name of its own (Law 14.2.2). */
+export type MovedGroup = { seat: Seat; kind: 'warrior' | 'pawn'; count: number; name?: string };
 
 /** Hits that an effect or ability added to a side's own, or took off them if `count` is negative. */
 export type NamedHits = { name: string; count: number };

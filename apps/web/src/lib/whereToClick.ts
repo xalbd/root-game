@@ -1,6 +1,6 @@
 import { type Decision, findCard, type Option, type PlayerView } from '@root/engine';
 import { factionUi } from '../factions/index.ts';
-import { usedCard, verbOf } from './choiceText.ts';
+import { sortOf, usedCard, verbOf } from './choiceText.ts';
 import {
   cardOfThing,
   clearingOfThing,
@@ -12,7 +12,7 @@ import {
   type Thing,
 } from './choose.ts';
 import { join, type Names } from './names.ts';
-import { asksWhom, isOnTable, openHandWith, whoseBoard } from './onTable.ts';
+import { asksWhom, isAskedOnMap, isOnTable, isPieceOnMap, openHandWith, whoseBoard } from './onTable.ts';
 
 /* Says in words which part of the table answers a question, for someone who doesn't know yet where to look. */
 
@@ -62,14 +62,20 @@ export function whereToClickNext(stage: Stage, view: PlayerView, names: Names): 
   if (stage.facet === 'from' || stage.facet === 'to') {
     return `Click a ${isIn('clearing') ? 'clearing' : isIn('forest') ? 'forest' : 'clearing or forest'} with a violet edge.`;
   }
-  const [card] = options.map((o) => (o.subject?.type === 'card' ? o.subject.card : o.card));
+  const [card] = options.map((o) =>
+    o.subject?.type === 'card' ? o.subject.card : stage.facet === 'card' ? o.card : undefined,
+  );
+  const at = clearingOfThing(stage.known.to ?? '');
+  const sort = sortOf(options, names);
+  if (at && options.every((o) => isPieceOnMap(o)))
+    return `Click a ${sort} with a violet edge in ${names.shortClearing(at)}.`;
   return card
     ? `Click a card with a violet edge ${ownCards(card, view, names)}.`
     : options.every((o) => o.to?.at === 'clearing') && !stage.known.to
       ? options.every((o) => o.from?.at === 'clearing')
         ? 'Click a clearing with a violet edge.'
-        : 'Click a building on your board, or a clearing, with a violet edge.'
-      : `Click ${options.every((o) => o.subject?.type === 'piece' && o.subject.kind === 'building') ? 'a building with' : 'what has'} a violet edge on your board.`;
+        : `Click a ${sort ?? 'piece'} on your board, or a clearing, with a violet edge.`
+      : `Click ${sort ? `a ${sort} with` : 'what has'} a violet edge on your board.`;
 }
 
 /** Null when only buttons will do. */
@@ -86,6 +92,12 @@ export function whereToClick(d: Decision, view: PlayerView, names: Names): strin
   const options = all.every(isGivingUp) ? all : all.filter((o) => !isGivingUp(o));
   const [only] = options;
   const theirs = options.map((o) => whoseBoard(view, o.action));
+  // Such as a plot to guess.
+  const token = only && theirs[0] && options.every(isAskedOnMap) && only.subject;
+  if (token && token.type === 'piece') {
+    const { one = 'a piece' } = factionUi(names.faction(token.seat)).pieces[token.name] ?? {};
+    return `Click ${one} with a violet edge on the map.`;
+  }
   if (only && theirs[0] && theirs.every((s) => s === theirs[0]))
     return `Click what you want on ${names.seat(theirs[0].seat)}'s board.`;
   const own = view.seats.find((s) => s.seat === view.you);
@@ -140,6 +152,7 @@ export function whereToClickThem(
   const places = things.map(({ thing }) => {
     const card = cardOfThing(thing);
     if (card) return ownCards(card, view, names);
+    if (clearingOfThing(thing)) return 'on the map';
     return thing.startsWith('item:') || !kind.startsWith('battle.') ? 'on your board' : 'on the map';
   });
   const kinds = new Set(things.map(({ thing }) => thing.split(':')[0]));

@@ -10,6 +10,7 @@ const REACH: Record<FactionId, number> = {
   riverfolk: 5,
   duchy: 8,
   corvid: 3,
+  hundreds: 9,
 };
 /** The least recommended total, by number of players. */
 const NEEDED: Record<number, number> = { 2: 17, 3: 18, 4: 21 };

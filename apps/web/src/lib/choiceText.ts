@@ -100,6 +100,23 @@ export function subjectName(s: Subject, names: Names): string {
   }
 }
 
+/** What pieces to choose from have in common: "building", "plot", or just "piece". Null for anything else. */
+export function sortOf(options: readonly Option[], names: Names): string | null {
+  const sorts = options.map(({ subject }) => {
+    if (subject?.type === 'warrior') return 'piece';
+    if (subject?.type !== 'piece') return null;
+    return (
+      factionUi(names.faction(subject.seat)).pieces[subject.name]?.sort ??
+      (subject.kind === 'building' ? 'building' : 'piece')
+    );
+  });
+  const [first = null, ...others] = new Set(sorts);
+  return others.length === 0 ? first : sorts.includes(null) ? null : 'piece';
+}
+
+/** Then an amount is that of the others who go along. */
+const isLed = ({ subject }: Option) => subject?.type === 'piece' && subject.kind === 'warrior';
+
 const isOnMap = (p: Place | undefined): p is Place => p?.at === 'clearing' || p?.at === 'forest';
 
 /** An enemy piece that makes way for one's own: it stays where it is. */
@@ -126,7 +143,11 @@ export function describeOption(o: Option, names: Names, amount?: number): string
     along
       ? `${amount} of ${names.seat(o.target as number)}'s warriors`
       : o.target !== undefined && names.seat(o.target),
-    amount !== undefined && !along && (o.subject?.type === 'warrior' ? warriors(amount) : amount),
+    amount !== undefined && isLed(o) && amount > 0 && `with ${warriors(amount)}`,
+    amount !== undefined &&
+      !along &&
+      !isLed(o) &&
+      (o.subject?.type === 'warrior' ? warriors(amount) : amount),
     from && `from ${from}`,
     to && `${from ? 'to' : 'in'} ${to}`,
     receiver !== null && `to ${names.seat(receiver)}`,
@@ -208,27 +229,26 @@ export function question(
     case 'subject':
     case 'card': {
       const isCard = facet === 'card' || example.subject?.type === 'card';
-      const isBuilding = options.every((o) => o.subject?.type === 'piece' && o.subject.kind === 'building');
+      const sort = sortOf(options, names);
       // Either can be clicked first.
-      if (facet === 'subject' && isBuilding && !to && options.every((o) => o.to?.at === 'clearing')) {
-        return `${label}: which building, and in which clearing?`;
+      if (
+        facet === 'subject' &&
+        sort &&
+        sort !== 'piece' &&
+        !to &&
+        options.every((o) => o.to?.at === 'clearing')
+      ) {
+        return `${label}: which ${sort}, and in which clearing?`;
       }
+      if (options.some(isLed) && options.some((o) => o.subject?.type === 'warrior'))
+        return `${bare(label)}${from ? ` from ${from}` : ''}${to ? ` to ${to}` : ''}: who?`;
       if (options.every((o) => o.subject?.type === 'warrior'))
         return `${bare(label)} whose warrior${to ? ` in ${to}` : ''}?`;
       const place = known.to && example.to?.at === 'pile' ? placeName(example.to, names) : '';
       const pile = place && !saysPile(label, place) ? ` (${place})` : '';
-      const isPiece = example.subject?.type === 'piece' || example.subject?.type === 'warrior';
       const isQuest = example.subject?.type === 'card' && findQuest(example.subject.card) !== undefined;
-      const which = isQuest
-        ? 'which quest'
-        : isCard
-          ? 'which card'
-          : isBuilding
-            ? 'which building'
-            : isPiece
-              ? 'which piece'
-              : 'which one';
-      return `${bare(label)}${to ? ` ${from ? 'to' : 'in'} ${to}` : pile}: ${which}?`;
+      const which = isQuest ? 'which quest' : isCard ? 'which card' : `which ${sort ?? 'one'}`;
+      return `${bare(label)}${to ? ` ${from && from !== to ? 'to' : 'in'} ${to}` : pile}: ${which}?`;
     }
     default: {
       // "Errand: score 2 points, or draw 2 cards?"
@@ -272,6 +292,7 @@ export function choiceLabel(
     case 'target':
       return example.target === undefined ? 'Alone' : names.seat(example.target);
     case 'subject':
+      if (example.subject?.type === 'warrior' && example.action === 'move') return 'Warriors';
       return example.subject ? subjectName(example.subject, names) : example.label;
     case 'card':
       return example.note ?? (example.card === undefined ? example.label : names.card(example.card));
@@ -287,7 +308,8 @@ export function lookLabel({ picks, options }: Choice, names: Names, faction: str
   const place = picks.from ? options[0].from : picks.to ? options[0].to : undefined;
   if (place && !isOnMap(place)) return label + noteOf(options);
   if (picks.from) return clearingOf(options[0].to) ? `${label} from here` : `${label} here`;
-  if (picks.to) return `${label} ${isOnMap(options[0].from) ? 'to here' : 'here'}${noteOf(options)}`;
+  if (picks.to)
+    return `${label} ${isOnMap(options[0].from) && clearingOf(options[0].from) !== clearingOf(options[0].to) ? 'to here' : 'here'}${noteOf(options)}`;
   return options.length === 1 ? describeOption(options[0], names) : label;
 }
 

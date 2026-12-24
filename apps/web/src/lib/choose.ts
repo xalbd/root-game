@@ -20,6 +20,9 @@ export type Picks = Partial<Record<Facet, string>> & {
 /** Something on the table that can be clicked: `clearing:c1`, `forest:A`, `card:anvil-fox-1`, `item:sword-1:sword`. */
 export type Thing = string;
 export const clearingThing = (id: string): Thing => `clearing:${id}`;
+/** A warrior with a name of its own. */
+export const championThing = (seat: Seat, name: string): Thing =>
+  thingOf({ type: 'piece', seat, kind: 'warrior', name });
 export const cardThing = (id: string): Thing => `card:${id}`;
 const parse = (kind: string, thing: Thing) =>
   thing.startsWith(`${kind}:`) ? thing.slice(kind.length + 1) : null;
@@ -161,11 +164,15 @@ export const howMany = (p: SpreadParam) =>
   leastOf(p) < totalOf(p) ? `${leastOf(p)} to ${totalOf(p)}` : `${totalOf(p)}`;
 /** Whether what was chosen so far can be sent. */
 export const isEnough = ({ param, left }: SpreadStage) => totalOf(param) - left >= leastOf(param);
-export function progress({ param, left }: SpreadStage): string {
+/** How many are left to choose, and why some of the others won't do any more. */
+export function progress(stage: SpreadStage): string {
+  const { param, left, spread } = stage;
   const chosen = totalOf(param) - left;
   if (chosen === 0) return `Choose ${howMany(param)}.`;
   if (left === 0) return 'All chosen.';
-  return leastOf(param) < totalOf(param) ? `${chosen} chosen.` : `${left} more to choose.`;
+  const reached = spread.map((s) => (s.value === 0 ? limitReached(stage, s)?.why : undefined));
+  const sofar = leastOf(param) < totalOf(param) ? `${chosen} chosen.` : `${left} more to choose.`;
+  return [sofar, ...new Set(reached.filter((why) => why !== undefined))].join(' ');
 }
 
 export function spreadOf(param: SpreadParam, values: Record<string, number>): Spread[] {
@@ -199,7 +206,11 @@ export function choicesAt(d: Decision, thing: Thing): Choice[] {
     else found.set(key, { picks, options: [o] });
   };
   for (const facet of ['subject', 'from', 'to', 'card'] as const) {
-    for (const o of d.options) if (facetOf(o, facet) === thing) add(o, { action: o.action, [facet]: thing });
+    for (const o of d.options) {
+      // What is replaced stays where it is, so its place is asked for only once.
+      if (facet === 'from' && facetOf(o, 'to') === thing) continue;
+      if (facetOf(o, facet) === thing) add(o, { action: o.action, [facet]: thing });
+    }
   }
   for (const o of d.options) {
     if (!FACETS.some((f) => facetOf(o, f) === thing) && mentions(o, thing)) add(o, { action: o.action });
@@ -515,14 +526,15 @@ type SpreadStage = Extract<Stage, { at: 'spread' }>;
 const isExchange = ({ param }: SpreadStage, { value }: Spread) => totalOf(param) === 1 && value === 0;
 /** When everything has been chosen, a click takes one back or exchanges it. */
 export const canPress = (stage: SpreadStage, entry: Spread) =>
-  entry.value > 0 || isExchange(stage, entry) || (stage.left > 0 && !isUsedUp(stage, entry));
+  entry.value > 0 || isExchange(stage, entry) || (stage.left > 0 && !limitReached(stage, entry));
 /** As many as may be taken of some group that this one is in, such as cards of one suit. */
-const isUsedUp = ({ param, spread }: SpreadStage, { key }: Spread) =>
-  param.type === 'subset' &&
-  (param.atMost ?? []).some(
-    ({ count, of }) =>
-      of.includes(key) && spread.filter((s) => s.value > 0 && of.includes(s.key)).length >= count,
-  );
+const limitReached = ({ param, spread }: SpreadStage, { key }: Spread) =>
+  param.type === 'subset'
+    ? param.atMost?.find(
+        ({ count, of }) =>
+          of.includes(key) && spread.filter((s) => s.value > 0 && of.includes(s.key)).length >= count,
+      )
+    : undefined;
 
 export function marksFor(d: Decision, draft: Draft): Marks {
   const stage = stageOf(d, isBesideThePoint(d, draft) ? emptyDraft : draft);

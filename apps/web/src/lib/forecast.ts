@@ -4,9 +4,13 @@ import { count, join, type Names } from './names.ts';
 const sum = (hits: NamedHits[]) => hits.reduce((n, h) => n + h.count, 0);
 
 /** The fewest and most hits that a side deals, unless a card changes them. */
-export function rangeOf({ rolled, extra, defenseless }: BattleForecast, side: 'attacker' | 'defender') {
+export function rangeOf(
+  { rolled, extra, defenseless, shields }: BattleForecast,
+  side: 'attacker' | 'defender',
+) {
   const certain = sum(extra[side]) + (side === 'attacker' && defenseless ? 1 : 0);
-  return { min: certain, max: certain + rolled[side] };
+  const ignored = shields?.[side === 'attacker' ? 'defender' : 'attacker'] ? 1 : 0;
+  return { min: Math.max(0, certain - ignored), max: Math.max(0, certain + rolled[side] - ignored) };
 }
 /** "0 to 2 hits", "1 hit" */
 export const rangeText = ({ min, max }: { min: number; max: number }) =>
@@ -19,12 +23,14 @@ export function battleNotes(
   defender: Seat,
   names: Names,
 ): string[] {
-  const { extra, defenseless, swappedBy, helpers, mayAmbush, held, ambushes, cards } = forecast;
+  const { extra, defenseless, swappedBy, helpers, mayAmbush, held, ambushes, cards, shields } = forecast;
   const them = names.seat(defender);
   const added = [
     ...extra.attacker.map((h) => `${h.name} gives you +${h.count}.`),
     ...(defenseless ? [`${them} is defenseless, which gives you +1.`] : []),
     ...extra.defender.map((h) => `${h.name} gives ${them} +${h.count}.`),
+    ...(shields?.attacker ? [`${shields.attacker}: you ignore the first hit.`] : []),
+    ...(shields?.defender ? [`${shields.defender}: ${them} ignores the first hit.`] : []),
   ];
   const usable = (seat: Seat) => cards.filter((c) => c.seat === seat).map((c) => names.card(c.card));
   const [yours, theirs] = [usable(attacker), usable(defender)];

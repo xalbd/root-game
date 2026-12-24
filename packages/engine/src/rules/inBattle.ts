@@ -49,6 +49,9 @@ export const isDefenseless = (g: Game, b: Battle): boolean =>
 /** Law 8.2.2. */
 export const highRollTaker = (g: Game, b: Battle): string | undefined =>
   first(g, b.defender, (h, self) => h.takesHighRoll?.(g, self, b));
+/** What ignores the first hit that a side takes (Law 14.7.7), whether or not that has happened. */
+export const firstHitIgnored = (g: Game, b: Battle, side: SideName): string | undefined =>
+  first(g, b[side], (h, self) => h.ignoresFirstHit?.(g, self, b));
 export const ignoresAmbush = (g: Game, b: Battle): boolean =>
   some(g, b.attacker, (h, self) => h.ignoresAmbush?.(g, self, b));
 
@@ -64,11 +67,16 @@ export const battleActionsOf = (g: Game, b: Battle, seat: Seat) =>
 
 export function forecastFor(g: Game, attacker: Seat, defender: Seat, at: ClearingId): BattleForecast {
   const b = newBattle(g, attacker, defender, at);
+  const shields = {
+    attacker: firstHitIgnored(g, b, 'attacker'),
+    defender: firstHitIgnored(g, b, 'defender'),
+  };
   return {
     rolled: { attacker: maxRolled(g, b, 'attacker'), defender: maxRolled(g, b, 'defender') },
     extra: { attacker: certainHits(g, b, 'attacker'), defender: certainHits(g, b, 'defender') },
     defenseless: isDefenseless(g, b),
     swappedBy: highRollTaker(g, b) ?? null,
+    ...((shields.attacker || shields.defender) && { shields }),
     helpers: (first(g, attacker, (h, self) => h.mayBorrowFrom?.(g, self, b)) ?? []).map((seat) => ({
       seat,
       rolled: maxRolled(g, { ...b, ally: seat }, 'attacker'),

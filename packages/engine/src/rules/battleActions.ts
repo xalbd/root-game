@@ -56,7 +56,7 @@ export function answerBattleAction(c: Ctx, b: Battle, seat: Seat, o: Option) {
     const u = own(self, action.options(c, self, b));
     const chosen = u.options[ownOptions(u).findIndex((x) => x.id === o.id)];
     if (!chosen) continue;
-    b.used.push(u.key);
+    if (!action.repeats) b.used.push(u.key);
     c.emit({ type: 'abilityUsed', seat, key: u.key, card: self.card });
     return action.use(c, self, b, chosen);
   }

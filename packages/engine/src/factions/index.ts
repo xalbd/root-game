@@ -5,6 +5,7 @@ import { corvid } from './corvid/index.ts';
 import { cult } from './cult/index.ts';
 import { duchy } from './duchy/index.ts';
 import { eyrie } from './eyrie/index.ts';
+import { hundreds } from './hundreds/index.ts';
 import { marquise } from './marquise/index.ts';
 import { practiceFaction } from './practice/index.ts';
 import { riverfolk } from './riverfolk/index.ts';
@@ -20,6 +21,7 @@ export const OFFERED_FACTIONS: FactionId[] = [
   'riverfolk',
   'duchy',
   'corvid',
+  'hundreds',
 ];
 
 /** For tests only. */
@@ -36,4 +38,5 @@ export const factions: FactionModule[] = [
   riverfolk,
   duchy,
   corvid,
+  hundreds,
 ];

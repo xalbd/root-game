@@ -34,6 +34,7 @@ function revealable(g: Game, seat: Seat) {
   const limits = GROUPS.map((suits) => ({
     count: clearingsOfSuit(suits),
     of: cards.filter((card) => suits.some((suit) => suit === getCard(card).suit)),
+    why: tooManyOf(suits, clearingsOfSuit(suits)),
   }));
   const most = Math.min(
     places.length,
@@ -41,6 +42,13 @@ function revealable(g: Game, seat: Seat) {
     ...limits.map(({ count, of }) => count + cards.length - of.length),
   );
   return { cards, limits, most };
+}
+
+function tooManyOf(suits: Suit[], count: number) {
+  const [last = '', ...others] = suits.toReversed();
+  const list = (word: string) => [others.toReversed().join(', '), last].filter(Boolean).join(` ${word} `);
+  const clearings = `${count} ${list('or')} clearing${count === 1 ? '' : 's'}`;
+  return `At most ${count} ${list('or')} card${count === 1 ? '' : 's'}: you have pieces in ${clearings}.`;
 }
 
 /** One option for each minister who can be swayed, and a reason for everyone else. */
@@ -69,6 +77,10 @@ export function swayOptions(g: Game, seat: Seat): Choices {
       from: { at: 'hand', seat },
       points,
       param,
+      // Law 12.6.1.
+      ...(cards.some((card) => getCard(card).suit === 'bird') && {
+        consequences: ['Birds you reveal are discarded in the Evening. The other cards come back.'],
+      }),
     };
     return { options: [option], unavailable: [] };
   });

@@ -60,11 +60,7 @@ export function changesFor(log: PublicLogEntry[], you: Seat): Changes | null {
   if (log.slice(began + 1).some((e) => e.type === 'step' && e.seat === you && !undone.has(e.version)))
     return null;
   const net = new Map<ClearingId, Map<string, Change>>();
-  const add = (
-    at: ClearingId,
-    { seat, kind, name = kind, count }: PieceGroup | (MovedGroup & { name?: undefined }),
-    sign: 1 | -1,
-  ) => {
+  const add = (at: ClearingId, { seat, kind, name = kind, count }: PieceGroup | MovedGroup, sign: 1 | -1) => {
     if (kind === 'pawn') return; // it says where it is by itself
     const here = net.get(at) ?? new Map<string, Change>();
     const key = `${seat}:${name}`;
@@ -177,7 +173,7 @@ function deedsOf(
 
   const placed = events.flatMap((e) => (e.type === 'piecesPlaced' && e.seat === seat ? [e] : []));
   // Buildings before wood and the like.
-  const others = placed.filter((p) => p.kind !== 'warrior');
+  const others = placed.filter((p) => p.name !== 'warrior');
   others.sort((a, b) => Number(b.kind === 'building') - Number(a.kind === 'building'));
   for (const same of Map.groupBy(others, (p) => p.name).values()) {
     const [first] = same as [(typeof same)[number]];
@@ -187,7 +183,7 @@ function deedsOf(
       same.map((p) => p.at),
     );
   }
-  const recruits = placed.filter((p) => p.kind === 'warrior');
+  const recruits = placed.filter((p) => p.name === 'warrior');
   if (recruits.length > 0)
     tell(
       `Placed ${warriors(recruits.reduce((n, p) => n + p.count, 0))} in`,

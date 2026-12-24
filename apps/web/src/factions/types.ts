@@ -44,6 +44,8 @@ export interface PieceLook {
   tile?: string;
   /** Drawn on top of it, in the middle, for a piece that belongs to a suit. */
   suit?: Suit;
+  /** What it is one kind of, if that is what its owner chooses from: "plot". */
+  sort?: string;
   /** The action that a card put down on it is for. */
   takesCardFor?: string;
 }
@@ -92,11 +94,13 @@ export interface FactionUi {
   id: FactionId;
   name: string;
   /** Matches the --color-player-*, --color-wooden-* and --color-tile-* tokens. */
-  color: 'orange' | 'blue' | 'green' | 'grey' | 'yellow' | 'teal' | 'rose' | 'plum';
+  color: 'orange' | 'blue' | 'green' | 'grey' | 'yellow' | 'teal' | 'rose' | 'plum' | 'red';
   /** Its official figure, or a shape for a faction without one. */
   figure: Figure;
   /** Its warriors or pawn on the table. Without it, the figure stands for them. */
   wooden?: Wooden;
+  /** What tells the warrior with a name of its own from the others, drawn onto one of them: a flag. */
+  champion?: { name: string; flag: string };
   /** Whether there is an official picture of what its board is printed on. */
   hasBack?: boolean;
   /** Otherwise, the sign printed all over its board, about 18 wide, around 0,0. */

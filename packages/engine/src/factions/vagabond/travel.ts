@@ -8,6 +8,7 @@ import {
   adjacentForests,
   adjacentTo,
   clearingsAround,
+  followersAt,
   forestsAt,
   mayMove,
   pawnAt,
@@ -47,6 +48,7 @@ function waysTo(g: Game, seat: Seat, places: Location[], action: string, label: 
     };
     if (from.at === 'forest' || to.at === 'forest') return [alone];
     const together = alliesAt(g, seat, from.clearing)
+      .filter((ally) => followersAt(g, from.clearing, ally) > 0)
       .filter((ally) => mayMove(g, ally, from.clearing, to.clearing))
       .map(
         (ally): Option => ({
@@ -54,7 +56,7 @@ function waysTo(g: Game, seat: Seat, places: Location[], action: string, label: 
           id: `${alone.id}:with:${ally}`,
           label: `${label} along with`,
           target: ally,
-          param: { type: 'count', min: 1, max: warriorsAt(g, from.clearing, ally) },
+          param: { type: 'count', min: 1, max: followersAt(g, from.clearing, ally) },
           ...ruleAfter(g, ally, from.clearing, to.clearing),
         }),
       );

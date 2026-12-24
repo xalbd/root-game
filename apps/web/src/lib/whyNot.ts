@@ -74,7 +74,7 @@ export function lastMistake(d: Decision, draft: Draft): Mistake | null {
 export function whyNotThere(d: Decision, held: Thing, from: Thing | null, clearing: string): Refused | null {
   const start = from && clearingOfThing(from);
   const piece = pieceOf(held);
-  const isMoving = /^(warrior|clearing):/.test(held) && start !== null;
+  const isMoving = /^(warrior|clearing|piece:warrior):/.test(held) && start !== null;
   if (start === clearing || (!piece && !isMoving)) return null;
   const action = isMoving
     ? 'move'

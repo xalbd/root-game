@@ -1,5 +1,6 @@
+import type { Seat } from '@root/engine';
 import { isFoe, isFromMap, isPlace } from '../lib/aim.ts';
-import type { Thing } from '../lib/choose.ts';
+import { championThing, type Thing, thingOf } from '../lib/choose.ts';
 import { isInHand, useHeld } from '../lib/drag.ts';
 import { canGrab, type Spot } from '../lib/drop.ts';
 import { openDecision, useRoom } from '../lib/store.ts';
@@ -22,6 +23,20 @@ export const useHeldFrom = (thing: Thing, from: Thing) =>
     const isOnlyToFight = [...held.spots].every((spot) => isFoe(spot) || spot.startsWith('seat:'));
     return isOnlyToFight ? 0 : (held.amount?.value ?? 1);
   });
+
+/** Whether a warrior with a name of its own is in the player's hand, and how many of the others go along. */
+const useLed = (thing: Thing | null, from: Thing): number | null =>
+  useHeld(({ held }) => {
+    if (held?.grab.thing !== thing || held?.grab.from !== from || !isInHand(held)) return null;
+    return [...held.spots].some(isPlace) ? (held.amount?.value ?? 0) : null;
+  });
+export const useIsLeaving = (thing: Thing, from: Thing) => useLed(thing, from) !== null;
+/** How many warriors are in the player's hand, by themselves or behind that one. */
+export const useWarriorsHeld = (seat: Seat, from: Thing, champion: string | undefined) => {
+  const alone = useHeldFrom(thingOf({ type: 'warrior', seat }), from);
+  const led = useLed(champion === undefined ? null : championThing(seat, champion), from);
+  return alone + (led ?? 0);
+};
 
 /** What to ask while an army or a pawn was clicked, and arrows and swords show what it can do. Buttons have a question of their own. */
 export const useWhereTo = (): string | null =>
