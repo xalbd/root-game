@@ -2,17 +2,18 @@ import type { ClearingId, MapInfo, PlayerView } from '@root/engine';
 import type { PublicLogEntry } from '@root/protocol';
 import { useMemo, useRef } from 'react';
 import type { LoggedBattle } from '../lib/battle.ts';
-import { clearingOfThing, clearingThing, type Marks, type Thing } from '../lib/choose.ts';
+import { clearingThing, type Marks, type Thing } from '../lib/choose.ts';
 import { MAP } from '../lib/drop.ts';
 import type { Deed } from '../lib/lastDeed.ts';
 import type { Names } from '../lib/names.ts';
 import type { Changes } from '../lib/recap.ts';
 import { useRoom } from '../lib/store.ts';
-import { between, forestGround, type Layout, layoutFor, line } from './boardGeometry.ts';
+import { forestGround, type Layout, layoutFor, line } from './boardGeometry.ts';
 import { Clearing } from './Clearing.tsx';
 import { Forest } from './Forest.tsx';
 import { HitPieces } from './HitPieces.tsx';
-import { ChangeTags, DeedMoves, DeedPlaces, PointedPlaces } from './LastDeed.tsx';
+import { ChangeTags, DeedForests, DeedMoves, DeedPlaces, PointedPlaces } from './LastDeed.tsx';
+import { arrowEnds, MapArrow } from './MapArrow.tsx';
 import { MapItems } from './MapItems.tsx';
 import { Motions } from './Motions.tsx';
 import { MoveArrows } from './MoveArrows.tsx';
@@ -62,7 +63,7 @@ export function Board({
     () => map.forests.map((f) => ({ ...f, ground: `${line(forestGround(map, layout, f.id))}z` })),
     [map, layout],
   );
-  const [from, to] = [marks.arrow?.from, marks.arrow?.to].map((x) => (x ? clearingOfThing(x) : null));
+  const arrow = marks.arrow && arrowEnds(marks.arrow.from, marks.arrow.to, map, layout);
   // How many to take from each clearing is written where the tags of what changed would be.
   const isTaking = [...marks.amounts.keys()].some((x) => x.startsWith('clearing:'));
   const isMoving = useWhereTo() !== null;
@@ -115,6 +116,7 @@ export function Board({
           />
         )}
         {hasPlaces && <OpenPaths map={map} layout={layout} isOpen={isOpen} />}
+        {deed && <DeedForests {...{ deed, forests }} />}
         {deed && <DeedPlaces {...{ deed, layout }} />}
         {/* Below the clearings, which cover the corners. */}
         {forests.map((forest) => (
@@ -156,7 +158,11 @@ export function Board({
         <Motions key={time} {...{ map, view, layout, log }} />
         {battleAt && <HitPieces {...{ view, names }} id={battleAt} at={layout.at(battleAt)} />}
         <MoveArrows {...{ map, layout }} />
-        {from && to && <Arrow layout={layout} from={from} to={to} />}
+        {arrow && (
+          <g pointerEvents="none">
+            <MapArrow ends={arrow} fill="#1c1c1c" />
+          </g>
+        )}
       </svg>
     </>
   );
@@ -176,14 +182,3 @@ const OpenPaths = ({
     <Paths paths={map.paths.filter((ends) => ends.every(isOpen))} layout={layout} />
   </g>
 );
-
-function Arrow({ layout, from, to }: { layout: Layout; from: ClearingId; to: ClearingId }) {
-  const [a, b] = between(layout.at(from), layout.at(to));
-  const angle = (Math.atan2(b.y - a.y, b.x - a.x) * 180) / Math.PI;
-  return (
-    <g stroke="var(--color-ink)" fill="var(--color-ink)" pointerEvents="none">
-      <line x1={a.x} y1={a.y} x2={b.x} y2={b.y} strokeWidth={7} />
-      <path d="M2 0l-24-15v30z" transform={`translate(${b.x} ${b.y}) rotate(${angle})`} stroke="none" />
-    </g>
-  );
-}

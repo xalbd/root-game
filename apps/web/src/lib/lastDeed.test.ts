@@ -12,7 +12,12 @@ const start = newGame(2, (s) => {
 test('a move, until something else happens on the map', () => {
   expect(lastDeed(publicLog(start, 1))).toBeNull();
   const moved = act(start, 'move:c5:c1', 1);
-  const deed = { seat: 0, version: moved.version, places: [], moves: [{ from: at('c5'), to: at('c1') }] };
+  const deed = {
+    seat: 0,
+    version: moved.version,
+    places: [],
+    moves: [{ from: at('c5'), to: at('c1'), warriors: 1 }],
+  };
   expect(lastDeed(publicLog(moved, 1))).toEqual(deed);
   expect(lastDeed(publicLog(act(moved, 'end'), 1))).toEqual(deed);
 });

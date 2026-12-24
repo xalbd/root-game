@@ -10,24 +10,27 @@ export interface Kept {
   weight: number;
 }
 
+/** Per covered pixel, as the weights of what is kept. */
+const BESIDE_MAP = 0.5;
+
 const overlap = (a: Box, b: Box) =>
   Math.max(0, Math.min(a.right, b.right) - Math.max(a.left, b.left)) *
   Math.max(0, Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top));
 
 /**
- * Next to a place on the map, on the side where it covers least of what is `kept`. It never covers the place, and only
- * leaves the frame where nothing else is possible.
+ * Next to a place on the map, on the side where it covers least of what is `kept`. It never covers the place, only
+ * leaves the map where it would cover another place there, and the screen where nothing else is possible.
  */
 export function besidePlace(
   size: { width: number; height: number },
   place: Box,
-  frame: Box,
+  { map, screen }: { map: Box; screen: Box },
   kept: readonly Kept[],
   gap = 4,
 ): { left: number; top: number } {
   const { width, height } = size;
-  const inX = (x: number) => Math.max(frame.left, Math.min(x, frame.right - width));
-  const inY = (y: number) => Math.max(frame.top, Math.min(y, frame.bottom - height));
+  const inX = (x: number) => Math.max(map.left, Math.min(x, map.right - width));
+  const inY = (y: number) => Math.max(map.top, Math.min(y, map.bottom - height));
   // Along each side: in the middle, at both ends, and past them.
   const xs = [
     (place.left + place.right - width) / 2,
@@ -49,8 +52,12 @@ export function besidePlace(
   ];
   const badness = ({ left, top }: { left: number; top: number }) => {
     const box = { left, top, right: left + width, bottom: top + height };
-    const outside = width * height - overlap(box, frame);
-    return outside * 100 + kept.reduce((sum, k) => sum + k.weight * overlap(box, k.box), 0);
+    const outside = (frame: Box) => width * height - overlap(box, frame);
+    return (
+      outside(screen) * 100 +
+      outside(map) * BESIDE_MAP +
+      kept.reduce((sum, k) => sum + k.weight * overlap(box, k.box), 0)
+    );
   };
   return spots.reduce((best, spot) => (badness(spot) < badness(best) - 1 ? spot : best));
 }

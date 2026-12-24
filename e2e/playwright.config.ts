@@ -20,7 +20,8 @@ export default defineConfig({
   forbidOnly: !!process.env.CI,
   // A test that only passes the second time has found something.
   retries: 0,
-  timeout: 60_000,
+  // Drawing without a graphics card is slow in WebKit, and GitHub's machines differ by half. A step that hangs fails sooner.
+  timeout: browser === 'webkit' ? 120_000 : 60_000,
   expect: { timeout: 10_000 },
   reporter: process.env.CI ? [['list'], ['html', { open: 'never' }]] : 'list',
   use: {

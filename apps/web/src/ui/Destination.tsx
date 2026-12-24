@@ -27,7 +27,8 @@ export function Destination({ view, names }: { view: PlayerView; names: Names })
     const { width, height } = box.current.getBoundingClientRect();
     const place = placeOf(aim);
     const map = document.querySelector('[data-map]')?.getBoundingClientRect();
-    if (place && map) setStyle(besidePlace({ width, height }, place, map, keptFor(aim)));
+    if (place && map)
+      setStyle(besidePlace({ width, height }, place, { map, screen: screenBox() }, keptFor(aim)));
   }, [aim]);
   if (!decision || !grab || aim === null) return null;
 
@@ -56,7 +57,8 @@ export function Destination({ view, names }: { view: PlayerView; names: Names })
       >
         {amount && (
           <div
-            className={`mx-auto grid w-fit ${crowned ? 'pt-2' : ''} ${numbers.length > 10 ? 'grid-cols-6' : 'grid-flow-col'}`}
+            // The crown has room of its own in every line.
+            className={`mx-auto grid w-fit ${crowned ? 'gap-y-2 pt-2' : ''} ${numbers.length > 10 ? 'grid-cols-6' : 'grid-flow-col'}`}
           >
             {numbers.map((n) => (
               <span key={n} data-amount={n} data-on={n <= value || undefined} className="amount-cell">
@@ -101,6 +103,8 @@ const howMany = (n: number, all: number) =>
 const firstToRule = ({ rule = [] }: Option, clearing: string | null, you: number) =>
   rule.find((r) => r.at === clearing && r.ruler === you)?.from;
 
+const screenBox = () => ({ left: 0, top: 0, right: innerWidth, bottom: innerHeight });
+
 /** The clearing with its label, or the letter of a forest. */
 function placeOf(spot: string): DOMRect | undefined {
   const place = document.querySelector(`[data-map] [data-drop="${spot}"]:not([data-arrow])`);
@@ -116,7 +120,7 @@ function keptFor(aim: string) {
   const places = [held.grab.from, ...others].flatMap((spot) => (spot && placeOf(spot)) || []);
   const arrows = [...document.querySelectorAll<SVGElement>('[data-arrow]')];
   return [
-    ...places.map((box) => ({ box, weight: 2 })),
+    ...places.map((box) => ({ box, weight: 4 })),
     // On its own arrow, a number would lie right under the pointer.
     ...arrows.map((arrow) => ({
       box: arrow.getBoundingClientRect(),

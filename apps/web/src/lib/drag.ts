@@ -405,7 +405,7 @@ export function listenForDrags(): () => void {
     e.preventDefault();
     if (e.deltaY !== 0) changeAmount(e.deltaY < 0 ? 1 : -1);
   };
-  // The browser's own dragging of pictures and links would take over.
+  // The browser's own dragging of pictures and links would take over, and Safari selects text along the way.
   const onNativeDrag = (e: Event) => pressed?.grab && e.preventDefault();
 
   document.addEventListener('pointerdown', onDown);
@@ -413,6 +413,7 @@ export function listenForDrags(): () => void {
   document.addEventListener('pointerup', onUp);
   document.addEventListener('pointercancel', onCancel);
   document.addEventListener('dragstart', onNativeDrag);
+  document.addEventListener('selectstart', onNativeDrag);
   document.addEventListener('keydown', onKey, true);
   document.addEventListener('focusin', onFocus);
   document.addEventListener('wheel', onWheel, { passive: false });
@@ -429,6 +430,7 @@ export function listenForDrags(): () => void {
     document.removeEventListener('pointerup', onUp);
     document.removeEventListener('pointercancel', onCancel);
     document.removeEventListener('dragstart', onNativeDrag);
+    document.removeEventListener('selectstart', onNativeDrag);
     document.removeEventListener('keydown', onKey, true);
     document.removeEventListener('focusin', onFocus);
     document.removeEventListener('wheel', onWheel);

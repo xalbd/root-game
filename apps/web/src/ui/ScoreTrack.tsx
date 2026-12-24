@@ -13,7 +13,7 @@ export function ScoreTrack({ view, names }: { view: PlayerView; names: Names }) 
     <div
       aria-hidden="true"
       data-score-track=""
-      className="border-t-2 border-track-edge bg-track-space px-1.5 text-[0.8125rem] font-semibold text-track-ink max-lg:hidden"
+      className="border-t-2 border-track-edge bg-track-space px-1.5 text-[0.8125rem] font-semibold text-track-ink select-none max-lg:hidden"
     >
       <div className="relative">
         <ol className="flex h-5.5">

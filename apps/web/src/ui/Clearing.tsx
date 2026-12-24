@@ -187,7 +187,9 @@ export function Clearing({
           )
         );
       })}
-      {aside && <Ground id={clearing.id} grow={3} fill="#141a14" opacity={0.35} pointerEvents="none" />}
+      {aside && !dropping && (
+        <Ground id={clearing.id} grow={3} fill="#141a14" opacity={0.35} pointerEvents="none" />
+      )}
       <SuitLabel place={place} />
       {ruler && (
         <g transform={`translate(${-LEFT - 5} ${TOP - 3}) scale(1.18)`}>
