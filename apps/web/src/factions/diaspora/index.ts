@@ -47,7 +47,6 @@ export const diaspora: FactionUi = {
     battle: 'Battle',
     settle: 'Place a Peaceful enclave',
     provoke: 'Provoke',
-    settled: 'Do no more there',
     craft: 'Craft a card',
     integrate: 'Integrate',
     place: 'Place warriors',
@@ -72,7 +71,7 @@ export const diaspora: FactionUi = {
   ],
   explains,
   parts,
-  onBoard: ['rally', 'settled'],
+  onBoard: ['rally'],
   scores: [
     {
       what: 'Spending a card, once a turn: a point for each Peaceful enclave in clearings of its suit',

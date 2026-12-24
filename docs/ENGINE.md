@@ -228,4 +228,4 @@ each option on such tables, plays on at random until the turn is over (`choices.
 - `test/bot.ts` plays random games and checks after every step that no piece, card or item is lost, that nobody is sent
   a hidden card, and that the state survives saving. A failure prints its seed. They play on a small test map with test cards,
   and on the Autumn map with the base deck and every effect in `effects/index.ts`. Add new factions to
-  `test/bots.test.ts`.
+  the `test/bots….test.ts` of its expansion.

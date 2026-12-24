@@ -29,6 +29,7 @@ const ACTIONS: Record<string, string> = {
   formCoalition: 'Form a coalition',
   move: 'Move',
   battle: 'Battle',
+  sendAway: 'Send warriors away',
   give: 'Give a card',
   drawFromDeck: 'Draw from the deck',
   drawFromPond: 'Draw from the Pond',
@@ -302,7 +303,8 @@ export function choiceLabel(
     case 'target':
       return example.target === undefined ? 'Alone' : names.seat(example.target);
     case 'subject':
-      if (example.subject?.type === 'warrior' && example.action === 'move') return 'Warriors';
+      if (example.subject?.type === 'warrior' && ['move', 'sendAway'].includes(example.action))
+        return 'Warriors';
       return example.subject ? subjectName(example.subject, names) : example.label;
     case 'card':
       return example.note ?? (example.card === undefined ? example.label : names.card(example.card));

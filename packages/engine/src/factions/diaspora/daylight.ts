@@ -39,7 +39,7 @@ export const daylight: FrameHandler = {
     if (o.action === 'move') return moveIn(c, seat, { left, ...(settling && { settling }) }, o, param);
     c.goto('act', { left } satisfies Day);
     switch (o.action) {
-      case 'settled':
+      case 'done':
         return;
       case 'battle':
         return takeBattle(c, seat, o);
@@ -121,7 +121,7 @@ function settleOn(c: Ctx, seat: Seat, day: Day, { to, from }: NonNullable<Day['s
       ...more,
       ...last,
       ...shared.options,
-      { id: 'settled', action: 'settled', label: `Do no more in ${where}` },
+      { id: 'settled', action: 'done', label: `Do no more in ${where}` },
     ],
     unavailable: shared.unavailable,
   });

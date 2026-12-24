@@ -122,7 +122,7 @@ function Assemblies({ seat }: { seat: SeatView }) {
         </Heading>
         <Oversee points={points} />
       </div>
-      <div className="flex justify-between @min-[60rem]:[--grow:1.16]">
+      <div className="mt-1 -mb-1 flex justify-between @min-[60rem]:[--grow:1.16]">
         {ASSEMBLY_CARDS.map((hasCard, i) => (
           <TrackSpace
             // biome-ignore lint/suspicious/noArrayIndexKey: the spaces of the board

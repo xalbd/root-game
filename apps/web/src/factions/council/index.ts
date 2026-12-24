@@ -29,6 +29,7 @@ export const council: FactionUi = {
       one: 'a governing assembly',
       many: 'governing assemblies',
       icon: OPEN_TENT,
+      tile: '#c98a1b', // so that everyone sees at a glance where they can't build
       sort: 'assembly',
     },
   },

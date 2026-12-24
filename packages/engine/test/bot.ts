@@ -20,6 +20,9 @@ declare const performance: { now(): number };
 
 /* Random players, and what must hold after every step whatever the factions are. */
 
+/** More than any game takes. One that isn't over by then is stuck. */
+export const MAX_STEPS = 4000;
+
 /** A small generator for choices, apart from the game's own. */
 export function dice(seed: number) {
   let x = seed >>> 0 || 1;
