@@ -34,9 +34,13 @@ const figuresOf = (view: PlayerView, camps: Camp[]): Figure[] =>
 export const campsRoom = (view: PlayerView, map: MapInfo, layout: Layout, id: string): CampRoom =>
   campRoom(map, layout, id, {
     figures: figuresOf(view, campsIn(view, id)).length,
-    tokens: grouped(view.forests?.[id] ?? []),
-    pawns: Object.values(view.pawns).filter((at) => at?.at === 'forest' && at.forest === id).length,
+    ...othersIn(view, id),
   });
+/** What else is in a forest. */
+export const othersIn = (view: PlayerView, id: string) => ({
+  tokens: grouped(view.forests?.[id] ?? []),
+  pawns: Object.values(view.pawns).filter((at) => at?.at === 'forest' && at.forest === id).length,
+});
 
 /** Around 0,0, on a patch of earth so that dark pieces stand out from the trees. */
 export function Camps({

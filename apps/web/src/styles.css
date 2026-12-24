@@ -1173,14 +1173,14 @@ svg:not([data-in-forests]) > g > .forest-names {
 .seat-choice {
   outline: none;
   box-shadow:
-    inset 0 0 0 3px #fff,
-    inset 0 0 0 7px var(--color-can);
+    inset 0 0 0 2px #fff,
+    inset 0 0 0 5px var(--color-can);
 }
 .seat-choice:is(:hover, :focus-visible) {
   background: #fff4;
   box-shadow:
-    inset 0 0 0 3px #fff,
-    inset 0 0 0 8px var(--color-can);
+    inset 0 0 0 2px #fff,
+    inset 0 0 0 6px var(--color-can);
 }
 /* The space for a card says more than the whole board around it. */
 .faction-board[data-dropping]:has([data-dropping]) {
