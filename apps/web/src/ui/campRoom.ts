@@ -8,8 +8,13 @@ import {
   LABEL_HEIGHT,
   type Layout,
   type Point,
+  RULER,
+  SIGN,
   SUPPLY,
+  signSpot,
   TOKEN,
+  TOWER,
+  towerSpot,
 } from './boardGeometry.ts';
 
 /* Forests are narrow and none has the shape of another, so a camp looks for the best place in its own. */
@@ -77,6 +82,16 @@ export function campRoom(
         height: CLEARING.height + above + below,
       };
     }),
+    ...map.clearings.map((c) => {
+      const { x, y } = layout.at(c.id);
+      return { ...RULER, x: x + RULER.x, y: y + RULER.y };
+    }),
+    ...(map.tower ? [{ ...TOWER, ...towerSpot(layout.at(map.tower)) }] : []),
+    ...(map.bends ? [] : (map.closed ?? [])).map(([a, b]) => ({
+      ...signSpot(layout.at(a), layout.at(b)),
+      width: 2 * SIGN,
+      height: 2 * SIGN,
+    })),
     ...(layout.width < SUPPLY.minWidth
       ? []
       : [{ ...SUPPLY, x: layout.supply.x + SUPPLY.width / 2, y: layout.supply.y + SUPPLY.height / 2 }]),
