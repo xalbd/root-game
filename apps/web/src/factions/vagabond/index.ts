@@ -156,6 +156,8 @@ export const vagabond: FactionUi = {
   },
   soon: {
     quest: 'A quest scores 1 point for each quest of its suit you have done, or draws 2 cards.',
+    improvise: 'Any item can stand in for one that a quest here needs. It is damaged for that.',
+    con: 'Any two items complete a quest here.',
     explore: 'Exploring a ruin scores 1 point, and you keep the item you find.',
     // Law 9.2.9.1 and 9.2.9.3.3.
     aid: ({ summary }, options) => {

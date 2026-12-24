@@ -418,25 +418,25 @@ function Quests({ seat, onCard }: PanelProps) {
   );
 }
 
-/** Clicking one that can be completed does so, and any other opens it to read. */
+/** Clicking one that can be completed does so, if need be with other items. Any other opens it to read. */
 function OpenQuest({ id, onRead }: { id: string; onRead: () => void }) {
-  const { options } = useAction('quest');
+  const ways = [useAction('quest'), useAction('improvise'), useAction('con')].flatMap((way) => way.options);
   const drop = useDrop(cardThing(id));
   const quest = findQuest(id);
   if (!quest) return null;
   const { name, suit, items } = quest;
-  const can = options.some((o) => o.subject?.type === 'card' && o.subject.card === id);
+  const way = ways.find((o) => o.subject?.type === 'card' && o.subject.card === id)?.action;
   return (
     <button
       type="button"
       {...drop}
       {...reads(id)}
-      className={`grid min-h-0 flex-1 cursor-pointer content-center justify-items-center gap-0.5 rounded-md border border-t-4 bg-[#fffdf8] px-1 text-[#23201a] ${can ? 'board-piece-can' : ''}`}
+      className={`grid min-h-0 flex-1 cursor-pointer content-center justify-items-center gap-0.5 rounded-md border border-t-4 bg-[#fffdf8] px-1 text-[#23201a] ${way ? 'board-piece-can' : ''}`}
       style={{ borderColor: `var(--color-suit-${suit})` }}
       onClick={() => {
-        if (!can) return onRead();
+        if (!way) return onRead();
         gesture({ type: 'cancel' });
-        gesture({ type: 'pick', picks: { action: 'quest', subject: cardThing(id) } });
+        gesture({ type: 'pick', picks: { action: way, subject: cardThing(id) } });
       }}
     >
       <span className="w-full truncate text-xs font-semibold">{name}</span>
@@ -448,7 +448,8 @@ function OpenQuest({ id, onRead }: { id: string; onRead: () => void }) {
         ))}
       </span>
       <span className="sr-only">
-        ({suitName(suit)}): {join(items.map(itemName))}. {can ? 'Complete the quest' : 'Read the quest'}
+        ({suitName(suit)}): {join(items.map(itemName))}. {way ? 'Complete the quest' : 'Read the quest'}
+        {way && way !== 'quest' ? ' with other items' : ''}
       </span>
     </button>
   );

@@ -24,7 +24,7 @@ is about things for sale and doesn't mention apps.
 | `cards/captain-*` | [LederCards/cards](https://github.com/LederCards/cards), like the other cards. Three of them are also Vagabonds, whose cards differ | Captain |
 | `cards/hireling-*` | The same, `adset-hirelings-*`, made smaller. Each side of a card is a picture of its own | Hireling |
 | `cards/back-frog`, `cards/pond` | The same, page 3: the back of the frog cards, and what they are discarded onto | |
-| `landmarks` | The same, `landmark-*`, the pieces cut out | Landmark |
+| `landmarks` | The same, `landmark-*`, the pieces cut out, with a white and dark edge of our own | Landmark |
 | `phases` | Learning to Play Root, page 7. Evening is made as dark as on the real boards | Phase |
 
 The faction figures come from [LederCards/rules](https://github.com/LederCards/rules), `public/inicon`. They are traced, so that

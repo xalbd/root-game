@@ -45,9 +45,10 @@ export function sentence(e: PublicEvent, names: Names, previous?: PublicEvent): 
       const [first, ...others] = e.tokens;
       if (!first) return null;
       const what = names.pieces({ seat: e.seat, kind: 'token', name: first.name, count: 1 });
+      const sort = factionUi(names.faction(e.seat)).pieces[first.name]?.sort ?? 'token';
       return others.length === 0
         ? `${upper(what)} was put into forest ${first.forest}.`
-        : `${seat(e.seat)} placed ${count(e.tokens.length, 'token')} in the forests.`;
+        : `${seat(e.seat)} placed ${count(e.tokens.length, sort)} in the forests.`;
     }
     case 'warriorsCamped': {
       const what = names.pieces({ ...e, kind: 'warrior', count: Math.abs(e.count) });
