@@ -67,8 +67,8 @@ export function panelProps({
   };
 }
 
-/** A longer name, such as "Lord of the Hundreds", is set a little narrower so that it is whole. */
-const LONG_FACTION = 17;
+/** A longer name, such as "Riverfolk Company", is set a little narrower so that it is whole. */
+const LONG_FACTION = 16;
 
 /** A click on something with a use of its own, such as a crafted card, is not meant for the board under it. */
 const isOwnUse = (target: EventTarget) => target instanceof Element && target.closest('button, a') !== null;
