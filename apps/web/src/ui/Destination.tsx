@@ -55,7 +55,9 @@ export function Destination({ view, names }: { view: PlayerView; names: Names })
         style={style}
       >
         {amount && (
-          <div className={`mx-auto grid w-fit ${numbers.length > 10 ? 'grid-cols-6' : 'grid-flow-col'}`}>
+          <div
+            className={`mx-auto grid w-fit ${crowned ? 'pt-2' : ''} ${numbers.length > 10 ? 'grid-cols-6' : 'grid-flow-col'}`}
+          >
             {numbers.map((n) => (
               <span key={n} data-amount={n} data-on={n <= value || undefined} className="amount-cell">
                 {n === crowned && <CrownIcon className="amount-crown" />}
