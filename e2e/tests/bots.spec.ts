@@ -1,6 +1,18 @@
 import { expect, test } from './fixtures.ts';
 import { change, choose, createRoom } from './play.ts';
 
+test('one click seats somebody at a table of bots', async ({ meet }) => {
+  const ann = await meet('Ann');
+  await ann.open('/');
+  await ann.button('Play against bots').click();
+  await expect(ann.page.getByRole('heading', { name: 'Players (4 of 4)' })).toBeVisible();
+  await ann.button('Swap factions with Bot Hazel').click();
+  await expect(ann.button('Give up Eyrie Dynasties')).toBeEnabled();
+  await ann.button('Start the game').click();
+  await expect(ann.banner).toBeVisible();
+  await expect.poll(() => ann.mustDecide(), { timeout: 90_000 }).toBe(true);
+});
+
 test('one person plays against bots, who move by themselves until it is their turn', async ({ meet }) => {
   const ann = await meet('Ann');
   await createRoom(ann);

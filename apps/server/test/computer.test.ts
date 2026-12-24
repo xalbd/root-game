@@ -24,6 +24,18 @@ test('a computer player takes a seat with a faction, and can be removed', async 
   expect((await tab.state((s) => s.players.length === 2)).players[1]?.id).toBe(3);
 });
 
+test('a computer player swaps factions with a person who wants its own', async () => {
+  const { tab } = await against('blue');
+  tab.chooseFaction('blue');
+  const { players } = await tab.state((s) => s.players[0]?.faction === 'blue');
+  expect(players[1]).toMatchObject({ computer: true, faction: 'orange' });
+  // With nothing to give in return, it keeps what it has.
+  tab.send({ type: 'chooseFaction', faction: null });
+  await tab.state((s) => s.players[0]?.faction === null);
+  tab.chooseFaction('orange');
+  expect(await tab.error()).toMatchObject({ error: 'refused', detail: 'faction-taken' });
+});
+
 test('computer players answer one question at a time, and stop when a person has to', async () => {
   const { code, tab } = await against('blue');
   tab.send({ type: 'start' });
