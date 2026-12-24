@@ -96,6 +96,16 @@ export const vagabond: FactionUi = {
     const nimble = { name: 'Nimble', text: 'Moves no matter who rules' };
     return character ? [nimble, SPECIAL[character]] : [nimble];
   },
+  more(summary) {
+    const { quests, draw, itemLimit } = summary as VagabondSummary;
+    return [
+      { name: 'Quests done', text: `${quests.done.length}` },
+      {
+        name: 'Every Evening',
+        text: `Draws ${count(draw, 'card')}, and can carry ${count(itemLimit, 'item')}`,
+      },
+    ];
+  },
   explains,
   parts,
   scores: [

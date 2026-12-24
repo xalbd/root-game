@@ -9,7 +9,7 @@ import {
 } from '@root/engine';
 import { useState } from 'react';
 import { factionUi } from '../factions/index.ts';
-import type { PanelProps } from '../factions/types.ts';
+import type { PanelProps, ScoreRow } from '../factions/types.ts';
 import { stageOf, thingOf } from '../lib/choose.ts';
 import { seatSpot } from '../lib/drop.ts';
 import { alliesOf, goalOf } from '../lib/goal.ts';
@@ -17,9 +17,11 @@ import { itemName, type Names, signed, suitName } from '../lib/names.ts';
 import { nearWin, wayToWin } from '../lib/nearWin.ts';
 import { pointsAt } from '../lib/pointedAt.ts';
 import { gesture, useRoom } from '../lib/store.ts';
+import { LaurelIcon } from './board/Laurel.tsx';
 import { useAsked } from './board/useAsked.ts';
 import { boardColor } from './boardColor.ts';
 import { CardChip } from './CardChip.tsx';
+import { reads } from './CardZoom.tsx';
 import { Fact, Facts, SupplyFact } from './Facts.tsx';
 import { CardIcon, CrownIcon, ItemIcon, SuitIcon } from './icons.tsx';
 import { PlayerMark } from './PlayerMark.tsx';
@@ -64,19 +66,34 @@ export function panelProps({
   };
 }
 
-/** Everything about one player that is worth knowing at a glance. It is always open. */
-export function SeatCard(props: SeatProps) {
+/** A click on something with a use of its own, such as a crafted card, is not meant for the board under it. */
+const isOwnUse = (target: EventTarget) => target instanceof Element && target.closest('button, a') !== null;
+
+/**
+ * Everything about one player that is worth knowing at a glance. A click expands it to what their abilities and cards
+ * do.
+ */
+export function SeatCard({
+  isExpanded,
+  onExpand,
+  ...props
+}: SeatProps & { isExpanded: boolean; onExpand: () => void }) {
   const { seat, view, names, onOpen } = props;
   const drop = useDrop(seatSpot(seat.seat));
   const isTurn = hasTurn(props);
-  const { name: faction, variant } = factionUi(seat.faction);
+  const { name: faction, variant, scores } = factionUi(seat.faction);
   const canChoose = useIsChoice(seat.seat);
   const name = [faction, variant?.(seat.summary)].filter(Boolean).join(', ');
   return (
+    // biome-ignore lint/a11y/useKeyWithClickEvents: there is a button in it for the keyboard
     <li
       {...drop}
       data-seat={seat.seat}
-      className={`faction-board relative isolate grid grid-cols-[minmax(0,1fr)] content-start rounded-lg border-2 px-0.5 pb-0.5 ${isTurn ? 'seat-playing z-10' : 'border-[#0005]'}`}
+      data-expanded={isExpanded || undefined}
+      onClick={(e) => {
+        if (!isOwnUse(e.target)) onExpand();
+      }}
+      className={`faction-board seat-card relative isolate grid grid-cols-[minmax(0,1fr)] content-start rounded-lg border-2 px-0.5 pb-0.5 ${isTurn ? 'seat-playing z-10' : 'border-[#0005]'}`}
       style={boardColor(seat)}
     >
       {/* Over everything but the crafted cards and items, which can still be read. */}
@@ -93,32 +110,98 @@ export function SeatCard(props: SeatProps) {
         <span className={`rounded-full bg-parchment ${isTurn ? 'p-px' : 'p-0.5'}`}>
           <PlayerMark faction={seat.faction} className={isTurn ? 'size-6.5' : 'size-5.5 lg:size-5'} />
         </span>
-        <SeatName seat={seat} view={view} names={names} onOpen={onOpen} isWide={!canChoose} />
+        <SeatName seat={seat} view={view} names={names} onOpen={onExpand} isExpanded={isExpanded} />
         <span className="min-w-0 flex-1 truncate text-xs" title={name}>
           {name}
         </span>
         <Standing {...props} />
+        <ExpandMark />
         <Score seat={seat} view={view} names={names} />
       </div>
-      <div className="grid grid-cols-[minmax(0,1fr)] gap-1 overflow-clip rounded-md bg-parchment px-1.5 pb-1 lg:gap-0.75 lg:pb-0.5">
+      <div className="seat-body grid grid-cols-[minmax(0,1fr)] gap-1 overflow-clip rounded-md bg-parchment px-1.5 pb-1 lg:gap-0.75 lg:pb-0.5">
         <SeatFacts {...props} />
-        <Abilities {...props} />
+        <Abilities {...props} isExpanded={isExpanded} />
+        <CardTexts seat={seat} onCard={props.onCard} />
+        {isExpanded && scores && <ScoreLines rows={scores} />}
+        {isExpanded && (
+          <button
+            type="button"
+            className="btn mt-1 min-h-7 justify-self-start py-0.5 text-xs"
+            onClick={onOpen}
+          >
+            Show the whole board
+          </button>
+        )}
       </div>
     </li>
   );
 }
 
+/** There is more to read. It points up once that is open. */
+const ExpandMark = () => (
+  <svg viewBox="0 0 12 12" className="expand-mark size-3 shrink-0" aria-hidden="true">
+    <path d="M2 4l4 4 4-4" fill="none" stroke="currentColor" strokeWidth={2.2} strokeLinecap="round" />
+  </svg>
+);
+
+const MORE = '-mx-1.5 mt-0.5 border-t border-line px-1.75 pt-1 text-xs leading-snug';
+
 /** What only this faction can do, where there is room to say it. */
-function Abilities({ seat, settingUp }: Pick<SeatProps, 'seat' | 'settingUp'>) {
-  const abilities = factionUi(seat.faction).abilities?.(seat.summary, settingUp) ?? [];
-  if (abilities.length === 0) return null;
+function Abilities({
+  seat,
+  settingUp,
+  isExpanded,
+}: Pick<SeatProps, 'seat' | 'settingUp'> & { isExpanded: boolean }) {
+  const { abilities, more } = factionUi(seat.faction);
+  const lines = [
+    ...(abilities?.(seat.summary, settingUp) ?? []),
+    ...(isExpanded ? (more?.(seat.summary) ?? []) : []),
+  ];
+  if (lines.length === 0) return null;
   return (
-    <ul className="if-roomy -mx-1.5 mt-0.5 border-t border-line px-1.75 pt-1 text-xs leading-snug">
-      {abilities.map(({ name, text }) => (
+    <ul className={`if-roomy ${MORE}`}>
+      {lines.map(({ name, text }) => (
         <li key={name}>
           <strong className="font-semibold">{name}:</strong> {text}
         </li>
       ))}
+    </ul>
+  );
+}
+
+const ScoreLines = ({ rows }: { rows: ScoreRow[] }) => (
+  <ul aria-label="Points" className={`grid ${MORE}`}>
+    {rows.map(({ what, points }) => (
+      <li key={what}>
+        {what}: <LaurelIcon /> <strong className="font-semibold">{points.join(', ')}</strong>
+      </li>
+    ))}
+  </ul>
+);
+
+/** What each crafted card does, in place of the list of their names. */
+function CardTexts({ seat: { play }, onCard }: Pick<SeatProps, 'seat' | 'onCard'>) {
+  if (play.length === 0) return null;
+  return (
+    <ul aria-label="Crafted cards" className={`card-texts ${MORE}`}>
+      {play.map((id) => {
+        const card = findCard(id);
+        return (
+          card && (
+            <li key={id}>
+              <button
+                type="button"
+                {...reads(id)}
+                className="w-full cursor-pointer rounded-sm text-left hover:bg-track"
+                onClick={() => onCard(id)}
+              >
+                <SuitIcon suit={card.suit} className="mr-1 inline size-4 align-[-0.2em]" />
+                <strong className="font-semibold">{card.name}:</strong> {card.text}
+              </button>
+            </li>
+          )
+        );
+      })}
     </ul>
   );
 }
@@ -136,27 +219,29 @@ export function SeatName({
   view,
   names,
   onOpen,
-  isWide = false,
   isLong = false,
+  isExpanded,
 }: Pick<SeatProps, 'seat' | 'view' | 'names' | 'onOpen'> & {
   /** There may be room for twenty letters. If not, it gives way before what the board says, down to a few letters. */
   isLong?: boolean;
-  /** The whole line around it can be clicked too. */
-  isWide?: boolean;
+  /** For a board that this expands. */
+  isExpanded?: boolean;
 }) {
   const name = names.seat(seat.seat);
+  const does = isExpanded === undefined ? 'open everything' : 'read more';
   const givesWay = isLong && name.length > 7;
   return (
     <h3 className={`leading-tight font-semibold ${givesWay ? 'min-w-14 shrink-[99]' : 'min-w-0 shrink-0'}`}>
       <button
         type="button"
-        className={`${isLong ? 'max-w-full align-bottom' : 'max-w-28'} cursor-pointer truncate underline decoration-current/50 underline-offset-3 hover:decoration-current max-lg:min-h-8 max-lg:max-w-44 ${isWide ? 'after:absolute after:inset-0' : 'relative z-20'}`}
-        title={`${name}: open everything`}
+        className={`${isLong ? 'max-w-full align-bottom' : 'max-w-28'} cursor-pointer truncate underline decoration-current/50 underline-offset-3 hover:decoration-current max-lg:min-h-8 max-lg:max-w-44 relative z-20`}
+        aria-expanded={isExpanded}
+        title={`${name}: ${does}`}
         onClick={onOpen}
       >
         {name}
         {seat.seat === view.you && <span className="lg:sr-only"> (you)</span>}
-        <span className="sr-only">, open everything</span>
+        <span className="sr-only">, {does}</span>
       </button>
     </h3>
   );
@@ -202,7 +287,7 @@ export function SeatFacts({
         </p>
       )}
       {/* The same for everybody, so that players can be compared. */}
-      <div className="-mx-1.5 flex items-center gap-3 bg-track px-1.75 py-0.5">
+      <div data-facts="" className="-mx-1.5 flex items-center gap-3 bg-track px-1.75 py-0.5">
         <Facts>
           <Fact label="Hand" title="Cards in hand" icon={<CardIcon />}>
             {seat.handCount}
@@ -353,6 +438,7 @@ function CraftedList({ items, play, onCard }: Pick<SeatView, 'items' | 'play'> &
   return (
     <ul
       aria-label="Crafted"
+      data-only-cards={items.length === 0 || undefined}
       data-many={play.length + new Set(items.map((i) => i.item)).size / 2 > 4 || undefined}
       className="crafted-list relative z-20 flex max-w-full flex-wrap items-center gap-x-1 gap-y-0.5"
     >
@@ -367,9 +453,8 @@ function CraftedList({ items, play, onCard }: Pick<SeatView, 'items' | 'play'> &
         </li>
       ))}
       {play.map((card) => (
-        <li key={card} className="min-w-7">
+        <li key={card} data-chip="" className="min-w-7">
           <CardChip card={card} onOpen={onCard} />
-          <span className="if-roomy crafted-text text-xs leading-snug">{findCard(card)?.text}</span>
         </li>
       ))}
     </ul>

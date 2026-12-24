@@ -55,8 +55,10 @@ test('only points that a player gained are shown as a change, not the difference
   act(() => FakeSocket.last.accept());
   act(() => FakeSocket.last.receive(room));
   const changes = () => document.querySelectorAll('.score-gain').length;
-  const open = (nth: number) =>
-    fireEvent.click(screen.getAllByRole('button', { name: /open everything$/ })[nth] as HTMLElement);
+  const open = (nth: number) => {
+    fireEvent.click(screen.getAllByRole('button', { name: /read more$/ })[nth] as HTMLElement);
+    fireEvent.click(screen.getByRole('button', { name: 'Show the whole board' }));
+  };
 
   open(0);
   open(1);
