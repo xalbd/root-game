@@ -40,6 +40,12 @@ test('what it did to you comes before the rest, and stands out', () => {
   expect([...document.querySelectorAll('[data-to-you]')].map((p) => p.textContent)).toEqual([lines[1]]);
 });
 
+test('a hand you are shown is not listed, as it lies below', () => {
+  const [line] = shown({ text: 'Dot showed you their hand: Tax Collector (Fox) and Sword (Mouse).' });
+  expect(line).toBe('Dot showed you their hand.');
+  expect(document.querySelector('img')).toBeNull();
+});
+
 test('an action that somebody answered still says how it began', () => {
   const group = {
     key: 1,

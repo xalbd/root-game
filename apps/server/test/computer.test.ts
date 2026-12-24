@@ -93,6 +93,7 @@ test('alone among bots, a person is not kept by a question they can only say no 
     } else {
       if (isIdle) {
         isAnswered = true;
+        expect(state.goesOn).toBe(true);
         await runInDurableObject(stubOf(code), (_, { storage }) => {
           storage.sql.exec(`UPDATE meta SET json = json_set(json, '$.declineAt.time', 0)`);
         });
