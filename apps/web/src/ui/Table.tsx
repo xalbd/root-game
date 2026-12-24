@@ -4,7 +4,7 @@ import { type CSSProperties, type ReactNode, useEffect, useMemo, useRef, useStat
 import { factionUi } from '../factions/index.ts';
 import { showAllChoices, useAllChoices } from '../lib/allChoices.ts';
 import { latestBattle } from '../lib/battle.ts';
-import { marksFor, mentions, noMarks, stageOf, type Thing } from '../lib/choose.ts';
+import { marksFor, mentions, noMarks, playersAsked, stageOf, type Thing } from '../lib/choose.ts';
 import { closeDetail, closeDetails, toggleDetail, useDetails } from '../lib/details.ts';
 import { goalOf } from '../lib/goal.ts';
 import { isAbout, lastDeed } from '../lib/lastDeed.ts';
@@ -26,6 +26,7 @@ import { warningFor } from '../lib/warning.ts';
 import { Actions, title } from './Actions.tsx';
 import { Banner, useTabTitle } from './Banner.tsx';
 import { BattleTray } from './BattleTray.tsx';
+import { useAsked } from './board/useAsked.ts';
 import { CardZoom } from './CardZoom.tsx';
 import { Flights } from './Flights.tsx';
 import { GameOver } from './GameOver.tsx';
@@ -54,6 +55,7 @@ import { ConnectionStatus, Notice } from './Status.tsx';
 import { Supplies } from './Supplies.tsx';
 import { TheirBoard } from './TheirBoard.tsx';
 import { UndoButton, UndoRequest } from './Undo.tsx';
+import { useWhereTo } from './useDrag.ts';
 import { useIsLow, useIsPhone } from './useIsPhone.ts';
 import { useKeepFocus } from './useKeepFocus.ts';
 import { useSqueeze } from './useSqueeze.ts';
@@ -82,12 +84,17 @@ export function Table({ room, view: current }: { room: RoomState; view: PlayerVi
       ),
     [room.players, view.seats, view.mapId],
   );
+  /** Whose board beside the map says all it can. */
+  const [expanded, setExpanded] = useState<Seat | null>(null);
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.key !== 'Escape') return;
       if (useDetails.getState().open.length > 0) closeDetail();
       else if (useRoom.getState().lookingAt !== null) backToNow();
-      else gesture({ type: 'cancel' });
+      else {
+        gesture({ type: 'cancel' });
+        setExpanded(null);
+      }
     };
     addEventListener('keydown', onKey);
     return () => {
@@ -103,6 +110,13 @@ export function Table({ room, view: current }: { room: RoomState; view: PlayerVi
   const openSeat = useDetails((s) => s.open.findLast((d) => d.type === 'seat')?.seat);
   const decision = view.decisions[0];
   const marks = decision ? marksFor(decision, draft) : noMarks;
+  // Then nothing may be folded away or cover the boards beside the map.
+  const answering = useAsked();
+  const whom = playersAsked(
+    answering.decision ? stageOf(answering.decision, answering.draft) : { at: 'start' },
+  );
+  const isAnswer = whom.size > 0 || !!answering.decision?.options.some((o) => o.action === 'takeItem');
+  if (isAnswer && expanded !== null) setExpanded(null);
   const [tab, setTab] = useState<Tab>('actions');
   const [folded, setFolded] = useState(false);
   const [knowsFaction, setKnowsFaction] = useState(false);
@@ -117,7 +131,8 @@ export function Table({ room, view: current }: { room: RoomState; view: PlayerVi
   }, [step, isMine]);
   const dock = useRef<HTMLElement>(null);
   const seatList = useRef<HTMLOListElement>(null);
-  useTight(seatList);
+  // Always the same for four players, instead of coming and going.
+  useTight(seatList, view.seats.length < 4, expanded !== null);
   const column = useRef<HTMLDivElement>(null);
   useSqueeze(column);
   useKeepFocus(dock, `${decision?.id} ${draft.look} ${draft.steps.length} ${draft.amount}`);
@@ -133,7 +148,8 @@ export function Table({ room, view: current }: { room: RoomState; view: PlayerVi
   // What they have begun is asked at the top too, for when they click on the table instead of the buttons.
   const isBegun = decision?.id === draft.decisionId && draft.steps.length > 0;
   const isChoosing = isBegun || (decision?.id === draft.decisionId && draft.look !== null);
-  const asking = isBegun && title(stageOf(decision, draft), names, names.faction(decision.seat));
+  const whereTo = useWhereTo();
+  const asking = whereTo ?? (isBegun && title(stageOf(decision, draft), names, names.faction(decision.seat)));
   // Before anything is begun, whatever could be part of a choice. After that, or if the only choice is which ones, what fits.
   const isUseful = (thing: Thing) =>
     isBegun || marks.amounts.size > 0
@@ -343,7 +359,13 @@ export function Table({ room, view: current }: { room: RoomState; view: PlayerVi
         className="relative grid min-h-0 content-start gap-1.5 overflow-y-auto [grid-area:seats] lg:-m-0.5 lg:-mr-2 lg:gap-0.5 lg:p-0.5 lg:pr-2"
       >
         {others.map((s) => (
-          <SeatCard key={s.seat} {...seatProps(s)} />
+          <SeatCard
+            key={s.seat}
+            {...seatProps(s)}
+            isExpanded={expanded === s.seat}
+            onExpand={isAnswer ? undefined : () => setExpanded(expanded === s.seat ? null : s.seat)}
+            picks={whom.get(s.seat)}
+          />
         ))}
       </ol>
       <MapPanel
@@ -506,8 +528,8 @@ function Watching({ room }: { room: RoomState }) {
   return (
     <section className="note self-start p-3 text-sm text-muted">
       <p>
-        You see the board of whoever has the turn. Click a player to see theirs instead. Hands are hidden from
-        you, and players can't tell what you are looking at.
+        You see the board of whoever has the turn. Click a player beside the map to read more, or to open
+        their whole board. Hands are hidden from you, and players can't tell what you are looking at.
       </p>
       {canRejoin(room) && (
         <button type="button" className="btn mt-2" onClick={stopWatching}>

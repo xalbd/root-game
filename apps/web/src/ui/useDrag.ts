@@ -1,5 +1,6 @@
+import { isFoe, isFromMap, isPlace } from '../lib/aim.ts';
 import type { Thing } from '../lib/choose.ts';
-import { useHeld } from '../lib/drag.ts';
+import { isInHand, useHeld } from '../lib/drag.ts';
 import { canGrab, type Spot } from '../lib/drop.ts';
 import { openDecision, useRoom } from '../lib/store.ts';
 import { useLookingOnly } from './lookingOnly.ts';
@@ -14,15 +15,33 @@ export function useGrab(thing: Thing, from: Thing | null = null) {
   return can && !looking ? { 'data-grab': thing, 'data-from': from ?? undefined } : {};
 }
 
-/** How many of these are in the player's hand, so that they don't seem to be here as well. */
+/** How many of these are in the player's hand, so that they don't seem to be here as well. For a battle, all of them stay. */
 export const useHeldFrom = (thing: Thing, from: Thing) =>
-  useHeld(({ held }) =>
-    held?.grab.thing === thing && held.grab.from === from ? (held.amount?.value ?? 1) : 0,
-  );
+  useHeld(({ held }) => {
+    if (held?.grab.thing !== thing || held.grab.from !== from || !isInHand(held)) return 0;
+    const isOnlyToFight = [...held.spots].every((spot) => isFoe(spot) || spot.startsWith('seat:'));
+    return isOnlyToFight ? 0 : (held.amount?.value ?? 1);
+  });
+
+/** What to ask while an army or a pawn was clicked, and arrows and swords show what it can do. Buttons have a question of their own. */
+export const useWhereTo = (): string | null =>
+  useHeld(({ held }) => {
+    if (!held?.byClick || held.implied || held.returning || !isFromMap(held)) return null;
+    const [canGo, canFight] = [isPlace, isFoe].map((is) => [...held.spots].some(is));
+    if (canGo)
+      return canFight ? 'Click an arrow to move, or an enemy to battle.' : 'Where to? Click an arrow.';
+    return canFight ? 'Click an enemy to battle.' : null;
+  });
+
+/** Whether an army or a pawn is held that can fight these. With a card or an item it may be a gift. */
+export const useCanFight = (spot: Spot) =>
+  useHeld(({ held }) => !!held && isFromMap(held) && isFoe(spot) && held.spots.has(spot));
 
 /** Whether what is held can go here, and whether it is right above. */
 export const useDropState = (spot: Spot) =>
-  useHeld(({ held }) => (held?.over === spot ? 'over' : held?.spots.has(spot) ? 'legal' : undefined));
+  useHeld(({ held }) =>
+    (held?.aim ?? held?.over) === spot ? 'over' : held?.spots.has(spot) ? 'legal' : undefined,
+  );
 
 /** Props for somewhere to drop things. The look is in styles.css. */
 export function useDrop(spot: Spot) {

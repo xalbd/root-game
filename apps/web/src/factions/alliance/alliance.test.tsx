@@ -221,7 +221,7 @@ describe('outrage', () => {
 
 describe('the panel', () => {
   const card = () =>
-    screen.getByRole('button', { name: /^Ana.*open everything/ }).closest('[data-seat]')?.textContent;
+    screen.getByRole('button', { name: /^Ana.*read more/ }).closest('[data-seat]')?.textContent;
   test('shows where they stand', () => {
     show(roomFor(allianceGame(CARDS, sympathyInFox6), 1));
     expect(card()).toContain('Fox base: not builtRabbit base: not builtMouse base: not built');
@@ -244,7 +244,8 @@ describe('the panel', () => {
   });
   test('opens to every cost, and to where a revolt can still come', () => {
     show(roomFor(allianceGame(CARDS, sympathyInFox6), 1));
-    click(/^Ana, open everything/);
+    click(/^Ana, read more/);
+    click('Show the whole board');
     const details = region('Ana').textContent;
     expect(details).toContain('Costs1112223333Scores+0+1+1+1+2+2+3+4+4+4');
     expect(details).toContain('Possible in Fox 6, for 2 supporters of its suit.');

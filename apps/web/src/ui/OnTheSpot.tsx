@@ -22,7 +22,8 @@ interface Props {
 export function useIsAskedOnTheSpot(decision: Decision | undefined, draft: Draft, view: PlayerView): boolean {
   const { putAt, held } = useHeld();
   const isPhone = useIsPhone();
-  if (isPhone || !putAt || held || !decision || draft.decisionId !== decision.id) return false;
+  if (isPhone || !putAt || (held && !held.implied) || !decision || draft.decisionId !== decision.id)
+    return false;
   if (draft.steps.length === 0 && !draft.look) return false;
   const stage = stageOf(decision, draft);
   // Cards to pay with lie in sight below the question beside the map. A list of them here would only cover the table.

@@ -15,6 +15,36 @@ test('everyone is in sight on a laptop', async ({ meet }) => {
   }
 });
 
+test('against one opponent, their board says what they can do', async ({ meet }) => {
+  const { cats, birds } = await openGame(meet);
+  const { page } = cats;
+  await page.setViewportSize({ width: 1440, height: 900 });
+  const board = page.locator('[data-part="players"]');
+  await expect(board.getByText('Lords of the Forest:')).toBeVisible();
+  expect(await below(cats, '[data-part="players"]'), 'nothing cut off').toBeLessThanOrEqual(1);
+  await expect(birds.page.locator('[data-part="players"]').getByText('Field Hospitals:')).toBeVisible();
+});
+
+test('a click expands a board beside the map, and the others stay in sight', async ({ meet }) => {
+  const { cats } = await startGameOfFour(meet);
+  await cats.page.setViewportSize({ width: 1280, height: 720 });
+  const list = cats.page.locator('[data-part="players"]');
+  // One after the other, because each makes room for the next.
+  for (const name of ['Bob', 'Eve', 'Dot']) {
+    await cats.seat(name).getByTitle('Cards in hand').click();
+    await expect(list.locator('[data-expanded]')).toHaveCount(1);
+    await expect(cats.seat(name).getByRole('list', { name: 'Points' })).toBeVisible();
+    await expect(cats.seat(name).getByRole('button', { name: 'Show the whole board' })).toBeInViewport({
+      ratio: 1,
+    });
+    for (const other of ['Bob', 'Dot', 'Eve'])
+      await expect(cats.seat(other).getByTitle('Clearings ruled')).toBeVisible();
+    expect(await below(cats, '[data-part="players"]'), `cut off beside ${name}`).toBeLessThanOrEqual(1);
+  }
+  await cats.page.keyboard.press('Escape');
+  await expect(list.locator('[data-expanded]')).toHaveCount(0);
+});
+
 test('the log comes back when the window does', async ({ meet }) => {
   const { cats } = await openGame(meet);
   await cats.page.setViewportSize({ width: 1440, height: 900 });

@@ -5,7 +5,7 @@ import { showAllChoices } from '../lib/allChoices.ts';
 import { openWithin } from '../lib/details.ts';
 import { gesture } from '../lib/store.ts';
 import { FakeSocket } from '../test/fakeSocket.ts';
-import { decisionOf, newGame, act as play, realGame, roomFor } from '../test/fixtures.ts';
+import { allianceGame, decisionOf, newGame, act as play, realGame, roomFor } from '../test/fixtures.ts';
 import { Room } from './Room.tsx';
 
 /* The whole room screen, with the test as the server. */
@@ -219,6 +219,43 @@ describe('choosing', () => {
     expect(
       screen.queryByRole('heading', { name: 'Move from Fox 1 (top left) to which clearing?' }),
     ).toBeNull();
+  });
+
+  test('with the keyboard, arrows show where an army can go, and digits say how many', () => {
+    show(roomFor(spread(), 0));
+    click('Move');
+    click('Fox 1 (top left)');
+    const arrows = () => document.querySelectorAll('[data-arrow]').length;
+    const going = () => document.querySelectorAll('[data-on]').length;
+    expect(arrows()).toBeGreaterThan(1);
+    const [place] = document.querySelectorAll<HTMLElement>('[data-legal][data-drop^="clearing:"]');
+    if (!place) throw new Error('nowhere to go');
+    const press = (key: string) => fireEvent.keyDown(place, { key });
+    press('Tab');
+    act(() => place.focus());
+    const all = document.querySelectorAll('[data-amount]').length;
+    expect(all).toBeGreaterThan(1);
+    expect(going()).toBe(all);
+    press('1');
+    expect(going()).toBe(1);
+    press('ArrowRight');
+    press('-');
+    expect(going()).toBe(1);
+    // The numbers go first, and only then what was begun.
+    press('Escape');
+    expect(document.querySelector('[data-destination]')).toBeNull();
+    expect(arrows()).toBeGreaterThan(1);
+    press('Escape');
+    expect(arrows()).toBe(0);
+
+    click('Move');
+    click('Fox 1 (top left)');
+    press('Tab');
+    act(() => place.blur());
+    act(() => place.focus());
+    press('1');
+    press('Enter');
+    expect(sent().at(-1)).toMatchObject({ type: 'intent', intent: { param: 1 } });
   });
 
   test('a game from other rules can be looked at, but nothing works', () => {
@@ -516,6 +553,13 @@ describe('rejoining', () => {
   });
 });
 
+/** Beside the map it says more first, and from there it is laid out whole. */
+const openBoard = (name: string) => {
+  if (!screen.queryByRole('button', { name: 'Show the whole board' }))
+    click(new RegExp(`^${name}, read more`));
+  click('Show the whole board');
+};
+
 describe('a real game', () => {
   const panel = (name: RegExp) => screen.getByRole('button', { name }).closest('[data-seat]');
 
@@ -526,7 +570,7 @@ describe('a real game', () => {
     expect(marquise?.textContent).toContain('Actions left: 3');
     const next = within(marquise as HTMLElement).getByRole('button', { name: /^Sawmill/ });
     expect(next.getAttribute('aria-label')).toBe('Sawmill: costs 1 wood, scores 1 point');
-    const eyrie = panel(/^Ben, open everything/);
+    const eyrie = panel(/^Ben, read more/);
     expect(eyrie?.textContent).toContain('LeaderDespot');
     expect(eyrie?.textContent).toContain('Roosts1 of 7');
     expect(eyrie?.textContent).toContain('Move: Loyal Vizier, a bird');
@@ -534,7 +578,7 @@ describe('a real game', () => {
 
   test('opens the whole board of a player beside the map', () => {
     show(roomFor(realGame(), 0));
-    click(/^Ben, open everything/);
+    openBoard('Ben');
     const details = screen.getByRole('region', { name: 'Ben' });
     expect(details.textContent).toContain('Despot in charge');
     expect(document.activeElement?.textContent).toBe('Ben');
@@ -542,9 +586,24 @@ describe('a real game', () => {
     expect(screen.queryByRole('region', { name: 'Ben' })).toBeNull();
   });
 
+  test('expands one board beside the map at a time, by a click anywhere on it', () => {
+    show(roomFor(allianceGame([]), 0));
+    const board = (name: string) => panel(new RegExp(`^${name}, read more`)) as HTMLElement;
+    const expanded = () => [...document.querySelectorAll('[data-expanded]')];
+    expect(board('Ben').textContent).not.toContain('Every Evening');
+    fireEvent.click(within(board('Ben')).getByTitle('Cards in hand'));
+    expect(expanded()).toEqual([board('Ben')]);
+    expect(within(board('Ben')).getByRole('list', { name: 'Points' })).toBeTruthy();
+    fireEvent.click(board('Cat'));
+    expect(expanded()).toEqual([board('Cat')]);
+    expect(board('Cat').textContent).toContain('Leaders left: Builder, Charismatic, Commander');
+    fireEvent.keyDown(document.body, { key: 'Escape' });
+    expect(expanded()).toEqual([]);
+  });
+
   test("lays out another player's board, only to look at", () => {
     show(roomFor(realGame(), 0));
-    click(/^Ben, open everything/);
+    openBoard('Ben');
     const board = within(screen.getByRole('region', { name: "Ben's board" }));
     expect(board.getByRole('group', { name: 'Decree' }).textContent).toContain('Loyal Vizier');
     // It is Ana's turn, and Ana can march and battle. That is not for this board to offer.
@@ -559,18 +618,18 @@ describe('a real game', () => {
   test('closes what was open when the game ends, and lets it be opened again', () => {
     const room = roomFor(realGame(), 0);
     show(room);
-    click(/^Ben, open everything/);
+    openBoard('Ben');
     const won = { ...room.view, winners: [0], decisions: [] };
     serve({ ...room, version: room.version + 1, status: 'finished', view: won });
     expect(screen.queryByRole('region', { name: "Ben's board" })).toBeNull();
     expect(screen.getByRole('button', { name: 'Play again' })).toBeTruthy();
-    click(/^Ben, open everything/);
+    openBoard('Ben');
     expect(screen.getByRole('region', { name: "Ben's board" })).toBeTruthy();
   });
 
   test('keeps their board open while a card on it is read', () => {
     show(roomFor(realGame(), 1));
-    click(/^Ana, open everything/);
+    openBoard('Ana');
     act(() => openWithin({ type: 'card', card: 'ambush-bird-1' }));
     expect(screen.getByRole('region', { name: "Ana's board" })).toBeTruthy();
   });

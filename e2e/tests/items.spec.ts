@@ -36,11 +36,7 @@ test("all of the Vagabond's items are in sight, on their board and on the others
     for (const p of [loner, cats]) {
       await p.page.reload();
       await expect(p.banner).toBeVisible();
-      if (p === cats)
-        await p
-          .seat('Eve')
-          .getByRole('button', { name: /open everything$/ })
-          .click();
+      if (p === cats) await p.openBoard('Eve');
       const board = p === cats ? p.page.getByRole('region', { name: "Eve's board" }) : p.page;
       for (const name of ['Satchel', 'Damaged']) {
         const list = board.getByRole('group', { name, exact: true }).getByRole('list');

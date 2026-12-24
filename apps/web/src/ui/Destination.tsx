@@ -1,0 +1,130 @@
+import type { Option, PlayerView } from '@root/engine';
+import { type CSSProperties, useLayoutEffect, useRef, useState } from 'react';
+import { isPlace } from '../lib/aim.ts';
+import { meaningsOf } from '../lib/choiceText.ts';
+import { clearingOfThing } from '../lib/choose.ts';
+import { useHeld } from '../lib/drag.ts';
+import { droppedOn } from '../lib/drop.ts';
+import type { Names } from '../lib/names.ts';
+import { ruleAfter } from '../lib/ruleChange.ts';
+import { besidePlace } from './besidePlace.ts';
+import { CrownIcon } from './icons.tsx';
+import { OptionFacts } from './OptionFacts.tsx';
+import { WithPlaces } from './WithPlaces.tsx';
+
+/** Beside the place where an army would go: how many of them, and what that does. It works like a slider. */
+export function Destination({ view, names }: { view: PlayerView; names: Names }) {
+  const aim = useHeld((s) => s.held?.aim ?? null);
+  const grab = useHeld((s) => s.held?.grab);
+  const amount = useHeld((s) => s.held?.amount ?? null);
+  const decisionId = useHeld((s) => s.held?.decisionId);
+  const decision = view.decisions.find((d) => d.id === decisionId);
+  const box = useRef<HTMLDivElement>(null);
+  const [style, setStyle] = useState<CSSProperties>({ visibility: 'hidden' });
+  // Its size stays the same for every number, so it only has to find its place once.
+  useLayoutEffect(() => {
+    if (!aim || !box.current) return;
+    const { width, height } = box.current.getBoundingClientRect();
+    const place = placeOf(aim);
+    const map = document.querySelector('[data-map]')?.getBoundingClientRect();
+    if (place && map)
+      setStyle(besidePlace({ width, height }, place, { map, screen: screenBox() }, keptFor(aim)));
+  }, [aim]);
+  if (!decision || !grab || aim === null) return null;
+
+  const ids = droppedOn(decision, grab, aim);
+  const options = decision.options.filter((o) => ids.includes(o.id));
+  const only = options.length === 1 ? options[0] : undefined;
+  const numbers = amount
+    ? Array.from({ length: amount.max - amount.min + 1 }, (_, i) => amount.min + i)
+    : [1];
+  const value = amount?.value ?? 1;
+  const rules = numbers.map((n) => (only ? ruleAfter(only, n, decision.seat, names) : null));
+  const rule = rules[numbers.indexOf(value)];
+  const goes = amount && howMany(value, amount.max);
+  const crowned = only && firstToRule(only, clearingOfThing(aim), decision.seat);
+  const faction = names.faction(decision.seat);
+  return (
+    <>
+      <output className="sr-only">{[goes, rule].filter(Boolean).join('. ')}</output>
+      <div
+        ref={box}
+        aria-hidden="true"
+        data-destination=""
+        data-drop={aim}
+        className="fixed z-50 grid w-max max-w-96 cursor-pointer gap-1 rounded-lg border-2 border-ink bg-parchment p-1.5 text-center text-sm shadow-lg select-none"
+        style={style}
+      >
+        {amount && (
+          <div
+            // The crown has room of its own in every line.
+            className={`mx-auto grid w-fit ${crowned ? 'gap-y-2 pt-2' : ''} ${numbers.length > 10 ? 'grid-cols-6' : 'grid-flow-col'}`}
+          >
+            {numbers.map((n) => (
+              <span key={n} data-amount={n} data-on={n <= value || undefined} className="amount-cell">
+                {n === crowned && <CrownIcon className="amount-crown" />}
+                <span>{n}</span>
+              </span>
+            ))}
+          </div>
+        )}
+        <div className="grid max-w-48 gap-0.5 justify-self-center font-medium text-balance">
+          {goes && <p className="font-semibold">{goes}</p>}
+          {(!amount || options.length > 1) &&
+            meaningsOf(options, names, faction, value).map((text, i) => (
+              <p key={text}>
+                {i > 0 && <span className="text-muted">or </span>}
+                <WithPlaces text={text} />
+              </p>
+            ))}
+          {rules.some(Boolean) && (
+            // All of them take room, so that no number moves away from the pointer.
+            <div className="grid font-normal">
+              {[...new Set(rules)].map((text) => (
+                <p key={text} className={`col-start-1 row-start-1 ${text === rule ? '' : 'invisible'}`}>
+                  {text && <WithPlaces text={text} />}
+                </p>
+              ))}
+            </div>
+          )}
+          <OptionFacts {...{ options, names }} />
+        </div>
+      </div>
+    </>
+  );
+}
+
+const howMany = (n: number, all: number) =>
+  n === all
+    ? `All ${all} go`
+    : `${n} ${n === 1 ? 'goes' : 'go'}, ${all - n} ${all - n === 1 ? 'stays' : 'stay'}`;
+
+/** From how many on they rule the place they go to, if that is new. */
+const firstToRule = ({ rule = [] }: Option, clearing: string | null, you: number) =>
+  rule.find((r) => r.at === clearing && r.ruler === you)?.from;
+
+const screenBox = () => ({ left: 0, top: 0, right: innerWidth, bottom: innerHeight });
+
+/** The clearing with its label, or the letter of a forest. */
+function placeOf(spot: string): DOMRect | undefined {
+  const place = document.querySelector(`[data-map] [data-drop="${spot}"]:not([data-arrow])`);
+  const letter = place?.matches('[role=button]') ? place : place?.querySelector('[role=button]');
+  return (letter ?? place)?.getBoundingClientRect();
+}
+
+/** Where they come from, and everywhere else they could go. */
+function keptFor(aim: string) {
+  const { held } = useHeld.getState();
+  if (!held) return [];
+  const others = [...held.spots].filter((spot) => isPlace(spot) && spot !== aim);
+  const places = [held.grab.from, ...others].flatMap((spot) => (spot && placeOf(spot)) || []);
+  const arrows = [...document.querySelectorAll<SVGElement>('[data-arrow]')];
+  return [
+    ...places.map((box) => ({ box, weight: 4 })),
+    // On its own arrow, a number would lie right under the pointer.
+    ...arrows.map((arrow) => ({
+      box: arrow.getBoundingClientRect(),
+      weight: arrow.dataset.drop === aim ? 20 : 1,
+    })),
+  ];
+}

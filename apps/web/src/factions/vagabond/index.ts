@@ -96,6 +96,11 @@ export const vagabond: FactionUi = {
     const nimble = { name: 'Nimble', text: 'Moves no matter who rules' };
     return character ? [nimble, SPECIAL[character]] : [nimble];
   },
+  more(summary) {
+    const { quests, draw, itemLimit } = summary as VagabondSummary;
+    const now = [quests.done.length, `draws ${count(draw, 'card')}`, `carries ${count(itemLimit, 'item')}`];
+    return [{ name: 'Quests done', text: now.join(' · ') }];
+  },
   explains,
   parts,
   scores: [
@@ -106,7 +111,7 @@ export const vagabond: FactionUi = {
       points: [STEPS.indifferent, STEPS.friendly1, STEPS.friendly2].map((step) => step?.points ?? 0),
     },
     { what: 'Each aid to an ally', points: [POINTS_FOR_AIDING_ALLY] },
-    { what: 'Each hostile piece you remove in battle on your turn', points: [1] },
+    { what: 'Each hostile piece removed in battle on the Vagabond’s turn', points: [1] },
   ],
   basics: [
     {

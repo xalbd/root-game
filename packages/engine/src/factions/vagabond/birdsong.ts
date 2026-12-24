@@ -38,7 +38,7 @@ export const birdsong: FrameHandler = {
       seat,
       kind: 'vagabond.refresh',
       lawRef: '9.4.1',
-      prompt: `Choose ${count} items to flip face up.`,
+      prompt: `Choose ${count} items to turn face up.`,
       options: [{ id: 'refresh', action: 'refresh', label: 'Refresh', ...choice }],
       unavailable: [],
     });

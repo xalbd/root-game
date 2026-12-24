@@ -28,8 +28,14 @@ React, Tailwind and an SVG board. The server's `PlayerView` is the only source o
   `lib/whereToClick.ts` says where on the table the answer is. What the choices before the game are about is in each
   faction's `setup`, and how to begin a first turn in its `firstTurn`. For the two turns after that, `soon` says what matters about an action. Until your first turn, `ui/YourFaction.tsx` has your faction's `basics` beside the map; it and the recap are both a `SideSheet`. When that column doesn't fit, `ui/useSqueeze.ts` marks it and `styles.css` takes away what matters least, in three levels: never cut off a question. In most windows (`useIsLow`) a shown hand is one row. The rules sheet (`ui/HowToPlay.tsx`) takes its words from `lib/basics.ts` and each faction's `basics`, and its points from each faction's `scores`. `ui/reach.test.tsx` plays random games to find choices that can't be reached. It takes most of a minute.
 - On a phone, `ui/PhoneTabs.tsx` chooses which `data-part` is under the map (`styles.css`). Desktops come first.
-- `src/art` has our own drawings for styles: the torn parchment of `.board-box` and of every sheet that lies on the table (`note`). The painted bars of a turn and what the boards are printed on are Leder's, in `public/art`.
-- The map is drawn after the printed one (`ui/Scenery.tsx`), with the items left to craft at its upper edge (`ui/MapItems.tsx`, large when pointed at; a narrow map has them beside it). Only pieces, suits and what can be done are in full colour: an empty building slot has a faint house, and grass and
+- `src/art` has our own drawings for styles: the torn parchment of `.board-box` and of every sheet that lies on the table (`note`). The page uses the `.webp`, a lossless picture of the `.svg` at four times its size, because Safari is slow with the SVG: make it again after changing that. The painted bars of a turn and what the boards are printed on are Leder's, in `public/art`.
+- A click on a player's board beside the map expands it (`SeatCard`): abilities, `more` from the `FactionUi`, card texts
+  and scoring. `useTight` folds the others to two rows if there is no room. Buttons in it keep their own use. While a click on the boards is an
+  answer (`playersAsked`, or an item to take), none is expanded.
+- With one or two opponents, `useTight` marks their list `data-roomy` while more fits: `.if-roomy` then says what their
+  abilities and crafted cards do.
+- The map is drawn after the printed one (`ui/Scenery.tsx`, in an SVG of its own, or Safari draws every tree again with
+  each change), with the items left to craft at its upper edge (`ui/MapItems.tsx`, large when pointed at; a narrow map has them beside it). Only pieces, suits and what can be done are in full colour: an empty building slot has a faint house, and grass and
   stones along a clearing's rim (`ui/Turf.tsx`) stay fainter than that. Boards with more room enlarge their track
   spaces with `--grow`, not with CSS `zoom`, which WebKit applies only in part.
 - Official pictures are in `public/art`, and `lib/art.ts` finds them. The faction figures are traced into each `icons.ts`. Always have the same in words, for screen readers and in
@@ -80,6 +86,11 @@ React, Tailwind and an SVG board. The server's `PlayerView` is the only source o
   `lib/drop.ts` says where something can go, from the options alone, `lib/drag.ts` follows the pointer, and
   `ui/OnTheSpot.tsx` asks what is still open, unless the map, the hand or the board can answer it, or only cards in sight have to be chosen. To make something draggable or a place to drop, spread
   `useGrab` or `useDrop` (`ui/useDrag.ts`) onto its element.
+- Whatever is picked up on the map gets arrows to where it can go (`ui/MoveArrows.tsx`). All arrows on the map look alike (`ui/MapArrow.tsx`): violet for what can be done, black for
+  what is chosen, and a player's colour with the number of warriors for what they did last. The place aimed at (`lib/aim.ts`)
+  has a row of numbers beside it (`ui/Destination.tsx`, placed by `ui/besidePlace.ts`). What goes is read from under the
+  pointer when it is let go, so a fast click never sends another number. A move begun with buttons, or the only one there is, is held too (`implied`).
+  Enemies that what is held can battle have crossed swords (`FoeBadge` in `ui/Movable.tsx`, above all pieces). With a card or an item in hand they have only an edge, because it may be a gift.
 
 ## Adding a faction
 

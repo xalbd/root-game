@@ -4,7 +4,8 @@ import { useArrivingAt } from '../lib/arriving.ts';
 import { clearingOfThing, type Thing, thingOf } from '../lib/choose.ts';
 import { foeSpot } from '../lib/drop.ts';
 import { type Place, SPOT } from './boardGeometry.ts';
-import { useDrop, useGrab, useHeldFrom } from './useDrag.ts';
+import { Swords } from './Swords.tsx';
+import { useCanFight, useDrop, useGrab, useHeldFrom } from './useDrag.ts';
 import { Pawn, Rim, WoodenShape } from './Wooden.tsx';
 
 /* Pieces on the map that can be dragged, or that others can be dragged onto. For use within an SVG, around 0,0. */
@@ -36,6 +37,7 @@ export function MovableWarriors({
   ranks?: Place[] | undefined;
 }) {
   const grab = useGrab(thingOf({ type: 'warrior', seat }), at);
+  const isFoe = useCanFight(foeSpot(at, seat));
   const held = useHeldFrom(thingOf({ type: 'warrior', seat }), at);
   const arriving = useArrivingAt(seat, clearingOfThing(at));
   const here = count - arriving;
@@ -77,8 +79,8 @@ export function MovableWarriors({
           <rect key={x} x={x - SPOT / 2} y={-size} width={SPOT} height={2 * size} fill="transparent" />
         ))}
       <ellipse cx={lean * behind * 2} cy={size * 1.08} rx={size + behind * 3} ry={size / 4} fill="#0005" />
-      {'data-grab' in grab && (
-        <CanRim>
+      {('data-grab' in grab || isFoe) && (
+        <CanRim isFoe={isFoe}>
           {(rim) =>
             figures.map(({ transform }) => (
               <g key={transform} transform={transform}>
@@ -102,9 +104,15 @@ export function MovableWarriors({
   );
 }
 
-/** Round whatever can be picked up now: violet, with white inside it to show on any ground. */
-const CanRim = ({ children }: { children: (rim: { color: string; width: number }) => ReactNode }) => (
-  <g className="can-rim">
+/** Round whatever can be picked up now, or attacked by what is held: violet, with white inside it to show on any ground. */
+const CanRim = ({
+  isFoe,
+  children,
+}: {
+  isFoe: boolean;
+  children: (rim: { color: string; width: number }) => ReactNode;
+}) => (
+  <g className={isFoe ? undefined : 'can-rim'}>
     {children({ color: 'var(--color-can)', width: 0.34 })}
     {children({ color: '#fff', width: 0.16 })}
   </g>
@@ -169,11 +177,12 @@ export function Stack({ count, children }: { count: number; children: ReactNode 
 
 export function MovablePawn({ seat, faction, at, size }: Owned) {
   const grab = useGrab(thingOf({ type: 'pawn', seat }), at);
+  const isFoe = useCanFight(foeSpot(at, seat));
   return (
     <g {...grab}>
       <ellipse cy={size * 1.15} rx={size * 1.2} ry={size * 0.4} fill="#0005" />
-      {'data-grab' in grab && (
-        <g className="can-rim" transform={`scale(${size})`}>
+      {('data-grab' in grab || isFoe) && (
+        <g className={isFoe ? undefined : 'can-rim'} transform={`scale(${size})`}>
           <Rim faction={faction} color="var(--color-can)" width={0.42} />
         </g>
       )}
@@ -182,19 +191,51 @@ export function MovablePawn({ seat, faction, at, size }: Owned) {
   );
 }
 
-/** Pieces that can be attacked by dropping one's own on them. */
-export function Foe({ seat, at, children }: { seat: Seat; at: Thing; children: ReactNode }) {
+/** Pieces that can be attacked by dropping one's own on them, or by a click. */
+export function Foe({
+  seat,
+  at,
+  shape,
+  children,
+}: {
+  seat: Seat;
+  at: Thing;
+  shape: 'figure' | 'square' | 'round';
+  children: ReactNode;
+}) {
   const drop = useDrop(foeSpot(at, seat));
   const dropping = drop['data-dropping'];
+  const canFight = useCanFight(foeSpot(at, seat));
+  const color = dropping === 'over' ? '#1c1c1c' : 'var(--color-can)';
   return (
     <g {...drop}>
       {children}
-      {dropping && (
+      {/* Figures have an edge of their own then, which leaves their faces in sight. */}
+      {dropping && !(canFight && shape === 'figure') && (
         <g fill="transparent">
-          <circle r={18} stroke="#1c1c1c" strokeWidth={dropping === 'over' ? 9 : 6} />
-          <circle r={18} stroke="#ffffff" strokeWidth={dropping === 'over' ? 5 : 2.5} />
+          {[
+            { stroke: '#fff', strokeWidth: 9 },
+            { stroke: color, strokeWidth: 4.5 },
+          ].map((look) =>
+            shape === 'square' ? (
+              <rect key={look.stroke} x={-19} y={-19} width={38} height={38} rx={7} {...look} />
+            ) : (
+              <circle key={look.stroke} r={20} {...look} />
+            ),
+          )}
         </g>
       )}
+    </g>
+  );
+}
+
+/** Crossed swords on pieces that what is held can battle. To be drawn above all pieces, or a neighbour would hide them. */
+export function FoeBadge({ seat, at }: { seat: Seat; at: Thing }) {
+  const drop = useDrop(foeSpot(at, seat));
+  if (!useCanFight(foeSpot(at, seat))) return null;
+  return (
+    <g {...drop} data-can-fight="" transform="translate(17 -19)">
+      <Swords r={15} fill={drop['data-dropping'] === 'over' ? '#1c1c1c' : 'var(--color-can)'} />
     </g>
   );
 }

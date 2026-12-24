@@ -64,7 +64,7 @@ function activations(g: Game, seat: Seat, card: CardId): Option[] {
     ...base,
     id: `${base.id}:${target}`,
     action: 'formCoalition',
-    label: `Use ${name} to form a coalition`,
+    label: `Use ${name} to form a coalition with`,
     target,
   }));
 }

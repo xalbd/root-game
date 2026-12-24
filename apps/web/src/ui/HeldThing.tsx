@@ -1,16 +1,18 @@
-import type { Decision, Item, Option, PlayerView } from '@root/engine';
+import type { Decision, Item, PlayerView } from '@root/engine';
 import { useEffect } from 'react';
+import { aimsAt, isFromMap } from '../lib/aim.ts';
 import { cardArt } from '../lib/art.ts';
 import { meaningsOf } from '../lib/choiceText.ts';
-import { cardOfThing, clearingOfThing, type Thing, thingOf } from '../lib/choose.ts';
-import { changeAmount, type Held, listenForDrags, RETURN_MS, useHeld } from '../lib/drag.ts';
+import { cardOfThing, clearingOfThing, type Thing } from '../lib/choose.ts';
+import { type Held, listenForDrags, RETURN_MS, useHeld } from '../lib/drag.ts';
 import { droppedOn } from '../lib/drop.ts';
-import { rangeOf, rangeText } from '../lib/forecast.ts';
-import { count, join, type Names } from '../lib/names.ts';
+import type { Names } from '../lib/names.ts';
 import { ruleAfter } from '../lib/ruleChange.ts';
 import { whyNotThere } from '../lib/whyNot.ts';
 import { besidePoint } from './besidePoint.ts';
+import { Destination } from './Destination.tsx';
 import { ItemIcon } from './icons.tsx';
+import { OptionFacts } from './OptionFacts.tsx';
 import { PieceIcon } from './PieceIcon.tsx';
 import { WhyNot } from './WhyNot.tsx';
 import { WithPlaces } from './WithPlaces.tsx';
@@ -21,12 +23,15 @@ export function HeldThing({ view, names }: { view: PlayerView; names: Names }) {
   useEffect(listenForDrags, []);
   const { held } = useHeld();
   if (!held) return null;
+  if (held.implied) return <Destination view={view} names={names} />;
   const { at, returning, grab, amount } = held;
   // A card that was clicked would cover its own text.
   const isAtHome =
     held.byClick &&
     cardOfThing(grab.thing) !== null &&
     document.elementFromPoint?.(at.x, at.y)?.closest('[data-grab]')?.getAttribute('data-grab') === grab.thing;
+  // An army that was clicked stays on the map, where arrows say where it can go.
+  const staysThere = held.byClick && isFromMap(held);
   return (
     <>
       <div
@@ -43,19 +48,23 @@ export function HeldThing({ view, names }: { view: PlayerView; names: Names }) {
         }}
       >
         {/* A card hangs from the pointer, so that the place below it stays in sight. */}
-        <div
-          className={`relative w-fit drop-shadow-lg ${isAtHome ? 'opacity-0' : ''} ${cardOfThing(grab.thing) ? 'translate-2.5' : '-translate-1/2'}`}
-        >
-          <Picture thing={grab.thing} view={view} />
-          {amount && (
-            <span className="absolute -right-2 -bottom-1 rounded-full bg-ink px-1.5 text-sm font-semibold text-panel">
-              {amount.value}
-            </span>
-          )}
-        </div>
+        {!staysThere && (
+          <div
+            className={`relative w-fit drop-shadow-lg ${isAtHome ? 'opacity-0' : ''} ${cardOfThing(grab.thing) ? 'translate-2.5' : '-translate-1/2'}`}
+          >
+            <Picture thing={grab.thing} view={view} />
+            {amount && (
+              <span className="absolute -right-2 -bottom-1 rounded-full bg-ink px-1.5 text-sm font-semibold text-panel">
+                {amount.value}
+              </span>
+            )}
+          </div>
+        )}
       </div>
-      {!returning && <Tag held={held} view={view} names={names} />}
-      {!returning && held.byClick && <AmountControl held={held} />}
+      {!returning && !(held.over && aimsAt(held, held.over)) && held.aim === null && (
+        <Tag held={held} view={view} names={names} />
+      )}
+      {!returning && <Destination view={view} names={names} />}
     </>
   );
 }
@@ -91,31 +100,12 @@ function Tag({ held, view, names }: { held: Held; view: PlayerView; names: Names
           <WithPlaces text={text} />
         </p>
       ))}
-      {only?.obstacle && (
-        <p className="font-normal">
-          <WithPlaces text={only.obstacle} />
-        </p>
-      )}
-      {only && <CostsAndPoints option={only} names={names} />}
-      {only?.battle && (
-        <p className="font-normal">
-          You deal {rangeText(rangeOf(only.battle, 'attacker'))}, they deal{' '}
-          {rangeText(rangeOf(only.battle, 'defender'))}.
-        </p>
-      )}
       {rule && (
         <p className="font-normal">
           <WithPlaces text={rule} />
         </p>
       )}
-      {options.length > 0 &&
-        options[0]?.consequences
-          ?.filter((text) => options.every((o) => o.consequences?.includes(text)))
-          .map((text) => (
-            <p key={text} className="font-normal">
-              <WithPlaces text={text} />
-            </p>
-          ))}
+      <OptionFacts {...{ options, names }} />
     </div>
   );
 }
@@ -126,66 +116,6 @@ function NotThere({ held, decision }: { held: Held; decision: Decision }) {
   const clearing = clearingOfThing(place?.getAttribute('data-drop')?.split('/')[0] ?? '');
   const why = clearing && whyNotThere(decision, held.grab.thing, held.grab.from, clearing);
   return why ? <WhyNot why={why} at={held.at} gap={30} /> : null;
-}
-
-/** "2 wood from Fox 1 and Rabbit 9", and what it scores. */
-function CostsAndPoints({ option: { costs = [], points }, names }: { option: Option; names: Names }) {
-  const kinds = [...Map.groupBy(costs, (c) => thingOf(c.subject)).values()];
-  if (costs.length === 0 && !points) return null;
-  return (
-    <p className="flex flex-wrap items-center gap-x-2 font-normal">
-      {kinds.map((group) => {
-        const [{ subject } = {}] = group;
-        if (subject?.type !== 'piece') return null;
-        const count = group.reduce((n, c) => n + c.count, 0);
-        const places = group.flatMap((c) =>
-          c.from.at === 'clearing' ? [names.shortClearing(c.from.clearing)] : [],
-        );
-        return (
-          <span key={subject.name}>
-            Costs {names.pieces({ ...subject, count })} from <WithPlaces text={join(places)} />
-          </span>
-        );
-      })}
-      {points ? <strong className="font-semibold">+{count(points, 'point')}</strong> : null}
-    </p>
-  );
-}
-
-/** Where they were picked up. The mouse wheel does the same. */
-function AmountControl({ held: { amount, start } }: { held: Held }) {
-  if (!amount) return null;
-  const { value, min, max } = amount;
-  return (
-    <fieldset
-      data-holding=""
-      className="fixed z-40 flex -translate-x-1/2 items-center gap-1 rounded-md border-2 border-ink bg-panel p-0.5 text-sm shadow-lg"
-      style={{ left: Math.max(80, start.x), top: start.y + 24 }}
-    >
-      <legend className="sr-only">How many you hold</legend>
-      <button
-        type="button"
-        className="btn w-8 px-0"
-        aria-label="Hold one fewer"
-        disabled={value === min}
-        onClick={() => changeAmount(-1)}
-      >
-        −
-      </button>
-      <output className="min-w-12 text-center font-semibold tabular-nums">
-        {value} of {max}
-      </output>
-      <button
-        type="button"
-        className="btn w-8 px-0"
-        aria-label="Hold one more"
-        disabled={value === max}
-        onClick={() => changeAmount(1)}
-      >
-        +
-      </button>
-    </fieldset>
-  );
 }
 
 function Picture({ thing, view }: { thing: Thing; view: PlayerView }) {

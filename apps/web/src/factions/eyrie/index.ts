@@ -1,4 +1,5 @@
 import { type EyrieSummary, ROOSTS_TRACK } from '@root/engine';
+import { count } from '../../lib/names.ts';
 import type { FactionUi } from '../types.ts';
 import { EyrieBoard } from './Board.tsx';
 import { explains, parts } from './explains.ts';
@@ -61,6 +62,14 @@ export const eyrie: FactionUi = {
     const { leader } = summary as EyrieSummary;
     const lords = { name: 'Lords of the Forest', text: 'Rules a clearing when tied for most' };
     return leader ? [lords, { name: LEADERS[leader].name, text: LEADERS[leader].ability }] : [lords];
+  },
+  more(summary) {
+    const { leader, leadersLeft, turmoilCost } = summary as EyrieSummary;
+    const left = leadersLeft.filter((x) => x !== leader).map((x) => LEADERS[x].name);
+    return [
+      { name: 'Turmoil', text: `Would cost ${count(turmoilCost, 'point')} now` },
+      { name: 'Leaders left', text: left.join(', ') || 'None, so all return after the next turmoil' },
+    ];
   },
   explains,
   parts,
