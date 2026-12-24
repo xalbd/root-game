@@ -45,7 +45,7 @@ export function BoardPiece({ seat, faction, piece, label, count, className = 'si
     piece === 'warrior' ? (
       <WoodenIcon faction={faction} className={className} />
     ) : piece.kind === 'warrior' ? (
-      <WoodenIcon faction={faction} isChampion className={className} />
+      <WoodenIcon {...{ faction, className }} name={piece.name} />
     ) : (
       <PieceIcon faction={faction} kind={piece.kind} name={piece.name} className={className} />
     );

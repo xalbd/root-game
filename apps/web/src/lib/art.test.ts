@@ -1,12 +1,13 @@
-import { allCards, CHARACTERS, MINISTER_IDS, MOOD_IDS, OFFERED_FACTIONS } from '@root/engine';
+import { allCards, CAPTAIN_IDS, CHARACTERS, MINISTER_IDS, MOOD_IDS, OFFERED_FACTIONS } from '@root/engine';
 import { expect, test } from 'vitest';
 import { LEADERS } from '../factions/eyrie/words.ts';
 import { factionUi } from '../factions/index.ts';
+import { captainCard } from '../factions/knaves/words.ts';
 import { vagabondGame } from '../test/fixtures.ts';
 import { backArt, cardArt, cardBackArt, headsArt, itemArt, portraitArt, stripArt } from './art.ts';
 import { ITEMS_IN_TEXT } from './names.ts';
 
-test('there is a picture of every card, quest, leader, character, minister, mood, item and faction board, and no other', () => {
+test('there is a picture of every card, quest, leader, character, minister, mood, Captain, item and faction board, and no other', () => {
   const { hands, deck, seats } = vagabondGame().state;
   const cards = [...hands.flat(), ...deck];
   const quests = ['questDeck', 'quests'].flatMap((pile) => seats[0]?.piles[pile] ?? []);
@@ -20,6 +21,7 @@ test('there is a picture of every card, quest, leader, character, minister, mood
       ...Object.keys(CHARACTERS),
       ...MINISTER_IDS,
       ...MOOD_IDS,
+      ...CAPTAIN_IDS.map(captainCard),
       'faithful-retainer',
       'pond',
       'back-frog',

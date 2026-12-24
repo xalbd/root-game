@@ -8,6 +8,7 @@ import { duchy } from './duchy/index.ts';
 import { eyrie } from './eyrie/index.ts';
 import { hundreds } from './hundreds/index.ts';
 import { keepers } from './keepers/index.ts';
+import { knaves } from './knaves/index.ts';
 import { marquise } from './marquise/index.ts';
 import { practice } from './practice.ts';
 import { riverfolk } from './riverfolk/index.ts';
@@ -31,6 +32,7 @@ const factions: FactionUi[] = [
   keepers,
   council,
   diaspora,
+  knaves,
   ...practice,
 ];
 

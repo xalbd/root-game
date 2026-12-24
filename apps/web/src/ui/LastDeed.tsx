@@ -96,7 +96,7 @@ export function ChangeTags({ changes, view, layout }: { changes: Changes } & Pic
                     {name === 'warrior' ? (
                       <FigureShape faction={factionAt(seat)} />
                     ) : (
-                      <WoodenShape faction={factionAt(seat)} isChampion />
+                      <WoodenShape faction={factionAt(seat)} name={name} />
                     )}
                   </g>
                 </>

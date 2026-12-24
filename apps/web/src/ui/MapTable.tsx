@@ -1,7 +1,8 @@
 import type { ClearingId, MapInfo, PieceView, PlayerView } from '@root/engine';
 import type { ReactNode } from 'react';
 import { clearingNumber, type Names, upper, warriors } from '../lib/names.ts';
-import { championIn, pawnsAt } from './boardGeometry.ts';
+import { campsIn, championsIn, pawnsAt } from './boardGeometry.ts';
+import { campText } from './Camps.tsx';
 import { grouped, piecesOf, slotText } from './Clearing.tsx';
 
 const numeric = new Intl.Collator('en', { numeric: true });
@@ -23,7 +24,12 @@ export function MapTable({ map, view, names }: { map: MapInfo; view: PlayerView;
             names.clearing(c.id),
             ...view.seats.map(({ seat }) => {
               const pawn = pawnsAt(view, c.id).includes(seat) ? ['pawn'] : [];
-              return [...piecesOf(c, seat, names, championIn(view, seat, c.id)), ...pawn].join(', ') || '–';
+              return (
+                [
+                  ...piecesOf(c, seat, names, championsIn(view, seat, { at: 'clearing', clearing: c.id })),
+                  ...pawn,
+                ].join(', ') || '–'
+              );
             }),
             c.ruler === null ? 'No one' : names.seat(c.ruler),
           ])
@@ -60,6 +66,7 @@ export function MapTable({ map, view, names }: { map: MapInfo; view: PlayerView;
                 return at?.at === 'forest' && at.forest === f.id;
               })
               .map(({ seat }) => `${names.seat(seat)}'s pawn`),
+            ...campsIn(view, f.id).map((camp) => `${names.seat(camp.seat)}: ${campText(view, names, camp)}`),
             ...tokensIn(view.forests?.[f.id] ?? [], names),
           ].join(', ') || '–',
         ])}

@@ -11,14 +11,14 @@ export function FigureShape({
   onTile?: boolean;
 }) {
   const { figure, color } = factionUi(faction);
-  const { path, fill } = figure;
+  const { path, fill, outline } = figure;
   if (onTile) return <path d={path} fill={`var(--color-on-tile-${color})`} />;
   return (
     <path
       d={path}
       fill={fill ?? `var(--color-player-${color})`}
-      stroke={fill ? '#000' : 'white'}
-      strokeWidth={fill ? 0.04 : 0.12}
+      stroke={outline ?? (fill ? '#000' : 'white')}
+      strokeWidth={outline ? 0.09 : fill ? 0.04 : 0.12}
       strokeLinejoin="round"
     />
   );

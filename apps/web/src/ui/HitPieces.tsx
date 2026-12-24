@@ -8,21 +8,19 @@ import { useAsked } from './board/useAsked.ts';
 import {
   armiesOf,
   besideFirst,
-  championIn,
+  championsIn,
   FIGURE,
-  middleOf,
-  middleOfRest,
   type Point,
   ranksOf,
   SLOT,
   slotSpots,
   spotFor,
   standingIn,
+  standOf,
   TOKEN,
   tokenSpots,
 } from './boardGeometry.ts';
 import { crowdLean, grouped } from './Clearing.tsx';
-import { asideOf } from './Movable.tsx';
 
 interface Props {
   view: PlayerView;
@@ -56,21 +54,35 @@ export function HitPieces({ view, names, id, at }: Props) {
   return (
     <g transform={`translate(${at.x} ${at.y})`}>
       {armies.flatMap((seat) => {
-        const [spot, others] = [spotFor(seat, armies), apart.get(seat)];
-        const at = (x: number, nth: number | null) =>
-          target({ type: 'warrior', seat }, { x: spot.x + x, y: spot.y }, size, nth);
-        const champion = championIn(view, seat, id);
-        if (!champion) return others ? [0, ...others].map(at) : [at(middleOf(ranks.get(seat)), null)];
-        const first = { type: 'piece', seat, kind: 'warrior', name: champion } as const;
-        const rest = middleOfRest(ranks.get(seat));
-        // The one with a name of its own is hit last, and drawn on top of the others.
-        if (others) return [...others.map(at), target(first, spot, size, 0)];
-        if (rest !== null) return [at(rest, null), target(first, spot, size, 0)];
-        // The others stand close behind, so theirs goes around their number.
-        const theirs = { x: spot.x + asideOf(crowdLean(spot.x)), y: spot.y + FIGURE };
+        const spot = spotFor(seat, armies);
+        const names = championsIn(view, seat, { at: 'clearing', clearing: id });
+        const stand = standOf(names, crowdLean(spot.x), apart.get(seat), ranks.get(seat));
+        const { champions, places, number } = stand;
+        // Those without a spot of their own stand close together: then the others' goes around their number.
+        const isClose = champions.length > 0 && !places;
+        const warrior = { type: 'warrior', seat } as const;
+        const others =
+          number === null
+            ? (places ?? []).map(({ x }, i) => target(warrior, { x: spot.x + x, y: spot.y }, size, i))
+            : [
+                target(
+                  warrior,
+                  { x: spot.x + number, y: spot.y + (isClose ? FIGURE : 0) },
+                  isClose ? FIGURE : size,
+                  null,
+                ),
+              ];
+        // Whoever has a name is hit last, and drawn on top of the others.
         return [
-          target({ type: 'warrior', seat }, theirs, FIGURE, null),
-          target(first, { x: spot.x, y: spot.y - FIGURE / 2 }, FIGURE, 0),
+          ...others,
+          ...champions.map(({ name, x }) =>
+            target(
+              { type: 'piece', seat, kind: 'warrior', name },
+              { x: spot.x + x, y: spot.y - (isClose ? FIGURE / 2 : 0) },
+              isClose ? FIGURE : size,
+              0,
+            ),
+          ),
         ];
       })}
       {tokens.map(({ seat, name }, i) =>

@@ -48,6 +48,7 @@
   --color-board-steel: #4f7f9c;
   --color-board-brown: #5a2a26;
   --color-board-moss: #908c1a;
+  --color-board-black: #2f3550;
   --color-track: light-dark(#e9d9b4, #3f3728);
   --color-track-space: light-dark(#fbf6e9, #3f3728);
   --color-track-ten: light-dark(#dcc794, #5a4d33);
@@ -72,6 +73,7 @@
   --color-player-steel: #4f7388;
   --color-player-brown: #8b4a2f;
   --color-player-moss: #668c1c;
+  --color-player-black: #7d7aa8;
   /* The same on wooden pieces, and on cardboard ones, with what is printed on those. */
   --color-wooden-orange: #f47a20;
   --color-wooden-blue: #2b74d8;
@@ -85,6 +87,7 @@
   --color-wooden-steel: #8c9a9e;
   --color-wooden-brown: #b9502f;
   --color-wooden-moss: #b1ab1e;
+  --color-wooden-black: #2f292b;
   --color-tile-orange: #c4521f;
   --color-tile-blue: #2351b5;
   --color-tile-green: #2f7a3c;
@@ -97,6 +100,7 @@
   --color-tile-steel: #a9a9ae;
   --color-tile-brown: #84372c;
   --color-tile-moss: #9d9a22;
+  --color-tile-black: #2c2629;
   --color-on-tile-orange: #fff;
   --color-on-tile-blue: #fff;
   --color-on-tile-green: #fff;
@@ -109,6 +113,7 @@
   --color-on-tile-steel: #1c1c1c;
   --color-on-tile-brown: #fff;
   --color-on-tile-moss: #1c1c1c;
+  --color-on-tile-black: #f4f1ea;
   --color-on-orange: #201300;
   --color-on-blue: #ffffff;
   --color-on-green: #ffffff;
@@ -121,6 +126,7 @@
   --color-on-steel: #ffffff;
   --color-on-brown: #ffffff;
   --color-on-moss: #ffffff;
+  --color-on-black: #ffffff;
 
   /* Whoever may win soon. Always with ink on it. */
   --color-near-win: #ffd24a;

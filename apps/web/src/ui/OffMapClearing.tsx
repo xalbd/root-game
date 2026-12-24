@@ -6,12 +6,12 @@ import { join, type Names, upper, warriors } from '../lib/names.ts';
 import {
   besideFirst,
   FIGURE,
-  middleOf,
   OFF_MAP,
   OFF_MAP_ARMY,
   offMapRim,
   type Point,
   ranksOf,
+  standOf,
 } from './boardGeometry.ts';
 import { CrowdCount, MovableWarriors } from './Movable.tsx';
 import { useDrop } from './useDrag.ts';
@@ -47,8 +47,8 @@ export function OffMapClearing({ clearing, at, view, names, legal, aside, chosen
   ]
     .filter(Boolean)
     .join('. ');
-  const ranks = ranksOf({ [seat]: n }, [seat]).get(seat);
-  const beside = besideFirst({ [seat]: n }, [seat]).get(seat);
+  const army = { [seat]: n };
+  const stand = standOf([], 1, besideFirst(army, [seat]).get(seat), ranksOf(army, [seat]).get(seat));
   const isLit = legal || dropping === 'legal';
   function onKeyDown(e: KeyboardEvent) {
     if (e.key !== 'Enter' && e.key !== ' ') return;
@@ -89,17 +89,11 @@ export function OffMapClearing({ clearing, at, view, names, legal, aside, chosen
       {n > 0 && (
         <g transform={`translate(${OFF_MAP_ARMY.x} ${OFF_MAP_ARMY.y})`}>
           <g className="piece">
-            <MovableWarriors
-              {...{ seat, faction, beside, ranks }}
-              at={thing}
-              count={n}
-              size={FIGURE}
-              lean={1}
-            />
+            <MovableWarriors {...{ seat, faction, stand }} at={thing} count={n} size={FIGURE} lean={1} />
           </g>
-          {!beside && (
-            <g pointerEvents="none" transform={`translate(${middleOf(ranks)} 0)`}>
-              <CrowdCount seat={seat} size={FIGURE} at={thing} count={n} />
+          {stand.number !== null && (
+            <g pointerEvents="none" transform={`translate(${stand.number} 0)`}>
+              <CrowdCount {...{ seat, champions: [] }} size={FIGURE} at={thing} count={n} />
             </g>
           )}
         </g>

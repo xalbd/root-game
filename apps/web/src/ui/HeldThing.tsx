@@ -134,7 +134,7 @@ function Picture({ thing, view }: { thing: Thing; view: PlayerView }) {
   ) : (
     <WoodenIcon
       faction={faction}
-      isChampion={type === 'piece'}
+      name={type === 'piece' ? name : undefined}
       className={type === 'piece' ? 'size-14' : 'size-11'}
     />
   );

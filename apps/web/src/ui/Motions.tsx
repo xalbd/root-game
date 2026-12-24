@@ -2,6 +2,7 @@ import type { Location, MapInfo, PlayerView, Seat } from '@root/engine';
 import type { PublicLogEntry } from '@root/protocol';
 import { type CSSProperties, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { setOut } from '../lib/arriving.ts';
+import { thingOf } from '../lib/choose.ts';
 import { wasDropped } from '../lib/drag.ts';
 import { type Motion, motionsSince } from '../lib/motion.ts';
 import {
@@ -17,6 +18,7 @@ import {
   spotFor,
   TOKEN,
 } from './boardGeometry.ts';
+import { campsRoom } from './Camps.tsx';
 import { Count } from './Movable.tsx';
 import { PieceShape } from './PieceIcon.tsx';
 import { Pawn, WoodenShape } from './Wooden.tsx';
@@ -70,10 +72,10 @@ export function Motions({ map, view, layout, log }: Props) {
     if (!batch || prefersStill()) return;
     const groups = batch.steps.flatMap((step, i) =>
       step.flatMap((m) =>
-        m.type === 'move' && m.kind === 'warrior' && m.to.at === 'clearing'
+        m.type === 'move' && m.kind === 'warrior'
           ? [
               {
-                arrive: setOut(m.seat, m.to.clearing, m.count, championOf(m.name)),
+                arrive: setOut(m.seat, thingOf(m.to), m.count, championOf(m.name)),
                 after: waitOf(i) + LASTS * THERE_AT,
               },
             ]
@@ -94,7 +96,7 @@ export function Motions({ map, view, layout, log }: Props) {
       {batch.steps.flatMap((step, i) => {
         const wait = i * APART;
         return step.map((motion) => {
-          const from = spotOf(motion, motion.type === 'move' ? motion.from : inClearing(motion.at));
+          const from = spotOf(motion, motion.type === 'move' ? motion.from : motion.at);
           const to = motion.type === 'move' ? spotOf(motion, motion.to) : from;
           const style = {
             '--from': `${from.x}px, ${from.y}px`,
@@ -123,7 +125,10 @@ export function Motions({ map, view, layout, log }: Props) {
   function spotOf({ kind, name, seat }: Motion, at: Location): Point {
     if (at.at === 'forest') {
       const forest = map.forests.find((f) => f.id === at.forest);
-      return forest ? layout.forest(forest) : { x: 0, y: 0 };
+      if (!forest) return { x: 0, y: 0 };
+      const { x, y } = layout.forest(forest);
+      const camp = kind === 'warrior' ? campsRoom(view, map, layout, forest.id) : { x: 0, y: 0 };
+      return { x: x + camp.x, y: y + camp.y };
     }
     const middle = layout.at(at.clearing);
     const { x, y } = layout.isOnMap(at.clearing) ? inside(kind, name, seat, at.clearing) : OFF_MAP_ARMY;
@@ -140,7 +145,6 @@ export function Motions({ map, view, layout, log }: Props) {
 }
 
 const championOf = (name: string) => (name === 'warrior' ? undefined : name);
-const inClearing = (clearing: string): Location => ({ at: 'clearing', clearing });
 
 interface MovingProps {
   motion: Motion;
@@ -155,7 +159,7 @@ function Moving({ motion: { kind, name, count }, faction, beside }: MovingProps)
         <>
           {[...(beside ?? []), 0].map((x) => (
             <g key={x} transform={`translate(${x} 0) scale(${FIGURE})`}>
-              <WoodenShape faction={faction} isChampion={championOf(name) !== undefined} />
+              <WoodenShape faction={faction} name={name} />
             </g>
           ))}
           {count > 1 && !beside && <Count n={count} size={FIGURE} />}

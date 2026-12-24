@@ -3,8 +3,10 @@ import type { KeyboardEvent } from 'react';
 import { factionUi } from '../factions/index.ts';
 import { type Marks, type Thing, thingOf } from '../lib/choose.ts';
 import type { Names } from '../lib/names.ts';
-import { FIGURE, FOREST_SPOT, forestTokenSpots, type Point, TOKEN } from './boardGeometry.ts';
+import { campsIn, FIGURE, FOREST_SPOT, forestTokenSpots, type Point, TOKEN } from './boardGeometry.ts';
+import { Camps, campText } from './Camps.tsx';
 import { grouped } from './Clearing.tsx';
+import type { CampRoom } from './campRoom.ts';
 import { CountPill, MovablePawn, MovableToken, Stack } from './Movable.tsx';
 import { PieceShape } from './PieceIcon.tsx';
 import { useDrop } from './useDrag.ts';
@@ -15,6 +17,8 @@ interface Props {
   /** Its whole outline, on both sides of a river. */
   ground: string;
   view: PlayerView;
+  /** Where warriors camp, if there are any. */
+  room: CampRoom | null;
   names: Names;
   marks: Marks;
   onThing: (thing: Thing) => void;
@@ -23,7 +27,7 @@ interface Props {
 /** From the pawns down to the tokens, if there are both. */
 const PAWNS_ABOVE = 46;
 /** Pawns and tokens in a forest, and an edge round all of the forest if it can be chosen. */
-export function Forest({ id, at, ground, view, names, marks, onThing }: Props) {
+export function Forest({ id, at, ground, view, room, names, marks, onThing }: Props) {
   const thing = `forest:${id}`;
   const pawns = view.seats.filter(({ seat }) => {
     const place = view.pawns[seat];
@@ -31,6 +35,9 @@ export function Forest({ id, at, ground, view, names, marks, onThing }: Props) {
   });
   const tokens = grouped(view.forests?.[id] ?? []);
   const spots = forestTokenSpots(tokens);
+  const camps = campsIn(view, id);
+  const [first] = room?.spots ?? [];
+  const letterAt = spots[0] ?? (room && first && { x: room.x + first.x - 6, y: room.y + first.y - 2 });
   const pieces = [
     ...tokens.map(({ seat, name, count }, i) => {
       const faction = view.seats.find((s) => s.seat === seat)?.faction ?? '';
@@ -54,8 +61,15 @@ export function Forest({ id, at, ground, view, names, marks, onThing }: Props) {
       );
     }),
     // The letter that is printed there lies under the tokens.
-    ...(tokens.length > 0
-      ? [<ForestLetter key="letter" id={id} first={spots[0]} legal={marks.legal.has(thing)} />]
+    ...(room
+      ? [
+          <g key="camps" transform={`translate(${room.x} ${room.y})`}>
+            <Camps {...{ view, camps, room }} at={thing} />
+          </g>,
+        ]
+      : []),
+    ...(tokens.length > 0 || camps.length > 0
+      ? [<ForestLetter key="letter" id={id} first={letterAt ?? undefined} legal={marks.legal.has(thing)} />]
       : []),
     ...pawns.map(({ seat, faction }, i) => (
       <g
@@ -71,6 +85,7 @@ export function Forest({ id, at, ground, view, names, marks, onThing }: Props) {
   const label = [
     `Forest ${id}`,
     ...pawns.map(({ seat }) => `${names.seat(seat)}'s pawn is here`),
+    ...camps.map((camp) => `${names.seat(camp.seat)}: ${campText(view, names, camp)}`),
     ...tokens.map((t) => names.pieces({ ...t, kind: 'token' })),
   ].join('. ');
   if (!marks.legal.has(thing) && !isDropping)
@@ -112,7 +127,7 @@ export function Forest({ id, at, ground, view, names, marks, onThing }: Props) {
         onClick={choose}
         onKeyDown={onKeyDown}
       >
-        {tokens.length === 0 && (
+        {tokens.length === 0 && camps.length === 0 && (
           <circle r={FOREST_SPOT - 4} fill="var(--color-can)" stroke="#fff" strokeWidth={3} />
         )}
         {pieces.length === 0 && (

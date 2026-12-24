@@ -1,15 +1,13 @@
 import { type Item, itemSupply, type PlayerView } from '@root/engine';
 import { itemArt } from '../lib/art.ts';
 import { count, itemName } from '../lib/names.ts';
-import type { Layout } from './boardGeometry.ts';
+import { type Layout, SUPPLY } from './boardGeometry.ts';
 
 export const ITEMS = Object.entries(itemSupply) as [Item, number][];
 /** Where cards and items are on the page, for whatever flies there. */
 export const supplyOf = (item: Item) => `supply ${item}`;
 const SIZE = 39;
-const STEP = 43;
-/** Between the first two clearings, above the path. */
-const AT = { x: 222, y: 7 };
+const STEP = SUPPLY.step;
 
 /** The items left to craft, in two rows at the upper edge, where they are printed. Whoever crafts one leaves its outline. */
 export function MapItems({
@@ -22,7 +20,7 @@ export function MapItems({
   /** Something else on the map is being chosen. */
   aside?: boolean;
 }) {
-  if (layout.width < 1000) return null;
+  if (layout.width < SUPPLY.minWidth) return null;
   const leftOf = (item: Item) => view.itemSupply.filter((x) => x.item === item).length;
   return (
     // biome-ignore lint/a11y/noInteractiveElementToNoninteractiveRole: nothing here can be clicked
@@ -30,7 +28,7 @@ export function MapItems({
       data-map-items=""
       role="img"
       aria-label={`Items left to craft: ${ITEMS.map(([item]) => `${itemName(item)} ${leftOf(item)}`).join(', ')}`}
-      transform={`translate(${AT.x} ${AT.y})`}
+      transform={`translate(${SUPPLY.x} ${SUPPLY.y})`}
     >
       {ITEMS.map(([item, start], column) => {
         const left = leftOf(item);

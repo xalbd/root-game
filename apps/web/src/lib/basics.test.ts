@@ -16,6 +16,7 @@ const LAW_CHAPTER = {
   keepers: '15',
   council: '17',
   diaspora: '16',
+  knaves: '18',
 } as Record<string, string>;
 
 test.each(OFFERED_FACTIONS)('the rules sheet says how the %s score, from their own chapter', (id) => {

@@ -5,6 +5,7 @@ import { hitsOf, type LoggedBattle, lossesOf, STEPS, stepOf } from '../lib/battl
 import { actionSpot } from '../lib/drop.ts';
 import { count, join, type Names, signed, warriors } from '../lib/names.ts';
 import { addressing, spoken } from '../lib/you.ts';
+import { championsIn } from './boardGeometry.ts';
 import { Die } from './Die.tsx';
 import { PieceIcon } from './PieceIcon.tsx';
 import { PlayerMark } from './PlayerMark.tsx';
@@ -241,7 +242,7 @@ function Losses({
           {drawn.map(({ kind, name, key }) => (
             <span key={key} className="relative">
               {kind === 'warrior' && name !== kind ? (
-                <WoodenIcon faction={faction} isChampion className="size-6" />
+                <WoodenIcon {...{ faction, name }} className="size-6" />
               ) : kind === 'warrior' ? (
                 <PlayerMark faction={faction} className="size-6" />
               ) : (
@@ -265,14 +266,13 @@ function forceOf(view: PlayerView, names: Names, seat: Seat, at: ClearingId, hel
   const here = view.clearings.find((c) => c.id === at)?.warriors ?? {};
   const own = view.seats.find((s) => s.seat === seat);
   const n = here[seat] ?? 0;
-  const champion = own?.champion?.at === at ? own.champion : undefined;
-  const led =
-    champion &&
-    join([
-      names.pieces({ seat, kind: 'warrior', name: champion.name, count: 1 }),
-      ...(n > 1 ? [warriors(n - 1)] : []),
-    ]);
-  const force = (own && factionUi(own.faction).strength?.(own)) ?? led ?? warriors(n);
+  const champions = championsIn(view, seat, { at: 'clearing', clearing: at });
+  const rest = n - champions.length;
+  const led = join([
+    ...champions.map((name) => names.pieces({ seat, kind: 'warrior', name, count: 1 })),
+    ...(rest > 0 || champions.length === 0 ? [warriors(rest)] : []),
+  ]);
+  const force = (own && factionUi(own.faction).strength?.(own)) ?? led;
   return join([force, ...helpers.map((x) => `${here[x] ?? 0} of ${names.seat(x)}`)]);
 }
 

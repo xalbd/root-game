@@ -56,7 +56,8 @@ test('a mood is chosen among the cards on the board', () => {
 
 test('the warlord can be picked up apart from the others', () => {
   const game = until('turn.action');
-  const from = `clearing:${game.state.seats[0]?.champion}`;
+  const at = game.state.seats[0]?.champions?.warlord;
+  const from = `clearing:${at?.at === 'clearing' && at.clearing}`;
   show(roomFor(game, 0));
   const held = [...document.querySelectorAll(`[data-grab][data-from="${from}"]`)];
   expect(held.map((x) => x.getAttribute('data-grab'))).toEqual(
