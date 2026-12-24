@@ -60,8 +60,15 @@ export interface FactionModule<S extends Json = Json, E extends FactionEvent = F
   id: FactionId;
   /** The letter on the faction board (Law 5.1.7). */
   setupOrder: string;
-  /** Faction pieces (Law 1.5.2). All but a pawn start in the supply. */
-  pieces: Record<string, { kind: PieceKind; count: number }>;
+  /**
+   * Faction pieces (Law 1.5.2). All but a pawn start in the supply. Those that `leavesForGood` never return to it
+   * from the map (Law 11.2.5.1).
+   */
+  pieces: Record<string, { kind: PieceKind; count: number; leavesForGood?: true }>;
+  /** Boxes that hold warriors, also those of others (Law 11.2.4). They start empty. */
+  boxes?: string[];
+  /** The hand lies open for everyone (Law 11.2.3). */
+  openHand?: true;
   /** The faction's own piles of cards. They start empty. */
   piles?: Record<string, PileVisibility>;
   /** The pile where every card that anyone spends or discards goes first (Law 10.2.6). */
@@ -80,6 +87,8 @@ export interface FactionModule<S extends Json = Json, E extends FactionEvent = F
   frames: Handlers;
   /** Every piece that can be activated to craft (Law 4.1.1), including those already activated. */
   crafters(g: Game, seat: Seat): Crafter[];
+  /** The most pieces that can be activated for one card, if something else limits it (Law 11.5.3). */
+  craftLimit?(g: Game, seat: Seat): number;
   /** If activating a crafting piece takes more than remembering it for this turn (Law 9.2.1). */
   activate?(c: Ctx, seat: Seat, ids: string[]): void;
   /** Apply one of the faction's own events to its own state, in place. */
@@ -134,6 +143,12 @@ export interface Hooks {
   alwaysRules?(g: Game, self: Self, at: ClearingId): boolean;
   /** What stops another seat from placing any piece here, such as "The keep", or null (Law 6.2.2). */
   forbidsPlacing?(g: Game, self: Self, who: Seat, at: ClearingId): string | null;
+  /** Rivers are paths for `who` now (Law 11.2.2, 11.2.7.2). Asked of every seat, whoever `who` is. */
+  makesRiversPaths?(g: Game, self: Self, who: Seat): boolean;
+  /** Needs no rule to move along a river (Law 11.2.2). */
+  swims?: boolean;
+  /** Who treats this faction's warriors as their own now, or null (Law 11.2.7.3). */
+  fightsFor?(g: Game, self: Self): Seat | null;
   /** Law 9.2.3. */
   movesWithoutRule?(g: Game, self: Self): boolean;
   /**
@@ -195,6 +210,9 @@ export interface Hooks {
    */
   foretells?(g: Game, self: Self, who: Seat, o: Option): string | null;
 
+  /** At the very start of Birdsong of any turn (Law 11.2.6). */
+  onTurnStart?(g: Game, self: Self, who: Seat): Trigger[];
+
   /* The owner's turn */
   /** Something the player may choose to do, once per turn, at the start of a phase or at any time in it. */
   phaseAction?: {
@@ -249,7 +267,7 @@ export type Battle = {
   attacker: Seat;
   defender: Seat;
   at: ClearingId;
-  /** A seat whose warriors the attacker treats as its own (Law 9.2.9.2.3). */
+  /** A seat whose warriors the attacker treats as its own (Law 9.2.9.2.3, 11.2.7.3). */
   ally: Seat | null;
   dice: [number, number] | null;
   sides: Record<SideName, BattleSide>;

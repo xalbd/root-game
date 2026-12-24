@@ -59,6 +59,11 @@ export interface SeatState {
   supply: Record<string, number>;
   /** Warriors kept on the faction board, such as officers. */
   boxed: number;
+  /**
+   * Warriors of any seat on this faction board, by box and then by whose they are (Law 11.2.4). Only for factions
+   * that name such boxes.
+   */
+  boxes?: Record<string, Record<Seat, number>>;
   /** Crafted Items box, or everything a Vagabond carries. */
   items: HeldItem[];
   /** Play area. */

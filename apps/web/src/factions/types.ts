@@ -5,6 +5,7 @@ import type {
   FactionId,
   Option,
   PlayerView,
+  PublicEvent,
   Seat,
   SeatView,
   Suit,
@@ -84,7 +85,7 @@ export interface FactionUi {
   id: FactionId;
   name: string;
   /** Matches the --color-player-*, --color-wooden-* and --color-tile-* tokens. */
-  color: 'orange' | 'blue' | 'green' | 'grey' | 'yellow';
+  color: 'orange' | 'blue' | 'green' | 'grey' | 'yellow' | 'teal';
   /** Its official figure, or a shape for a faction without one. */
   figure: Figure;
   /** Its warriors or pawn on the table. Without it, the figure stands for them. */
@@ -114,6 +115,16 @@ export interface FactionUi {
   discards?: string;
   /** What happens to a card that goes into a pile, if it isn't simply added to it: "revealed Anvil (Fox)". */
   intoPile?: Record<string, { did: string; end: string }>;
+  /** What the others can do with its board, by action: a name for it, and what it is good for. */
+  forOthers?: Record<string, { name: string; text: string }>;
+  /** Its hand always lies open, so everybody sees what it draws. */
+  openHand?: true;
+  /** What to say when warriors of any player go into, between or out of the boxes on its board. One or more in a row. */
+  kept?: (
+    events: Extract<PublicEvent, { type: 'warriorsKept' }>[],
+    words: Words,
+    previous?: PublicEvent,
+  ) => string | null;
   /** Warriors kept on the faction board, such as officers. */
   boxed?: { one: string; many: string };
   /** Actions that are about another player and can still be taken back, so they need no second look. */

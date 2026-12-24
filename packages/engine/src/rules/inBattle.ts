@@ -3,7 +3,7 @@ import type { NamedHits } from '../core/events.ts';
 import type { Battle, BattleSide, Ctx, Game, SideName } from '../core/module.ts';
 import type { ClearingId, GameState, Seat } from '../core/types.ts';
 import { first, some, sourcesOf } from './hooks.ts';
-import { handOf, hasPawnAt, warriorsAt } from './queries.ts';
+import { handOf, hasPawnAt, hiredAt, warriorsAt } from './queries.ts';
 
 /** The innermost battle in progress, live: changing it changes the battle. */
 export function battleIn({ s }: { s: GameState }): Battle | null {
@@ -29,7 +29,7 @@ export function joinBattle(c: Ctx, seat: Seat) {
   c.emit({ type: 'battleJoined', seat, attacker: b.attacker, at: b.at });
 }
 
-/** Warriors that fight for a side, with those an attacker treats as its own (Law 9.2.9.2.3). */
+/** Warriors that fight for a side, with those an attacker treats as its own (Law 9.2.9.2.3, 11.2.7.3). */
 export function fightersFor(g: Game, b: Battle, side: SideName): number {
   const own = warriorsAt(g, b.at, b[side]);
   return own + (side === 'attacker' && b.ally !== null ? warriorsAt(g, b.at, b.ally) : 0);
@@ -58,7 +58,7 @@ export const battleActionsOf = (g: Game, b: Battle, seat: Seat) =>
   );
 
 export function forecastFor(g: Game, attacker: Seat, defender: Seat, at: ClearingId): BattleForecast {
-  const b = newBattle(attacker, defender, at);
+  const b = newBattle(g, attacker, defender, at);
   return {
     rolled: { attacker: maxRolled(g, b, 'attacker'), defender: maxRolled(g, b, 'defender') },
     extra: { attacker: certainHits(g, b, 'attacker'), defender: certainHits(g, b, 'defender') },
@@ -108,11 +108,11 @@ export const totalHits = ({ capped, extra, ignored }: BattleSide): number =>
   Math.max(0, capped + extra - ignored);
 
 const noHits = (): BattleSide => ({ rolled: 0, capped: 0, extra: 0, ignored: 0, taken: {} });
-export const newBattle = (attacker: Seat, defender: Seat, at: ClearingId): Battle => ({
+export const newBattle = (g: Game, attacker: Seat, defender: Seat, at: ClearingId): Battle => ({
   attacker,
   defender,
   at,
-  ally: null,
+  ally: hiredAt(g, attacker, at, defender), // 11.2.7.3
   dice: null,
   sides: { attacker: noHits(), defender: noHits() },
   used: [],

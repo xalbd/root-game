@@ -155,6 +155,14 @@ Names in *italics* are hooks.
 | 10.3.2 Setup | `startingCorners` in `factions/corners.ts` |
 | 10.4.3 Conspiracies | `battleOptions` and `moveOptions` with a clearing filter; replacing is `removePieces`, then `placePieces` in a new frame |
 | 10.5 Rituals | an open pile for revealed cards, `giveCard` |
+| **Riverfolk Company** 11.2.1, 11.5.3 | `crafters` from empty spaces, `craftLimit`; `payToCraft` for Export |
+| 11.2.2 Swimmers | *makesRiversPaths*, *swims* |
+| 11.2.3 For sale | `openHand`: everybody sees the hand, in the view and in the log |
+| 11.2.4 Funds | `boxes` on the board that hold anybody's warriors, moved by `warriorsKept` |
+| 11.2.5.1 Trade Disruption | *onRemoved*; `leavesForGood` for pieces that never come back |
+| 11.2.6 Buying | *onTurnStart* asks the player whose turn begins |
+| 11.2.7.2 Riverboats | *makesRiversPaths* for the buyer. Always pass the seat to `adjacentTo` |
+| 11.2.7.3 Mercenaries | *fightsFor*: they rule and battle for that seat, and share the hits |
 
 | Card | Uses |
 |---|---|

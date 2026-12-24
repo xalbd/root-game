@@ -4,6 +4,7 @@ import { cult } from './cult/index.ts';
 import { eyrie } from './eyrie/index.ts';
 import { marquise } from './marquise/index.ts';
 import { practice } from './practice.ts';
+import { riverfolk } from './riverfolk/index.ts';
 import { SHAPES } from './shapes.ts';
 import type { FactionUi } from './types.ts';
 import { vagabond } from './vagabond/index.ts';
@@ -11,7 +12,7 @@ import { vagabond } from './vagabond/index.ts';
 export type { FactionUi, Figure, PanelProps, PieceLook } from './types.ts';
 
 /** A new faction needs a folder like these and a place in this list. */
-const factions: FactionUi[] = [marquise, eyrie, alliance, vagabond, cult, ...practice];
+const factions: FactionUi[] = [marquise, eyrie, alliance, vagabond, cult, riverfolk, ...practice];
 
 const byId = new Map(factions.map((f) => [f.id, f]));
 
@@ -28,6 +29,9 @@ const unknown = (id: FactionId): FactionUi => ({
 });
 
 export const factionUi = (id: FactionId): FactionUi => byId.get(id) ?? unknown(id);
+/** What an action on somebody else's board is called, and is good for. */
+export const onTheirBoard = (action: string) =>
+  factions.map((f) => f.forOthers?.[action]).find((x) => x !== undefined);
 /** By the kind of a decision, whoever has to make it. Kinds are unique, because they start with the faction's id. */
 export const decidingWords = (kind: string): string | undefined =>
   factions.map((f) => f.deciding[kind]).find((words) => words !== undefined);

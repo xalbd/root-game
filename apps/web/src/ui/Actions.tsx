@@ -229,7 +229,7 @@ export const Others = ({ options, names, onGesture }: Send & { options: Option[]
     <button
       key={o.id}
       type="button"
-      className={`btn ${o.causesTurmoil ? '' : 'btn-main'}`}
+      className={`btn ${o.causesTurmoil || o.action === 'back' ? '' : 'btn-main'}`}
       onClick={() => onGesture({ type: 'pick', picks: { id: o.id } })}
     >
       <Label text={describeOption(o, names)} />

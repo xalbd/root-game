@@ -82,7 +82,11 @@ function seatView(g: Game, seat: Seat, viewer: Seat | null, clearingsRuled: numb
     victory: st.victory,
     supply: { ...st.supply },
     boxed: st.boxed,
+    ...(st.boxes && {
+      boxes: Object.fromEntries(Object.entries(st.boxes).map(([box, kept]) => [box, { ...kept }])),
+    }),
     handCount: handOf(g, seat).length,
+    ...(module.openHand && { hand: [...handOf(g, seat)] }),
     clearingsRuled,
     crafting: craftingPower(g, seat),
     items: st.items.map(({ id, item, exhausted, damaged }) => ({ id, item, exhausted, damaged })),
@@ -148,7 +152,7 @@ export function redactEvent(
       case 'deck':
         return false;
       case 'hand':
-        return z.seat === viewer;
+        return z.seat === viewer || moduleAt(z.seat).openHand === true;
       case 'pile':
         return seesPile(moduleAt(z.seat), z.pile, z.seat === viewer);
       case 'discard':
@@ -172,7 +176,7 @@ export function redactEvent(
     }
     case 'handShown': {
       const { type, seat, to, cards } = e;
-      const seen = viewer === seat || viewer === to;
+      const seen = viewer === to || sees({ zone: 'hand', seat });
       return { type, seat, to, count: cards.length, cards: seen ? cards : null };
     }
     case 'ruinsFilled':
@@ -190,6 +194,7 @@ export function redactEvent(
     case 'piecesRemoved':
     case 'pawnPlaced':
     case 'warriorsBoxed':
+    case 'warriorsKept':
     case 'itemMoved':
     case 'itemsChanged':
     case 'ruinRemoved':

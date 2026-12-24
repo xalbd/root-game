@@ -90,7 +90,7 @@ export function playBots(
       for (const e of events) seen.add(e.type);
       for (const d of state.pending) kinds.add(d.kind);
       if (check) {
-        checkCounts(state, totals as Totals, events, items);
+        checkCounts(rules, state, totals as Totals, events, items);
         checkSecrets(rules, state, events);
         checkOptions(state);
         checkRefusals(state);
@@ -150,6 +150,8 @@ function allPieces(s: GameState): Record<string, number> {
   s.seats.forEach((p, seat) => {
     for (const [name, count] of Object.entries(p.supply)) add(seat, name, count);
     if (p.boxed > 0) add(seat, 'warrior', p.boxed);
+    for (const kept of Object.values(p.boxes ?? {}))
+      for (const [owner, count] of Object.entries(kept)) add(Number(owner), 'warrior', count);
   });
   for (const { warriors, buildings, tokens } of Object.values(s.board)) {
     for (const [seat, count] of Object.entries(warriors)) add(Number(seat), 'warrior', count);
@@ -167,7 +169,16 @@ const allItems = (s: GameState) => [
   ...Object.values(s.board).flatMap((c) => c.ruin?.items ?? []),
 ];
 
-function checkCounts(s: GameState, totals: Totals, events: GameEvent[], items: Set<string>) {
+function checkCounts(rules: Rules, s: GameState, totals: Totals, events: GameEvent[], items: Set<string>) {
+  for (const e of events) {
+    if (e.type !== 'piecesRemoved') continue;
+    for (const { seat, name, count } of e.pieces) {
+      if (!rules.factions[s.setup.factions[seat] ?? '']?.pieces[name]?.leavesForGood) continue;
+      const pieces = JSON.parse(totals.pieces) as Record<string, number>;
+      pieces[`${seat} ${name}`] = (pieces[`${seat} ${name}`] ?? 0) - count;
+      totals.pieces = JSON.stringify(pieces);
+    }
+  }
   const now = countAll(s);
   if (now.cards !== totals.cards) throw new Error('cards appeared or vanished');
   if (now.pieces !== totals.pieces) throw new Error(`pieces changed: ${now.pieces}`);
@@ -226,7 +237,7 @@ export function checkSecrets(rules: Rules, s: GameState, events: GameEvent[]) {
     const told = toldBy(rules, s, events, viewer);
     const hidden = [
       ...s.deck,
-      ...s.hands.flatMap((hand, seat) => (seat === viewer ? [] : hand)),
+      ...s.hands.flatMap((hand, seat) => (seat === viewer || hasOpenHand(rules, s, seat) ? [] : hand)),
       ...s.seats.flatMap((p, seat) =>
         Object.entries(p.piles).flatMap(([name, cards]) => {
           const visibility = rules.factions[p.faction]?.piles?.[name];
@@ -242,12 +253,15 @@ export function checkSecrets(rules: Rules, s: GameState, events: GameEvent[]) {
     if (/"(rng|stack|deck|hands|order)":/.test(wire)) throw new Error(`${viewer} is sent internals`);
   }
 }
+const hasOpenHand = (rules: Rules, s: GameState, seat: Seat): boolean =>
+  rules.factions[s.setup.factions[seat] ?? '']?.openHand === true;
+
 /** Cards this viewer has just seen pass, wherever they are now. */
 function toldBy(rules: Rules, s: GameState, events: GameEvent[], viewer: Seat | null): Set<string> {
   const told = new Set<string>();
   const sees = (z: { zone: string; seat?: Seat; pile?: string }) => {
     if (z.zone === 'deck') return false;
-    if (z.zone === 'hand') return z.seat === viewer;
+    if (z.zone === 'hand') return z.seat === viewer || hasOpenHand(rules, s, z.seat ?? -1);
     if (z.zone !== 'pile') return true;
     const visibility = rules.factions[s.setup.factions[z.seat ?? -1] ?? '']?.piles?.[z.pile ?? ''];
     return visibility === 'all' || (visibility === 'owner' && z.seat === viewer);
@@ -255,7 +269,7 @@ function toldBy(rules: Rules, s: GameState, events: GameEvent[], viewer: Seat | 
   for (const e of events) {
     if (e.type === 'cardMoved' && (sees(e.from) || sees(e.to))) told.add(e.card);
     if (e.type === 'faction' && e.seat === viewer) for (const x of cardsNamedIn(e.event)) told.add(x);
-    if (e.type === 'handShown' && (e.to === viewer || e.seat === viewer))
+    if (e.type === 'handShown' && (e.to === viewer || sees({ zone: 'hand', seat: e.seat })))
       for (const x of e.cards) told.add(x);
   }
   return told;

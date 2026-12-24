@@ -18,8 +18,8 @@ import { alliesAt, isHostile, othersOf } from './state.ts';
 
 const inForest = (forest: string): Location => ({ at: 'forest', forest });
 
-function clearingsNextTo(g: Game, place: Location): Location[] {
-  const next = place.at === 'forest' ? clearingsAround(g, place.forest) : adjacentTo(g, place.clearing);
+function clearingsNextTo(g: Game, seat: Seat, place: Location): Location[] {
+  const next = place.at === 'forest' ? clearingsAround(g, place.forest) : adjacentTo(g, place.clearing, seat);
   return next.map(inClearing);
 }
 function forestsNextTo(g: Game, place: Location): Location[] {
@@ -75,7 +75,7 @@ function go(c: Ctx, seat: Seat, o: Option, param: Json | undefined) {
 export function slipOptions(g: Game, seat: Seat): Option[] {
   const pawn = pawnAt(g, seat);
   if (!pawn) return [];
-  return waysTo(g, seat, [...clearingsNextTo(g, pawn), ...forestsNextTo(g, pawn)], 'slip', 'Slip');
+  return waysTo(g, seat, [...clearingsNextTo(g, seat, pawn), ...forestsNextTo(g, pawn)], 'slip', 'Slip');
 }
 export const takeSlip = go;
 
@@ -89,7 +89,7 @@ export const ownMoves: NonNullable<Hooks['ownMoves']> = {
     const pawn = pawnAt(g, seat);
     if (!pawn || (from && (pawn.at !== 'clearing' || !from(pawn.clearing)))) return [];
     const boots = readyItems(g, seat, 'boot').length;
-    const places = clearingsNextTo(g, pawn).filter((to) => {
+    const places = clearingsNextTo(g, seat, pawn).filter((to) => {
       const at = clearingAt(to);
       return at !== null && extraBoots(g, seat, at) <= boots;
     });

@@ -35,7 +35,8 @@ export function evolve(rules: Rules, s: GameState, e: GameEvent): void {
     case 'piecesRemoved':
       for (const p of e.pieces) {
         addPieces(s, p.at, p, -p.count);
-        addToSupply(s, p.seat, p.name, p.count);
+        const isGone = rules.factions[seatState(s, p.seat).faction]?.pieces[p.name]?.leavesForGood;
+        if (!isGone) addToSupply(s, p.seat, p.name, p.count);
       }
       return;
     case 'pawnPlaced':
@@ -46,6 +47,20 @@ export function evolve(rules: Rules, s: GameState, e: GameEvent): void {
       if (st.boxed + e.count < 0) throw new Error(`seat ${e.seat} has no such warriors on its board`);
       addToSupply(s, e.seat, 'warrior', -e.count);
       st.boxed += e.count;
+      return;
+    }
+    case 'warriorsKept': {
+      const move = (box: string | null, count: number) => {
+        if (box === null) return addToSupply(s, e.owner, 'warrior', count);
+        const kept = seatState(s, e.seat).boxes?.[box];
+        if (!kept) throw new Error(`seat ${e.seat} has no box ${box}`);
+        const left = (kept[e.owner] ?? 0) + count;
+        if (left < 0) throw new Error(`there are no such warriors in ${box}`);
+        if (left === 0) delete kept[e.owner];
+        else kept[e.owner] = left;
+      };
+      move(e.from, -e.count);
+      move(e.to, e.count);
       return;
     }
     case 'itemMoved':
