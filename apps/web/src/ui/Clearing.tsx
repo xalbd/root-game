@@ -24,6 +24,7 @@ import {
   LABEL_HEIGHT,
   type Point,
   pawnsAt,
+  RULER,
   ranksOf,
   SLOT,
   slotSpots,
@@ -231,7 +232,7 @@ export function Clearing({
       <SuitLabel place={place} isCovered={covering(clearing) !== null} />
       <OtherSuits clearing={clearing} />
       {ruler && (
-        <g transform={`translate(${-LEFT - 5} ${TOP - 3}) scale(1.18)`}>
+        <g transform={`translate(${RULER.x} ${RULER.y}) scale(1.18)`}>
           <RulerShield faction={ruler.faction} winsBy={winsBy} />
         </g>
       )}

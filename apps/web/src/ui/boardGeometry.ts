@@ -18,6 +18,8 @@ export { beside, line, type Point } from './curves.ts';
 export const CLEARING = { width: 186, height: 160 };
 /** The label with suit and number sits on the top edge, and sticks out by half of this. */
 export const LABEL_HEIGHT = 34;
+/** The shield of the ruler at the top right corner, from the middle of a clearing. */
+export const RULER = { x: CLEARING.width / 2 - 5, y: -CLEARING.height / 2 - 3, width: 41, height: 54 };
 export const PATH_WIDTH = 18;
 export const RIVER_WIDTH = 26;
 /** Kept free of trees, for its letter or a pawn. */
@@ -329,6 +331,26 @@ export function distanceToClearing(p: Point, c: Point): number {
   const dx = Math.abs(p.x - c.x) - CLEARING.width / 2;
   const dy = Math.max(c.y - (CLEARING.height + LABEL_HEIGHT) / 2 - p.y, p.y - c.y - CLEARING.height / 2);
   return dx > 0 && dy > 0 ? Math.hypot(dx, dy) : Math.max(dx, dy);
+}
+
+/** From a point to the shield of a ruler, wherever there may be one. */
+export const distanceToShield = (p: Point, c: Point): number =>
+  Math.hypot(
+    Math.max(0, Math.abs(p.x - c.x - RULER.x) - RULER.width / 2),
+    Math.max(0, Math.abs(p.y - c.y - RULER.y) - RULER.height / 2),
+  );
+
+/** Of the sign on a closed path. */
+export const SIGN = 17;
+/** Near the middle of the path, but clear of the clearings and their shields. */
+export function signSpot(a: Point, b: Point): Point {
+  const spots = [0, 0.02, -0.02, 0.04, -0.04, 0.06, -0.06, 0.08, -0.08].map((aside) => ({
+    x: a.x + (b.x - a.x) * (0.5 + aside),
+    y: a.y + (b.y - a.y) * (0.5 + aside),
+  }));
+  const roomAt = (p: Point) =>
+    Math.min(SIGN, ...[a, b].flatMap((c) => [distanceToShield(p, c), distanceToClearing(p, c)]));
+  return spots.reduce((best, p) => (roomAt(p) > roomAt(best) ? p : best));
 }
 
 /** How far the woodland goes on around the board, for a screen of another shape. */

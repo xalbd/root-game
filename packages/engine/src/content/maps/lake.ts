@@ -46,15 +46,15 @@ export const lake: MapInfo = {
   // The lake counts as rivers between each of them (25.3.2).
   rivers: COAST.flatMap((a, i) => COAST.slice(i + 1).map((b): [string, string] => [a, b])),
   forests: [
-    { id: 'A', x: 290, y: 212, clearings: ['c1', 'c5', 'c3'] },
-    { id: 'B', x: 612, y: 225, clearings: ['c1', 'c2', 'c7'] },
+    { id: 'A', x: 338, y: 198, clearings: ['c1', 'c5', 'c3'] },
+    { id: 'B', x: 618, y: 213, clearings: ['c1', 'c2', 'c7'] },
     { id: 'C', x: 850, y: 300, clearings: ['c2', 'c4', 'c8', 'c7'] },
-    { id: 'D', x: 220, y: 328, clearings: ['c3', 'c5', 'c6'] },
+    { id: 'D', x: 226, y: 328, clearings: ['c3', 'c5', 'c6'] },
     { id: 'E', x: 500, y: 270, clearings: ['c1', 'c7', 'c5'] },
-    { id: 'F', x: 215, y: 450, clearings: ['c5', 'c10', 'c9', 'c6'] },
-    { id: 'G', x: 862, y: 475, clearings: ['c7', 'c8', 'c12'] },
-    { id: 'H', x: 330, y: 665, clearings: ['c9', 'c10', 'c11'] },
-    { id: 'I', x: 700, y: 645, clearings: ['c10', 'c12', 'c11'] },
+    { id: 'F', x: 219, y: 456, clearings: ['c5', 'c10', 'c9', 'c6'] },
+    { id: 'G', x: 862, y: 479, clearings: ['c7', 'c8', 'c12'] },
+    { id: 'H', x: 232, y: 661, clearings: ['c9', 'c10', 'c11'] },
+    { id: 'I', x: 696, y: 649, clearings: ['c10', 'c12', 'c11'] },
   ].map((f) => ({ ...f, ring: f.clearings })),
   inner: ['c5', 'c7', 'c10'],
   opposites: [

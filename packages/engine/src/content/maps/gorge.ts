@@ -77,14 +77,14 @@ export const gorge: MapInfo = {
   ],
   // The dam divides them (25.6.1), and the bridge from 7 to 9 does not (25.6.2).
   forests: [
-    { id: 'A', x: 305, y: 138, ring: ['c1', 'c2', 'c4'] },
-    { id: 'B', x: 840, y: 157, ring: ['c2', 'c3', 'c6'] },
-    { id: 'C', x: 270, y: 214, ring: ['c1', 'c4', 'dam', 'c5'] },
+    { id: 'A', x: 323, y: 144, ring: ['c1', 'c2', 'c4'] },
+    { id: 'B', x: 800, y: 177, ring: ['c2', 'c3', 'c6'] },
+    { id: 'C', x: 270, y: 222, ring: ['c1', 'c4', 'dam', 'c5'] },
     { id: 'D', x: 615, y: 270, ring: ['c4', 'c2', 'c6', 'dam'] },
     { id: 'E', x: 300, y: 420, ring: ['c5', 'dam', 'c8', 'c11', 'c7'] },
-    { id: 'F', x: 750, y: 475, ring: ['dam', 'c6', 'c9', 'c12', 'c8'] },
-    { id: 'G', x: 250, y: 638, ring: ['c7', 'c11', 'c10'] },
-    { id: 'H', x: 590, y: 632, ring: ['c8', 'c12', 'c11'] },
+    { id: 'F', x: 744, y: 499, ring: ['dam', 'c6', 'c9', 'c12', 'c8'] },
+    { id: 'G', x: 240, y: 636, ring: ['c7', 'c11', 'c10'] },
+    { id: 'H', x: 590, y: 626, ring: ['c8', 'c12', 'c11'] },
   ].map((f) => ({ ...f, clearings: f.ring.filter((x) => x !== 'dam') })),
   inner: ['c4', 'c8'],
   opposites: [
