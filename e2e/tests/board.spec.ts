@@ -97,7 +97,21 @@ test('the Eyrie play a turn on their board and the map', async ({ meet }) => {
 
   await test.step('the Decree is carried out from left to right', async () => {
     await change(players, () => button('Resolve the Decree').click());
-    await page.locator('[data-grab^="warrior:"][data-from="clearing:c12"]').click();
+    // Only one army can move, so its arrows are there already. A drag can still be cancelled.
+    const army = page.locator('[data-grab^="warrior:"][data-from="clearing:c12"]');
+    const arrows = page.locator('[data-arrow]');
+    await expect(arrows.first()).toBeVisible();
+    await army.hover();
+    await page.mouse.down();
+    await birds.clearing('Mouse 7').hover();
+    await expect(page.locator('[data-destination]')).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(page.locator('[data-destination]')).toHaveCount(0);
+    await page.mouse.up();
+    await expect(arrows.first()).toBeVisible();
+    await expect(army).toBeVisible();
+    await expect(birds.clearing('Mouse 7')).toHaveAccessibleName(/Ann rules/);
+    await army.click();
     await change(players, () => birds.clearing('Mouse 7').click());
     await button(/^Roost 2/).click();
     await birds.clearing('Mouse 7').click();
