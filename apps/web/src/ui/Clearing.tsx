@@ -472,6 +472,8 @@ function CardSpot({ name, faction }: { name: string; faction: string }) {
       <circle
         r={TOKEN / 2 + (dropping ? 9 : 0)}
         fill="transparent"
+        // It lies over the token, which may have to be picked up itself.
+        pointerEvents={dropping ? undefined : 'none'}
         stroke={dropping ? '#1c1c1c' : 'none'}
         strokeWidth={dropping === 'over' ? 8 : 5}
       />

@@ -43,6 +43,10 @@ export const useWhereTo = (): string | null =>
   useHeld(({ held }) => {
     if (!held?.byClick || held.implied || held.returning || !isFromMap(held)) return null;
     const [canGo, canFight] = [isPlace, isFoe].map((is) => [...held.spots].some(is));
+    // From a forest it can be too short a way for an arrow.
+    const isShort =
+      held.grab.from?.startsWith('forest:') && [...held.spots].every((spot) => spot.startsWith('clearing:'));
+    if (isShort) return 'Where to? Click a clearing with a violet edge.';
     if (canGo)
       return canFight ? 'Click an arrow to move, or an enemy to battle.' : 'Where to? Click an arrow.';
     return canFight ? 'Click an enemy to battle.' : null;

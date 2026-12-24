@@ -76,6 +76,12 @@ export function amountsOf(d: Decision, grab: Grab): { min: number; max: number }
 export const spotsFor = (d: Decision, grab: Grab): Set<Spot> =>
   new Set(d.options.flatMap((o) => spotsOf(o, grab, d.seat)));
 
+/** Whether its player's own board is the only place for it. */
+export const isOnlyForBoard = (d: Decision, grab: Grab): boolean => {
+  const [spot, ...others] = spotsFor(d, grab);
+  return spot === seatSpot(d.seat) && others.length === 0;
+};
+
 export const canGrab = (d: Decision, grab: Grab): boolean =>
   d.options.some((o) => spotsOf(o, grab, d.seat).length > 0);
 
