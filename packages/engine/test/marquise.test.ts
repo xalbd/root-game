@@ -184,7 +184,7 @@ describe('field hospitals', () => {
     // b1 is a rabbit clearing. The keep is in a fox one, which doesn't matter.
     expect(s.options()).toEqual(['heal:make-tea-2', 'heal:armorers-1', 'decline']);
     expect(s.decision().prompt).toBe(
-      'Spend a rabbit or bird card to bring 3 warriors from Rabbit b1 back to your keep?',
+      'Return 3 warriors from Rabbit b1 to your keep for a rabbit or bird card?',
     );
     s.answer('heal:make-tea-2');
     expect(s.state.discard).toEqual(['make-tea-2']);
@@ -270,7 +270,7 @@ describe('field hospitals', () => {
     // The player whose turn it is has no say in it.
     expect(s.asked).toEqual(['1 marquise.hospitals']);
     expect(s.decision().prompt).toMatch(
-      /^Spend a fox or bird card to bring 3 warriors from Fox 3 back.*: 2 from Rabbit b1, 1 from Fox b2\.$/,
+      /^Return 3 warriors from Fox 3 to your keep for a fox or bird card.*: 2 from Rabbit b1, 1 from Fox b2\.$/,
     );
     s.answer('heal:make-tea-3');
     expect(warriors(s, 'a1', 1)).toBe(3);

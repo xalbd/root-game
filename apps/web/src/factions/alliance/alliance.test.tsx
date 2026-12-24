@@ -170,7 +170,7 @@ describe('outrage', () => {
   test('asks the payer for a card that fits, and to be sure', () => {
     show(roomFor(matching, 1));
     expect(actions().getByRole('heading').textContent).toBe(
-      'Outrage! You moved warriors into Fox 6. Give the Alliance a fox or bird card.',
+      'Outrage! You entered Fox 6. Give the Alliance a fox or bird card.',
     );
     const choices = actions().getAllByRole('button', { name: /\(/ });
     expect(choices.map((b) => b.textContent)).toEqual(['Root Tea (Fox)', 'Crossbow (Bird)']);
@@ -181,7 +181,7 @@ describe('outrage', () => {
   });
   test('without such a card they show their hand', () => {
     show(roomFor(none, 1));
-    expect(actions().getByRole('heading').textContent).toContain('you must show the Alliance your hand');
+    expect(actions().getByRole('heading').textContent).toContain('so show the Alliance your hand');
     expect(button('Give a card').disabled).toBe(true);
     click('Show your hand to the Alliance');
     expect(sent()).toMatchObject({ optionId: 'decline' });

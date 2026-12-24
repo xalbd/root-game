@@ -145,6 +145,18 @@ test('sympathy goes on the map, though supporters pay for it', () => {
   expect(asked(game)).toBe('To spread sympathy, click a clearing with a violet edge.');
 });
 
+test('with only cards to use on your turn, says that it is one of those', () => {
+  const game = realGame();
+  const view = viewFor(game.state, 0);
+  const options = view.hand.map(
+    (card): Option => ({ id: card, action: 'craft', label: '', subject: { type: 'card', card } }),
+  );
+  const d = { ...decisionOf(game), kind: 'turn.action', options };
+  expect(whereToClick(d, view, namesFor(game))).toBe(
+    'To craft a card, click a card with a violet edge in your hand.',
+  );
+});
+
 test('giving up is only pointed out when nothing else will do', () => {
   const game = realGame();
   const build: Option = {

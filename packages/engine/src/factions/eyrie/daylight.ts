@@ -88,7 +88,9 @@ function craft(c: Ctx, seat: Seat) {
 function cardsLeft(left: { suit: CardSuit }[]): string {
   const suits = [...new Set(left.map((o) => o.suit))];
   if (left.length === 1) return '';
-  if (suits.length === 1) return ` (${left.length} cards left)`;
+  // Without a bird card, the order itself names the suits.
+  if (suits.length === 1 || (suits.length === left.length && !suits.includes('bird')))
+    return ` (${left.length} cards left)`;
   const counts = suits.map((suit) => `${left.filter((o) => o.suit === suit).length} ${suit}`);
   return ` (${counts.join(', ')} left)`;
 }

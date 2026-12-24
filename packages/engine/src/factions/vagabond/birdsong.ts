@@ -26,7 +26,7 @@ export const birdsong: FrameHandler = {
         seat,
         kind: 'vagabond.slip',
         lawRef: '9.4.2',
-        prompt: 'Slip into a clearing or forest next to you for free, or stay where you are.',
+        prompt: 'Slip to a clearing or forest next to you, or stay.',
         options: [...slipOptions(c, seat), { id: 'stay', action: 'stay', label: 'Stay here' }],
         unavailable: [],
       });
