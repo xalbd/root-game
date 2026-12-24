@@ -1,0 +1,37 @@
+import { STANDARD, setUp, startSession, viewFor } from '@root/engine';
+import { cleanup, render, screen, within } from '@testing-library/react';
+import { afterEach, expect, test } from 'vitest';
+import { namesFor } from '../test/fixtures.ts';
+import { Hirelings } from './Hirelings.tsx';
+
+afterEach(cleanup);
+
+test('Law 22.1: who has which hireling and for how long, and who is about to hire one', () => {
+  const table = { ...STANDARD, hirelings: ['patrol', 'flotilla', 'spies'] };
+  const game = startSession(setUp(['eyrie', 'alliance'], [1, 2, 3, 4], table));
+  const { state } = game;
+  const [mine, theirs, free] = state.hirelings ?? [];
+  if (!mine || !theirs || !free || !state.hiring) throw new Error('no hirelings');
+  Object.assign(mine, { controller: 0, left: 3 });
+  Object.assign(theirs, { controller: 1, left: 1 });
+  state.hiring.earned = { 0: 1, 1: 2 };
+  const names = namesFor(game);
+  render(<Hirelings view={viewFor(state, 0)} names={names} onCard={() => {}} />);
+
+  const [first, second, third] = within(screen.getByRole('region', { name: 'Hirelings' }))
+    .getAllByRole('button')
+    .map((b) => b.textContent);
+  expect(first).toMatch(/You.*They work for .*, for 3 more turns/);
+  expect(second).toContain(`They work for ${names.seat(1)}, for 1 more turn.`);
+  expect(third).toContain('Nobody has hired them yet.');
+  expect(screen.getByText('You will hire a hireling at the end of your turn.')).toBeTruthy();
+  expect(screen.getByText(`${names.seat(1)} will hire 2 hirelings at the end of their turn.`)).toBeTruthy();
+});
+
+test('without hirelings, there is nothing', () => {
+  const game = startSession(setUp(['eyrie', 'alliance'], [1, 2, 3, 4]));
+  const { container } = render(
+    <Hirelings view={viewFor(game.state, 0)} names={namesFor(game)} onCard={() => {}} />,
+  );
+  expect(container.childElementCount).toBe(0);
+});

@@ -8,6 +8,7 @@ import { FigureShape } from './PlayerMark.tsx';
 export function ScoreTrack({ view, names }: { view: PlayerView; names: Names }) {
   const scoring = view.seats.filter(isScoring);
   const spaces = view.targetScore + 1;
+  const hires = (points: number) => view.hiring?.markers.includes(points) ?? false;
   const spaceOf = ({ score }: SeatView) => Math.max(0, Math.min(view.targetScore, score));
   return (
     <div
@@ -21,11 +22,13 @@ export function ScoreTrack({ view, names }: { view: PlayerView; names: Names }) 
             <li
               // biome-ignore lint/suspicious/noArrayIndexKey: the spaces of the track
               key={points}
+              data-hires={hires(points) || undefined}
+              title={hires(points) ? 'Whoever gets here first hires somebody' : undefined}
               className={`grid min-w-0 flex-1 place-content-center border-r border-track-edge last:border-0 ${
                 points % 10 === 0 ? 'bg-track-ten text-sm font-bold' : ''
               }`}
             >
-              {points}
+              {hires(points) ? <HirelingMarker points={points} /> : points}
             </li>
           ))}
         </ol>
@@ -55,6 +58,13 @@ export function ScoreTrack({ view, names }: { view: PlayerView; names: Names }) 
     </div>
   );
 }
+
+/** The marker that lies on this space until somebody's score gets there (Law 22.1.1). */
+const HirelingMarker = ({ points }: { points: number }) => (
+  <span className="grid size-5 place-content-center rounded-full border border-[#2c1a10] bg-[#8a3b1e] font-bold text-white shadow-[0_1px_0_#0008]">
+    {points}
+  </span>
+);
 
 /** A square of cardboard, as in the box. The printed laurels are left out: this small, they hide whose it is. */
 const ScoreMarker = ({ faction }: { faction: FactionId }) => (

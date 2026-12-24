@@ -114,7 +114,9 @@ export interface FactionUi {
     | 'steel'
     | 'brown'
     | 'moss'
-    | 'black';
+    | 'black'
+    | 'magenta'
+    | 'gold';
   /** Its official figure, or a shape for a faction without one. */
   figure: Figure;
   /** Its warriors or pawn on the table. Without it, the figure stands for them. */

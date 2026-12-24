@@ -4,7 +4,7 @@ import {
   battleOptions,
   discard,
   enemiesOf,
-  isPresent,
+  isBattleable,
   moveOptions,
   seatOf,
   takeBattle,
@@ -30,7 +30,7 @@ export const eyrieEmigre: EffectModule = {
         if (f.step === 'move') {
           const options = moveOptions(c, seat).map((o) => {
             const to = o.to?.at === 'clearing' ? o.to.clearing : null;
-            const fights = to !== null && enemiesOf(c, seat).some((x) => isPresent(c, to, x));
+            const fights = to !== null && enemiesOf(c, seat).some((x) => isBattleable(c, to, x));
             return fights
               ? o
               : { ...o, note: [o.note, 'no battle there, so discards the card'].filter(Boolean).join(', ') };

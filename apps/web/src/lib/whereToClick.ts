@@ -10,9 +10,20 @@ import {
   marksFor,
   type Stage,
   type Thing,
+  takenFrom,
 } from './choose.ts';
+import { isMine } from './hirelings.ts';
 import { join, type Names } from './names.ts';
-import { asksWhom, isAskedOnMap, isOnTable, isPieceOnMap, openHandWith, whoseBoard } from './onTable.ts';
+import {
+  asksWhom,
+  isAskedOnMap,
+  isOnTable,
+  isPieceOnMap,
+  onOwnBoard,
+  openHandWith,
+  whoseBoard,
+} from './onTable.ts';
+import { factionAt } from './seats.ts';
 
 /* Says in words which part of the table answers a question, for someone who doesn't know yet where to look. */
 
@@ -21,7 +32,7 @@ function ownCards(card: string, view: PlayerView, names: Names): string {
   if (view.hand.includes(card)) return 'in your hand';
   const open = openHandWith(view, card);
   if (open) return `in ${names.seat(open.seat)}'s hand`;
-  const { secretPiles = [], piles } = factionUi(view.seats.find((s) => s.seat === view.you)?.faction ?? '');
+  const { secretPiles = [], piles } = factionUi(factionAt(view, view.you));
   const [pile] = secretPiles;
   return pile ? `among your ${piles[pile]}` : 'beside your hand';
 }
@@ -45,9 +56,10 @@ function placeOf(o: Option, view: PlayerView, names: Names, isOnMap: boolean): s
   );
   if (own?.play.some((x) => o.action === `use:${x}`))
     return 'a card with a violet edge under Crafted on your board';
+  if (isMine(view, o.action) || o.hireling !== undefined) return 'a hireling with a violet edge above';
   if (o.action === 'takeItem' && o.from?.at === 'items')
     return `an item with a violet edge beside ${names.seat(o.from.seat)}'s name`;
-  if (own && factionUi(own.faction).onBoard?.includes(o.action)) return ON_BOARD;
+  if (onOwnBoard(view).includes(o.action)) return ON_BOARD;
   if (card) return `a card with a violet edge ${ownCards(card, view, names)}`;
   if (o.subject?.type === 'item' || o.costs?.some((c) => c.subject.type === 'item'))
     return 'an item with a violet edge on your board';
@@ -113,12 +125,7 @@ export function whereToClick(d: Decision, view: PlayerView, names: Names): strin
   if (only && theirs[0] && theirs.every((s) => s === theirs[0]))
     return `Click what you want on ${names.seat(theirs[0].seat)}'s board.`;
   const own = view.seats.find((s) => s.seat === view.you);
-  if (
-    only &&
-    options.every((o) => o.label === only.label) &&
-    own &&
-    factionUi(own.faction).onBoard?.includes(only.action)
-  )
+  if (only && options.every((o) => o.label === only.label) && onOwnBoard(view).includes(only.action))
     return clickOnBoard(only.label);
   const [card, ...others] = new Set(options.map((o) => usedCard(o.action)));
   const isOnMap = [...marksFor(d, emptyDraft).legal].some((thing) => clearingOfThing(thing));
@@ -183,17 +190,18 @@ function sortOfThing(thing: Thing, names: Names): string | undefined {
 
 /** For as many of these things as are asked for, all of them on the table. */
 export function whereToClickThem(
-  { kind }: Decision,
+  decision: Decision,
   things: { thing: Thing }[],
   view: PlayerView,
   names: Names,
   total: string,
 ): string {
+  const isOnMap = decision.kind.startsWith('battle.') || takenFrom(decision) !== null;
   const places = things.map(({ thing }) => {
     const card = cardOfThing(thing);
     if (card) return ownCards(card, view, names);
     if (clearingOfThing(thing) || thing.startsWith('piece:')) return 'on the map';
-    return thing.startsWith('item:') || !kind.startsWith('battle.') ? 'on your board' : 'on the map';
+    return thing.startsWith('item:') || !isOnMap ? 'on your board' : 'on the map';
   });
   const kinds = new Set(things.map(({ thing }) => thing.split(':')[0]));
   const noun = ['card', 'item', 'clearing', 'warrior'].find((kind) => kinds.size === 1 && kinds.has(kind));

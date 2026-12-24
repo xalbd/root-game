@@ -2,6 +2,17 @@
 export { decide } from './bot/index.ts';
 export { itemSupply } from './content/baseDeck.ts';
 export { adjacentForests, forestOutline } from './content/forests.ts';
+export {
+  CONTROL_DIE,
+  getHireling,
+  getHirelingCard,
+  HIRELING_COUNT,
+  HIRELINGS,
+  type HirelingCard,
+  type HirelingInfo,
+  type HirelingLine,
+  type HirelingWhen,
+} from './content/hirelings.ts';
 export { allCards, DECKS, findCard, getCard, getDeck, getMap, MAPS } from './content/index.ts';
 export { FORGE_ITEMS, getLandmark, LANDMARKS, type LandmarkInfo } from './content/landmarks.ts';
 export { findQuest, quests } from './content/quests.ts';
@@ -10,6 +21,7 @@ export type * from './core/decisions.ts';
 export { namePlayers } from './core/decisions.ts';
 export type * from './core/events.ts';
 export { evolve } from './core/evolve.ts';
+export { controllerOf, isHireling } from './core/hirelings.ts';
 export type * from './core/module.ts';
 export type * from './core/playerView.ts';
 export { validParam } from './core/runtime.ts';
@@ -98,6 +110,7 @@ export {
   clashIn,
   MAX_PLAYERS,
   MIN_PLAYERS,
+  OFFERED_HIRELINGS,
   RULES_VERSION,
   rules,
   SCHEMA,
@@ -107,6 +120,7 @@ export {
 } from './game.ts';
 export { reachCheck, reachOf } from './reach.ts';
 export { ASKED_ANYWAY, HAND_LIMIT } from './rules/cards.ts';
+export { hirelingsFor } from './rules/hirelings.ts';
 export { newGame, type Setup } from './rules/setup.ts';
 export * from './session.ts';
 export { redactEvent, viewFor } from './view.ts';

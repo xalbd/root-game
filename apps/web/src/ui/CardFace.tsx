@@ -1,7 +1,7 @@
-import type { CardInfo, CraftCost, QuestInfo } from '@root/engine';
+import type { CardInfo, CraftCost, HirelingInfo, HirelingWhen, QuestInfo } from '@root/engine';
 import { type ReactNode, useState } from 'react';
 import { factionUi } from '../factions/index.ts';
-import { cardArt } from '../lib/art.ts';
+import { cardArt, hirelingCard, isWide } from '../lib/art.ts';
 import { count, itemName } from '../lib/names.ts';
 import { ItemIcon, SuitIcon, SuitPill } from './icons.tsx';
 
@@ -14,7 +14,7 @@ function Pictured({ id, children }: { id: string; children: ReactNode }) {
       <img
         src={cardArt(id)}
         alt=""
-        className="mx-auto w-full max-w-72 rounded-xl"
+        className={`mx-auto w-full rounded-xl ${isWide(id) ? '' : 'max-w-72'}`}
         onError={() => setFailed(true)}
       />
       <div className="sr-only">{children}</div>
@@ -31,6 +31,29 @@ export const QuestFace = ({ quest }: { quest: QuestInfo }) => (
   <Pictured key={quest.id} id={quest.id}>
     <QuestWords quest={quest} />
   </Pictured>
+);
+
+export const HirelingFace = ({ hireling }: { hireling: HirelingInfo }) => (
+  <Pictured key={hireling.id} id={hirelingCard(hireling.id)}>
+    <HirelingWords hireling={hireling} />
+  </Pictured>
+);
+/** What the icons on the card say (Law 22.2). */
+const WHEN: Record<HirelingWhen, string> = {
+  setup: 'Setup',
+  hired: 'When hired',
+  always: 'Always',
+  birdsong: 'Start of Birdsong',
+  daylight: 'Once in Daylight',
+};
+export const HirelingWords = ({ hireling }: { hireling: HirelingInfo }) => (
+  <ul className="grid gap-1 text-sm leading-snug">
+    {hireling.lines.map(({ when, text }) => (
+      <li key={text}>
+        <strong className="font-semibold">{WHEN[when]}:</strong> {text}
+      </li>
+    ))}
+  </ul>
 );
 
 /** Suit, name, what it does and what it costs to craft. */

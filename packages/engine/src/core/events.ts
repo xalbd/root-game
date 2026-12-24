@@ -135,6 +135,19 @@ export type GameEvent =
   | { type: 'ruleTreated'; seat: Seat; at: ClearingId; menu: number; step: string }
   | { type: 'victoryChanged'; seat: Seat; victory: Victory }
   | { type: 'gameWon'; winners: Seat[] }
+  /** A score marker has entered a space with a hireling marker (Law 22.1.1). */
+  | { type: 'hirelingEarned'; seat: Seat; space: number }
+  /** `seat` takes control, from the supply or from another player. The pips are those of the control die (22.1.2). */
+  | {
+      type: 'hirelingHired';
+      hireling: Seat;
+      seat: Seat;
+      from: Seat | null;
+      pips: { gold: number; red: number };
+      count: number;
+    }
+  /** One control marker goes (Law 22.1.3). */
+  | { type: 'hirelingTired'; hireling: Seat; seat: Seat }
   | { type: 'faction'; seat: Seat; event: FactionEvent };
 
 type Redacted =

@@ -1,15 +1,15 @@
 import type { ClearingId, PlayerView, Subject } from '@root/engine';
 import type { KeyboardEvent } from 'react';
 import { spreadLabel } from '../lib/choiceText.ts';
-import { type Spread, stageOf, thingOf } from '../lib/choose.ts';
+import { type Spread, stageOf, takenFrom, thingOf } from '../lib/choose.ts';
 import type { Names } from '../lib/names.ts';
 import { gesture } from '../lib/store.ts';
 import { useAsked } from './board/useAsked.ts';
 import {
-  armiesOf,
   besideFirst,
   championsIn,
   FIGURE,
+  lineUp,
   type Point,
   ranksOf,
   SLOT,
@@ -25,7 +25,7 @@ import { crowdLean, grouped } from './Clearing.tsx';
 interface Props {
   view: PlayerView;
   names: Names;
-  /** The clearing of the battle, and where it is on the map. */
+  /** The clearing of the battle, or the one that something is taken from, and where it is on the map. */
   id: ClearingId;
   at: Point;
 }
@@ -33,7 +33,8 @@ interface Props {
 /** While you choose what takes the hits: a target on each of your pieces there, to click (Law 4.3.6). */
 export function HitPieces({ view, names, id, at }: Props) {
   const { decision, draft } = useAsked();
-  const stage = decision?.kind === 'battle.hits' ? stageOf(decision, draft) : null;
+  const isAsked = decision?.kind === 'battle.hits' || (decision && takenFrom(decision) === id);
+  const stage = isAsked ? stageOf(decision, draft) : null;
   const clearing = view.clearings.find((c) => c.id === id);
   if (stage?.at !== 'spread' || !clearing) return null;
 
@@ -43,7 +44,7 @@ export function HitPieces({ view, names, id, at }: Props) {
       <Target key={`${spot.x} ${spot.y}`} label={spreadLabel(entry, names)} {...{ entry, spot, size, nth }} />
     ) : null;
   };
-  const armies = armiesOf(view);
+  const armies = lineUp(view, clearing);
   const apart = besideFirst(standingIn(view, clearing), armies);
   const ranks = ranksOf(standingIn(view, clearing), armies);
   // Rings of figures side by side only just touch.

@@ -2,6 +2,7 @@ import { getClearing } from '../content/index.ts';
 import { mapFor } from '../content/terrain.ts';
 import { championsOf } from './champions.ts';
 import type { GameEvent } from './events.ts';
+import { moduleOf, seatState } from './hirelings.ts';
 import type { Rules } from './module.ts';
 import type {
   CardId,
@@ -81,13 +82,14 @@ export function evolve(rules: Rules, s: GameState, e: GameEvent): void {
       return;
     case 'piecesMoved':
       movePieces(s, e);
+      noteArrivals(s, e);
       for (const p of e.pieces) if (p.kind === 'warrior') trackChampion(rules, s, p, e.to);
       return;
     case 'piecesRemoved':
       for (const p of e.pieces) {
         addPieces(s, p.at, p, -p.count);
         trackChampion(rules, s, p, null);
-        const isGone = rules.factions[seatState(s, p.seat).faction]?.pieces[p.name]?.leavesForGood;
+        const isGone = moduleOf(rules, seatState(s, p.seat)).pieces[p.name]?.leavesForGood;
         if (!isGone) addToSupply(s, p.seat, p.name, p.count);
       }
       emptyTreetop(s, e.fromTreetop !== undefined);
@@ -205,11 +207,29 @@ export function evolve(rules: Rules, s: GameState, e: GameEvent): void {
       return;
     case 'faction': {
       const st = seatState(s, e.seat);
-      const module = rules.factions[st.faction];
-      if (!module) throw new Error(`unknown faction ${st.faction}`);
-      module.evolve(st.own, e.event);
+      moduleOf(rules, st).evolve(st.own, e.event);
       return;
     }
+    case 'hirelingEarned': {
+      const { markers, earned } = s.hiring ?? { markers: [], earned: {} };
+      s.hiring = {
+        markers: markers.filter((x) => x !== e.space),
+        earned: { ...earned, [e.seat]: (earned[e.seat] ?? 0) + 1 },
+      };
+      return;
+    }
+    case 'hirelingHired': {
+      const h = hirelingAt(s, e.hireling);
+      h.controller = e.seat;
+      h.left = e.count;
+      h.since = s.turn.number;
+      if (e.from === null && s.hiring)
+        s.hiring.earned = { ...s.hiring.earned, [e.seat]: (s.hiring.earned[e.seat] ?? 0) - 1 };
+      return;
+    }
+    case 'hirelingTired':
+      hirelingAt(s, e.hireling).left -= 1;
+      return;
     case 'handShown':
     case 'named':
     case 'cardCrafted':
@@ -226,10 +246,15 @@ export function evolve(rules: Rules, s: GameState, e: GameEvent): void {
   }
 }
 
-function seatState(s: GameState, seat: Seat) {
-  const st = s.seats[seat];
-  if (!st) throw new Error(`no seat ${seat}`);
-  return st;
+function hirelingAt(s: GameState, seat: Seat) {
+  const h = s.hirelings?.[seat - s.seats.length];
+  if (!h) throw new Error(`no hireling at ${seat}`);
+  return h;
+}
+function noteArrivals(s: GameState, { to, pieces }: Extract<GameEvent, { type: 'piecesMoved' }>) {
+  if (!s.hirelings || to.at !== 'clearing') return;
+  const here = pieces.map((p) => `${p.seat}:${to.clearing}`);
+  s.turn.arrived = [...new Set([...(s.turn.arrived ?? []), ...here])];
 }
 /** Law 14.2.2. */
 function trackChampion(
@@ -239,8 +264,8 @@ function trackChampion(
   at: Location | null,
 ) {
   const st = seatState(s, seat);
-  const module = rules.factions[st.faction];
-  if (name === undefined || !module?.champions?.names.includes(name)) return;
+  const module = moduleOf(rules, st);
+  if (name === undefined || !module.champions?.names.includes(name)) return;
   const { [name]: _, ...others } = championsOf(st, module);
   st.champions = at ? { ...others, [name]: at } : others;
   delete st.champion;

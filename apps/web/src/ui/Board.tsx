@@ -3,12 +3,13 @@ import type { PublicLogEntry } from '@root/protocol';
 import { useMemo, useRef } from 'react';
 import { factionUi } from '../factions/index.ts';
 import type { LoggedBattle } from '../lib/battle.ts';
-import { clearingThing, type Marks, type Thing } from '../lib/choose.ts';
+import { clearingThing, type Marks, type Thing, takenFrom } from '../lib/choose.ts';
 import { MAP } from '../lib/drop.ts';
 import type { Deed } from '../lib/lastDeed.ts';
 import type { Names } from '../lib/names.ts';
 import type { Changes } from '../lib/recap.ts';
 import { useRoom } from '../lib/store.ts';
+import { useAsked } from './board/useAsked.ts';
 import { campsIn, forestGround, type Layout, layoutFor, line, wayBetween } from './boardGeometry.ts';
 import { campsRoom } from './Camps.tsx';
 import { Clearing } from './Clearing.tsx';
@@ -89,6 +90,8 @@ export function Board({
   const isOpen = (id: ClearingId) =>
     marks.legal.has(clearingThing(id)) || marks.chosen.has(clearingThing(id));
   const drop = useDrop(MAP);
+  const { decision } = useAsked();
+  const hitAt = (decision && takenFrom(decision)) ?? battleAt;
   const isBegun = useRoom(({ draft }) => draft.steps.length > 0);
   // Going back in time or returning isn't something that happened, so nothing moves.
   const time = useRoom(({ past }) => (past ? 'past' : 'now'));
@@ -190,7 +193,7 @@ export function Board({
         {fight && <ThrownDice {...{ fight, names }} at={layout.at(fight.at)} />}
         {deed && <DeedMoves {...{ deed, map, view, layout }} />}
         <Motions key={time} {...{ map, view, layout, log }} />
-        {battleAt && <HitPieces {...{ view, names }} id={battleAt} at={layout.at(battleAt)} />}
+        {hitAt && <HitPieces {...{ view, names }} id={hitAt} at={layout.at(hitAt)} />}
         <PickPieces {...{ view, names, layout }} forests={map.forests} />
         <MoveArrows {...{ map, layout }} />
         <NoteTags notes={marks.notes} layout={layout} />

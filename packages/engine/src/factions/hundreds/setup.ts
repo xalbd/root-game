@@ -11,7 +11,7 @@ const GARRISON = 4;
 export const setup: FrameHandler = {
   enter(c, f) {
     const { seat } = f.data as { seat: Seat };
-    const corners = startingCorners(c);
+    const corners = startingCorners(c, seat);
     const [only] = corners;
     if (only !== undefined && corners.length === 1) return garrison(c, seat, only);
     c.ask({

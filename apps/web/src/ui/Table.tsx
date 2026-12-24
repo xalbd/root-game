@@ -20,6 +20,7 @@ import { makeNames } from '../lib/names.ts';
 import { nearWin } from '../lib/nearWin.ts';
 import { changesFor } from '../lib/recap.ts';
 import { backToNow, lookBack, playedLog, positionsIn } from '../lib/replay.ts';
+import { factionsOf } from '../lib/seats.ts';
 import { gesture, stopWatching, useRoom } from '../lib/store.ts';
 import { headline, untilYourTurn, whyItGoesOn } from '../lib/waiting.ts';
 import { warningFor } from '../lib/warning.ts';
@@ -31,6 +32,7 @@ import { CardZoom } from './CardZoom.tsx';
 import { Flights } from './Flights.tsx';
 import { GameOver } from './GameOver.tsx';
 import { HeldThing } from './HeldThing.tsx';
+import { Hirelings } from './Hirelings.tsx';
 import { HowToPlay, HowToPlayButton } from './HowToPlay.tsx';
 import { Inspector } from './Inspector.tsx';
 import { JustNow } from './JustNow.tsx';
@@ -78,7 +80,7 @@ export function Table({ room, view: current }: { room: RoomState; view: PlayerVi
     () =>
       makeNames(
         room.players,
-        view.seats.map((s) => s.faction),
+        factionsOf(view),
         view,
         view.seats.flatMap((s) => s.items),
       ),
@@ -412,6 +414,9 @@ export function Table({ room, view: current }: { room: RoomState; view: PlayerVi
       >
         {/* Everyone's result has to fit below them. */}
         <Supplies view={view} low={hasTray || isOver} />
+        {!isOver && (
+          <Hirelings {...{ view, names }} onCard={(card) => toggleDetail({ type: 'card', card })} />
+        )}
         {!isPhone && tray}
         {!isPhone && actions}
         {view.you === null && !watched && <Watching room={room} />}

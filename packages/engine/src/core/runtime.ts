@@ -2,6 +2,7 @@ import { findCard } from '../content/index.ts';
 import type { Intent, Option, Param, PendingDecision } from './decisions.ts';
 import type { GameEvent } from './events.ts';
 import { evolve } from './evolve.ts';
+import { decider } from './hirelings.ts';
 import type { Ctx, FrameHandler, Game, Rules } from './module.ts';
 import { nextInt, shuffled } from './rng.ts';
 import { endTreated } from './treated.ts';
@@ -58,8 +59,10 @@ function context({ s, events, version, rules }: Run, frame: Frame): Ctx {
     },
     ask(d) {
       // Versions never repeat, so neither do ids.
-      const options = d.options.map((o) => foretold({ s, rules }, d.seat, o));
-      s.pending.push({ ...d, options, id: `${version}.${s.pending.length}`, frame: frame.id });
+      const seat = decider(s, d.seat);
+      const options = d.options.map((o) => foretold({ s, rules }, seat, o));
+      const as = seat === d.seat ? {} : { as: d.seat };
+      s.pending.push({ ...d, seat, ...as, options, id: `${version}.${s.pending.length}`, frame: frame.id });
     },
     random(bound) {
       const [n, rng] = nextInt(s.rng, bound);
@@ -171,7 +174,8 @@ export function step(prev: GameState, version: number, seat: Seat, intent: Inten
   const f = frameOf(state, found);
   const answer = handler(rules, f).answer;
   if (!answer) throw new Error(`${f.kind} asked a question it can't take an answer to`);
-  answer(context(r, f), f, found, option, intent.param);
+  // The rules asked the hireling, whoever has answered for it.
+  answer(context(r, f), f, { ...found, seat: found.as ?? found.seat }, option, intent.param);
   run(r);
   return { ok: true, state, events };
 }

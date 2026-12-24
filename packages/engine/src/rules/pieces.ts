@@ -2,7 +2,7 @@ import type { RemovalCause, RemovedGroup } from '../core/events.ts';
 import { returnKey } from '../core/evolve.ts';
 import type { Ctx, Game, Hooks, Movement, Removal, Self, Trigger } from '../core/module.ts';
 import type { ClearingId, Location, PieceGroup, Seat } from '../core/types.ts';
-import { allSources, seatsFromCurrent, sourcesOf } from './hooks.ts';
+import { allSources, partiesOf, seatsFromCurrent, sourcesOf } from './hooks.ts';
 import { battleIn } from './inBattle.ts';
 import {
   canPlace,
@@ -68,7 +68,7 @@ export const areBack = (g: Game, seat: Seat, removal: number): boolean =>
 export function removeAllEnemies(c: Ctx, by: Seat, everywhere: ClearingId[]) {
   const clearings = everywhere.filter((at) => mayChange(c, by, at)); // 17.2.3
   const pieces = clearings.flatMap((at) =>
-    [...c.s.seats.keys()]
+    partiesOf(c)
       .filter((seat) => isEnemy(c, by, seat))
       .flatMap((seat) =>
         removableAt(c, at, seat)

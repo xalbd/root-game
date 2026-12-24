@@ -1,6 +1,7 @@
 import { getCard } from '../content/index.ts';
 import type { Option } from '../core/decisions.ts';
 import type { RemovedGroup } from '../core/events.ts';
+import { isHireling } from '../core/hirelings.ts';
 import type { Battle, Ctx, Fled, FrameHandler, SideName } from '../core/module.ts';
 import type { CardId, Frame, Seat } from '../core/types.ts';
 import { askWhereTo, banish } from './banish.ts';
@@ -24,10 +25,10 @@ import {
   firstHitIgnored,
   highRollTaker,
   ignoreHits,
-  ignoresAmbush,
   isAmbushAt,
   isDefenseless,
   maxRolled,
+  mayAmbush,
   other,
   totalHits,
   whatStopsRolled,
@@ -55,9 +56,10 @@ export const battle: FrameHandler = {
         return runTriggers(c, triggers, null);
       }
       case 'ambush': // 4.3.1
-        if (ignoresAmbush(c, b)) return c.goto('beforeRoll');
+        if (!mayAmbush(c, b)) return c.goto('beforeRoll');
         return askForAmbush(c, b, defender, false) ? undefined : c.goto('beforeRoll');
       case 'foil': // 4.3.1.1
+        if (isHireling(c.s, attacker)) return c.goto('ambushHits'); // 22.3.5
         return askForAmbush(c, b, attacker, true) ? undefined : c.goto('ambushHits');
       case 'ambushHits': // 4.3.1.2
         b.incoming = { attacker: (b.ambushHits ?? 2) - (shield(c, b, 'attacker') ? 1 : 0), defender: 0 };

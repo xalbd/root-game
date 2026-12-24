@@ -6,7 +6,6 @@ import {
   canPlace,
   clearingsOf,
   enemiesOf,
-  followersAt,
   handOf,
   inClearing,
   inSupply,
@@ -15,6 +14,7 @@ import {
   placeName,
   placePieces,
   removePieces,
+  replaceableAt,
   spend,
   subjectCard,
   suitsOf,
@@ -75,7 +75,7 @@ export const propagandaBureau: EffectModule = {
       options: (g, { seat }) =>
         places(g, seat).flatMap((at) =>
           enemiesOf(g, seat)
-            .filter((target) => followersAt(g, at, target) > 0)
+            .filter((target) => replaceableAt(g, at, target).some((p) => p.kind === 'warrior'))
             .map(
               (target): Option => ({
                 id: `${at}:${target}`,

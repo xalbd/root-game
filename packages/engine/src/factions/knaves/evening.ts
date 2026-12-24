@@ -1,4 +1,5 @@
 import type { Option } from '../../core/decisions.ts';
+import { isHireling } from '../../core/hirelings.ts';
 import type { Ctx, FrameHandler, Game } from '../../core/module.ts';
 import type { ClearingId, Seat } from '../../core/types.ts';
 import { consequence, drawAndDiscard, helperNote, spend } from '../../rules/cards.ts';
@@ -165,7 +166,7 @@ export const release: FrameHandler = {
       seat: who,
       kind: 'knaves.release',
       lawRef: LAW.ease,
-      prompt: 'Choose a clearing. All your warriors held prisoner in forests next to it go there.',
+      prompt: `Choose a clearing. All ${isHireling(c.s, who) ? 'their' : 'your'} warriors held prisoner in forests next to it go there.`,
       options: [...options, { id: 'decline', action: 'decline', label: 'Leave them there' }],
       unavailable: [],
     });

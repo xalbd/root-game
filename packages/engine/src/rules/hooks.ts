@@ -1,30 +1,26 @@
 import { findCard } from '../content/index.ts';
 import { mapFor } from '../content/terrain.ts';
+import { controllerOf, hirelingSeats, isHireling, moduleOf, seatState } from '../core/hirelings.ts';
 import type { FactionModule, Game, Hooks, Self } from '../core/module.ts';
 import type { Seat, SeatState } from '../core/types.ts';
 
-export function seatOf(g: Game, seat: Seat): SeatState {
-  const st = g.s.seats[seat];
-  if (!st) throw new Error(`no seat ${seat}`);
-  return st;
-}
-
-export function factionOf(g: Game, seat: Seat): FactionModule {
-  const { faction } = seatOf(g, seat);
-  const module = g.rules.factions[faction];
-  if (!module) throw new Error(`unknown faction ${faction}`);
-  return module;
-}
+/** Of a player or a hireling. */
+export const seatOf = (g: Game, seat: Seat): SeatState => seatState(g.s, seat);
+export const factionOf = (g: Game, seat: Seat): FactionModule => moduleOf(g.rules, seatOf(g, seat));
 
 export interface Source {
   self: Self;
   hooks: Hooks;
 }
 
-/** What changes the rules for one seat: its faction first, then the effects it has crafted, then landmarks (Law 24). */
+/**
+ * What changes the rules for one seat: its faction first, then the effects it has crafted, then landmarks (Law 24), then
+ * the hirelings it controls (22). A hireling has nothing but its own abilities (22.3.5).
+ */
 export function sourcesOf(g: Game, seat: Seat): Source[] {
   const { hooks } = factionOf(g, seat);
   const found: Source[] = hooks ? [{ self: { seat, card: null }, hooks }] : [];
+  if (isHireling(g.s, seat)) return found;
   for (const card of seatOf(g, seat).play) {
     const info = findCard(card);
     const effect = info?.kind === 'effect' ? g.rules.effects[info.effect] : undefined;
@@ -33,6 +29,12 @@ export function sourcesOf(g: Game, seat: Seat): Source[] {
   for (const { id } of mapFor(g.s.setup.map, g.s.terrain).landmarks ?? []) {
     const there = g.rules.landmarks[id]?.hooks;
     if (there) found.push({ self: { seat, card: null, landmark: id }, hooks: there });
+  }
+  for (const h of hirelingSeats(g.s)) {
+    if (controllerOf(g.s, h) !== seat) continue;
+    const { faction: id } = seatOf(g, h);
+    for (const [part, controls] of (g.rules.hirelings[id]?.controls ?? []).entries())
+      found.push({ self: { seat, card: null, hireling: { id, seat: h, part } }, hooks: controls });
   }
   return found;
 }
@@ -43,7 +45,11 @@ export function seatsFromCurrent(g: Game): Seat[] {
   return Array.from({ length: n }, (_, i) => (g.s.turn.seat + i) % n);
 }
 
-export const allSources = (g: Game): Source[] => seatsFromCurrent(g).flatMap((seat) => sourcesOf(g, seat));
+/** Everybody with pieces: the players, and then the hirelings (Law 22). */
+export const partiesOf = (g: Game): Seat[] => [...g.s.seats.keys(), ...hirelingSeats(g.s)];
+
+export const allSources = (g: Game): Source[] =>
+  [...seatsFromCurrent(g), ...hirelingSeats(g.s)].flatMap((seat) => sourcesOf(g, seat));
 
 /** Whether anything gives this seat an ability. */
 export const some = (g: Game, seat: Seat, ask: (hooks: Hooks, self: Self) => boolean | undefined): boolean =>

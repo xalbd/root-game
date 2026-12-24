@@ -1,6 +1,6 @@
 import type { CardId, PlayerView } from '@root/engine';
 import { type CSSProperties, useEffect, useState } from 'react';
-import { cardArt } from '../lib/art.ts';
+import { cardArt, isWide } from '../lib/art.ts';
 import { besideCard } from './besideCard.ts';
 
 /** For whatever shows a card or quest small: pointing at it, or going to it with the keyboard, shows it whole. */
@@ -41,7 +41,7 @@ export function CardZoom({ view }: { view: PlayerView }) {
         if (!from.isConnected || document.querySelector('[data-held]')) return;
         const rem = Number.parseFloat(getComputedStyle(document.documentElement).fontSize);
         const screen = { width: window.innerWidth, height: window.innerHeight };
-        setShown({ card, from, style: besideCard(from.getBoundingClientRect(), screen, rem) });
+        setShown({ card, from, style: besideCard(from.getBoundingClientRect(), screen, rem, isWide(card)) });
       }, DELAY);
     };
     // A card that appears under a resting pointer isn't being pointed at, though browsers send an event for it.

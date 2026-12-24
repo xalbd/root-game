@@ -146,7 +146,7 @@ function allPieces(s: GameState): Record<string, number> {
     const key = `${seat} ${name}`;
     n[key] = (n[key] ?? 0) + count;
   };
-  s.seats.forEach((p, seat) => {
+  [...s.seats, ...(s.hirelings ?? []).map((h) => h.state)].forEach((p, seat) => {
     for (const [name, count] of Object.entries(p.supply)) add(seat, name, count);
     // Counted among the warriors of its clearing.
     for (const name of Object.keys(p.champions ?? {})) {

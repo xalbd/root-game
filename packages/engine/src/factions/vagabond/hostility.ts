@@ -1,3 +1,4 @@
+import { isHireling } from '../../core/hirelings.ts';
 import type { FrameHandler, Game, Hooks, Removal, Trigger } from '../../core/module.ts';
 import type { Seat } from '../../core/types.ts';
 import { battleIn } from '../../rules/inBattle.ts';
@@ -50,9 +51,10 @@ export const damage: FrameHandler = {
   },
 };
 
-const removedBy = (seat: Seat, { pieces }: Removal) =>
+/** Hirelings have no relationship with the Vagabond. */
+const removedBy = (g: Game, seat: Seat, { pieces }: Removal) =>
   Map.groupBy(
-    pieces.filter((p) => p.by === seat && p.seat !== seat && !p.forgiven),
+    pieces.filter((p) => p.by === seat && p.seat !== seat && !p.forgiven && !isHireling(g.s, p.seat)),
     (p) => p.seat,
   );
 const countOf = (pieces: Removal['pieces'], kind?: string) =>
@@ -65,7 +67,7 @@ const isWiped = (g: Game, seat: Seat, { wiped }: Removal): boolean => {
 
 export const removalHooks: Hooks = {
   onRemoved(g, { seat }, removal) {
-    const offended = [...removedBy(seat, removal)]
+    const offended = [...removedBy(g, seat, removal)]
       // Not with whoever's hired warriors fight for the attacker (11.2.7.3.2).
       .filter(([other]) => removal.cause !== 'battle' || battleIn(g)?.ally !== other)
       .filter(([other, pieces]) => countOf(pieces, 'warrior') > 0 && !isHostile(g, seat, other))
@@ -86,7 +88,7 @@ export const removalHooks: Hooks = {
   removalPoints(g, { seat }, removal) {
     if (removal.cause !== 'battle' || g.s.turn.seat !== seat) return null;
     let points = 0;
-    for (const [other, pieces] of removedBy(seat, removal)) {
+    for (const [other, pieces] of removedBy(g, seat, removal)) {
       if (isHostile(g, seat, other)) points += countOf(pieces);
       else if (countOf(pieces, 'warrior') > 0) points += countOf(pieces) - 1;
     }

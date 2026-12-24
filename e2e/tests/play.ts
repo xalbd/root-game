@@ -8,7 +8,12 @@ export async function openRoom(
   meet: Meet,
   home: string,
   factions: Record<string, string>,
-  { map, deck, landmark }: { map?: string; deck?: string; landmark?: string } = {},
+  {
+    map,
+    deck,
+    landmark,
+    hirelings,
+  }: { map?: string; deck?: string; landmark?: string; hirelings?: string[] } = {},
 ) {
   const players: Person[] = [];
   let link = '';
@@ -24,6 +29,7 @@ export async function openRoom(
   if (map) await chooseMap(players[0] as Person, map);
   if (deck) await chooseDeck(players[0] as Person, deck);
   if (landmark) await chooseLandmark(players[0] as Person, landmark);
+  if (hirelings) await chooseHirelings(players[0] as Person, hirelings);
   await (players[0] as Person).button('Start the game').click();
   for (const p of players) await expect(p.banner).toBeVisible();
   return { link, players };
@@ -39,6 +45,23 @@ async function chooseDeck(player: Person, deck: string) {
   await player.button('Change deck').click();
   await player.button(`Play with the ${deck} deck`).click();
   await expect(player.page.getByRole('heading', { name: `${deck} deck` })).toBeVisible();
+}
+
+/** Exactly these three. */
+async function chooseHirelings(player: Person, hirelings: string[]) {
+  await player.button('Change hirelings').click();
+  const sheet = player.page.getByRole('dialog', { name: 'Hirelings' });
+  await sheet.getByRole('button', { name: 'Yes', exact: true }).click();
+  await expect(sheet.getByRole('checkbox').first()).toBeVisible();
+  for (const box of await sheet.getByRole('checkbox').all()) {
+    const name = (await box.getAttribute('aria-label'))?.replace(' can be dealt', '') ?? '';
+    if (hirelings.includes(name)) continue;
+    await expect(box).toBeEnabled();
+    await box.click();
+    await expect(box).not.toBeChecked();
+  }
+  await player.page.keyboard.press('Escape');
+  await expect(player.page.getByRole('heading', { name: '3 hirelings' })).toBeVisible();
 }
 
 /** One landmark, and it has to be this one. */

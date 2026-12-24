@@ -1,13 +1,24 @@
 import type { Option } from '../core/decisions.ts';
-import type { Game } from '../core/module.ts';
+import type { Ctx, Game } from '../core/module.ts';
 import type { ClearingId, Seat } from '../core/types.ts';
-import { inClearing } from '../rules/pieces.ts';
-import { cornersOf, oppositeOf } from '../rules/queries.ts';
+import { inClearing, placePieces } from '../rules/pieces.ts';
+import { canPlace, cornersOf, oppositeOf } from '../rules/queries.ts';
 
 /** Where a faction that starts in a corner may do so: opposite somebody else, if it can (such as Law 7.3.2). */
-export function startingCorners(g: Game): ClearingId[] {
+/** Those that nobody closes to the seat, such as the Furious Protector. */
+export function openCorners(g: Game, seat: Seat): ClearingId[] {
+  const all = cornersOf(g);
+  const open = all.filter((at) => canPlace(g, seat, 'warrior', at));
+  return open.length > 0 ? open : all;
+}
+/** Starting warriors in each of these clearings, but for those where they can't be placed. */
+export function garrison(c: Ctx, seat: Seat, places: ClearingId[], each: number) {
+  for (const at of places) if (canPlace(c, seat, 'warrior', at)) placePieces(c, seat, 'warrior', at, each);
+}
+
+export function startingCorners(g: Game, seat: Seat): ClearingId[] {
   const homes = g.s.seats.flatMap((s) => s.home ?? []);
-  const free = cornersOf(g).filter((at) => !homes.includes(at));
+  const free = openCorners(g, seat).filter((at) => !homes.includes(at));
   const opposite = free.filter((at) => homes.includes(oppositeOf(g, at) ?? ''));
   return opposite.length > 0 ? opposite : free;
 }
