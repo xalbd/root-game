@@ -9,6 +9,7 @@ import { CraftedBox } from '../../ui/board/CraftedBox.tsx';
 import { DrawAndKeep } from '../../ui/board/DrawAndKeep.tsx';
 import { Heading } from '../../ui/board/Heading.tsx';
 import { Phase } from '../../ui/board/Phase.tsx';
+import { Revealed, revealedBy } from '../../ui/board/Revealed.tsx';
 import { spaceState, TrackSpace } from '../../ui/board/TrackSpace.tsx';
 import { useAction } from '../../ui/board/useAsked.ts';
 import { SuitIcon } from '../../ui/icons.tsx';
@@ -41,7 +42,11 @@ export function CultBoard({ seat, phase, willDraw, onCard }: PanelProps) {
             </BoardAction>
           </Row>
         </Phase>
-        <Phase phase="daylight" now={phase} aside="a card for each">
+        <Phase
+          phase="daylight"
+          now={phase}
+          aside={revealedBy(seat).length > 0 ? <Revealed seat={seat} /> : 'a card for each'}
+        >
           <Row>
             <BoardAction action="build">Build</BoardAction>
             <BoardAction action="recruit">Recruit</BoardAction>
@@ -60,7 +65,7 @@ export function CultBoard({ seat, phase, willDraw, onCard }: PanelProps) {
             </span>
           </span>
         </Phase>
-        <div className="board-box flex p-1 *:flex-1 *:justify-center">
+        <div className="board-box flex p-1 empty:hidden *:flex-1 *:justify-center">
           <MoveOn idle="End turn" isTurn={phase !== null} />
         </div>
       </div>
@@ -93,14 +98,16 @@ export function CultBoard({ seat, phase, willDraw, onCard }: PanelProps) {
 }
 
 const Row = ({ children }: { children: ReactNode }) => (
-  <div className="flex w-full gap-1 *:flex-auto">{children}</div>
+  <div className="flex w-full *:flex-auto @max-[66rem]:[&_.board-action]:px-1 @max-[66rem]:[&_.board-action]:text-xs @min-[66rem]:gap-1">
+    {children}
+  </div>
 );
 
 /** In acolytes. */
 const Cost = ({ n }: { n: number }) => (
   <span className="whitespace-nowrap">
     <strong>{n}</strong>
-    <WoodenIcon faction="cult" className="hidden size-3.5 align-[-0.15em] @min-[60rem]:inline" />
+    <WoodenIcon faction="cult" className="hidden size-3.5 align-[-0.15em] @min-[66rem]:inline" />
     <span className="sr-only"> {n === 1 ? 'acolyte' : 'acolytes'}</span>
   </span>
 );
@@ -118,7 +125,7 @@ function GardenTracks({ seat }: { seat: SeatView }) {
         <tbody>
           {SUITS.map((suit, row) => (
             <tr key={suit}>
-              <th scope="row" className="w-17 pl-2 text-left font-heading text-sm">
+              <th scope="row" className="w-18 pl-1.5 text-left font-heading text-sm @max-[60rem]:text-xs">
                 {row === 0 ? (
                   <Heading part="gardens" as="span">
                     Gardens

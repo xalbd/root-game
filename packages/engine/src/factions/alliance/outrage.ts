@@ -56,7 +56,8 @@ export function foretellOutrage(g: Game, seat: Seat, who: Seat, option: Option) 
   const owed = (at: ClearingId) =>
     `owe the Alliance a ${suitsOf(g, at).join(' or ')} or bird card for Outrage.`;
   const [origin, end] = [from && 'clearing' in from && from.clearing, to && 'clearing' in to && to.clearing];
-  if (subject?.type === 'warrior' && origin && end && isSympathetic(g, seat, end))
+  // Replacing one where it stands is no move.
+  if (subject?.type === 'warrior' && origin && end && origin !== end && isSympathetic(g, seat, end))
     return `There is sympathy there, so you will ${owed(end)}`;
   // Along with a pawn. Their own faction pays, unless it is the Alliance.
   if (

@@ -4,6 +4,7 @@ import { act as change, cleanup, fireEvent, render, screen, within } from '@test
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import { groupLog } from '../../lib/log.ts';
 import { deciding } from '../../lib/waiting.ts';
+import { warningFor } from '../../lib/warning.ts';
 import { FakeSocket } from '../../test/fakeSocket.ts';
 import { act, decisionOf, namesFor, publicLog, realGame, roomFor } from '../../test/fixtures.ts';
 import { playAtRandom } from '../../test/randomGame.ts';
@@ -102,4 +103,22 @@ describe('the log', () => {
     expect(kinds).toContain('cult.crusade');
     for (const kind of kinds) expect(deciding(kind), kind).not.toBe('making a decision');
   });
+});
+
+test('revealed cards can be seen, and scoring 0 points needs a second look', () => {
+  let game = settled([ANVIL, COBBLER, SAPPERS]);
+  for (let i = 0; i < 40 && !(decisionOf(game).seat === 0 && game.state.turn.phase === 'daylight'); i++)
+    game = act(
+      game,
+      (decisionOf(game).options.find((o) => o.action === 'end') ?? decisionOf(game).options[0])?.id ?? '',
+    );
+  const room = roomFor(game, 0);
+  const [own] = room.view?.seats ?? [];
+  if (own) own.piles.revealed = { count: 2, cards: [ANVIL, COBBLER] };
+  show(room);
+  fireEvent.click(screen.getByRole('button', { name: /^Revealed/ }));
+  expect(screen.getByRole('heading', { name: 'Revealed cards' })).toBeTruthy();
+  const score = { id: 'x', action: 'ritual', label: 'Score' };
+  expect(warningFor(own)({ ...score, points: 0 })).toContain('for 0 points');
+  expect(warningFor(own)({ ...score, points: 2 })).toBeNull();
 });
