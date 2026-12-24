@@ -4,6 +4,8 @@ import { suitPath } from './icons.tsx';
 /** "Fox 6", also with where that is: "Fox 6 (left)". */
 const PLACE = /((?:Fox|Rabbit|Mouse) \d+(?: \([^)]*\))?)/;
 export const namesPlace = (text: string) => PLACE.test(text);
+/** Stays on the line of the clearing before it. */
+const STOP = /^[.,:;?!)]+/;
 const PARTS = /^(\w+) (\d+)/;
 
 /**
@@ -12,11 +14,16 @@ const PARTS = /^(\w+) (\d+)/;
  */
 export const WithPlaces = ({ text }: { text: string }) => (
   <>
-    {text.split(PLACE).map((part, i) => {
+    {text.split(PLACE).map((part, i, parts) => {
       const [, suit, number] = (i % 2 && part.match(PARTS)) || [];
-      if (!suit || !number) return part;
-      // biome-ignore lint/suspicious/noArrayIndexKey: the sentence never changes
-      return <Mark key={i} number={number} words={part} suit={suit.toLowerCase() as Suit} />;
+      if (!suit || !number) return i > 0 ? part.replace(STOP, '') : part;
+      return (
+        // biome-ignore lint/suspicious/noArrayIndexKey: the sentence never changes
+        <span key={i} className="whitespace-nowrap">
+          <Mark number={number} words={part} suit={suit.toLowerCase() as Suit} />
+          {parts[i + 1]?.match(STOP)?.[0]}
+        </span>
+      );
     })}
   </>
 );

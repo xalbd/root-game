@@ -183,8 +183,14 @@ test('names the only crafted card that can be used', () => {
     label: 'Use Tax Collector',
     from: { at: 'clearing', clearing: at },
   });
-  const d = { ...decisionOf(game), options: [use('c1'), use('c2')] };
-  expect(whereToClick(d, viewFor(game.state, 0), namesFor(game))).toBe(
+  const view = viewFor(game.state, 0);
+  const d = { ...decisionOf(game), options: [use('c1')] };
+  expect(whereToClick(d, view, namesFor(game))).toBe(
     'To use Tax Collector, click it under Crafted on your board.',
+  );
+  // With a choice of clearings these are asked for at once.
+  const either = { ...d, options: [use('c1'), use('c2')], unavailable: [] };
+  expect(whereToClick(either, view, namesFor(game))).toBe(
+    'To use Tax Collector, click a clearing with a violet edge.',
   );
 });

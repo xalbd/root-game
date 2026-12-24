@@ -255,9 +255,6 @@ function mainQuestion(d: Decision): { main: Option[]; others: Option[] } | null 
   return others.every((o) => isWayOut(o.action) || o.causesTurmoil) ? { main, others } : null;
 }
 
-/** Whether there is only one kind of thing to do, so that nothing has to be begun first. */
-export const isOneQuestion = (d: Decision): boolean => mainQuestion(d) !== null;
-
 export function stageOf(d: Decision, before: Draft): Stage {
   const draft = before.decisionId === d.id ? before : emptyDraft;
   if (draft.steps.length > 0) return ask(d.options, draft, []) ?? { at: 'start' };
