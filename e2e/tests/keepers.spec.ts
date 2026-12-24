@@ -24,9 +24,10 @@ test('the Keepers encamp, move out and gather a Retinue, with the relics in sigh
   await change(players, () => badgers.button('Go to Daylight').click());
 
   // The Faithful Retainer in the first column moves some of the warriors.
-  await page.locator('[data-grab="warrior:2"][data-from="clearing:c5"]').first().click();
-  await page.locator('[data-arrow][data-drop="clearing:c1"]').hover();
-  await change(players, () => page.locator('[data-destination] [data-amount="2"]').click());
+  // Those beside the waystation, because the others may have attacked in Mouse 5 by now.
+  await page.locator('[data-grab^="warrior:"][data-from="clearing:c9"]').first().click();
+  await page.locator('[data-arrow]').first().hover();
+  await change(players, () => page.locator('[data-destination] [data-amount]').first().click());
   await expect(cats.log).toContainText(/Kai used a Faithful Retainer to move\./);
 
   await untilActing(badgers, players, 'End turn');
