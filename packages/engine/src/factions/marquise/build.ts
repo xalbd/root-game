@@ -13,7 +13,7 @@ export function woodFor(g: Game, seat: Seat, chosen: ClearingId): Spread {
   const ruled = new Set(ruledBy(g, seat));
   const reached = new Set([chosen]);
   for (const at of reached) {
-    for (const next of adjacentTo(g, at)) if (ruled.has(next)) reached.add(next);
+    for (const next of adjacentTo(g, at, seat)) if (ruled.has(next)) reached.add(next);
   }
   return Object.fromEntries(
     [...reached].flatMap((at) => {

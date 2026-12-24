@@ -9,6 +9,7 @@ import {
   clearingsOf,
   enemiesOf,
   hasPawnAt,
+  hiredAt,
   isPresent,
   mayMove,
   rulerOf,
@@ -27,7 +28,7 @@ export function moveOptions(g: Game, seat: Seat, from?: (at: ClearingId) => bool
   return clearingsOf(g)
     .filter((at) => warriorsAt(g, at, seat) > 0 && (!from || from(at)))
     .flatMap((origin) =>
-      adjacentTo(g, origin)
+      adjacentTo(g, origin, seat)
         .filter((to) => mayMove(g, seat, origin, to))
         .map(
           (to): Option => ({
@@ -76,10 +77,14 @@ export function takeMove(c: Ctx, seat: Seat, o: Option, param: Json | undefined)
 /** Law 4.3: anyone you share a clearing with, whether they have warriors, only buildings, or a pawn there. */
 export function battleOptions(g: Game, seat: Seat, where?: (at: ClearingId) => boolean): Option[] {
   return clearingsOf(g)
-    .filter((at) => (warriorsAt(g, at, seat) > 0 || hasPawnAt(g, at, seat)) && (!where || where(at)))
+    .filter((at) => !where || where(at))
     .flatMap((at) =>
       enemiesOf(g, seat)
         .filter((target) => isPresent(g, at, target))
+        .filter(
+          (target) =>
+            warriorsAt(g, at, seat) > 0 || hasPawnAt(g, at, seat) || hiredAt(g, seat, at, target) !== null,
+        )
         .map((target) => ({
           id: `battle:${at}:${target}`,
           action: 'battle',
@@ -99,5 +104,5 @@ export function takeBattle(c: Ctx, seat: Seat, o: Option) {
 
 /** Whoever attacks and defends makes all decisions in the battle, whoever's turn it is (Law 1.5.5.1). */
 export function startBattle(c: Ctx, attacker: Seat, defender: Seat, at: ClearingId) {
-  c.push('battle', 'start', newBattle(attacker, defender, at));
+  c.push('battle', 'start', newBattle(c, attacker, defender, at));
 }

@@ -1,4 +1,5 @@
 import { type Decision, findCard, type Option, type PlayerView } from '@root/engine';
+import { onTheirBoard } from '../factions/index.ts';
 import { describeOption, leftToChoose, possibleNow } from '../lib/choiceText.ts';
 import {
   type Draft,
@@ -61,11 +62,11 @@ export function Question(props: Props) {
     isBegun && isAnsweredOnTheTable(stage, view)
       ? isDeadEnd
         ? whereToClick(decision, view, names)
-        : whereToClickNext(stage, view)
+        : whereToClickNext(stage, view, names)
       : null;
   const them =
     stage.at === 'spread' && stage.spread.every((s) => isThingOnTable(s.thing, view))
-      ? whereToClickThem(stage.spread, view, totalOf(stage.param))
+      ? whereToClickThem(decision, stage.spread, view, names, totalOf(stage.param))
       : null;
   const lead = where ?? next ?? them;
   const isAskedAbove = lead !== null || (!isBegun && hint !== null);
@@ -79,7 +80,11 @@ export function Question(props: Props) {
   );
   // The violet edges show where, and this says what they are for. The line above may name the only one.
   const possible =
-    !isBegun && doesSeveralThings(decision) && !lead?.includes('“') && !lead?.startsWith('To ')
+    !isBegun &&
+    doesSeveralThings(decision) &&
+    !isOnTheirBoard(decision) &&
+    !lead?.includes('“') &&
+    !lead?.startsWith('To ')
       ? possibleNow(decision.options, names.faction(decision.seat))
       : [];
   const help = !isBegun && hint && (
@@ -114,6 +119,7 @@ export function Question(props: Props) {
         </p>
       )}
       {(!isBegun || isDeadEnd) && <Effects decision={decision} />}
+      {!isBegun && <OnTheirBoard decision={decision} />}
       {them === null && help}
       {/* With nothing to choose, why comes first. */}
       {hasNoChoice && reasons}
@@ -134,6 +140,28 @@ export function Question(props: Props) {
       {!hasNoChoice && reasons}
     </div>
   );
+}
+
+const isOnTheirBoard = ({ options }: Decision) =>
+  options.every((o) => isWayOut(o.action) || onTheirBoard(o.action));
+
+/** What the things on somebody else's board are good for, which a buyer may not know by heart. */
+function OnTheirBoard({ decision }: Pick<Props, 'decision'>) {
+  if (!isOnTheirBoard(decision)) return null;
+  return [...Map.groupBy(decision.options, (o) => o.action)].map(([action, [option]]) => {
+    const { name, text } = onTheirBoard(action) ?? {};
+    return (
+      text && (
+        <p key={action} className="text-sm leading-snug">
+          <strong className="font-semibold">
+            {name}
+            {option?.note && ` (${option.note})`}:
+          </strong>{' '}
+          {text}
+        </p>
+      )
+    );
+  });
 }
 
 /** What the crafted cards say that this question is about. On the board there is only room for their names. */

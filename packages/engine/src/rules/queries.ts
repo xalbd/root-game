@@ -12,7 +12,7 @@ import type {
   Seat,
   Suit,
 } from '../core/types.ts';
-import { factionOf, first, seatOf, some } from './hooks.ts';
+import { allSources, factionOf, first, seatOf, some } from './hooks.ts';
 
 /*
  * Questions about the board. Rules ask these and never read the board directly, so that a faction or a card only
@@ -38,9 +38,23 @@ export function placeName(g: Game, clearing: ClearingId): string {
   return `${suit.charAt(0).toUpperCase()}${suit.slice(1)} ${clearing.replace(/^c/, '')}`;
 }
 
-export function adjacentTo(g: Game, clearing: ClearingId): ClearingId[] {
-  return mapOf(g).paths.flatMap(([a, b]) => (a === clearing ? [b] : b === clearing ? [a] : []));
+/** Along paths, and for a seat that treats rivers as paths along those too (Law 11.2.2, 11.2.7.2). */
+export function adjacentTo(g: Game, clearing: ClearingId, who?: Seat): ClearingId[] {
+  const { paths, rivers } = mapOf(g);
+  const next = linkedTo(paths, clearing);
+  if (who === undefined || !hasRivers(g, who)) return next;
+  return [...new Set([...next, ...linkedTo(rivers, clearing)])];
 }
+const linkedTo = (links: [ClearingId, ClearingId][], clearing: ClearingId): ClearingId[] =>
+  links.flatMap(([a, b]) => (a === clearing ? [b] : b === clearing ? [a] : []));
+/** Whether rivers are paths for this seat now. */
+export const hasRivers = (g: Game, who: Seat): boolean =>
+  allSources(g).some(({ hooks, self }) => hooks.makesRiversPaths?.(g, self, who));
+/** Clearings with a river. */
+export const riverside = (g: Game): ClearingId[] => {
+  const touched = new Set(mapOf(g).rivers.flat());
+  return clearingsOf(g).filter((at) => touched.has(at));
+};
 
 /** Corner clearings, where most factions start. */
 export const cornersOf = (g: Game): ClearingId[] => mapOf(g).opposites.flat();
@@ -125,16 +139,33 @@ const partnerOf = (g: Game, seat: Seat): Seat | null => {
 export const enemiesOf = (g: Game, seat: Seat): Seat[] =>
   [...g.s.seats.keys()].filter((other) => isEnemy(g, seat, other));
 
+/** Who treats this seat's warriors as their own now (Law 11.2.7.3). */
+export const hiredBy = (g: Game, seat: Seat): Seat | null =>
+  first(g, seat, (h, self) => h.fightsFor?.(g, self)) ?? null;
+/** Whose warriors this seat may treat as its own against `opponent`, where there are some. */
+export const hiredAt = (g: Game, seat: Seat, clearing: ClearingId, opponent: Seat): Seat | null =>
+  [...g.s.seats.keys()].find(
+    (x) => x !== seat && x !== opponent && warriorsAt(g, clearing, x) > 0 && hiredBy(g, x) === seat,
+  ) ?? null;
+
 /** Law 2.5: strictly the most warriors and buildings. A tie means nobody rules, except by Law 7.2.2. `more` asks what if. */
 export function rulerOf(g: Game, clearing: ClearingId, more?: { seat: Seat; count: number }): Seat | null {
   for (const seat of g.s.seats.keys()) {
     if (some(g, seat, (h, self) => h.alwaysRules?.(g, self, clearing))) return seat; // 10.2.4
   }
+  // Hired warriors count for whoever hired them, and for nobody else (11.2.7.3).
+  const warriors = new Map<Seat, number>();
+  for (const seat of g.s.seats.keys()) {
+    const n = warriorsAt(g, clearing, seat);
+    if (n === 0) continue;
+    const side = hiredBy(g, seat) ?? seat;
+    warriors.set(side, (warriors.get(side) ?? 0) + n);
+  }
   let most = 0;
   let tied: Seat[] = [];
   for (const seat of g.s.seats.keys()) {
     const extra = more?.seat === seat ? more.count : 0;
-    const n = warriorsAt(g, clearing, seat) + buildingsAt(g, clearing, seat) + extra;
+    const n = (warriors.get(seat) ?? 0) + buildingsAt(g, clearing, seat) + extra;
     if (n === 0 || n < most) continue;
     tied = n === most ? [...tied, seat] : [seat];
     most = n;
@@ -150,8 +181,9 @@ export const ruledBy = (g: Game, seat: Seat): ClearingId[] =>
 
 /** Law 4.2.1: you must rule where you leave, where you arrive, or both. */
 export function mayMove(g: Game, seat: Seat, from: ClearingId, to: ClearingId): boolean {
-  if (!adjacentTo(g, from).includes(to)) return false;
+  if (!adjacentTo(g, from, seat).includes(to)) return false;
   return (
+    (linkedTo(mapOf(g).rivers, from).includes(to) && some(g, seat, (h) => h.swims)) ||
     some(g, seat, (h, self) => h.movesWithoutRule?.(g, self)) ||
     doesRule(g, seat, from) ||
     doesRule(g, seat, to)

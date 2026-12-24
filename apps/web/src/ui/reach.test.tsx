@@ -49,6 +49,7 @@ afterEach(() => {
 const TABLES: [string[], number][] = [
   [['marquise', 'eyrie', 'alliance', 'vagabond'], 2],
   [['cult', 'marquise', 'alliance'], 2],
+  [['riverfolk', 'eyrie', 'vagabond'], 2],
 ];
 const STEPS = 500;
 /** How often each action of each kind of question is looked for. */

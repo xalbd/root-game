@@ -19,7 +19,7 @@ function targets(g: Game, seat: Seat): ClearingId[] {
   return clearingsOf(g).filter(
     (at) =>
       !held.includes(at) &&
-      (held.length === 0 || adjacentTo(g, at).some((next) => held.includes(next))) &&
+      (held.length === 0 || adjacentTo(g, at, seat).some((next) => held.includes(next))) &&
       canPlace(g, seat, 'sympathy', at),
   );
 }

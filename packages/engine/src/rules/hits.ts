@@ -1,9 +1,10 @@
 import type { ParamKeys, Subject } from '../core/decisions.ts';
 import type { RemovedGroup } from '../core/events.ts';
 import type { Battle, Game, HitTarget, SideName } from '../core/module.ts';
+import type { Seat } from '../core/types.ts';
 import { first } from './hooks.ts';
 import { other } from './inBattle.ts';
-import { piecesAt } from './queries.ts';
+import { piecesAt, warriorsAt } from './queries.ts';
 
 /** How `Battle.sides.taken` and an allocation of hits name what takes them. */
 export const targetKey = (t: HitTarget): string =>
@@ -23,7 +24,23 @@ export function absorbers(g: Game, b: Battle, side: SideName): HitTarget[][] {
   if (own) return own;
   const pieces = piecesAt(g, b.at, seat).map((p): HitTarget => ({ type: 'piece', ...p }));
   const isWarrior = (t: HitTarget) => t.type === 'piece' && t.kind === 'warrior';
-  return [pieces.filter(isWarrior), pieces.filter((t) => !isWarrior(t))];
+  const warriors = pieces.filter(isWarrior);
+  const hired = side === 'attacker' && b.ally !== null ? warriorsAt(g, b.at, b.ally) : 0;
+  return [
+    ...(hired > 0 ? splitHits(warriorsAt(g, b.at, seat), seat, hired, b.ally as Seat) : [warriors]),
+    pieces.filter((t) => !isWarrior(t)),
+  ];
+}
+
+/** Law 11.2.7.3.1: own and hired warriors take turns, and an own one is first. */
+function splitHits(own: number, seat: Seat, hired: number, from: Seat): HitTarget[][] {
+  const one = (whose: Seat): HitTarget[] => [
+    { type: 'piece', seat: whose, kind: 'warrior', name: 'warrior', count: 1 },
+  ];
+  return Array.from({ length: Math.max(own, hired) }, (_, i) => [
+    ...(i < own ? [one(seat)] : []),
+    ...(i < hired ? [one(from)] : []),
+  ]).flat();
 }
 
 /** Hits taken for certain, and the choice that is left, if there is one. Hits with nothing to take them are lost. */
@@ -34,7 +51,7 @@ export function assign(groups: HitTarget[][], hits: number) {
     const size = group.reduce((n, t) => n + sizeOf(t), 0);
     const [only] = group;
     if (left >= size) {
-      for (const t of group) fixed[targetKey(t)] = sizeOf(t);
+      for (const t of group) fixed[targetKey(t)] = (fixed[targetKey(t)] ?? 0) + sizeOf(t);
       left -= size;
     } else if (left > 0 && only && group.length === 1) {
       fixed[targetKey(only)] = left;
@@ -56,7 +73,9 @@ export function assign(groups: HitTarget[][], hits: number) {
 export function losses(g: Game, b: Battle, side: SideName, taken: Record<string, number>) {
   const pieces: RemovedGroup[] = [];
   const items: string[] = [];
-  for (const t of absorbers(g, b, side).flat()) {
+  // The same warriors can be in several groups.
+  const targets = new Map(absorbers(g, b, side).flatMap((group) => group.map((t) => [targetKey(t), t])));
+  for (const t of targets.values()) {
     const count = taken[targetKey(t)] ?? 0;
     if (count === 0) continue;
     if (t.type === 'item') items.push(t.id);

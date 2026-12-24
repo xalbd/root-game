@@ -7,6 +7,7 @@ import {
   createRoom,
   startGameOfFour,
   startGameWithCult,
+  startGameWithRiverfolk,
   untilActing,
   whoDecides,
 } from './play.ts';
@@ -83,7 +84,7 @@ test('no known accessibility problem on any screen', async ({ meet }) => {
   await expectAccessible(cats, 'looking back');
 });
 
-test('nor on the boards of the expansions', async ({ meet }) => {
+test('nor on the board of the Cult', async ({ meet }) => {
   test.setTimeout(150_000);
   const { cats, lizards, players } = await startGameWithCult(meet);
   await expectAccessible(lizards, 'table, Cult, first turns');
@@ -95,4 +96,24 @@ test('nor on the boards of the expansions', async ({ meet }) => {
   await expectAccessible(cats, 'table with the Cult');
   await cats.openBoard('Lia');
   await expectAccessible(cats, 'details of the Cult');
+});
+
+test('nor on the board of the Riverfolk, or when somebody buys from them', async ({ meet }) => {
+  test.setTimeout(150_000);
+  const { cats, birds, otters, players } = await startGameWithRiverfolk(meet);
+  await expectAccessible(otters, 'table, Riverfolk, first turns');
+  let isSeen = false;
+  for (let i = 0; i < 40; i++) {
+    const next = await whoDecides(players);
+    if (!isSeen && next !== otters && (await next.page.getByText('Buy Riverboats').isVisible())) {
+      await expectAccessible(next, 'table, buying services');
+      isSeen = true;
+    }
+    await change(players, () => choose(next));
+  }
+  expect(isSeen).toBe(true);
+  await expectAccessible(otters, 'table, Riverfolk');
+  await expectAccessible(birds, 'table with the Riverfolk');
+  await cats.openBoard('Rio');
+  await expectAccessible(cats, 'details of the Riverfolk');
 });

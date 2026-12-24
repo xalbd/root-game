@@ -36,6 +36,8 @@ export function sentence(e: PublicEvent, names: Names, previous?: PublicEvent): 
         ? `${seat(e.seat)} put ${warriors(n)} on their faction board.`
         : `${seat(e.seat)} lost ${warriors(n)} from their faction board.`;
     }
+    case 'warriorsKept':
+      return keptSentence([e], names, previous);
     case 'itemMoved':
       return itemSentence(e, names);
     case 'itemsChanged':
@@ -92,13 +94,24 @@ export function sentence(e: PublicEvent, names: Names, previous?: PublicEvent): 
     case 'ruinsFilled':
       return null;
     case 'faction':
-      return factionUi(e.faction).sentence(e.event, { seat: seat(e.seat), player: seat, card, clearing });
+      return factionUi(e.faction).sentence(e.event, wordsFor(e.seat, names));
     default:
       // A page that was open before an update can get events that it doesn't know.
       e satisfies never;
       return null;
   }
 }
+
+const wordsFor = (of: Seat, { seat, card, clearing }: Names) => ({
+  seat: seat(of),
+  player: seat,
+  card,
+  clearing,
+});
+const keptSentence = (run: Of<'warriorsKept'>[], names: Names, previous?: PublicEvent): string | null =>
+  run[0]
+    ? (factionUi(names.faction(run[0].seat)).kept?.(run, wordsFor(run[0].seat, names), previous) ?? null)
+    : null;
 
 /** One sentence for each player: "Ana lost 2 warriors and a sawmill in Fox 1." */
 function removalSentence({ cause, pieces }: Of<'piecesRemoved'>, names: Names): string {
@@ -166,7 +179,7 @@ export function sentences(happened: PublicEvent[], long: Names): { event: Public
     const event = events[i] as PublicEvent;
     const run = [event];
     while (isRepeat(event, events[i + run.length], names)) run.push(events[i + run.length] as PublicEvent);
-    const text = run.length > 1 ? repeated(run, names) : sentence(event, names, events[i - 1]);
+    const text = run.length > 1 ? repeated(run, names, events[i - 1]) : sentence(event, names, events[i - 1]);
     if (event.type === 'named') why = `${event.name}: `;
     if (text) {
       lines.push({ event, text: why + text });
@@ -190,12 +203,20 @@ function isRepeat(a: PublicEvent, b: PublicEvent | undefined, { faction }: Names
     return a.seat === b.seat && a.name === b.name && a.count === b.count;
   }
   if (!b) return false;
+  if (a.type === 'warriorsKept' && b.type === 'warriorsKept')
+    return a.seat === b.seat && a.to === b.to && (a.from === null) === (b.from === null);
   if (isDiscarded(a, faction) && isDiscarded(b, faction)) return same(a.from, b.from) && same(a.to, b.to);
   if (isTakenBack(a) && isTakenBack(b)) return true;
   return isDraw(a) && isDraw(b) && same(a.to, b.to) && (a.card === null) === (b.card === null);
 }
-function repeated(run: PublicEvent[], names: Names): string {
+function repeated(run: PublicEvent[], names: Names, previous?: PublicEvent): string | null {
   const [first] = run;
+  if (first?.type === 'warriorsKept')
+    return keptSentence(
+      run.filter((e) => e.type === 'warriorsKept'),
+      names,
+      previous,
+    );
   if (first?.type === 'piecesPlaced') {
     const at = run.flatMap((e) => (e.type === 'piecesPlaced' ? [e.at] : []));
     const places = [...Map.groupBy(at, (x) => x)].map(([id, { length: n }]) =>
@@ -261,7 +282,7 @@ function cardSentence(
       if (from.zone === 'discard') return `${seat(to.seat)} took ${what} from the discard pile.`;
       if (from.zone === 'available') return `${seat(to.seat)} took ${what} from beside the map.`;
       if (from.zone === 'pile' && from.seat === to.seat) return `${seat(to.seat)} took back ${what}.`;
-      return `${seat(to.seat)} drew ${what}.${id === null ? '' : ' Only you see which.'}`;
+      return `${seat(to.seat)} drew ${what}.${id === null || factionUi(names.faction(to.seat)).openHand ? '' : ' Only you see which.'}`;
     case 'play':
       return `${seat(to.seat)} put ${what} into play.`;
     case 'pile': {

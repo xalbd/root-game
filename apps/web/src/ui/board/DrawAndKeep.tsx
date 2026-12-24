@@ -15,14 +15,15 @@ export function DrawAndKeep({
   willDraw: boolean;
 }) {
   const over = willDraw ? seat.handCount + draw - HAND_LIMIT : 0;
+  const draws = draw === 0 ? '' : `draw ${draw}, `;
   if (over <= 0)
-    return `draw ${draw}, keep ${HAND_LIMIT}${itemLimit === undefined ? '' : ` cards, ${itemLimit} items`}`;
+    return `${draws}keep ${HAND_LIMIT}${itemLimit === undefined ? '' : ` cards, ${itemLimit} items`}`;
   return (
     <>
-      draw {draw},{' '}
+      {draws}
       <strong
         className="font-bold whitespace-nowrap"
-        title={`With ${count(seat.handCount, 'card')} in hand and ${draw} more, ${over} would be over the limit of ${HAND_LIMIT}`}
+        title={`With ${count(seat.handCount, 'card')} in hand${draw === 0 ? '' : ` and ${draw} more`}, ${over} would be over the limit of ${HAND_LIMIT}`}
       >
         discard {over}
       </strong>

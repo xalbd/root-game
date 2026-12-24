@@ -19,6 +19,15 @@ export type { Column, EyrieEvent, EyrieSummary, Leader } from './factions/eyrie/
 export { OFFERED_FACTIONS, TOY_FACTIONS } from './factions/index.ts';
 export { TRACKS as MARQUISE_TRACKS } from './factions/marquise/board.ts';
 export type { MarquiseSummary } from './factions/marquise/index.ts';
+export {
+  COSTS,
+  POST_POINTS,
+  type RiverfolkEvent,
+  type RiverfolkSummary,
+  SERVICE_NAMES,
+  SERVICES,
+  type Service,
+} from './factions/riverfolk/index.ts';
 export { CHARACTERS, POINTS_FOR_AIDING_ALLY, STEPS } from './factions/vagabond/board.ts';
 export type { Character, Relationship, VagabondEvent, VagabondSummary } from './factions/vagabond/index.ts';
 export { MAX_PLAYERS, MIN_PLAYERS, RULES_VERSION, rules, SCHEMA, setUp } from './game.ts';

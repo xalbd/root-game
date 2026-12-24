@@ -31,6 +31,7 @@ export const battle: FrameHandler = {
     switch (f.step) {
       case 'start': {
         c.emit({ type: 'battleStarted', attacker, defender, at });
+        if (b.ally !== null) c.emit({ type: 'battleJoined', seat: b.ally, attacker, at });
         c.goto('ambush');
         const triggers = allSources(c).flatMap(({ hooks, self }) => hooks.onBattleStart?.(c, self, b) ?? []);
         return runTriggers(c, triggers, null);

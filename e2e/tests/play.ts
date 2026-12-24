@@ -71,6 +71,19 @@ export async function startGameWithCult(meet: Meet) {
   return { cats, birds, lizards, players };
 }
 
+/** The Marquise and the Eyrie with Rio as the Riverfolk, who start in Mouse 11 and ask 1 for everything. */
+export async function startGameWithRiverfolk(meet: Meet) {
+  const factions = { Ann: 'Marquise de Cat', Bob: 'Eyrie Dynasties', Rio: 'Riverfolk Company' };
+  const { players } = await openRoom(meet, '/', factions);
+  const [cats, birds, otters] = players as [Person, Person, Person];
+  await setUpSides(cats, birds, players);
+  for (let i = 0; i < 4; i++) await change(players, () => otters.clearing('Mouse 11').click());
+  for (const service of ['Hand Card', 'Riverboats', 'Mercenaries'])
+    await change(players, () => otters.button(`${service}: cost 1`).click());
+  await change(players, () => otters.button('Keep these costs').click());
+  return { cats, birds, otters, players };
+}
+
 async function setUpSides(cats: Person, birds: Person, players: Person[]) {
   // The keep, then a building at a time. The last one is the only one left, so nobody asks which.
   for (const [place, building] of [['Fox 1'], ['Fox 1', 'Sawmill'], ['Mouse 5', 'Workshop'], ['Rabbit 4']]) {
@@ -144,6 +157,10 @@ const TASTE: [RegExp, number][] = [
   [/^Aid$/, 7],
   [/^(Steal|Day Labor|Repair)/, 7],
   [/^Battle/, 8],
+  [/^(Trade post|Buy Mercenaries|Buy Riverboats)/, 4],
+  [/^(Go on|Do something else)$/, 20],
+  // Or they would go on changing what it costs.
+  [/^(Hand Card|Riverboats|Mercenaries): cost/, 25],
   [/^(March|Move)$/, 9],
   [/^(End turn|End Daylight|Go to \w+|Resolve the Decree|Continue)$/, 20],
   [/turmoil/, 30],

@@ -5,6 +5,7 @@ import {
   adjacentTo,
   canPlace,
   clearingsOf,
+  hasRivers,
   mayMove,
   openSlots,
   pieceKind,
@@ -49,7 +50,7 @@ export function refusedMoves(
       return [{ action, from: origin, ...because('You have no warriors there.', '4.2') }];
     const no = from(origin);
     if (no) return [{ action, from: origin, ...no }];
-    const next = adjacentTo(g, origin);
+    const next = adjacentTo(g, origin, seat);
     const closed = next.filter((at) => !mayMove(g, seat, origin, at));
     if (closed.length === next.length)
       return [
@@ -58,5 +59,16 @@ export function refusedMoves(
     const why = because('You must rule the clearing you leave or the one you enter.', '4.2.1');
     return closed.map((at) => ({ action, from: origin, at, ...why }));
   });
-  return [...refused, { action, ...because('A move goes along one path, to the next clearing.', '4.2') }];
+  return [
+    ...refused,
+    {
+      action,
+      ...because(
+        hasRivers(g, seat)
+          ? 'A move goes along one path or river, to the next clearing.'
+          : 'A move goes along one path, to the next clearing.',
+        '4.2',
+      ),
+    },
+  ];
 }

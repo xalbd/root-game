@@ -42,7 +42,11 @@ export interface SeatView {
   supply: Record<string, number>;
   /** Warriors kept on the faction board, such as officers. */
   boxed: number;
+  /** Warriors on the faction board by box, and by whose they are. Only for factions with such boxes. */
+  boxes?: Record<string, Record<Seat, number>>;
   handCount: number;
+  /** Only if the hand lies open for everyone (Law 11.2.3). */
+  hand?: CardId[];
   clearingsRuled: number;
   /** Crafting pieces that can still be activated, by suit (Law 4.1.1). */
   crafting: Partial<Record<Suit, number>>;

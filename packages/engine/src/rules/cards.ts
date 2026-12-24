@@ -2,6 +2,7 @@ import { getCard } from '../content/index.ts';
 import type { Option, Place } from '../core/decisions.ts';
 import type { Ctx, FrameHandler } from '../core/module.ts';
 import type { CardId, Json, Seat, Zone } from '../core/types.ts';
+import { factionOf } from './hooks.ts';
 import { handOf } from './queries.ts';
 
 export const HAND_LIMIT = 5;
@@ -100,6 +101,8 @@ export function askForCard(c: Ctx, r: CardRequest): boolean {
   const hand = handOf(c, seat);
   if (hand.length === 0) return false;
   const cards = hand.filter(r.fits);
+  // Everyone can see that there is nothing to ask (11.2.3).
+  if (cards.length === 0 && r.decline && factionOf(c, seat).openHand) return false;
   if (cards.length === 0 && !r.decline) throw new Error(`seat ${seat} has no card for ${kind}`);
   c.ask({
     seat,

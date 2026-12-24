@@ -80,10 +80,11 @@ const itemInSupply = (g: Game, item: string): ItemPiece | undefined => g.s.items
 
 function plans(g: Game, seat: Seat): Plan[] {
   const ready = readyCrafters(g, seat);
+  const limit = factionOf(g, seat).craftLimit?.(g, seat) ?? Infinity;
   return handOf(g, seat).flatMap((card) => {
     const info = getCard(card);
     if (!('cost' in info) || obstacle(g, seat, card)) return [];
-    const ways = payments(info.cost, ready);
+    const ways = payments(info.cost, ready).filter((way) => way.length <= limit);
     const lasting = info.kind === 'effect' && info.lasting;
     return ways.map((crafters): Plan => {
       const paid = describe(crafters);
@@ -125,11 +126,13 @@ export function craftOptions(g: Game, seat: Seat): { options: Option[]; unavaila
   return { options, unavailable: [{ action: 'craft', reason, lawRef: '4.1' }] };
 }
 
-/** Carry out a choice from `craftOptions`. */
-export function craftCard(c: Ctx, seat: Seat, o: Option) {
+/**
+ * Activate what a choice from `craftOptions` takes. Returns the card, which is still in the hand, and the crafters.
+ * Without `craftCard`, its benefit is ignored (Law 11.5.3.1).
+ */
+export function payToCraft(c: Ctx, seat: Seat, o: Option): { card: CardId; crafters: Crafter[] } {
   const plan = plans(c, seat).find((p) => p.option.id === o.id);
   if (!plan) throw new Error(`${o.id} can't be crafted`);
-  const { card } = plan;
   const ids = plan.crafters.map((x) => x.id);
   const { activate } = factionOf(c, seat);
   if (activate) activate(c, seat, ids);
@@ -137,6 +140,11 @@ export function craftCard(c: Ctx, seat: Seat, o: Option) {
     const at = [...new Set(plan.crafters.flatMap((x) => x.at ?? []))];
     c.emit({ type: 'craftersActivated', seat, ids, at });
   }
+  return plan;
+}
+/** Carry out a choice from `craftOptions`. */
+export function craftCard(c: Ctx, seat: Seat, o: Option) {
+  const { card } = payToCraft(c, seat, o);
   c.emit({ type: 'cardCrafted', seat, card });
   c.emit({ type: 'cardMoved', card, from: { zone: 'hand', seat }, to: { zone: 'play', seat } });
   const info = getCard(card);

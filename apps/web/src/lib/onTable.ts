@@ -29,10 +29,18 @@ function ownsCard(view: PlayerView, card: string): boolean {
   return view.hand.includes(card) || secret.some((pile) => own?.piles[pile]?.cards?.includes(card));
 }
 
+/** On whose board this action is, if it is there for the others. */
+export const whoseBoard = (view: PlayerView, action: string): SeatView | undefined =>
+  view.seats.find((s) => s.seat !== view.you && factionUi(s.faction).forOthers?.[action]);
+
+/** Whose hand lies open with this card in it, if that is another player. */
+export const openHandWith = (view: PlayerView, card: string): SeatView | undefined =>
+  view.seats.find((s) => s.seat !== view.you && s.hand?.includes(card));
+
 export function isThingOnTable(thing: Thing, view: PlayerView): boolean {
   if (/^(clearing|forest):/.test(thing)) return true;
   const card = cardOfThing(thing);
-  if (card) return ownsCard(view, card);
+  if (card) return ownsCard(view, card) || openHandWith(view, card) !== undefined;
   const own = ownSeat(view);
   if (!own || !hasBoard(own)) return false;
   if (thing.startsWith('item:'))
@@ -45,7 +53,7 @@ export function isThingOnTable(thing: Thing, view: PlayerView): boolean {
 export function isOnTable(o: Option, view: PlayerView): boolean {
   const own = ownSeat(view);
   if (!own || !hasBoard(own)) return false;
-  if (factionUi(own.faction).onBoard?.includes(o.action)) return true;
+  if (factionUi(own.faction).onBoard?.includes(o.action) || whoseBoard(view, o.action)) return true;
   if (own.play.some((card) => o.action === `use:${card}`) || o.action === 'takeItem') return true;
   const cards = [o.card, ...(o.spends ?? [])].flatMap((card) => (card ? [cardThing(card)] : []));
   const places = [o.from, o.to].flatMap((p) =>

@@ -55,6 +55,8 @@ export type GameEvent =
   | { type: 'pawnPlaced'; seat: Seat; at: Location }
   /** From the supply onto the faction board, or back if `count` is negative. */
   | { type: 'warriorsBoxed'; seat: Seat; count: number }
+  /** Between a box on the board of `seat` and another, or the supply of their `owner` where it is null (Law 11.2.4). */
+  | { type: 'warriorsKept'; seat: Seat; owner: Seat; count: number; from: string | null; to: string | null }
   | { type: 'itemMoved'; item: ItemPiece; from: ItemZone; to: ItemZone }
   /** Flips or damages items, or undoes that. */
   | { type: 'itemsChanged'; seat: Seat; ids: string[]; exhausted?: boolean; damaged?: boolean }
