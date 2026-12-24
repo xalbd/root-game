@@ -1,3 +1,5 @@
+import { getClearing } from '../content/index.ts';
+import { mapFor } from '../content/terrain.ts';
 import { championsOf } from './champions.ts';
 import type { GameEvent } from './events.ts';
 import type { Rules } from './module.ts';
@@ -55,6 +57,7 @@ export function evolve(rules: Rules, s: GameState, e: GameEvent): void {
     case 'piecesPlaced':
       addToSupply(s, e.seat, e.name, -e.count);
       addPieces(s, e.at, e, e.count);
+      if (e.kind === 'building') fillTreetop(s, e.at);
       trackChampion(rules, s, e, { at: 'clearing', clearing: e.at });
       return;
     case 'forestsFilled':
@@ -87,6 +90,7 @@ export function evolve(rules: Rules, s: GameState, e: GameEvent): void {
         const isGone = rules.factions[seatState(s, p.seat).faction]?.pieces[p.name]?.leavesForGood;
         if (!isGone) addToSupply(s, p.seat, p.name, p.count);
       }
+      emptyTreetop(s, e.fromTreetop !== undefined);
       return;
     case 'pawnPlaced':
       s.pawns[e.seat] = e.at;
@@ -143,7 +147,7 @@ export function evolve(rules: Rules, s: GameState, e: GameEvent): void {
       return;
     }
     case 'ferryMoved':
-      s.terrain = { ...terrain(s), ferry: e.to };
+      s.terrain = { ...(s.terrain ?? { suits: {} }), ferry: e.to };
       s.turn.used.push(e.key);
       return;
     case 'pathOpened': {
@@ -152,6 +156,38 @@ export function evolve(rules: Rules, s: GameState, e: GameEvent): void {
       s.turn.used.push(e.key);
       return;
     }
+    case 'landmarksDealt':
+      if (!e.dealt.includes('ferry') && !e.dealt.includes('tower')) return;
+      s.terrain = {
+        ...(s.terrain ?? { suits: {} }),
+        ...(e.dealt.includes('ferry') && { ferry: null }),
+        ...(e.dealt.includes('tower') && { tower: null }),
+      };
+      return;
+    case 'landmarkPlaced': {
+      const { landmark: id, at } = e;
+      const before = s.terrain ?? { suits: {} };
+      s.terrain =
+        id === 'ferry' || id === 'tower'
+          ? { ...before, [id]: at }
+          : { ...before, landmarks: [...(before.landmarks ?? []), { id, at }] };
+      return;
+    }
+    case 'marketStocked':
+      for (const card of e.cards) take(s.deck, card, 'deck');
+      s.market = e.cards.map((card) => ({ card, by: null }));
+      return;
+    case 'marketSwapped': {
+      const hand = cardsIn(s, { zone: 'hand', seat: e.seat });
+      if (s.market?.[e.slot]?.card !== e.takes) throw new Error(`${e.takes} is not at the Black Market`);
+      take(hand, e.gives, 'hand');
+      hand.push(e.takes);
+      s.market[e.slot] = { card: e.gives, by: e.seat };
+      return;
+    }
+    case 'warriorsReturned':
+      s.turn.used.push(returnKey(e.seat, e.removal));
+      return;
     case 'craftersActivated':
       s.turn.activated.push(...e.ids);
       return;
@@ -324,6 +360,27 @@ function putItem(s: GameState, z: ItemZone, { id, item }: ItemPiece) {
   if (z.zone === 'supply') s.items.push({ id, item });
   else if (z.zone === 'ruin') ruinItems(s, z.clearing).push({ id, item });
   else if (z.zone === 'seat') seatState(s, z.seat).items.push({ id, item, exhausted: false, damaged: false });
+}
+
+/** Marks that a seat's warriors of a removal were brought back this turn. */
+export const returnKey = (seat: Seat, removal: number) => `returned:${seat}:${removal}`;
+
+const treetopOf = (s: GameState) => s.terrain?.landmarks?.find((x) => x.id === 'treetop')?.at;
+/** Our ruling: buildings use the slot of the Elder Treetop last, since nobody gains from being in it. */
+function fillTreetop(s: GameState, at: ClearingId) {
+  if (s.treetop || treetopOf(s) !== at) return;
+  const { buildings, ruin } = clearing(s, at);
+  const { slots } = getClearing(mapFor(s.setup.map, s.terrain), at);
+  if (buildings.length + (ruin ? 1 : 0) >= slots)
+    s.treetop = { ...(buildings.at(-1) as { seat: Seat; name: string }) };
+}
+/** Of two equal buildings, an enemy removes the one that scores more. Whoever gives up their own keeps it there. */
+function emptyTreetop(s: GameState, wasHit: boolean) {
+  const { treetop } = s;
+  const at = treetopOf(s);
+  if (!treetop || !at) return;
+  const isLeft = clearing(s, at).buildings.some((b) => b.seat === treetop.seat && b.name === treetop.name);
+  if (wasHit || !isLeft) s.treetop = null;
 }
 
 function terrain({ terrain: t }: GameState): Terrain {

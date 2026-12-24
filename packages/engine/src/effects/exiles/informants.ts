@@ -4,6 +4,10 @@ import { cardOptions, drawAnyway, getCard, subjectCard } from '../../kit.ts';
 
 const FRAME = 'informants';
 type Draw = { seat: Seat; count: number };
+const suitOf = (card: CardId) => {
+  const { suit } = getCard(card);
+  return `${suit.charAt(0).toUpperCase()}${suit.slice(1)}`;
+};
 const ambushes = (g: Game): CardId[] => {
   const found = g.s.discard.filter((card) => getCard(card).kind === 'ambush');
   // Copies are the same.
@@ -29,7 +33,10 @@ export const informants: EffectModule = {
               from: { at: 'deck' },
               to: { at: 'hand', seat },
             },
-            ...cardOptions(ambushes(c), 'take', 'Take', { zone: 'discard' }, { zone: 'hand', seat }),
+            // Which suit is all there is to choose.
+            ...cardOptions(ambushes(c), 'take', 'Take', { zone: 'discard' }, { zone: 'hand', seat }).map(
+              (o) => ({ ...o, label: `${o.label} (${suitOf(subjectCard(o))})` }),
+            ),
           ],
           unavailable: [],
         });

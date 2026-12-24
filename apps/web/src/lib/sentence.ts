@@ -1,4 +1,12 @@
-import type { Hits, ItemZone, Location, PublicEvent, Seat, Zone } from '@root/engine';
+import {
+  getLandmark,
+  type Hits,
+  type ItemZone,
+  type Location,
+  type PublicEvent,
+  type Seat,
+  type Zone,
+} from '@root/engine';
 import { factionUi } from '../factions/index.ts';
 import { isDiscarded, isDiscardPile } from './discards.ts';
 import { count, ITEMS_IN_TEXT, join, type Names, upper, warriors } from './names.ts';
@@ -84,8 +92,21 @@ export function sentence(e: PublicEvent, names: Names, previous?: PublicEvent): 
       return `The ruin in ${clearing(e.at)} is gone.`;
     case 'cardCrafted':
       return `${seat(e.seat)} crafted ${card(e.card)}.`;
-    case 'abilityUsed':
-      return e.card === null ? null : `${seat(e.seat)} used ${card(e.card)}.`;
+    case 'abilityUsed': {
+      if (e.card !== null) return `${seat(e.seat)} used ${card(e.card)}.`;
+      // What happens at the Black Market says so itself.
+      return e.key === 'rabbittown' ? `${seat(e.seat)} used Rabbittown.` : null;
+    }
+    case 'landmarksDealt':
+      return `${upper(join(e.dealt.map((id) => getLandmark(id).called)))} ${e.dealt.length === 1 ? 'was' : 'were'} dealt.`;
+    case 'landmarkPlaced':
+      return `${seat(e.seat)} placed ${getLandmark(e.landmark).called} in ${clearing(e.at)}.`;
+    case 'marketStocked':
+      return `${upper(count(e.count, 'card'))} from the deck ${e.count === 1 ? 'lies' : 'lie'} face down at the Black Market.`;
+    case 'marketSwapped':
+      return e.gives === null || e.takes === null
+        ? `${seat(e.seat)} swapped a card at the Black Market.`
+        : `${seat(e.seat)} left ${card(e.gives)} at the Black Market and took ${card(e.takes)}.${factionUi(names.faction(e.seat)).openHand ? '' : ' Only you see which.'}`;
     case 'battleStarted':
       return `${seat(e.attacker)} attacked ${seat(e.defender)} in ${clearing(e.at)}.`;
     case 'battleJoined':
@@ -140,6 +161,7 @@ export function sentence(e: PublicEvent, names: Names, previous?: PublicEvent): 
     case 'pileFilled':
     case 'ruinsFilled':
     case 'ferryMoved': // said with the move
+    case 'warriorsReturned':
       return null;
     case 'faction':
       return factionUi(e.faction).sentence(e.event, wordsFor(e.seat, names));

@@ -1,4 +1,4 @@
-import type { ClearingId, MapInfo, PieceView, PlayerView } from '@root/engine';
+import { type ClearingId, getLandmark, type MapInfo, type PieceView, type PlayerView } from '@root/engine';
 import type { ReactNode } from 'react';
 import { clearingNumber, type Names, upper, warriors } from '../lib/names.ts';
 import { campsIn, championsIn, pawnsAt } from './boardGeometry.ts';
@@ -16,10 +16,7 @@ function leadingFrom(links: [ClearingId, ClearingId][], id: ClearingId): string 
 export function MapTable({ map, view, names }: { map: MapInfo; view: PlayerView; names: Names }) {
   // In the Marsh they lead to a flooded clearing, which is none any more.
   const closed = map.bends ? [] : (map.closed ?? []);
-  const landmarks = [
-    ['The Ferry', map.ferry],
-    ['The Tower', map.tower],
-  ].filter(([, at]) => at !== undefined);
+  const landmarks = map.landmarks ?? [];
   return (
     <div className="grid gap-6 p-3 pt-1">
       <TextTable
@@ -65,7 +62,14 @@ export function MapTable({ map, view, names }: { map: MapInfo; view: PlayerView;
           leadingFrom(map.paths, c.id),
           ...(closed.length > 0 ? [leadingFrom(closed, c.id)] : []),
           leadingFrom(map.rivers, c.id),
-          ...(landmarks.length > 0 ? [landmarks.find(([, at]) => at === c.id)?.[0] ?? '–'] : []),
+          ...(landmarks.length > 0
+            ? [
+                landmarks
+                  .filter(({ at }) => at === c.id)
+                  .map(({ id }) => getLandmark(id).name)
+                  .join(', ') || '–',
+              ]
+            : []),
         ])}
       />
       <TextTable

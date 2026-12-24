@@ -1,5 +1,6 @@
 import { adjacentForests as nextTo } from '../content/forests.ts';
 import { getCard, getClearing } from '../content/index.ts';
+import { getLandmark } from '../content/landmarks.ts';
 import { mapFor } from '../content/terrain.ts';
 import { championsOf } from '../core/champions.ts';
 import type { Forbidder, Game } from '../core/module.ts';
@@ -48,12 +49,12 @@ export const printedSuit = (g: Game, clearing: ClearingId): Suit => getClearing(
 /** What a clearing counts as now (Law 16.2.1.1). Nothing if it is beside the map (12.2.2). */
 export function suitsOf(g: Game, clearing: ClearingId): ClearingSuit[] {
   if (!isOnMap(g, clearing)) return [];
-  const printed = printedSuit(g, clearing);
+  const { suit: printed, adds = [] } = getClearing(mapOf(g), clearing);
   for (const seat of g.s.seats.keys()) {
     const suits = factionOf(g, seat).hooks?.suitsHere?.(g, { seat, card: null }, clearing, printed);
-    if (suits) return suits;
+    if (suits) return [...new Set([...suits, ...adds])];
   }
-  return [printed];
+  return [...new Set([printed, ...adds])];
 }
 
 /** What a player calls a clearing: "Mouse 5", as on the board. */
@@ -79,6 +80,16 @@ export function adjacentTo(g: Game, clearing: ClearingId, who?: Seat): ClearingI
   if (who === undefined || !hasRivers(g, who)) return [...new Set(next)];
   return [...new Set([...next, ...linkedTo(rivers, clearing)])];
 }
+/** `adjacentTo` for a move, which also goes between Foxburrow and the other fox clearings. */
+export function stepsFrom(g: Game, clearing: ClearingId, who: Seat): ClearingId[] {
+  const links = (mapOf(g).landmarks ?? []).flatMap(({ id, at }): ClearingId[] => {
+    const { linksSuit: suit } = getLandmark(id);
+    if (!suit || !isOnMap(g, clearing)) return [];
+    if (at === clearing) return clearingsOf(g).filter((to) => to !== at && suitsOf(g, to).includes(suit));
+    return suitsOf(g, clearing).includes(suit) ? [at] : [];
+  });
+  return [...new Set([...adjacentTo(g, clearing, who), ...links])];
+}
 const linkedTo = (links: [ClearingId, ClearingId][], clearing: ClearingId): ClearingId[] =>
   links.flatMap(([a, b]) => (a === clearing ? [b] : b === clearing ? [a] : []));
 /** The frame that asks for a move to any clearing of the same suit, ignoring rule and paths. */
@@ -102,6 +113,9 @@ function linkedByCrafters(g: Game, who: Seat, clearing: ClearingId): ClearingId[
 /** Whether rivers are paths for this seat now. */
 export const hasRivers = (g: Game, who: Seat): boolean =>
   allSources(g).some(({ hooks, self }) => hooks.makesRiversPaths?.(g, self, who));
+/** Clearings at the other end of a river from here. */
+export const acrossRivers = (g: Game, clearing: ClearingId): ClearingId[] =>
+  linkedTo(mapOf(g).rivers, clearing);
 /** Clearings with a river. */
 export const riverside = (g: Game): ClearingId[] => {
   const touched = new Set(mapOf(g).rivers.flat());
@@ -144,7 +158,7 @@ export const championAt = (g: Game, seat: Seat, name: string): Location | null =
 /** Every place next to this one where a seat's warriors could go, whoever rules (Law 4.2, 18.2.4). */
 export function waysOut(g: Game, from: Location, seat: Seat): Location[] {
   const isHere = from.at === 'clearing';
-  const next = isHere ? adjacentTo(g, from.clearing, seat) : clearingsAround(g, from.forest);
+  const next = isHere ? stepsFrom(g, from.clearing, seat) : clearingsAround(g, from.forest);
   const clearings = next.filter((at) => !isScorched(g, at));
   const forests = isHere ? forestsAt(g, from.clearing) : adjacentForests(g, from.forest);
   return [
@@ -293,7 +307,7 @@ export const movesWithoutRule = (g: Game, seat: Seat): boolean =>
   some(g, seat, (h, self) => h.movesWithoutRule?.(g, self));
 /** Law 4.2.1: you must rule where you leave, where you arrive, or both. */
 export function mayMove(g: Game, seat: Seat, from: ClearingId, to: ClearingId): boolean {
-  if (!adjacentTo(g, from, seat).includes(to) || isScorched(g, to) || whatForbidsLeaving(g, seat, from))
+  if (!stepsFrom(g, from, seat).includes(to) || isScorched(g, to) || whatForbidsLeaving(g, seat, from))
     return false;
   return (
     (linkedTo(mapOf(g).rivers, from).includes(to) && some(g, seat, (h) => h.swims)) ||

@@ -88,6 +88,19 @@ test.each(['exiles', 'squires'])(
   180_000,
 );
 
+test.each([
+  ['blackmarket', 'rabbittown'],
+  ['ferry', 'mousehold'],
+  ['treetop', 'lostcity'],
+  ['foxburrow', 'legendaryforge'],
+])(
+  'and with the landmarks %s and %s',
+  (...from) => {
+    finish(['eyrie', 'marquise', 'vagabond'], { landmarks: { count: 2, from } });
+  },
+  180_000,
+);
+
 test('every faction on offer is played in one of these games', () => {
   expect(new Set(TABLES.flat())).toEqual(new Set(OFFERED_FACTIONS));
 });

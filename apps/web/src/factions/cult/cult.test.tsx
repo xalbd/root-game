@@ -108,6 +108,7 @@ describe('the log', () => {
 test('of two enemy buildings, the one that makes way for a garden is clicked on the map', () => {
   const game = act(settled([ANVIL, COBBLER], 'fox'), 'end');
   const s = game.state;
+  s.turn.phase = 'birdsong';
   const decision = decisionOf(game);
   const at = { at: 'clearing', clearing: 'c6' } as const;
   const [clearing] = [s.board.c6];

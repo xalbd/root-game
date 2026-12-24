@@ -8,7 +8,7 @@ export async function openRoom(
   meet: Meet,
   home: string,
   factions: Record<string, string>,
-  { map, deck }: { map?: string; deck?: string } = {},
+  { map, deck, landmark }: { map?: string; deck?: string; landmark?: string } = {},
 ) {
   const players: Person[] = [];
   let link = '';
@@ -23,6 +23,7 @@ export async function openRoom(
   }
   if (map) await chooseMap(players[0] as Person, map);
   if (deck) await chooseDeck(players[0] as Person, deck);
+  if (landmark) await chooseLandmark(players[0] as Person, landmark);
   await (players[0] as Person).button('Start the game').click();
   for (const p of players) await expect(p.banner).toBeVisible();
   return { link, players };
@@ -38,6 +39,21 @@ async function chooseDeck(player: Person, deck: string) {
   await player.button('Change deck').click();
   await player.button(`Play with the ${deck} deck`).click();
   await expect(player.page.getByRole('heading', { name: `${deck} deck` })).toBeVisible();
+}
+
+/** One landmark, and it has to be this one. */
+async function chooseLandmark(player: Person, landmark: string) {
+  await player.button('Change landmarks').click();
+  const sheet = player.page.getByRole('dialog', { name: 'Landmarks' });
+  await sheet.getByRole('button', { name: 'One', exact: true }).click();
+  for (const box of await sheet.getByRole('checkbox').all()) {
+    if ((await box.getAttribute('aria-label')) === `${landmark} can be dealt`) continue;
+    await expect(box).toBeEnabled();
+    await box.click();
+    await expect(box).not.toBeChecked();
+  }
+  await player.page.keyboard.press('Escape');
+  await expect(player.page.getByRole('heading', { name: '1 landmark' })).toBeVisible();
 }
 
 export async function openGame(meet: Meet, home = '/') {
@@ -180,7 +196,7 @@ export async function startGameWithKnaves(meet: Meet) {
   return { cats, birds, knaves, players };
 }
 
-async function setUpSides(cats: Person, birds: Person, players: Person[]) {
+export async function setUpSides(cats: Person, birds: Person, players: Person[]) {
   // The keep, then a building at a time. The last one is the only one left, so nobody asks which.
   for (const [place, building] of [['Fox 1'], ['Fox 1', 'Sawmill'], ['Mouse 5', 'Workshop'], ['Rabbit 4']]) {
     await change(players, async () => {

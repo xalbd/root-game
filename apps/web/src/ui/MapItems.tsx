@@ -1,5 +1,5 @@
 import { type Item, itemSupply, type PlayerView } from '@root/engine';
-import { itemArt } from '../lib/art.ts';
+import { itemArt, landmarkArt } from '../lib/art.ts';
 import { count, itemName } from '../lib/names.ts';
 import { type Layout, SUPPLY } from './boardGeometry.ts';
 
@@ -49,6 +49,7 @@ export function MapItems({
                   <>
                     <rect x={1} y={2.5} width={SIZE} height={SIZE} rx={6} fill="#0007" />
                     <image href={itemArt(item)} width={SIZE} height={SIZE} />
+                    {view.forge?.includes(item) && <Forged />}
                   </>
                 ) : (
                   <>
@@ -77,7 +78,7 @@ export function MapItems({
                 )}
               </g>
             ))}
-            <Large {...{ item, left }} />
+            <Large {...{ item, left }} isForged={view.forge?.includes(item) ?? false} />
           </g>
         );
       })}
@@ -85,9 +86,17 @@ export function MapItems({
   );
 }
 
+/** It lies on the card of the Legendary Forge (Law 24). */
+const Forged = () => (
+  <g data-forged="">
+    <circle cx={SIZE - 5} cy={SIZE - 5} r={10} fill="#fffdf8" stroke="#1c1c1c" strokeWidth={1.5} />
+    <image href={landmarkArt('legendaryforge')} x={SIZE - 13} y={SIZE - 11} width={16} height={11} />
+  </g>
+);
+
 const TIP = { width: 230, picture: 110, height: 152 };
 /** Below an item while it is pointed at. On a small screen those on the map are hard to tell apart. */
-const Large = ({ item, left }: { item: Item; left: number }) => (
+const Large = ({ item, left, isForged }: { item: Item; left: number; isForged: boolean }) => (
   <g className="map-item-large" transform={`translate(${(SIZE - TIP.width) / 2} ${2 * STEP + 4})`}>
     <rect width={TIP.width} height={TIP.height} rx={8} fill="#0006" transform="translate(2 4)" />
     <rect
@@ -113,7 +122,7 @@ const Large = ({ item, left }: { item: Item; left: number }) => (
       fontWeight={600}
       fill="var(--color-ink)"
     >
-      {`${itemName(item)}: ${count(left, 'left', 'left')} to craft`}
+      {`${itemName(item)}: ${count(left, 'left', 'left')} ${isForged ? 'at the Forge' : 'to craft'}`}
     </text>
   </g>
 );

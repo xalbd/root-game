@@ -5,6 +5,7 @@ import type { Ctx, Game, Movement } from '../core/module.ts';
 import type { ClearingId, Seat } from '../core/types.ts';
 import { drawCards, spend } from './cards.ts';
 import {
+  acrossRivers,
   doesRule,
   handOf,
   isPresent,
@@ -15,16 +16,15 @@ import {
 } from './queries.ts';
 import { score } from './score.ts';
 
-/* What the maps of the expansions add to everyone's turn (Law 25). */
+/* What the maps of the expansions add to everyone's turn (Law 25), and the Ferry and the Tower on any map (24). */
 
 const FERRY = 'ferry';
 const OPENED = 'openPath';
 
-/** Law 25.3.5: where the Ferry can still take someone from here, whoever rules. */
+/** Law 25.3.5, and the card of the Ferry for other maps: where it can still take someone from here, whoever rules. */
 export function ferryTo(g: Game, from: ClearingId): ClearingId[] {
-  const { ferry, coast = [] } = mapOf(g);
-  if (ferry !== from || g.s.turn.used.includes(FERRY)) return [];
-  return coast.filter((at) => at !== from && !isScorched(g, at));
+  if (mapOf(g).ferry !== from || g.s.turn.used.includes(FERRY)) return [];
+  return acrossRivers(g, from).filter((at) => !isScorched(g, at));
 }
 /** Unlike a river, the Ferry never does without rule, even for swimmers. */
 export const ferriesFor = (g: Game, seat: Seat, from: ClearingId): ClearingId[] =>
@@ -45,7 +45,7 @@ export const byFerry = (o: Option): Option => ({
 });
 /** After a move with it: it goes along, and everyone whose pieces moved draws a card. */
 export function takeFerry(c: Ctx, { to, pieces }: Movement) {
-  if (to.at !== 'clearing') throw new Error('the Ferry stays on the lake');
+  if (to.at !== 'clearing') throw new Error('the Ferry stays on the water');
   c.emit({ type: 'ferryMoved', to: to.clearing, key: FERRY });
   for (const seat of new Set(pieces.map((p) => p.seat))) drawCards(c, seat);
 }

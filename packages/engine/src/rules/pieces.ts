@@ -1,5 +1,6 @@
 import type { RemovalCause, RemovedGroup } from '../core/events.ts';
-import type { Ctx, Hooks, Movement, Removal, Self, Trigger } from '../core/module.ts';
+import { returnKey } from '../core/evolve.ts';
+import type { Ctx, Game, Hooks, Movement, Removal, Self, Trigger } from '../core/module.ts';
 import type { ClearingId, Location, PieceGroup, Seat } from '../core/types.ts';
 import { allSources, seatsFromCurrent, sourcesOf } from './hooks.ts';
 import { battleIn } from './inBattle.ts';
@@ -8,6 +9,7 @@ import {
   hiredBy,
   inSupply,
   isEnemy,
+  mapOf,
   mayChange,
   openSlots,
   pieceKind,
@@ -41,8 +43,15 @@ export function removePieces(
   wiped?: Removal['wiped'],
 ): void {
   const removed = pieces.filter((p) => p.count > 0);
-  if (removed.length > 0) c.emit({ type: 'piecesRemoved', cause, pieces: removed });
-  const removal: Removal = { cause, pieces: removed, ...(wiped ? { wiped } : {}) };
+  const { treetop } = c.s;
+  const place = mapOf(c).landmarks?.find((x) => x.id === 'treetop')?.at;
+  const hit = removed.find(
+    (p) => p.at === place && p.kind === 'building' && p.seat === treetop?.seat && p.name === treetop.name,
+  );
+  const fromTreetop = hit && isEnemy(c, hit.by, hit.seat) ? { fromTreetop: hit.by } : {};
+  const id = c.s.nextFrameId;
+  if (removed.length > 0) c.emit({ type: 'piecesRemoved', cause, pieces: removed, ...fromTreetop });
+  const removal: Removal = { cause, pieces: removed, ...(wiped ? { wiped } : {}), id, ...fromTreetop };
   score(c, [...basePoints(c, removal), ...extraPoints(c, removal)]);
   for (const { hooks, self } of allSources(c)) {
     const last = hooks.afterRemoved?.(c, self, removal);
@@ -50,6 +59,10 @@ export function removePieces(
   }
   react(c, cause === 'battle' ? 'battle' : 'turn', (h, self) => h.onRemoved?.(c, self, removal));
 }
+
+/** Whether something else has already brought a seat's warriors of this removal back onto the map. */
+export const areBack = (g: Game, seat: Seat, removal: number): boolean =>
+  g.s.turn.used.includes(returnKey(seat, removal));
 
 /** Favor cards and revolts. A warlord stays (14.2.2), and so does a pawn, but its owner finds the clearing in `wiped` (Law 9.2.2.1). */
 export function removeAllEnemies(c: Ctx, by: Seat, everywhere: ClearingId[]) {

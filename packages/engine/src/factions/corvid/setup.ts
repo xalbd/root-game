@@ -1,17 +1,32 @@
 import type { FrameHandler, Game } from '../../core/module.ts';
-import type { ClearingId, Seat, Suit } from '../../core/types.ts';
+import type { ClearingId, ClearingSuit, Seat, Suit } from '../../core/types.ts';
 import { inClearing, placePieces } from '../../rules/pieces.ts';
-import { canPlace, clearingsOf, printedSuit, warriorsAt } from '../../rules/queries.ts';
+import { canPlace, clearingsOf, suitsOf, warriorsAt } from '../../rules/queries.ts';
 
 const SUITS: Suit[] = ['fox', 'rabbit', 'mouse'];
 
 /** Clearings of a suit that has no warrior yet. */
 function openPlaces(g: Game, seat: Seat): ClearingId[] {
   const places = clearingsOf(g);
-  const taken = places.filter((at) => warriorsAt(g, at, seat) > 0).map((at) => printedSuit(g, at));
-  const missing = SUITS.filter((suit) => !taken.includes(suit));
-  return places.filter((at) => missing.includes(printedSuit(g, at)) && canPlace(g, seat, 'warrior', at));
+  const taken = places.filter((at) => warriorsAt(g, at, seat) > 0);
+  return places.filter(
+    (at) =>
+      !taken.includes(at) &&
+      canPlace(g, seat, 'warrior', at) &&
+      areOfEach([...taken, at].map((x) => suitsOf(g, x))),
+  );
 }
+/** Whether each clearing can stand for another suit. Only the Lost City has a choice. */
+const areOfEach = ([first, ...others]: ClearingSuit[][], left: ClearingSuit[] = SUITS): boolean =>
+  !first ||
+  left.some(
+    (x) =>
+      first.includes(x) &&
+      areOfEach(
+        others,
+        left.filter((y) => y !== x),
+      ),
+  );
 
 /** Law 13.3.2: in any order. */
 export const setup: FrameHandler = {

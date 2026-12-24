@@ -1,4 +1,5 @@
 import { getCard } from '../content/index.ts';
+import { getLandmark } from '../content/landmarks.ts';
 import type { Option } from '../core/decisions.ts';
 import type { Self } from '../core/module.ts';
 
@@ -11,14 +12,15 @@ export interface Usable {
 }
 
 export const own = (self: Self, options: Option[]): Usable => ({
-  key: self.card ?? 'faction',
+  key: self.card ?? self.landmark ?? 'faction',
   self,
   options,
 });
 
 /** The options as they appear in a menu that may hold other actions too, so that ids and actions can't clash. */
 export function ownOptions({ key, self, options }: Usable): Option[] {
-  const name = self.card === null ? null : getCard(self.card).name;
+  const name =
+    self.card !== null ? getCard(self.card).name : self.landmark ? getLandmark(self.landmark).name : null;
   return options.map((o) => ({
     ...o,
     id: `use:${key}:${o.id}`,

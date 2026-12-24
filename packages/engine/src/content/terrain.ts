@@ -1,5 +1,6 @@
 import type { ClearingId, MapInfo, Suit, Terrain } from '../core/types.ts';
 import { getMap } from './index.ts';
+import { getLandmark } from './landmarks.ts';
 import { FLOODS, marsh, RUIN_NUMBERS } from './maps/marsh.ts';
 
 type Path = [string, string];
@@ -15,16 +16,35 @@ export function mapFor(id: string, terrain: Terrain | undefined): MapInfo {
   return map;
 }
 
-function withMarkers(printed: MapInfo, { suits, flooded = [], opened = [], ferry }: Terrain): MapInfo {
+/** Printed on some maps as well. The Ferry moves, so where these are isn't in the list of the others. */
+const landmarksOn = ({ landmarks = [], ferry, tower }: Pick<MapInfo, 'landmarks' | 'ferry' | 'tower'>) => [
+  ...landmarks,
+  ...(ferry ? [{ id: 'ferry', at: ferry }] : []),
+  ...(tower ? [{ id: 'tower', at: tower }] : []),
+];
+
+function withMarkers(printed: MapInfo, terrain: Terrain): MapInfo {
+  const { suits, flooded = [], opened = [], landmarks = [] } = terrain;
+  const { ferry: ownFerry, tower: ownTower, ...bare } = printed;
+  const ferry = terrain.ferry === undefined ? ownFerry : terrain.ferry;
+  const tower = terrain.tower === undefined ? ownTower : terrain.tower;
   const isOpen = (path: Path) => opened.includes(pathKey(path));
   const closed = printed.closed?.filter((path) => !isOpen(path));
   const map: MapInfo = {
-    ...printed,
-    clearings: printed.clearings.map((c) => ({ ...c, suit: suits[c.id] ?? c.suit })),
+    ...bare,
+    clearings: printed.clearings.map((c) => {
+      const here = landmarks.filter((x) => x.at === c.id).map((x) => getLandmark(x.id));
+      const adds = here.flatMap((x) => x.suits ?? []);
+      const slots = here.reduce((n, x) => n + (x.slots ?? 0), c.slots);
+      return { ...c, suit: suits[c.id] ?? c.suit, slots, ...(adds.length > 0 && { adds }) };
+    }),
     paths: [...printed.paths, ...(printed.closed ?? []).filter(isOpen)],
     ...(closed && { closed }),
     ...(ferry && { ferry }),
+    ...(tower && { tower }),
   };
+  const all = landmarksOn({ landmarks, ...(ferry && { ferry }), ...(tower && { tower }) });
+  if (all.length > 0) map.landmarks = all;
   return flooded.length > 0 ? flood(map, flooded) : map;
 }
 

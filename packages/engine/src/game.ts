@@ -4,6 +4,7 @@ import type { FactionId, GameState, RngState } from './core/types.ts';
 import { effects } from './effects/index.ts';
 import { factions, TOY_FACTIONS } from './factions/index.ts';
 import { arrangePractice } from './factions/practice/index.ts';
+import { landmarks } from './landmarks/index.ts';
 import { sharedFrames } from './rules/index.ts';
 import { newGame } from './rules/setup.ts';
 
@@ -13,7 +14,7 @@ export const MIN_PLAYERS = 2;
 export const MAX_PLAYERS = 4;
 
 /** What the app plays by. */
-export const rules: Rules = createRules(sharedFrames, factions, effects);
+export const rules: Rules = createRules(sharedFrames, factions, effects, landmarks);
 
 /** Two of these that can't play together, or null (Law 18.2.1). */
 export function clashIn(chosen: FactionId[]): { factions: [FactionId, FactionId]; law: string } | null {
@@ -24,8 +25,8 @@ export function clashIn(chosen: FactionId[]): { factions: [FactionId, FactionId]
   return null;
 }
 
-/** Which map and deck are on the table (Law 19.1, 19.2). */
-export type Table = Pick<GameState['setup'], 'map' | 'deck'>;
+/** Which map, deck and landmarks are on the table (Law 19.1, 19.2, 19.5). */
+export type Table = Pick<GameState['setup'], 'map' | 'deck' | 'landmarks'>;
 export const STANDARD: Table = { map: 'autumn', deck: 'base' };
 
 /** Law 5.1. `chosen` is in turn order. */

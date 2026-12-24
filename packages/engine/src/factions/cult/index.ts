@@ -80,6 +80,7 @@ export const cult: FactionModule<Own, CultEvent> = {
   redact,
   summary,
   hooks: {
+    keepsFallen: true,
     alwaysRules: (g, { seat }, at) => hasGarden(g, seat, at), // 10.2.4
     onRemoved: (g, { seat }, removal) => lossTriggers(g, seat, removal),
   },

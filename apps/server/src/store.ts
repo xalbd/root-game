@@ -22,6 +22,7 @@ interface Meta {
   players: Room['players'];
   map?: Room['map'];
   deck?: Room['deck'];
+  landmarks?: Room['landmarks'];
   nextPlayerId: number;
   rejoins: Room['rejoins'];
   nextRejoinId: number;
@@ -38,8 +39,20 @@ export function loadRoom(sql: SqlStorage): Room | null {
     Array.from(sql.exec<{ json: string }>(query), (r) => JSON.parse(r.json) as T);
   const [meta] = read<Meta>('SELECT json FROM meta');
   if (!meta) return null;
-  const { format, code, players, map, deck, nextPlayerId, rejoins, nextRejoinId, declineAt, next, game } =
-    meta;
+  const {
+    format,
+    code,
+    players,
+    map,
+    deck,
+    landmarks,
+    nextPlayerId,
+    rejoins,
+    nextRejoinId,
+    declineAt,
+    next,
+    game,
+  } = meta;
   const readOnly =
     format !== FORMAT ||
     (game !== null && (game.state.schema !== SCHEMA || game.state.rulesVersion !== RULES_VERSION));
@@ -48,6 +61,7 @@ export function loadRoom(sql: SqlStorage): Room | null {
     players,
     map,
     deck,
+    landmarks,
     nextPlayerId,
     rejoins: readOnly ? [] : rejoins,
     nextRejoinId,
@@ -95,6 +109,7 @@ export function saveRoom(storage: DurableObjectStorage, prev: Room | null, next:
       players: next.players,
       map: next.map,
       deck: next.deck,
+      landmarks: next.landmarks,
       nextPlayerId: next.nextPlayerId,
       rejoins: next.rejoins,
       nextRejoinId: next.nextRejoinId,
