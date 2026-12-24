@@ -1,7 +1,16 @@
 import { type Decision, findCard, type Option, type PlayerView } from '@root/engine';
 import { factionUi } from '../factions/index.ts';
 import { usedCard, verbOf } from './choiceText.ts';
-import { cardOfThing, isGivingUp, isOneQuestion, isWayOut, type Stage, type Thing } from './choose.ts';
+import {
+  cardOfThing,
+  clearingOfThing,
+  emptyDraft,
+  isGivingUp,
+  isWayOut,
+  marksFor,
+  type Stage,
+  type Thing,
+} from './choose.ts';
 import { join, type Names } from './names.ts';
 import { asksWhom, isOnTable } from './onTable.ts';
 
@@ -61,7 +70,13 @@ export function whereToClickNext(stage: Stage, view: PlayerView): string {
 
 /** Null when only buttons will do. */
 export function whereToClick(d: Decision, view: PlayerView, names: Names): string | null {
-  if (asksWhom(d)) return 'Click a faction board with a violet edge.';
+  if (asksWhom(d)) {
+    const where = 'Click a faction board with a violet edge.';
+    // The name of a player is to follow, as in "Extra card for".
+    const labels = new Set(d.options.filter((o) => o.target !== undefined).map((o) => o.label));
+    const [label = ''] = labels;
+    return labels.size === 1 && / (to|of|from|for)$/.test(label) ? `${label} whom? ${where}` : where;
+  }
   const all = d.options.filter((o) => !isWayOut(o.action) && isOnTable(o, view));
   // Giving up has a button of its own on the board, which needs no pointing out while something else will do.
   const options = all.every(isGivingUp) ? all : all.filter((o) => !isGivingUp(o));
@@ -75,13 +90,12 @@ export function whereToClick(d: Decision, view: PlayerView, names: Names): strin
   )
     return clickOnBoard(only.label);
   const [card, ...others] = new Set(options.map((o) => usedCard(o.action)));
+  const isOnMap = [...marksFor(d, emptyDraft).legal].some((thing) => clearingOfThing(thing));
   if (card && others.length === 0)
-    return `To use ${findCard(card)?.name}, click it under Crafted on your board.`;
+    return `To use ${findCard(card)?.name}, click ${isOnMap ? 'a clearing with a violet edge' : 'it under Crafted on your board'}.`;
   // On your turn an action, a piece or a card may begin it, and places have no violet edge yet.
-  if (options.length > 0 && d.kind === 'turn.action') {
-    const isOnMap = isOneQuestion(d) && options.every((o) => o.to?.at === 'clearing');
+  if (options.length > 0 && d.kind === 'turn.action')
     return clickTo(options, view, isOnMap ? 'a clearing with a violet edge' : ANYTHING);
-  }
   const from = [...new Set(options.map((o) => o.from?.at === 'clearing' && o.from.clearing))];
   const isMove = options.every((o) => o.subject?.type === 'warrior' && o.to?.at === 'clearing');
   if (isMove && from.length === 1 && from[0])
