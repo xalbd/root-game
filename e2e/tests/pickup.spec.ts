@@ -91,7 +91,10 @@ test('a march, a building and a battle take only clicks on the table', async ({ 
   await test.step('battle, which asks first because dice decide it', async () => {
     await pickUp(warriorsIn('c12'));
     const { choices } = cats;
-    await page.locator('[data-dropping][data-drop^="clearing:c12/"]').first().click();
+    await expect(cats.actions).toContainText(/an enemy to battle\./);
+    const enemy = page.locator('[data-dropping][data-drop^="clearing:c12/"]').first();
+    await expect(enemy.locator('[data-can-fight]')).toBeVisible();
+    await enemy.click();
     const question = page.getByRole('region', { name: 'Your choice, here' });
     await expect(question).toContainText(/You deal (0 to 1 hit|1 to 2 hits)/);
     await expect(question).toContainText(/Bob deals (0 to )?\d hits?/);

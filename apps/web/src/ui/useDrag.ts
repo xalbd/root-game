@@ -1,4 +1,4 @@
-import { isFromMap, isPlace } from '../lib/aim.ts';
+import { isFoe, isFromMap, isPlace } from '../lib/aim.ts';
 import type { Thing } from '../lib/choose.ts';
 import { isInHand, useHeld } from '../lib/drag.ts';
 import { canGrab, type Spot } from '../lib/drop.ts';
@@ -21,13 +21,19 @@ export const useHeldFrom = (thing: Thing, from: Thing) =>
     held?.grab.thing === thing && held.grab.from === from && isInHand(held) ? (held.amount?.value ?? 1) : 0,
   );
 
-/** What to ask while an army or a pawn was clicked and arrows show where it can go. Buttons have a question of their own. */
+/** What to ask while an army or a pawn was clicked, and arrows and swords show what it can do. Buttons have a question of their own. */
 export const useWhereTo = (): string | null =>
-  useHeld(({ held }) =>
-    held?.byClick && !held.implied && !held.returning && isFromMap(held) && [...held.spots].some(isPlace)
-      ? 'Where to? Click an arrow.'
-      : null,
-  );
+  useHeld(({ held }) => {
+    if (!held?.byClick || held.implied || held.returning || !isFromMap(held)) return null;
+    const [canGo, canFight] = [isPlace, isFoe].map((is) => [...held.spots].some(is));
+    if (canGo)
+      return canFight ? 'Click an arrow to move, or an enemy to battle.' : 'Where to? Click an arrow.';
+    return canFight ? 'Click an enemy to battle.' : null;
+  });
+
+/** Whether an army or a pawn is held that can fight these. With a card or an item it may be a gift. */
+export const useCanFight = (spot: Spot) =>
+  useHeld(({ held }) => !!held && isFromMap(held) && isFoe(spot) && held.spots.has(spot));
 
 /** Whether what is held can go here, and whether it is right above. */
 export const useDropState = (spot: Spot) =>

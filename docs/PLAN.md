@@ -298,7 +298,8 @@ drag-and-drop are two ways to pick the **same option**, without touching the rul
   player.
 - From the map, an arrow leads to every place where a lifted army or pawn can go. Point at one, and a row of numbers beside
   that place says how many go and stay, and who will rule then. Click a number, or the arrow or place itself for all of
-  them. The mouse wheel, the arrow keys, + and - and digits change the number too, and a drag can end on one.
+  them. The mouse wheel, the arrow keys, + and - and digits change the number too, and a drag can end on one. Crossed
+  swords are on every enemy that it can battle instead, and a click on them does that.
 - If something is still open, such as what a drop means, or whether to battle, the question appears where you put it
   down. The list of all choices always works too, for keyboards, screen readers and anyone stuck.
 - Not by dragging: what a click on one button does (ending a turn, using a crafted card), quests. On a touch screen, cards can't be dragged, because fingers scroll the hand.
