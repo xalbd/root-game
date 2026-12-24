@@ -2,7 +2,7 @@ import type { FrameHandler, Game, Removal, Trigger } from '../../core/module.ts'
 import type { ClearingId, Seat } from '../../core/types.ts';
 import { ASKED_ANYWAY, askForCard, discard, subjectCard } from '../../rules/cards.ts';
 import { placePieces } from '../../rules/pieces.ts';
-import { handOf, matchesClearing, placeName, suitsOf } from '../../rules/queries.ts';
+import { canPlace, handOf, matchesClearing, placeName, suitsOf } from '../../rules/queries.ts';
 import { keepOf } from './board.ts';
 
 type Wounded = { at: ClearingId; count: number };
@@ -37,7 +37,8 @@ export const hospitals: FrameHandler = {
   enter(c, f) {
     const { seat, wounded } = f.data as Hospitals;
     const [now, ...later] = wounded;
-    if (!now || keepOf(c, seat) === undefined) return c.pop();
+    const keep = keepOf(c, seat);
+    if (!now || keep === undefined || !canPlace(c, seat, 'warrior', keep)) return c.pop();
     const suits = suitsOf(c, now.at).join(' or ');
     const rest = later.map((w) => `${w.count} from ${placeName(c, w.at)}`).join(', ');
     const asked = askForCard(c, {

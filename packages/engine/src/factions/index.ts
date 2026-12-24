@@ -2,6 +2,7 @@ import type { FactionModule } from '../core/module.ts';
 import type { FactionId } from '../core/types.ts';
 import { alliance } from './alliance/index.ts';
 import { corvid } from './corvid/index.ts';
+import { council } from './council/index.ts';
 import { cult } from './cult/index.ts';
 import { duchy } from './duchy/index.ts';
 import { eyrie } from './eyrie/index.ts';
@@ -24,6 +25,7 @@ export const OFFERED_FACTIONS: FactionId[] = [
   'corvid',
   'hundreds',
   'keepers',
+  'council',
 ];
 
 /** For tests only. */
@@ -42,4 +44,5 @@ export const factions: FactionModule[] = [
   corvid,
   hundreds,
   keepers,
+  council,
 ];

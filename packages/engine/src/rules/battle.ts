@@ -1,6 +1,7 @@
 import type { Option } from '../core/decisions.ts';
 import type { Battle, Ctx, FrameHandler, SideName } from '../core/module.ts';
 import type { Frame, Seat } from '../core/types.ts';
+import { askWhereTo, banish } from './banish.ts';
 import { answerBattleAction, askForBattleAction } from './battleActions.ts';
 import { ASKED_ANYWAY, askForCard, discard, subjectCard } from './cards.ts';
 import { absorbers, assign, losses } from './hits.ts';
@@ -18,6 +19,7 @@ import {
   maxRolled,
   other,
   totalHits,
+  whatStopsRolled,
 } from './inBattle.ts';
 import { removePieces } from './pieces.ts';
 import { runTriggers } from './triggers.ts';
@@ -34,6 +36,8 @@ export const battle: FrameHandler = {
       case 'start': {
         c.emit({ type: 'battleStarted', attacker, defender, at });
         if (b.ally !== null) c.emit({ type: 'battleJoined', seat: b.ally, attacker, at });
+        if (b.guard !== undefined)
+          c.emit({ type: 'battleJoined', seat: b.guard, attacker, at, defends: defender });
         c.goto('ambush');
         const triggers = allSources(c).flatMap(({ hooks, self }) => hooks.onBattleStart?.(c, self, b) ?? []);
         return runTriggers(c, triggers, null);
@@ -60,7 +64,9 @@ export const battle: FrameHandler = {
         countHits(c, b);
         return c.goto('hits');
       case 'hits': // 4.3.6
-        return takeHits(c, b, 'end');
+        return takeHits(c, b, b.banishes ? 'banish' : 'end');
+      case 'banish': // 17.6.1.1
+        return askWhereTo(c, b) ? undefined : c.goto('end');
       case 'end': {
         c.emit({ type: 'battleEnded', attacker, defender, at });
         const triggers = allSources(c).flatMap(({ hooks, self }) => hooks.onBattleEnd?.(c, self, b) ?? []);
@@ -77,6 +83,9 @@ export const battle: FrameHandler = {
       case 'battle.hits':
         b.chosen[d.seat === b.attacker ? 'attacker' : 'defender'] = param as Record<string, number>;
         return;
+      case 'battle.banish':
+        c.goto('end');
+        return banish(c, b, o);
       case 'battle.effect':
         return answerBattleAction(c, b, d.seat, o);
       default:
@@ -124,13 +133,16 @@ function roll(c: Ctx, b: Battle) {
   for (const side of SIDES) {
     const own = b.sides[side];
     own.capped = Math.min(own.rolled, maxRolled(c, b, side));
+    const stopped = whatStopsRolled(c, b, side);
+    if (stopped) own.stoppedBy = stopped;
     for (const { count, name } of certainHits(c, b, side)) addHits(b, b[side], count, name);
   }
   const defenseless = isDefenseless(c, b);
   if (defenseless) b.sides.attacker.extra += 1;
-  const hits = ({ rolled, capped, extra, from }: Battle['sides'][SideName]) => ({
+  const hits = ({ rolled, capped, stoppedBy, extra, from }: Battle['sides'][SideName]) => ({
     rolled,
     capped,
+    ...(stoppedBy && { stoppedBy }),
     extra,
     ...(from && { from: [...from] }),
   });
@@ -209,6 +221,7 @@ function takeHits(c: Ctx, b: Battle, next: string) {
   b.incoming = { attacker: 0, defender: 0 };
   b.chosen = {};
   c.goto(next);
-  const pieces = lost.flatMap((l) => l.pieces);
+  // Law 17.6.1.1: whoever is banished moves, in the next step.
+  const pieces = lost.filter((l) => !b.banishes || l.side === 'attacker').flatMap((l) => l.pieces);
   if (pieces.length > 0) removePieces(c, 'battle', pieces);
 }

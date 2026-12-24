@@ -2,7 +2,7 @@ import type { Cost, Option, Refused, Unavailable } from '../../core/decisions.ts
 import type { Ctx, FrameHandler, Game } from '../../core/module.ts';
 import type { ClearingId, Json, Seat } from '../../core/types.ts';
 import { inClearing, payPieces, placePieces } from '../../rules/pieces.ts';
-import { adjacentTo, canPlace, ruledBy, tokensAt } from '../../rules/queries.ts';
+import { adjacentTo, canPlace, mayChange, ruledBy, tokensAt } from '../../rules/queries.ts';
 import { because, cannotPlace, refusedPlaces } from '../../rules/refusals.ts';
 import { score } from '../../rules/score.ts';
 import { BUILDINGS, type Building, nextBuilding } from './board.ts';
@@ -17,7 +17,7 @@ export function woodFor(g: Game, seat: Seat, chosen: ClearingId): Spread {
   }
   return Object.fromEntries(
     [...reached].flatMap((at) => {
-      const wood = tokensAt(g, at, seat, 'wood');
+      const wood = mayChange(g, seat, at) ? tokensAt(g, at, seat, 'wood') : 0;
       return wood > 0 ? [[at, wood]] : [];
     }),
   );

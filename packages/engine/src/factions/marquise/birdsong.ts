@@ -1,12 +1,12 @@
 import type { Ctx, FrameHandler, Game } from '../../core/module.ts';
 import type { Seat } from '../../core/types.ts';
 import { placePieces } from '../../rules/pieces.ts';
-import { inSupply, placesOf } from '../../rules/queries.ts';
+import { canPlace, inSupply, placesOf } from '../../rules/queries.ts';
 import { chosenSpread, countPlaces, type Spread, spreadParam } from './spread.ts';
 
 /** Law 6.4, with as many as there are (1.5.4). */
 function produced(g: Game, seat: Seat): { total: number; max: Spread } {
-  const sawmills = placesOf(g, seat, 'sawmill');
+  const sawmills = placesOf(g, seat, 'sawmill').filter((at) => canPlace(g, seat, 'wood', at));
   return { total: Math.min(sawmills.length, inSupply(g, seat, 'wood')), max: countPlaces(sawmills) };
 }
 

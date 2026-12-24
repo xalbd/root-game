@@ -340,7 +340,7 @@ const alliesAt = (g: Game, seat: Seat, place: ClearingId): Seat[] =>
 const bootsFor = (g: Game, seat: Seat, to: ClearingId): number =>
   enemiesOf(g, seat).some((x) => relation(g, seat, x) === 'hostile' && warriorsAt(g, to, x) > 0) ? 1 : 0;
 
-const helpers = (g: Game, seat: Seat, b: Battle) =>
+const helpers = (g: Game, seat: Seat, b: Pick<Battle, 'defender' | 'at'>) =>
   alliesAt(g, seat, b.at).filter((x) => x !== b.defender && relation(g, seat, b.defender) !== 'ally');
 const recruit: FrameHandler = {
   enter(c, f) {

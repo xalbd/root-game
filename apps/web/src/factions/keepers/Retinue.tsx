@@ -12,7 +12,8 @@ import { useDrop, useGrab } from '../../ui/useDrag.ts';
 import { type Helper, helpersIn } from './retinue.ts';
 import { SLOT_IDS, SLOTS } from './words.ts';
 
-const ROOM_FOR_NAMES = 4;
+/** With more, their edges would be too low to click. */
+const ROOM_FOR_NAMES = 3;
 /** What the column does, as the engine calls it. */
 const ACTIONS: Record<Slot, { action: string; name: string }[]> = {
   move: [{ action: 'move', name: 'Move' }],
@@ -91,8 +92,8 @@ function Column({ seat, slot, isNow, onCard }: Props & { slot: Slot; isNow: bool
         className={`mt-1 flex-1 ${hasNames ? 'flex flex-col' : 'relative flex flex-wrap content-start gap-0.5'}`}
       >
         {helpers.map((helper, i) => (
-          <li key={helper.card ?? i} className={hasNames ? 'h-6 min-h-4.5 min-w-0 shrink' : ''}>
-            <Tucked {...{ helper, place, hasNames, onCard }} isTight={helpers.length === ROOM_FOR_NAMES} />
+          <li key={helper.card ?? i} className={hasNames ? 'h-6.5 min-w-0 shrink-0' : ''}>
+            <Tucked {...{ helper, place, hasNames, onCard }} />
           </li>
         ))}
       </ScrollList>
@@ -105,13 +106,11 @@ function Tucked({
   helper: { card, name, suit, done },
   place,
   hasNames,
-  isTight,
   onCard,
 }: {
   helper: Helper;
   place: string;
   hasNames: boolean;
-  isTight: boolean;
   onCard: Props['onCard'];
 }) {
   const { decision, draft } = useAsked();
@@ -135,7 +134,8 @@ function Tucked({
       : undefined;
   return (
     <TuckedCard
-      {...{ card, hasNames, isTight, isOn, can: canShift ?? false, onClick, grab }}
+      {...{ card, hasNames, isOn, can: canShift ?? false, onClick, grab }}
+      isTight={false}
       picture={card ?? 'faithful-retainer'}
       name={card ? name : 'Retainer'}
       words={`${name}${card ? `, ${suitName(suit)}` : ', works in any clearing'}${done ? ', has acted' : ''}`}

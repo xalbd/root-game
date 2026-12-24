@@ -31,6 +31,21 @@ test('says what an ally would add', () => {
   );
 });
 
+test('says who else fights, and what banishing means', () => {
+  const guarded = { ...none, joins: { seat: 2, side: 'defender' as const, count: 2 } };
+  expect(battleNotes(guarded, 0, 1, names)[0]).toBe(
+    '2 warriors of Bob must defend Bob too, and take hits last.',
+  );
+  expect(battleNotes({ ...none, banishes: true }, 0, 1, names)[0]).toMatch(/^Your hits move Bob's warriors/);
+});
+
+test('an ambush deals one hit less to whoever ignores the first (Law 14.7.7)', () => {
+  const stubborn = { ...none, held: 2, shields: { attacker: 'Stubborn' } };
+  expect(battleNotes(stubborn, 0, 1, names).at(-1)).toBe(
+    'An ambush would deal you 1 hit first. Bob holds 2 cards.',
+  );
+});
+
 test('says what else counts, and never whether an ambush is held', () => {
   expect(battleNotes(none, 0, 1, names)).toEqual(['You get the higher roll.']);
   const all: BattleForecast = {

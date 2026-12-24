@@ -20,6 +20,13 @@ export {
   PLOTS,
   type Plot,
 } from './factions/corvid/index.ts';
+export {
+  ASSEMBLY_COUNT,
+  CARD_SPACES as ASSEMBLY_CARDS,
+  type CouncilEvent,
+  type CouncilSummary,
+  LOYALIST_LIMIT,
+} from './factions/council/index.ts';
 export { GARDENS_TRACK } from './factions/cult/board.ts';
 export type { CultEvent, CultSummary } from './factions/cult/index.ts';
 export {

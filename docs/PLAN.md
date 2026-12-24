@@ -15,9 +15,9 @@ Last updated 2026-12-24.
 | 4. Vagabond | **Done**: rules and screens, with the Thief, Tinker and Ranger. **The full base game, for two to four players** |
 | 5. Table feel | **Done**: official artwork, dragging, and pieces, cards and items that visibly move |
 | 6. Polish | Recap, notifications, replay and an accessibility check done. The look and controls of the real game: all 6 steps below, the map drawn after the printed one with bare earth between its woods and the items left to craft at its upper edge, and a lobby and an ending that match. Play again with the same people. The faction boards have the torn parchment, painted bars, wreaths, step numbers (1st, 2nd) and special abilities of the printed ones. The other players' numbers are on small faction boards in their colours, and the shared cards and items lie on the table. A click on a player lays their faction board on the map to read. When the question is which player, a click on it answers that. Pointing at any small card or quest shows it whole. Your leader or character card is as high as your board, and the hand is a narrow strip whose cards come up large. "How to play" is a one-page rules sheet for a first game, with a drawing for each rule (`ui/RulePicture.tsx`) and what each faction scores with. Every question says where on the table to answer it, when only one kind of action is possible the map shows at once where, a clearing that won't do says why, a choice that will cost a card for Outrage says so first, the Eyrie are told which later orders of the Decree aren't possible yet, a hand you were shown lies beside the map as cards, and the choices before the game say what they are about. While you wait, the map shows where the last action was, with an arrow that says how many warriors went where, and the panel says in large print what it was. On the map, what you can use has a violet edge and what you chose a black one, clearings are named by icon and number as everywhere else, warriors and the pawn stand as wooden figures of one size, up to three side by side and more in rows with their number, or as a pile where other armies leave no room, the ruler's colour goes round the clearing, and black tags show what changed since your last turn. A tick is on every piece that crafted this turn. The bar on top has the colour of whoever plays, and their small board lies further forward than the others. The first row is the same on every small board. Everything about a battle, and all of the Vagabond's items, fit without scrolling at 1440 by 900. Until your first turn, how your faction scores and plays is beside the map. The list of choices is never cut off for anything else there, and the summary of the others' turns or the log fills what it leaves free. Whoever only watches has the faction board of the player whose turn it is below the map. |
-| 8. Expansions | **Begun.** The Lizard Cult, the Riverfolk Company, the Underground Duchy, the Corvid Conspiracy, the Lord of the Hundreds and the Keepers in Iron can be played. Next: the Twilight Council, the Lilypad Diaspora and the Knaves of the Deepwood, then the rest in the order of section 9 |
+| 8. Expansions | **Begun.** The Lizard Cult, the Riverfolk Company, the Underground Duchy, the Corvid Conspiracy, the Lord of the Hundreds, the Keepers in Iron and the Twilight Council can be played. Next: the Lilypad Diaspora and the Knaves of the Deepwood, then the rest in the order of section 9 |
 
-The lobby offers the four base factions, the Lizard Cult, the Riverfolk Company, the Underground Duchy, the Corvid Conspiracy, the Lord of the Hundreds and the Keepers in Iron, one seat for each, for two to four players. Bots can take any of them, and "Play against bots" on the start page fills a table with them, so that one person can practise alone. Milestone 6 goes on **for desktops only**,
+The lobby offers the four base factions, the Lizard Cult, the Riverfolk Company, the Underground Duchy, the Corvid Conspiracy, the Lord of the Hundreds, the Keepers in Iron and the Twilight Council, one seat for each, for two to four players. Bots can take any of them, and "Play against bots" on the start page fills a table with them, so that one person can practise alone. Milestone 6 goes on **for desktops only**,
 beside the expansions. Phones have a working layout, and any more work on it comes last (milestone 7).
 
 **Not checked yet**
@@ -89,7 +89,9 @@ copy. **Everything matched.**
 **Not compared with a physical copy yet:** the points above the Lizard Cult's garden tracks (0, 2, 2, 3, 4, with an extra card from
 the second garden), and of the Riverfolk Company the 2 points for every trade post and the service costs of 1 to 4, and of the
 Underground Duchy what a building on the map brings: 1, 2 and 2 more warriors for the citadels, 1 more card for each market, that the Lord of
-the Hundreds and the Keepers in Iron set up last of these, in this order (letters J and K, worked out from the order of the others), and that each waystation on the map lets the Keepers draw 1 more card. The numbers are from haunt-roll-fail.
+the Hundreds, the Keepers in Iron and the Twilight Council set up last of these, in this order (letters J, K and M, worked out from the order of the others), and that each waystation on the map lets the Keepers draw 1 more card. The numbers are from haunt-roll-fail.
+**A guess:** which spaces of the Council's Assemblies track let them draw a card. No picture shows them without tokens. We use the 2nd, 4th and 6th
+(`CARD_SPACES` in `factions/council/board.ts`).
 
 **Cards use the official text.** Where Leder Games has published artwork in its two repositories, we use it: cards, quests,
 leaders, Vagabond characters, items and faction figures ([details](../apps/web/public/art/README.md)). The animals along the
@@ -132,6 +134,12 @@ Where the Law leaves room, this is what the app does. Change one if you play it 
 | Keepers, battle then delve (15.5.2.2) | With an enemy to battle in the clearing, a card can only battle there. What is offered afterwards is to delve or not |
 | Keepers, losing a card (15.5.2.2.2) | A Faithful Retainer who would be discarded leaves the game. A dominance card goes beside the map, as from anywhere else |
 | Keepers, Prized Trophies (15.2.5) | Whoever removed the relic chooses the forest. It stays turned over |
+| Council, Governors (17.2.3) | "Except in battle" lasts as long as any battle. Outside of one, exposing a plot, exploring a ruin and spending wood there are not possible. Swapping two plots is, because neither is flipped or leaves the map |
+| Council, entreating (17.2.4) | At the start of their turn, whoever has buildings or tokens where the Council governs is asked. Later it is among their actions. A Council without Loyalists to place gains one without being asked |
+| Council, Peacekeepers (17.2.5) | Their warriors join by themselves. They count for the most hits the defender can roll |
+| Council, banishing (17.6.1.1) | Only offered where the enemy has warriors who could go. Whoever may not leave, as in a snare, stays. Moving them into sympathetic clearings costs their owner Outrage |
+| Council, empowering (17.6.1.3) | Without a real choice between the point and the Loyalists, it is not asked |
+| Council, returning Loyalists (17.2.1) | Only offered in Birdsong, once no other warrior is left to recruit |
 | Better Burrow Bank | You draw first, then choose which enemy draws |
 | Brutal Tactics | The defender scores before the hits land, and can win by it |
 | Codebreakers | Can look at a coalition partner's hand: the card says "another player" |
@@ -254,7 +262,7 @@ Shared code never says `if faction === ...`. [ENGINE.md](ENGINE.md) is the guide
 | Per-field visibility; map, deck and factions as separate data | Second map or deck, draft, 5-6 player layout |
 
 These hold up against the expansions: Lizard Cult changes who rules, Riverfolk play an open hand and hire out warriors, Diaspora changes a
-clearing's suit, Corvids hide pieces on the map, Keepers have pieces in the forests.
+clearing's suit, Corvids hide pieces on the map, Keepers have pieces in the forests, the Council forbids changes in a clearing.
 
 ## 5. Showing everyone's state
 
@@ -290,6 +298,7 @@ crafted effects, plus a strip designed for each faction:
 | Corvid Conspiracy | Plots face down and face up by kind, what the next flip scores, cards drawn. On the map only their owner sees what lies face down, on the dark back of the token. Your own is a whole board | Where the plots are, what each does |
 | Lord of the Hundreds | Mood, command and prowess with the items behind them, clearings oppressed and what they would score, cards drawn. The warlord carries a flag on the map. Your own is a whole board | What the mood does, the Hoard, which clearings are oppressed |
 | Keepers in Iron | The suits in each column of the Retinue and which one acts now, relics recovered by type, cards drawn. The relics lie in the forests, with their value once it is known. Your own is a whole board | The cards in the Retinue, where the waystations are, what the relics that nobody has turned over can still be worth |
+| Twilight Council | Closed and governing assemblies on the map, what they would score, cards drawn, Loyalists, and the cards revealed this turn. Your own is a whole board | Where the assemblies are, what governing does, how the Evening scores |
 
 - Panels never collapse on desktop. Details open beside the
   map, never over it. On a phone the scores, the map and one of the other parts share the screen,
@@ -454,7 +463,7 @@ Everything Leder Games has published for Root, one piece at a time. Each is offe
 tests are done. Nothing changes for a table that chooses none of it.
 
 1. Factions: Lizard Cult (**done**), Riverfolk Company (**done**), Underground Duchy (**done**), Corvid Conspiracy (**done**), Lord of the Hundreds (**done**), Keepers in Iron (**done**),
-   Lilypad Diaspora, Twilight Council, Knaves of the Deepwood. The other Vagabond characters along the way.
+   Twilight Council (**done**), Lilypad Diaspora, Knaves of the Deepwood. The other Vagabond characters along the way.
 2. Maps: Winter, Lake, Mountain, Marsh, Gorge. Decks: Exiles and Partisans, Squires and Disciples.
 3. Landmarks, hirelings, advanced setup, tables of five and six.
 4. The Clockwork bots, last. They follow Leder's own rules. The bots of today play like people, but not cleverly.

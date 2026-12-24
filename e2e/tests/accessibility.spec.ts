@@ -7,6 +7,7 @@ import {
   createRoom,
   startGameOfFour,
   startGameWithCorvids,
+  startGameWithCouncil,
   startGameWithCult,
   startGameWithDuchy,
   startGameWithHundreds,
@@ -182,4 +183,18 @@ test('nor on the board of the Keepers, with relics in the forests', async ({ mee
   await expectAccessible(cats, 'table with the Keepers');
   await cats.openBoard('Kai');
   await expectAccessible(cats, 'details of the Keepers');
+});
+
+test('nor on the board of the Council, with assemblies on the map', async ({ meet }) => {
+  test.setTimeout(150_000);
+  const { cats, bats, players } = await startGameWithCouncil(meet);
+  await expectAccessible(bats, 'table, Council, first turns');
+  for (let i = 0; i < 40; i++) {
+    const next = await whoDecides(players);
+    await change(players, () => choose(next));
+  }
+  await expectAccessible(bats, 'table, Council');
+  await expectAccessible(cats, 'table with the Council');
+  await cats.openBoard('Tia');
+  await expectAccessible(cats, 'details of the Council');
 });

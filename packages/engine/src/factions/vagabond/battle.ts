@@ -7,7 +7,7 @@ import { undamagedItems } from './items.ts';
 import { alliesAt } from './state.ts';
 
 /** Who the attacker can treat as their own warriors: any ally here but the defender (Law 9.2.9.2.3). */
-const helpers = (g: Game, seat: Seat, b: Battle): Seat[] =>
+const helpers = (g: Game, seat: Seat, b: Pick<Battle, 'attacker' | 'defender' | 'at'>): Seat[] =>
   b.attacker === seat ? alliesAt(g, seat, b.at).filter((x) => x !== b.defender) : [];
 
 export const askAlly: FrameHandler = {
@@ -48,7 +48,8 @@ const borrowedFrom = (seat: Seat, b: Battle): Seat | null => (b.attacker === sea
 export const battleHooks: Hooks = {
   onBattleStart(g, { seat }, b) {
     const allies = helpers(g, seat, b);
-    if (allies.length === 0) return [];
+    // One who has to fight along leaves no choice (17.2.5.1).
+    if (allies.length === 0 || (b.ally !== null && allies.includes(b.ally))) return [];
     const data = { seat, allies };
     return [
       {

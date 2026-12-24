@@ -4,7 +4,7 @@ import type { Crafter, Ctx, FrameHandler, Game } from '../core/module.ts';
 import type { CardId, ClearingId, CraftCost, ItemPiece, Seat, Suit } from '../core/types.ts';
 import { discard } from './cards.ts';
 import { factionOf, first, seatOf } from './hooks.ts';
-import { clearingsOf, handOf, placesOf, suitsOf } from './queries.ts';
+import { clearingsOf, handOf, mayChange, placesOf, suitsOf } from './queries.ts';
 import { score } from './score.ts';
 
 /** Crafters for a faction that activates its buildings or tokens, such as workshops. */
@@ -19,11 +19,11 @@ export function pieceCrafters(g: Game, seat: Seat, name: string): Crafter[] {
 export const activatedAt = (g: Game, name: string, at: ClearingId): number =>
   g.s.turn.activated.filter((id) => id.startsWith(`${name}:${at}:`)).length;
 
-/** Law 4.1.1: pieces that can still be activated this turn. */
+/** Law 4.1.1: pieces that can still be activated this turn, except where somebody forbids it (17.2.3). */
 export const readyCrafters = (g: Game, seat: Seat): Crafter[] =>
   factionOf(g, seat)
     .crafters(g, seat)
-    .filter((x) => !g.s.turn.activated.includes(x.id));
+    .filter((x) => !g.s.turn.activated.includes(x.id) && (x.at === undefined || mayChange(g, seat, x.at)));
 
 /** Every different way to pay, leaving out those that only swap pieces of the same suit. */
 export function payments(cost: CraftCost, ready: readonly Crafter[]): Crafter[][] {
