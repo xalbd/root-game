@@ -7,7 +7,7 @@ import { suitName } from '../lib/names.ts';
 import { Hand, type HandProps } from './Hand.tsx';
 import { SuitIcon } from './icons.tsx';
 
-const SUITS: CardSuit[] = ['fox', 'rabbit', 'mouse', 'bird'];
+const SUITS: CardSuit[] = ['fox', 'rabbit', 'mouse', 'frog', 'bird'];
 /** Only the suits that there are. */
 const bySuit = (cards: CardId[]) =>
   SUITS.map((suit) => ({ suit, cards: cards.filter((card) => getCard(card).suit === suit) })).filter(

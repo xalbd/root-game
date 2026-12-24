@@ -57,6 +57,11 @@ export function Inspector({ view, names }: { view: PlayerView; names: Names }) {
   );
 }
 
+const PILES = {
+  discard: 'Discard pile',
+  available: 'Dominance cards beside the map',
+  pond: 'The Pond',
+};
 function titleOf(detail: Detail, names: Names): string {
   switch (detail.type) {
     case 'card':
@@ -66,7 +71,7 @@ function titleOf(detail: Detail, names: Names): string {
     case 'pile':
       if ('seat' in detail)
         return upper(factionUi(names.faction(detail.seat)).piles[detail.pile] ?? detail.pile);
-      return detail.pile === 'discard' ? 'Discard pile' : 'Dominance cards beside the map';
+      return PILES[detail.pile];
   }
 }
 
@@ -98,7 +103,13 @@ function Content({ detail, view, names }: { detail: Detail; view: PlayerView; na
               can activate it to win in its way instead of by points.
             </p>
           )}
-          <Spread cards={view[detail.pile].toReversed()} />
+          {detail.pile === 'pond' && (
+            <p className="text-muted">
+              Discarded frog cards. Whoever draws may take the first card from here instead of from the deck.
+              A new deck takes them all in.
+            </p>
+          )}
+          <Spread cards={(view[detail.pile] ?? []).toReversed()} />
         </>
       );
     case 'seat': {

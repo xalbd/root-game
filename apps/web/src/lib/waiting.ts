@@ -20,6 +20,15 @@ const DECIDING: Record<string, string> = {
   'triggers.side': 'choosing what is resolved first',
   'turn.effect': 'deciding whether to use an effect',
   'better-burrow-bank': 'choosing who draws a card',
+  'card.draw': 'drawing from the deck or the Pond',
+  'frogs.settlers': 'choosing a move for the Diaspora',
+  'frogs.agitators': 'choosing a battle for the Diaspora',
+  'frogs.militias': 'choosing where an enclave is Militant',
+  'frogs.assimilationists': 'choosing an enclave to remove',
+  'frogs.advocates': 'choosing which enclaves score',
+  'frogs.fox-laborers': 'crafting in fox clearings',
+  'frogs.rabbit-laborers': 'crafting in rabbit clearings',
+  'frogs.mouse-laborers': 'crafting in mouse clearings',
 };
 export const deciding = (kind: string) => DECIDING[kind] ?? decidingWords(kind) ?? 'making a decision';
 

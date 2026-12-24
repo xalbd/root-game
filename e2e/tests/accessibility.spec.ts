@@ -9,6 +9,7 @@ import {
   startGameWithCorvids,
   startGameWithCouncil,
   startGameWithCult,
+  startGameWithDiaspora,
   startGameWithDuchy,
   startGameWithHundreds,
   startGameWithKeepers,
@@ -183,6 +184,20 @@ test('nor on the board of the Keepers, with relics in the forests', async ({ mee
   await expectAccessible(cats, 'table with the Keepers');
   await cats.openBoard('Kai');
   await expectAccessible(cats, 'details of the Keepers');
+});
+
+test('nor on the board of the Diaspora, with frogs in every pile', async ({ meet }) => {
+  test.setTimeout(150_000);
+  const { cats, frogs, players } = await startGameWithDiaspora(meet);
+  await expectAccessible(frogs, 'table, Diaspora, first turns');
+  for (let i = 0; i < 40; i++) {
+    const next = await whoDecides(players);
+    await change(players, () => choose(next));
+  }
+  await expectAccessible(frogs, 'table, Diaspora');
+  await expectAccessible(cats, 'table with the Diaspora');
+  await cats.openBoard('Fern');
+  await expectAccessible(cats, 'details of the Diaspora');
 });
 
 test('nor on the board of the Council, with assemblies on the map', async ({ meet }) => {

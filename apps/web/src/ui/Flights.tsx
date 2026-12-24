@@ -119,6 +119,7 @@ function placeOf(zone: Zone, you: Seat | null): Element | null {
   switch (zone.zone) {
     case 'deck':
     case 'available':
+    case 'pond':
       return find('data-zone', zone.zone);
     case 'discard':
       return find('data-zone', 'discard') ?? find('data-drop', DISCARD);

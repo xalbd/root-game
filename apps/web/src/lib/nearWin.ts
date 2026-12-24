@@ -1,5 +1,5 @@
 import type { PlayerView, SeatView } from '@root/engine';
-import { alliesOf, goalOf } from './goal.ts';
+import { alliesOf, dominanceNeeds, goalOf } from './goal.ts';
 import { count, type Names } from './names.ts';
 
 /** About as many points as a good turn brings late in a game. */
@@ -20,7 +20,7 @@ export function nearWin(seat: SeatView, view: PlayerView, names: Names): string 
   }
   const goal = goalOf(seat, view, names);
   if (!goal?.isMet) return null;
-  const what = victory.suit === 'bird' ? 'two opposite corners' : `three ${victory.suit} clearings`;
+  const what = dominanceNeeds(victory.suit);
   return isYou
     ? `You win at the start of your next Birdsong if you still rule ${what}${together}`
     : `${who} wins at the start of their next Birdsong if they still rule ${what}${together}`;
@@ -50,6 +50,6 @@ export function wayToWin(
       text: isYou ? 'You win next turn unless stopped' : 'Wins next turn unless stopped',
       isNear,
     };
-  const what = victory.suit === 'bird' ? 'two opposite corners' : `three ${victory.suit} clearings`;
+  const what = dominanceNeeds(victory.suit);
   return { text: isYou ? `Rule ${what} to win` : `Has to rule ${what} to win`, isNear };
 }

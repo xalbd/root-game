@@ -1,10 +1,10 @@
 import {
   type CardId,
+  type ClearingSuit,
   findCard,
   type HeldItem,
   type PlayerView,
   type SeatView,
-  type Suit,
 } from '@root/engine';
 import { useState } from 'react';
 import { factionUi } from '../factions/index.ts';
@@ -12,7 +12,7 @@ import type { PanelProps, ScoreRow } from '../factions/types.ts';
 import { type Picks, thingOf } from '../lib/choose.ts';
 import { seatSpot } from '../lib/drop.ts';
 import { alliesOf, goalOf } from '../lib/goal.ts';
-import { itemName, type Names, signed, suitName } from '../lib/names.ts';
+import { count, itemName, type Names, signed, suitName } from '../lib/names.ts';
 import { nearWin, wayToWin } from '../lib/nearWin.ts';
 import { pointsAt } from '../lib/pointedAt.ts';
 import { gesture, useRoom } from '../lib/store.ts';
@@ -299,6 +299,16 @@ export function SeatFacts({
         <Facts>
           <Fact label="Hand" title="Cards in hand" icon={<CardIcon />}>
             {seat.handCount}
+            {seat.frogsInHand !== undefined && seat.frogsInHand > 0 && (
+              <span
+                className="ml-1 inline-flex items-center gap-0.5 align-[0.05em] text-xs leading-4 font-semibold"
+                title={`${count(seat.frogsInHand, 'frog card')} among them. Their back is different, so everybody can tell.`}
+              >
+                <SuitIcon suit="frog" className="size-4" />
+                {seat.frogsInHand}
+                <span className="sr-only"> of them frog cards</span>
+              </span>
+            )}
             {shown > 0 && <span className="ml-1 text-xs font-semibold">+{shown} revealed</span>}
           </Fact>
           <Fact label="Rules" title="Clearings ruled" icon={<CrownIcon />}>
@@ -410,7 +420,7 @@ function Gain({ score }: { score: number }) {
   );
 }
 
-const SUITS: Suit[] = ['fox', 'rabbit', 'mouse'];
+const SUITS: ClearingSuit[] = ['fox', 'rabbit', 'mouse', 'frog'];
 export function Power({ crafting }: { crafting: SeatView['crafting'] }) {
   const some = SUITS.filter((suit) => (crafting[suit] ?? 0) > 0);
   if (some.length === 0) return <>none</>;

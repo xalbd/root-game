@@ -3,6 +3,7 @@ import { alliance } from './alliance/index.ts';
 import { corvid } from './corvid/index.ts';
 import { council } from './council/index.ts';
 import { cult } from './cult/index.ts';
+import { diaspora } from './diaspora/index.ts';
 import { duchy } from './duchy/index.ts';
 import { eyrie } from './eyrie/index.ts';
 import { hundreds } from './hundreds/index.ts';
@@ -29,6 +30,7 @@ const factions: FactionUi[] = [
   hundreds,
   keepers,
   council,
+  diaspora,
   ...practice,
 ];
 

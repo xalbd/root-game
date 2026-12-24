@@ -123,6 +123,8 @@ function candidates(o: Option): Element[] {
       ),
     ),
     ...inHand,
+    // On top of a pile beside the map.
+    ...all('[data-zone] button.board-piece-can, button.board-piece-can[data-zone]'),
     // Where one can begin.
     ...(isBegun ? [] : all('[data-board] button, [data-seat] button.board-piece-can')),
   ];

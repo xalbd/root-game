@@ -1,4 +1,4 @@
-import { CHARACTERS, MINISTER_IDS, MOOD_IDS, OFFERED_FACTIONS } from '@root/engine';
+import { allCards, CHARACTERS, MINISTER_IDS, MOOD_IDS, OFFERED_FACTIONS } from '@root/engine';
 import { expect, test } from 'vitest';
 import { LEADERS } from '../factions/eyrie/words.ts';
 import { factionUi } from '../factions/index.ts';
@@ -21,6 +21,11 @@ test('there is a picture of every card, quest, leader, character, minister, mood
       ...MINISTER_IDS,
       ...MOOD_IDS,
       'faithful-retainer',
+      'pond',
+      'back-frog',
+      ...allCards()
+        .filter((card) => card.suit === 'frog')
+        .map((card) => card.id),
     ].map(cardArt),
     ...(Object.keys(ITEMS_IN_TEXT) as (keyof typeof ITEMS_IN_TEXT)[]).map(itemArt),
     ...OFFERED_FACTIONS.flatMap((id) => [stripArt(id), headsArt(id), portraitArt(id)]),

@@ -30,6 +30,13 @@ const ACTIONS: Record<string, string> = {
   move: 'Move',
   battle: 'Battle',
   give: 'Give a card',
+  drawFromDeck: 'Draw from the deck',
+  drawFromPond: 'Draw from the Pond',
+  militia: 'Turn or place an enclave',
+  assimilate: 'Remove an enclave',
+  'advocate-fox': 'Fox clearings',
+  'advocate-rabbit': 'Rabbit clearings',
+  'advocate-mouse': 'Mouse clearings',
 };
 /** Crafted cards that can be used have an action of their own, such as "use:tax-collector-fox-1". */
 export const usedCard = (action: string): CardId | null => {
@@ -79,6 +86,8 @@ export function placeName(p: Place, names: Names): string {
       return `${names.seat(p.seat)}'s supply`;
     case 'deck':
       return 'the deck';
+    case 'pond':
+      return 'the Pond';
     case 'discard':
       return 'the discard pile';
     case 'available':

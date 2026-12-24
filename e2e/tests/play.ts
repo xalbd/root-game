@@ -134,6 +134,16 @@ export async function startGameWithCouncil(meet: Meet) {
   return { cats, birds, bats, players };
 }
 
+/** The Marquise and the Eyrie with Fern as the Lilypad Diaspora, who start in Rabbit 9. */
+export async function startGameWithDiaspora(meet: Meet) {
+  const factions = { Ann: 'Marquise de Cat', Bob: 'Eyrie Dynasties', Fern: 'Lilypad Diaspora' };
+  const { players } = await openRoom(meet, '/', factions);
+  const [cats, birds, frogs] = players as [Person, Person, Person];
+  await setUpSides(cats, birds, players);
+  await change(players, () => frogs.clearing('Rabbit 9').click());
+  return { cats, birds, frogs, players };
+}
+
 async function setUpSides(cats: Person, birds: Person, players: Person[]) {
   // The keep, then a building at a time. The last one is the only one left, so nobody asks which.
   for (const [place, building] of [['Fox 1'], ['Fox 1', 'Sawmill'], ['Mouse 5', 'Workshop'], ['Rabbit 4']]) {
@@ -195,7 +205,10 @@ const TASTE: [RegExp, number][] = [
   [/^Complete a quest/, 2],
   [/^Explore/, 3],
   [/^Spread sympathy/, 3],
+  [/^(Craft no more|Do no more|Rally or reconcile|Reconcile none)/, 20],
   [/^Craft/, 3],
+  [/^(Place a Peaceful enclave|Integrate|Rally)/, 3],
+  [/^(Reconcile|Provoke)/, 8],
   [/^Build/, 4],
   [/extra action/i, 5],
   [/^Overwork/, 6],
