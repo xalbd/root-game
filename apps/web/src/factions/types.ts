@@ -116,6 +116,8 @@ export interface FactionUi {
   secretPiles?: string[];
   /** The one that takes what everybody discards, in place of the discard pile. */
   discards?: string;
+  /** The one for cards that were only shown, and lie open until the Evening. */
+  reveals?: string;
   /** What happens to a card that goes into a pile, if it isn't simply added to it: "revealed Anvil (Fox)". */
   intoPile?: Record<string, { did: string; end: string }>;
   /** What the others can do with its board, by action: a name for it, and what it is good for. */
@@ -128,8 +130,8 @@ export interface FactionUi {
     words: Words,
     previous?: PublicEvent,
   ) => string | null;
-  /** Warriors kept on the faction board, such as officers. */
-  boxed?: { one: string; many: string };
+  /** Warriors kept on the faction board, such as officers. `gone` is for those that pay for something: "spent". */
+  boxed?: { one: string; many: string; gone?: string };
   /** Actions that are about another player and can still be taken back, so they need no second look. */
   undoable?: string[];
   /** The panel shows this faction's items, because they are more than crafted ones. */
