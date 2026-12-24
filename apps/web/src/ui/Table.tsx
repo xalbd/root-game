@@ -82,12 +82,17 @@ export function Table({ room, view: current }: { room: RoomState; view: PlayerVi
       ),
     [room.players, view.seats, view.mapId],
   );
+  /** Whose board beside the map says all it can. */
+  const [expanded, setExpanded] = useState<Seat | null>(null);
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.key !== 'Escape') return;
       if (useDetails.getState().open.length > 0) closeDetail();
       else if (useRoom.getState().lookingAt !== null) backToNow();
-      else gesture({ type: 'cancel' });
+      else {
+        gesture({ type: 'cancel' });
+        setExpanded(null);
+      }
     };
     addEventListener('keydown', onKey);
     return () => {
@@ -118,7 +123,7 @@ export function Table({ room, view: current }: { room: RoomState; view: PlayerVi
   const dock = useRef<HTMLElement>(null);
   const seatList = useRef<HTMLOListElement>(null);
   // Always the same for four players, instead of coming and going.
-  useTight(seatList, view.seats.length < 4);
+  useTight(seatList, view.seats.length < 4, expanded !== null);
   const column = useRef<HTMLDivElement>(null);
   useSqueeze(column);
   useKeepFocus(dock, `${decision?.id} ${draft.look} ${draft.steps.length} ${draft.amount}`);
@@ -344,7 +349,12 @@ export function Table({ room, view: current }: { room: RoomState; view: PlayerVi
         className="relative grid min-h-0 content-start gap-1.5 overflow-y-auto [grid-area:seats] lg:-m-0.5 lg:-mr-2 lg:gap-0.5 lg:p-0.5 lg:pr-2"
       >
         {others.map((s) => (
-          <SeatCard key={s.seat} {...seatProps(s)} />
+          <SeatCard
+            key={s.seat}
+            {...seatProps(s)}
+            isExpanded={expanded === s.seat}
+            onExpand={() => setExpanded(expanded === s.seat ? null : s.seat)}
+          />
         ))}
       </ol>
       <MapPanel

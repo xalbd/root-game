@@ -165,8 +165,19 @@ export class Person {
   /** What everyone can see about one player: their summary, or their own board. */
   seat(name: string) {
     return this.page.locator('[data-seat]').filter({
-      has: this.page.getByRole('button', { name: new RegExp(`^${name}( \\(you\\))? ?, open everything$`) }),
+      has: this.page.getByRole('button', {
+        name: new RegExp(`^${name}( \\(you\\))? ?, (open everything|read more)$`),
+      }),
     });
+  }
+
+  /** Your own, or another player's: that one says more beside the map first, and from there it is laid out whole. */
+  async openBoard(name: string) {
+    await this.seat(name)
+      .getByRole('button', { name: /(open everything|read more)$/ })
+      .click();
+    const whole = this.seat(name).getByRole('button', { name: 'Show the whole board' });
+    if (await whole.isVisible()) await whole.click();
   }
 
   /** Of everyone, whichever of them is first on the screen of this player. */

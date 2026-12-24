@@ -54,10 +54,7 @@ test('no known accessibility problem on any screen', async ({ meet }) => {
   await expectAccessible(rebels, 'table, Alliance');
 
   for (const name of ['Ann', 'Bob', 'Dot', 'Eve']) {
-    await cats
-      .seat(name)
-      .getByRole('button', { name: /open everything$/ })
-      .click();
+    await cats.openBoard(name);
     await expectAccessible(cats, `details of ${name}`);
   }
   // A hand that was shown to them has a "Close" too.

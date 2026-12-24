@@ -334,22 +334,79 @@ svg:not([data-in-forests]) > g > .forest-names {
   --text-base: calc(1rem * var(--tight, 1));
   --text-2xl: calc(1.5rem * var(--tight, 1));
 }
-/* What is only said where there is room for it. */
-.if-roomy {
+/* What is only said where there is room for it, or on request. */
+.if-roomy,
+.card-texts {
+  display: none;
+}
+[data-expanded] :is(.if-roomy, .card-texts) {
+  display: grid;
+}
+[data-expanded] [data-chip],
+[data-expanded] [data-only-cards] {
   display: none;
 }
 @media (width >= 64rem) {
-  [data-roomy] .if-roomy:not(.crafted-text) {
+  [data-roomy] .if-roomy,
+  [data-roomy="cards"] .card-texts {
     display: grid;
   }
-  [data-roomy="cards"] .crafted-list {
-    > :has(.crafted-text) {
-      flex-basis: 100%;
+  [data-roomy="cards"] [data-chip],
+  [data-roomy="cards"] [data-only-cards] {
+    display: none;
+  }
+  /* The expanded board takes the room there is, and then scrolls. */
+  [data-part="players"]:has(> [data-expanded]) {
+    display: flex;
+    flex-direction: column;
+  }
+  .seat-card {
+    flex-shrink: 0;
+  }
+  [data-expanded] {
+    display: flex;
+    flex-direction: column;
+    flex-shrink: 1;
+    min-height: 0;
+  }
+  [data-expanded] .seat-body {
+    min-height: 0;
+    align-content: start;
+    overflow-y: auto;
+  }
+}
+/* The others make room, but can still be compared. */
+[data-folded] .seat-body > :not([data-facts], [data-way]) {
+  display: none;
+}
+.seat-card {
+  cursor: pointer;
+}
+.expand-mark {
+  opacity: 0.7;
+}
+[data-expanded] .expand-mark {
+  transform: rotate(180deg);
+}
+/* Not while something is held, and not over what has a use of its own. */
+@media (hover: hover) {
+  :root:not(:has([data-holding])) .seat-card:hover:not(:has(button:not([aria-expanded]):hover)) {
+    outline: 2px solid #fff;
+    outline-offset: -1px;
+    box-shadow: 0 10px 18px #000b;
+    .expand-mark {
+      opacity: 1;
     }
-    .crafted-text {
-      display: block;
-      padding: 0.125rem 0.375rem 0.25rem;
-    }
+  }
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .seat-card {
+    transition:
+      translate 120ms,
+      box-shadow 120ms;
+  }
+  :root:not(:has([data-holding])) .seat-card:hover:not(:has(button:not([aria-expanded]):hover)) {
+    translate: 0 -2px;
   }
 }
 /* What the score above it says as well. */
