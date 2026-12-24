@@ -4,6 +4,7 @@ import type { Json, Location, Seat } from '../../core/types.ts';
 import { ruleAfter } from '../../rules/actions.ts';
 import { inClearing, movePieces } from '../../rules/pieces.ts';
 import { championAt, clearingsOf, mapOf, mayMove, waysOut, whatForbidsLeaving } from '../../rules/queries.ts';
+import { byFerry, ferriesFor, ferryTo, isFerried } from '../../rules/terrain.ts';
 import { CAPTAINS, type Captain, isCaptain } from './board.ts';
 import { actingAt, ownOf, skunksAt } from './state.ts';
 
@@ -33,7 +34,13 @@ function movesFrom(
   const skunks = skunksAt(g, seat, from);
   const led = captain ? 1 : 0;
   if (skunks + led === 0) return [];
-  return destinations(g, seat, from, ignoresRule).map((to): Option => {
+  const ferried =
+    from.at !== 'clearing'
+      ? []
+      : ignoresRule
+        ? ferryTo(g, from.clearing)
+        : ferriesFor(g, seat, from.clearing);
+  const go = (to: Location): Option => {
     const rule = rulers(g, seat, from, to, skunks + led).map((r) => ({
       ...r,
       from: Math.max(0, r.from - led),
@@ -49,7 +56,11 @@ function movesFrom(
       ...(skunks > 0 && { param: { type: 'count', min: 1 - led, max: skunks } }),
       ...(rule.length > 0 && { rule }),
     };
-  });
+  };
+  return [
+    ...destinations(g, seat, from, ignoresRule).map(go),
+    ...ferried.map((to) => byFerry(go(inClearing(to)))),
+  ];
 }
 const rulers = (g: Game, seat: Seat, from: Location, to: Location, most: number): RuleChange[] =>
   ruleAfter(g, seat, from, to, most).rule ?? [];
@@ -74,6 +85,7 @@ export function takeCaptainMove(c: Ctx, seat: Seat, o: Option, param: Json | und
       { seat, kind: 'warrior', count: Number(param ?? 0) },
       ...(captain ? [{ seat, kind: 'warrior' as const, name: captain, count: 1 }] : []),
     ],
+    ...isFerried(o),
   });
 }
 

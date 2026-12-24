@@ -1,7 +1,7 @@
 import { createRules } from '../../src/core/registry.ts';
 import { effects } from '../../src/effects/index.ts';
 import { factions as realFactions } from '../../src/factions/index.ts';
-import type { FactionId, GameState } from '../../src/index.ts';
+import { type FactionId, type GameState, STANDARD, type Table } from '../../src/index.ts';
 import { sharedFrames } from '../../src/rules/index.ts';
 import { newGame } from '../../src/rules/setup.ts';
 import { birds } from './birds.ts';
@@ -27,10 +27,5 @@ export const stubGame = (chosen: FactionId[], seed = 1): GameState =>
     version,
   );
 /** Play it by `realCardRules`. */
-export const autumnGame = (chosen: FactionId[], seed = 1): GameState =>
-  newGame(
-    realCardRules,
-    { map: 'autumn', deck: 'base', factions: chosen, targetScore: 30 },
-    [seed, 2, 3, 4],
-    version,
-  );
+export const autumnGame = (chosen: FactionId[], seed = 1, table: Table = STANDARD): GameState =>
+  newGame(realCardRules, { ...table, factions: chosen, targetScore: 30 }, [seed, 2, 3, 4], version);

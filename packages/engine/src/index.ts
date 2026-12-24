@@ -2,8 +2,9 @@
 export { decide } from './bot/index.ts';
 export { itemSupply } from './content/baseDeck.ts';
 export { adjacentForests, forestOutline } from './content/forests.ts';
-export { allCards, findCard, getCard, getMap } from './content/index.ts';
+export { allCards, findCard, getCard, getMap, MAPS } from './content/index.ts';
 export { findQuest, quests } from './content/quests.ts';
+export { mapFor } from './content/terrain.ts';
 export type * from './core/decisions.ts';
 export type * from './core/events.ts';
 export { evolve } from './core/evolve.ts';
@@ -91,7 +92,17 @@ export {
 } from './factions/riverfolk/index.ts';
 export { CHARACTERS, POINTS_FOR_AIDING_ALLY, STEPS } from './factions/vagabond/board.ts';
 export type { Character, Relationship, VagabondEvent, VagabondSummary } from './factions/vagabond/index.ts';
-export { clashIn, MAX_PLAYERS, MIN_PLAYERS, RULES_VERSION, rules, SCHEMA, setUp } from './game.ts';
+export {
+  clashIn,
+  MAX_PLAYERS,
+  MIN_PLAYERS,
+  RULES_VERSION,
+  rules,
+  SCHEMA,
+  STANDARD,
+  setUp,
+  type Table,
+} from './game.ts';
 export { reachCheck, reachOf } from './reach.ts';
 export { ASKED_ANYWAY, HAND_LIMIT } from './rules/cards.ts';
 export { newGame, type Setup } from './rules/setup.ts';

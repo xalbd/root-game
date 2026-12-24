@@ -1,12 +1,20 @@
 import type { CardId, CardInfo, ClearingId, MapInfo } from '../core/types.ts';
-import { autumn } from './autumn.ts';
 import { baseDeck } from './baseDeck.ts';
 import { frogCards } from './frogCards.ts';
+import { autumn } from './maps/autumn.ts';
+import { gorge } from './maps/gorge.ts';
+import { lake } from './maps/lake.ts';
+import { marsh } from './maps/marsh.ts';
+import { mountain } from './maps/mountain.ts';
+import { winter } from './maps/winter.ts';
 
-const maps: Record<string, MapInfo> = { [autumn.id]: autumn };
+/** In the order in which they are offered. */
+export const MAPS: readonly MapInfo[] = [autumn, winter, lake, mountain, marsh, gorge];
+const maps: Record<string, MapInfo> = Object.fromEntries(MAPS.map((m) => [m.id, m]));
 const decks: Record<string, CardInfo[]> = { base: baseDeck };
 const cards = new Map([...Object.values(decks).flat(), ...frogCards].map((c) => [c.id, c]));
 
+/** As it is printed. `mapFor` adds the markers on it. */
 export function getMap(id: string): MapInfo {
   const m = maps[id];
   if (!m) throw new Error(`unknown map ${id}`);

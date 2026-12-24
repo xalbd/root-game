@@ -65,7 +65,11 @@ export type GameEvent =
   /** `by` is there if it wasn't the owner who turned it. */
   | { type: 'tokenTurned'; seat: Seat; at: Location; from: string; to: string; by?: Seat }
   /** `actor` takes the move. The pieces' owner may differ, if the actor forces them along (Law 1.5.5). */
-  | { type: 'piecesMoved'; actor: Seat; from: Location; to: Location; pieces: MovedGroup[] }
+  | { type: 'piecesMoved'; actor: Seat; from: Location; to: Location; pieces: MovedGroup[]; ferry?: true }
+  /** Along with whoever took it, once a turn (Law 25.3.5). */
+  | { type: 'ferryMoved'; to: ClearingId; key: string }
+  /** Law 25.4.3. */
+  | { type: 'pathOpened'; seat: Seat; path: string; key: string }
   /** Everything removed at the same moment (Law 1.5.4). */
   | { type: 'piecesRemoved'; cause: RemovalCause; pieces: RemovedGroup[] }
   | { type: 'pawnPlaced'; seat: Seat; at: Location }

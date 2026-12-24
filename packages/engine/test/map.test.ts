@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'vitest';
-import { autumn as map } from '../src/content/autumn.ts';
 import { adjacentForests, forestOutline } from '../src/content/forests.ts';
+import { autumn as map } from '../src/content/maps/autumn.ts';
 
 type Point = { x: number; y: number };
 const at = (id: string): Point => {

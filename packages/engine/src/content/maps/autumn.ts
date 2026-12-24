@@ -1,4 +1,4 @@
-import type { MapInfo } from '../core/types.ts';
+import type { MapInfo } from '../../core/types.ts';
 
 /*
  * The Autumn map. Clearings, slots, ruins, paths, rivers and forests are transcribed from haunt-roll-fail

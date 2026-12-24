@@ -18,6 +18,8 @@ import {
   warriorsAt,
 } from './queries.ts';
 
+import { byFerry, ferriesFor, isFerried } from './terrain.ts';
+
 /*
  * Moving and battling, as options for any menu and as what happens when one is chosen. Pass `from` or `where` to
  * limit them to some clearings.
@@ -27,25 +29,33 @@ import {
 export function moveOptions(g: Game, seat: Seat, from?: (at: ClearingId) => boolean): Option[] {
   return first(g, seat, (h, self) => h.ownMoves?.options(g, self, from)) ?? plainMoves(g, seat, from);
 }
+/** A move to each clearing that this seat may go to from here, on foot or with the Ferry (Law 4.2, 25.3.5). */
+export const everyWay = (
+  g: Game,
+  seat: Seat,
+  from: ClearingId,
+  move: (to: ClearingId) => Option,
+): Option[] => [
+  ...adjacentTo(g, from, seat)
+    .filter((to) => mayMove(g, seat, from, to))
+    .map(move),
+  ...ferriesFor(g, seat, from).map((to) => byFerry(move(to))),
+];
 /** For any number of warriors, and nothing else. */
 export function plainMoves(g: Game, seat: Seat, from?: (at: ClearingId) => boolean): Option[] {
   return clearingsFor(g, seat)
     .filter((at) => warriorsAt(g, at, seat) > 0 && (!from || from(at)))
     .flatMap((origin) =>
-      adjacentTo(g, origin, seat)
-        .filter((to) => mayMove(g, seat, origin, to))
-        .map(
-          (to): Option => ({
-            id: `move:${origin}:${to}`,
-            action: 'move',
-            label: 'Move',
-            subject: { type: 'warrior', seat },
-            from: inClearing(origin),
-            to: inClearing(to),
-            param: { type: 'count', min: 1, max: warriorsAt(g, origin, seat) },
-            ...ruleAfter(g, seat, origin, to),
-          }),
-        ),
+      everyWay(g, seat, origin, (to) => ({
+        id: `move:${origin}:${to}`,
+        action: 'move',
+        label: 'Move',
+        subject: { type: 'warrior', seat },
+        from: inClearing(origin),
+        to: inClearing(to),
+        param: { type: 'count', min: 1, max: warriorsAt(g, origin, seat) },
+        ...ruleAfter(g, seat, origin, to),
+      })),
     );
 }
 
@@ -86,6 +96,7 @@ export function takeMove(c: Ctx, seat: Seat, o: Option, param: Json | undefined)
     from: o.from,
     to: o.to,
     pieces: [{ seat, kind: 'warrior', count: Number(param) }],
+    ...isFerried(o),
   });
 }
 

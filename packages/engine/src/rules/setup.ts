@@ -1,5 +1,6 @@
 import { itemSupply } from '../content/baseDeck.ts';
 import { getCard, getDeck, getMap } from '../content/index.ts';
+import { dealTerrain, mapFor } from '../content/terrain.ts';
 import type { Ctx, FrameHandler, Rules } from '../core/module.ts';
 import { seedRng, shuffled } from '../core/rng.ts';
 import type { FactionId, GameState, Item, ItemPiece, RngState } from '../core/types.ts';
@@ -33,7 +34,13 @@ export function newGame(
   const cards = getDeck(setup.deck).map((c) => c.id);
   // 5.1.3: no dominance cards with two players.
   const inPlay = cards.filter((id) => factions.length > 2 || getCard(id).kind !== 'dominance');
-  const [deck, rng] = shuffled(seedRng(seed), inPlay);
+  const [deck, afterDeck] = shuffled(seedRng(seed), inPlay);
+  let rng = afterDeck;
+  const terrain = dealTerrain(getMap(setup.map), (list) => {
+    const [mixed, next] = shuffled(rng, list);
+    rng = next;
+    return mixed;
+  });
   return {
     ...version,
     setup: { ...setup, factions: [...factions] },
@@ -56,7 +63,7 @@ export function newGame(
       own: m.initial(),
     })),
     board: Object.fromEntries([
-      ...getMap(setup.map).clearings.map((c) => [
+      ...mapFor(setup.map, terrain).clearings.map((c) => [
         c.id,
         { warriors: {}, buildings: [], tokens: [], ruin: c.ruin ? { items: [] } : null },
       ]),
@@ -64,6 +71,7 @@ export function newGame(
         own ? [[own.id, { warriors: {}, buildings: [], tokens: [], ruin: null }]] : [],
       ),
     ]),
+    ...(terrain && { terrain }),
     pawns: {},
     items: Object.entries(itemSupply).flatMap(([item, count]) => itemPieces(item as Item, count)),
     hands: factions.map(() => deck.splice(-STARTING_HAND)),

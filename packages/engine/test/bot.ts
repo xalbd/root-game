@@ -6,8 +6,8 @@ import {
   type CardId,
   type GameEvent,
   type GameState,
-  getMap,
   type Json,
+  mapFor,
   type Option,
   type Param,
   type Rules,
@@ -213,7 +213,7 @@ function checkCounts(rules: Rules, s: GameState, totals: Totals, events: GameEve
   if (have.toSorted().join() !== [...items].toSorted().join()) throw new Error('items appeared or vanished');
   for (const [at, c] of Object.entries(s.board)) {
     if (Object.values(c.warriors).some((n) => n <= 0)) throw new Error(`empty stack in ${at}`);
-    const slots = getMap(s.setup.map).clearings.find((x) => x.id === at)?.slots ?? 0;
+    const slots = mapFor(s.setup.map, s.terrain).clearings.find((x) => x.id === at)?.slots ?? 0;
     if (c.buildings.length + (c.ruin ? 1 : 0) > slots) throw new Error(`too many buildings in ${at}`);
   }
   if ([...s.discard, ...s.deck].some((id) => id.startsWith('dominance') && s.discard.includes(id))) {
@@ -224,7 +224,7 @@ function checkCounts(rules: Rules, s: GameState, totals: Totals, events: GameEve
 /** Every clearing is either offered or refused, and never both. */
 function checkRefusals(s: GameState) {
   const clearing = (p: Option['to']) => (p?.at === 'clearing' ? p.clearing : undefined);
-  const clearings = getMap(s.setup.map).clearings.map((c) => c.id);
+  const clearings = mapFor(s.setup.map, s.terrain).clearings.map((c) => c.id);
   for (const { refused = [], options, kind } of s.pending) {
     for (const [what, all] of Map.groupBy(refused, (r) => `${r.action} ${r.piece ?? ''}`)) {
       const [action, piece] = what.split(' ');

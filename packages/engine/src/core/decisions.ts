@@ -52,6 +52,8 @@ export interface Option {
   battle?: BattleForecast;
   /** Choosing this makes the player fall into turmoil (Law 7.7), so a client should warn first. */
   causesTurmoil?: true;
+  /** This move takes the Ferry (Law 25.3.5). */
+  ferry?: true;
   /** What else it will cost or set off, in whole sentences. Added to every option by the `foretells` hooks. */
   consequences?: string[];
 }

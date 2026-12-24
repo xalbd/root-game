@@ -96,6 +96,9 @@ test('random players finish every game, and nothing is lost, leaked or stuck on 
     // For two of the Vagabond's characters.
     'clearingScorched',
     'pileShuffled',
+    // For the maps of the expansions.
+    'ferryMoved',
+    'pathOpened',
   ];
   expect([...EVENTS].filter((e) => !events.has(e) && !rare.includes(e))).toEqual([]);
 }, 180_000);
@@ -120,11 +123,13 @@ const EVENTS = new Set(
     forestsFilled: 0,
     tokenTurned: 0,
     faction: 0,
+    ferryMoved: 0,
     gameWon: 0,
     handShown: 0,
     hitsCounted: 0,
     itemMoved: 0,
     itemsChanged: 0,
+    pathOpened: 0,
     pawnPlaced: 0,
     phaseStarted: 0,
     piecesMoved: 0,
