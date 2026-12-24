@@ -64,7 +64,7 @@ export function Destination({ view, names }: { view: PlayerView; names: Names })
             ))}
           </div>
         )}
-        <div className="grid max-w-80 gap-0.5 justify-self-center px-1 font-medium">
+        <div className="grid max-w-48 gap-0.5 justify-self-center font-medium text-balance">
           {goes && <p className="font-semibold">{goes}</p>}
           {(!amount || options.length > 1) &&
             meaningsOf(options, names, faction, value).map((text, i) => (
