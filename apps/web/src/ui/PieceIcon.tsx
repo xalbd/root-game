@@ -40,11 +40,7 @@ export function PieceShape({
       {outline({ fill, stroke: 'white', strokeWidth: size / (kind === 'building' ? 17 : 14) })}
       <g transform={`scale(${scale}) translate(-12 -12)`}>
         {typeof icon === 'object' ? (
-          <g transform="translate(12 12) scale(1.3) translate(-13.2 -11.2)">
-            {icon.map((part) => (
-              <path key={part.d} {...part} />
-            ))}
-          </g>
+          icon.map((part) => <path key={part.d} strokeLinejoin="round" {...part} />)
         ) : (
           <path d={icon} fill={`var(--color-on-tile-${color})`} fillRule="evenodd" />
         )}

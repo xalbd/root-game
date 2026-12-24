@@ -27,7 +27,7 @@ export function Lobby({ room }: { room: RoomState }) {
   return (
     <main
       className={`before-game mx-auto flex flex-col gap-3 p-4 lg:min-h-dvh lg:justify-center lg:gap-5 ${
-        isOpen ? 'max-w-xl lg:max-w-6xl lg:flex-row lg:items-start lg:pt-12' : 'max-w-xl'
+        isOpen ? 'max-w-xl lg:max-w-6xl xl:max-w-[88rem] lg:flex-row lg:items-start lg:pt-6' : 'max-w-xl'
       }`}
     >
       {/* One column on a phone, with the factions in the middle of it. */}
@@ -196,7 +196,7 @@ function Factions({ room }: { room: RoomState }) {
         <HowToPlayButton />
       </div>
       <HowToPlay factions={OFFERED_FACTIONS} />
-      <ul className="grid gap-3 lg:grid-cols-2 lg:gap-4">
+      <ul className="grid gap-3 lg:grid-cols-2 lg:gap-4 xl:grid-cols-3">
         {OFFERED_FACTIONS.map((id) => {
           const { name, intro } = factionUi(id);
           const owner = room.players.find((p) => p.faction === id);
@@ -210,14 +210,14 @@ function Factions({ room }: { room: RoomState }) {
               style={boardColor({ faction: id })}
             >
               <BoardTitle faction={id} name={name} as="h3" />
-              <div className="parchment grid grid-cols-[auto_minmax(0,1fr)] content-between gap-x-4 gap-y-3 rounded-sm p-4">
-                <Portrait faction={id} className="size-20 lg:size-28" />
+              <div className="parchment grid grid-cols-[auto_minmax(0,1fr)] content-between gap-x-3 gap-y-3 rounded-sm p-4 lg:p-3">
+                <Portrait faction={id} className="size-20 lg:size-24" />
                 <div>
-                  <p className="text-sm lg:text-base lg:leading-snug">{intro?.style}</p>
+                  <p className="text-sm lg:text-[0.9375rem] lg:leading-snug">{intro?.style}</p>
                   <p className="mt-2 text-sm font-semibold">{intro?.difficulty}</p>
                 </div>
                 <div className="col-span-2 flex min-h-9 items-center justify-end gap-3">
-                  <WoodenIcon faction={id} className="mr-auto size-10 lg:ml-9" />
+                  <WoodenIcon faction={id} className="mr-auto size-10 lg:ml-7" />
                   {owner && (
                     <p className="flex-1 text-sm font-medium">
                       {isMine ? 'You play this' : `${owner.name} plays this`}
