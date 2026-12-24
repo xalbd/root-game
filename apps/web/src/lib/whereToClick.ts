@@ -47,6 +47,8 @@ function placeOf(o: Option, view: PlayerView, names: Names): string {
   if (card) return `a card with a violet edge ${ownCards(card, view, names)}`;
   if (o.subject?.type === 'item' || o.costs?.some((c) => c.subject.type === 'item'))
     return 'an item with a violet edge on your board';
+  if (isPieceOnMap(o) && o.from?.at === 'forest')
+    return `a ${sortOf([o], names)} with a violet edge on the map`;
   // A pawn moves by a click on where it goes.
   const at = o.subject?.type === 'pawn' && o.to ? [o.to.at] : [o.from?.at, o.to?.at];
   if (at.includes('clearing')) return 'a clearing with a violet edge';
@@ -58,6 +60,12 @@ function placeOf(o: Option, view: PlayerView, names: Names): string {
 export function whereToClickNext(stage: Stage, view: PlayerView, names: Names): string {
   if (stage.at !== 'choose') return 'What you can choose has a violet edge.';
   const options = stage.choices.map((c) => c.options[0]);
+  const at = clearingOfThing(stage.known.to ?? '');
+  const sort = sortOf(options, names);
+  if (stage.facet !== 'to' && options.every(isPieceOnMap)) {
+    const isThere = options.every((o) => o.from?.at === 'clearing' && o.from.clearing === at);
+    return `Click a ${sort} with a violet edge ${at && isThere ? `in ${names.shortClearing(at)}` : 'on the map'}.`;
+  }
   const isIn = (kind: string) => options.every((o) => o[stage.facet === 'to' ? 'to' : 'from']?.at === kind);
   if (stage.facet === 'from' || stage.facet === 'to') {
     return `Click a ${isIn('clearing') ? 'clearing' : isIn('forest') ? 'forest' : 'clearing or forest'} with a violet edge.`;
@@ -65,10 +73,6 @@ export function whereToClickNext(stage: Stage, view: PlayerView, names: Names): 
   const [card] = options.map((o) =>
     o.subject?.type === 'card' ? o.subject.card : stage.facet === 'card' ? o.card : undefined,
   );
-  const at = clearingOfThing(stage.known.to ?? '');
-  const sort = sortOf(options, names);
-  if (at && options.every((o) => isPieceOnMap(o)))
-    return `Click a ${sort} with a violet edge in ${names.shortClearing(at)}.`;
   return card
     ? `Click a card with a violet edge ${ownCards(card, view, names)}.`
     : options.every((o) => o.to?.at === 'clearing') && !stage.known.to
@@ -141,6 +145,12 @@ function clickTo(options: Option[], view: PlayerView, where: string): string {
   return verb ? `To ${verb[0]?.toLowerCase()}${verb.slice(1)}, click ${where}.` : `Click ${where}.`;
 }
 
+/** Such as "relic". */
+function sortOfThing(thing: Thing, names: Names): string | undefined {
+  const [type, , name = '', seat] = thing.split(':');
+  return type === 'piece' ? factionUi(names.faction(Number(seat))).pieces[name]?.sort : undefined;
+}
+
 /** For as many of these things as are asked for, all of them on the table. */
 export function whereToClickThem(
   { kind }: Decision,
@@ -152,11 +162,17 @@ export function whereToClickThem(
   const places = things.map(({ thing }) => {
     const card = cardOfThing(thing);
     if (card) return ownCards(card, view, names);
-    if (clearingOfThing(thing)) return 'on the map';
+    if (clearingOfThing(thing) || thing.startsWith('piece:')) return 'on the map';
     return thing.startsWith('item:') || !kind.startsWith('battle.') ? 'on your board' : 'on the map';
   });
   const kinds = new Set(things.map(({ thing }) => thing.split(':')[0]));
   const noun = ['card', 'item', 'clearing', 'warrior'].find((kind) => kinds.size === 1 && kinds.has(kind));
-  const what = noun ? ` ${noun}${total === '1' ? '' : 's'}` : '';
+  const [sort, ...others] = new Set(things.map(({ thing }) => sortOfThing(thing, names)));
+  const what =
+    sort && others.length === 0
+      ? ` ${sort}${total === '1' ? '' : 's'}`
+      : noun
+        ? ` ${noun}${total === '1' ? '' : 's'}`
+        : '';
   return `Click ${total}${what} ${join([...new Set(places)])}.`;
 }

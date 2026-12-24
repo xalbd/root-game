@@ -30,6 +30,18 @@ export function evolve(rules: Rules, s: GameState, e: GameEvent): void {
       addPieces(s, e.at, e, e.count);
       trackChampion(rules, s, e, e.at);
       return;
+    case 'forestsFilled':
+      for (const { name, forest } of e.tokens) {
+        addToSupply(s, e.seat, name, -1);
+        addTokens(s, { at: 'forest', forest }, e.seat, name, 1);
+      }
+      return;
+    case 'tokenTurned':
+      addTokens(s, e.at, e.seat, e.from, -1);
+      addToSupply(s, e.seat, e.from, 1);
+      addToSupply(s, e.seat, e.to, -1);
+      addTokens(s, e.at, e.seat, e.to, 1);
+      return;
     case 'piecesMoved':
       movePieces(s, e);
       for (const p of e.pieces) if (p.kind === 'warrior') trackChampion(rules, s, p, clearingOf(e.to));
@@ -188,11 +200,19 @@ function addPieces(
 ) {
   if (p.kind === 'warrior') return addWarriors(s, at, p.seat, delta);
   const c = clearing(s, at);
-  const list = p.kind === 'building' ? c.buildings : c.tokens;
-  for (let i = 0; i < delta; i++) list.push({ seat: p.seat, name: p.name });
+  addTo(p.kind === 'building' ? c.buildings : c.tokens, p.seat, p.name, delta);
+}
+function addTokens(s: GameState, at: Location, seat: Seat, name: string, delta: number) {
+  if (at.at === 'clearing') return addTo(clearing(s, at.clearing).tokens, seat, name, delta);
+  s.forests ??= {};
+  s.forests[at.forest] ??= [];
+  addTo(s.forests[at.forest] as { seat: Seat; name: string }[], seat, name, delta);
+}
+function addTo(list: { seat: Seat; name: string }[], seat: Seat, name: string, delta: number) {
+  for (let i = 0; i < delta; i++) list.push({ seat, name });
   for (let i = 0; i < -delta; i++) {
-    const found = list.findLastIndex((x) => x.seat === p.seat && x.name === p.name);
-    if (found < 0) throw new Error(`there is no such ${p.name} in ${at}`);
+    const found = list.findLastIndex((x) => x.seat === seat && x.name === name);
+    if (found < 0) throw new Error(`there is no such ${name}`);
     list.splice(found, 1);
   }
 }
@@ -208,7 +228,10 @@ function addWarriors(s: GameState, at: ClearingId, seat: Seat, delta: number) {
 function movePieces(s: GameState, { from, to, pieces }: Extract<GameEvent, { type: 'piecesMoved' }>) {
   for (const p of pieces) {
     if (p.kind === 'pawn') s.pawns[p.seat] = to;
-    else {
+    else if (p.kind === 'token') {
+      addTokens(s, from, p.seat, p.name ?? '', -p.count);
+      addTokens(s, to, p.seat, p.name ?? '', p.count);
+    } else {
       addWarriors(s, clearingOf(from), p.seat, -p.count);
       addWarriors(s, clearingOf(to), p.seat, p.count);
     }

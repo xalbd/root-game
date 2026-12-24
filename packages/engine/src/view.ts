@@ -44,6 +44,7 @@ export function viewFor(s: GameState, viewer: Seat | null, rules: Rules = appRul
     ),
     clearings,
     ...(ownClearings.length > 0 && { ownClearings }),
+    ...(s.forests && { forests: forestsView(s.forests) }),
     pawns: { ...s.pawns },
     itemSupply: s.items.map(({ id, item }) => ({ id, item })),
     hand: viewer === null ? [] : [...handOf(g, viewer)],
@@ -68,6 +69,11 @@ export function viewFor(s: GameState, viewer: Seat | null, rules: Rules = appRul
     winners: [...s.winners],
   };
 }
+
+const forestsView = (forests: NonNullable<GameState['forests']>) =>
+  Object.fromEntries(
+    Object.entries(forests).map(([id, tokens]) => [id, tokens.map(({ seat, name }) => ({ seat, name }))]),
+  );
 
 function piecesAt(
   g: Game,
@@ -204,6 +210,8 @@ export function redactEvent(
     case 'phaseStarted':
     case 'startingClearing':
     case 'piecesPlaced':
+    case 'forestsFilled':
+    case 'tokenTurned':
     case 'piecesMoved':
     case 'piecesRemoved':
     case 'pawnPlaced':

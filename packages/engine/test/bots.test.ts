@@ -94,6 +94,14 @@ const HUNDREDS_TABLES: FactionId[][] = [
   ['cult', 'riverfolk', 'hundreds'],
   ['corvid', 'duchy', 'vagabond', 'hundreds'],
 ];
+const KEEPERS_TABLES: FactionId[][] = [
+  ['keepers', 'marquise'],
+  ['eyrie', 'keepers'],
+  ['mice', 'keepers', 'cats'],
+  ['keepers', 'alliance', 'vagabond'],
+  ['cult', 'riverfolk', 'keepers'],
+  ['hundreds', 'corvid', 'keepers', 'duchy'],
+];
 const GAMES = 10;
 const MAX_STEPS = 4000;
 
@@ -129,9 +137,8 @@ test('random players finish every game, and nothing is lost, leaked or stuck on 
     'turn.effect',
   ]);
   expect(kinds).toContain('cats.hospitals');
-  expect([...EVENTS].filter((e) => !events.has(e) && e !== 'battleJoined' && e !== 'warriorsKept')).toEqual(
-    [],
-  );
+  const rare = ['battleJoined', 'warriorsKept', 'forestsFilled', 'tokenTurned'];
+  expect([...EVENTS].filter((e) => !events.has(e) && !rare.includes(e))).toEqual([]);
 }, 60_000);
 
 /** Every type there is, or this won't compile. */
@@ -149,6 +156,8 @@ const EVENTS = new Set(
     craftersActivated: 0,
     deckShuffled: 0,
     diceRolled: 0,
+    forestsFilled: 0,
+    tokenTurned: 0,
     faction: 0,
     gameWon: 0,
     handShown: 0,
@@ -428,6 +437,38 @@ test('so do they with the Lord of the Hundreds', () => {
   for (const mood of MOOD_IDS) expect(seen).toContain(`mood ${mood}`);
   for (const x of ['Raze', 'Incite', 'Anoint', 'Looters', 'Lavish', 'Stubborn', 'Build', 'warlord lost'])
     expect(seen).toContain(x);
+}, 60_000);
+
+test('so do they with the Keepers in Iron', () => {
+  const kinds = new Set<string>();
+  const seen = new Set<string>();
+  for (const factions of KEEPERS_TABLES) {
+    for (let seed = 1; seed <= 4; seed++) {
+      const on = (_s: GameState, events: GameEvent[]) => {
+        for (const e of events) {
+          if (e.type === 'named') seen.add(e.name);
+          if (e.type === 'scored') seen.add(e.reason);
+          if (e.type === 'faction' && e.event.type === 'retainerMoved')
+            seen.add(e.event.to === null ? 'retainer lost' : 'retainer shifted');
+          if (e.type === 'piecesMoved' && e.pieces.some((p) => p.kind === 'token')) seen.add('relic moved');
+        }
+      };
+      const game = playBots(realCardRules, autumnGame(factions, seed), seed, MAX_STEPS, { on });
+      for (const k of game.kinds) kinds.add(k);
+    }
+  }
+  // A second relic in one go is too rare, and is tested in keepers.test.ts.
+  expect([...kinds].filter((k) => k.startsWith('keepers.') && k !== 'keepers.recover').toSorted()).toEqual([
+    'keepers.carry',
+    'keepers.corner',
+    'keepers.delve',
+    'keepers.edge',
+    'keepers.gather',
+    'keepers.trophy',
+  ]);
+  for (const x of ['Encamp', 'Decamp', 'Delve', 'Recover', 'Live Off the Land', 'Prized Trophies'])
+    expect(seen).toContain(x);
+  for (const x of ['retainer lost', 'retainer shifted', 'relic moved']) expect(seen).toContain(x);
 }, 60_000);
 
 test('so do players of the practice faction', () => {

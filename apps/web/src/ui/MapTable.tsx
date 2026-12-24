@@ -1,8 +1,8 @@
-import type { ClearingId, MapInfo, PlayerView } from '@root/engine';
+import type { ClearingId, MapInfo, PieceView, PlayerView } from '@root/engine';
 import type { ReactNode } from 'react';
 import { clearingNumber, type Names, upper, warriors } from '../lib/names.ts';
 import { championIn, pawnsAt } from './boardGeometry.ts';
-import { piecesOf, slotText } from './Clearing.tsx';
+import { grouped, piecesOf, slotText } from './Clearing.tsx';
 
 const numeric = new Intl.Collator('en', { numeric: true });
 /** The numbers of the clearings at the other end, for a list of paths or rivers. */
@@ -49,22 +49,27 @@ export function MapTable({ map, view, names }: { map: MapInfo; view: PlayerView;
       />
       <TextTable
         caption="Forests"
-        columns={['Forest', 'Between clearings', 'Pawns']}
+        columns={['Forest', 'Between clearings', 'Pieces']}
         rows={map.forests.map((f) => [
           f.id,
           f.clearings.map(clearingNumber).join(', '),
-          view.seats
-            .filter(({ seat }) => {
-              const at = view.pawns[seat];
-              return at?.at === 'forest' && at.forest === f.id;
-            })
-            .map(({ seat }) => names.seat(seat))
-            .join(', ') || '–',
+          [
+            ...view.seats
+              .filter(({ seat }) => {
+                const at = view.pawns[seat];
+                return at?.at === 'forest' && at.forest === f.id;
+              })
+              .map(({ seat }) => `${names.seat(seat)}'s pawn`),
+            ...tokensIn(view.forests?.[f.id] ?? [], names),
+          ].join(', ') || '–',
         ])}
       />
     </div>
   );
 }
+
+const tokensIn = (tokens: PieceView[], names: Names): string[] =>
+  grouped(tokens).map((t) => names.pieces({ ...t, kind: 'token' }));
 
 /** The first column names the row. */
 function TextTable({ caption, columns, rows }: { caption: string; columns: string[]; rows: ReactNode[][] }) {

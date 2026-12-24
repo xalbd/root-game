@@ -87,6 +87,14 @@ export function oppositeOf(g: Game, corner: ClearingId): ClearingId | null {
   return null;
 }
 
+/** Where factions start and land that need the map edge (Law 15.3.3, 15.4.1). */
+export const edgeOf = (g: Game): ClearingId[] => {
+  const { inner } = mapOf(g);
+  return clearingsOf(g).filter((at) => !inner.includes(at));
+};
+export const forestTokens = (g: Game, forest: ForestId): { seat: Seat; name: string }[] =>
+  g.s.forests?.[forest] ?? [];
+
 /** Law 2.4.1: a forest and the clearings that touch it. */
 export const forestsAt = (g: Game, clearing: ClearingId): ForestId[] =>
   mapOf(g)

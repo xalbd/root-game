@@ -51,7 +51,9 @@ export function isThingOnTable(thing: Thing, view: PlayerView): boolean {
 
 /** Whether the piece that an option is about already stands on the map, such as one that makes way for another. */
 export const isPieceOnMap = ({ subject, from }: Option) =>
-  subject?.type === 'piece' && subject.kind !== 'warrior' && from?.at === 'clearing';
+  subject?.type === 'piece' &&
+  subject.kind !== 'warrior' &&
+  (from?.at === 'clearing' || from?.at === 'forest');
 
 /** Whether it is about a token on the map, which is clicked itself (`ui/TokenAsked.tsx`). */
 export const isAskedOnMap = ({ subject, from, to }: Option) =>

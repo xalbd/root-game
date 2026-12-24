@@ -226,13 +226,18 @@ const Label = ({ text }: { text: string }) => (
   </span>
 );
 
-/** Ways out, such as declining. */
-export const Others = ({ options, names, onGesture }: Send & { options: Option[]; names: Names }) =>
+/** Ways out, such as declining. `isAside` when another button is what the player most likely wants. */
+export const Others = ({
+  options,
+  names,
+  isAside = false,
+  onGesture,
+}: Send & { options: Option[]; names: Names; isAside?: boolean }) =>
   options.map((o) => (
     <button
       key={o.id}
       type="button"
-      className={`btn ${o.causesTurmoil || o.action === 'back' ? '' : 'btn-main'}`}
+      className={`btn ${isAside || o.causesTurmoil || o.action === 'back' ? '' : 'btn-main'}`}
       onClick={() => onGesture({ type: 'pick', picks: { id: o.id } })}
     >
       <Label text={describeOption(o, names)} />
@@ -403,7 +408,7 @@ function SpreadChoice({
         >
           <Label text={describeOption(option, names)} />
         </button>
-        <Others options={others} names={names} onGesture={onGesture} />
+        <Others options={others} names={names} isAside={isEnough(stage)} onGesture={onGesture} />
         <p aria-live="polite" className="self-center text-sm">
           {progress(stage)}
         </p>

@@ -19,7 +19,7 @@ import { put, Scene, sceneRules } from './scene.ts';
 const TABLES: FactionId[][] = [
   ['marquise', 'eyrie', 'alliance', 'vagabond'],
   ['cult', 'riverfolk', 'duchy', 'corvid'],
-  ['hundreds', 'marquise'],
+  ['hundreds', 'keepers'],
 ];
 
 /** The position after this many random decisions. */

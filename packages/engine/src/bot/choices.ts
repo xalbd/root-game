@@ -30,7 +30,9 @@ export function anyParam(p: Param | undefined, pick: Pick): Json | undefined {
     case 'allocate': {
       const units = Object.entries(p.max).flatMap(([key, n]) => Array.from({ length: n }, () => key));
       const chosen: Record<string, number> = {};
-      for (let i = 0; i < p.total; i++) {
+      const min = p.min ?? p.total;
+      const size = min + (p.total > min ? pick(p.total - min + 1) : 0);
+      for (let i = 0; i < size; i++) {
         const key = units.splice(pick(units.length), 1)[0] as string;
         chosen[key] = (chosen[key] ?? 0) + 1;
       }

@@ -16,7 +16,8 @@ export type Param =
       keys?: ParamKeys;
       atMost?: { count: number; of: string[]; why?: string }[];
     }
-  | { type: 'allocate'; total: number; max: Record<string, number>; keys?: ParamKeys };
+  /** Exactly `total`, or any number from `min` to it. */
+  | { type: 'allocate'; total: number; min?: number; max: Record<string, number>; keys?: ParamKeys };
 /** What the keys of a subset or an allocation stand for, unless they are plain card or clearing ids. */
 export type ParamKeys = Record<string, Subject>;
 

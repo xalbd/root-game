@@ -5,7 +5,7 @@ import { championThing, clearingOfThing, type Thing, thingOf } from '../lib/choo
 import { foeSpot } from '../lib/drop.ts';
 import { type Place, SPOT } from './boardGeometry.ts';
 import { Swords } from './Swords.tsx';
-import { useCanFight, useDrop, useGrab, useIsLeaving, useWarriorsHeld } from './useDrag.ts';
+import { useCanFight, useDrop, useGrab, useHeldFrom, useIsLeaving, useWarriorsHeld } from './useDrag.ts';
 import { Pawn, Rim, WoodenShape } from './Wooden.tsx';
 
 /* Pieces on the map that can be dragged, or that others can be dragged onto. For use within an SVG, around 0,0. */
@@ -120,6 +120,34 @@ export function MovableWarriors({
   );
 }
 
+/** A stack of tokens of one kind that can be picked up, one at a time. */
+export function MovableToken({
+  thing,
+  at,
+  size,
+  children,
+}: {
+  thing: Thing;
+  at: Thing;
+  size: number;
+  children: ReactNode;
+}) {
+  const grab = useGrab(thing, at);
+  const isHeld = useHeldFrom(thing, at) > 0;
+  const can = 'data-grab' in grab;
+  return (
+    <g {...grab} opacity={isHeld ? 0.35 : undefined}>
+      {can && (
+        <g className="can-rim">
+          <circle r={size / 2 + 7} fill="var(--color-can)" />
+          <circle r={size / 2 + 3} fill="#fff" />
+        </g>
+      )}
+      {children}
+    </g>
+  );
+}
+
 /** Where the others stand from a champion, if they have no spot of their own. */
 export const asideOf = (lean: number) => lean * 19;
 
@@ -190,7 +218,15 @@ export function CrowdCount({
   return here > 1 && here > held ? <Count n={here - held} size={size} /> : null;
 }
 
-export const CountPill = ({ n, color = '#1c1c1c' }: { n: number; color?: string }) => (
+export const CountPill = ({
+  n,
+  color = '#1c1c1c',
+  ink = '#fff',
+}: {
+  n: number;
+  color?: string;
+  ink?: string;
+}) => (
   <>
     <rect
       x={n > 9 ? -16 : -12}
@@ -202,7 +238,7 @@ export const CountPill = ({ n, color = '#1c1c1c' }: { n: number; color?: string 
       stroke="#fff"
       strokeWidth={1.5}
     />
-    <text textAnchor="middle" dominantBaseline="central" fontSize={20} fontWeight={700} fill="#fff">
+    <text textAnchor="middle" dominantBaseline="central" fontSize={20} fontWeight={700} fill={ink}>
       {n}
     </text>
   </>

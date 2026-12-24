@@ -60,7 +60,10 @@ export function Board({
   const ref = useRef<SVGSVGElement>(null);
   const narrow = useIsNarrow(ref, NARROW);
   const layout = useMemo(() => layoutFor(map, narrow), [map, narrow]);
-  const scenery = useMemo(() => <Scenery map={map} layout={layout} />, [map, layout]);
+  const covered = Object.entries(view.forests ?? {})
+    .flatMap(([id, tokens]) => (tokens.length > 0 ? id : []))
+    .join('');
+  const scenery = useMemo(() => <Scenery {...{ map, layout, covered }} />, [map, layout, covered]);
   const forests = useMemo(
     () => map.forests.map((f) => ({ ...f, ground: `${line(forestGround(map, layout, f.id))}z` })),
     [map, layout],
@@ -173,7 +176,7 @@ export function Board({
         {deed && <DeedMoves {...{ deed, map, view, layout }} />}
         <Motions key={time} {...{ map, view, layout, log }} />
         {battleAt && <HitPieces {...{ view, names }} id={battleAt} at={layout.at(battleAt)} />}
-        <PickPieces {...{ view, names, layout }} />
+        <PickPieces {...{ view, names, layout }} forests={map.forests} />
         <MoveArrows {...{ map, layout }} />
         {arrow && (
           <g pointerEvents="none">
