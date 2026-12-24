@@ -23,10 +23,9 @@ const IN_TEXT: Record<Service, string> = { ...SERVICE_LABELS, card: 'a hand card
 
 /** What a buyer gets for it (Law 11.2.7). */
 export const SERVICE_EFFECTS: Record<Service, string> = {
-  card: 'take a card of your choice from their hand.',
-  boats: 'rivers are paths for you until the end of your turn.',
-  mercenaries:
-    'in Daylight and Evening, their warriors rule and battle for you as if they were yours, and share the hits.',
+  card: 'take any card from their hand.',
+  boats: 'rivers are paths for you this turn.',
+  mercenaries: 'from Daylight on, their warriors rule and battle for you, and share the hits.',
 };
 
 export function sentence(event: FactionEvent, { seat, player }: Words): string {
