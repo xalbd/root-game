@@ -1,4 +1,4 @@
-import type { Column, EyrieEvent, FactionEvent, Leader } from '@root/engine';
+import type { Column, EyrieEvent, EyrieSummary, FactionEvent, Leader } from '@root/engine';
 import type { Words } from '../types.ts';
 
 export const COLUMNS: Record<Column, string> = {
@@ -31,6 +31,29 @@ export const LEADERS: Record<Leader, { name: string; ability: string; viziers: [
     viziers: ['move', 'build'],
   },
 };
+
+const ORDERS: Record<Column, (where: string) => string> = {
+  recruit: (where) => `recruit at a roost in ${where}`,
+  move: (where) => `move from ${where}`,
+  battle: (where) => `battle in ${where}`,
+  build: (where) => `build a roost in ${where} you rule`,
+};
+
+/** Orders of later columns that can't be carried out as things stand, while there is time to do something about it. */
+export function doomedText({ decree, current }: EyrieSummary): string | null {
+  if (!current) return null;
+  const columns = Object.keys(ORDERS) as Column[];
+  const later = columns.slice(columns.indexOf(current) + 1);
+  const doomed = later.flatMap((column) => {
+    const suits = [...new Set(decree[column].filter((o) => o.stuck).map((o) => o.suit))];
+    // Where a suit has to become possible, so does any clearing.
+    const named = suits.filter((suit) => suit !== 'bird');
+    if (suits.length === 0) return [];
+    return ORDERS[column](named.length > 0 ? `a ${named.join(' or ')} clearing` : 'any clearing');
+  });
+  if (doomed.length === 0) return null;
+  return `Coming up, but not possible yet: ${doomed.join(', ')}. Prepare for it, or you fall into turmoil.`;
+}
 
 export function sentence(event: FactionEvent, { seat, card }: Words): string {
   const e = event as EyrieEvent;

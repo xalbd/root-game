@@ -5,7 +5,7 @@ import { EyrieBoard } from './Board.tsx';
 import { explains, parts } from './explains.ts';
 import { BRANCH, FIGURE, WOODEN } from './icons.ts';
 import { EyrieDetails, EyrieStrip } from './Panel.tsx';
-import { LEADERS, sentence } from './words.ts';
+import { doomedText, LEADERS, sentence } from './words.ts';
 
 const turmoilText = ({ turmoilCost: cost }: EyrieSummary) => {
   const points = cost === 0 ? 'no points' : cost === 1 ? '1 point' : `${cost} points`;
@@ -52,10 +52,12 @@ export const eyrie: FactionUi = {
     if (!option.causesTurmoil || option.action === 'turmoil') return null;
     return `This makes you fall into turmoil: ${turmoilText(summary as EyrieSummary)}`;
   },
-  meaning: ({ options }, { summary }) =>
-    options.some((o) => o.action === 'turmoil')
-      ? `${options.every((o) => o.action === 'turmoil') ? 'Turmoil' : 'If you fall into turmoil'}: ${turmoilText(summary as EyrieSummary)}`
-      : null,
+  meaning({ options, kind }, { summary }) {
+    const own = summary as EyrieSummary;
+    if (options.some((o) => o.action === 'turmoil'))
+      return `${options.every((o) => o.action === 'turmoil') ? 'Turmoil' : 'If you fall into turmoil'}: ${turmoilText(own)}`;
+    return kind === 'eyrie.decree' ? doomedText(own) : null;
+  },
   notable: (e) => (e.type === 'turmoil' ? 'Fell into turmoil' : null),
   sentence,
   abilities(summary) {
