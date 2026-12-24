@@ -19,6 +19,7 @@ import {
 } from '../lib/log.ts';
 import { makeNames } from '../lib/names.ts';
 import { nearWin } from '../lib/nearWin.ts';
+import { askedAs } from '../lib/prompt.ts';
 import { changesFor } from '../lib/recap.ts';
 import { backToNow, lookBack, playedLog, positionsIn } from '../lib/replay.ts';
 import { factionsOf } from '../lib/seats.ts';
@@ -154,7 +155,7 @@ export function Table({ room, view: current }: { room: RoomState; view: PlayerVi
   const isBegun = decision?.id === draft.decisionId && draft.steps.length > 0;
   const isChoosing = isBegun || (decision?.id === draft.decisionId && draft.look !== null);
   const whereTo = useWhereTo();
-  const asking = whereTo ?? (isBegun && title(stageOf(decision, draft), names, names.faction(decision.seat)));
+  const asking = whereTo ?? (isBegun && title(stageOf(decision, draft), names, askedAs(decision, names)));
   // Before anything is begun, whatever could be part of a choice. After that, or if the only choice is which ones, what fits.
   const isUseful = (thing: Thing) =>
     isBegun || marks.amounts.size > 0

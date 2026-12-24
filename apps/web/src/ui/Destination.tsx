@@ -6,6 +6,7 @@ import { clearingOfThing } from '../lib/choose.ts';
 import { useHeld } from '../lib/drag.ts';
 import { droppedOn } from '../lib/drop.ts';
 import { type Names, upper } from '../lib/names.ts';
+import { askedAs } from '../lib/prompt.ts';
 import { ruleAfter } from '../lib/ruleChange.ts';
 import { besidePlace } from './besidePlace.ts';
 import { CrownIcon } from './icons.tsx';
@@ -50,7 +51,7 @@ export function Destination({ view, names }: { view: PlayerView; names: Names })
   const led = isLed ? names.pieces({ ...subject, count: 1 }) : null;
   const goes = amount && (led ? withLeader(led, value, amount.max) : howMany(value, amount.max));
   const crowned = only && firstToRule(only, clearingOfThing(aim), decision.seat);
-  const faction = names.faction(decision.seat);
+  const faction = askedAs(decision, names);
   return (
     <>
       <output className="sr-only">{[goes, rule].filter(Boolean).join('. ')}</output>

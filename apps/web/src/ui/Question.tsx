@@ -18,7 +18,7 @@ import {
 import { firstTurnHint, setupHint } from '../lib/firstTurn.ts';
 import type { Names } from '../lib/names.ts';
 import { isAnsweredOnTheTable, isThingOnTable, offTable } from '../lib/onTable.ts';
-import { isOnlyNextStep, promptOf } from '../lib/prompt.ts';
+import { askedAs, isOnlyNextStep, promptOf } from '../lib/prompt.ts';
 import { clickOnBoard, whereToClick, whereToClickNext, whereToClickThem } from '../lib/whereToClick.ts';
 import { Others, StageBody, title } from './Actions.tsx';
 import { cardText } from './CardFace.tsx';
@@ -91,7 +91,7 @@ export function Question(props: Props) {
     !isOnTheirBoard(decision) &&
     !lead?.includes('“') &&
     !lead?.startsWith('To ')
-      ? possibleNow(decision, names.faction(decision.seat))
+      ? possibleNow(decision, askedAs(decision, names))
       : [];
   const help = !isBegun && hint && (
     <p className="text-sm">
@@ -111,7 +111,7 @@ export function Question(props: Props) {
         className={`text-base leading-snug font-semibold outline-none ${isAskedAbove ? 'lg:sr-only' : ''}`}
       >
         <WithPlaces
-          text={isBegun ? title(stage, names, names.faction(decision.seat)) : promptOf(decision, names)}
+          text={isBegun ? title(stage, names, askedAs(decision, names)) : promptOf(decision, names)}
         />
       </h3>
       {!hasNoChoice && leadLine}
@@ -245,7 +245,7 @@ function Rest({ stage, ...props }: Props & { stage: Stage }) {
   if (isAskedThere || isAnsweredOnTheTable(stage, view)) return null;
   if (stage.at !== 'spread' || !stage.spread.every((s) => isThingOnTable(s.thing, view)))
     return (
-      <StageBody {...{ stage, decision, names, warning, onGesture }} faction={names.faction(decision.seat)} />
+      <StageBody {...{ stage, decision, names, warning, onGesture }} faction={askedAs(decision, names)} />
     );
   const { option, left, param, others } = stage;
   return (

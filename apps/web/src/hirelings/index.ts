@@ -51,7 +51,10 @@ const LOOKS: Record<HirelingId, Look> = {
     color: 'green',
     figure: ALLIANCE,
     wooden: wood.REBEL,
-    more: { sentence: (e, { seat }) => (e.type === 'rolled' ? `The ${seat} die showed a ${e.suit}.` : null) },
+    more: {
+      actions: { revolt: 'Remove all enemies', place: 'Place a warrior' },
+      sentence: (e, { seat }) => (e.type === 'rolled' ? `The die of ${seat} showed a ${e.suit}.` : null),
+    },
   },
   expedition: {
     color: 'rose',

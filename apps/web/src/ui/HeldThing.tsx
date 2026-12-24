@@ -7,6 +7,7 @@ import { cardOfThing, clearingOfThing, type Thing } from '../lib/choose.ts';
 import { type Held, listenForDrags, RETURN_MS, useHeld } from '../lib/drag.ts';
 import { droppedOn } from '../lib/drop.ts';
 import type { Names } from '../lib/names.ts';
+import { askedAs } from '../lib/prompt.ts';
 import { ruleAfter } from '../lib/ruleChange.ts';
 import { factionAt } from '../lib/seats.ts';
 import { whyNotThere } from '../lib/whyNot.ts';
@@ -91,7 +92,7 @@ function Tag({ held, view, names }: { held: Held; view: PlayerView; names: Names
   const options = decision.options.filter((o) => ids.includes(o.id));
   const only = options.length === 1 ? options[0] : undefined;
   const rule = only && ruleAfter(only, held.amount?.value ?? 1, decision.seat, names);
-  const meanings = meaningsOf(options, names, names.faction(decision.seat), held.amount?.value);
+  const meanings = meaningsOf(options, names, askedAs(decision, names), held.amount?.value);
   return (
     <div
       aria-hidden="true"
