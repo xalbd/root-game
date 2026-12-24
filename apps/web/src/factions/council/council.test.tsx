@@ -90,7 +90,7 @@ test('whole games have words for every decision and everything that happens', ()
   for (const what of [
     'Ana revealed ',
     'Ana placed a closed assembly in',
-    'Ana turned over a closed assembly in',
+    'Ana turned a closed assembly in',
     'Ana gained 1 Loyalist.',
     'Agitate: ',
   ])

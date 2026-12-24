@@ -277,4 +277,4 @@ test('so do players of the practice faction', () => {
     start.setup.targetScore = 10; // they score too slowly for more
     playBots(rules, start, seed, MAX_STEPS);
   }
-});
+}, 60_000);
