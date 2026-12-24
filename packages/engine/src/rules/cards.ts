@@ -2,7 +2,7 @@ import { getCard } from '../content/index.ts';
 import type { Option, Place } from '../core/decisions.ts';
 import type { Ctx, FrameHandler, Game } from '../core/module.ts';
 import type { CardId, CardSuit, Json, Seat, Zone } from '../core/types.ts';
-import { factionOf } from './hooks.ts';
+import { factionOf, first } from './hooks.ts';
 import { frogHelper, handOf, isOfSuit } from './queries.ts';
 
 export const HAND_LIMIT = 5;
@@ -20,6 +20,13 @@ export function drawInto(c: Ctx, to: Zone): CardId | null {
  */
 export function drawCards(c: Ctx, seat: Seat, count = 1, to: Zone = { zone: 'hand', seat }) {
   if (count <= 0) return;
+  const other =
+    to.zone === 'hand' && first(c, seat, (h, self) => h.insteadOfDrawing?.(c, self, count) ?? undefined);
+  if (other) return c.push(other.kind, other.step, other.data);
+  drawAnyway(c, seat, count, to);
+}
+/** Without asking whether something else is done instead. */
+export function drawAnyway(c: Ctx, seat: Seat, count = 1, to: Zone = { zone: 'hand', seat }) {
   if (c.s.pond?.length) return c.push('draw', 'ask', { seat, count, to } satisfies Draw);
   for (let i = 0; i < count; i++) drawInto(c, to);
 }
@@ -30,7 +37,7 @@ export const drawFrame: FrameHandler = {
     const top = c.s.pond?.at(-1);
     if (top === undefined) {
       c.pop();
-      return drawCards(c, seat, count, to);
+      return drawAnyway(c, seat, count, to);
     }
     const first = count > 1 ? `the first of your ${count} cards` : 'your card';
     c.ask({
@@ -73,6 +80,13 @@ export const drawFrame: FrameHandler = {
  */
 export function discard(c: Ctx, seat: Seat, card: CardId, from: Zone = { zone: 'hand', seat }) {
   c.emit({ type: 'cardMoved', card, from, to: { zone: 'discard' } });
+  if (from.zone === 'play') leavePlay(c, from.seat, card);
+}
+
+/** Call it after a card has gone from the play area. */
+function leavePlay(c: Ctx, seat: Seat, card: CardId) {
+  const info = getCard(card);
+  if (info.kind === 'effect') c.rules.effects[info.effect]?.leave?.(c, seat);
 }
 
 /** Whether a frog card is only good for these suits thanks to another card, which `spend` and `reveal` then discard. */

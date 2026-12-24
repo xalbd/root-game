@@ -20,6 +20,8 @@ export type RemovedGroup = PieceGroup & {
   at: ClearingId;
   /** Whoever removed it, who scores for it (Law 3.2.1). */
   by: Seat;
+  /** Another piece takes its place at once (Law 21.23). */
+  replaced?: true;
   /** It doesn't turn a relationship hostile (Law 26.11.2). */
   forgiven?: true;
 };

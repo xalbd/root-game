@@ -11,13 +11,19 @@ const DEFER: Option = { id: 'defer', action: 'defer', label: 'Let the defender g
 /** Law 26.5.2. */
 const helpers = (c: Ctx, b: Battle, seat: Seat): Option[] =>
   seat === b.defender
-    ? enlistable(c, b).map(({ seat: target, label, count }) => ({
-        id: `enlist:${target}`,
-        action: 'enlist',
-        label,
-        target,
-        note: `at most ${maxRolled(c, { ...b, enlisted: { seat: target, count } }, 'defender')} rolled hits`,
-      }))
+    ? enlistable(c, b).map(({ seat: target, label, count }) => {
+        const most = maxRolled(c, { ...b, enlisted: { seat: target, count } }, 'defender');
+        const helps = most > maxRolled(c, b, 'defender');
+        return {
+          id: `enlist:${target}`,
+          action: 'enlist',
+          label,
+          target,
+          note: helps
+            ? `they score 1 point, you roll up to ${most}`
+            : 'they score 1 point, you roll no more hits',
+        };
+      })
     : [];
 
 function optionsFor(c: Ctx, b: Battle, seat: Seat, when: When): Option[] {

@@ -102,6 +102,7 @@ export function CaptainChoice({ seat, options }: { seat: SeatView; options: Opti
           const { name, items } = CAPTAINS[id];
           return (
             <SmallChoice
+              top="49%"
               key={id}
               {...{ option, name, items }}
               card={captainCard(id)}

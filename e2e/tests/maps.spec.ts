@@ -5,7 +5,7 @@ import { change, openRoom, untilActing } from './play.ts';
 test('on the Mountain, a card opens a closed path for everybody', async ({ meet }) => {
   test.setTimeout(150_000);
   const factions = { Ann: 'Marquise de Cat', Bob: 'Eyrie Dynasties' };
-  const { players } = await openRoom(meet, '/', factions, 'Mountain');
+  const { players } = await openRoom(meet, '/', factions, { map: 'Mountain' });
   const [cats, birds] = players as [Person, Person];
   for (const p of players) await expect(p.map.locator('[data-closed-path]')).toHaveCount(6);
   await expect(birds.map.locator('[data-landmark=tower]')).toBeVisible();

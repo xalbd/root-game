@@ -7,10 +7,12 @@ export {
   cardOptions,
   discard,
   drawAndDiscard,
+  drawAnyway,
   drawCards,
   drawInto,
   giveCard,
   showHand,
+  spend,
   subjectCard,
   takeRandomCard,
 } from './rules/cards.ts';

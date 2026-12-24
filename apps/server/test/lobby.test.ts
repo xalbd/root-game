@@ -269,7 +269,7 @@ test('nobody can be removed once the game has started', async () => {
   expect((await tab.error()).error).toBe('already-started');
 });
 
-test('any player can choose the map, which is kept and played on', async () => {
+test('any player can choose the map and the deck, which are kept and played with', async () => {
   const code = await createRoom();
   const watcher = await Tab.enter(code);
   expect(watcher.latest.map).toBe('autumn');
@@ -289,13 +289,17 @@ test('any player can choose the map, which is kept and played on', async () => {
   expect(await watcher.error()).toMatchObject({ error: 'not-a-player' });
   bob.send({ type: 'chooseMap', map: 'marsh' });
   await watcher.state((s) => s.map === 'marsh');
+  bob.send({ type: 'chooseDeck', deck: 'tarot' });
+  expect(await bob.error()).toMatchObject({ detail: 'no-such-deck' });
+  bob.send({ type: 'chooseDeck', deck: 'exiles' });
+  await watcher.state((s) => s.deckId === 'exiles');
   await evictDurableObject(stubOf(code));
-  expect((await Tab.enter(code)).latest.map).toBe('marsh');
+  expect((await Tab.enter(code)).latest).toMatchObject({ map: 'marsh', deckId: 'exiles' });
 
   await ann.state((s) => s.players.every((p) => p.faction !== null));
   ann.send({ type: 'start' });
-  const { view, map } = await ann.state((s) => s.status === 'playing');
-  expect(map).toBe('marsh');
+  const { view, map, deckId } = await ann.state((s) => s.status === 'playing');
+  expect([map, deckId]).toEqual(['marsh', 'exiles']);
   expect(view).toMatchObject({
     mapId: 'marsh',
     terrain: { flooded: [expect.any(String), expect.any(String), expect.any(String)] },

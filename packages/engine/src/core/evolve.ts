@@ -95,7 +95,13 @@ export function evolve(rules: Rules, s: GameState, e: GameEvent): void {
     case 'warriorsKept': {
       const move = (box: string | null, count: number) => {
         if (box === null) return addToSupply(s, e.owner, 'warrior', count);
-        const kept = seatState(s, e.seat).boxes?.[box];
+        const st = seatState(s, e.seat);
+        // A crafted card can hold warriors on any board.
+        if (count > 0) {
+          st.boxes ??= {};
+          st.boxes[box] ??= {};
+        }
+        const kept = st.boxes?.[box];
         if (!kept) throw new Error(`seat ${e.seat} has no box ${box}`);
         const left = (kept[e.owner] ?? 0) + count;
         if (left < 0) throw new Error(`there are no such warriors in ${box}`);

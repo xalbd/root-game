@@ -1,3 +1,4 @@
+import { getCard } from '../../content/index.ts';
 import type { Option } from '../../core/decisions.ts';
 import type { Ctx, FrameHandler, Game } from '../../core/module.ts';
 import type { CardId, Item, Seat } from '../../core/types.ts';
@@ -110,7 +111,7 @@ export const coerce: FrameHandler = {
       seat,
       kind: 'vagabond.coerce',
       lawRef: LAW,
-      prompt: 'Your card counts as exhausting any item. What do you do with it? You lose 1 point afterwards.',
+      prompt: `${getCard((f.data as Coerced).card).name} counts as exhausting any item. What do you do with it? You lose 1 point afterwards.`,
       options: [
         ...choicesWith(c, seat, (f.data as Coerced).card),
         { id: 'back', action: 'back', label: 'Do something else' },

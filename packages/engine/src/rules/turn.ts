@@ -1,7 +1,7 @@
 import type { Ctx, FrameHandler } from '../core/module.ts';
 import type { Frame, Phase } from '../core/types.ts';
 import { checkDominance } from './dominance.ts';
-import { allSources, factionOf } from './hooks.ts';
+import { allSources, factionOf, sourcesOf } from './hooks.ts';
 import { offerEffects } from './phaseActions.ts';
 import { scorePass } from './terrain.ts';
 import { runTriggers } from './triggers.ts';
@@ -45,6 +45,13 @@ export const turn: FrameHandler = {
         if ((offers === 'both' || offers === 'end') && c.version > since) offerEffects(c, 'end', true);
         return;
       case 'next': {
+        const last = sourcesOf(c, seat).flatMap(
+          ({ hooks, self }) => hooks.onPhaseEnd?.(c, self, phase) ?? [],
+        );
+        c.goto('over');
+        return runTriggers(c, last, null);
+      }
+      case 'over': {
         const next = PHASES[PHASES.indexOf(phase) + 1];
         if (!next) {
           scorePass(c, seat);
@@ -69,5 +76,5 @@ export function endPhase(c: Ctx) {
   const frame = c.s.stack[i];
   if (!frame) throw new Error('no turn is in progress');
   c.s.stack.splice(i + 1);
-  frame.step = 'next';
+  frame.step = 'over';
 }

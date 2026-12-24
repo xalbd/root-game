@@ -14,6 +14,7 @@ import { seatSpot } from '../lib/drop.ts';
 import { alliesOf, goalOf } from '../lib/goal.ts';
 import { count, itemName, type Names, signed, suitName } from '../lib/names.ts';
 import { nearWin, wayToWin } from '../lib/nearWin.ts';
+import { countOn } from '../lib/onCards.ts';
 import { pointsAt } from '../lib/pointedAt.ts';
 import { gesture, useRoom } from '../lib/store.ts';
 import { LaurelIcon } from './board/Laurel.tsx';
@@ -460,21 +461,27 @@ export function Power({ crafting }: { crafting: SeatView['crafting'] }) {
   );
 }
 
-function Crafted({ seat: { faction, items: held, play }, onCard }: Pick<SeatProps, 'seat' | 'onCard'>) {
+function Crafted({ seat, onCard }: Pick<SeatProps, 'seat' | 'onCard'>) {
+  const { faction, items: held, play, boxes } = seat;
   const { usesItems } = factionUi(faction);
   const items = usesItems ? [] : held;
   if (usesItems && held.length > 0) {
-    return <>{play.length > 0 && <CraftedList items={[]} play={play} onCard={onCard} />}</>;
+    return <>{play.length > 0 && <CraftedList items={[]} {...{ play, boxes, onCard }} />}</>;
   }
   if (items.length + play.length === 0) return null;
-  return <CraftedList {...{ items, play, onCard }} />;
+  return <CraftedList {...{ items, play, boxes, onCard }} />;
 }
 
 /** From this many items on, they are drawn smaller. */
 const MANY = 7;
 
 /** The same items lie on each other. Names are whole while there is room, because they say what a player can do. */
-function CraftedList({ items, play, onCard }: Pick<SeatView, 'items' | 'play'> & Pick<SeatProps, 'onCard'>) {
+function CraftedList({
+  items,
+  play,
+  boxes,
+  onCard,
+}: Pick<SeatView, 'items' | 'play' | 'boxes'> & Pick<SeatProps, 'onCard'>) {
   const sorted = items.toSorted((a, b) => a.item.localeCompare(b.item));
   const size = items.length < MANY ? 'size-5.5' : 'size-5';
   return (
@@ -484,19 +491,19 @@ function CraftedList({ items, play, onCard }: Pick<SeatView, 'items' | 'play'> &
       data-many={play.length + new Set(items.map((i) => i.item)).size / 2 > 4 || undefined}
       className="crafted-list relative z-20 flex max-w-full flex-wrap items-center gap-x-1 gap-y-0.5"
     >
-      {sorted.map(({ id, item }, i) => (
+      {sorted.map(({ id, item, exhausted }, i) => (
         <li
           key={id}
           data-item={id}
           title={itemName(item)}
           className={`shrink-0 ${sorted[i - 1]?.item === item ? '-ml-3.5' : ''}`}
         >
-          <TakeableItem id={id} item={item} size={size} />
+          <TakeableItem id={id} item={item} size={`${size} ${exhausted ? 'item-down' : ''}`} />
         </li>
       ))}
       {play.map((card) => (
         <li key={card} data-chip="" className="min-w-7">
-          <CardChip card={card} onOpen={onCard} />
+          <CardChip card={card} onOpen={onCard} holds={countOn({ boxes }, card)} />
         </li>
       ))}
     </ul>

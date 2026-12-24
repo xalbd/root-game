@@ -1,4 +1,4 @@
-import type { Option } from '../../core/decisions.ts';
+import { type Option, playerIn } from '../../core/decisions.ts';
 import type { FrameHandler, Game } from '../../core/module.ts';
 import type { Seat } from '../../core/types.ts';
 import { battleOptions, startBattle } from '../../rules/actions.ts';
@@ -142,7 +142,7 @@ export const instigated: FrameHandler = {
       seat,
       kind: 'vagabond.instigate',
       lawRef: '26.4.2',
-      prompt: attacker === seat ? 'Whom do you attack?' : 'Whom does the player you chose have to attack?',
+      prompt: attacker === seat ? 'Whom do you attack?' : `Whom does ${playerIn(attacker)} have to attack?`,
       options: [
         ...fightsHere(c, seat, attacker).map(({ battle, ...o }) =>
           attacker === seat || !battle
@@ -246,10 +246,10 @@ const duel: TurnAction = {
     if (!loser) throw new Error(`${o.id} hits nobody`);
     const ids = paidItems(readyItems(c, seat), 1, param);
     c.emit({ type: 'named', seat, name: 'Duel' });
+    removePieces(c, 'effect', [{ ...loser, count: 1, at: here, by: seat, forgiven: true }]);
     exhaust(c, seat, ids);
     c.emit({ type: 'itemsChanged', seat, ids, damaged: true });
     drawCards(c, seat, 1);
-    removePieces(c, 'effect', [{ ...loser, count: 1, at: here, by: seat, forgiven: true }]);
   },
 };
 

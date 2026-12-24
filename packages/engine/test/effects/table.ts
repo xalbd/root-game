@@ -7,14 +7,23 @@ import type { StubFaction } from '../stubs/index.ts';
 /** Scenes with the real cards, on the Autumn map. */
 
 type Arrange = (s: GameState) => void;
-export const scene = (factions: StubFaction[], arrange: Arrange, run?: (c: Ctx) => void) =>
-  new Scene(factions, arrange, run, autumnWorld);
+export const scene = (
+  factions: StubFaction[],
+  arrange: Arrange,
+  run?: (c: Ctx) => void,
+  world = autumnWorld,
+) => new Scene(factions, arrange, run, world);
 /** Whole turns, from the start of the first one. */
-export const playing = (factions: StubFaction[], arrange: Arrange) =>
-  scene(factions, (s) => {
-    arrange(s);
-    s.stack = [{ id: 0, kind: 'turn', step: 'begin', data: startOfGame }];
-  });
+export const playing = (factions: StubFaction[], arrange: Arrange, world = autumnWorld) =>
+  scene(
+    factions,
+    (s) => {
+      arrange(s);
+      s.stack = [{ id: 0, kind: 'turn', step: 'begin', data: startOfGame }];
+    },
+    undefined,
+    world,
+  );
 
 export const craft =
   (card: string, seat = 0) =>

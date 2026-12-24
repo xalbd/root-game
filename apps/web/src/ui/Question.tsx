@@ -108,7 +108,9 @@ export function Question(props: Props) {
         data-asked-above=""
         className={`text-base leading-snug font-semibold outline-none ${isAskedAbove ? 'lg:sr-only' : ''}`}
       >
-        <WithPlaces text={isBegun ? title(stage, names, names.faction(decision.seat)) : promptOf(decision)} />
+        <WithPlaces
+          text={isBegun ? title(stage, names, names.faction(decision.seat)) : promptOf(decision, names)}
+        />
       </h3>
       {!hasNoChoice && leadLine}
       {possible.length > 0 && (
@@ -119,10 +121,11 @@ export function Question(props: Props) {
       <Mistake {...{ decision, draft, names }} isElsewhere={isDeadEnd} />
       {isDeadEnd && (
         <p className="text-sm">
-          <WithPlaces text={promptOf(decision)} />
+          <WithPlaces text={promptOf(decision, names)} />
         </p>
       )}
       {(!isBegun || isDeadEnd) && <Effects decision={decision} />}
+      {!isBegun && <ItemEffects decision={decision} />}
       {!isBegun && <OnTheirBoard decision={decision} />}
       {them === null && help}
       {/* With nothing to choose, why comes first. */}
@@ -183,6 +186,20 @@ function Effects({ decision: { kind, options } }: Pick<Props, 'decision'>) {
     );
   });
 }
+
+/** What an item does in a battle, such as "Swift Strike: deal an extra hit". On the board only the item is lit. */
+const ItemEffects = ({ decision: { kind, options } }: Pick<Props, 'decision'>) =>
+  kind === 'battle.effect' &&
+  options
+    .filter((o) => o.costs?.some((c) => c.subject.type === 'item'))
+    .map((o) => {
+      const [name, text] = o.label.split(': ');
+      return (
+        <p key={o.id} className="text-sm">
+          <strong className="font-semibold">{name}:</strong> {text}
+        </p>
+      );
+    });
 
 /** What has no place on the table. */
 function listedFor(decision: Decision, view: PlayerView): Option[] {

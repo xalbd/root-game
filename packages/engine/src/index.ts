@@ -2,10 +2,11 @@
 export { decide } from './bot/index.ts';
 export { itemSupply } from './content/baseDeck.ts';
 export { adjacentForests, forestOutline } from './content/forests.ts';
-export { allCards, findCard, getCard, getMap, MAPS } from './content/index.ts';
+export { allCards, DECKS, findCard, getCard, getDeck, getMap, MAPS } from './content/index.ts';
 export { findQuest, quests } from './content/quests.ts';
 export { mapFor } from './content/terrain.ts';
 export type * from './core/decisions.ts';
+export { namePlayers } from './core/decisions.ts';
 export type * from './core/events.ts';
 export { evolve } from './core/evolve.ts';
 export type * from './core/module.ts';

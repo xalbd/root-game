@@ -73,12 +73,21 @@ export function adjacentTo(g: Game, clearing: ClearingId, who?: Seat): ClearingI
   const own = who === undefined ? undefined : factionOf(g, who).ownClearing;
   if (own && who !== undefined && clearing === own.id) return own.nextTo(g, who);
   const next = linkedTo(paths, clearing);
+  if (who !== undefined) next.push(...linkedByCrafters(g, who, clearing));
   if (own && who !== undefined && own.nextTo(g, who).includes(clearing)) next.push(own.id);
-  if (who === undefined || !hasRivers(g, who)) return next;
+  if (who === undefined || !hasRivers(g, who)) return [...new Set(next)];
   return [...new Set([...next, ...linkedTo(rivers, clearing)])];
 }
 const linkedTo = (links: [ClearingId, ClearingId][], clearing: ClearingId): ClearingId[] =>
   links.flatMap(([a, b]) => (a === clearing ? [b] : b === clearing ? [a] : []));
+/** By a crafted card, Tunnels. */
+function linkedByCrafters(g: Game, who: Seat, clearing: ClearingId): ClearingId[] {
+  if (!some(g, who, (h) => h.linksCrafters)) return [];
+  const linked = factionOf(g, who)
+    .crafters(g, who)
+    .flatMap((x) => x.at ?? []);
+  return linked.includes(clearing) ? linked.filter((at) => at !== clearing) : [];
+}
 /** Whether rivers are paths for this seat now. */
 export const hasRivers = (g: Game, who: Seat): boolean =>
   allSources(g).some(({ hooks, self }) => hooks.makesRiversPaths?.(g, self, who));
@@ -248,7 +257,9 @@ export function rulerOf(g: Game, clearing: ClearingId, more?: { seat: Seat; coun
   let tied: Seat[] = [];
   for (const seat of g.s.seats.keys()) {
     const extra = more?.seat === seat ? more.count : 0;
-    const n = (warriors.get(seat) ?? 0) + buildingsAt(g, clearing, seat) + extra;
+    const each = first(g, seat, (h) => h.tokensRule) ?? 0;
+    const tokens = each > 0 ? each * tokensAt(g, clearing, seat) : 0;
+    const n = (warriors.get(seat) ?? 0) + buildingsAt(g, clearing, seat) + tokens + extra;
     if (n === 0 || n < most) continue;
     tied = n === most ? [...tied, seat] : [seat];
     most = n;

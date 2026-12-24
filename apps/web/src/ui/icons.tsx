@@ -34,6 +34,14 @@ export function CardIcon({ className = 'h-4.5' }: { className?: string }) {
 }
 
 /** Stands for ruling, as on the map. */
+/** A wooden warrior of nobody in particular, for a number of anybody's. */
+export function WarriorIcon({ className = 'h-3.5' }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 12 14" className={className} aria-hidden="true">
+      <path d="M2.5 1l2 2h3l2-2 .8 4.5-1.8 2.2 2.5 5.3H1L3.5 7.7 1.7 5.5z" fill="currentColor" />
+    </svg>
+  );
+}
 export function CrownIcon({ className = 'h-3.5' }: { className?: string }) {
   return (
     <svg viewBox="-11 -8.5 22 16" className={`shrink-0 ${className}`} aria-hidden="true">

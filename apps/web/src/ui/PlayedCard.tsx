@@ -1,16 +1,18 @@
 import { type CardId, getCard } from '@root/engine';
 import { cardArt } from '../lib/art.ts';
-import { suitName } from '../lib/names.ts';
+import { count, suitName } from '../lib/names.ts';
 import { gesture } from '../lib/store.ts';
 import { useAsked } from './board/useAsked.ts';
 import { reads } from './CardZoom.tsx';
-import { SuitIcon } from './icons.tsx';
+import { SuitIcon, WarriorIcon } from './icons.tsx';
 
 interface Props {
   card: CardId;
   onOpen: (card: CardId) => void;
   /** Half as high, where there are many. */
   isLow?: boolean;
+  /** Warriors that lie on it. */
+  holds?: number;
 }
 
 /** Your crafted cards, with those that can be used now on top: on a small board the rest may be out of sight. */
@@ -20,8 +22,20 @@ export function usePlayed(play: CardId[]): { usable: CardId[]; rest: CardId[] } 
   return { usable: play.filter(isUsable), rest: play.filter((card) => !isUsable(card)) };
 }
 
+/** Warriors that lie on a card. The card's owner sees whose they are in their details. */
+export const OnCard = ({ n }: { n: number }) => (
+  <span
+    title={`${count(n, 'warrior')} on this card`}
+    className="flex shrink-0 items-center gap-0.5 self-center rounded-full bg-ink px-1.25 text-xs/4 font-bold text-panel tabular-nums"
+  >
+    <WarriorIcon className="h-2.75" />
+    {n}
+    <span className="sr-only"> {n === 1 ? 'warrior' : 'warriors'} on it</span>
+  </span>
+);
+
 /** A card you crafted, small. While its effect can be used, pressing it does that. Otherwise it opens the card. */
-export function PlayedCard({ card, onOpen, isLow }: Props) {
+export function PlayedCard({ card, onOpen, isLow, holds = 0 }: Props) {
   const { decision, draft } = useAsked();
   // How the engine names the effects of crafted cards: `ownOptions` in rules/abilities.ts.
   const action = `use:${card}`;
@@ -56,6 +70,7 @@ export function PlayedCard({ card, onOpen, isLow }: Props) {
       >
         {name}
       </span>
+      {holds > 0 && <OnCard n={holds} />}
       <span className="sr-only">
         {' '}
         ({suitName(suit)}), {canUse ? 'use it' : 'read the card'}

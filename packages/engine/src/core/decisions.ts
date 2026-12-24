@@ -144,12 +144,18 @@ export interface Refused {
   lawRef: string;
 }
 
+/** Stands for the name of a player in a prompt, because names belong to the room. `namePlayers` puts them in. */
+export const playerIn = (seat: Seat) => `{player ${seat}}`;
+export const namePlayers = (prompt: string, nameOf: (seat: Seat) => string) =>
+  prompt.replace(/\{player (\d+)\}/g, (_, seat) => nameOf(Number(seat)));
+
 export interface Decision {
   id: string;
   seat: Seat;
   /** Public: other players see this and `lawRef`, and nothing else about the decision. */
   kind: string;
   lawRef: string;
+  /** May name a player with `playerIn`. */
   prompt: string;
   options: Option[];
   unavailable: Unavailable[];

@@ -136,7 +136,7 @@ export function takeConspiracy(c: Ctx, seat: Seat, o: Option, param: Json | unde
   spend(c, seat, what);
   const name = what === 'convert' ? 'warrior' : gardenName(ownOf(c, seat).outcast as Suit);
   c.push('cult.replace', 'place', { seat, at, name } satisfies Replacement);
-  removePieces(c, 'effect', [{ ...lost, at, by: seat }]);
+  removePieces(c, 'effect', [{ ...lost, at, by: seat, replaced: true }]);
 }
 
 /** The second half, once everything that the removal set off is done. */

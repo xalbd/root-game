@@ -3,9 +3,10 @@ import type { Option, Unavailable } from '../core/decisions.ts';
 import type { Crafter, Ctx, FrameHandler, Game } from '../core/module.ts';
 import type { CardId, ClearingId, ClearingSuit, CraftCost, ItemPiece, Seat } from '../core/types.ts';
 import { discard } from './cards.ts';
-import { factionOf, first, seatOf } from './hooks.ts';
+import { allSources, factionOf, first, seatOf } from './hooks.ts';
 import { clearingsOf, handOf, mayChange, placesOf, suitsOf } from './queries.ts';
 import { score } from './score.ts';
+import { runTriggers } from './triggers.ts';
 
 /** Crafters for a faction that activates its buildings or tokens, such as workshops. */
 export function pieceCrafters(g: Game, seat: Seat, name: string): Crafter[] {
@@ -183,13 +184,26 @@ export const craft: FrameHandler = {
 };
 
 function takeItem(c: Ctx, seat: Seat, name: string, printed: number) {
+  // Below what follows, so it runs after that.
+  runTriggers(
+    c,
+    allSources(c).flatMap(({ hooks, self }) =>
+      self.seat === seat ? [] : (hooks.onOthersItem?.(c, self, seat) ?? []),
+    ),
+    null,
+  );
   const item = itemInSupply(c, name);
   if (!item) throw new Error(`no ${name} left`);
   const own = first(c, seat, (h, self) => h.onItemCrafted && { take: h.onItemCrafted, self });
-  if (own) return own.take(c, own.self, { ...item }, printed);
+  const bonus = first(c, seat, (h) => h.itemBonus);
+  if (own) {
+    own.take(c, own.self, { ...item }, printed);
+    if (bonus) score(c, [{ seat, ...bonus }]); // 14.2.3
+    return;
+  }
   c.emit({ type: 'itemMoved', item: { ...item }, from: { zone: 'supply' }, to: { zone: 'seat', seat } });
   const points = first(c, seat, (h, self) => h.itemPoints?.(c, self, printed)) ?? printed;
-  score(c, [{ seat, points, reason: 'crafting an item' }]);
+  score(c, [{ seat, points, reason: 'crafting an item' }, ...(bonus ? [{ seat, ...bonus }] : [])]);
 }
 
 /** How many ready crafters there are of each suit. */

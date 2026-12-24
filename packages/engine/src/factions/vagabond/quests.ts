@@ -146,9 +146,9 @@ export const improvise: TurnAction = {
     if (!way) throw new Error(`${o.id} can't be paid for`);
     const [stand] = pickedItems(way.others, 1, param) as [string];
     useUp(c, seat);
+    c.emit({ type: 'named', seat, name: 'Improvise' });
     exhaust(c, seat, [way.real.id, stand]);
     c.emit({ type: 'itemsChanged', seat, ids: [stand], damaged: true });
-    c.emit({ type: 'named', seat, name: 'Improvise' });
     complete(c, seat, o);
   },
 };

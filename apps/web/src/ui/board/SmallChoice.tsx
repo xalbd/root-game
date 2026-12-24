@@ -14,9 +14,11 @@ interface Props {
   /** What is special about them, in a few words and in whole sentences. */
   short: string;
   text: string;
+  /** How far down the animal is on the card. */
+  top?: string;
 }
 /** One of a dozen characters to choose from, in two rows. The print on their cards is too small to read here. */
-export function SmallChoice({ option, card, name, items, short, text }: Props) {
+export function SmallChoice({ option, card, name, items, short, text, top = '30%' }: Props) {
   return (
     <button
       type="button"
@@ -27,8 +29,8 @@ export function SmallChoice({ option, card, name, items, short, text }: Props) {
       <span className="flex h-full w-full">
         {/* The animal on the card. */}
         <span
-          className="h-full w-11 shrink-0 bg-size-[210%] bg-[52%_38%]"
-          style={{ backgroundImage: `url("${cardArt(card)}")` }}
+          className="h-full w-11 shrink-0 bg-size-[auto_205%]"
+          style={{ backgroundImage: `url("${cardArt(card)}")`, backgroundPosition: `47% ${top}` }}
         />
         <span className="min-w-0 flex-1 px-0.5 pt-0.5 text-center text-[0.6875rem] leading-3">
           <strong className="block font-heading text-sm leading-4 font-normal">{name}</strong>
