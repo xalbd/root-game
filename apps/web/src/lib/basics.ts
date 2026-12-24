@@ -63,8 +63,9 @@ export const BASICS: (Rule & { picture: RulePictureId })[] = [
 /** How this table works, which no rulebook says. */
 export const AT_THIS_TABLE = [
   'Click a piece or a card, or drag it. The places where it can go get a violet edge.',
+  'To move, click your warriors and then an arrow. The numbers beside the place say how many go.',
   'Click an action on your board. If it is faded, point at it to read why.',
-  'Click another player’s name to lay their board on the map.',
+  'Click another player’s board to read more, or to lay all of it on the map.',
   'Stuck? “All choices”, on the right, lists everything you can do.',
   'Undo takes back your last step. Once dice or new cards are out, the others have to agree.',
 ];

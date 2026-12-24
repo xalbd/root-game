@@ -296,7 +296,9 @@ drag-and-drop are two ways to pick the **same option**, without touching the rul
 - Drop warriors on an enemy in the same clearing, or on that player's panel, to battle.
 - Drop a card on your own panel to craft it, on a column of the Decree, on a clearing, on the discard pile or on another
   player.
-- You lift a whole stack of warriors, and take fewer with the mouse wheel, the + and - keys or the buttons beside it.
+- From the map, an arrow leads to every place where a lifted army or pawn can go. Point at one, and a row of numbers beside
+  that place says how many go and stay, and who will rule then. Click a number, or the arrow or place itself for all of
+  them. The mouse wheel, the arrow keys, + and - and digits change the number too, and a drag can end on one.
 - If something is still open, such as what a drop means, or whether to battle, the question appears where you put it
   down. The list of all choices always works too, for keyboards, screen readers and anyone stuck.
 - Not by dragging: what a click on one button does (ending a turn, using a crafted card), quests. On a touch screen, cards can't be dragged, because fingers scroll the hand.

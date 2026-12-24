@@ -28,7 +28,7 @@ React, Tailwind and an SVG board. The server's `PlayerView` is the only source o
   `lib/whereToClick.ts` says where on the table the answer is. What the choices before the game are about is in each
   faction's `setup`, and how to begin a first turn in its `firstTurn`. For the two turns after that, `soon` says what matters about an action. Until your first turn, `ui/YourFaction.tsx` has your faction's `basics` beside the map; it and the recap are both a `SideSheet`. When that column doesn't fit, `ui/useSqueeze.ts` marks it and `styles.css` takes away what matters least, in three levels: never cut off a question. In most windows (`useIsLow`) a shown hand is one row. The rules sheet (`ui/HowToPlay.tsx`) takes its words from `lib/basics.ts` and each faction's `basics`, and its points from each faction's `scores`. `ui/reach.test.tsx` plays random games to find choices that can't be reached. It takes most of a minute.
 - On a phone, `ui/PhoneTabs.tsx` chooses which `data-part` is under the map (`styles.css`). Desktops come first.
-- `src/art` has our own drawings for styles: the torn parchment of `.board-box` and of every sheet that lies on the table (`note`). The painted bars of a turn and what the boards are printed on are Leder's, in `public/art`.
+- `src/art` has our own drawings for styles: the torn parchment of `.board-box` and of every sheet that lies on the table (`note`). The page uses the `.webp`, a lossless picture of the `.svg` at four times its size, because Safari is slow with the SVG: make it again after changing that. The painted bars of a turn and what the boards are printed on are Leder's, in `public/art`.
 - A click on a player's board beside the map expands it (`SeatCard`): abilities, `more` from the `FactionUi`, card texts
   and scoring. `useTight` folds the others to two rows if there is no room. Buttons in it keep their own use. While a click on the boards is an
   answer (`playersAsked`, or an item to take), none is expanded.
@@ -86,6 +86,9 @@ React, Tailwind and an SVG board. The server's `PlayerView` is the only source o
   `lib/drop.ts` says where something can go, from the options alone, `lib/drag.ts` follows the pointer, and
   `ui/OnTheSpot.tsx` asks what is still open, unless the map, the hand or the board can answer it, or only cards in sight have to be chosen. To make something draggable or a place to drop, spread
   `useGrab` or `useDrop` (`ui/useDrag.ts`) onto its element.
+- Whatever is picked up on the map gets arrows to where it can go (`ui/MoveArrows.tsx`). The place aimed at (`lib/aim.ts`)
+  has a row of numbers beside it (`ui/Destination.tsx`, placed by `ui/besidePlace.ts`). What goes is read from under the
+  pointer when it is let go, so a fast click never sends another number. A move begun with buttons, or the only one there is, is held too (`implied`).
 
 ## Adding a faction
 

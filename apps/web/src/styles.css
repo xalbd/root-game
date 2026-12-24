@@ -153,7 +153,7 @@
   @apply panel;
   @media (width >= 64rem) {
     border-radius: 0;
-    border-image: var(--torn) 10 fill / 6px / 2px round;
+    border-image: var(--torn) 40 fill / 6px / 2px round;
     background: none;
     box-shadow:
       0 3px 3px -1px #0006,
@@ -391,7 +391,7 @@ svg:not([data-in-forests]) > g > .forest-names {
 }
 /* Not while something is held, and not over what has a use of its own. */
 @media (hover: hover) {
-  :root:not(:has([data-holding])) [data-expandable]:hover:not(:has(button:not([aria-expanded]):hover)) {
+  :root:not(:has([data-held])) [data-expandable]:hover:not(:has(button:not([aria-expanded]):hover)) {
     outline: 2px solid #fff;
     outline-offset: -1px;
     box-shadow: 0 10px 18px #000b;
@@ -406,7 +406,7 @@ svg:not([data-in-forests]) > g > .forest-names {
       translate 120ms,
       box-shadow 120ms;
   }
-  :root:not(:has([data-holding])) [data-expandable]:hover:not(:has(button:not([aria-expanded]):hover)) {
+  :root:not(:has([data-held])) [data-expandable]:hover:not(:has(button:not([aria-expanded]):hover)) {
     translate: 0 -2px;
   }
 }
@@ -804,12 +804,13 @@ svg:not([data-in-forests]) > g > .forest-names {
     0 0 0 2px #1c1c1c,
     0 8px 16px #000a;
 }
+/* Pictures of the drawings beside them, four times as large, because Safari draws an SVG again for every box and change. */
 :root {
-  --torn: url("./art/torn.svg");
+  --torn: url("./art/torn.webp");
 }
 @media (prefers-color-scheme: dark) {
   :root {
-    --torn: url("./art/torn-dark.svg");
+    --torn: url("./art/torn-dark.webp");
   }
 }
 @media (width >= 64rem) {
@@ -933,7 +934,7 @@ svg:not([data-in-forests]) > g > .forest-names {
 .board-box {
   border: 1px solid transparent;
   /* The parchment and its torn edge. */
-  border-image: var(--torn) 10 fill / 7px / 2px round;
+  border-image: var(--torn) 40 fill / 7px / 2px round;
 }
 .board-now {
   outline: 3px solid #fffdf8;
@@ -1107,6 +1108,43 @@ svg:not([data-in-forests]) > g > .forest-names {
 /* The space for a card says more than the whole board around it. */
 .faction-board[data-dropping]:has([data-dropping]) {
   outline: none;
+}
+
+/* How many go: everything up to the number pointed at is filled. No gaps, so that a click always means a number. */
+.amount-cell {
+  position: relative;
+  width: 2rem;
+  height: 2.125rem;
+  padding: 1.5px;
+  > span {
+    display: grid;
+    place-items: center;
+    height: 100%;
+    border: 2px solid var(--color-can);
+    border-radius: 0.375rem;
+    background: #fff;
+    color: #1c1c1c;
+    font-size: 1rem;
+    font-weight: 700;
+  }
+  &[data-on] > span {
+    border-color: #1c1c1c;
+    background: #1c1c1c;
+    color: #fff;
+  }
+}
+.amount-crown {
+  position: absolute;
+  top: -0.5rem;
+  left: calc(50% - 0.5625rem);
+  width: 1.125rem;
+  height: 0.8125rem;
+  overflow: visible;
+  path {
+    stroke: #fff;
+    stroke-width: 4;
+    paint-order: stroke;
+  }
 }
 
 /* Beside an action on a faction board: what it does, and why it can't be done. */

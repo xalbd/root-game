@@ -8,7 +8,7 @@ import { openDecision, useRoom } from '../lib/store.ts';
 function useAboutTo(): Option | null {
   // Not all of it, which changes with every step of the pointer.
   const grab = useHeld((s) => s.held?.grab);
-  const over = useHeld((s) => s.held?.over);
+  const over = useHeld((s) => s.held?.aim ?? s.held?.over);
   const room = useRoom();
   const decision = openDecision(room);
   if (!decision) return null;

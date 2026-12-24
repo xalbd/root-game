@@ -42,6 +42,7 @@ import { Mistake } from './Mistake.tsx';
 import { PieceIcon } from './PieceIcon.tsx';
 import { PlayerMark } from './PlayerMark.tsx';
 import { Reasons } from './Reasons.tsx';
+import { useWhereTo } from './useDrag.ts';
 import { namesPlace, WithPlaces } from './WithPlaces.tsx';
 
 interface Props {
@@ -65,12 +66,13 @@ export function Actions({ decision, draft, names, warning, meaning, disabled, un
   const stage = stageOf(decision, isDeadEnd ? emptyDraft : draft);
   const faction = names.faction(decision.seat);
   const isAsking = isDeadEnd || (draft.steps.length === 0 && draft.look === null);
+  const whereTo = useWhereTo();
   const started = draft.decisionId === decision.id && !isAsking;
   return (
     <div className="grid content-start gap-2">
       <div className="flex items-start justify-between gap-2">
         <h3 tabIndex={-1} className="text-base leading-snug font-semibold outline-none">
-          <WithPlaces text={isAsking ? promptOf(decision) : title(stage, names, faction)} />
+          <WithPlaces text={whereTo ?? (isAsking ? promptOf(decision) : title(stage, names, faction))} />
         </h3>
         {undo}
       </div>

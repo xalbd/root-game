@@ -50,6 +50,33 @@ test('warriors and cards can be dragged, and nobody else sees what is being held
   for (const p of players)
     await expect(p.log).toContainText(/(Ann|You) moved 1 warrior from Mouse 5 .*to Fox 6/);
 
+  // Two clicks, however fast they come: the army, and how many of it beside the place where they go.
+  const beside = page.locator('[data-destination]');
+  await change(players, async () => {
+    await warriorsIn(page, 'c6').click();
+    await page.locator('[data-arrow][data-drop="clearing:c5"]').hover();
+    await beside.locator('[data-amount="1"]').click();
+  });
+  for (const p of players)
+    await expect(p.log).toContainText(/(Ann|You) moved 1 warrior from Fox 6 .*to Mouse 5/);
+
+  // The same by dragging, onto a number.
+  await change(players, async () => {
+    await pickUp(page, warriorsIn(page, 'c4'));
+    await carryTo(page, cats.clearing('Fox 6'));
+    await page.mouse.up();
+  });
+  await change(players, async () => {
+    await pickUp(page, warriorsIn(page, 'c6'));
+    await carryTo(page, cats.clearing('Rabbit 4'));
+    await expect(beside).toContainText('All 2 go');
+    await carryTo(page, beside.locator('[data-amount="1"]'));
+    await expect(beside).toContainText('1 goes, 1 stays');
+    await page.mouse.up();
+  });
+  for (const p of players)
+    await expect(p.log).toContainText(/(Ann|You) moved 1 warrior from Fox 6 .*to Rabbit 4/);
+
   // Their hand can be dragged once they are asked for the Decree.
   const decree = birds.actions.getByRole('heading', { name: /card to the Decree/ });
   for (;;) {

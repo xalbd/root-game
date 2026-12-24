@@ -221,6 +221,43 @@ describe('choosing', () => {
     ).toBeNull();
   });
 
+  test('with the keyboard, arrows show where an army can go, and digits say how many', () => {
+    show(roomFor(spread(), 0));
+    click('Move');
+    click('Fox 1 (top left)');
+    const arrows = () => document.querySelectorAll('[data-arrow]').length;
+    const going = () => document.querySelectorAll('[data-on]').length;
+    expect(arrows()).toBeGreaterThan(1);
+    const [place] = document.querySelectorAll<HTMLElement>('[data-legal][data-drop^="clearing:"]');
+    if (!place) throw new Error('nowhere to go');
+    const press = (key: string) => fireEvent.keyDown(place, { key });
+    press('Tab');
+    act(() => place.focus());
+    const all = document.querySelectorAll('[data-amount]').length;
+    expect(all).toBeGreaterThan(1);
+    expect(going()).toBe(all);
+    press('1');
+    expect(going()).toBe(1);
+    press('ArrowRight');
+    press('-');
+    expect(going()).toBe(1);
+    // The numbers go first, and only then what was begun.
+    press('Escape');
+    expect(document.querySelector('[data-destination]')).toBeNull();
+    expect(arrows()).toBeGreaterThan(1);
+    press('Escape');
+    expect(arrows()).toBe(0);
+
+    click('Move');
+    click('Fox 1 (top left)');
+    press('Tab');
+    act(() => place.blur());
+    act(() => place.focus());
+    press('1');
+    press('Enter');
+    expect(sent().at(-1)).toMatchObject({ type: 'intent', intent: { param: 1 } });
+  });
+
   test('a game from other rules can be looked at, but nothing works', () => {
     const game = play(newGame(2), 'recruit');
     show({ ...roomFor(game, 0), readOnly: true });

@@ -11,12 +11,12 @@ test('a march, a building and a battle take only clicks on the table', async ({ 
   const tag = page.locator('[data-tag]');
   const warriorsIn = (clearing: string) =>
     page.locator(`[data-grab^="warrior:"][data-from="clearing:${clearing}"]`);
-  const amount = page.getByRole('group', { name: 'How many you hold' });
+  const beside = page.locator('[data-destination]');
   /** Where nothing of a player's stands in the way. */
   const putIn = (clearing: string) => change(players, () => cats.clearing(clearing).click());
   const pickUp = async (what: Locator) => {
     await what.click();
-    await expect(held).toBeVisible();
+    await expect(held).toHaveCount(1);
   };
 
   await test.step('clicked again, clicked elsewhere or with Escape they go back', async () => {
@@ -28,7 +28,7 @@ test('a march, a building and a battle take only clicks on the table', async ({ 
     // A clearing where they can't go says why, and they stay in hand.
     await cats.clearing('Rabbit 12').click();
     await expect(cats.actions).toContainText('Law 4.2');
-    await expect(held).toBeVisible();
+    await expect(held).toHaveCount(1);
     // The bare table.
     await page.mouse.click(150, 620);
     await expect(held).toHaveCount(0);
@@ -42,16 +42,23 @@ test('a march, a building and a battle take only clicks on the table', async ({ 
   await test.step('march', async () => {
     await pickUp(warriorsIn('c5'));
     await cats.clearing('Fox 6').hover();
-    await expect(tag).toContainText(/1 warrior from Mouse 5 .*to Fox 6/);
+    await expect(beside).toContainText(/1 warrior from Mouse 5 .*to Fox 6/);
     await putIn('Fox 6');
     // Now there are two, and either number can go.
     await pickUp(warriorsIn('c6'));
-    await expect(amount).toContainText('2 of 2');
-    await page.mouse.wheel(0, 100);
-    await expect(amount).toContainText('1 of 2');
-    await amount.getByRole('button', { name: 'Hold one more' }).click();
-    await expect(amount).toContainText('2 of 2');
+    await expect(cats.actions).toContainText('Where to? Click an arrow.');
+    await page.locator('[data-arrow][data-drop="clearing:c5"]').hover();
+    await expect(beside).toContainText('All 2 go');
+    await beside.locator('[data-amount="1"]').hover();
+    await expect(beside).toContainText('1 goes, 1 stays');
+    await page.mouse.wheel(0, -100);
+    await expect(beside).toContainText('All 2 go');
+    // The numbers go first, and then what was picked up.
     await page.keyboard.press('Escape');
+    await expect(beside).toHaveCount(0);
+    await expect(held).toHaveCount(1);
+    await page.keyboard.press('Escape');
+    await expect(held).toHaveCount(0);
     await expect(cats.button('Cancel')).toHaveCount(0);
     // Whoever rules neither end can't move (Law 4.2.1), and Bob may have had a turn already.
     const ruled = page.getByRole('button', { name: /^(Mouse 7|Fox 8|Mouse 11) .*Ann rules/ }).first();

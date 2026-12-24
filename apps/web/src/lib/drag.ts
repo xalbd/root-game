@@ -1,6 +1,8 @@
 import { create } from 'zustand';
+import { type Aim, aimAt, aimsAt, isBesideNumbers, isPointedAt, numberAt } from './aim.ts';
 import { cardOfThing, stageOf, type Thing, thingOf } from './choose.ts';
 import { amountsOf, droppedOn, type Grab, type Spot, spotsFor } from './drop.ts';
+import { onItsWay } from './onItsWay.ts';
 import { gesture, openDecision, useRoom } from './store.ts';
 
 /*
@@ -18,12 +20,16 @@ export interface Held {
   decisionId: string;
   spots: ReadonlySet<Spot>;
   over: Spot | null;
+  /** The place on the map that it would go to, which stays the same for a moment while the pointer is on its way. */
+  aim: Aim;
   /** By a click, so that no button is held down. */
   byClick: boolean;
+  /** Not by the player's own hand: the question already is where this goes. So nothing has to be put back. */
+  implied: boolean;
   /** The mouse, pen or finger that drags it. */
   pointer: number | null;
-  /** How many of them, if there is a choice. */
-  amount: { value: number; min: number; max: number } | null;
+  /** How many of them, if there is a choice. `rest` is for when no number is pointed at. */
+  amount: { value: number; rest: number; min: number; max: number } | null;
   /** Where it was picked up, on the screen. */
   start: Point;
   at: Point;
@@ -41,13 +47,30 @@ const hold = (held: Held | null) => useHeld.setState({ held });
 export function changeAmount(by: number) {
   const { held } = useHeld.getState();
   if (!held?.amount) return;
-  const { value, min, max } = held.amount;
-  hold({ ...held, amount: { min, max, value: Math.min(max, Math.max(min, value + by)) } });
+  setAmount(held.amount.value + by);
+}
+function setAmount(n: number) {
+  const { held } = useHeld.getState();
+  if (!held?.amount) return;
+  const { min, max } = held.amount;
+  const value = Math.min(max, Math.max(min, n));
+  hold({ ...held, amount: { min, max, value, rest: value } });
 }
 
 /** A shorter way than this is a click by an unsteady hand. */
 const MIN_DISTANCE = 6;
 export const RETURN_MS = 160;
+/** Another place takes over only once the pointer rests on it, so that one can cross it on the way to a number. */
+const AIM_REST_MS = 100;
+const AIM_LEAVE_MS = 250;
+const NOWHERE = { x: 0, y: 0 };
+
+/** With the number that is pointed at, or as many as before one was. */
+function withNumberAt(held: Held, at: Point): Held {
+  if (!held.amount) return held;
+  const value = numberAt(at) ?? (isBesideNumbers(at) ? held.amount.value : held.amount.rest);
+  return value === held.amount.value ? held : { ...held, amount: { ...held.amount, value } };
+}
 
 function spotAt({ x, y }: Point, spots: ReadonlySet<Spot>): Spot | null {
   let at = document.elementFromPoint(x, y)?.closest('[data-drop]');
@@ -113,21 +136,65 @@ function isOneOfSeveral(target: Element): boolean {
   const name = thing.getAttribute('data-grab') ?? thing.getAttribute('data-card');
   return stage.at === 'spread' && stage.spread.some((s) => s.thing === name);
 }
+/** Until they point at a place, nothing the player does is about what is only on its way. */
+export const isInHand = (held: Held) => !held.implied || held.aim !== null;
 const isSame = (a: Grab, b: Grab) => a.thing === b.thing && a.from === b.from;
 
 /** Returns how to stop. */
 export function listenForDrags(): () => void {
   let pressed: { grab: Grab | null; start: Point; pointer: number; isTouch: boolean } | null = null;
   let timer: ReturnType<typeof setTimeout> | undefined;
+  let aiming: { at: Aim; timer: ReturnType<typeof setTimeout> } | undefined;
+  /** Whether the last thing the player used was the keyboard. */
+  let byKey = false;
+  /** The digits typed just now, for numbers above nine. */
+  let typed = { digits: '', at: 0 };
   /** What was chosen before something was picked up. The click that picks it up may choose more. */
   let before = useRoom.getState().draft;
 
+  const stopAiming = () => {
+    clearTimeout(aiming?.timer);
+    aiming = undefined;
+  };
+  /** Follows the pointer, or the keyboard, to another place. */
+  const aim = (at: Aim) => {
+    stopAiming();
+    const { held } = useHeld.getState();
+    if (canHold(held)) hold(aimAt(held, at));
+  };
+  const aimSoon = (at: Aim, wait: number) => {
+    if (aiming?.at === at) return;
+    stopAiming();
+    aiming = { at, timer: setTimeout(() => aim(at), wait) };
+  };
+  const moveTo = (held: Held, at: Point) => {
+    const over = spotAt(at, held.spots);
+    const next = { ...held, at, over };
+    const pointed = over !== null && aimsAt(held, over) ? over : null;
+    if (pointed === null) {
+      if (held.aim === null || isPointedAt(held.aim, at)) stopAiming();
+      else aimSoon(null, AIM_LEAVE_MS);
+      return hold(next);
+    }
+    if (held.aim !== null && held.aim !== pointed) {
+      aimSoon(pointed, AIM_REST_MS);
+      return hold(next);
+    }
+    stopAiming();
+    hold(withNumberAt(aimAt(next, pointed), at));
+  };
+
   const letGo = () => {
     pressed = null;
+    stopAiming();
     const { held } = useHeld.getState();
     if (!canHold(held)) return;
-    hold({ ...held, returning: true, over: null, spots: new Set(), at: held.start });
-    timer = setTimeout(() => hold(null), RETURN_MS);
+    if (held.implied) return hold(aimAt({ ...held, over: null }, null));
+    hold({ ...held, returning: true, over: null, aim: null, spots: new Set(), at: held.start });
+    timer = setTimeout(() => {
+      hold(null);
+      followDraft();
+    }, RETURN_MS);
   };
   /** Also takes back what the click on it chose. */
   const putBack = () => {
@@ -135,44 +202,64 @@ export function listenForDrags(): () => void {
     if (useRoom.getState().draft !== before) useRoom.setState({ draft: before });
   };
   /** False if it can't go anywhere. */
-  const pickUp = (grab: Grab, start: Point, at: Point, pointer: number | null): boolean => {
+  const pickUp = (grab: Grab, start: Point, at: Point, pointer: number | null, implied = false): boolean => {
     const decision = openDecision();
     const spots = decision && spotsFor(decision, grab);
     if (!decision || !spots?.size) return false;
     clearTimeout(timer);
-    if (!canHold(useHeld.getState().held)) before = useRoom.getState().draft;
-    getSelection()?.removeAllRanges();
+    stopAiming();
+    const last = useHeld.getState().held;
+    if (!canHold(last) || last.implied) before = useRoom.getState().draft;
+    if (!implied) getSelection()?.removeAllRanges();
     const amounts = amountsOf(decision, grab);
     // All of them, as when a hand sweeps up a stack.
-    const amount = amounts && { ...amounts, value: amounts.max };
+    const amount = amounts && { ...amounts, value: amounts.max, rest: amounts.max };
     const byClick = pointer === null;
     const over = byClick ? null : spotAt(at, spots);
-    hold({
+    const held: Held = {
       grab,
       decisionId: decision.id,
       spots,
       over,
+      aim: null,
+      implied,
       start,
       at,
       byClick,
       pointer,
       amount,
       returning: false,
-    });
+    };
+    hold(over !== null && aimsAt(held, over) ? aimAt(held, over) : held);
     return true;
   };
-  const putDown = (held: Held, spot: Spot, at: Point) => {
+  const putDown = (held: Held, spot: Spot, at: Point, amount = held.amount?.value) => {
     const decision = openDecision();
     if (decision?.id !== held.decisionId) return letGo();
     pressed = null;
+    stopAiming();
     hold(null);
-    const amount = held.amount?.value;
     const ids = droppedOn(decision, held.grab, spot);
     gesture({ type: 'drop', ids, ...(amount === undefined ? {} : { amount }) });
     // Not if there is something left to choose, which is asked right here.
     const { busy, log } = useRoom.getState();
     droppedAt = busy && !held.byClick ? log.length : -1;
     useHeld.setState({ putAt: at });
+  };
+  /** As many as the number right there says, however fast the pointer came. */
+  const putDownAt = (held: Held, spot: Spot, at: Point) =>
+    putDown(held, spot, at, withNumberAt(held, at).amount?.value);
+  /** What is on its way is held too, so that the map shows where it can go. */
+  const followDraft = () => {
+    const { held } = useHeld.getState();
+    const decision = openDecision();
+    const grab = onItsWay(decision, useRoom.getState().draft);
+    const isStill = grab && isSame(grab, held?.grab ?? grab) && held?.decisionId === decision?.id;
+    if (canHold(held) && held.implied && !isStill) {
+      stopAiming();
+      hold(null);
+    }
+    if (grab && !useHeld.getState().held) pickUp(grab, NOWHERE, NOWHERE, null, true);
   };
   const pressedAt = (target: Element, at: Point) => {
     if (target.closest('[data-on-the-spot]')) return;
@@ -184,25 +271,33 @@ export function listenForDrags(): () => void {
   /** A click while something is held, or on something that can be. */
   const onPress = (e: PointerEvent, grab: Grab | null, start: Point) => {
     const at = { x: e.clientX, y: e.clientY };
-    const { held } = useHeld.getState();
+    const { held: inHand } = useHeld.getState();
+    const spot = canHold(inHand) ? spotAt(at, inHand.spots) : null;
+    if (inHand && spot) {
+      skipNextClick();
+      // A finger can't point, so its first tap only opens the numbers. Below them there is nothing to choose.
+      const isFirstTap =
+        e.pointerType === 'touch' && inHand.amount && aimsAt(inHand, spot) && inHand.aim !== spot;
+      if (isFirstTap) return aim(spot);
+      if (isBesideNumbers(at)) return;
+      pressedAt(e.target as Element, at);
+      return putDownAt(inHand, spot, at);
+    }
+    const held = inHand?.implied ? null : inHand;
+    // It is on its way already.
+    if (inHand?.implied && grab && isSame(grab, inHand.grab)) return skipNextClick();
     // Then a click only chooses it, and the question stays where it is.
     if (grab && !canHold(held) && isPartOfAnswer(grab)) return;
     pressedAt(e.target as Element, at);
     if (grab && !canHold(held) && isOnlyInTheWay(grab)) return;
     if (canHold(held)) {
-      const spot = spotAt(at, held.spots);
-      if (spot) {
-        skipNextClick();
-        return putDown(held, spot, at);
-      }
       if (grab && isSame(grab, held.grab)) {
         skipNextClick();
         return putBack();
       }
       if (!grab) {
-        // Buttons still work, and the tag beside what is held has some of its own.
+        // Buttons still work.
         const target = e.target as Element;
-        if (target.closest('[data-holding]')) return;
         if (target.closest('button, a, input, summary')) return letGo();
         // It can't go there, so it stays in hand, and the question says why.
         const clearing = target.closest('[data-drop^="clearing:"]')?.getAttribute('data-drop')?.split('/')[0];
@@ -219,6 +314,7 @@ export function listenForDrags(): () => void {
   };
 
   const onDown = (e: PointerEvent) => {
+    byKey = false;
     if (pressed) return letGo(); // a second finger
     if (e.button !== 0 || !e.isPrimary) return;
     pressed = {
@@ -231,8 +327,7 @@ export function listenForDrags(): () => void {
   const onMove = (e: PointerEvent) => {
     const at = { x: e.clientX, y: e.clientY };
     const { held } = useHeld.getState();
-    if (canHold(held) && (held.byClick || e.pointerId === pressed?.pointer))
-      return hold({ ...held, at, over: spotAt(at, held.spots) });
+    if (canHold(held) && (held.byClick || e.pointerId === pressed?.pointer)) return moveTo(held, at);
     if (e.pointerId !== pressed?.pointer) return;
     const { grab, start, isTouch } = pressed;
     if (Math.hypot(at.x - start.x, at.y - start.y) < MIN_DISTANCE) return;
@@ -251,25 +346,62 @@ export function listenForDrags(): () => void {
     skipNextClick();
     const at = { x: e.clientX, y: e.clientY };
     const spot = spotAt(at, held.spots);
-    if (spot) putDown(held, spot, at);
+    if (spot) putDownAt(held, spot, at);
     else letGo();
   };
   const onCancel = (e: PointerEvent) => {
     if (e.pointerId === pressed?.pointer) letGo();
   };
+  /** With the keyboard, the place that has the focus is the one pointed at. */
+  const onFocus = (e: FocusEvent) => {
+    const { held } = useHeld.getState();
+    if (!byKey || !canHold(held) || !held.byClick) return;
+    const spot = (e.target as Element).closest('[data-drop]')?.getAttribute('data-drop') ?? '';
+    aim(held.spots.has(spot) && aimsAt(held, spot) ? spot : null);
+  };
+  /** Returns whether the key was for the number of whatever goes to the place in focus. */
+  const onAimKey = (e: KeyboardEvent, held: Held): boolean => {
+    if (held.aim === null || !(e.target instanceof Element)) return false;
+    if (e.target.closest('[data-drop]')?.getAttribute('data-drop') !== held.aim) return false;
+    if (e.key === 'Enter' || e.key === ' ') {
+      const { left, bottom } = e.target.getBoundingClientRect();
+      putDown(held, held.aim, { x: left, y: bottom });
+      return true;
+    }
+    if (!held.amount) return false;
+    const by = { ArrowLeft: -1, ArrowDown: -1, ArrowRight: 1, ArrowUp: 1 }[e.key];
+    if (by) changeAmount(by);
+    if (!/^\d$/.test(e.key)) return by !== undefined;
+    const digits = e.timeStamp - typed.at < 900 ? typed.digits + e.key : e.key;
+    typed = { digits: Number(digits) > held.amount.max ? e.key : digits, at: e.timeStamp };
+    if (Number(typed.digits) > 0) setAmount(Number(typed.digits));
+    return true;
+  };
   const onKey = (e: KeyboardEvent) => {
+    byKey = true;
+    const { held } = useHeld.getState();
+    if (canHold(held) && onAimKey(e, held)) {
+      e.preventDefault();
+      e.stopPropagation();
+      return;
+    }
     if ((e.key === 'Enter' || e.key === ' ') && e.target instanceof Element) {
       const { left, bottom } = e.target.getBoundingClientRect();
       pressedAt(e.target, { x: left, y: bottom });
     }
-    if (!canHold(useHeld.getState().held)) return;
-    if (e.key === '+' || e.key === '-') return changeAmount(e.key === '+' ? 1 : -1);
+    if (!canHold(held)) return;
+    if (isInHand(held) && (e.key === '+' || e.key === '-')) return changeAmount(e.key === '+' ? 1 : -1);
     if (e.key !== 'Escape') return;
+    // First only the numbers go. A drag ends at once.
+    const isAiming = held.byClick && held.aim !== null;
+    if (!isAiming && held.implied) return;
     e.stopPropagation();
-    putBack();
+    if (isAiming) aim(null);
+    else putBack();
   };
   const onWheel = (e: WheelEvent) => {
-    if (!useHeld.getState().held?.amount) return;
+    const { held } = useHeld.getState();
+    if (!held?.amount || !isInHand(held)) return;
     e.preventDefault();
     if (e.deltaY !== 0) changeAmount(e.deltaY < 0 ? 1 : -1);
   };
@@ -282,12 +414,14 @@ export function listenForDrags(): () => void {
   document.addEventListener('pointercancel', onCancel);
   document.addEventListener('dragstart', onNativeDrag);
   document.addEventListener('keydown', onKey, true);
+  document.addEventListener('focusin', onFocus);
   document.addEventListener('wheel', onWheel, { passive: false });
   window.addEventListener('blur', letGo);
   // The question can go away while something is held, for example when somebody takes an action back.
   const stopWatching = useRoom.subscribe(() => {
     const { held } = useHeld.getState();
-    if (canHold(held) && openDecision()?.id !== held.decisionId) letGo();
+    if (canHold(held) && !held.implied && openDecision()?.id !== held.decisionId) letGo();
+    followDraft();
   });
   return () => {
     document.removeEventListener('pointerdown', onDown);
@@ -296,10 +430,12 @@ export function listenForDrags(): () => void {
     document.removeEventListener('pointercancel', onCancel);
     document.removeEventListener('dragstart', onNativeDrag);
     document.removeEventListener('keydown', onKey, true);
+    document.removeEventListener('focusin', onFocus);
     document.removeEventListener('wheel', onWheel);
     window.removeEventListener('blur', letGo);
     stopWatching();
     clearTimeout(timer);
+    stopAiming();
     useHeld.setState({ held: null, putAt: null });
   };
 }

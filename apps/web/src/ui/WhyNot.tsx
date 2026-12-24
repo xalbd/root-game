@@ -22,7 +22,7 @@ export const WhyNot = ({ why, at, gap }: { why: Refused; at: Point; gap: number 
 export function WhyNotHere({ decision, draft }: { decision: Decision | undefined; draft: Draft }) {
   const { putAt, held } = useHeld();
   const isPhone = useIsPhone();
-  if (!decision || !putAt || held || isPhone) return null;
+  if (!decision || !putAt || (held && !held.implied) || isPhone) return null;
   const why = lastMistake(decision, draft)?.why;
   return why ? <WhyNot why={why} at={putAt} gap={16} /> : null;
 }
