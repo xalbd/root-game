@@ -135,7 +135,12 @@ test('with one thing left to do on your turn, says what', () => {
   const options = decisionOf(daylight).options.filter((o) => o.action === 'move' || o.action === 'end');
   expect(
     whereToClick({ ...decisionOf(daylight), options }, viewFor(daylight.state, 0), namesFor(daylight)),
-  ).toBe('To march, click anything with a violet edge.');
+  ).toBe('To march, click a clearing with a violet edge.');
+});
+
+test('sympathy goes on the map, though supporters pay for it', () => {
+  const game = allianceGame(['anvil-fox-1', 'root-tea-mouse-1', 'root-tea-rabbit-1']);
+  expect(asked(game)).toBe('To spread sympathy, click a clearing with a violet edge.');
 });
 
 test('giving up is only pointed out when nothing else will do', () => {

@@ -1,7 +1,7 @@
 import { type Decision, findCard, type Option, type PlayerView } from '@root/engine';
 import { factionUi } from '../factions/index.ts';
 import { usedCard, verbOf } from './choiceText.ts';
-import { cardOfThing, isGivingUp, isWayOut, type Stage, type Thing } from './choose.ts';
+import { cardOfThing, isGivingUp, isOneQuestion, isWayOut, type Stage, type Thing } from './choose.ts';
 import { join, type Names } from './names.ts';
 import { asksWhom, isOnTable } from './onTable.ts';
 
@@ -78,7 +78,10 @@ export function whereToClick(d: Decision, view: PlayerView, names: Names): strin
   if (card && others.length === 0)
     return `To use ${findCard(card)?.name}, click it under Crafted on your board.`;
   // On your turn an action, a piece or a card may begin it, and places have no violet edge yet.
-  if (options.length > 0 && d.kind === 'turn.action') return clickTo(options, view, ANYTHING);
+  if (options.length > 0 && d.kind === 'turn.action') {
+    const isOnMap = isOneQuestion(d) && options.every((o) => o.to?.at === 'clearing');
+    return clickTo(options, view, isOnMap ? 'a clearing with a violet edge' : ANYTHING);
+  }
   const from = [...new Set(options.map((o) => o.from?.at === 'clearing' && o.from.clearing))];
   const isMove = options.every((o) => o.subject?.type === 'warrior' && o.to?.at === 'clearing');
   if (isMove && from.length === 1 && from[0])
