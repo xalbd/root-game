@@ -107,6 +107,10 @@ test('random players finish every game, and nothing is lost, leaked or stuck on 
     'marketStocked',
     'marketSwapped',
     'warriorsReturned',
+    // For hirelings.
+    'hirelingEarned',
+    'hirelingHired',
+    'hirelingTired',
   ];
   expect([...EVENTS].filter((e) => !events.has(e) && !rare.includes(e))).toEqual([]);
 }, 180_000);
@@ -116,6 +120,9 @@ const EVENTS = new Set(
   Object.keys({
     abilityUsed: 0,
     named: 0,
+    hirelingEarned: 0,
+    hirelingHired: 0,
+    hirelingTired: 0,
     ambushDeclined: 0,
     ambushPlayed: 0,
     battleEnded: 0,

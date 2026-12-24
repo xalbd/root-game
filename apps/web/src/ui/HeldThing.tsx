@@ -8,6 +8,7 @@ import { type Held, listenForDrags, RETURN_MS, useHeld } from '../lib/drag.ts';
 import { droppedOn } from '../lib/drop.ts';
 import type { Names } from '../lib/names.ts';
 import { ruleAfter } from '../lib/ruleChange.ts';
+import { factionAt } from '../lib/seats.ts';
 import { whyNotThere } from '../lib/whyNot.ts';
 import { besidePoint } from './besidePoint.ts';
 import { Destination } from './Destination.tsx';
@@ -126,7 +127,7 @@ function Picture({ thing, view }: { thing: Thing; view: PlayerView }) {
   const card = cardOfThing(thing);
   if (card) return <img src={cardArt(card)} alt="" className="w-20 max-w-none rounded-md opacity-90" />;
   const [type, ...rest] = thing.split(':');
-  const faction = view.seats.find((s) => s.seat === Number(rest.at(-1)))?.faction ?? '';
+  const faction = factionAt(view, Number(rest.at(-1)));
   const [kind, name = ''] = rest;
   if (type === 'item') return <ItemIcon item={name as Item} className="size-10" />;
   return type === 'piece' && (kind === 'building' || kind === 'token') ? (

@@ -7,6 +7,8 @@ import {
   decide,
   type FactionId,
   type GameState,
+  HIRELING_COUNT,
+  type HirelingId,
   LANDMARKS,
   type LogEntry,
   logRejoin,
@@ -14,6 +16,7 @@ import {
   MAX_PLAYERS,
   MIN_PLAYERS,
   OFFERED_FACTIONS,
+  OFFERED_HIRELINGS,
   openRequest,
   redactEvent,
   requestUndo,
@@ -86,6 +89,8 @@ export interface Room {
   deck?: string;
   /** The same for landmarks. Without them, none are dealt. */
   landmarks?: Landmarks;
+  /** The hireling cards they are dealt from. Without any, there are none. */
+  hirelings?: HirelingId[];
   /** Never reused, or the open tab of a player who left would speak for whoever joined next. */
   nextPlayerId: number;
   /** Open requests, oldest first. */
@@ -169,6 +174,7 @@ export function act(
   if (action.type === 'chooseMap') return chooseMap(room, action.map);
   if (action.type === 'chooseDeck') return chooseDeck(room, action.deck);
   if (action.type === 'chooseLandmarks') return chooseLandmarks(room, action);
+  if (action.type === 'chooseHirelings') return chooseHirelings(room, action.from);
   if (action.type === 'addComputer') return addComputer(room, action.faction);
   if (action.type === 'removePlayer') return remove(room, player.id, action.playerId, connected);
   const { session } = room;
@@ -308,6 +314,14 @@ function chooseLandmarks(room: Room, { count, from }: Landmarks): Outcome {
   return { ok: true, room: { ...room, landmarks: { count, from: known } } };
 }
 
+function chooseHirelings(room: Room, from: HirelingId[]): Outcome {
+  if (room.session) return refuse('already-started');
+  const known = OFFERED_HIRELINGS.map((x) => x.id).filter((id) => from.includes(id));
+  if (known.length < from.length || (known.length > 0 && known.length < HIRELING_COUNT))
+    return refuse('refused', 'no-such-hirelings');
+  return { ok: true, room: { ...room, hirelings: known } };
+}
+
 function addComputer(room: Room, faction: FactionId): Outcome {
   if (room.session) return refuse('already-started');
   if (room.players.length >= seatsIn()) return refuse('room-full');
@@ -354,15 +368,21 @@ function withConsent(result: SessionResult, players: Player[], now: number): Ses
   return agreed;
 }
 
-const tableOf = ({ map = STANDARD.map, deck = STANDARD.deck, landmarks }: Room): Table => ({
+const tableOf = ({ map = STANDARD.map, deck = STANDARD.deck, landmarks, hirelings }: Room): Table => ({
   map,
   deck,
   ...(landmarks && landmarks.count !== 0 && { landmarks: { count: landmarks.count, from: landmarks.from } }),
+  ...(hirelings && hirelings.length > 0 && { hirelings }),
 });
 
 const landmarksOf = ({ session, landmarks }: Room): Pick<RoomState, 'landmarks'> => {
   const chosen = session ? session.state.setup.landmarks : landmarks;
   return chosen ? { landmarks: chosen } : {};
+};
+
+const hirelingsOf = ({ session, hirelings }: Room): Pick<RoomState, 'hirelings'> => {
+  const chosen = session ? session.state.setup.hirelings : hirelings;
+  return chosen ? { hirelings: chosen } : {};
 };
 
 function start(room: Room): Outcome {
@@ -511,6 +531,7 @@ export function roomState(
     map: (session?.state.setup ?? tableOf(room)).map,
     deckId: (session?.state.setup ?? tableOf(room)).deck,
     ...landmarksOf(room),
+    ...hirelingsOf(room),
     you: you?.id ?? null,
     version: session?.version ?? 0,
     view,

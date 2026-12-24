@@ -1,10 +1,13 @@
+import { HIRELINGS } from './content/hirelings.ts';
 import type { Rules } from './core/module.ts';
 import { createRules } from './core/registry.ts';
 import type { FactionId, GameState, RngState } from './core/types.ts';
 import { effects } from './effects/index.ts';
 import { factions, TOY_FACTIONS } from './factions/index.ts';
 import { arrangePractice } from './factions/practice/index.ts';
+import { hirelings } from './hirelings/index.ts';
 import { landmarks } from './landmarks/index.ts';
+import { hirelingsFor } from './rules/hirelings.ts';
 import { sharedFrames } from './rules/index.ts';
 import { newGame } from './rules/setup.ts';
 
@@ -14,7 +17,10 @@ export const MIN_PLAYERS = 2;
 export const MAX_PLAYERS = 4;
 
 /** What the app plays by. */
-export const rules: Rules = createRules(sharedFrames, factions, effects, landmarks);
+export const rules: Rules = createRules(sharedFrames, factions, effects, landmarks, hirelings);
+
+/** Hireling cards that can be dealt, some of them only without certain factions (Law 19.6.5). */
+export const OFFERED_HIRELINGS = HIRELINGS.filter(({ id }) => hirelingsFor(rules, []).includes(id));
 
 /** Two of these that can't play together, or null (Law 18.2.1). */
 export function clashIn(chosen: FactionId[]): { factions: [FactionId, FactionId]; law: string } | null {
@@ -25,8 +31,8 @@ export function clashIn(chosen: FactionId[]): { factions: [FactionId, FactionId]
   return null;
 }
 
-/** Which map, deck and landmarks are on the table (Law 19.1, 19.2, 19.5). */
-export type Table = Pick<GameState['setup'], 'map' | 'deck' | 'landmarks'>;
+/** Which map, deck, landmarks and hirelings are on the table (Law 19.1, 19.2, 19.5, 19.6). */
+export type Table = Pick<GameState['setup'], 'map' | 'deck' | 'landmarks' | 'hirelings'>;
 export const STANDARD: Table = { map: 'autumn', deck: 'base' };
 
 /** Law 5.1. `chosen` is in turn order. */

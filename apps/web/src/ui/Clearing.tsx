@@ -14,14 +14,15 @@ import { clearingThing, thingOf } from '../lib/choose.ts';
 import { actionSpot } from '../lib/drop.ts';
 import { goalOf } from '../lib/goal.ts';
 import { clearingNumber, count, type Names, warriors } from '../lib/names.ts';
+import { factionAt, seatsOf } from '../lib/seats.ts';
 import {
-  armiesOf,
   besideFirst,
   CLEARING,
   championsIn,
   clearingRim,
   FIGURE,
   LABEL_HEIGHT,
+  lineUp,
   type Point,
   pawnsAt,
   RULER,
@@ -99,7 +100,7 @@ export function Clearing({
   const thing = clearingThing(clearing.id);
   const drop = useDrop(thing);
   const dropping = drop['data-dropping'];
-  const armies = armiesOf(view);
+  const armies = lineUp(view, clearing);
   const here = { at: 'clearing', clearing: clearing.id } as const;
   const standing = standingIn(view, clearing);
   const apart = besideFirst(standing, armies);
@@ -118,7 +119,7 @@ export function Clearing({
   };
   const pawns = pawnsAt(view, clearing.id);
   const isScorched = isScorchedIn(view, clearing.id);
-  const present = view.seats.flatMap(({ seat }) => {
+  const present = seatsOf(view).flatMap((seat) => {
     const pieces = piecesOf(clearing, seat, names, championsIn(view, seat, here));
     if (pawns.includes(seat)) pieces.push('their pawn');
     return pieces.length > 0 ? [`${names.seat(seat)}: ${pieces.join(', ')}`] : [];
@@ -143,7 +144,8 @@ export function Clearing({
   ]
     .filter(Boolean)
     .join('. ');
-  const rulerLook = ruler && factionUi(ruler.faction);
+  const rulerFaction = clearing.ruler === null ? null : factionAt(view, clearing.ruler);
+  const rulerLook = rulerFaction !== null && factionUi(rulerFaction);
 
   function onKeyDown(e: KeyboardEvent) {
     if (e.key !== 'Enter' && e.key !== ' ') return;
@@ -233,9 +235,9 @@ export function Clearing({
       )}
       <SuitLabel place={place} isCovered={covering(clearing) !== null} />
       <OtherSuits clearing={clearing} />
-      {ruler && (
+      {rulerFaction !== null && (
         <g transform={`translate(${RULER.x} ${RULER.y}) scale(1.18)`}>
-          <RulerShield faction={ruler.faction} winsBy={winsBy} />
+          <RulerShield faction={rulerFaction} winsBy={winsBy} />
         </g>
       )}
       {isScorched && <Torch />}
@@ -259,7 +261,9 @@ export const crowdLean = (x: number) => (x > 0 ? -1 : 1);
 
 /** Crowds lean inwards, so the armies further in are drawn later: no front figure is ever covered. */
 const fromTheEdges = (view: PlayerView, armies: Seat[]) =>
-  view.seats.toSorted((a, b) => Math.abs(spotFor(b.seat, armies).x) - Math.abs(spotFor(a.seat, armies).x));
+  armies
+    .toSorted((a, b) => Math.abs(spotFor(b, armies).x) - Math.abs(spotFor(a, armies).x))
+    .map((seat) => ({ seat, faction: factionAt(view, seat) }));
 
 type Group = { seat: Seat; name: string; count: number; face?: PieceView['face'] };
 /** Pieces of one kind and owner, which lie together. */
@@ -318,8 +322,6 @@ function Highlight({ id, pulsing }: { id: ClearingId; pulsing: boolean }) {
     </>
   );
 }
-
-const factionAt = (view: PlayerView, seat: Seat) => view.seats.find((s) => s.seat === seat)?.faction ?? '';
 
 /** What is printed in an empty slot, but faint: only pieces are in full colour. */
 const House = () => (

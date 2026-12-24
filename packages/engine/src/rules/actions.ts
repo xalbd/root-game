@@ -11,7 +11,7 @@ import {
   enemiesOf,
   hasPawnAt,
   hiredAt,
-  isPresent,
+  isBattleable,
   mayMove,
   rulerOf,
   stepsFrom,
@@ -106,7 +106,7 @@ export function battleOptions(g: Game, seat: Seat, where?: (at: ClearingId) => b
     .filter((at) => !where || where(at))
     .flatMap((at) =>
       enemiesOf(g, seat)
-        .filter((target) => isPresent(g, at, target))
+        .filter((target) => isBattleable(g, at, target))
         .filter(
           (target) =>
             warriorsAt(g, at, seat) > 0 || hasPawnAt(g, at, seat) || hiredAt(g, seat, at, target) !== null,

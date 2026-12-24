@@ -1,4 +1,5 @@
 import type { FactionId } from '@root/engine';
+import { hirelingUis } from '../hirelings/index.ts';
 import { alliance } from './alliance/index.ts';
 import { corvid } from './corvid/index.ts';
 import { council } from './council/index.ts';
@@ -50,7 +51,8 @@ const unknown = (id: FactionId): FactionUi => ({
   sentence: () => null,
 });
 
-export const factionUi = (id: FactionId): FactionUi => byId.get(id) ?? unknown(id);
+/** Also of a hireling, by the side of its card (`hirelings/index.ts`). */
+export const factionUi = (id: FactionId): FactionUi => byId.get(id) ?? hirelingUis.get(id) ?? unknown(id);
 /** What an action on somebody else's board is called, and is good for. */
 export const onTheirBoard = (action: string) =>
   factions.map((f) => f.forOthers?.[action]).find((x) => x !== undefined);

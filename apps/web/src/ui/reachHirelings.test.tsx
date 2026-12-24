@@ -1,0 +1,16 @@
+import { testHirelings } from '../test/reach.tsx';
+
+testHirelings([
+  [
+    ['patrol', 'flotilla', 'spies'],
+    ['eyrie', 'alliance', 'vagabond', 'cult'],
+  ],
+  [
+    ['dynasty', 'prophets', 'vaults'],
+    ['marquise', 'corvid', 'hundreds'],
+  ],
+  [
+    ['bearers', 'band', 'protector'],
+    ['duchy', 'council', 'riverfolk', 'diaspora'],
+  ],
+]);

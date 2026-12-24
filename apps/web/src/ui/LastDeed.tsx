@@ -1,9 +1,10 @@
-import type { Location, MapInfo, PlayerView, Seat } from '@root/engine';
+import type { Location, MapInfo, PlayerView } from '@root/engine';
 import { factionUi } from '../factions/index.ts';
 import { clearingThing } from '../lib/choose.ts';
 import type { Deed } from '../lib/lastDeed.ts';
 import { usePointedAt } from '../lib/pointedAt.ts';
 import type { Changes } from '../lib/recap.ts';
+import { factionAt } from '../lib/seats.ts';
 import { CLEARING, clearingRim, LABEL_HEIGHT, type Layout, offMapRim } from './boardGeometry.ts';
 import { arrowEnds, crossesClearing, MapArrow } from './MapArrow.tsx';
 import { PieceShape } from './PieceIcon.tsx';
@@ -53,7 +54,6 @@ export function PointedPlaces({ layout }: Pick<Props, 'layout'>) {
 
 /** At the start of your turn: how many pieces more or fewer there are than after your last one. */
 export function ChangeTags({ changes, view, layout }: { changes: Changes } & Pick<Props, 'view' | 'layout'>) {
-  const factionAt = (seat: Seat) => view.seats.find((s) => s.seat === seat)?.faction ?? '';
   return [...changes].map(([id, all]) => {
     // Its number says enough, and there is no room.
     if (!layout.isOnMap(id)) return null;
@@ -94,14 +94,14 @@ export function ChangeTags({ changes, view, layout }: { changes: Changes } & Pic
                   <circle r={11} fill="#f8eed6" />
                   <g transform="scale(8.5)">
                     {name === 'warrior' ? (
-                      <FigureShape faction={factionAt(seat)} />
+                      <FigureShape faction={factionAt(view, seat)} />
                     ) : (
-                      <WoodenShape faction={factionAt(seat)} name={name} />
+                      <WoodenShape faction={factionAt(view, seat)} name={name} />
                     )}
                   </g>
                 </>
               ) : (
-                <PieceShape {...{ kind, name }} faction={factionAt(seat)} size={22} />
+                <PieceShape {...{ kind, name }} faction={factionAt(view, seat)} size={22} />
               )}
             </g>
           </g>
@@ -113,7 +113,7 @@ export function ChangeTags({ changes, view, layout }: { changes: Changes } & Pic
 
 /** Which way pieces went and how many warriors, in the colour of whoever moved them. */
 export function DeedMoves({ deed: { seat, moves }, map, view, layout }: Props) {
-  const faction = view.seats.find((s) => s.seat === seat)?.faction ?? '';
+  const faction = factionAt(view, seat);
   const thing = (at: Location) => (at.at === 'clearing' ? clearingThing(at.clearing) : `forest:${at.forest}`);
   return (
     // biome-ignore lint/a11y/noAriaHiddenOnFocusable: nothing in it can have the focus

@@ -108,6 +108,19 @@ export function sentence(e: PublicEvent, names: Names, previous?: PublicEvent): 
       return e.gives === null || e.takes === null
         ? `${seat(e.seat)} swapped a card at the Black Market.`
         : `${seat(e.seat)} left ${card(e.gives)} at the Black Market and took ${card(e.takes)}.${factionUi(names.faction(e.seat)).openHand ? '' : ' Only you see which.'}`;
+    case 'hirelingEarned':
+      return `${seat(e.seat)} reached space ${e.space} and will hire somebody at the end of their turn.`;
+    case 'hirelingHired': {
+      const { gold, red } = e.pips;
+      const dice =
+        e.count === gold + red
+          ? `${gold + red}`
+          : `${gold}, without the red pips because ${seat(e.seat)} leads`;
+      const who = e.from === null ? `${seat(e.seat)} hired the` : `${seat(e.from)} gave ${seat(e.seat)} the`;
+      return `${who} ${plain(seat(e.hireling))} and rolled ${dice}: they stay for ${count(e.count, 'more turn')}.`;
+    }
+    case 'hirelingTired':
+      return null;
     case 'battleStarted':
       return `${seat(e.attacker)} attacked ${seat(e.defender)} in ${clearing(e.at)}.`;
     case 'battleJoined':
@@ -173,6 +186,8 @@ export function sentence(e: PublicEvent, names: Names, previous?: PublicEvent): 
   }
 }
 
+/** Without the article that some of them have on their card: "The Exile". */
+const plain = (name: string) => name.replace(/^The /, '');
 const wordsFor = (of: Seat, { seat, card, clearing }: Names) => ({
   seat: seat(of),
   player: seat,

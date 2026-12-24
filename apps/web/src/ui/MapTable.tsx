@@ -1,6 +1,7 @@
 import { type ClearingId, getLandmark, type MapInfo, type PieceView, type PlayerView } from '@root/engine';
 import type { ReactNode } from 'react';
 import { clearingNumber, type Names, upper, warriors } from '../lib/names.ts';
+import { seatsOf } from '../lib/seats.ts';
 import { campsIn, championsIn, pawnsAt } from './boardGeometry.ts';
 import { campText } from './Camps.tsx';
 import { grouped, isScorchedIn, piecesOf, slotText } from './Clearing.tsx';
@@ -21,11 +22,11 @@ export function MapTable({ map, view, names }: { map: MapInfo; view: PlayerView;
     <div className="grid gap-6 p-3 pt-1">
       <TextTable
         caption="Pieces in each clearing"
-        columns={['Clearing', ...view.seats.map(({ seat }) => names.seat(seat)), 'Ruled by']}
+        columns={['Clearing', ...seatsOf(view).map((seat) => names.seat(seat)), 'Ruled by']}
         rows={view.clearings
           .map((c) => [
             names.clearing(c.id),
-            ...view.seats.map(({ seat }) => {
+            ...seatsOf(view).map((seat) => {
               const pawn = pawnsAt(view, c.id).includes(seat) ? ['pawn'] : [];
               return (
                 [
@@ -39,7 +40,7 @@ export function MapTable({ map, view, names }: { map: MapInfo; view: PlayerView;
           .concat(
             (view.ownClearings ?? []).map((c) => [
               upper(names.clearing(c.id)),
-              ...view.seats.map(({ seat }) =>
+              ...seatsOf(view).map((seat) =>
                 seat === c.seat && c.warriors > 0 ? warriors(c.warriors) : '–',
               ),
               names.seat(c.seat),

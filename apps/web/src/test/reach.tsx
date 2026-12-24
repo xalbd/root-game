@@ -4,6 +4,7 @@ import {
   findCard,
   type GameState,
   getDeck,
+  HIRELINGS,
   type Json,
   type Option,
   type Param,
@@ -130,6 +131,7 @@ function candidates(o: Option): Element[] {
     ...inHand,
     // On top of a pile beside the map.
     ...all('[data-zone] button.board-piece-can, button.board-piece-can[data-zone]'),
+    ...all('button.board-piece-can[data-hireling]'),
     // Where one can begin.
     ...(isBegun ? [] : all('[data-board] button, [data-seat] button.board-piece-can')),
   ];
@@ -359,3 +361,28 @@ export const testLandmarks = (tables: [string[], string[]][]) =>
     },
     300_000,
   );
+
+/** The same for hirelings, who work for somebody from the start (Law 22). `cards` are the fronts, and some of them are demoted. */
+export const testHirelings = (tables: [string[], string[]][]) =>
+  test.each(tables)(
+    'every kind of choice that %s bring can be made on the table by %s',
+    (cards, factions) => {
+      const isAsked = (d: Decision, o: Option) =>
+        d.as !== undefined ||
+        hirelingNames.test(d.kind) ||
+        o.hireling !== undefined ||
+        hirelingNames.test(o.action.replace(/^use:/, ''));
+      const arrange = (s: GameState) =>
+        s.hirelings?.forEach((h, i) => {
+          h.controller = i % factions.length;
+          // One moves on at once, so that somebody has to give and to hire.
+          h.left = i === 0 ? 1 : 40;
+        });
+      const table = { hirelings: cards };
+      expect(playAndFind(factions, 2, { table, arrange, byCard: true, isAsked })).toBeGreaterThan(5);
+    },
+    300_000,
+  );
+const hirelingNames = new RegExp(
+  `^(hirelings|${HIRELINGS.flatMap((c) => [c.front.id, c.demoted.id]).join('|')})\\.`,
+);

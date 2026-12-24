@@ -9,6 +9,7 @@ import type {
   ForestId,
   Frame,
   GameState,
+  HirelingId,
   Item,
   ItemPiece,
   Json,
@@ -56,6 +57,7 @@ export interface Rules {
   factions: Record<FactionId, FactionModule>;
   effects: Record<string, EffectModule>;
   landmarks: Record<LandmarkId, LandmarkModule>;
+  hirelings: Record<HirelingId, HirelingModule>;
 }
 
 /** `all` sees the cards, only the `owner` does, or `none`, as in a face-down deck. Everyone knows the count. */
@@ -177,6 +179,18 @@ export interface LandmarkModule {
   placed?(c: Ctx, at: ClearingId): void;
 }
 
+/**
+ * One side of a hireling card (Law 22). It is like a faction without cards, points or turns: whoever controls it makes
+ * its choices. `hooks` are the abilities of its own pieces, and those that are always active.
+ */
+export interface HirelingModule<S extends Json = Json, E extends FactionEvent = FactionEvent>
+  extends FactionModule<S, E> {
+  /** What its controller can do or gains, each with a `phaseAction` of its own at most (Law 22.2). */
+  controls?: Hooks[];
+  /** The frame for whoever takes control, with `{ seat }`, the hireling, as its data (Law 22.2.1). */
+  whenHired?: string;
+}
+
 /** `name` begins a sentence, such as "The Marquise's keep". */
 export type Forbidder = { name: string; lawRef: string };
 
@@ -185,6 +199,8 @@ export interface Self {
   seat: Seat;
   card: CardId | null;
   landmark?: LandmarkId;
+  /** The hireling that `seat` controls, and which of its `controls` this is. */
+  hireling?: { id: HirelingId; seat: Seat; part: number };
 }
 
 /**
@@ -207,6 +223,10 @@ export interface Hooks {
    * (Law 17.2.3), or null.
    */
   forbidsChanges?(g: Game, self: Self, who: Seat, at: ClearingId): Forbidder | null;
+  /** Whether `who` can't be battled here (Law 22). Asked of everybody. */
+  forbidsBattle?(g: Game, self: Self, who: Seat, at: ClearingId): boolean;
+  /** Whether nobody else can remove the pieces of `who` here, not even outside of battle. Asked of everybody. */
+  shelters?(g: Game, self: Self, who: Seat, at: ClearingId): boolean;
   /** What stops another seat from moving any piece out of here (Law 13.7.2), or null. A Slip ignores it (9.4.2). */
   forbidsLeaving?(g: Game, self: Self, who: Seat, at: ClearingId): Forbidder | null;
   /** How much each of the owner's tokens counts towards rule. Without this, it doesn't. */
@@ -219,6 +239,8 @@ export interface Hooks {
   swims?: boolean;
   /** Who treats this faction's warriors as their own now, or null (Law 11.2.7.3). */
   fightsFor?(g: Game, self: Self): Seat | null;
+  /** Needs no rule for this move. */
+  ignoresRule?(g: Game, self: Self, from: ClearingId, to: ClearingId): boolean;
   /** Law 9.2.3. */
   movesWithoutRule?(g: Game, self: Self): boolean;
   /**
@@ -349,6 +371,8 @@ export interface Hooks {
     at: 'start' | 'any' | 'menu';
     /** The player has to, if there is anything to choose. Only at the start. */
     must?: true;
+    /** Any number of times. Only with `menu`. */
+    repeats?: true;
     /** Empty if it can't be used now. May only depend on what everyone knows, so that being asked tells nothing. */
     options(g: Game, self: Self): Option[];
     use(c: Ctx, self: Self, o: Option, param: Json | undefined): void;

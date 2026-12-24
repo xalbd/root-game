@@ -15,6 +15,8 @@ const ITEM = 0.7;
 const UNUSABLE = 0.35;
 const BOXED = 0.8;
 const PILED = 0.3;
+/** For every control marker on a hireling. */
+const HIRED = 0.4;
 const WIN = 1000;
 /** A dominance goal that is met. The others still have a round to break it, so it is for whoever is this far behind. */
 const LAST_RESORT = 8;
@@ -54,6 +56,7 @@ function standing(g: Game, seat: Seat, isOwn: boolean): number {
   sum += CARD * Math.min(s.hands[seat]?.length ?? 0, 5);
   sum += IN_PLAY * st.play.length + BOXED * st.boxed;
   for (const item of st.items) sum += item.damaged ? ITEM - UNUSABLE : ITEM;
+  for (const h of s.hirelings ?? []) if (h.controller === seat) sum += HIRED * h.left;
   const { piles = {} } = rules.factions[st.faction] ?? {};
   for (const [name, cards] of Object.entries(st.piles)) {
     // An open pile is a duty as often as a treasure. One that its owner alone sees is a stock.

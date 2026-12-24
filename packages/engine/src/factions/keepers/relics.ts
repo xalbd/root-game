@@ -12,6 +12,7 @@ import {
   isEnemy,
   mapOf,
   mayChange,
+  partiesOf,
   suitsOf,
   warriorsAt,
 } from '../../rules/queries.ts';
@@ -284,7 +285,7 @@ function inWords(name: string): string {
 }
 type Trophies = { by: Seat; owner: Seat; names: string[] };
 export const trophyTriggers = (g: Game, seat: Seat, removal: Removal): Trigger[] =>
-  [...g.s.seats.keys()].flatMap((by) => {
+  partiesOf(g).flatMap((by) => {
     const names = trophiesOf(g, seat, by, removal).flatMap((p) =>
       Array.from({ length: p.count }, () => p.name),
     );

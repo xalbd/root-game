@@ -3,7 +3,7 @@ import type { Ctx, FrameHandler, Game } from '../../core/module.ts';
 import type { ClearingId, Seat } from '../../core/types.ts';
 import { takeRandomCard } from '../../rules/cards.ts';
 import { inClearing, removeAllEnemies, removePieces } from '../../rules/pieces.ts';
-import { enemiesOf, isPresent, mayChange, warriorsAt } from '../../rules/queries.ts';
+import { enemyPlayersOf, isPresent, mayChange, warriorsAt } from '../../rules/queries.ts';
 import { score } from '../../rules/score.ts';
 import { type Choices, orElse, unavailable } from '../choices.ts';
 import { PLOT, type Plot } from './board.ts';
@@ -52,7 +52,7 @@ export function takeFlip(c: Ctx, seat: Seat, o: Option) {
 
 /** Law 13.7.3. */
 function extort(c: Ctx, seat: Seat, at: ClearingId) {
-  for (const enemy of enemiesOf(c, seat))
+  for (const enemy of enemyPlayersOf(c, seat))
     if (isPresent(c, at, enemy)) takeRandomCard(c, enemy, { zone: 'hand', seat });
 }
 

@@ -15,14 +15,12 @@ function usable(g: Game, seat: Seat, when: When): Usable[] {
     if (!action || !when.includes(action.at)) return [];
     if (action.phase !== 'every' && action.phase !== g.s.turn.phase) return [];
     const u = own(self, action.options(g, self));
-    return u.options.length > 0 && !g.s.turn.used.includes(u.key) ? [u] : [];
+    return u.options.length > 0 && (action.repeats || !g.s.turn.used.includes(u.key)) ? [u] : [];
   });
 }
 const mustUse = (g: Game, seat: Seat): Usable[] =>
   usable(g, seat, ['start']).filter(({ self }) =>
-    sourcesOf(g, seat).some(
-      (x) => x.self.card === self.card && x.self.landmark === self.landmark && x.hooks.phaseAction?.must,
-    ),
+    sourcesOf(g, seat).some((x) => own(x.self, []).key === own(self, []).key && x.hooks.phaseAction?.must),
   );
 const phaseOptions = (g: Game, seat: Seat, when: When): Option[] => usable(g, seat, when).flatMap(ownOptions);
 

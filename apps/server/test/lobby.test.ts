@@ -300,13 +300,32 @@ test('any player can choose the map and the deck, which are kept and played with
   const landmarks = { count: 1, from: ['ferry', 'rabbittown'] } as const;
   bob.send({ type: 'chooseLandmarks', count: 1, from: ['rabbittown', 'ferry'] });
   await watcher.state((s) => s.landmarks?.count === 1);
+  bob.send({ type: 'chooseHirelings', from: ['patrol', 'band', 'atlantis'] });
+  expect(await bob.error()).toMatchObject({ detail: 'no-such-hirelings' });
+  bob.send({ type: 'chooseHirelings', from: ['patrol', 'band'] });
+  expect(await bob.error()).toMatchObject({ detail: 'no-such-hirelings' });
+  const hirelings = ['dynasty', 'spies', 'band', 'protector'];
+  bob.send({ type: 'chooseHirelings', from: hirelings.toReversed() });
+  await watcher.state((s) => s.hirelings?.length === 4);
   await evictDurableObject(stubOf(code));
-  expect((await Tab.enter(code)).latest).toMatchObject({ map: 'marsh', deckId: 'exiles', landmarks });
+  expect((await Tab.enter(code)).latest).toMatchObject({
+    map: 'marsh',
+    deckId: 'exiles',
+    landmarks,
+    hirelings,
+  });
 
   await ann.state((s) => s.players.every((p) => p.faction !== null));
   ann.send({ type: 'start' });
-  const { view, map, deckId, landmarks: dealt } = await ann.state((s) => s.status === 'playing');
-  expect([map, deckId, dealt]).toEqual(['marsh', 'exiles', landmarks]);
+  const {
+    view,
+    map,
+    deckId,
+    landmarks: dealt,
+    hirelings: hired,
+  } = await ann.state((s) => s.status === 'playing');
+  expect([map, deckId, dealt, hired]).toEqual(['marsh', 'exiles', landmarks, hirelings]);
+  expect(view?.hirelings).toHaveLength(3);
   expect(view).toMatchObject({
     mapId: 'marsh',
     terrain: { flooded: [expect.any(String), expect.any(String), expect.any(String)] },

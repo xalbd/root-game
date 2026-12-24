@@ -1,3 +1,4 @@
+import { isHireling } from '../core/hirelings.ts';
 import type { Ctx, Game } from '../core/module.ts';
 import type { Seat } from '../core/types.ts';
 import { seatOf, seatsFromCurrent } from './hooks.ts';
@@ -11,6 +12,7 @@ export interface Points {
 
 /** Without a score marker there are no points to score (Law 3.3.1). Brazen Demagogue leaves it on the track. */
 export function isScoring(g: Game, seat: Seat): boolean {
+  if (isHireling(g.s, seat)) return false; // 22.3.6
   const { victory } = seatOf(g, seat);
   return victory.type === 'points' || (victory.type === 'dominance' && !!victory.keepsScore);
 }
@@ -21,7 +23,12 @@ export function score(c: Ctx, entries: Points[]) {
     const st = seatOf(c, seat);
     if (!isScoring(c, seat)) continue;
     const change = Math.max(points, -st.score);
-    if (change !== 0) c.emit({ type: 'scored', seat, points: change, reason });
+    if (change === 0) continue;
+    const before = st.score;
+    c.emit({ type: 'scored', seat, points: change, reason });
+    // Law 22.1.1. On the way to a higher space it enters every one before it.
+    for (const space of c.s.hiring?.markers ?? [])
+      if (before < space && space <= st.score) c.emit({ type: 'hirelingEarned', seat, space });
   }
   // Law 3.1.1: on a simultaneous finish, closest clockwise to the current player wins, current player first.
   const winner = seatsFromCurrent(c).find(

@@ -1,4 +1,4 @@
-import type { Decision, Intent, Json, Option, Param, Place, Seat, Subject } from '@root/engine';
+import type { ClearingId, Decision, Intent, Json, Option, Param, Place, Seat, Subject } from '@root/engine';
 
 /*
  * The one place where what the player does with their hands becomes a choice the engine offered.
@@ -223,6 +223,12 @@ export const isGivingUp = (o: Option) => o.causesTurmoil === true && o.to === un
 
 /** Has nothing on the table to click, only a button. */
 const isPlainAnswer = (o: Option) => !o.subject && !o.card && !o.from && !o.to;
+/** The clearing that pieces are to be chosen in outside of a battle. */
+export const takenFrom = ({ options: [first, ...others] }: Decision): ClearingId | null =>
+  first?.param && first.from?.at === 'clearing' && others.length === 0 && first.subject === undefined
+    ? first.from.clearing
+    : null;
+
 /** The only thing to do, besides moving on or giving up, when that is all the question is about. */
 function onlyOption(d: Decision): Option | null {
   if (d.kind === 'turn.action') return null;
@@ -541,6 +547,18 @@ const limitReached = ({ param, spread }: SpreadStage, { key }: Spread) =>
       )
     : undefined;
 
+/**
+ * Where a question that can be answered in several ways begins. On a turn, the board, the pieces and the cards say so, and
+ * nearly every place would be marked.
+ */
+const beginnings = (d: Decision): Thing[] =>
+  d.as === undefined
+    ? []
+    : d.options.flatMap(({ from, to }) => {
+        const place = [from, to].find((p) => p?.at === 'clearing' || p?.at === 'forest');
+        return place ? [thingOf(place)] : [];
+      });
+
 export function marksFor(d: Decision, draft: Draft): Marks {
   const stage = stageOf(d, isBesideThePoint(d, draft) ? emptyDraft : draft);
   const isPlace = (thing: Thing | undefined): thing is Thing => /^(clearing|forest):/.test(thing ?? '');
@@ -551,7 +569,9 @@ export function marksFor(d: Decision, draft: Draft): Marks {
       const only = onlyOption(d);
       const card = only?.subject?.type === 'card' ? thingOf(only.subject) : undefined;
       const [from, to] = [only?.from, only?.to].map((p) => p && thingOf(p));
-      return only ? { ...noMarks, legal: real([card, ...[from, to].filter(isPlace)]) } : noMarks;
+      return only
+        ? { ...noMarks, legal: real([card, ...[from, to].filter(isPlace)]) }
+        : { ...noMarks, legal: real(beginnings(d)) };
     }
     case 'look': {
       const next = d.options.flatMap((o) =>

@@ -7,6 +7,8 @@ export type ClearingId = string;
 export type ForestId = string;
 export type FactionId = string;
 export type LandmarkId = string;
+/** One side of a hireling card (Law 22). */
+export type HirelingId = string;
 export type Suit = 'fox' | 'rabbit' | 'mouse';
 /** A clearing can also be a frog one, whatever is printed on it (Law 16.2.1.1). */
 export type ClearingSuit = Suit | 'frog';
@@ -84,6 +86,17 @@ export interface SeatState {
   own: Json;
 }
 
+export interface HirelingState {
+  id: HirelingId;
+  controller: Seat | null;
+  /** Control markers (Law 22.1.2). */
+  left: number;
+  /** The turn in which its controller got it. */
+  since: number;
+  /** Its pieces and items, kept like those of a player. */
+  state: SeatState;
+}
+
 export interface ClearingState {
   /** Zero counts are removed. */
   warriors: Record<Seat, number>;
@@ -104,6 +117,8 @@ export interface TurnState {
   activated: string[];
   /** Once-per-turn effects and actions already used. */
   used: string[];
+  /** Whose pieces have moved into which clearing, as "0:c5". Only with hirelings, since only they ask. */
+  arrived?: string[];
   /**
    * A clearing that counts as ruled by a seat until its next action is over (Silver-Tongue). `menu` and `step` are the
    * question that this action is chosen from, and `isAsked` is set once it has been asked again.
@@ -121,8 +136,14 @@ export interface GameState {
     targetScore: number;
     /** How many landmarks are dealt, and out of which (Law 19.5). */
     landmarks?: LandmarkChoice;
+    /** The hireling cards to deal three from, by the id of their undemoted side (Law 19.6). */
+    hirelings?: HirelingId[];
   };
   seats: SeatState[];
+  /** The three in play (Law 22). The first one's pieces belong to a seat after those of the players, and so on. */
+  hirelings?: HirelingState[];
+  /** The spaces that still have a hireling marker, and how many hirelings each player may still take (Law 22.1.1). */
+  hiring?: { markers: number[]; earned: Record<Seat, number> };
   board: Record<ClearingId, ClearingState>;
   /** Tokens in forests (Law 15.2.1). Only if a faction ever put one there. */
   forests?: Record<ForestId, { seat: Seat; name: string }[]>;

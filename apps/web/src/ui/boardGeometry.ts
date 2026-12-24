@@ -9,6 +9,7 @@ import {
   type Suit,
 } from '@root/engine';
 import { thingOf } from '../lib/choose.ts';
+import { seatsOf } from '../lib/seats.ts';
 import { lakePoints, riverCourses } from './boardWater.ts';
 import type { Point } from './curves.ts';
 
@@ -34,22 +35,42 @@ export const SPOT = 39;
 /** From top to bottom: warriors and pawns, tokens, and building slots. */
 export const ROWS = { warriors: -36, tokens: 10, slots: 50 };
 
-export const armiesOf = (view: PlayerView): Seat[] => view.seats.map((s) => s.seat);
 /** Who stands in a clearing, and how many of them. A pawn is one, on the spot of its player. */
 export function standingIn(view: PlayerView, { id, warriors }: ClearingView): Record<Seat, number> {
   const pawns = pawnsAt(view, id);
   return Object.fromEntries(
-    armiesOf(view).map((seat) => [seat, (warriors[seat] ?? 0) + (pawns.includes(seat) ? 1 : 0)]),
+    seatsOf(view).map((seat) => [seat, (warriors[seat] ?? 0) + (pawns.includes(seat) ? 1 : 0)]),
   );
 }
 export const pawnsAt = (view: PlayerView, id: ClearingId): Seat[] =>
-  armiesOf(view).filter((seat) => {
+  seatsOf(view).filter((seat) => {
     const at = view.pawns[seat];
     return at?.at === 'clearing' && at.clearing === id;
   });
-/** Each army has a fixed spot in every clearing, so pieces never shuffle around when others come and go. */
+/** How many armies have a spot each, side by side. */
+const ABREAST = 4;
+/**
+ * Who has which spot of a clearing, from left to right: a negative number is a free one. Up to four armies in the game
+ * have fixed ones, so pieces never shuffle around when others come and go. With hirelings there can be more. Then the
+ * players keep theirs, and the others take what is free. Only where more than four stand do they move together.
+ * `also` is somebody who has just left, or is on the way.
+ */
+export function lineUp(view: PlayerView, clearing: ClearingView | undefined, also?: Seat): Seat[] {
+  const all = seatsOf(view);
+  if (all.length <= ABREAST) return all;
+  const standing = clearing ? standingIn(view, clearing) : {};
+  const here = all.filter((seat) => seat === also || (standing[seat] ?? 0) > 0);
+  if (here.length > ABREAST) return here;
+  const row = Array.from({ length: ABREAST }, (_, i) => (here.includes(i) ? i : -1 - i));
+  // First where no player has a spot.
+  const free = row.flatMap((seat, i) => (seat < 0 ? [i] : [])).toSorted((a, b) => b - a);
+  for (const seat of here) if (seat >= ABREAST || !row.includes(seat)) row[free.shift() ?? 0] = seat;
+  return row;
+}
 export const spotFor = (seat: Seat, all: Seat[]): Point => ({
-  x: (all.indexOf(seat) - (all.length - 1) / 2) * SPOT,
+  x:
+    (all.indexOf(seat) - (all.length - 1) / 2) *
+    (all.length > ABREAST ? (3 * SPOT) / (all.length - 1) : SPOT),
   y: ROWS.warriors,
 });
 
@@ -71,7 +92,7 @@ export function besideFirst(warriors: Record<Seat, number | undefined>, all: Sea
     const others: number[] = [];
     for (const way of [inward, 2 * inward, -inward, -2 * inward]) {
       const spot = x + way * SPOT;
-      const isFree = Math.abs(spot) <= EDGE && !taken.includes(spot);
+      const isFree = all.length <= ABREAST && Math.abs(spot) <= EDGE && !taken.includes(spot);
       if (isFree && others.length < (warriors[seat] ?? 0) - 1) {
         others.push(way * SPOT);
         taken.push(spot);
@@ -107,7 +128,7 @@ export function ranksOf(warriors: Record<Seat, number | undefined>, all: Seat[])
     for (const way of x > 0 ? [-1, 1] : [1, -1]) {
       for (let i = 1; front.length < Math.min(n, APART); i++) {
         const spot = x + way * i * SPOT;
-        if (Math.abs(spot) > EDGE || taken.includes(spot)) break;
+        if (all.length > ABREAST || Math.abs(spot) > EDGE || taken.includes(spot)) break;
         front.push(way * i * SPOT);
         taken.push(spot);
       }
@@ -207,7 +228,7 @@ export interface Camp {
   rest: number;
 }
 export const campsIn = (view: PlayerView, forest: string): Camp[] =>
-  view.seats.flatMap(({ seat }) => {
+  seatsOf(view).flatMap((seat) => {
     const all = view.camps?.[forest]?.[seat] ?? 0;
     const champions = championsIn(view, seat, { at: 'forest', forest });
     return all > 0 ? [{ seat, champions, rest: all - champions.length }] : [];

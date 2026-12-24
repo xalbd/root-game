@@ -10,11 +10,13 @@ test.each([
   ['on the discard pile in the top right corner', box(1330, 20)],
   ['at the right of your board', box(1345, 860)],
 ])('a card %s is enlarged on the screen, without covering what it belongs to', (_, at) => {
-  const { left, top, width, height } = besideCard(at, SCREEN, 16);
-  expect(left).toBeGreaterThanOrEqual(0);
-  expect(top).toBeGreaterThanOrEqual(0);
-  expect(left + width).toBeLessThanOrEqual(SCREEN.width);
-  expect(top + height).toBeLessThanOrEqual(SCREEN.height);
-  const covers = left < at.right && left + width > at.left && top < at.bottom && top + height > at.top;
-  expect(covers).toBe(false);
+  for (const isWide of [false, true]) {
+    const { left, top, width, height } = besideCard(at, SCREEN, 16, isWide);
+    expect(left).toBeGreaterThanOrEqual(0);
+    expect(top).toBeGreaterThanOrEqual(0);
+    expect(left + width).toBeLessThanOrEqual(SCREEN.width);
+    expect(top + height).toBeLessThanOrEqual(SCREEN.height);
+    const covers = left < at.right && left + width > at.left && top < at.bottom && top + height > at.top;
+    expect(covers).toBe(false);
+  }
 });

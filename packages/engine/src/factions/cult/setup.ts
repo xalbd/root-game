@@ -2,7 +2,7 @@ import type { Ctx, FrameHandler } from '../../core/module.ts';
 import type { ClearingId, Seat } from '../../core/types.ts';
 import { placePieces } from '../../rules/pieces.ts';
 import { adjacentTo, printedSuit } from '../../rules/queries.ts';
-import { cornerOptions, startingCorners } from '../corners.ts';
+import { cornerOptions, garrison, startingCorners } from '../corners.ts';
 import { gardenName, SUITS } from './board.ts';
 
 /** Law 10.3. */
@@ -10,7 +10,7 @@ export const setup: FrameHandler = {
   enter(c, f) {
     const { seat } = f.data as { seat: Seat };
     if (f.step === 'outcast') return askForOutcast(c, seat);
-    const corners = startingCorners(c);
+    const corners = startingCorners(c, seat);
     const [only] = corners;
     if (only !== undefined && corners.length === 1) return settle(c, seat, only);
     c.ask({
@@ -36,7 +36,7 @@ function settle(c: Ctx, seat: Seat, at: ClearingId) {
   c.emit({ type: 'startingClearing', seat, at });
   placePieces(c, seat, 'warrior', at, 4);
   placePieces(c, seat, gardenName(printedSuit(c, at)), at);
-  for (const next of adjacentTo(c, at)) placePieces(c, seat, 'warrior', next);
+  garrison(c, seat, adjacentTo(c, at), 1);
   c.goto('outcast');
 }
 

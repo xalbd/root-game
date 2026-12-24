@@ -1,13 +1,21 @@
-import { type CardId, findCard, findQuest, type PlayerView, type SeatView } from '@root/engine';
+import {
+  type CardId,
+  findCard,
+  findQuest,
+  getHireling,
+  type HirelingInfo,
+  type PlayerView,
+  type SeatView,
+} from '@root/engine';
 import { useEffect, useRef } from 'react';
 import { factionUi } from '../factions/index.ts';
-import { cardArt } from '../lib/art.ts';
+import { cardArt, isWide } from '../lib/art.ts';
 import { closeDetail, type Detail, openWithin, useDetails } from '../lib/details.ts';
 import { goalOf, isScoring } from '../lib/goal.ts';
 import { count, itemName, itemState, join, type Names, upper } from '../lib/names.ts';
 import { warriorsOn } from '../lib/onCards.ts';
 import { CardChip } from './CardChip.tsx';
-import { CardFace, QuestFace } from './CardFace.tsx';
+import { CardFace, HirelingFace, QuestFace } from './CardFace.tsx';
 import { ItemIcon } from './icons.tsx';
 import { SuitCounts } from './OwnCards.tsx';
 import { PlayerMark } from './PlayerMark.tsx';
@@ -58,6 +66,10 @@ export function Inspector({ view, names }: { view: PlayerView; names: Names }) {
   );
 }
 
+/** The side of a hireling card that this stands for. */
+const hirelingOn = (card: CardId): HirelingInfo | null =>
+  isWide(card) ? getHireling(card.slice('hireling-'.length)) : null;
+
 const PILES = {
   discard: 'Discard pile',
   available: 'Dominance cards beside the map',
@@ -66,7 +78,9 @@ const PILES = {
 function titleOf(detail: Detail, names: Names): string {
   switch (detail.type) {
     case 'card':
-      return (findCard(detail.card) ?? findQuest(detail.card))?.name ?? 'Card';
+      return (
+        (findCard(detail.card) ?? findQuest(detail.card))?.name ?? hirelingOn(detail.card)?.name ?? 'Card'
+      );
     case 'seat':
       return names.seat(detail.seat);
     case 'pile':
@@ -82,6 +96,8 @@ function Content({ detail, view, names }: { detail: Detail; view: PlayerView; na
       const quest = findQuest(detail.card);
       if (quest) return <QuestFace quest={quest} />;
       const card = findCard(detail.card);
+      const hireling = hirelingOn(detail.card);
+      if (hireling) return <HirelingFace hireling={hireling} />;
       return card ? <CardFace card={card} /> : <p>There is nothing to read on this card.</p>;
     }
     case 'pile':

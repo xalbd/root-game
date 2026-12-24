@@ -30,7 +30,8 @@ export function useAction(action: string): {
   isChosen: boolean;
 } {
   const { decision, draft } = useAsked();
-  if (!decision) return { options: [], why: undefined, isChosen: false };
+  // What a hireling does is not on the player's own board.
+  if (!decision || decision.as !== undefined) return { options: [], why: undefined, isChosen: false };
   const options = decision.options.filter((o) => o.action === action);
   const stage = draft.steps.length > 0 ? stageOf(decision, draft) : null;
   const doing =

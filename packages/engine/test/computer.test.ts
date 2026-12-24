@@ -101,6 +101,19 @@ test.each([
   180_000,
 );
 
+test.each([
+  ['protector', 'bearers', 'smugglers'],
+  ['flotilla', 'band', 'spies'],
+  ['prophets', 'vaults', 'patrol'],
+])(
+  'and with hirelings: %s, %s, %s',
+  (...hirelings) => {
+    const used = finish(['eyrie', 'alliance', 'vagabond'], { hirelings });
+    for (const e of ['hirelingEarned', 'hirelingHired', 'hirelingTired']) expect(used).toContain(e);
+  },
+  180_000,
+);
+
 test('every faction on offer is played in one of these games', () => {
   expect(new Set(TABLES.flat())).toEqual(new Set(OFFERED_FACTIONS));
 });

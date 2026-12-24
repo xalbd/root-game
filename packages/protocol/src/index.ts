@@ -1,4 +1,4 @@
-import type { FactionId, Json, LandmarkId, PlayerView, PublicEvent, Seat } from '@root/engine';
+import type { FactionId, HirelingId, Json, LandmarkId, PlayerView, PublicEvent, Seat } from '@root/engine';
 import { z } from 'zod';
 
 /*
@@ -47,6 +47,8 @@ export const clientMessage = z.discriminatedUnion('type', [
   /** Before the start only, for everybody. */
   z.object({ type: z.literal('chooseMap'), map: z.string().max(40) }),
   z.object({ type: z.literal('chooseDeck'), deck: z.string().max(40) }),
+  /** The cards that three hirelings are dealt from (Law 19.6.1). An empty list is for a game without them. */
+  z.object({ type: z.literal('chooseHirelings'), from: z.array(z.string().max(40)).max(40) }),
   /** How many landmarks are dealt, and which of them can be (Law 19.5.1). */
   z.object({
     type: z.literal('chooseLandmarks'),
@@ -107,6 +109,8 @@ export interface RoomState {
   map: string;
   /** The same for the deck. */
   deckId: string;
+  /** The cards that hirelings are dealt from (Law 19.6). Without this, there are none. */
+  hirelings?: HirelingId[];
   /** How many landmarks are dealt, and out of which. Without this, none. */
   landmarks?: { count: 0 | 1 | 2; from: LandmarkId[] };
   /** Your player id, or null for a spectator. */

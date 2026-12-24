@@ -2,6 +2,7 @@ import type { FactionId, MapInfo, PlayerView } from '@root/engine';
 import { factionUi } from '../factions/index.ts';
 import type { Thing } from '../lib/choose.ts';
 import { join, type Names, warriors } from '../lib/names.ts';
+import { factionAt } from '../lib/seats.ts';
 import { type Camp, campsIn, type Layout, standOf } from './boardGeometry.ts';
 import { grouped } from './Clearing.tsx';
 import { CAMP_FIGURE, type CampRoom, campRoom } from './campRoom.ts';
@@ -10,8 +11,7 @@ import { WoodenShape } from './Wooden.tsx';
 
 /* Warriors in a forest: those of a faction that roams there, and those of others who are held prisoner (Law 18.2.6). */
 
-const factionOf = (view: PlayerView, { seat }: Camp): FactionId =>
-  view.seats.find((s) => s.seat === seat)?.faction ?? '';
+const factionOf = (view: PlayerView, { seat }: Camp): FactionId => factionAt(view, seat);
 const isHeld = (view: PlayerView, camp: Camp) => !factionUi(factionOf(view, camp)).roams;
 
 /** "the Thief and 2 warriors", "1 warrior held prisoner" */

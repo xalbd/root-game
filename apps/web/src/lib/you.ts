@@ -21,6 +21,7 @@ const VERBS: Record<string, string> = {
   attacks: 'attack',
   defends: 'defend',
   deals: 'deal',
+  leads: 'lead',
   owes: 'owe',
   plays: 'play',
 };

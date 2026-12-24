@@ -1,4 +1,11 @@
-import type { EffectModule, FactionModule, Handlers, LandmarkModule, Rules } from './module.ts';
+import type {
+  EffectModule,
+  FactionModule,
+  Handlers,
+  HirelingModule,
+  LandmarkModule,
+  Rules,
+} from './module.ts';
 
 /** Put modules together. Frame names are shared by all of them, so a clash is an error. */
 export function createRules(
@@ -6,9 +13,10 @@ export function createRules(
   factions: readonly FactionModule[],
   effects: readonly EffectModule[],
   landmarks: readonly LandmarkModule[] = [],
+  hirelings: readonly HirelingModule[] = [],
 ): Rules {
   const handlers: Handlers = {};
-  const others = [...effects, ...landmarks].map((x) => x.frames ?? {});
+  const others = [...effects, ...landmarks, ...hirelings].map((x) => x.frames ?? {});
   for (const frames of [shared, ...factions.map((f) => f.frames), ...others]) {
     for (const [kind, handler] of Object.entries(frames)) {
       // Factions may share one set of frames.
@@ -16,7 +24,13 @@ export function createRules(
       handlers[kind] = handler;
     }
   }
-  return { handlers, factions: byId(factions), effects: byId(effects), landmarks: byId(landmarks) };
+  return {
+    handlers,
+    factions: byId(factions),
+    effects: byId(effects),
+    landmarks: byId(landmarks),
+    hirelings: byId(hirelings),
+  };
 }
 
 function byId<T extends { id: string }>(modules: readonly T[]): Record<string, T> {

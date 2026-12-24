@@ -7,6 +7,7 @@ import type {
   FactionId,
   ForestId,
   HeldItem,
+  HirelingId,
   Item,
   ItemPiece,
   Json,
@@ -79,6 +80,22 @@ export interface SeatView {
   summary: Json;
 }
 
+export interface HirelingView {
+  seat: Seat;
+  id: HirelingId;
+  controller: Seat | null;
+  /** Control markers. */
+  left: number;
+  /** Pieces that are not on the map, by name. */
+  supply: Record<string, number>;
+  /** Warriors on its card. */
+  boxed: number;
+  /** Items on its card. */
+  items: HeldItem[];
+  /** What its module shows, which is all there is to know. */
+  summary: Json;
+}
+
 /** `ignored` are those the other side needn't take (Law 4.3.5.3). */
 export interface SideRoll extends Hits {
   ignored: number;
@@ -144,4 +161,8 @@ export interface PlayerView {
   waitingOn: { seat: Seat; kind: string; lawRef: string }[];
   decisions: Decision[];
   winners: Seat[];
+  /** Those in play (Law 22). Their `seat` is what pieces and rulers name. */
+  hirelings?: HirelingView[];
+  /** Spaces with a hireling marker, and how many hirelings each player takes at the end of their turn (Law 22.1.1). */
+  hiring?: { markers: number[]; earned: Record<Seat, number> };
 }

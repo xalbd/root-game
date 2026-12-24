@@ -1,5 +1,6 @@
 import { getCard } from '../../content/index.ts';
 import type { Option } from '../../core/decisions.ts';
+import { controllerOf } from '../../core/hirelings.ts';
 import {
   type Ctx,
   clearingAt,
@@ -34,20 +35,25 @@ const trigger = (g: Game, data: Outrage, because: Seat): Trigger => ({
 /** Law 8.2.6: one card for each token. All in one trigger, since nobody cares about the order between them. */
 export function outrageAtRemoval(g: Game, seat: Seat, { pieces }: Removal): Trigger[] {
   const lost = pieces.filter((p) => p.seat === seat && p.name === 'sympathy' && p.by !== seat);
-  return [...Map.groupBy(lost, (p) => p.by)].map(([payer, tokens]) =>
-    trigger(g, { seat, payer, clearings: tokens.map((p) => p.at), why: 'removed' }, seat),
+  return [...Map.groupBy(lost, (p) => controllerOf(g.s, p.by))].flatMap(([payer, tokens]) =>
+    payer === null || payer === seat
+      ? []
+      : trigger(g, { seat, payer, clearings: tokens.map((p) => p.at), why: 'removed' }, seat),
   );
 }
 
 /**
  * Law 8.2.6: one card for a move, however many warriors. Whoever's warriors they are pays, even if somebody else forced
- * them (1.5.5), so the Alliance's own warriors never cause it (FAQ on 8.2.6). A pawn is no warrior.
+ * them (1.5.5), so the Alliance's own warriors never cause it (FAQ on 8.2.6). A pawn is no warrior. For a hireling its
+ * controller pays (22.3.7), and nobody if it has none (our ruling).
  */
 export function outrageAtMove(g: Game, seat: Seat, { to, pieces }: Movement): Trigger[] {
   const at = clearingAt(to);
   if (at === null || !isSympathetic(g, seat, at)) return [];
-  const movers = new Set(pieces.filter((p) => p.kind === 'warrior' && p.seat !== seat).map((p) => p.seat));
-  return [...movers].map((payer) => trigger(g, { seat, payer, clearings: [at], why: 'moved' }, payer));
+  const movers = new Set(pieces.filter((p) => p.kind === 'warrior').map((p) => controllerOf(g.s, p.seat)));
+  return [...movers].flatMap((payer) =>
+    payer === null || payer === seat ? [] : trigger(g, { seat, payer, clearings: [at], why: 'moved' }, payer),
+  );
 }
 
 /** Law 8.2.6, before it is too late to do something else. */
@@ -58,7 +64,7 @@ export function foretellOutrage(g: Game, seat: Seat, who: Seat, option: Option) 
   const [origin, end] = [from && 'clearing' in from && from.clearing, to && 'clearing' in to && to.clearing];
   // Replacing one where it stands is no move.
   if (subject?.type === 'warrior' && origin && end && origin !== end && isSympathetic(g, seat, end))
-    return `There is sympathy there, so ${subject.seat === who ? 'you' : 'the owner of the warriors'} will ${owed(end)}`;
+    return `There is sympathy there, so ${controllerOf(g.s, subject.seat) === who ? 'you' : 'the owner of the warriors'} will ${owed(end)}`;
   // Along with a pawn. Their own faction pays, unless it is the Alliance.
   if (
     subject?.type === 'pawn' &&

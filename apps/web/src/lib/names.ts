@@ -13,6 +13,7 @@ import {
 } from '@root/engine';
 import type { PlayerInfo, RoomState } from '@root/protocol';
 import { factionUi } from '../factions/index.ts';
+import { factionsOf } from './seats.ts';
 
 const ITEM_NAMES: Record<Item, string> = {
   boot: 'Boot',
@@ -217,7 +218,7 @@ export function makeNames(
 export function playerName({ players, view }: RoomState, id: number): string {
   const player = players.find((p) => p.id === id);
   if (!player || player.seat === null || !view) return player?.name ?? 'that player';
-  const factions = view.seats.map((s) => s.faction);
+  const factions = factionsOf(view);
   return makeNames(players, factions, view).seat(player.seat);
 }
 

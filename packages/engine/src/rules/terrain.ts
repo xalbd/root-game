@@ -1,6 +1,7 @@
 import { getCard } from '../content/index.ts';
 import { pathKey } from '../content/terrain.ts';
 import type { Option, Unavailable } from '../core/decisions.ts';
+import { isHireling } from '../core/hirelings.ts';
 import type { Ctx, Game, Movement } from '../core/module.ts';
 import type { ClearingId, Seat } from '../core/types.ts';
 import { drawCards, spend } from './cards.ts';
@@ -8,10 +9,10 @@ import {
   acrossRivers,
   doesRule,
   handOf,
+  ignoresRule,
   isPresent,
   isScorched,
   mapOf,
-  movesWithoutRule,
   whatForbidsLeaving,
 } from './queries.ts';
 import { score } from './score.ts';
@@ -31,7 +32,7 @@ export const ferriesFor = (g: Game, seat: Seat, from: ClearingId): ClearingId[] 
   whatForbidsLeaving(g, seat, from)
     ? []
     : ferryTo(g, from).filter(
-        (to) => movesWithoutRule(g, seat) || doesRule(g, seat, from) || doesRule(g, seat, to),
+        (to) => ignoresRule(g, seat, from, to) || doesRule(g, seat, from) || doesRule(g, seat, to),
       );
 /** For the movement that such an option leads to. */
 export const isFerried = (o: Option): Pick<Movement, 'ferry'> => (o.ferry ? { ferry: true } : {});
@@ -47,7 +48,8 @@ export const byFerry = (o: Option): Option => ({
 export function takeFerry(c: Ctx, { to, pieces }: Movement) {
   if (to.at !== 'clearing') throw new Error('the Ferry stays on the water');
   c.emit({ type: 'ferryMoved', to: to.clearing, key: FERRY });
-  for (const seat of new Set(pieces.map((p) => p.seat))) drawCards(c, seat);
+  const seats = new Set(pieces.map((p) => p.seat));
+  for (const seat of seats) if (!isHireling(c.s, seat)) drawCards(c, seat);
 }
 
 /** Law 25.4.3: spend any card to open a closed path for good. */

@@ -2,7 +2,15 @@ import type { FactionEvent } from '../../core/events.ts';
 import { type Ctx, clearingAt, type Game } from '../../core/module.ts';
 import type { ClearingId, HeldItem, Seat, Suit } from '../../core/types.ts';
 import { seatOf } from '../../rules/hooks.ts';
-import { championAt, hiredBy, isEnemy, isPresent, piecesAt, tokensAt } from '../../rules/queries.ts';
+import {
+  championAt,
+  hiredBy,
+  isEnemy,
+  isPresent,
+  partiesOf,
+  piecesAt,
+  tokensAt,
+} from '../../rules/queries.ts';
 import { MOB, type Mood, STRENGTH, type Track, trackOf, WARLORD } from './board.ts';
 
 /** `looting` is set during a battle in which they loot the defender (Law 14.2.5). */
@@ -32,7 +40,7 @@ export const hasMob = (g: Game, seat: Seat, at: ClearingId): boolean => tokensAt
 
 /** Pieces of all enemies here, pawns too. Hired warriors count as one's own (FAQ on 14.6.2). */
 export const enemyPieces = (g: Game, seat: Seat, at: ClearingId): number =>
-  [...g.s.seats.keys()]
+  partiesOf(g)
     .filter((x) => isEnemy(g, seat, x) && isPresent(g, at, x))
     .reduce((sum, x) => {
       const groups = piecesAt(g, at, x);
