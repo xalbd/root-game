@@ -4,7 +4,18 @@ import type { CardId, ClearingId, Item, Json, Location, PieceKind, Seat } from '
 /** The one input an option may need. Anything more complex is a follow-up decision. */
 export type Param =
   | { type: 'count'; min: number; max: number }
-  | { type: 'subset'; size: number; of: string[]; keys?: ParamKeys }
+  /**
+   * Exactly `size` of them, or any number from `min` to `size`. `atMost` names groups of which only so many can be
+   * chosen (Law 12.5.3.2).
+   */
+  | {
+      type: 'subset';
+      size: number;
+      min?: number;
+      of: string[];
+      keys?: ParamKeys;
+      atMost?: { count: number; of: string[] }[];
+    }
   | { type: 'allocate'; total: number; max: Record<string, number>; keys?: ParamKeys };
 /** What the keys of a subset or an allocation stand for, unless they are plain card or clearing ids. */
 export type ParamKeys = Record<string, Subject>;
@@ -58,6 +69,8 @@ export interface BattleForecast {
   mayAmbush: boolean;
   /** Cards in the defender's hand, any of which might be one. */
   held: number;
+  /** Those they could play here, if their hand lies open (Law 11.2.3). */
+  ambushes?: CardId[];
   /** Crafted cards that either side may still use in it. */
   cards: { seat: Seat; card: CardId }[];
 }

@@ -15,9 +15,9 @@ Last updated 2026-12-24.
 | 4. Vagabond | **Done**: rules and screens, with the Thief, Tinker and Ranger. **The full base game, for two to four players** |
 | 5. Table feel | **Done**: official artwork, dragging, and pieces, cards and items that visibly move |
 | 6. Polish | Recap, notifications, replay and an accessibility check done. The look and controls of the real game: all 6 steps below, the map drawn after the printed one with bare earth between its woods and the items left to craft at its upper edge, and a lobby and an ending that match. Play again with the same people. The faction boards have the torn parchment, painted bars, wreaths, step numbers (1st, 2nd) and special abilities of the printed ones. The other players' numbers are on small faction boards in their colours, and the shared cards and items lie on the table. A click on a player lays their faction board on the map to read. When the question is which player, a click on it answers that. Pointing at any small card or quest shows it whole. Your leader or character card is as high as your board, and the hand is a narrow strip whose cards come up large. "How to play" is a one-page rules sheet for a first game, with a drawing for each rule (`ui/RulePicture.tsx`) and what each faction scores with. Every question says where on the table to answer it, when only one kind of action is possible the map shows at once where, a clearing that won't do says why, a choice that will cost a card for Outrage says so first, the Eyrie are told which later orders of the Decree aren't possible yet, a hand you were shown lies beside the map as cards, and the choices before the game say what they are about. While you wait, the map shows where the last action was, with an arrow that says how many warriors went where, and the panel says in large print what it was. On the map, what you can use has a violet edge and what you chose a black one, clearings are named by icon and number as everywhere else, warriors and the pawn stand as wooden figures of one size, up to three side by side and more in rows with their number, or as a pile where other armies leave no room, the ruler's colour goes round the clearing, and black tags show what changed since your last turn. A tick is on every piece that crafted this turn. The bar on top has the colour of whoever plays, and their small board lies further forward than the others. The first row is the same on every small board. Everything about a battle, and all of the Vagabond's items, fit without scrolling at 1440 by 900. Until your first turn, how your faction scores and plays is beside the map. The list of choices is never cut off for anything else there, and the summary of the others' turns or the log fills what it leaves free. Whoever only watches has the faction board of the player whose turn it is below the map. |
-| 8. Expansions | **Begun.** The Lizard Cult and the Riverfolk Company can be played. Next: the Underground Duchy and the Corvid Conspiracy, then the rest in the order of section 9 |
+| 8. Expansions | **Begun.** The Lizard Cult, the Riverfolk Company and the Underground Duchy can be played. Next: the Corvid Conspiracy, then the rest in the order of section 9 |
 
-The lobby offers the four base factions, the Lizard Cult and the Riverfolk Company, one seat for each, for two to four players. Milestone 6 goes on **for desktops only**,
+The lobby offers the four base factions, the Lizard Cult, the Riverfolk Company and the Underground Duchy, one seat for each, for two to four players. Milestone 6 goes on **for desktops only**,
 beside the expansions. Phones have a working layout, and any more work on it comes last (milestone 7).
 
 **Not checked yet**
@@ -87,7 +87,8 @@ independent projects. On 2026-12-22 the owner compared the boards, characters, m
 copy. **Everything matched.**
 
 **Not compared with a physical copy yet:** the points above the Lizard Cult's garden tracks (0, 2, 2, 3, 4, with an extra card from
-the second garden), and of the Riverfolk Company the 2 points for every trade post and the service costs of 1 to 4. They are from
+the second garden), and of the Riverfolk Company the 2 points for every trade post and the service costs of 1 to 4, and of the
+Underground Duchy what a building on the map brings: 1, 2 and 2 more warriors for the citadels, 1 more card for each market. They are from
 haunt-roll-fail.
 
 **Cards use the official text.** Where Leder Games has published artwork in its two repositories, we use it: cards, quests,
@@ -118,6 +119,8 @@ Where the Law leaves room, this is what the app does. Change one if you play it 
 | Riverfolk, two players' warriors as funds (11.5) | You choose the action first, then whose warriors pay for it. If only one player's can, nothing is asked |
 | Riverfolk, no trade post on the map (11.4.2) | Funds score nothing |
 | Riverfolk, buying (11.2.6) | At the very start of the buyer's Birdsong, before anything else. Services are bought one at a time, so a card can be looked at before the next |
+| Duchy, the Burrow (12.2.2) | Counts as a clearing for Royal Claim, but not for Tax Collector, which speaks of the map |
+| Duchy, digging with an empty Burrow (12.5.1.5) | Allowed: the tunnel is placed and nobody moves |
 | Better Burrow Bank | You draw first, then choose which enemy draws |
 | Brutal Tactics | The defender scores before the hits land, and can win by it |
 | Codebreakers | Can look at a coalition partner's hand: the card says "another player" |
@@ -271,6 +274,7 @@ crafted effects, plus a strip designed for each faction:
 | Vagabond | Items ready / exhausted / damaged, relationships, location. Your own is a whole board | Each item, quests, aid progress |
 | Lizard Cult | Gardens and points by suit, Outcast, acolytes, what the Lost Souls make the next Outcast. Your own is a whole board. The Lost Souls lie beside the discard pile | Costs, where the gardens are, the cards |
 | Riverfolk Company | What each service costs, who has one now, the open hand, funds by owner, trade posts left. A buyer clicks what they want right there. Your own is a whole board | What each service does, how many each player can buy, Payments, Committed, where the trade posts are |
+| Underground Duchy | Swayed ministers, crowns left, buildings and tunnels, who would leave next. The Burrow lies beside the map for everyone. Your own is a whole board | What each minister does and whether they have acted, crowns, where the buildings are |
 
 - Panels never collapse on desktop. Details open beside the
   map, never over it. On a phone the scores, the map and one of the other parts share the screen,
@@ -434,7 +438,7 @@ haunt-roll-fail.
 Everything Leder Games has published for Root, one piece at a time. Each is offered in the lobby when its rules, screens and
 tests are done. Nothing changes for a table that chooses none of it.
 
-1. Factions: Lizard Cult (**done**), Riverfolk Company (**done**), Underground Duchy, Corvid Conspiracy, Lord of the Hundreds, Keepers in Iron,
+1. Factions: Lizard Cult (**done**), Riverfolk Company (**done**), Underground Duchy (**done**), Corvid Conspiracy, Lord of the Hundreds, Keepers in Iron,
    Lilypad Diaspora, Twilight Council, Knaves of the Deepwood. The other Vagabond characters along the way.
 2. Maps: Winter, Lake, Mountain, Marsh, Gorge. Decks: Exiles and Partisans, Squires and Disciples.
 3. Landmarks, hirelings, advanced setup, tables of five and six.

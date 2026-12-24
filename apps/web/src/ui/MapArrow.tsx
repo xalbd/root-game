@@ -16,6 +16,11 @@ const SLIP = 74;
 export function arrowEnds(from: string, to: string, map: MapInfo, layout: Layout): [Point, Point] | null {
   // Such as an enemy that is replaced where it stands (Law 10.4.3.2).
   if (from === to) return null;
+  // No path leads off the map. What glows says it.
+  if (
+    [from, to].some((place) => !(layout.isOnMap(clearingOfThing(place) ?? '') || place.startsWith('forest:')))
+  )
+    return null;
   const at = (place: string) => {
     const clearing = clearingOfThing(place);
     if (clearing) return { at: layout.at(clearing), isForest: false };

@@ -6,7 +6,7 @@ is about things for sale and doesn't mention apps.
 
 | Folder | From | Names |
 |---|---|---|
-| `cards` | [LederCards/cards](https://github.com/LederCards/cards), `content/card-images/root/en-US` | Card id without the number of the copy, quest id, leader or character |
+| `cards` | [LederCards/cards](https://github.com/LederCards/cards), `content/card-images/root/en-US` | Card id without the number of the copy, quest id, leader, character or minister |
 | `cards/back` | [Their photo](https://ledergames.com/products/root-a-game-of-woodland-might-and-right) of the Marquise's board, straightened | |
 | `items` | [LederCards/cards](https://github.com/LederCards/cards), `content/card-symbols/root` | Item |
 | `boards` | [Learning to Play Root](https://ledergames.com/cdn/shop/files/Root_Base_Learn_to_Play_web_Oct_15_2020.pdf), headings of pages 10, 12, 14 and 17 | Faction, whole or only the animals (`-heads`) |
@@ -14,7 +14,8 @@ is about things for sale and doesn't mention apps.
 | `figures` | The same, pages 9, 16 and 20, and the cat from page 4 of [Walking through Root](https://ledergames.com/cdn/shop/files/Root_Base_Walking_Through_Root_web_Oct_15_2020.pdf) | Faction |
 | `boards/cult`, `figures/cult` | [Learning to Play the Riverfolk Expansion](https://ledergames.com/pages/resources), pages 2 and 3 | Faction |
 | `boards/riverfolk`, `figures/riverfolk` | The same, page 4 and the otter in the boat from the cover, cut out | Faction |
-| `phases` | The same, page 7. Evening is made as dark as on the real boards | Phase |
+| `boards/duchy`, `figures/duchy` | [Learning to Play the Underworld Expansion](https://ledergames.com/pages/resources), the pages about the Duchy, cut out | Faction |
+| `phases` | Learning to Play Root, page 7. Evening is made as dark as on the real boards | Phase |
 
 The faction figures come from [LederCards/rules](https://github.com/LederCards/rules), `public/inicon`. They are traced, so that
 they stay sharp at any size: `FIGURE` in `src/factions/<id>/icons.ts`.

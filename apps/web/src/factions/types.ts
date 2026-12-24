@@ -88,7 +88,7 @@ export interface FactionUi {
   id: FactionId;
   name: string;
   /** Matches the --color-player-*, --color-wooden-* and --color-tile-* tokens. */
-  color: 'orange' | 'blue' | 'green' | 'grey' | 'yellow' | 'teal';
+  color: 'orange' | 'blue' | 'green' | 'grey' | 'yellow' | 'teal' | 'rose';
   /** Its official figure, or a shape for a faction without one. */
   figure: Figure;
   /** Its warriors or pawn on the table. Without it, the figure stands for them. */
@@ -97,6 +97,8 @@ export interface FactionUi {
   hasBack?: boolean;
   /** Otherwise, the sign printed all over its board, about 18 wide, around 0,0. */
   motif?: string;
+  /** Its clearing that isn't on the map, as the engine calls it and in the middle of a sentence: "the Burrow". */
+  ownClearing?: { id: string; name: string };
   /** For the lobby. */
   intro?: { style: string; difficulty: string };
   /** Buildings and tokens, by the names that the engine uses. */

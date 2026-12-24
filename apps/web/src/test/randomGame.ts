@@ -38,7 +38,16 @@ function dice(seed: number) {
 }
 function anyParam(p: Param | undefined, pick: (sides: number) => number): Json | undefined {
   if (p?.type === 'count') return p.min + pick(p.max - p.min + 1);
-  if (p?.type === 'subset') return p.of.slice(0, p.size);
+  if (p?.type === 'subset') {
+    const chosen: string[] = [];
+    for (const key of p.of) {
+      const fits = (p.atMost ?? []).every(
+        ({ count, of }) => !of.includes(key) || chosen.filter((x) => of.includes(x)).length < count,
+      );
+      if (fits && chosen.length < p.size) chosen.push(key);
+    }
+    return chosen;
+  }
   if (!p) return undefined;
   let left = p.total;
   const take = Object.entries(p.max).map(([key, max]) => {

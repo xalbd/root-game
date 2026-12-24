@@ -84,6 +84,16 @@ export async function startGameWithRiverfolk(meet: Meet) {
   return { cats, birds, otters, players };
 }
 
+/** The Marquise and the Eyrie with Mo as the Underground Duchy, who start in Rabbit 9. */
+export async function startGameWithDuchy(meet: Meet) {
+  const factions = { Ann: 'Marquise de Cat', Bob: 'Eyrie Dynasties', Mo: 'Underground Duchy' };
+  const { players } = await openRoom(meet, '/', factions);
+  const [cats, birds, moles] = players as [Person, Person, Person];
+  await setUpSides(cats, birds, players);
+  await change(players, () => moles.clearing('Rabbit 9').click());
+  return { cats, birds, moles, players };
+}
+
 async function setUpSides(cats: Person, birds: Person, players: Person[]) {
   // The keep, then a building at a time. The last one is the only one left, so nobody asks which.
   for (const [place, building] of [['Fox 1'], ['Fox 1', 'Sawmill'], ['Mouse 5', 'Workshop'], ['Rabbit 4']]) {
@@ -152,6 +162,8 @@ const TASTE: [RegExp, number][] = [
   [/^(Sanctify|Convert|Score a garden)/, 2],
   [/^Sacrifice/, 6],
   [/^Train an officer/, 6],
+  [/^Sway/, 3],
+  [/^Act with/, 4],
   [/^Mobilize/, 7],
   [/^Recruit/, 7],
   [/^Aid$/, 7],

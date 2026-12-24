@@ -1,6 +1,6 @@
 import type { ClearingId, MapInfo, PlayerView } from '@root/engine';
 import type { ReactNode } from 'react';
-import { clearingNumber, type Names } from '../lib/names.ts';
+import { clearingNumber, type Names, upper, warriors } from '../lib/names.ts';
 import { pawnsAt } from './boardGeometry.ts';
 import { piecesOf, slotText } from './Clearing.tsx';
 
@@ -18,14 +18,24 @@ export function MapTable({ map, view, names }: { map: MapInfo; view: PlayerView;
       <TextTable
         caption="Pieces in each clearing"
         columns={['Clearing', ...view.seats.map(({ seat }) => names.seat(seat)), 'Ruled by']}
-        rows={view.clearings.map((c) => [
-          names.clearing(c.id),
-          ...view.seats.map(({ seat }) => {
-            const pawn = pawnsAt(view, c.id).includes(seat) ? ['pawn'] : [];
-            return [...piecesOf(c, seat, names), ...pawn].join(', ') || '–';
-          }),
-          c.ruler === null ? 'No one' : names.seat(c.ruler),
-        ])}
+        rows={view.clearings
+          .map((c) => [
+            names.clearing(c.id),
+            ...view.seats.map(({ seat }) => {
+              const pawn = pawnsAt(view, c.id).includes(seat) ? ['pawn'] : [];
+              return [...piecesOf(c, seat, names), ...pawn].join(', ') || '–';
+            }),
+            c.ruler === null ? 'No one' : names.seat(c.ruler),
+          ])
+          .concat(
+            (view.ownClearings ?? []).map((c) => [
+              upper(names.clearing(c.id)),
+              ...view.seats.map(({ seat }) =>
+                seat === c.seat && c.warriors > 0 ? warriors(c.warriors) : '–',
+              ),
+              names.seat(c.seat),
+            ]),
+          )}
       />
       <TextTable
         caption="What is where"

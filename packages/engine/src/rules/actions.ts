@@ -6,6 +6,7 @@ import { forecastFor, newBattle } from './inBattle.ts';
 import { inClearing, movePieces } from './pieces.ts';
 import {
   adjacentTo,
+  clearingsFor,
   clearingsOf,
   enemiesOf,
   hasPawnAt,
@@ -25,7 +26,7 @@ import {
 export function moveOptions(g: Game, seat: Seat, from?: (at: ClearingId) => boolean): Option[] {
   const own = first(g, seat, (h, self) => h.ownMoves?.options(g, self, from));
   if (own) return own;
-  return clearingsOf(g)
+  return clearingsFor(g, seat)
     .filter((at) => warriorsAt(g, at, seat) > 0 && (!from || from(at)))
     .flatMap((origin) =>
       adjacentTo(g, origin, seat)

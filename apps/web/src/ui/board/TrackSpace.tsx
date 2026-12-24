@@ -1,4 +1,5 @@
 import type { SeatView } from '@root/engine';
+import type { ReactNode } from 'react';
 import { PieceIcon } from '../PieceIcon.tsx';
 import { BoardPiece } from './BoardPiece.tsx';
 import { Laurel } from './Laurel.tsx';
@@ -9,6 +10,8 @@ interface Props {
   /** What the next piece is and does, such as "Workshop: costs 2 wood, scores 2 points". */
   label: string;
   points: number;
+  /** What it brings instead of points. */
+  gives?: ReactNode;
   state: 'used' | 'next' | 'later';
   /** Once it is uncovered, its player draws one card more. */
   extraCard?: boolean;
@@ -25,6 +28,7 @@ export function TrackSpace({
   piece,
   label,
   points,
+  gives,
   state,
   extraCard = false,
   isCurrent = false,
@@ -41,7 +45,12 @@ export function TrackSpace({
             {...piece}
             className={`absolute inset-0 m-auto ${PIECE} opacity-25`}
           />
-          {points > 0 || isCurrent ? (
+          {gives !== undefined ? (
+            <span className="relative text-sm font-bold whitespace-nowrap">
+              <span className="sr-only">On the map, </span>
+              {gives}
+            </span>
+          ) : points > 0 || isCurrent ? (
             <Laurel isCurrent={isCurrent}>
               <span className="sr-only">On the map, </span>+{points}
             </Laurel>
@@ -54,12 +63,12 @@ export function TrackSpace({
         <BoardPiece seat={seat.seat} faction={seat.faction} piece={piece} label={label} className={PIECE} />
       )}
       {state === 'later' && <PieceIcon faction={seat.faction} {...piece} className={PIECE} />}
-      {state !== 'used' && (
+      {state !== 'used' && gives !== null && (
         <span
           aria-hidden="true"
           className="pointer-events-none absolute -right-1.5 -bottom-1 rounded-full border border-[#8c6a2e] bg-[#fffdf8] px-1 text-xs leading-3.75 font-bold text-[#23201a]"
         >
-          +{points}
+          {gives ?? `+${points}`}
         </span>
       )}
       {extraCard && <ExtraCardMark />}

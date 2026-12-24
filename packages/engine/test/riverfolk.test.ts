@@ -9,7 +9,14 @@ import type {
   RiverfolkSummary,
   Seat,
 } from '../src/index.ts';
-import { removeAllEnemies, rulerOf, startBattle, takeRandomCard, warriorsAt } from '../src/kit.ts';
+import {
+  battleOptions,
+  removeAllEnemies,
+  rulerOf,
+  startBattle,
+  takeRandomCard,
+  warriorsAt,
+} from '../src/kit.ts';
 import { startOfGame } from '../src/rules/turn.ts';
 import { autumnWorld, deal, equip, loadDice, put, Scene } from './scene.ts';
 
@@ -142,6 +149,21 @@ describe('abilities', () => {
       );
     expect(fight(anvil).asked).toEqual(['0 idle']);
     expect(fight('ambush-fox-1').asked).toEqual(['0 battle.ambush']);
+  });
+  test('law 11.2.3: whoever attacks them is told which ambushes they could play', () => {
+    const s = new Scene(
+      ['riverfolk', 'marquise', 'eyrie'],
+      (x) => {
+        deal(x, 0, 'ambush-fox-1', 'ambush-mouse-1', anvil);
+        deal(x, 2, 'ambush-rabbit-1');
+        for (const seat of [0, 1, 2]) put(x, seat, 'warrior', 'c6');
+      },
+      undefined,
+      autumnWorld,
+    );
+    const [otters, birds] = battleOptions(s.g, 1).map((o) => o.battle);
+    expect(otters?.ambushes).toEqual(['ambush-fox-1']);
+    expect(birds).not.toHaveProperty('ambushes');
   });
   test('law 11.2.5.1: a removed trade post is gone, and costs half of the funds, rounded up', () => {
     const s = new Scene(

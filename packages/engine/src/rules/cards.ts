@@ -40,6 +40,12 @@ export function takeRandomCard(c: Ctx, from: Seat, to: Zone): CardId | null {
   return card;
 }
 
+/** Law 21.22. Does nothing if the hand is empty. */
+export function discardAtRandom(c: Ctx, seat: Seat) {
+  const hand = handOf(c, seat);
+  if (hand.length > 0) discard(c, seat, hand[c.random(hand.length)] as CardId);
+}
+
 /** Only where a card or a rule says so (Law 1.2.1). */
 export function showHand(c: Ctx, seat: Seat, to: Seat) {
   c.emit({ type: 'handShown', seat, to, cards: [...handOf(c, seat)] });

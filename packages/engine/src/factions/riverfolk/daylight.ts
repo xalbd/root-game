@@ -79,13 +79,23 @@ export const daylight: FrameHandler = {
   },
 };
 
+/** What the funds are for, as printed on the board. */
+const DEEDS: Record<string, string> = {
+  move: 'Move',
+  battle: 'Battle',
+  craft: 'Craft',
+  export: 'Export',
+  draw: 'Draw',
+  recruit: 'Recruit',
+  establish: 'Trade post',
+};
 function askForFunds(c: Ctx, seat: Seat, o: Option) {
   const count = priceOf(o);
   c.ask({
     seat,
     kind: 'riverfolk.pay',
     lawRef: '11.5',
-    prompt: `Whose ${count === 1 ? 'warrior do' : 'warriors do'} you use for it? ${
+    prompt: `${DEEDS[o.action] ?? 'Pay'}: whose ${count === 1 ? 'warrior' : 'warriors'} do you use? ${
       o.action === 'recruit' ? 'It goes back to its owner.' : 'You get them back in your next Birdsong.'
     }`,
     options: [

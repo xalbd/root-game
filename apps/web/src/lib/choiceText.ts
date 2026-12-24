@@ -291,9 +291,6 @@ export function lookLabel({ picks, options }: Choice, names: Names, faction: str
   return options.length === 1 ? describeOption(options[0], names) : label;
 }
 
-export const leftToChoose = (left: number, total: number) =>
-  left === 0 ? 'All chosen.' : left === total ? `Choose ${total}.` : `${left} more to choose.`;
-
 /** What was clicked first. */
 export function thingName(thing: Thing, names: Names): string {
   const [clearing, card] = [clearingOfThing(thing), cardOfThing(thing)];

@@ -37,8 +37,21 @@ export function randomParam(p: Param | undefined, pick: Pick): Json | undefined 
     case 'count':
       return p.min + pick(p.max - p.min + 1);
     case 'subset': {
-      const left = [...p.of];
-      return Array.from({ length: p.size }, () => left.splice(pick(left.length), 1)[0] as string);
+      const chosen: string[] = [];
+      const fits = (key: string) =>
+        !chosen.includes(key) &&
+        (p.atMost ?? []).every(
+          ({ count, of }) => !of.includes(key) || chosen.filter((x) => of.includes(x)).length < count,
+        );
+      const min = p.min ?? p.size;
+      const size = min + (p.size > min ? pick(p.size - min + 1) : 0);
+      while (chosen.length < size) {
+        const left = p.of.filter(fits);
+        // The first ones can rule out all the others.
+        if (left.length === 0 && chosen.length >= min) break;
+        chosen.push(left[pick(left.length)] as string);
+      }
+      return chosen;
     }
     case 'allocate': {
       const units = Object.entries(p.max).flatMap(([key, n]) => Array.from({ length: n }, () => key));
@@ -203,7 +216,7 @@ function checkCounts(rules: Rules, s: GameState, totals: Totals, events: GameEve
 /** Every clearing is either offered or refused, and never both. */
 function checkRefusals(s: GameState) {
   const clearing = (p: Option['to']) => (p?.at === 'clearing' ? p.clearing : undefined);
-  const clearings = Object.keys(s.board);
+  const clearings = getMap(s.setup.map).clearings.map((c) => c.id);
   for (const { refused = [], options, kind } of s.pending) {
     for (const [what, all] of Map.groupBy(refused, (r) => `${r.action} ${r.piece ?? ''}`)) {
       const [action, piece] = what.split(' ');
@@ -211,7 +224,9 @@ function checkRefusals(s: GameState) {
         (o) => o.action === action && (o.subject?.type === 'piece' ? o.subject.name : '') === piece,
       );
       for (const from of piece ? [undefined] : clearings) {
-        const open = new Set(offered.filter((o) => clearing(o.from) === from).map((o) => clearing(o.to)));
+        const open = new Set(
+          offered.filter((o) => piece || clearing(o.from) === from).map((o) => clearing(o.to)),
+        );
         const own = all.filter((r) => r.from === from);
         const isStuck = own.some((r) => !r.at);
         if (from && isStuck !== (open.size === 0))

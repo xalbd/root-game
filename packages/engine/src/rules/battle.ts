@@ -1,4 +1,3 @@
-import { getCard } from '../content/index.ts';
 import type { Option } from '../core/decisions.ts';
 import type { Battle, Ctx, FrameHandler, SideName } from '../core/module.ts';
 import type { Frame, Seat } from '../core/types.ts';
@@ -12,12 +11,12 @@ import {
   certainHits,
   highRollTaker,
   ignoresAmbush,
+  isAmbushAt,
   isDefenseless,
   maxRolled,
   totalHits,
 } from './inBattle.ts';
 import { removePieces } from './pieces.ts';
-import { matchesClearing } from './queries.ts';
 import { runTriggers } from './triggers.ts';
 
 const data = (f: Frame) => f.data as Battle;
@@ -94,7 +93,7 @@ function askForAmbush(c: Ctx, b: Battle, seat: Seat, foil: boolean): boolean {
     action: 'ambush',
     verb: 'Play',
     to: { zone: 'discard' },
-    fits: (card) => getCard(card).kind === 'ambush' && matchesClearing(c, card, b.at),
+    fits: (card) => isAmbushAt(c, card, b.at),
     decline: foil ? 'Take the hits' : 'No ambush',
     none: `You have no ambush card matching this clearing's suit. ${ASKED_ANYWAY}`,
   });

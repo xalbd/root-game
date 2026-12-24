@@ -4,7 +4,7 @@ import { clearingThing } from '../lib/choose.ts';
 import type { Deed } from '../lib/lastDeed.ts';
 import { usePointedAt } from '../lib/pointedAt.ts';
 import type { Changes } from '../lib/recap.ts';
-import { CLEARING, clearingRim, LABEL_HEIGHT, type Layout } from './boardGeometry.ts';
+import { CLEARING, clearingRim, LABEL_HEIGHT, type Layout, offMapRim } from './boardGeometry.ts';
 import { arrowEnds, crossesClearing, MapArrow } from './MapArrow.tsx';
 import { PieceShape } from './PieceIcon.tsx';
 import { FigureShape } from './PlayerMark.tsx';
@@ -28,7 +28,7 @@ export function DeedPlaces({
       <path
         key={id}
         data-deed={id}
-        d={clearingRim(id, 9)}
+        d={layout.isOnMap(id) ? clearingRim(id, 9) : offMapRim(9)}
         transform={`translate(${x} ${y})`}
         className="deed-place"
       />
@@ -54,6 +54,8 @@ export function PointedPlaces({ layout }: Pick<Props, 'layout'>) {
 export function ChangeTags({ changes, view, layout }: { changes: Changes } & Pick<Props, 'view' | 'layout'>) {
   const factionAt = (seat: Seat) => view.seats.find((s) => s.seat === seat)?.faction ?? '';
   return [...changes].map(([id, all]) => {
+    // Its number says enough, and there is no room.
+    if (!layout.isOnMap(id)) return null;
     const { x, y } = layout.at(id);
     // One row leaves the name of the clearing below in sight.
     const perRow = all.length > 4 ? Math.ceil(all.length / 2) : all.length;

@@ -7,7 +7,6 @@ import {
   describeOption,
   groupName,
   inOrder,
-  leftToChoose,
   lookLabel,
   question,
   sharedStart,
@@ -23,9 +22,12 @@ import {
   type Draft,
   emptyDraft,
   type Gesture,
+  howMany,
   isBesideThePoint,
+  isEnough,
   isImmediate,
   isWayOut,
+  progress,
   type Stage,
   stageOf,
   totalOf,
@@ -120,7 +122,8 @@ export function title(stage: Stage, names: Names, faction: string): string {
       return `${describeOption(stage.option, names)}: how many?`;
     case 'spread': {
       const total = totalOf(stage.param);
-      const what = factionUi(faction).spreads?.[stage.option.action]?.(total) ?? `choose ${total}`;
+      const what =
+        factionUi(faction).spreads?.[stage.option.action]?.(total) ?? `choose ${howMany(stage.param)}`;
       return `${describeOption(stage.option, names)}: ${what}`;
     }
     case 'confirm':
@@ -317,7 +320,7 @@ function SpreadChoice({
 }: Pick<Props, 'names' | 'warning' | 'onGesture'> & {
   stage: Extract<Stage, { at: 'spread' }>;
 }) {
-  const { option, param, spread, left, others } = stage;
+  const { option, spread, left, others } = stage;
   const add = (key: string, by: 1 | -1) => onGesture({ type: 'add', key, by });
   // A long list, such as a hand of cards, goes in two columns, so that little of it is out of sight.
   const isLong = spread.length > 4 && spread.every((s) => s.max === 1);
@@ -395,14 +398,14 @@ function SpreadChoice({
         <button
           type="button"
           className="btn btn-main"
-          disabled={left > 0}
+          disabled={!isEnough(stage)}
           onClick={() => onGesture({ type: 'confirm' })}
         >
           <Label text={describeOption(option, names)} />
         </button>
         <Others options={others} names={names} onGesture={onGesture} />
         <p aria-live="polite" className="self-center text-sm">
-          {leftToChoose(left, totalOf(param))}
+          {progress(stage)}
         </p>
       </div>
     </>
