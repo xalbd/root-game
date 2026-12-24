@@ -100,12 +100,14 @@ export function Scenery({
       <path d={water} stroke="var(--color-river)" strokeWidth={RIVER_WIDTH} />
       <path d={shore} fill="var(--color-river)" />
       {/* Ripples along the shore. */}
-      <path
-        d={line(beside(lake, () => 12))}
-        stroke="var(--color-river-light)"
-        strokeWidth={2}
-        strokeDasharray="26 34 48 22 12 60"
-      />
+      {shore && (
+        <path
+          d={line(beside(lake, () => 12))}
+          stroke="var(--color-river-light)"
+          strokeWidth={2}
+          strokeDasharray="26 34 48 22 12 60"
+        />
+      )}
       {/* The current, near both banks. */}
       {[
         [-8, '38 24 10 60 22 34'],

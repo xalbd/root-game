@@ -1,4 +1,4 @@
-import { clashIn, MAX_PLAYERS, MIN_PLAYERS, OFFERED_FACTIONS, reachCheck, reachOf } from '@root/engine';
+import { clashIn, MAPS, MAX_PLAYERS, MIN_PLAYERS, OFFERED_FACTIONS, reachCheck, reachOf } from '@root/engine';
 import type { RoomState } from '@root/protocol';
 import { type SubmitEvent, useState } from 'react';
 import { factionUi } from '../factions/index.ts';
@@ -210,7 +210,7 @@ function Factions({ room }: { room: RoomState }) {
         </h2>
         <HowToPlayButton />
       </div>
-      <HowToPlay factions={OFFERED_FACTIONS} />
+      <HowToPlay factions={OFFERED_FACTIONS} map={MAPS.find((m) => m.id === room.map)} />
       <ul className={`grid gap-3 lg:grid-cols-3 ${isPacked ? 'xl:grid-cols-5 xl:gap-2' : 'xl:grid-cols-4'}`}>
         {OFFERED_FACTIONS.map((id) => {
           const { name, intro } = factionUi(id);

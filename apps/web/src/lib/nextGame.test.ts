@@ -55,6 +55,13 @@ test('whoever opens the next room brings the bots, one after another', async () 
   expect(added()).toHaveLength(2);
 });
 
+test('they play on the same map again', async () => {
+  over.map = 'lake';
+  await goOnTo(NEW);
+  over.map = 'autumn';
+  expect(FakeSocket.last.sent.map((m) => JSON.parse(m)).at(-1)).toEqual({ type: 'chooseMap', map: 'lake' });
+});
+
 test('nobody brings them to the room of somebody else', async () => {
   await goOnTo(OTHER);
   expect(added()).toEqual([]);

@@ -60,9 +60,7 @@ function Maps({ room }: { room: RoomState }) {
                 <h3 className="flex items-center justify-between font-heading text-xl leading-tight">
                   {map.name} {intro && <LawRef rule={intro.law} />}
                 </h3>
-                <p className="text-sm leading-snug">
-                  {intro?.text}
-                </p>
+                <p className="text-sm leading-snug">{intro?.text}</p>
               </div>
               <div className="flex min-h-9 items-center justify-end px-1">
                 {isChosen && <p className="text-sm font-medium">This game's map</p>}
