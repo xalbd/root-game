@@ -22,11 +22,11 @@ testHirelings([
     ['alliance', 'vagabond', 'cult', 'hundreds'],
   ],
   [
-    ['bandits', 'exile', 'band'],
+    ['bandits', 'uprising', 'band'],
     ['vagabond', 'marquise', 'corvid', 'council'],
   ],
   [
     ['exile', 'bandits', 'patrol'],
-    ['eyrie', 'duchy'],
+    ['eyrie', 'duchy', 'riverfolk'],
   ],
 ]);

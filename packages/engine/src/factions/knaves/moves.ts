@@ -38,7 +38,9 @@ function movesFrom(
     from.at !== 'clearing'
       ? []
       : ignoresRule
-        ? ferryTo(g, from.clearing)
+        ? whatForbidsLeaving(g, seat, from.clearing)
+          ? []
+          : ferryTo(g, from.clearing)
         : ferriesFor(g, seat, from.clearing);
   const go = (to: Location): Option => {
     const rule = rulers(g, seat, from, to, skunks + led).map((r) => ({

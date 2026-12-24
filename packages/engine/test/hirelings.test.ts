@@ -719,6 +719,40 @@ describe('Furious and Stoic Protector', () => {
     }, 'birdsong');
     expect(at(bearers, 1, 'c1')).toBe(1);
   });
+  test('not even by the hits of a battle that the controller begins there', () => {
+    const s = turn((x) => {
+      put(x, hire(x, 'stoic', 0), 'pawn', 'c1');
+      put(x, 0, 'warrior', 'c1', 3);
+      put(x, 1, 'warrior', 'c1', 3);
+      loadDice(x, 2, 2);
+    });
+    s.answer('battle:c1:1');
+    while (s.state.stack.some((f) => f.kind === 'battle')) s.answer(s.options()[0] as string);
+    expect([at(s, 0, 'c1'), at(s, 1, 'c1')]).toEqual([3, 1]);
+  });
+  test('law 1.5.4: the Marquise places fewer buildings where it leaves too little room', () => {
+    const s = still((x) => {
+      put(x, hire(x, 'protector', null), 'pawn', 'c5');
+      put(x, 0, 'keep', 'c1');
+      for (const c of ['c1', 'c2', 'c4'])
+        for (const name of ['base', 'roost'])
+          x.board[c]?.buildings.push({ seat: 1, name }, { seat: 1, name });
+      x.stack.push({ id: 1, kind: 'marquise.setup', step: 'ask', data: { seat: 0 } });
+    });
+    expect(s.asked).toEqual(['0 idle']);
+  });
+  test('law 16.4.2.2: nobody draws where a hireling without a controller rules', () => {
+    const s = turn(
+      (x) => {
+        put(x, hire(x, 'patrol', null), 'warrior', 'c1', 3);
+        x.board.c1?.tokens.push({ seat: 0, name: 'militant' });
+      },
+      'birdsong',
+      ['diaspora', 'corvid'],
+    );
+    s.answer('reconcile:c1');
+    expect(s.state.hands.map((h) => h.length)).toEqual([0, 0]);
+  });
 });
 
 describe('Spring Uprising and Rabbit Scouts', () => {

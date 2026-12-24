@@ -12,7 +12,12 @@ export const setup: FrameHandler = {
     const { seat } = f.data as { seat: Seat };
     const keep = keepOf(c, seat);
     if (keep === undefined) return askForKeep(c, seat);
-    const left = BUILDINGS.filter((name) => inSupply(c, seat, name) === BUILDING_COUNT);
+    // 1.5.4: the Furious Protector can leave too little room.
+    const left = BUILDINGS.filter(
+      (name) =>
+        inSupply(c, seat, name) === BUILDING_COUNT &&
+        [keep, ...adjacentTo(c, keep)].some((at) => canPlace(c, seat, name, at)),
+    );
     if (left.length === 0) return c.pop();
     // 6.3.4. In any order, because only where they end up matters.
     c.ask({
