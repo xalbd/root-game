@@ -69,7 +69,9 @@ const act: FrameHandler = {
       seat,
       kind: 'spies.act',
       lawRef: LAW,
-      prompt: 'Battle in each clearing with Spies, or take a random card from each enemy in one of them?',
+      prompt: canFight
+        ? 'Battle in each clearing with Spies, or take a random card from each enemy in one of them?'
+        : 'Choose a clearing with Spies. You take a random card from each enemy there.',
       options: [
         ...(canFight ? [start('battle', 'Battle in each clearing')] : []),
         ...thefts.map((at) => ({

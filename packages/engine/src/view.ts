@@ -78,7 +78,12 @@ export function viewFor(s: GameState, viewer: Seat | null, rules: Rules = appRul
     ...(s.treetop && { treetop: { ...s.treetop } }),
     ...(forge.length > 0 && { forge }),
     battle: battleView(g),
-    waitingOn: s.pending.map(({ seat, kind, lawRef }) => ({ seat, kind, lawRef })),
+    waitingOn: s.pending.map(({ seat, as, kind, lawRef }) => ({
+      seat,
+      ...(as !== undefined && { as }),
+      kind,
+      lawRef,
+    })),
     decisions: s.pending
       .filter((p) => p.seat === viewer)
       .map(({ id, seat, as, kind, lawRef, prompt, options, unavailable, refused }) => ({
