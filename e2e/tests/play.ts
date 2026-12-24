@@ -240,6 +240,16 @@ const TASTE: [RegExp, number][] = [
 const taste = (name: string) => TASTE.find(([words]) => words.test(name))?.[1] ?? 10;
 const MAX_CLICKS = 20;
 
+/** The browser puts a space after a clearing's name, which stands beside its picture: "Fox 6 , Fox 8". */
+const exactly = (name: string) =>
+  new RegExp(
+    `^${name
+      .trim()
+      .replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+      .replace(/\s+/g, '\\s+')
+      .replace(/(?=[,:;])/g, '\\s*')}$`,
+  );
+
 /** Make one choice by pressing buttons, whatever is being asked, without knowing the rules. */
 export async function choose(player: Person) {
   const { actions, choices } = player;
@@ -268,7 +278,11 @@ export async function choose(player: Person) {
     const name = good[Math.floor(Math.random() * good.length)] as string;
     // Several can have the same name, such as two damaged boots. Pressing one that is chosen would take it back.
     const free = actions.locator(':enabled:not([aria-pressed=true])');
-    await actions.getByRole('button', { name, exact: true }).and(free).first().click();
+    await actions
+      .getByRole('button', { name: exactly(name) })
+      .and(free)
+      .first()
+      .click();
   }
   if (player.choices === choices)
     throw new Error(`No choice after ${MAX_CLICKS} clicks.\n${await player.story()}`);
