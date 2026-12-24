@@ -30,10 +30,12 @@ React, Tailwind and an SVG board. The server's `PlayerView` is the only source o
 - On a phone, `ui/PhoneTabs.tsx` chooses which `data-part` is under the map (`styles.css`). Desktops come first.
 - `src/art` has our own drawings for styles: the torn parchment of `.board-box` and of every sheet that lies on the table (`note`). The painted bars of a turn and what the boards are printed on are Leder's, in `public/art`.
 - A click on a player's board beside the map expands it (`SeatCard`): abilities, `more` from the `FactionUi`, card texts
-  and scoring. `useTight` folds the others to two rows if there is no room. Buttons in it keep their own use.
+  and scoring. `useTight` folds the others to two rows if there is no room. Buttons in it keep their own use. While a click on the boards is an
+  answer (`playersAsked`, or an item to take), none is expanded.
 - With one or two opponents, `useTight` marks their list `data-roomy` while more fits: `.if-roomy` then says what their
   abilities and crafted cards do.
-- The map is drawn after the printed one (`ui/Scenery.tsx`), with the items left to craft at its upper edge (`ui/MapItems.tsx`, large when pointed at; a narrow map has them beside it). Only pieces, suits and what can be done are in full colour: an empty building slot has a faint house, and grass and
+- The map is drawn after the printed one (`ui/Scenery.tsx`, in an SVG of its own, or Safari draws every tree again with
+  each change), with the items left to craft at its upper edge (`ui/MapItems.tsx`, large when pointed at; a narrow map has them beside it). Only pieces, suits and what can be done are in full colour: an empty building slot has a faint house, and grass and
   stones along a clearing's rim (`ui/Turf.tsx`) stay fainter than that. Boards with more room enlarge their track
   spaces with `--grow`, not with CSS `zoom`, which WebKit applies only in part.
 - Official pictures are in `public/art`, and `lib/art.ts` finds them. The faction figures are traced into each `icons.ts`. Always have the same in words, for screen readers and in

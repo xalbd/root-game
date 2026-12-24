@@ -1,4 +1,4 @@
-import type { Decision, Intent, Json, Option, Param, Place, Subject } from '@root/engine';
+import type { Decision, Intent, Json, Option, Param, Place, Seat, Subject } from '@root/engine';
 
 /*
  * The one place where what the player does with their hands becomes a choice the engine offered.
@@ -126,6 +126,20 @@ function choicesFor(options: Option[], facet: Facet): Choice[] {
     picks: { [facet]: value },
     options: group as Choice['options'],
   }));
+}
+/** What picks each player, while the question is which player. That can also be whose hand a card comes from or goes to. */
+export function playersAsked(stage: Stage): Map<Seat, Picks> {
+  const asked = new Map<Seat, Picks>();
+  if (stage.at !== 'choose') return asked;
+  const { facet, choices } = stage;
+  for (const { picks, options } of choices) {
+    const [{ target }] = options;
+    const isPlayer =
+      facet === 'target' ||
+      ((facet === 'from' || facet === 'to') && options.every((o) => o[facet]?.at === 'hand'));
+    if (isPlayer && target !== undefined) asked.set(target, picks);
+  }
+  return asked;
 }
 const varies = (options: Option[], facet: Facet) =>
   options.some((o) => facetOf(o, facet) !== facetOf(options[0] as Option, facet));

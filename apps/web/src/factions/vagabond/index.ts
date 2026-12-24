@@ -98,13 +98,8 @@ export const vagabond: FactionUi = {
   },
   more(summary) {
     const { quests, draw, itemLimit } = summary as VagabondSummary;
-    return [
-      { name: 'Quests done', text: `${quests.done.length}` },
-      {
-        name: 'Every Evening',
-        text: `Draws ${count(draw, 'card')}, and can carry ${count(itemLimit, 'item')}`,
-      },
-    ];
+    const now = [quests.done.length, `draws ${count(draw, 'card')}`, `carries ${count(itemLimit, 'item')}`];
+    return [{ name: 'Quests done', text: now.join(' · ') }];
   },
   explains,
   parts,
@@ -116,7 +111,7 @@ export const vagabond: FactionUi = {
       points: [STEPS.indifferent, STEPS.friendly1, STEPS.friendly2].map((step) => step?.points ?? 0),
     },
     { what: 'Each aid to an ally', points: [POINTS_FOR_AIDING_ALLY] },
-    { what: 'Each hostile piece you remove in battle on your turn', points: [1] },
+    { what: 'Each hostile piece removed in battle on the Vagabond’s turn', points: [1] },
   ],
   basics: [
     {

@@ -67,7 +67,7 @@ test('a march, a building and a battle take only clicks on the table', async ({ 
     const site = page.locator('[data-legal][data-drop^="clearing:"]:has([data-grab^="warrior:"])').first();
     await site.locator('[data-grab^="warrior:"]').click();
     await expect(held).toHaveCount(0);
-    await expect(cats.actions).toContainText(/Build in .*: which one/);
+    await expect(cats.actions).toContainText(/Build in .*: which building/);
     expect(cats.choices).toBe(choices);
     await cats.button('Cancel').click();
   });

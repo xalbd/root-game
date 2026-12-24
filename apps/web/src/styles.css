@@ -363,7 +363,8 @@ svg:not([data-in-forests]) > g > .forest-names {
   .seat-card {
     flex-shrink: 0;
   }
-  [data-expanded] {
+  [data-expanded],
+  [data-expanded] .seat-parchment {
     display: flex;
     flex-direction: column;
     flex-shrink: 1;
@@ -379,7 +380,7 @@ svg:not([data-in-forests]) > g > .forest-names {
 [data-folded] .seat-body > :not([data-facts], [data-way]) {
   display: none;
 }
-.seat-card {
+[data-expandable] {
   cursor: pointer;
 }
 .expand-mark {
@@ -390,7 +391,7 @@ svg:not([data-in-forests]) > g > .forest-names {
 }
 /* Not while something is held, and not over what has a use of its own. */
 @media (hover: hover) {
-  :root:not(:has([data-holding])) .seat-card:hover:not(:has(button:not([aria-expanded]):hover)) {
+  :root:not(:has([data-holding])) [data-expandable]:hover:not(:has(button:not([aria-expanded]):hover)) {
     outline: 2px solid #fff;
     outline-offset: -1px;
     box-shadow: 0 10px 18px #000b;
@@ -405,7 +406,7 @@ svg:not([data-in-forests]) > g > .forest-names {
       translate 120ms,
       box-shadow 120ms;
   }
-  :root:not(:has([data-holding])) .seat-card:hover:not(:has(button:not([aria-expanded]):hover)) {
+  :root:not(:has([data-holding])) [data-expandable]:hover:not(:has(button:not([aria-expanded]):hover)) {
     translate: 0 -2px;
   }
 }

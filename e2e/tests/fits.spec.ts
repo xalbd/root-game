@@ -34,6 +34,9 @@ test('a click expands a board beside the map, and the others stay in sight', asy
     await cats.seat(name).getByTitle('Cards in hand').click();
     await expect(list.locator('[data-expanded]')).toHaveCount(1);
     await expect(cats.seat(name).getByRole('list', { name: 'Points' })).toBeVisible();
+    await expect(cats.seat(name).getByRole('button', { name: 'Show the whole board' })).toBeInViewport({
+      ratio: 1,
+    });
     for (const other of ['Bob', 'Dot', 'Eve'])
       await expect(cats.seat(other).getByTitle('Clearings ruled')).toBeVisible();
     expect(await below(cats, '[data-part="players"]'), `cut off beside ${name}`).toBeLessThanOrEqual(1);

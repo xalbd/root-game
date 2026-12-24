@@ -3,14 +3,13 @@ import {
   findCard,
   type HeldItem,
   type PlayerView,
-  type Seat,
   type SeatView,
   type Suit,
 } from '@root/engine';
 import { useState } from 'react';
 import { factionUi } from '../factions/index.ts';
 import type { PanelProps, ScoreRow } from '../factions/types.ts';
-import { stageOf, thingOf } from '../lib/choose.ts';
+import { type Picks, thingOf } from '../lib/choose.ts';
 import { seatSpot } from '../lib/drop.ts';
 import { alliesOf, goalOf } from '../lib/goal.ts';
 import { itemName, type Names, signed, suitName } from '../lib/names.ts';
@@ -76,13 +75,19 @@ const isOwnUse = (target: EventTarget) => target instanceof Element && target.cl
 export function SeatCard({
   isExpanded,
   onExpand,
+  picks,
   ...props
-}: SeatProps & { isExpanded: boolean; onExpand: () => void }) {
+}: SeatProps & {
+  isExpanded: boolean;
+  /** Not while a click on the boards is an answer. */
+  onExpand?: () => void;
+  /** What picks this player, if the question now is which one. */
+  picks?: Picks;
+}) {
   const { seat, view, names, onOpen } = props;
   const drop = useDrop(seatSpot(seat.seat));
   const isTurn = hasTurn(props);
   const { name: faction, variant, scores } = factionUi(seat.faction);
-  const canChoose = useIsChoice(seat.seat);
   const name = [faction, variant?.(seat.summary)].filter(Boolean).join(', ');
   return (
     // biome-ignore lint/a11y/useKeyWithClickEvents: there is a button in it for the keyboard
@@ -90,19 +95,20 @@ export function SeatCard({
       {...drop}
       data-seat={seat.seat}
       data-expanded={isExpanded || undefined}
+      data-expandable={onExpand ? '' : undefined}
       onClick={(e) => {
-        if (!isOwnUse(e.target)) onExpand();
+        if (!isOwnUse(e.target)) onExpand?.();
       }}
       className={`faction-board seat-card relative isolate grid grid-cols-[minmax(0,1fr)] content-start rounded-lg border-2 px-0.5 pb-0.5 ${isTurn ? 'seat-playing z-10' : 'border-[#0005]'}`}
       style={boardColor(seat)}
     >
       {/* Over everything but the crafted cards and items, which can still be read. */}
-      {canChoose && (
+      {picks && (
         <button
           type="button"
           aria-label={`Choose ${names.seat(seat.seat)}`}
           className="seat-choice board-piece-can absolute -inset-0.5 z-10 rounded-lg"
-          onClick={() => gesture({ type: 'pick', picks: { target: `${seat.seat}` } })}
+          onClick={() => gesture({ type: 'pick', picks })}
         />
       )}
       {/* On one line, so that nothing below it moves when the turn passes, and four players fit. */}
@@ -110,27 +116,34 @@ export function SeatCard({
         <span className={`rounded-full bg-parchment ${isTurn ? 'p-px' : 'p-0.5'}`}>
           <PlayerMark faction={seat.faction} className={isTurn ? 'size-6.5' : 'size-5.5 lg:size-5'} />
         </span>
-        <SeatName seat={seat} view={view} names={names} onOpen={onExpand} isExpanded={isExpanded} />
+        <SeatName
+          seat={seat}
+          view={view}
+          names={names}
+          onOpen={onExpand ?? onOpen}
+          isExpanded={onExpand && isExpanded}
+        />
         <span className="min-w-0 flex-1 truncate text-xs" title={name}>
           {name}
         </span>
         <Standing {...props} />
-        <ExpandMark />
+        {onExpand && <ExpandMark />}
         <Score seat={seat} view={view} names={names} />
       </div>
-      <div className="seat-body grid grid-cols-[minmax(0,1fr)] gap-1 overflow-clip rounded-md bg-parchment px-1.5 pb-1 lg:gap-0.75 lg:pb-0.5">
-        <SeatFacts {...props} />
-        <Abilities {...props} isExpanded={isExpanded} />
-        <CardTexts seat={seat} onCard={props.onCard} />
-        {isExpanded && scores && <ScoreLines rows={scores} />}
+      <div className="seat-parchment overflow-clip rounded-md bg-parchment">
+        <div className="seat-body fades grid grid-cols-[minmax(0,1fr)] gap-1 px-1.5 pb-1 lg:gap-0.75 lg:pb-0.5">
+          <SeatFacts {...props} />
+          <Abilities {...props} isExpanded={isExpanded} />
+          <CardTexts seat={seat} onCard={props.onCard} />
+          {isExpanded && scores && <ScoreLines rows={scores} />}
+        </div>
         {isExpanded && (
-          <button
-            type="button"
-            className="btn mt-1 min-h-7 justify-self-start py-0.5 text-xs"
-            onClick={onOpen}
-          >
-            Show the whole board
-          </button>
+          // Not in what scrolls, so that it is always in sight.
+          <div className="shrink-0 px-1.5 pt-0.5 pb-1.5">
+            <button type="button" className="btn min-h-7 w-full py-0.5 text-xs" onClick={onOpen}>
+              Show the whole board
+            </button>
+          </div>
         )}
       </div>
     </li>
@@ -204,14 +217,6 @@ function CardTexts({ seat: { play }, onCard }: Pick<SeatProps, 'seat' | 'onCard'
       })}
     </ul>
   );
-}
-
-/** Whether the question now is which player, and this is one of the answers. */
-function useIsChoice(seat: Seat): boolean {
-  const { decision, draft } = useAsked();
-  const stage = decision && stageOf(decision, draft);
-  if (stage?.at !== 'choose' || stage.facet !== 'target') return false;
-  return stage.choices.some((c) => c.picks.target === `${seat}`);
 }
 
 export function SeatName({
