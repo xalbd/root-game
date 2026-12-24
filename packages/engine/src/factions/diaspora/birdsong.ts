@@ -31,7 +31,7 @@ export const birdsong: FrameHandler = {
         {
           id: 'end',
           action: 'end',
-          label: militantOf(c, seat).length > 0 ? 'Rally or reconcile' : 'Go to Daylight',
+          label: militantOf(c, seat).length > 0 ? 'Go on to rally or reconcile' : 'Go to Daylight',
         },
       ],
       unavailable: missing,
