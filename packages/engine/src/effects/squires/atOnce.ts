@@ -72,7 +72,7 @@ const loot = (g: Game, seat: Seat): Option[] =>
         (card): Option => ({
           id: `take:${card}`,
           action: 'take',
-          label: `Take ${getCard(card).name}`,
+          label: `Take ${getCard(card).name} from`,
           subject: { type: 'card', card },
           from: { at: 'play', seat: target },
           to: { at: 'hand', seat },

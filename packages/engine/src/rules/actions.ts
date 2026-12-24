@@ -1,17 +1,20 @@
 import type { Option, RuleChange } from '../core/decisions.ts';
+import { decider } from '../core/hirelings.ts';
 import { type Ctx, clearingAt, type Game } from '../core/module.ts';
 import type { ClearingId, Json, Location, Seat } from '../core/types.ts';
 import { banishable } from './hits.ts';
-import { first } from './hooks.ts';
+import { factionOf, first } from './hooks.ts';
 import { forecastFor, newBattle } from './inBattle.ts';
 import { inClearing, movePieces } from './pieces.ts';
 import {
   clearingsFor,
   clearingsOf,
   enemiesOf,
+  handOf,
   hasPawnAt,
   hiredAt,
   isBattleable,
+  matchesClearing,
   mayMove,
   rulerOf,
   stepsFrom,
@@ -100,16 +103,39 @@ export function takeMove(c: Ctx, seat: Seat, o: Option, param: Json | undefined)
   });
 }
 
+/**
+ * Whether whoever attacks can spend what that takes (Law 22.2). If somebody else chooses the battle, they only know
+ * that there are cards. Null if being asked may tell nobody anything.
+ */
+function canPay(g: Game, attacker: Seat, target: Seat, at: ClearingId, chooser: Seat | null): boolean {
+  if (!factionOf(g, target).hooks?.tollToBattle) return true;
+  const payer = decider(g.s, attacker);
+  const hand = handOf(g, payer);
+  return chooser !== null && payer === decider(g.s, chooser)
+    ? hand.some((card) => matchesClearing(g, card, at))
+    : hand.length > 0;
+}
+
 /** Law 4.3: anyone you share a clearing with, whether they have warriors, only buildings, or a pawn there. */
-export function battleOptions(g: Game, seat: Seat, where?: (at: ClearingId) => boolean): Option[] {
+export function battleOptions(
+  g: Game,
+  seat: Seat,
+  where?: (at: ClearingId) => boolean,
+  chooser: Seat | null = seat,
+  /** Where it can battle without being there. */
+  from: ClearingId[] = [],
+): Option[] {
   return clearingsOf(g)
     .filter((at) => !where || where(at))
     .flatMap((at) =>
       enemiesOf(g, seat)
-        .filter((target) => isBattleable(g, at, target))
+        .filter((target) => isBattleable(g, at, target) && canPay(g, seat, target, at, chooser))
         .filter(
           (target) =>
-            warriorsAt(g, at, seat) > 0 || hasPawnAt(g, at, seat) || hiredAt(g, seat, at, target) !== null,
+            from.includes(at) ||
+            warriorsAt(g, at, seat) > 0 ||
+            hasPawnAt(g, at, seat) ||
+            hiredAt(g, seat, at, target) !== null,
         )
         .map((target) => ({
           id: `battle:${at}:${target}`,

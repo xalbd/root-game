@@ -5,7 +5,7 @@ import { isHireling } from '../core/hirelings.ts';
 import type { Battle, BattleSide, Ctx, Game, SideName } from '../core/module.ts';
 import type { CardId, ClearingId, GameState, Seat } from '../core/types.ts';
 import { allSources, factionOf, first, some, sourcesOf } from './hooks.ts';
-import { handOf, hasPawnAt, hiredAt, matchesClearing, warriorsAt } from './queries.ts';
+import { handOf, hiredAt, matchesClearing, pawnAt, warriorsAt } from './queries.ts';
 
 /** The innermost battle in progress, live: changing it changes the battle. */
 export function battleIn({ s }: { s: GameState }): Battle | null {
@@ -69,7 +69,7 @@ export const isDefenseless = (g: Game, b: Battle): boolean =>
   first(g, b.defender, (h, self) => h.isDefenseless?.(g, self, b)) ?? fightersFor(g, b, 'defender') === 0;
 /** Law 8.2.2. */
 export const highRollTaker = (g: Game, b: Battle): string | undefined =>
-  first(g, b.defender, (h, self) => h.takesHighRoll?.(g, self, b));
+  b.highRoll ?? first(g, b.defender, (h, self) => h.takesHighRoll?.(g, self, b));
 /** What ignores the first hit that a side takes (Law 14.7.7), whether or not that has happened. */
 export const firstHitIgnored = (g: Game, b: Battle, side: SideName): string | undefined =>
   first(g, b[side], (h, self) => h.ignoresFirstHit?.(g, self, b));
@@ -138,7 +138,7 @@ export function forecastFor(
 
 /** Law 4.3.1.2. */
 export const attackersRemain = (g: Game, b: Battle): boolean =>
-  fightersFor(g, b, 'attacker') > 0 || hasPawnAt(g, b.at, b.attacker);
+  fightersFor(g, b, 'attacker') > 0 || pawnAt(g, b.attacker) !== null;
 
 function sideFor(b: Battle, seat: Seat): BattleSide {
   const side = sideOf(b, seat);

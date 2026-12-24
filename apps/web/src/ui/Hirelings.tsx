@@ -5,6 +5,7 @@ import type { Names } from '../lib/names.ts';
 import { gesture } from '../lib/store.ts';
 import { useAsked } from './board/useAsked.ts';
 import { reads } from './CardZoom.tsx';
+import { HeldItems } from './HeldItems.tsx';
 import { PlayerMark } from './PlayerMark.tsx';
 import { WoodenIcon } from './Wooden.tsx';
 
@@ -32,6 +33,29 @@ export function Hirelings({ view, names, onCard }: Props) {
           </li>
         ))}
       </ul>
+      {hirelings.flatMap((h) =>
+        (h.cards ?? []).map((card) => (
+          <button
+            key={card}
+            type="button"
+            {...reads(card)}
+            className="cursor-pointer px-1 text-left leading-tight text-on-wood"
+            onClick={() => onCard(card)}
+          >
+            {getHireling(h.id).name}: <b>{names.card(card)}</b> can pay for crafting.
+          </button>
+        )),
+      )}
+      {/* What the Exile can use, and how many hits it can roll. */}
+      {hirelings.map(
+        ({ seat, id, items }) =>
+          items.length > 0 && (
+            <div key={seat} className="flex items-center gap-1 px-1 text-on-wood">
+              <span>{getHireling(id).name}:</span>
+              <HeldItems items={items} />
+            </div>
+          ),
+      )}
       {soon.map(({ seat }) => (
         <p key={seat} className="px-1 leading-tight text-on-wood">
           {hiresText(seat, view, names)}
@@ -49,7 +73,8 @@ function Hireling({ hireling: h, view, names, onCard }: Props & { hireling: Hire
   const chosen = decision?.options.find((o) => o.hireling === h.seat);
   const [use] = uses;
   const isChosen = draft.steps.some((s) => s.action !== undefined && s.action === use?.action);
-  const picks = chosen ? { id: chosen.id } : use ? { action: use.action } : null;
+  const isOne = uses.every((o) => o.action === use?.action);
+  const picks = chosen ? { id: chosen.id } : use && isOne ? { action: use.action } : null;
   const card = hirelingCard(h.id);
   const by = view.seats.find((s) => s.seat === h.controller);
   const isFree = by === undefined;
@@ -58,7 +83,7 @@ function Hireling({ hireling: h, view, names, onCard }: Props & { hireling: Hire
     <button
       type="button"
       {...reads(card)}
-      aria-pressed={use ? isChosen : undefined}
+      aria-pressed={use && isOne ? isChosen : undefined}
       data-hireling={h.id}
       data-acting={isActing || undefined}
       className={`grid cursor-pointer content-between gap-0.5 rounded-md border border-edge p-1 text-left ${

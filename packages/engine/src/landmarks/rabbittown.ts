@@ -9,8 +9,10 @@ import {
   clearingsOf,
   handOf,
   inSupply,
+  isEnemy,
   isPresent,
   matchesSuit,
+  partiesOf,
   suitsOf,
 } from '../rules/queries.ts';
 import { landmarkAt } from './place.ts';
@@ -61,10 +63,12 @@ export const rabbittown: LandmarkModule = {
         const count = arrivals(g, seat, at);
         // Without warriors to place there is still the battle.
         if (count === 0 && battleOptions(g, seat, (x) => x === at).length === 0) return [];
+        const isEmpty = !partiesOf(g).some((x) => isEnemy(g, seat, x) && isPresent(g, at, x));
         const label =
           count === 0
             ? 'battle there'
-            : `place ${count === 1 ? '1 warrior' : `${count} warriors`} and battle there`;
+            : `place ${count === 1 ? '1 warrior' : `${count} warriors`} there${isEmpty ? '' : ' and battle'}`;
+
         return handOf(g, seat)
           .filter((card) => matchesSuit(g, card, 'rabbit'))
           .map(

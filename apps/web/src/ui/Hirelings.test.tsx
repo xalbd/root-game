@@ -56,3 +56,17 @@ test('each side of every card says in one line what it is good for', () => {
   for (const { front, demoted } of HIRELINGS)
     for (const { id } of [front, demoted]) expect(briefOf(id)?.length ?? 0, id).toBeGreaterThan(20);
 });
+
+test('the card of the Frog Tinkers lies open for everyone', () => {
+  const table = { ...STANDARD, hirelings: ['roamers', 'flotilla', 'spies'] };
+  const game = startSession(setUp(['eyrie', 'alliance'], [1, 2, 3, 4], table));
+  const { state } = game;
+  const [any] = state.hirelings ?? [];
+  if (!any) throw new Error('no hirelings');
+  Object.assign(any, { id: 'tinkers', controller: 0, left: 2 });
+  Object.assign(any.state, { faction: 'tinkers', piles: { wares: ['ambush-fox-1'] } });
+  render(<Hirelings view={viewFor(state, 1)} names={namesFor(game)} onCard={() => {}} />);
+  expect(
+    screen.getByRole('button', { name: /Frog Tinkers: Ambush! \(Fox\) can pay for crafting/ }),
+  ).toBeTruthy();
+});

@@ -1,7 +1,7 @@
 import type { Ctx, FrameHandler } from '../../core/module.ts';
 import type { ClearingId, Seat } from '../../core/types.ts';
-import { placePieces } from '../../rules/pieces.ts';
-import { adjacentTo, printedSuit } from '../../rules/queries.ts';
+import { inClearing, placePieces } from '../../rules/pieces.ts';
+import { adjacentTo, placeName, suitsOf } from '../../rules/queries.ts';
 import { cornerOptions, garrison, startingCorners } from '../corners.ts';
 import { gardenName, SUITS } from './board.ts';
 
@@ -10,6 +10,7 @@ export const setup: FrameHandler = {
   enter(c, f) {
     const { seat } = f.data as { seat: Seat };
     if (f.step === 'outcast') return askForOutcast(c, seat);
+    if (f.step === 'garden') return askForGarden(c, seat, (f.data as Settling).at);
     const corners = startingCorners(c, seat);
     const [only] = corners;
     if (only !== undefined && corners.length === 1) return settle(c, seat, only);
@@ -24,7 +25,10 @@ export const setup: FrameHandler = {
     });
   },
   answer(c, _f, { seat }, o) {
-    if (o.to?.at === 'clearing') return settle(c, seat, o.to.clearing);
+    if (o.to?.at === 'clearing')
+      return o.subject?.type === 'piece'
+        ? plant(c, seat, o.to.clearing, o.subject.name)
+        : settle(c, seat, o.to.clearing);
     const suit = SUITS.find((x) => o.id === `outcast:${x}`);
     if (!suit) throw new Error(`${o.id} is no suit`);
     c.emit({ type: 'faction', seat, event: { type: 'outcast', suit, hated: false } });
@@ -35,7 +39,31 @@ export const setup: FrameHandler = {
 function settle(c: Ctx, seat: Seat, at: ClearingId) {
   c.emit({ type: 'startingClearing', seat, at });
   placePieces(c, seat, 'warrior', at, 4);
-  placePieces(c, seat, gardenName(printedSuit(c, at)), at);
+  const [suit, ...others] = SUITS.filter((x) => suitsOf(c, at).includes(x));
+  if (suit === undefined || others.length > 0) return c.goto('garden', { seat, at } satisfies Settling);
+  plant(c, seat, at, gardenName(suit));
+}
+
+type Settling = { seat: Seat; at: ClearingId };
+/** Law 10.3.2: any that matches, where the Lost City or another landmark adds suits. */
+function askForGarden(c: Ctx, seat: Seat, at: ClearingId) {
+  c.ask({
+    seat,
+    kind: 'cult.garden',
+    lawRef: '10.3.2',
+    prompt: `Choose your first garden, in ${placeName(c, at)}.`,
+    options: SUITS.filter((suit) => suitsOf(c, at).includes(suit)).map((suit) => ({
+      id: gardenName(suit),
+      action: 'garden',
+      label: `${suit.charAt(0).toUpperCase()}${suit.slice(1)} garden`,
+      subject: { type: 'piece', seat, kind: 'building', name: gardenName(suit) },
+      to: inClearing(at),
+    })),
+    unavailable: [],
+  });
+}
+function plant(c: Ctx, seat: Seat, at: ClearingId, garden: string) {
+  placePieces(c, seat, garden, at);
   garrison(c, seat, adjacentTo(c, at), 1);
   c.goto('outcast');
 }

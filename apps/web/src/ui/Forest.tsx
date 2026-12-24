@@ -30,10 +30,12 @@ interface Props {
 /** Pawns and tokens in a forest, and an edge round all of the forest if it can be chosen. */
 export function Forest({ id, at, ground, view, room, pawnsAt, names, marks, onThing }: Props) {
   const thing = `forest:${id}`;
-  const pawns = view.seats.filter(({ seat }) => {
-    const place = view.pawns[seat];
-    return place?.at === 'forest' && place.forest === id;
-  });
+  // Also of a hireling (Law 22.2).
+  const pawns = Object.entries(view.pawns).flatMap(([key, place]) =>
+    place?.at === 'forest' && place.forest === id
+      ? [{ seat: Number(key), faction: factionAt(view, Number(key)) }]
+      : [],
+  );
   const tokens = grouped(view.forests?.[id] ?? []);
   const spots = forestTokenSpots(tokens);
   const camps = campsIn(view, id);

@@ -56,17 +56,17 @@ const marches = (g: Game, seat: Seat, from: ClearingId): Option[] => {
       target: seat,
     }));
 };
-/** `by` chooses, and may choose themselves. */
-const fights = (g: Game, seat: Seat, at: ClearingId, by: Seat | null): Option[] =>
-  battleOptions(g, seat, (x) => x === at).map((o) => ({
+/** `by` are the Prophets, whose controller may choose themselves. */
+const fights = (g: Game, seat: Seat, at: ClearingId, by: Seat): Option[] =>
+  battleOptions(g, seat, (x) => x === at, by).map((o) => ({
     ...o,
     id: `preach:${seat}:${o.id}`,
-    label: seat === by ? 'Attack' : `Make ${playerIn(seat)} attack`,
+    label: seat === controllerIn(g, by) ? 'Attack' : `Make ${playerIn(seat)} attack`,
     ...(o.battle && { battle: { ...o.battle, attacker: seat } }),
   }));
 const forced = (g: Game, seat: Seat): Option[] =>
   placesWith(g, seat).flatMap((at) =>
-    [...g.s.seats.keys()].flatMap((x) => [...fights(g, x, at, controllerIn(g, seat)), ...marches(g, x, at)]),
+    [...g.s.seats.keys()].flatMap((x) => [...fights(g, x, at, seat), ...marches(g, x, at)]),
   );
 const attackerOf = (o: Option) => Number(o.id.split(':')[1]);
 /** Names whoever has to do it, if it can only be one player. */
@@ -94,8 +94,7 @@ const preach: FrameHandler = {
   enter(c, f) {
     const { seat, victim, at } = dataOf<Sermon>(f);
     if (f.step === 'follow') {
-      const options =
-        victim !== undefined && at !== undefined ? fights(c, victim, at, controllerIn(c, seat)) : [];
+      const options = victim !== undefined && at !== undefined ? fights(c, victim, at, seat) : [];
       if (options.length === 0) return c.pop();
       return c.ask({
         seat,

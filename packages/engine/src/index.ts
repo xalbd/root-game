@@ -118,6 +118,7 @@ export {
   setUp,
   type Table,
 } from './game.ts';
+export type { BanditsEvent, BanditsSummary } from './hirelings/bandits.ts';
 export { reachCheck, reachOf } from './reach.ts';
 export { ASKED_ANYWAY, HAND_LIMIT } from './rules/cards.ts';
 export { hirelingsFor } from './rules/hirelings.ts';

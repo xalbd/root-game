@@ -402,6 +402,12 @@ export function wayBetween(
     }
   return [];
 }
+/** Of a sign or a bandit on a path. */
+export function pathSpot(map: MapInfo, layout: Layout, [from, to]: MapInfo['paths'][number]): Point {
+  const way = wayBetween(map, from, to);
+  const [a, b] = way[Math.floor(way.length / 2)] ?? [from, to];
+  return signSpot(layout.at(a), layout.at(b));
+}
 
 export const forestShapes = (map: MapInfo, layout: Layout) =>
   map.forests.map((f) => ({

@@ -1,4 +1,5 @@
 import type { Option } from '../../core/decisions.ts';
+import { isHireling } from '../../core/hirelings.ts';
 import type { Ctx, FrameHandler } from '../../core/module.ts';
 import type { ClearingId, Seat } from '../../core/types.ts';
 import { drawCards } from '../../rules/cards.ts';
@@ -54,7 +55,7 @@ export const birdsong: FrameHandler = {
       if (f.step !== 'reconcile') c.emit({ type: 'named', seat, name: 'Reconcile' });
       c.goto('reconcile');
       turnOver(c, seat, at);
-      const ruler = rulerOf(c, at);
+      const ruler = playerRuling(c, at);
       if (ruler !== null) drawCards(c, ruler);
       return;
     }
@@ -103,8 +104,13 @@ function rallyOrReconcile(c: Ctx, seat: Seat, hasReconciled: boolean) {
     ],
   });
 }
-function reconciling(c: Ctx, seat: Seat, at: ClearingId): Option {
+/** Law 16.4.2.2: a hireling that nobody controls is no player (22.3.1). */
+function playerRuling(c: Ctx, at: ClearingId): Seat | null {
   const ruler = rulerOf(c, at);
+  return ruler !== null && isHireling(c.s, ruler) ? null : ruler;
+}
+function reconciling(c: Ctx, seat: Seat, at: ClearingId): Option {
+  const ruler = playerRuling(c, at);
   return {
     id: `reconcile:${at}`,
     action: 'reconcile',

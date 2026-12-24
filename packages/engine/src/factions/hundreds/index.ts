@@ -9,7 +9,7 @@ import { birdsong } from './birdsong.ts';
 import { MOB, type Mood, oppressionPoints, STRONGHOLD, type Track, WARLORD } from './board.ts';
 import { daylight, dayOf } from './daylight.ts';
 import { drawCount, evening, oppressed } from './evening.ts';
-import { contempt, overflow, trade } from './hoard.ts';
+import { contempt, gain, overflow, trade } from './hoard.ts';
 import { jubilant, spread } from './mobs.ts';
 import { setup } from './setup.ts';
 import {
@@ -102,6 +102,7 @@ export const hundreds: FactionModule<Own, HundredsEvent> = {
   hooks: {
     ownMoves,
     onItemCrafted: contempt,
+    takesItem: gain,
     foretells: (g, { seat }, who, o) => foretellRaze(g, seat, who, o),
     ...battleHooks,
   },

@@ -1,5 +1,5 @@
 import type { Option } from '../core/decisions.ts';
-import type { Battle, Ctx } from '../core/module.ts';
+import type { Battle, Ctx, Self } from '../core/module.ts';
 import type { Json, Seat } from '../core/types.ts';
 import { own, ownOptions, type Usable } from './abilities.ts';
 import { battleActionsOf, enlistable, maxRolled } from './inBattle.ts';
@@ -27,15 +27,21 @@ const helpers = (c: Ctx, b: Battle, seat: Seat): Option[] =>
       })
     : [];
 
-type Choices = { options: Option[]; isMust: boolean };
+type Choices = { options: Option[]; isMust: boolean; none?: string };
 function choicesFor(c: Ctx, b: Battle, seat: Seat, when: When): Choices {
   if (b.passed.includes(seat)) return { options: [], isMust: false };
   const own = usable(c, b, seat, when);
+  const none = battleActionsOf(c, b, seat).flatMap(({ action, self }) =>
+    action.when === when && !b.used.includes(ownKey(self)) ? (action.askedAnyway?.(c, self, b) ?? []) : [],
+  );
   return {
     options: [...own.flatMap(ownOptions), ...(when === 'beforeRoll' ? helpers(c, b, seat) : [])],
     isMust: own.some((u) => u.isMust),
+    ...(none[0] && { none: none[0] }),
   };
 }
+const ownKey = (self: Self) => own(self, []).key;
+const isAsked = ({ options, none }: Choices) => options.length > 0 || none !== undefined;
 function usable(c: Ctx, b: Battle, seat: Seat, when: When): Usage[] {
   return battleActionsOf(c, b, seat).flatMap(({ action, self }) => {
     if (action.when !== when) return [];
@@ -51,7 +57,7 @@ function usable(c: Ctx, b: Battle, seat: Seat, when: When): Usage[] {
 export function askForBattleAction(c: Ctx, b: Battle, when: When): boolean {
   const attacker = choicesFor(c, b, b.attacker, when);
   const defender = choicesFor(c, b, b.defender, when);
-  const [first, second] = [attacker.options.length > 0, defender.options.length > 0];
+  const [first, second] = [isAsked(attacker), isAsked(defender)];
   if (!first && !second) {
     b.passed = [];
     b.deferred = false;
@@ -59,14 +65,16 @@ export function askForBattleAction(c: Ctx, b: Battle, when: When): boolean {
   }
   const both = first && second;
   const defenderNext = !first || (both && b.deferred);
-  const [seat, { options, isMust }] = defenderNext ? [b.defender, defender] : [b.attacker, attacker];
+  const [seat, { options, isMust, none }] = defenderNext ? [b.defender, defender] : [b.attacker, attacker];
   c.ask({
     seat,
     kind: 'battle.effect',
     lawRef: when === 'beforeRoll' ? '4.3.2' : '4.3.4',
-    prompt: when === 'beforeRoll' ? 'Use an effect before the roll?' : 'Use an effect after the roll?',
+    prompt: isMust
+      ? `Your card has to be used ${when === 'beforeRoll' ? 'before' : 'after'} the roll.`
+      : `Use an effect ${when === 'beforeRoll' ? 'before' : 'after'} the roll?`,
     options: [...options, ...(both && !defenderNext ? [DEFER] : []), ...(isMust ? [] : [DONE])],
-    unavailable: [],
+    unavailable: none ? [{ action: 'use', reason: none, lawRef: '4.3.2' }] : [],
   });
   return true;
 }

@@ -1,5 +1,6 @@
 import type { Decision, Option, Unavailable } from '@root/engine';
 import { type Draft, emptyDraft, stageOf } from '../../lib/choose.ts';
+import { isOwnDoing } from '../../lib/onTable.ts';
 import { useRoom } from '../../lib/store.ts';
 import { useLookingOnly } from '../lookingOnly.ts';
 
@@ -30,8 +31,9 @@ export function useAction(action: string): {
   isChosen: boolean;
 } {
   const { decision, draft } = useAsked();
-  // What a hireling does is not on the player's own board.
-  if (!decision || decision.as !== undefined) return { options: [], why: undefined, isChosen: false };
+  const faction = useRoom(({ room }) => room?.view?.seats.find((s) => s.seat === decision?.seat)?.faction);
+  if (!decision || !faction || !isOwnDoing(decision, faction))
+    return { options: [], why: undefined, isChosen: false };
   const options = decision.options.filter((o) => o.action === action);
   const stage = draft.steps.length > 0 ? stageOf(decision, draft) : null;
   const doing =

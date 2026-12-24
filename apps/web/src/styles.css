@@ -76,6 +76,9 @@
   --color-player-black: #7d7aa8;
   --color-player-magenta: #a92a8c;
   --color-player-gold: #8a6414;
+  --color-player-corn: #96700a;
+  --color-player-pink: #c2477e;
+  --color-player-umber: #6a4632;
   /* The same on wooden pieces, and on cardboard ones, with what is printed on those. */
   --color-wooden-orange: #f47a20;
   --color-wooden-blue: #2b74d8;
@@ -92,6 +95,9 @@
   --color-wooden-black: #2f292b;
   --color-wooden-magenta: #cf3fb4;
   --color-wooden-gold: #b5842a;
+  --color-wooden-corn: #f3d640;
+  --color-wooden-pink: #f58fb9;
+  --color-wooden-umber: #6e4630;
   --color-tile-orange: #c4521f;
   --color-tile-blue: #2351b5;
   --color-tile-green: #2f7a3c;
@@ -107,6 +113,9 @@
   --color-tile-black: #2c2629;
   --color-tile-magenta: #b52f97;
   --color-tile-gold: #a9791d;
+  --color-tile-corn: #e8b51f;
+  --color-tile-pink: #ef86b2;
+  --color-tile-umber: #5c3a28;
   --color-on-tile-orange: #fff;
   --color-on-tile-blue: #fff;
   --color-on-tile-green: #fff;
@@ -122,6 +131,9 @@
   --color-on-tile-black: #f4f1ea;
   --color-on-tile-magenta: #fff;
   --color-on-tile-gold: #1c1c1c;
+  --color-on-tile-corn: #2b2412;
+  --color-on-tile-pink: #2a0f1c;
+  --color-on-tile-umber: #fff;
   --color-on-orange: #201300;
   --color-on-blue: #ffffff;
   --color-on-green: #ffffff;
