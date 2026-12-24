@@ -86,7 +86,7 @@ function Switcher({ hand, piles, ...rest }: Omit<Props, 'view'> & { hand: CardId
 
 /** Known at a glance, also while the other cards are open. */
 export const SuitCounts = ({ cards }: { cards: CardId[] }) => (
-  <span className="flex flex-wrap justify-center gap-x-1.5 text-xs">
+  <span className="flex flex-wrap justify-center gap-x-1 text-xs">
     {bySuit(cards).map(({ suit, cards: { length } }) => (
       <span key={suit} className="inline-flex items-center gap-0.5">
         <SuitIcon suit={suit} className="size-4.5" />

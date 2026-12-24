@@ -1,6 +1,6 @@
 import { type HoardTrack, type HundredsSummary, MOODS } from '@root/engine';
 import { count, itemName, itemsInText, join, upper } from '../../lib/names.ts';
-import { Laurel } from '../../ui/board/Laurel.tsx';
+import { LaurelIcon } from '../../ui/board/Laurel.tsx';
 import { reads } from '../../ui/CardZoom.tsx';
 import { Fact, Facts } from '../../ui/Facts.tsx';
 import { CardIcon, ItemIcon } from '../../ui/icons.tsx';
@@ -16,20 +16,29 @@ export function HundredsStrip({ seat }: PanelProps) {
         <strong className="font-semibold">{MOODS[mood].name}:</strong>
         <span className="truncate">{short}</span>
       </p>
-      <Facts>
-        {(['command', 'prowess'] as const).map((track) => (
-          <TrackFact key={track} track={track} {...hoard[track]} />
-        ))}
-        <Fact
-          label="Oppresses"
-          title={`Oppresses ${count(oppressed.length, 'clearing')}, which would score ${count(points, 'point')} in the Evening`}
-        >
-          <Laurel>+{points}</Laurel>
-        </Fact>
-        <Fact label="Draws" title={`Draws ${count(draw, 'card')} every Evening`} icon={<CardIcon />}>
-          +{draw}
-        </Fact>
-      </Facts>
+      {/* What the next Evening brings goes onto a line of its own as a whole, once items take the room. */}
+      <div
+        className="flex flex-wrap items-center gap-x-4 data-tight:gap-x-2"
+        data-tight={hoard.command.items.length + hoard.prowess.items.length > 0 || undefined}
+      >
+        <Facts>
+          {(['command', 'prowess'] as const).map((track) => (
+            <TrackFact key={track} track={track} {...hoard[track]} />
+          ))}
+        </Facts>
+        <Facts>
+          <Fact
+            label="Oppresses"
+            title={`Oppresses ${count(oppressed.length, 'clearing')}, which would score ${count(points, 'point')} in the Evening`}
+            icon={<LaurelIcon />}
+          >
+            +{points}
+          </Fact>
+          <Fact label="Draws" title={`Draws ${count(draw, 'card')} every Evening`} icon={<CardIcon />}>
+            +{draw}
+          </Fact>
+        </Facts>
+      </div>
     </>
   );
 }
