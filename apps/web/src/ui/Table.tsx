@@ -202,6 +202,7 @@ export function Table({ room, view: current }: { room: RoomState; view: PlayerVi
       undo={room.undo}
       version={room.version}
       action={wouldUndo(everything, view.you, names, view.you)?.did}
+      isAlone={room.players.every((p) => p.computer || p.seat === view.you)}
       disabled={disabled}
     />
   );
