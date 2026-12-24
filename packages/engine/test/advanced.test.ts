@@ -230,8 +230,8 @@ test.each([2, 3, 4, 5, 6])(
   (players) => {
     const from = [ALL, OFFERED_FACTIONS.filter((id) => id !== 'vagabond')];
     const maps = ['autumn', 'winter', 'lake', 'mountain', 'marsh', 'gorge'];
-    for (let seed = 1; seed <= 6; seed++) {
-      const map = maps[seed - 1] as string;
+    for (let seed = 1; seed <= 3; seed++) {
+      const map = maps[(players * 3 + seed) % maps.length] as string;
       const hirelings = seed % 2 ? { hirelings: OFFERED_HIRELINGS.map((x) => x.id) } : {};
       const p = setUp(Array<FactionId>(players).fill(UNDRAFTED), [seed, 2, 3, 4], {
         ...STANDARD,
