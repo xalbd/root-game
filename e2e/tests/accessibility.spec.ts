@@ -5,6 +5,7 @@ import {
   change,
   choose,
   createRoom,
+  openRoom,
   startGameOfFour,
   startGameWithCorvids,
   startGameWithCouncil,
@@ -101,6 +102,27 @@ test('nor on the board of the Cult', async ({ meet }) => {
   await expectAccessible(cats, 'table with the Cult');
   await cats.openBoard('Lia');
   await expectAccessible(cats, 'details of the Cult');
+});
+
+test('nor while leaders and characters lie there to be chosen', async ({ meet }) => {
+  const { players } = await openRoom(meet, '/', {
+    Ann: 'Marquise de Cat',
+    Bob: 'Eyrie Dynasties',
+    Eve: 'Vagabond',
+  });
+  for (const label of ['Choose your leader', 'Choose your character']) {
+    const cards = players.map((p) => p.page.getByRole('group', { name: label }));
+    const chooser = async () => {
+      const open = await Promise.all(cards.map((c) => c.isVisible()));
+      return players[open.indexOf(true)];
+    };
+    while (!(await chooser())) {
+      const next = await whoDecides(players);
+      if (await chooser()) break;
+      await change(players, () => choose(next));
+    }
+    await expectAccessible((await chooser()) as Person, label);
+  }
 });
 
 test('nor on the board of the Riverfolk, or when somebody buys from them', async ({ meet }) => {
