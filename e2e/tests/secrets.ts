@@ -14,9 +14,11 @@ const isOpen = (zone: Zone) =>
   zone.zone === 'pile'
     ? !SECRET_PILES.includes(zone.pile)
     : ['discard', 'available', 'play'].includes(zone.zone);
+/** Hands that always lie open, such as that of the Riverfolk (Law 11.2.3). */
+const openHands = (view: View): string[] => view.seats.flatMap((seat) => seat.hand ?? []);
 /** Everything that this player holds and nobody else may see. */
 const holds = (view: View): string[] => [
-  ...view.hand,
+  ...view.hand.filter((card) => !openHands(view).includes(card)),
   ...view.seats.flatMap((seat) =>
     (seat.seat === view.you ? SECRET_PILES : []).flatMap((pile) => seat.piles[pile]?.cards ?? []),
   ),
@@ -48,11 +50,12 @@ export function expectSecretsKept(people: Person[]): number {
   const publicSince = new Map<string, number>();
   /** By version, then by player id: the cards their owner was shown. */
   const hands = new Map<number, Map<number, string[]>>();
+  const isPublicFrom = (card: string, version: number) =>
+    publicSince.set(card, Math.min(version, publicSince.get(card) ?? Infinity));
   for (const s of seen.flatMap((p) => p.states)) {
+    if (s.view) for (const card of openHands(s.view)) isPublicFrom(card, s.version);
     for (const entry of s.log.entries) {
-      for (const card of shownToAll(entry)) {
-        publicSince.set(card, Math.min(entry.version, publicSince.get(card) ?? Infinity));
-      }
+      for (const card of shownToAll(entry)) isPublicFrom(card, entry.version);
     }
     if (s.you === null || !s.view) continue;
     if (!hands.has(s.version)) hands.set(s.version, new Map());

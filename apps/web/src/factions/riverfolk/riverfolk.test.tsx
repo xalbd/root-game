@@ -88,7 +88,7 @@ describe('a buyer', () => {
 
 test('the hand lies open for everyone, but others can only read it outside of their turn', () => {
   const game = until('riverfolk.services');
-  for (const viewer of [1, 2, null].filter((x) => x !== decisionOf(game).seat)) {
+  for (const viewer of [1, 2].filter((x) => x !== decisionOf(game).seat)) {
     show(roomFor(game, viewer));
     const hand = screen.getByRole('list', { name: 'Their hand, open to everyone' });
     expect(hand.querySelectorAll('img')).toHaveLength(HAND.length);

@@ -3,6 +3,8 @@
 React, Tailwind and an SVG board. The server's `PlayerView` is the only source of truth.
 
 - Where discarded cards go depends on the factions (`discards` in `FactionUi`). Ask `lib/discards.ts`, never `to.zone === 'discard'`.
+- What a faction offers the others on its own board (`forOthers` in `FactionUi`, such as services) is clicked there, on the small board. A hand that lies
+  open is `seat.hand`, and its cards can be answers too (`lib/onTable.ts`).
 - **No rules here.** `lib/choose.ts` turns clicks on buttons, clearings and cards, and drops, into one of the options the engine
   offered. If something can't be done, show the engine's reason.
 - Anything others see about a decision depends only on its public `kind`. A new kind needs words in its faction's
@@ -98,7 +100,7 @@ React, Tailwind and an SVG board. The server's `PlayerView` is the only source o
 Shared code never names a faction. It asks `factions/index.ts`, which lists one `FactionUi` per folder:
 
 1. Make `factions/<id>/` with a `FactionUi` (see `factions/types.ts`): name, colour, figure, wooden piece, what its board is printed on (`hasBack` with a picture in `public/art/boards`, or a `motif`), pieces, words for its
-   decisions and actions, `intoPile` for cards that aren't simply added to a pile, and `sentence` for its own log events. The order of `actions` is the order of the buttons.
+   decisions and actions, `intoPile` for cards that aren't simply added to a pile, `kept` for warriors in the boxes of its board, and `sentence` for its own log events. The order of `actions` is the order of the buttons.
 2. Add a `Strip` for the panel that is always open, and `Details` for the rest. In the `Strip`, use `SupplyPiece` and
    `SupplyFact` for pieces in the supply, so that they can be dragged onto the map. Both read the summary type that the
    engine exports. A faction whose items are more than crafted ones sets `usesItems` and shows them with
