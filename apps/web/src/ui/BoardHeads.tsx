@@ -20,13 +20,15 @@ export const BoardTitle = ({
   faction,
   name,
   as: Heading,
+  size = 'text-2xl',
 }: {
   faction: FactionId;
   name: string;
   as: 'h3' | 'h4';
+  size?: string;
 }) => (
   <div className="-mb-2 flex h-16 items-end">
-    <Heading className="shrink-0 self-center pl-1 font-heading text-2xl leading-none text-(--on-board)">
+    <Heading className={`shrink-0 self-center pl-1 font-heading ${size} leading-none text-(--on-board)`}>
       {name}
     </Heading>
     <span aria-hidden="true" className="fades-in pointer-events-none relative flex-1 self-stretch">

@@ -196,7 +196,7 @@ function Factions({ room }: { room: RoomState }) {
         <HowToPlayButton />
       </div>
       <HowToPlay factions={OFFERED_FACTIONS} />
-      <ul className="grid gap-3 lg:grid-cols-2 lg:gap-4 xl:grid-cols-3">
+      <ul className="grid gap-3 lg:grid-cols-3 xl:grid-cols-4">
         {OFFERED_FACTIONS.map((id) => {
           const { name, intro } = factionUi(id);
           const owner = room.players.find((p) => p.faction === id);
@@ -204,20 +204,22 @@ function Factions({ room }: { room: RoomState }) {
           return (
             <li
               key={id}
-              className={`faction-board grid grid-rows-[auto_minmax(0,1fr)] gap-2 rounded-lg p-2.5 shadow-lg ${
+              className={`faction-board grid grid-rows-[auto_minmax(0,1fr)] gap-2 rounded-lg p-2 shadow-lg ${
                 isMine ? 'outline-4 outline-offset-2 outline-on-wood' : ''
               }`}
               style={boardColor({ faction: id })}
             >
-              <BoardTitle faction={id} name={name} as="h3" />
-              <div className="parchment grid grid-cols-[auto_minmax(0,1fr)] content-between gap-x-3 gap-y-3 rounded-sm p-4 lg:p-3">
-                <Portrait faction={id} className="size-20 lg:size-24" />
-                <div>
-                  <p className="text-sm lg:text-[0.9375rem] lg:leading-snug">{intro?.style}</p>
-                  <p className="mt-2 text-sm font-semibold">{intro?.difficulty}</p>
+              <BoardTitle faction={id} name={name} as="h3" size="text-xl" />
+              <div className="parchment grid content-between gap-2 rounded-sm p-3">
+                <div className="grid gap-2">
+                  <div className="flex items-center gap-3">
+                    <Portrait faction={id} className="size-20 shrink-0" />
+                    <p className="text-sm leading-snug font-semibold">{intro?.difficulty}</p>
+                  </div>
+                  <p className="text-sm leading-snug">{intro?.style}</p>
                 </div>
-                <div className="col-span-2 flex min-h-9 items-center justify-end gap-3">
-                  <WoodenIcon faction={id} className="mr-auto size-10 lg:ml-7" />
+                <div className="flex min-h-9 items-center justify-end gap-2">
+                  <WoodenIcon faction={id} className="mr-auto size-9" />
                   {owner && (
                     <p className="flex-1 text-sm font-medium">
                       {isMine ? 'You play this' : `${owner.name} plays this`}
