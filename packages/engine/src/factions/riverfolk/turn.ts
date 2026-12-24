@@ -36,7 +36,7 @@ export const evening: FrameHandler = {
     }
     const { options, unavailable } = together([
       { options: priceOptions(c, seat), unavailable: [] },
-      sharedActions(c, seat),
+      sharedActions(c, seat, true),
     ]);
     c.ask({
       seat,

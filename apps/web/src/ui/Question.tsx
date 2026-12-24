@@ -85,6 +85,7 @@ export function Question(props: Props) {
   const possible =
     !isBegun &&
     doesSeveralThings(decision) &&
+    decision.options.some((o) => !listed.includes(o)) &&
     !isOnTheirBoard(decision) &&
     !lead?.includes('“') &&
     !lead?.startsWith('To ')

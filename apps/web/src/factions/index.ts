@@ -1,5 +1,6 @@
 import type { FactionId } from '@root/engine';
 import { alliance } from './alliance/index.ts';
+import { corvid } from './corvid/index.ts';
 import { cult } from './cult/index.ts';
 import { duchy } from './duchy/index.ts';
 import { eyrie } from './eyrie/index.ts';
@@ -13,7 +14,17 @@ import { vagabond } from './vagabond/index.ts';
 export type { FactionUi, Figure, PanelProps, PieceLook } from './types.ts';
 
 /** A new faction needs a folder like these and a place in this list. */
-const factions: FactionUi[] = [marquise, eyrie, alliance, vagabond, cult, riverfolk, duchy, ...practice];
+const factions: FactionUi[] = [
+  marquise,
+  eyrie,
+  alliance,
+  vagabond,
+  cult,
+  riverfolk,
+  duchy,
+  corvid,
+  ...practice,
+];
 
 const byId = new Map(factions.map((f) => [f.id, f]));
 

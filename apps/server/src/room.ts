@@ -1,6 +1,7 @@
 import {
   answerUndo,
   applyIntent,
+  decide,
   type FactionId,
   type GameState,
   type LogEntry,
@@ -42,6 +43,8 @@ export interface Player {
   tokenHash: string;
   seat: Seat | null;
   faction: FactionId | null;
+  /** The server plays for them. They have no token, so nobody can speak for them or take their place. */
+  computer?: true;
   /** Until their next turn. Only they are told. */
   declinesAmbushes?: boolean;
 }
@@ -105,6 +108,8 @@ const refuse = (error: ErrorCode, detail?: string): Outcome & { ok: false } => (
   ok: false,
   error: detail === undefined ? { error } : { error, detail },
 });
+/** Short, easy to tell apart, and clearly not a person. */
+const COMPUTER_NAMES = ['Bot Hazel', 'Bot Clover', 'Bot Moss', 'Bot Fern'];
 const OLD_RULES = 'This game was saved by a different version of the rules, so it can only be viewed.';
 
 export const newRoom = (code: string): Room => ({
@@ -148,6 +153,7 @@ export function act(
   if (room.readOnly) return refuse('refused', OLD_RULES);
   if (action.type === 'start') return start(room);
   if (action.type === 'chooseFaction') return chooseFaction(room, player, action.faction);
+  if (action.type === 'addComputer') return addComputer(room, action.faction);
   if (action.type === 'removePlayer') return remove(room, player.id, action.playerId, connected);
   const { session } = room;
   const { seat } = player;
@@ -166,7 +172,7 @@ export function act(
         if (action.expectedVersion !== session.version || action.mode !== undoStatus(session, seat).mode) {
           return { ok: false, error: 'stale' };
         }
-        return requestUndo(session, seat, now, randomSeed());
+        return withConsent(requestUndo(session, seat, now, randomSeed()), room.players, now);
       case 'answerUndo':
         return answerUndo(session, seat, action.requestId, action.approve, now, randomSeed());
     }
@@ -224,7 +230,9 @@ function openNext(room: Room, player: Player, code: string): Outcome {
 function remove(room: Room, by: number, id: number, connected: ReadonlySet<number>): Outcome {
   if (room.session) return refuse('already-started');
   if (!room.players.some((p) => p.id === id)) return refuse('refused', 'That player has already left.');
-  if (id !== by && connected.has(id)) return refuse('refused', 'You can only remove a player who is away.');
+  const isComputer = room.players.some((p) => p.id === id && p.computer);
+  if (id !== by && !isComputer && connected.has(id))
+    return refuse('refused', 'You can only remove a player who is away.');
   return { ok: true, room: { ...room, players: room.players.filter((p) => p.id !== id) } };
 }
 
@@ -238,6 +246,52 @@ function chooseFaction(room: Room, player: Player, faction: FactionId | null): O
     ok: true,
     room: { ...room, players: room.players.map((p) => (p === player ? { ...p, faction } : p)) },
   };
+}
+
+function addComputer(room: Room, faction: FactionId): Outcome {
+  if (room.session) return refuse('already-started');
+  if (room.players.length >= seatsIn()) return refuse('room-full');
+  const taken = new Set(room.players.map((p) => p.name));
+  const name = COMPUTER_NAMES.find((n) => !taken.has(n)) ?? 'Bot';
+  const player: Player = {
+    id: room.nextPlayerId,
+    name,
+    tokenHash: '',
+    seat: null,
+    faction: null,
+    computer: true,
+  };
+  const joined = { ...room, players: [...room.players, player], nextPlayerId: player.id + 1 };
+  return chooseFaction(joined, player, faction);
+}
+
+/** The computer player who has something to decide, unless an open request to undo should be answered first. */
+export function computerToMove({ session, players, readOnly }: Room, now: number): Player | null {
+  if (!session || readOnly || openRequest(session, now)) return null;
+  const isAsked = (p: Player) => session.state.pending.some((d) => d.seat === p.seat);
+  return players.find((p) => p.computer && isAsked(p)) ?? null;
+}
+
+/** One decision of a computer player. Null if there is none to make. */
+export function moveComputer(room: Room, now: number): Change | null {
+  const { session } = room;
+  const seat = computerToMove(room, now)?.seat;
+  if (!session || seat === undefined || seat === null) return null;
+  const intent = decide(session.state, seat, randomSeed());
+  const result = intent && applyIntent(session, seat, intent);
+  if (!result?.ok) throw new Error(`a computer player could not answer: ${result?.error}`);
+  return { room: withDeclines({ ...room, session: result.session }, room, now) };
+}
+
+/** Computer players agree to every undo, so only people are really asked. */
+function withConsent(result: SessionResult, players: Player[], now: number): SessionResult {
+  let agreed = result;
+  for (const { computer, seat } of players) {
+    const request = agreed.ok && agreed.session.undo;
+    if (!computer || seat === null || !agreed.ok || !request) continue;
+    agreed = answerUndo(agreed.session, seat, request.id, true, now, randomSeed());
+  }
+  return agreed;
 }
 
 function start(room: Room): Outcome {
@@ -265,7 +319,7 @@ export function askToRejoin(
   if (!room.session) return refuse('not-started');
   if (viewer.playerId !== null) return refuse('refused', 'already-playing');
   if (room.rejoins.some((r) => r.id === viewer.rejoinId)) return refuse('refused', 'already-asked');
-  if (!room.players.some((p) => p.id === playerId)) return refuse('refused', 'no-such-player');
+  if (!room.players.some((p) => p.id === playerId && !p.computer)) return refuse('refused', 'no-such-player');
   if (room.rejoins.length >= MAX_REJOINS) return refuse('refused', 'too-many-rejoins');
   const id = room.nextRejoinId;
   const request = { id, playerId, tokenHash, barred: [playerId], expiresAt: now + REJOIN_EXPIRY_MS };
@@ -378,7 +432,8 @@ export function roomState(
       name: p.name,
       seat: p.seat,
       faction: p.faction ?? null, // rooms from before factions have none
-      connected: connected.has(p.id),
+      connected: p.computer ?? connected.has(p.id),
+      ...(p.computer && { computer: true as const }),
     })),
     you: you?.id ?? null,
     version: session?.version ?? 0,

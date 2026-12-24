@@ -27,7 +27,7 @@ export function Lobby({ room }: { room: RoomState }) {
   return (
     <main
       className={`before-game mx-auto flex flex-col gap-3 p-4 lg:min-h-dvh lg:justify-center lg:gap-5 ${
-        isOpen ? 'max-w-xl lg:max-w-6xl xl:max-w-[88rem] lg:flex-row lg:items-start lg:pt-6' : 'max-w-xl'
+        isOpen ? 'max-w-xl lg:max-w-6xl xl:max-w-[88rem] lg:flex-row lg:items-start lg:py-3' : 'max-w-xl'
       }`}
     >
       {/* One column on a phone, with the factions in the middle of it. */}
@@ -134,7 +134,10 @@ function JoinForm({ code }: { code: string }) {
 function Players({ room }: { room: RoomState }) {
   const { status, busy } = useRoom();
   const canRemove = (p: RoomState['players'][number]) =>
-    room.you !== null && room.status === 'lobby' && !room.readOnly && (p.id === room.you || !p.connected);
+    room.you !== null &&
+    room.status === 'lobby' &&
+    !room.readOnly &&
+    (p.id === room.you || p.computer || !p.connected);
   return (
     <section className="note grid gap-2 p-4">
       <h2 className="text-lg font-semibold">
@@ -162,7 +165,7 @@ function Players({ room }: { room: RoomState }) {
               </span>
             </span>
             <span className="flex items-center gap-3 text-sm text-muted">
-              {p.connected ? 'Here' : 'Away'}
+              {!p.computer && (p.connected ? 'Here' : 'Away')}
               {canRemove(p) && (
                 <button
                   type="button"
@@ -188,7 +191,10 @@ function Factions({ room }: { room: RoomState }) {
   const me = room.players.find((p) => p.id === room.you);
   const choose = (faction: string | null) => send({ type: 'chooseFaction', faction });
   return (
-    <section aria-labelledby="factions" className="order-1 grid min-w-0 flex-1 gap-3 lg:order-first">
+    <section
+      aria-labelledby="factions"
+      className="order-1 grid min-w-0 flex-1 gap-3 lg:order-first lg:gap-2.5"
+    >
       <div className="flex items-center justify-between gap-3">
         <h2 id="factions" className="font-heading text-2xl leading-none text-on-wood">
           {me && !me.faction ? 'Choose your faction' : 'Factions'}
@@ -204,12 +210,12 @@ function Factions({ room }: { room: RoomState }) {
           return (
             <li
               key={id}
-              className={`faction-board grid grid-rows-[auto_minmax(0,1fr)] gap-2 rounded-lg p-2 shadow-lg ${
+              className={`faction-board grid min-w-0 grid-cols-[minmax(0,1fr)] grid-rows-[auto_minmax(0,1fr)] gap-2 rounded-lg p-2 shadow-lg ${
                 isMine ? 'outline-4 outline-offset-2 outline-on-wood' : ''
               }`}
               style={boardColor({ faction: id })}
             >
-              <BoardTitle faction={id} name={name} as="h3" size="text-xl" />
+              <BoardTitle faction={id} name={name} as="h3" narrow />
               <div className="parchment grid content-between gap-2 rounded-sm p-3">
                 <div className="grid gap-2">
                   <div className="flex items-center gap-3">
@@ -224,6 +230,17 @@ function Factions({ room }: { room: RoomState }) {
                     <p className="flex-1 text-sm font-medium">
                       {isMine ? 'You play this' : `${owner.name} plays this`}
                     </p>
+                  )}
+                  {me && !owner && room.players.length < SEATS && (
+                    <button
+                      type="button"
+                      className="btn"
+                      aria-label={`Add a bot as ${name}`}
+                      disabled={busy || status !== 'live'}
+                      onClick={() => send({ type: 'addComputer', faction: id })}
+                    >
+                      Add a bot
+                    </button>
                   )}
                   {me && (!owner || isMine) && (
                     <button
@@ -253,7 +270,7 @@ function Start({ room }: { room: RoomState }) {
   const isReady = room.players.length >= MIN_PLAYERS && undecided.length === 0;
   const text =
     room.players.length < MIN_PLAYERS
-      ? `Waiting for at least ${MIN_PLAYERS} players.`
+      ? 'You need someone to play against. Share the link, or let a bot play a faction.'
       : undecided.length > 0
         ? `Waiting for ${list(undecided.map((p) => p.name))} to choose a faction.`
         : 'Nobody can join after the start. Turn order is random.';

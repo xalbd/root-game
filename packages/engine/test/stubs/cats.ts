@@ -173,7 +173,8 @@ export const cats: FactionModule = {
   },
   summary: () => null,
   hooks: {
-    forbidsPlacing: (g, { seat }, _who, at) => (keepOf(g, seat) === at ? 'The keep' : null),
+    forbidsPlacing: (g, { seat }, _who, at) =>
+      keepOf(g, seat) === at ? { name: 'The keep', lawRef: '6.2.2' } : null,
     onRemoved(g, { seat }, { pieces }) {
       // Even with an empty hand, because an effect such as Tax Collector draws before this is resolved.
       if (keepOf(g, seat) === undefined) return [];

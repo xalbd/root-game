@@ -18,8 +18,10 @@ export const birdsong: FrameHandler = {
       for (const card of [...pileOf(c, seat, LOST_SOULS)]) discard(c, seat, card, zoneOf(seat, LOST_SOULS)); // 10.4.2
       return c.goto('conspire');
     }
-    const { options, unavailable } = together([conspiracies(c, seat), sharedActions(c, seat)]);
-    if (options.length === 0) return c.pop();
+    const shared = sharedActions(c, seat);
+    const { options, unavailable } = together([conspiracies(c, seat), shared]);
+    // What is missing may be a card in the hand, and skipping this would tell the others.
+    if (options.length === 0 && shared.unavailable.length === 0) return c.pop();
     const { outcast, hated } = ownOf(c, seat);
     const acolytes = acolytesOf(c, seat);
     c.ask({

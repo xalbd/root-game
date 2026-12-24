@@ -44,7 +44,9 @@ export const clientMessage = z.discriminatedUnion('type', [
   z.object({ type: z.literal('start') }),
   /** Before the start only. Null gives it up. */
   z.object({ type: z.literal('chooseFaction'), faction: z.string().max(40).nullable() }),
-  /** Before the start only: yourself, or a player who isn't connected. */
+  /** Before the start only: a computer player, with a faction that nobody has. */
+  z.object({ type: z.literal('addComputer'), faction: z.string().max(40) }),
+  /** Before the start only: yourself, a computer player, or a player who isn't connected. */
   z.object({ type: z.literal('removePlayer'), playerId: z.number().int() }),
   z.object({ type: z.literal('intent'), intent }),
   /** Says what the player saw, so that an undo never takes back something else or asks unexpectedly. */
@@ -74,6 +76,8 @@ export interface PlayerInfo {
   /** Chosen in the lobby. No two players have the same. */
   faction: FactionId | null;
   connected: boolean;
+  /** Played by the server. Always connected. */
+  computer?: true;
 }
 
 export type PublicLogEntry =

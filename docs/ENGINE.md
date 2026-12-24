@@ -168,6 +168,11 @@ Names in *italics* are hooks.
 | 12.2.3 Price of Failure | *onRemoved*, once for each time buildings are removed |
 | 12.5.2 Ministers | the shared `moveOptions` and `battleOptions` in a step of their own |
 | 12.5.3 Swaying | a `subset` with `atMost`: only as many cards of a suit as clearings they match. They go to an open pile |
+| **Corvid Conspiracy** 13.2.2 Plots | one piece `plot` for all; which it is stands only in `own`. `secrets` and `faceOf` show it to its owner, `redact` hides it in events, and `reveals` marks an event that tells something new, for undo |
+| 13.2.3 Nimble | *movesWithoutRule* |
+| 13.2.4 Exposure | *forOthers*: options for everybody else, in every menu made with `sharedActions` |
+| 13.2.5 Embedded Agents | *extraHits* |
+| 13.7.2 Snare | *forbidsPlacing* and *forbidsLeaving*, which name what stops them and its Law number |
 
 | Card | Uses |
 |---|---|
@@ -188,6 +193,13 @@ Names in *italics* are hooks.
 | Favor of the Foxes, Mice, Rabbits | `craft`, `removeAllEnemies` |
 
 *battleAction* also has `side`, for a card that only the attacker or the defender can use, and `beforeRoll`, for Law 4.3.2. No base card needs it.
+
+## Bots
+
+`decide` in `src/bot` answers for a computer player. It deals out again whatever the seat can't see (`imagine.ts`), tries
+each option on such tables, plays on at random until the turn is over (`choices.ts`), and compares how the seat stands
+(`worth.ts`). It never asks which faction it is, so a new faction needs nothing here but a place in
+`test/computer.test.ts`, and `imagined` in its module if it has `secrets`. That test also proves that nothing hidden changes what a bot does.
 
 ## Test it
 
