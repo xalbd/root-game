@@ -20,8 +20,6 @@ export function SmallChoice({ option, card, name, items, short, text }: Props) {
   return (
     <button
       type="button"
-      // What can be read on it comes first.
-      aria-label={`${name}. ${short}. With ${join(itemsInText(items))}. ${text}`}
       {...reads(card)}
       className="board-piece board-piece-can min-w-0 overflow-hidden bg-[#fffdf8] text-[#23201a]"
       onClick={() => gesture({ type: 'pick', picks: { id: option.id } })}
@@ -34,7 +32,8 @@ export function SmallChoice({ option, card, name, items, short, text }: Props) {
         />
         <span className="min-w-0 flex-1 px-0.5 pt-0.5 text-center text-[0.6875rem] leading-3">
           <strong className="block font-heading text-sm leading-4 font-normal">{name}</strong>
-          <span className="flex justify-center gap-0.5">
+          <span className="sr-only">, with {join(itemsInText(items))}. </span>
+          <span aria-hidden="true" className="flex justify-center gap-0.5">
             {items.map((item, i) => (
               // biome-ignore lint/suspicious/noArrayIndexKey: some have two of an item
               <span key={i} title={itemName(item)}>
@@ -43,6 +42,7 @@ export function SmallChoice({ option, card, name, items, short, text }: Props) {
             ))}
           </span>
           {short}
+          <span className="sr-only">. {text}</span>
         </span>
       </span>
     </button>

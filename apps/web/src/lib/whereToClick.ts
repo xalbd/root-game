@@ -152,7 +152,10 @@ export function whereToClick(d: Decision, view: PlayerView, names: Names): strin
   if (places.length === 2 && places.every((p) => PLACE.test(p)))
     return clickTo(options, view, names, 'a clearing or forest with a violet edge');
   if (places.length === 0) return null;
-  if (places.length > 2) return `Click ${ANYTHING}.`;
+  // The same can be begun at a piece on the map.
+  const isBoth = places[0] === ON_BOARD && options.some((o) => isAskedOnMap(o) || isPieceOnMap(o));
+  if (places.length > 2 || (isBoth && places.length === 1 && new Set(options.map((o) => o.action)).size > 1))
+    return `Click ${ANYTHING}.`;
   if (places.length === 1 && places[0] === ON_BOARD && new Set(options.map((o) => o.action)).size === 1)
     return clickTo(options, view, names, 'one with a violet edge on your board');
   return clickTo(options, view, names, places.join(' or '));
