@@ -328,7 +328,7 @@ function Slots({
   });
 }
 
-/** On the figures of each player, and on each of their buildings and tokens. */
+/** One for each player, because it is one battle: on their figures, or else on a building or token. */
 function FoeBadges({
   clearing: { id, warriors, slots, buildings, tokens },
   armies,
@@ -347,8 +347,9 @@ function FoeBadges({
       return token ? [{ seat: token.seat, ...at }] : [];
     }),
   ];
-  return all.map(({ seat, x, y }) => (
-    <g key={`${x} ${y}`} transform={`translate(${x} ${y})`}>
+  const first = all.filter(({ seat }, i) => all.findIndex((x) => x.seat === seat) === i);
+  return first.map(({ seat, x, y }) => (
+    <g key={seat} transform={`translate(${x} ${y})`}>
       <FoeBadge seat={seat} at={clearingThing(id)} />
     </g>
   ));
