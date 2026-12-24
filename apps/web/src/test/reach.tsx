@@ -252,10 +252,12 @@ export const testReach = (tables: [string[], number][]) =>
         }
       }
       expect(found.size).toBeGreaterThan(factions.length > 3 ? 90 : 60);
-      // These have no place on the table, so each has a button.
+      // These have no place on the table, so each has a button. The two piles to draw from have both, because they
+      // lie far from where one was looking.
       expect(
         [...listed].filter(
-          (x) => !/^(triggers\.|better-burrow-bank |corvid\.expose |hundreds\.(loot|trade) )/.test(x),
+          (x) =>
+            !/^(triggers\.|better-burrow-bank |corvid\.expose |card\.draw |hundreds\.(loot|trade) )/.test(x),
         ),
       ).toEqual([]);
       expect(lost).toEqual([]);
