@@ -234,7 +234,7 @@
   @media (width >= 64rem) {
     border-radius: 0;
     border-image: var(--torn) 40 fill / 6px / 2px round;
-    background: none;
+    background: var(--plain-parchment);
     box-shadow:
       0 3px 3px -1px #0006,
       0 7px 14px -2px #0007;
@@ -932,6 +932,9 @@ svg:not([data-in-forests]) > g > .forest-names {
 /* Pictures of the drawings beside them, four times as large, because Safari draws an SVG again for every box and change. */
 :root {
   --torn: url("./art/torn.webp");
+  /* Inside the torn edge, for the moment before the picture is there. */
+  --plain-parchment:
+    linear-gradient(var(--color-parchment) 0 0) center / calc(100% - 12px) calc(100% - 12px) no-repeat;
 }
 @media (prefers-color-scheme: dark) {
   :root {
@@ -1061,6 +1064,7 @@ svg:not([data-in-forests]) > g > .forest-names {
   border: 1px solid transparent;
   /* The parchment and its torn edge. Safari leaves it out behind a placed table, unless the box is `isolate`. */
   border-image: var(--torn) 40 fill / 7px / 2px round;
+  background: var(--plain-parchment);
 }
 .board-now {
   outline: 3px solid #fffdf8;
