@@ -1,8 +1,9 @@
 import { type CardId, getCard } from '@root/engine';
-import { type CSSProperties, type ReactNode, useState } from 'react';
+import { type CSSProperties, type ReactNode, useEffect, useState } from 'react';
 import { cardArt } from '../lib/art.ts';
 import { cardThing, type Marks, type Thing } from '../lib/choose.ts';
 import { suitName } from '../lib/names.ts';
+import { onceMoved } from '../lib/pointer.ts';
 import { Cost, cardText } from './CardFace.tsx';
 import { ChosenMark } from './icons.tsx';
 import { useGrab } from './useDrag.ts';
@@ -25,6 +26,9 @@ export interface HandProps {
 
 /** All of your cards in little room, so they overlap. Pointing at one shows it large above them, and moving on the next one. */
 export function Hand({ cards, pile, header, marks, hint, isUseful, disabled, onThing, onRead }: HandProps) {
+  // Where a game begins the mouse can lie on the hand already, and a card would cover the first question.
+  const [isResting, setResting] = useState(true);
+  useEffect(() => onceMoved(() => setResting(false)), []);
   return (
     <section
       data-zone={pile ? undefined : 'hand'}
@@ -44,6 +48,7 @@ export function Hand({ cards, pile, header, marks, hint, isUseful, disabled, onT
       {cards.length === 0 && <p className="px-0.5 text-sm lg:text-on-wood">You have no {pile ?? 'cards'}.</p>}
       <ul
         className={`hand-cards relative flex w-fit max-w-full px-1 pt-2 ${header ? 'hand-cards-low' : ''}`}
+        data-resting={isResting || undefined}
         style={{ '--cards': cards.length } as CSSProperties}
       >
         {cards.map((card, i) => (

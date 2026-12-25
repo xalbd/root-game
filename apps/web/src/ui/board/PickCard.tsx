@@ -1,20 +1,25 @@
 import type { Option } from '@root/engine';
+import type { ReactNode } from 'react';
 import { gesture } from '../../lib/store.ts';
+import { reads } from '../CardZoom.tsx';
 
 interface Props {
   option: Option;
   art: string;
+  /** Pointing at it shows this card whole. */
+  card?: string;
   name: string;
   /** What it brings right away. */
-  gives: string;
+  gives: ReactNode;
   /** Its power. The print on the card is too small to read here. */
-  text: string;
+  text: ReactNode;
 }
 /** A leader or character that lies there to be chosen. */
-export function PickCard({ option, art, name, gives, text }: Props) {
+export function PickCard({ option, art, card, name, gives, text }: Props) {
   return (
     <button
       type="button"
+      {...(card && reads(card))}
       className="board-piece board-piece-can @container min-w-0 max-w-96 flex-1 bg-[#fffdf8] p-1 text-[#23201a]"
       onClick={() => gesture({ type: 'pick', picks: { id: option.id } })}
     >

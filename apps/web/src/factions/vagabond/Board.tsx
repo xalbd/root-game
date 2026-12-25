@@ -13,7 +13,7 @@ import type { CSSProperties, ReactNode } from 'react';
 import { cardArt } from '../../lib/art.ts';
 import { cardThing } from '../../lib/choose.ts';
 import { seatSpot } from '../../lib/drop.ts';
-import { count, itemName, join, suitName } from '../../lib/names.ts';
+import { count, itemName, itemsInText, join, suitName } from '../../lib/names.ts';
 import { countOn } from '../../lib/onCards.ts';
 import { gesture } from '../../lib/store.ts';
 import { BoardAction, MoveOn } from '../../ui/board/BoardAction.tsx';
@@ -22,6 +22,7 @@ import { BoardPart } from '../../ui/board/BoardPart.tsx';
 import { DrawAndKeep } from '../../ui/board/DrawAndKeep.tsx';
 import { Heading } from '../../ui/board/Heading.tsx';
 import { Phase } from '../../ui/board/Phase.tsx';
+import { PickCard } from '../../ui/board/PickCard.tsx';
 import { ScrollList } from '../../ui/board/ScrollList.tsx';
 import { SmallChoice } from '../../ui/board/SmallChoice.tsx';
 import { useAction } from '../../ui/board/useAsked.ts';
@@ -33,6 +34,11 @@ import { useDrop } from '../../ui/useDrag.ts';
 import type { PanelProps } from '../types.ts';
 import { RELATIONSHIPS, SPECIAL, specialAction, specialLabel } from './words.ts';
 
+/** With more characters than this to choose from, their cards would be too small to see. */
+const WHOLE_CARDS = 6;
+/** With no more than this, there is room for all that their special action does. */
+const ROOMY = 3;
+
 /** The same parts as the printed board, side by side. */
 export function VagabondBoard(props: PanelProps) {
   const { seat, onCard } = props;
@@ -40,6 +46,48 @@ export function VagabondBoard(props: PanelProps) {
   const { options } = useAction('chooseCharacter');
   const { usable, rest } = usePlayed(seat.play);
   const crafted = [...usable, ...rest];
+  if (options.length > 0 && options.length <= WHOLE_CARDS) {
+    return (
+      <BoardPart aria-label="Choose your character" className="flex min-h-0 flex-1 justify-center gap-1.5">
+        {options.map((o) => {
+          const { name, items } = CHARACTERS[o.id as Character];
+          const special = SPECIAL[o.id as Character];
+          return (
+            <PickCard
+              key={o.id}
+              option={o}
+              card={o.id}
+              art={cardArt(o.id)}
+              name={name}
+              gives={
+                <>
+                  <span className="sr-only">With {join(itemsInText(items))}. </span>
+                  <span aria-hidden="true" className="my-0.5 flex justify-center gap-1">
+                    {items.map((item, i) => (
+                      // biome-ignore lint/suspicious/noArrayIndexKey: some have two of an item
+                      <ItemIcon key={i} item={item} className="size-6" />
+                    ))}
+                  </span>
+                </>
+              }
+              text={
+                options.length <= ROOMY ? (
+                  `${special.name}: ${special.text}`
+                ) : (
+                  <>
+                    {special.short}
+                    <span className="sr-only">
+                      . {special.name}: {special.text}
+                    </span>
+                  </>
+                )
+              }
+            />
+          );
+        })}
+      </BoardPart>
+    );
+  }
   if (options.length > 0) {
     return (
       <BoardPart
