@@ -75,7 +75,7 @@ const LOOKS: Record<HirelingId, Look> = {
   advocates: { color: 'brown', figure: COUNCIL, wooden: wood.ADVOCATE },
   farmers: {
     color: 'corn',
-    figure: wood.outlineOf(wood.FARMER, '#e2bd22'),
+    figure: wood.outlineOf(wood.FARMER, '#e8cfa0'),
     wooden: wood.FARMER,
     more: { pieces: { farm: { one: 'a farm', many: 'farms', icon: wood.FARM } } },
   },
@@ -84,10 +84,12 @@ const LOOKS: Record<HirelingId, Look> = {
     figure: wood.outlineOf(wood.BANDIT, '#f58fb9'),
     wooden: wood.BANDIT,
     more: {
-      sentence(e, { clearing }) {
-        const { type, path } = e as BanditsEvent;
+      sentence(e, { seat, player, clearing }) {
+        const event = e as BanditsEvent;
+        const { type, path } = event;
         const [a = '', b = ''] = path.split('-');
         const where = `the path between ${clearing(a)} and ${clearing(b)}`;
+        if (event.type === 'robs') return `${seat} robbed ${player(event.from)} on ${where}.`;
         return type === 'lurks' ? `A bandit lies in wait on ${where}.` : `The bandit on ${where} left.`;
       },
     },

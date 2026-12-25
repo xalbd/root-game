@@ -3,7 +3,7 @@ import type { ClearingId, Seat, Suit } from '../core/types.ts';
 import { ASKED_ANYWAY, cardOptions, spend, subjectCard } from '../rules/cards.ts';
 import { type Hired, placeAmong, type SettingUp } from '../rules/hirelings.ts';
 import { factionOf } from '../rules/hooks.ts';
-import { inClearing, placePieces, removeAllEnemies, removePieces } from '../rules/pieces.ts';
+import { enemyPiecesAt, inClearing, placePieces, removeAllEnemies, removePieces } from '../rules/pieces.ts';
 import { canPlace, clearingsOf, handOf, inSupply, matchesClearing, suitsOf } from '../rules/queries.ts';
 import { dataOf, hireling, ownSeat, placesWith, start, warriors } from './base.ts';
 
@@ -35,6 +35,11 @@ function roll(c: Parameters<FrameHandler['enter']>[0], seat: Seat): Suit {
   return suit;
 }
 
+/** Without its own warrior, which goes as well. */
+function toll(g: Game, seat: Seat, at: ClearingId): string {
+  const count = enemyPiecesAt(g, seat, at).reduce((n, p) => n + p.count, 0);
+  return count === 0 ? 'removes no enemies' : `removes ${count} ${count === 1 ? 'piece' : 'pieces'}`;
+}
 type Revolt = { seat: Seat; suit?: Suit };
 const act: FrameHandler = {
   enter(c, f) {
@@ -49,18 +54,19 @@ const act: FrameHandler = {
       seat,
       kind: 'uprising.act',
       lawRef: '22.2',
-      prompt: `The die shows a ${suit}. Remove an Uprising warrior with all enemies in its clearing, or place a warrior in a ${suit} clearing.`,
+      prompt: `The die shows a ${suit}. Place a warrior, or remove one along with all enemies in its clearing.`,
       options: [
         ...revolts.map((at) => ({
           id: `revolt:${at}`,
           action: 'revolt',
-          label: 'Remove all enemy pieces here',
+          label: 'Revolt',
+          note: toll(c, seat, at),
           to: inClearing(at),
         })),
         ...room.map((at) => ({
           id: `place:${at}`,
           action: 'place',
-          label: 'Place a warrior here',
+          label: 'Place a warrior',
           subject: { type: 'warrior' as const, seat },
           from: { at: 'supply' as const, seat },
           to: inClearing(at),

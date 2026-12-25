@@ -48,7 +48,7 @@ export function CraftedBox({ seat, onCard }: { seat: SeatView; onCard: (card: Ca
         className={hasCards ? 'min-w-1.5 last:shrink-0' : items[i - 1]?.item === item ? '-ml-4' : ''}
       >
         {isAsked(id, item) ? (
-          <BoardItem seat={seat.seat} held={held} className={size} />
+          <BoardItem seat={seat.seat} held={held} className={size} isSmall={hasCards} />
         ) : (
           <>
             <ItemIcon item={item} className={`max-w-none ${size} ${exhausted ? 'item-down' : ''}`} />

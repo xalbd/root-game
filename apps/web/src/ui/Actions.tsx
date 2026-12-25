@@ -9,9 +9,9 @@ import {
   inOrder,
   lookLabel,
   question,
-  sharedStart,
   spreadLabel,
   startName,
+  startOf,
   thingName,
 } from '../lib/choiceText.ts';
 import {
@@ -162,7 +162,9 @@ export function StageBody({ stage, ...body }: Body & { stage: Stage }) {
             {stage.choices.map((c) => (
               <ChoiceButton key={JSON.stringify(c.picks)} choice={c} onGesture={onGesture}>
                 <ChoiceIcon choice={c} facet={stage.facet} names={names} />
-                <Label text={choiceLabel(stage.facet, c, names, faction, sharedStart(stage.choices))} />
+                <Label
+                  text={choiceLabel(stage.facet, c, names, faction, startOf(stage.facet, stage.choices))}
+                />
                 {stage.facet === 'target' && <Danger option={c.options[0]} />}
               </ChoiceButton>
             ))}
@@ -268,7 +270,12 @@ function SubjectIcon({ subject, names }: { subject: Subject; names: Names }) {
       return <ItemIcon item={subject.item} className="size-6" />;
     case 'piece':
       return subject.kind === 'building' || subject.kind === 'token' ? (
-        <PieceIcon faction={names.faction(subject.seat)} kind={subject.kind} name={subject.name} />
+        <PieceIcon
+          faction={names.faction(subject.seat)}
+          kind={subject.kind}
+          name={subject.name}
+          showsValue={false}
+        />
       ) : null;
     default:
       return null;

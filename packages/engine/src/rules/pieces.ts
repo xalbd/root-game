@@ -74,17 +74,18 @@ export const areBack = (g: Game, seat: Seat, removal: number): boolean =>
 /** Favor cards and revolts. A warlord stays (14.2.2), and so does a pawn, but its owner finds the clearing in `wiped` (Law 9.2.2.1). */
 export function removeAllEnemies(c: Ctx, by: Seat, everywhere: ClearingId[]) {
   const clearings = everywhere.filter((at) => mayChange(c, by, at)); // 17.2.3
-  const pieces = clearings.flatMap((at) =>
-    partiesOf(c)
-      .filter((seat) => isEnemy(c, by, seat))
-      .flatMap((seat) =>
-        removableAt(c, at, seat)
-          .filter((p) => p.kind !== 'warrior' || hiredBy(c, seat) !== by) // 11.2.7.3
-          .map((p) => ({ ...p, at, by })),
-      ),
-  );
+  const pieces = clearings.flatMap((at) => enemyPiecesAt(c, by, at).map((p) => ({ ...p, at, by })));
   removePieces(c, 'effect', pieces, { by, clearings });
 }
+/** What that would remove from a clearing. */
+export const enemyPiecesAt = (g: Game, by: Seat, at: ClearingId): PieceGroup[] =>
+  mayChange(g, by, at)
+    ? partiesOf(g)
+        .filter((seat) => isEnemy(g, by, seat))
+        .flatMap((seat) =>
+          removableAt(g, at, seat).filter((p) => p.kind !== 'warrior' || hiredBy(g, seat) !== by),
+        ) // 11.2.7.3
+    : [];
 
 /** Pay with your own pieces, or give them up for an effect. */
 export function payPieces(c: Ctx, pieces: (PieceGroup & { at: ClearingId })[]) {

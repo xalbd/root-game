@@ -59,7 +59,8 @@ export type SettingUp = { seat: Seat; by: Seat };
 
 const heldBy = (g: Game, seat: Seat): Seat[] =>
   hirelingSeats(g.s).filter((h) => controllerOf(g.s, h) === seat);
-const hirelingName = (g: Game, h: Seat) => getHireling(seatOf(g, h).faction).name;
+/** After "the", which some have on their card: "The Exile". */
+export const hirelingName = (g: Game, h: Seat) => getHireling(seatOf(g, h).faction).name.replace(/^The /, '');
 
 /** Law 22.1, at the end of a player's turn. */
 export const hirelingTurn: FrameHandler = {
@@ -82,7 +83,7 @@ export const hirelingTurn: FrameHandler = {
         seat,
         kind: 'hirelings.give',
         lawRef: '22.1.3',
-        prompt: `The ${hirelingName(c, h)} leave you. Give them to another player.`,
+        prompt: `Your time with the ${hirelingName(c, h)} is over. Give the card to another player.`,
         options: others.map((target) => ({
           id: `give:${h}:${target}`,
           action: 'giveHireling',

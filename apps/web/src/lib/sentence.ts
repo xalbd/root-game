@@ -370,7 +370,10 @@ function changeSentence({ seat, ids, damaged, exhausted }: Of<'itemsChanged'>, n
     return `${who} repaired ${what}${exhausted === false ? ` and turned ${ids.length === 1 ? 'it' : 'them'} face up` : ''}.`;
   return exhausted === false ? `${who} turned ${what} face up.` : null;
 }
-function itemSentence({ item, from, to }: Of<'itemMoved'>, { seat, clearing }: Names): string | null {
+function itemSentence(
+  { item, from, to }: Of<'itemMoved'>,
+  { seat, clearing, faction }: Names,
+): string | null {
   // A character's starting items, which come with a line about the character.
   if (from.zone === 'box') return null;
   const what = ITEMS_IN_TEXT[item.item];
@@ -380,6 +383,9 @@ function itemSentence({ item, from, to }: Of<'itemMoved'>, { seat, clearing }: N
     seat: from.zone === 'seat' ? ` from ${seat(from.seat)}` : '',
     ruin: from.zone === 'ruin' ? ` from the ruin in ${clearing(from.clearing)}` : '',
   };
+  // Nobody but the Exile gets any, and only as a gift (Law 22.2).
+  if (to.zone === 'seat' && from.zone === 'seat' && isHireling(faction(to.seat)))
+    return `${seat(from.seat)} gave ${seat(to.seat)} ${what}.`;
   if (to.zone === 'seat') return `${seat(to.seat)} took ${what}${source[from.zone]}.`;
   const owner = from.zone === 'seat' ? `${seat(from.seat)} lost ${what}` : `${upper(what)} left the game`;
   return `${owner}.`;

@@ -76,7 +76,7 @@
   --color-player-black: #7d7aa8;
   --color-player-magenta: #a92a8c;
   --color-player-gold: #8a6414;
-  --color-player-corn: #96700a;
+  --color-player-corn: #8f6b3a;
   --color-player-pink: #c2477e;
   --color-player-umber: #6a4632;
   /* The same on wooden pieces, and on cardboard ones, with what is printed on those. */
@@ -95,7 +95,7 @@
   --color-wooden-black: #2f292b;
   --color-wooden-magenta: #cf3fb4;
   --color-wooden-gold: #b5842a;
-  --color-wooden-corn: #f3d640;
+  --color-wooden-corn: #f1dcb4;
   --color-wooden-pink: #f58fb9;
   --color-wooden-umber: #6e4630;
   --color-tile-orange: #c4521f;
@@ -113,7 +113,7 @@
   --color-tile-black: #2c2629;
   --color-tile-magenta: #b52f97;
   --color-tile-gold: #a9791d;
-  --color-tile-corn: #e8b51f;
+  --color-tile-corn: #e6c68e;
   --color-tile-pink: #ef86b2;
   --color-tile-umber: #5c3a28;
   --color-on-tile-orange: #fff;
@@ -1177,6 +1177,11 @@ svg:not([data-in-forests]) > g > .forest-names {
   outline: 3px solid var(--color-ink);
   outline-offset: 2.5px;
   box-shadow: 0 0 0 3px #fff;
+}
+.board-item-small.board-piece-on {
+  outline-width: 2px;
+  outline-offset: 1px;
+  box-shadow: 0 0 0 1px #fff;
 }
 .board-item[data-cost] {
   outline: 3px dashed #b3261e;

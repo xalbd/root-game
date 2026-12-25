@@ -4,6 +4,9 @@ import { foldRepeats, type LogGroup, markOf, sinceLastTurn } from '../lib/log.ts
 import { PlayerMark } from './PlayerMark.tsx';
 import { WithCards } from './WithCards.tsx';
 
+/** A list goes on moving for a moment after the hand is off. */
+const BY_HAND_MS = 1000;
+
 interface Props {
   groups: LogGroup[];
   seats: PlayerView['seats'];
@@ -29,7 +32,11 @@ export function Log({ groups, seats, hirelings, you, shown: isShown, hidden, onL
 
   // Still the newest line when a longer question takes some of the room, unless they are reading further up.
   const isAtEnd = useRef(true);
-  const lastTop = useRef(0);
+  /** When they last did something that scrolls. The list also moves by itself, when it changes or comes back into sight. */
+  const lastTouched = useRef(Number.NEGATIVE_INFINITY);
+  const onTouched = () => {
+    lastTouched.current = performance.now();
+  };
   // What happened since your last turn is read from its beginning, and everything else from the end.
   // biome-ignore lint/correctness/useExhaustiveDependencies: whenever it comes into sight
   useEffect(() => {
@@ -37,7 +44,6 @@ export function Log({ groups, seats, hirelings, you, shown: isShown, hidden, onL
     if (!el) return;
     isAtEnd.current = !recent;
     el.scrollTo({ top: recent ? 0 : el.scrollHeight });
-    lastTop.current = el.scrollTop;
   }, [recent, isShown, hidden]);
   // biome-ignore lint/correctness/useExhaustiveDependencies: whenever there is a new line
   useEffect(() => {
@@ -95,11 +101,16 @@ export function Log({ groups, seats, hirelings, you, shown: isShown, hidden, onL
           onScroll={({ currentTarget: el }) => {
             // All of it is in sight, which says nothing about where they want to read.
             if (el.scrollHeight <= el.clientHeight) return;
-            // Not at the end without having moved up: the list got smaller, and nobody scrolled.
+            const byHand = performance.now() - lastTouched.current < BY_HAND_MS;
+            // As long as it keeps moving, such as while they hold the scroll bar.
+            if (byHand) onTouched();
             if (el.scrollHeight - el.clientHeight - el.scrollTop <= 1) isAtEnd.current = true;
-            else if (el.scrollTop < lastTop.current) isAtEnd.current = false;
-            lastTop.current = el.scrollTop;
+            else if (byHand) isAtEnd.current = false;
           }}
+          onWheel={onTouched}
+          onTouchMove={onTouched}
+          onPointerDown={onTouched}
+          onKeyDown={onTouched}
           className="fades relative grid min-h-0 flex-1 content-start gap-2 overflow-y-auto p-3 text-sm lg:[@container(height<6rem)]:py-1.5 lg:[@container(height<4.5rem)]:hidden"
         >
           {foldRepeats(shown).map((g) => (

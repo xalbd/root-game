@@ -175,7 +175,7 @@ Where the Law leaves room, this is what the app does. Change one if you play it 
 | Landmarks that add a suit | The clearing keeps its own suit too. Every rule that asks for the suits of a clearing sees all of them, also when the Corvids or the Cult set up. Nothing covers an added suit |
 | Lost City | A clearing of all three suits. The Alliance and the Cult choose which base or garden they build there |
 | Hirelings, setup (19.6.3) | What a card says about setup is done by whoever sets it up, though nobody controls it yet. Factions don't start in the corner of the Furious Protector, and get no starting warrior there |
-| Hirelings, colours | They have the colour of the faction they come from, which is never in the same game (19.6.5) |
+| Hirelings, colours | They have the colour of the faction they come from, which is never in the same game (19.6.5). The Prosperous Farmers have that of straw, because yellow is the Lizard Cult's |
 | Last Dynasty and others that must act | What can't be done by the rules, such as a move without rule, is left out (1.5.5) |
 | Riverfolk Flotilla | "May draw a card" is always done. On a map where no clearing at a river is on the edge, it starts in any clearing at a river |
 | Popular Band | Whoever moved a piece into its clearing in this turn moves none out of it, whichever piece it was |
