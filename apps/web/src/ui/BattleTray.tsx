@@ -275,7 +275,7 @@ function Losses({
 /** "3 warriors and 1 of Dot", or what a faction without warriors fights with. */
 function forceOf(view: PlayerView, names: Names, seat: Seat, at: ClearingId, helpers: Seat[]): string {
   const here = view.clearings.find((c) => c.id === at)?.warriors ?? {};
-  const own = view.seats.find((s) => s.seat === seat);
+  const own = [...view.seats, ...(view.hirelings ?? [])].find((s) => s.seat === seat);
   const n = here[seat] ?? 0;
   const champions = championsIn(view, seat, { at: 'clearing', clearing: at });
   const rest = n - champions.length;
@@ -283,8 +283,8 @@ function forceOf(view: PlayerView, names: Names, seat: Seat, at: ClearingId, hel
     ...champions.map((name) => names.pieces({ seat, kind: 'warrior', name, count: 1 })),
     ...(rest > 0 || champions.length === 0 ? [warriors(rest)] : []),
   ]);
-  const force = (own && factionUi(own.faction).strength?.(own)) ?? led;
-  return join([force, ...helpers.map((x) => `${here[x] ?? 0} of ${names.seat(x)}`)]);
+  const force = (own && factionUi(names.faction(seat)).strength?.(own)) ?? led;
+  return join([force, ...helpers.map((x) => `${here[x] ?? 0} of ${names.seat(x)}`)].filter(Boolean));
 }
 
 /** Why it isn't simply what was rolled. */

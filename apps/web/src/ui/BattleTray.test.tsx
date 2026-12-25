@@ -1,9 +1,10 @@
-import type { Session } from '@root/engine';
+import { type Session, STANDARD, setUp, startSession, viewFor } from '@root/engine';
 import type { RoomState } from '@root/protocol';
 import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import { FakeSocket } from '../test/fakeSocket.ts';
-import { act as play, realGame, roomFor } from '../test/fixtures.ts';
+import { namesFor, act as play, realGame, roomFor } from '../test/fixtures.ts';
+import { BattleTray } from './BattleTray.tsx';
 import { Room } from './Room.tsx';
 
 beforeEach(() => {
@@ -77,6 +78,43 @@ test('a side that rolls no hits because of an ability says which (Law 14.2.5)', 
   const tray = within(screen.getByRole('region', { name: 'Battle' }));
   expect(tray.getByText('Looters: rolls no hits')).toBeTruthy();
   expect(tray.getByText('Rolls no hits')).toBeTruthy();
+});
+
+test('hirelings that fight without warriors say with what (Law 22.2)', () => {
+  const table = { ...STANDARD, hirelings: ['exile', 'flotilla', 'spies'] };
+  const game = startSession(setUp(['eyrie', 'alliance', 'marquise'], [1, 2, 3, 4], table));
+  const { state } = game;
+  // Both on their front, whichever was dealt as the demoted one.
+  const [exile, flotilla] = state.hirelings ?? [];
+  if (!exile || !flotilla) throw new Error('no hirelings');
+  exile.id = 'exile';
+  flotilla.id = 'flotilla';
+  exile.state.items = [1, 2].map((n) => ({
+    id: `club-${n}`,
+    item: 'club',
+    exhausted: n === 1,
+    damaged: false,
+  }));
+  const view = viewFor(state, 0);
+  const names = namesFor(game);
+  const [a, b] = (view.hirelings ?? []).map((h) => h.seat);
+  if (a === undefined || b === undefined) throw new Error('no hirelings');
+  view.battle = {
+    attacker: a,
+    defender: b,
+    ally: null,
+    at: 'c1',
+    stage: 'ambush',
+    most: { attacker: 2, defender: 3 },
+    dice: null,
+    rolls: null,
+    hits: null,
+  };
+  render(<BattleTray view={view} names={names} latest={null} isBrief={false} />);
+  const tray = within(screen.getByRole('region', { name: 'Battle' }));
+  expect(tray.getByText('2 items')).toBeTruthy();
+  expect(tray.getByText('Up to 3 hits')).toBeTruthy();
+  expect(tray.queryByText(/warrior/)).toBeNull();
 });
 
 test('nobody else sees what can take the hits', () => {

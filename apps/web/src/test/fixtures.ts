@@ -14,6 +14,7 @@ import {
 } from '@root/engine';
 import type { PublicLogEntry, RoomState } from '@root/protocol';
 import { makeNames } from '../lib/names.ts';
+import { factionsOf } from '../lib/seats.ts';
 
 /* Real games made with the engine, so that the client is tested against what the server would send. */
 
@@ -101,11 +102,10 @@ export function roomFor(s: Session, viewer: Seat | null): RoomState {
 }
 
 export const namesFor = (s: Session) =>
-  makeNames(
-    roomFor(s, null).players,
-    s.state.seats.map((x) => x.faction),
-    { mapId: s.state.setup.map, ...(s.state.terrain && { terrain: s.state.terrain }) },
-  );
+  makeNames(roomFor(s, null).players, factionsOf(viewFor(s.state, null)), {
+    mapId: s.state.setup.map,
+    ...(s.state.terrain && { terrain: s.state.terrain }),
+  });
 
 export const decisionOf = (s: Session) => {
   const d = s.state.pending[0];
