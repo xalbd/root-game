@@ -81,13 +81,8 @@ const EDGE = 1.5 * SPOT;
 /**
  * Where the others of a small army stand beside its first figure, as on a real board, if there is room for all of them.
  * The first one never moves, whoever comes or goes. Armies that aren't in the result are drawn as a crowd.
- * `led` have somebody with a name first, who would hide the one behind.
  */
-export function besideFirst(
-  warriors: Record<Seat, number | undefined>,
-  all: Seat[],
-  led: readonly Seat[] = [],
-): Map<Seat, number[]> {
+export function besideFirst(warriors: Record<Seat, number | undefined>, all: Seat[]): Map<Seat, number[]> {
   const here = all.filter((seat) => (warriors[seat] ?? 0) > 0);
   const taken = here.map((seat) => spotFor(seat, all).x);
   const result = new Map<Seat, number[]>();
@@ -95,13 +90,11 @@ export function besideFirst(
     const { x } = spotFor(seat, all);
     const inward = x > 0 ? -1 : 1;
     const others: number[] = [];
-    // Not beyond another army, or one would look like two. Whoever leads looks different anyway.
+    // Never beyond another army, or one would look like two.
     for (const way of [inward, -inward]) {
       for (let i = 1; others.length < Math.min(APART, warriors[seat] ?? 0) - 1; i++) {
         const spot = x + way * i * SPOT;
-        if (all.length > ABREAST || Math.abs(spot) > EDGE) break;
-        if (taken.includes(spot) && led.includes(seat)) continue;
-        if (taken.includes(spot)) break;
+        if (all.length > ABREAST || Math.abs(spot) > EDGE || taken.includes(spot)) break;
         others.push(way * i * SPOT);
         taken.push(spot);
       }
@@ -123,12 +116,8 @@ const RANKED = 9;
  * The others of an army that is too large to tell apart, in rows over the free spots beside its first figure, so that
  * ten warriors look like more than four. The largest army chooses first. One without a free spot isn't in the result.
  */
-export function ranksOf(
-  warriors: Record<Seat, number | undefined>,
-  all: Seat[],
-  led: readonly Seat[] = [],
-): Map<Seat, Place[]> {
-  const apart = besideFirst(warriors, all, led);
+export function ranksOf(warriors: Record<Seat, number | undefined>, all: Seat[]): Map<Seat, Place[]> {
+  const apart = besideFirst(warriors, all);
   const here = all.filter((seat) => (warriors[seat] ?? 0) > 0);
   const taken = here.flatMap((seat) => [0, ...(apart.get(seat) ?? [])].map((x) => x + spotFor(seat, all).x));
   const result = new Map<Seat, Place[]>();
@@ -160,9 +149,6 @@ export function championsIn(view: PlayerView, seat: Seat, at: Location): string[
   const all = view.seats.find((s) => s.seat === seat)?.champions ?? [];
   return all.filter((x) => x.at && thingOf(x.at) === thingOf(at)).map((x) => x.name);
 }
-
-export const ledIn = (view: PlayerView, id: ClearingId): Seat[] =>
-  seatsOf(view).filter((seat) => championsIn(view, seat, { at: 'clearing', clearing: id }).length > 0);
 
 /** Where each of an army's figures stands, from the spot of its first. */
 export interface Stand {

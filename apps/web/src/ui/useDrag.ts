@@ -31,6 +31,12 @@ const useLed = (things: Thing[], from: Thing): number | null =>
     return [...held.spots].some(isPlace) ? (held.amount?.value ?? 0) : null;
   });
 export const useIsLeaving = (thing: Thing, from: Thing) => useLed([thing], from) !== null;
+/** Whether one of an army's leaders is in the player's hand. */
+export const useIsLed = (seat: Seat, from: Thing, champions: string[]) =>
+  useLed(
+    champions.map((name) => championThing(seat, name)),
+    from,
+  ) !== null;
 /** How many warriors are in the player's hand, by themselves or behind one of those. */
 export const useWarriorsHeld = (seat: Seat, from: Thing, champions: string[]) => {
   const alone = useHeldFrom(thingOf({ type: 'warrior', seat }), from);
