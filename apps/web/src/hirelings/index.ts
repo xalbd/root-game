@@ -17,7 +17,7 @@ import { FIGURE as KEEPERS } from '../factions/keepers/icons.ts';
 import { FIGURE as MARQUISE } from '../factions/marquise/icons.ts';
 import { FIGURE as RIVERFOLK } from '../factions/riverfolk/icons.ts';
 import type { FactionUi, Figure, Wooden } from '../factions/types.ts';
-import { ITEMS_IN_TEXT } from '../lib/names.ts';
+import { count, ITEMS_IN_TEXT } from '../lib/names.ts';
 import * as wood from './pieces.ts';
 
 /** What a card's two sides look like. The factions that a card comes from are never in play with it (Law 19.6.5), so it can have their colour and figure. */
@@ -42,7 +42,7 @@ const LOOKS: Record<HirelingId, Look> = {
     },
   },
   dynasty: { color: 'blue', figure: EYRIE, wooden: wood.DYNASTY },
-  flotilla: { color: 'teal', figure: RIVERFOLK, wooden: wood.FLOTILLA },
+  flotilla: { color: 'teal', figure: RIVERFOLK, wooden: wood.FLOTILLA, more: { strength: () => '' } },
   prophets: { color: 'yellow', figure: CULT, wooden: wood.PROPHET },
   spies: { color: 'plum', figure: CORVID, wooden: wood.SPY },
   bearers: { color: 'red', figure: HUNDREDS, wooden: wood.BEARER },
@@ -106,6 +106,9 @@ const LOOKS: Record<HirelingId, Look> = {
     figure: wood.outlineOf(wood.BEAR, '#6e4630'),
     wooden: wood.BEAR,
     more: {
+      strength: ({ items }) => count(items.length, 'item'),
+      limit: { by: 'items', only: (hits) => count(hits, 'item') },
+      unarmed: 'No items',
       actions: {
         'use:exile.0': 'Move and battle with the Exile',
         'use:exile.9': 'Give the Exile an item',

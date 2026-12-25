@@ -186,8 +186,8 @@ export interface FactionUi {
   undoable?: string[];
   /** The panel shows this faction's items, because they are more than crafted ones. */
   usesItems?: true;
-  /** What it fights with, if it has no warriors. */
-  strength?: (seat: SeatView) => string;
+  /** What it fights with, if it has no warriors. Empty if the most hits it can roll say it all. */
+  strength?: (own: Pick<SeatView, 'items' | 'summary'>) => string;
   /** What then limits the hits it can roll. */
   limit?: { by: string; only: (hits: number) => string };
   /** Why it can't roll any hits, if that isn't for want of warriors. */
