@@ -1,6 +1,14 @@
 import type { Option } from '@root/engine';
 import { expect, test } from 'vitest';
-import { choiceLabel, describeOption, lawOfUse, question, sharedStart, startOf } from './choiceText.ts';
+import {
+  choiceLabel,
+  describeOption,
+  lawOfUse,
+  needsQuestion,
+  question,
+  sharedStart,
+  startOf,
+} from './choiceText.ts';
 import type { Choice } from './choose.ts';
 import type { Names } from './names.ts';
 
@@ -247,4 +255,54 @@ test('a warrior that a card places is no question about whose it is', () => {
   expect(question('card', {}, choices, 'Recruit two warriors', names)).toBe(
     'Recruit two warriors: which card?',
   );
+});
+
+const piece = (x: Partial<Option>) => ({ id: 'x', action: 'use', label: '', ...x }) as Option;
+const at = (clearing: string) => ({ at: 'clearing', clearing }) as const;
+
+test('a label that waits for a name gets it before the place', () => {
+  const label = 'False Orders: Move 1 of the warriors of';
+  const choices = ['c1', 'c2'].map((to): Choice => {
+    const o = piece({ label, target: 1, from: at('c3'), to: at(to) });
+    return { picks: { to: `clearing:${to}` }, options: [o] };
+  });
+  expect(question('to', { from: 'clearing:c3' }, choices, label, names)).toBe(
+    'False Orders: Move 1 of the warriors of Bob from Rabbit 2 (top) to which clearing?',
+  );
+});
+
+test('the card to pay with is not asked for like the one to take', () => {
+  const choices = ['Sappers', 'Ambush!'].map((card): Choice => {
+    const o = piece({ action: 'takeDominance', label: `Take Dominance (Mouse) for ${card}`, card });
+    return { picks: { card }, options: [o] };
+  });
+  expect(question('card', {}, choices, 'Take a dominance card', names)).toBe(
+    'Take Dominance (Mouse) for which card?',
+  );
+});
+
+test('two deeds, of which one moves a piece, keep their labels', () => {
+  const charge = piece({
+    action: 'assault',
+    label: 'Move, then assault',
+    subject: { type: 'warrior', seat: 0 },
+  });
+  const choices: Choice[] = [
+    { picks: {}, options: [piece({ action: 'assault', label: 'Assault', target: 1 })] },
+    { picks: {}, options: [charge] },
+  ];
+  expect(question('subject', {}, choices, 'Assault', names)).toBe('Assault: which way?');
+  const start = startOf('subject', choices);
+  expect(choices.map((c) => choiceLabel('subject', c, names, 'knaves', start))).toEqual([
+    'Assault',
+    'Move, then assault',
+  ]);
+});
+
+test('a question is needed where only the card that asks is left, and is not named', () => {
+  const option = piece({ action: 'use:cobbler-rabbit-1' });
+  const effect = { kind: 'turn.effect', prompt: 'Use an effect at the start of Evening?' };
+  expect(needsQuestion(effect, option, 'eyrie')).toBe(true);
+  expect(needsQuestion({ ...effect, prompt: 'Cobbler: move?' }, option, 'eyrie')).toBe(false);
+  expect(needsQuestion({ kind: 'eyrie.leader', prompt: 'Choose a leader' }, piece({}), 'eyrie')).toBe(false);
 });

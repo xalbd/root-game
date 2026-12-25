@@ -42,6 +42,11 @@ export function getCard(id: CardId): CardInfo {
   if (!c) throw new Error(`unknown card ${id}`);
   return c;
 }
+/** For a label. The dominance cards all have the same name, so theirs says the suit as well. */
+export function titleOf(id: CardId): string {
+  const { kind, name, suit } = getCard(id);
+  return kind === 'dominance' ? `${name} (${suit.charAt(0).toUpperCase()}${suit.slice(1)})` : name;
+}
 export function getClearing(map: MapInfo, id: ClearingId) {
   const c = map.clearings.find((x) => x.id === id);
   if (!c) throw new Error(`unknown clearing ${id}`);

@@ -143,7 +143,10 @@ export function battleOptions(
           label: 'Battle',
           to: inClearing(at),
           target,
-          battle: forecastFor(g, seat, target, at),
+          battle: {
+            ...forecastFor(g, seat, target, at),
+            ...(chooser !== null && chooser !== seat && { attacker: seat }),
+          },
         })),
     );
 }
