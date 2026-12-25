@@ -8,7 +8,7 @@ import type { CardId, ClearingId, GameState, Seat, Zone } from './core/types.ts'
 import { rules as appRules } from './game.ts';
 import { activatedAt, craftingPower, isAtForge } from './rules/craft.ts';
 import { factionOf } from './rules/hooks.ts';
-import { battleIn, maxRolled, totalHits } from './rules/inBattle.ts';
+import { battleIn, maxRolled, totalHits, whatStopsRolled } from './rules/inBattle.ts';
 import {
   at,
   clearingsOf,
@@ -193,6 +193,10 @@ function battleView(g: Game): BattleView | null {
   const b = battleIn(g);
   if (!b) return null;
   const { attacker, defender, ally, guards, banishes, dice, sides } = b;
+  const [stopsAttacker, stopsDefender] = [
+    whatStopsRolled(g, b, 'attacker'),
+    whatStopsRolled(g, b, 'defender'),
+  ];
   return {
     attacker,
     defender,
@@ -202,6 +206,12 @@ function battleView(g: Game): BattleView | null {
     at: b.at,
     stage: g.s.stack.findLast((f) => f.kind === 'battle')?.step ?? '',
     most: { attacker: maxRolled(g, b, 'attacker'), defender: maxRolled(g, b, 'defender') },
+    ...((stopsAttacker || stopsDefender) && {
+      stoppedBy: {
+        ...(stopsAttacker && { attacker: stopsAttacker }),
+        ...(stopsDefender && { defender: stopsDefender }),
+      },
+    }),
     dice: dice && [...dice],
     rolls: dice && { attacker: rollOf(sides.attacker), defender: rollOf(sides.defender) },
     hits: dice && { attacker: totalHits(sides.attacker), defender: totalHits(sides.defender) },

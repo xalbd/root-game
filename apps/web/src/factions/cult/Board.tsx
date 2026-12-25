@@ -114,7 +114,7 @@ function GardenTracks({ seat }: { seat: SeatView }) {
   const { gardens } = seat.summary as CultSummary;
   const { points, extraDraw } = GARDENS_TRACK;
   return (
-    <div className="board-box relative">
+    <div className="board-box relative isolate">
       <table
         aria-label="Gardens. Building one uncovers what a card of its suit scores."
         className="absolute inset-0 h-full w-full table-fixed text-center"
