@@ -267,6 +267,15 @@ describe('where warriors stand', () => {
     const full = besideFirst({ 0: 2, 1: 1, 2: 2 }, three);
     expect([full.has(0), full.has(1), full.has(2)]).toEqual([false, true, false]);
   });
+  test('an army is never split by another', () => {
+    const four = [0, 1, 2, 3];
+    expect(besideFirst({ 0: 2, 1: 5 }, four).has(0)).toBe(false);
+    expect(besideFirst({ 0: 2, 1: 1 }, three).has(0)).toBe(false);
+    expect(besideFirst({ 1: 1, 2: 3 }, four).has(2)).toBe(false);
+    expect(besideFirst({ 1: 1, 2: 2 }, four).get(2)).toEqual([39]);
+    // But a warrior behind their leader would be out of sight.
+    expect(besideFirst({ 2: 5, 3: 2 }, four, [3]).get(3)).toEqual([-78]);
+  });
   test('a large army fills the free spots beside it, and those behind look between the figures in front', () => {
     const rows = (n: number) =>
       ranksOf({ 0: n }, three)
