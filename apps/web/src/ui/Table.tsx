@@ -506,6 +506,7 @@ export function Table({ room, view: current }: { room: RoomState; view: PlayerVi
           .map((x) => x.faction)
           .filter((id) => id !== UNDRAFTED)}
         map={mapFor(view.mapId, view.terrain)}
+        hirelings={(view.hirelings ?? []).map((h) => h.id)}
       />
       <HeldThing view={view} names={names} />
       <CardZoom view={view} />
