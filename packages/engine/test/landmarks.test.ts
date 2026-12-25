@@ -62,6 +62,16 @@ describe('law 19.5: setting up landmarks', () => {
       undefined,
       on(map),
     );
+  test('law 19.5.3: the question is about the map in play only', () => {
+    const asks = (map: string, id: LandmarkId) => game(1, [id], map).state.pending[0]?.prompt;
+    expect(asks('winter', 'ferry')).toBe(
+      'Place the Ferry in a clearing on the river. It cannot have a landmark or be adjacent to one.',
+    );
+    expect(asks('lake', 'lostcity')).toBe(
+      'Place the Lost City in a coastal clearing. It cannot have a landmark or be adjacent to one.',
+    );
+    expect(asks('autumn', 'treetop')).toMatch(/^Place the Elder Treetop in a corner clearing/);
+  });
   test('law 19.5.3: the last player places one, and the player before them the other', () => {
     const s = game(2, ['foxburrow', 'mousehold']);
     const [first, second] = s.find('landmarksDealt')[0]?.dealt ?? [];

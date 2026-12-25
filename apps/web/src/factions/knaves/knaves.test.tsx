@@ -3,6 +3,7 @@ import type { RoomState } from '@root/protocol';
 import { act as change, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import { groupLog } from '../../lib/log.ts';
+import { sentences } from '../../lib/sentence.ts';
 import { deciding } from '../../lib/waiting.ts';
 import { FakeSocket } from '../../test/fakeSocket.ts';
 import { decisionOf, namesFor, publicLog, realGame, roomFor } from '../../test/fixtures.ts';
@@ -100,4 +101,14 @@ test('whole games have words for every decision and everything that happens', ()
   ])
     expect(all).toContain(what);
   for (const kind of kinds) expect(deciding(kind), kind).not.toBe('making a decision');
+});
+
+test('Law 18.6.3: the log says whose warriors are free again', () => {
+  const names = namesFor(knavesGame());
+  const said = (count: number) =>
+    sentences([{ type: 'warriorsCamped', seat: 1, name: 'warrior', forest: 'D', count }], names).map(
+      (x) => x.text,
+    );
+  expect(said(-1)).toEqual([`1 of ${names.seat(1)}'s warriors in forest D is free again.`]);
+  expect(said(-2)).toEqual([`2 of ${names.seat(1)}'s warriors in forest D are free again.`]);
 });

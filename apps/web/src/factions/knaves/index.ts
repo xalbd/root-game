@@ -102,7 +102,7 @@ export const knaves: FactionUi = {
   basics: [
     {
       title: 'Points',
-      text: 'Every Evening they score a point for every 2 prisoners in the forests and one for every 2 acclaim on the map. Remove acclaim to stop them, even though a Skunk then turns up in a forest.',
+      text: 'Every Evening you score a point for every 2 prisoners in the forests and one for every 2 acclaim on the map. When somebody removes acclaim, a Skunk turns up in a forest.',
       law: '18.6.1',
     },
     {
@@ -112,7 +112,7 @@ export const knaves: FactionUi = {
     },
     {
       title: 'Good to know',
-      text: 'When they attack, one warrior they hit is dragged into a forest instead of being removed. Once all their Captains have rested, whoever has the most prisoners can free those around one clearing.',
+      text: 'When you attack, one warrior you hit is dragged into a forest instead of being removed. Once all your Captains have rested, whoever has the most prisoners can free those around one clearing.',
       law: '18.2.6',
     },
   ],

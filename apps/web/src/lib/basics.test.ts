@@ -24,6 +24,8 @@ test.each(OFFERED_FACTIONS)('the rules sheet says how the %s score, from their o
   expect(scores.length).toBeGreaterThan(0);
   expect(basics.map((b) => b.title).slice(0, 3)).toEqual(['Points', 'Your turn', 'Good to know']);
   for (const { law } of basics) expect(law.split('.')[0]).toBe(LAW_CHAPTER[id]);
+  // Whoever plays the faction reads this beside their first turns.
+  for (const { text } of basics) expect(text).not.toMatch(/\bthey (score|rule|flip|recover)\b/);
 });
 
 test('every rule on the sheet can be looked up', () => {
