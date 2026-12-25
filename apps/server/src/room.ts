@@ -435,7 +435,9 @@ const advancedOf = ({ session, advanced }: Room): Pick<RoomState, 'advanced'> =>
 
 /** What a player plays. In a draft they choose it during the game. */
 function factionOf({ session }: Room, { seat, faction }: Player): FactionId | null {
-  const drafted = seat === null ? undefined : session?.state.seats[seat]?.faction;
+  // A game saved long ago may not have any seats that can be read.
+  const seats: GameState['seats'] | undefined = session?.state.seats;
+  const drafted = seat === null ? undefined : seats?.[seat]?.faction;
   const id = drafted ?? faction ?? null; // rooms from before factions have none
   return id === UNDRAFTED ? null : id;
 }
