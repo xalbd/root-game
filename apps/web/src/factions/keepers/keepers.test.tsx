@@ -2,6 +2,7 @@ import type { Option, Session } from '@root/engine';
 import type { RoomState } from '@root/protocol';
 import { act as change, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
+import { subjectName } from '../../lib/choiceText.ts';
 import { groupLog } from '../../lib/log.ts';
 import { deciding } from '../../lib/waiting.ts';
 import { FakeSocket } from '../../test/fakeSocket.ts';
@@ -55,6 +56,18 @@ test('everyone sees which relics lie in which forest', () => {
     expect(words).toMatch(/a figure|a tablet|jewelry/);
     expect(words).not.toMatch(/worth/);
   }
+});
+
+test('no two waystations to choose from have the same name', () => {
+  const game = untilOffered((o) => o.action === 'encamp');
+  const pieces = Map.groupBy(
+    decisionOf(game).options.flatMap((o) => (o.action === 'encamp' && o.subject ? [o.subject] : [])),
+    (subject) => JSON.stringify(subject),
+  );
+  const names = [...pieces.values()].map(([subject]) => subject && subjectName(subject, namesFor(game)));
+  expect(names.length).toBeGreaterThan(1);
+  expect(new Set(names).size).toBe(names.length);
+  expect(names[0]).toMatch(/^Waystation for .* on the other side\)$/);
 });
 
 test('a relic is delved by a click on it', () => {

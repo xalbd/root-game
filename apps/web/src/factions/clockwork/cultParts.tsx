@@ -142,8 +142,7 @@ export function LizardState({ seat, onCard }: PanelProps) {
 }
 
 export function LizardStrip({ seat }: PanelProps) {
-  const { gardens, next } = summaryIn(seat);
-  const lostSouls = soulsIn(seat).length;
+  const { gardens } = summaryIn(seat);
   return (
     <Facts>
       {SUITS.map((suit) => (
@@ -164,12 +163,21 @@ export function LizardStrip({ seat }: PanelProps) {
       >
         {seat.boxed}
       </Tally>
-      <Tally
-        label={`${count(lostSouls, 'Lost Soul')}. The next order is ${suitName(next)} as it stands.`}
-        icon={<span className="text-muted">Next</span>}
-      >
-        <SuitIcon suit={next} className="inline size-4.5 align-[-0.2em]" />
-      </Tally>
     </Facts>
+  );
+}
+
+/** Beside the order of this turn. */
+export function LizardNext({ seat }: PanelProps) {
+  const { next } = summaryIn(seat);
+  const text = `${count(soulsIn(seat).length, 'Lost Soul')}. The next order is ${suitName(next)} as it stands.`;
+  return (
+    <span title={text} className="flex items-center gap-1">
+      <span aria-hidden="true" className="text-muted">
+        Next
+      </span>
+      <SuitIcon suit={next} className="size-4.5" />
+      <span className="sr-only">{text}</span>
+    </span>
   );
 }

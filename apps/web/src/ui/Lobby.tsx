@@ -276,7 +276,7 @@ function Factions({ room }: { room: RoomState }) {
                   </div>
                   <p className="text-sm leading-snug">{intro?.style}</p>
                 </div>
-                <div className="flex min-h-9 items-center justify-end gap-2">
+                <div className="flex min-h-9 flex-wrap items-center justify-end gap-2">
                   <WoodenIcon faction={id} className={`mr-auto size-9 ${isPacked ? 'xl:hidden' : ''}`} />
                   {owner && (
                     <p className="flex-1 text-sm font-medium">
@@ -284,7 +284,8 @@ function Factions({ room }: { room: RoomState }) {
                     </p>
                   )}
                   {waitsFor && (
-                    <p className="flex-1 text-sm leading-snug font-medium">
+                    // On a line of its own, above the button.
+                    <p className="order-first basis-full text-sm leading-snug font-medium">
                       Once somebody else plays the {factionUi(waitsFor).name}. <LawRef rule="9.7" />
                     </p>
                   )}

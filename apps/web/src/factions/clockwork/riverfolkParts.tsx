@@ -5,6 +5,7 @@ import { BoardPart } from '../../ui/board/BoardPart.tsx';
 import { Heading } from '../../ui/board/Heading.tsx';
 import { Facts } from '../../ui/Facts.tsx';
 import { PieceIcon } from '../../ui/PieceIcon.tsx';
+import { PlayerMark } from '../../ui/PlayerMark.tsx';
 import { Purse } from '../riverfolk/Purse.tsx';
 import { CardsForSale, ServiceTag } from '../riverfolk/Shop.tsx';
 import { POSTS, SERVICE_LABELS, SUITS } from '../riverfolk/words.ts';
@@ -33,10 +34,12 @@ export function Prices({ seat, others }: PanelProps) {
           </tr>
         </thead>
         <tbody>
-          {others.map(({ seat: buyer, name }) => (
+          {others.map(({ seat: buyer, name, faction }) => (
             <tr key={buyer}>
-              <th className="max-w-0 truncate font-semibold" title={name}>
-                {name}
+              {/* No room for names, and those of bots begin alike. */}
+              <th title={name}>
+                <PlayerMark faction={faction} className="size-5" />
+                <span className="sr-only">{name}</span>
               </th>
               <td className="w-7 text-right font-bold">{sells[buyer]?.cost}</td>
               <td className="w-8 text-right font-bold">{sells[buyer]?.count}</td>
@@ -48,15 +51,24 @@ export function Prices({ seat, others }: PanelProps) {
   );
 }
 
-const Hired = ({ seat, others }: Pick<PanelProps, 'seat' | 'others'>) => {
+const Hired = ({ seat, others, isShort }: Pick<PanelProps, 'seat' | 'others'> & { isShort?: boolean }) => {
   const { hired } = summaryIn(seat);
   const buyer = others.find((o) => o.seat === hired?.by);
-  return hired && buyer ? (
-    <p className="truncate text-xs">
-      <strong className="font-semibold">{buyer.name}</strong> has{' '}
-      {hired.services.map((s) => SERVICE_LABELS[s]).join(' and ')} this turn
+  if (!hired || !buyer) return null;
+  const what = hired.services.map((s) => SERVICE_LABELS[s]).join(' and ');
+  const all = `${buyer.name} has ${what} this turn`;
+  // On the board it has to stay on one line, however long the name is.
+  return isShort ? (
+    <p title={all} className="flex items-center gap-1 text-xs leading-4 whitespace-nowrap">
+      <PlayerMark faction={buyer.faction} className="size-4" />
+      <span aria-hidden="true">has {what}</span>
+      <span className="sr-only">{all}</span>
     </p>
-  ) : null;
+  ) : (
+    <p className="text-xs leading-4">
+      <strong className="font-semibold">{buyer.name}</strong> has {what} this turn
+    </p>
+  );
 };
 
 export function RobotState({ seat, others, onCard }: PanelProps) {
@@ -73,7 +85,7 @@ export function RobotState({ seat, others, onCard }: PanelProps) {
           width="w-11"
           onCard={onCard}
         />
-        <Hired seat={seat} others={others} />
+        <Hired seat={seat} others={others} isShort />
       </BoardPart>
       <BoardPart aria-label="Payments" className="board-box px-1.5 pb-0.5 text-xs">
         <Heading part="payments" className="text-sm leading-5">

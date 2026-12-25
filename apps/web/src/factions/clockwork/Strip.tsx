@@ -25,6 +25,7 @@ export const botStrip =
   (
     State: ComponentType<PanelProps>,
     suitIn: (seat: SeatView) => CardSuit | null,
+    Next?: ComponentType<PanelProps>,
   ): ComponentType<PanelProps> =>
   (props) => {
     const { seat, onCard } = props;
@@ -49,6 +50,7 @@ export const botStrip =
               )}
             </span>
           )}
+          {Next && <Next {...props} />}
           {changes.length > 0 && (
             <ul aria-label="Difficulty and traits" className="flex flex-wrap gap-x-1.5">
               {changes.map((chosen) => (

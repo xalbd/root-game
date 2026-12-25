@@ -139,8 +139,10 @@ export function subjectName(s: Subject, names: Names): string {
       const [a = '', b = ''] = s.path.split('-');
       return `The path between ${names.shortClearing(a)} and ${names.shortClearing(b)}`;
     }
-    case 'piece':
-      return upper(names.pieces({ ...s, count: 1 }).replace(/^an? /, ''));
+    case 'piece': {
+      const detail = factionUi(names.faction(s.seat)).pieces[s.name]?.detail;
+      return `${upper(names.pieces({ ...s, count: 1 }).replace(/^an? /, ''))}${detail ? ` (${detail})` : ''}`;
+    }
   }
 }
 

@@ -28,6 +28,7 @@ const wayLook = (up: Relic, down: Relic): [string, PieceLook] => {
       one: `a waystation for ${many}`,
       many: `waystations for ${many}`,
       icon: waystation(up, down),
+      detail: `${RELIC_NAMES[down].many} on the other side`,
       sort: 'waystation',
     },
   ];

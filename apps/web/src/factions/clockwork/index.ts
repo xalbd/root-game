@@ -21,7 +21,7 @@ import { vagabond } from '../vagabond/index.ts';
 import { botBoard } from './Board.tsx';
 import { changesOf, charactersOf } from './choice.ts';
 import { CorvidState, CorvidStrip } from './corvidParts.tsx';
-import { LizardOrder, LizardState, LizardStrip } from './cultParts.tsx';
+import { LizardNext, LizardOrder, LizardState, LizardStrip } from './cultParts.tsx';
 import { BotDetails } from './Details.tsx';
 import { DuchyState, DuchyStrip } from './duchyParts.tsx';
 import { OrderCard } from './OrderCard.tsx';
@@ -39,6 +39,8 @@ type Own = Pick<FactionUi, 'id' | 'name' | 'abilities' | 'intro'> &
   Partial<FactionUi> & {
     State: ComponentType<PanelProps>;
     Small: ComponentType<PanelProps>;
+    /** What is known of its next order. */
+    Next?: ComponentType<PanelProps>;
     /** What decides its turn, if that isn't an order card. */
     Order?: ComponentType<PanelProps>;
     suitIn?: (seat: SeatView) => CardSuit | null;
@@ -54,6 +56,7 @@ function bot(
   {
     State,
     Small,
+    Next,
     Order = OrderCard,
     suitIn = (seat) => suitOf(orderOf(seat)),
     columns = 'grid-cols-[6.5rem_10rem_14rem_minmax(0,1fr)_6.75rem]',
@@ -79,7 +82,7 @@ function bot(
       changesOf(own.id, summary as AutomatonSummary).map(({ name, text }) => ({ name, text })),
     sentence: () => null,
     Board: botBoard({ columns, hasShortDaylight, suitIn, Order, State }),
-    Strip: botStrip(Small, suitIn),
+    Strip: botStrip(Small, suitIn, Next),
     Details: BotDetails,
     ...own,
     parts: { ...parts, ...own.parts },
@@ -391,6 +394,7 @@ export const clockwork: FactionUi[] = [
     hasShortDaylight: true,
     State: LizardState,
     Small: LizardStrip,
+    Next: LizardNext,
   }),
   bot(riverfolk, {
     id: 'clockwork-riverfolk',
