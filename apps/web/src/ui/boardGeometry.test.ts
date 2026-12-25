@@ -12,9 +12,11 @@ import {
   distanceToShield,
   FOREST_SPOT,
   forestGround,
+  forestLetterSpot,
   forestTokenSpots,
   isOnCliff,
   LABEL_HEIGHT,
+  LETTER,
   layoutFor,
   lineUp,
   PATH_WIDTH,
@@ -154,6 +156,16 @@ describe.each(BOARDS)('the %s board', (_, map, narrow) => {
       const clearance = clearanceAround(layout, map, layout.forest(f));
       for (const spot of forestTokenSpots([{ count: 1 }, { count: 1 }, { count: 1 }], clearance))
         expect(clearance(spot), f.id).toBeGreaterThan(TOKEN / 2 - 13);
+    }
+  });
+  test.skipIf(narrow)('shows the letter of a forest with relics', () => {
+    for (const f of map.forests) {
+      const clearance = clearanceAround(layout, map, layout.forest(f));
+      for (const kinds of [1, 2, 3]) {
+        const tokens = forestTokenSpots(Array(kinds).fill({ count: 1 }), clearance);
+        const letter = forestLetterSpot(tokens, clearance);
+        expect(letter && clearance(letter), `${f.id} with ${kinds}`).toBeGreaterThan(LETTER - 5);
+      }
     }
   });
   test.skipIf(narrow || map.bends)('shows the sign on every closed path', () => {

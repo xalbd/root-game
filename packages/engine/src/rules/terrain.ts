@@ -82,7 +82,7 @@ export function openings(g: Game, seat: Seat): { options: Option[]; unavailable:
         (card): Option => ({
           id: `${OPENED}:${pathKey(path)}:${card}`,
           action: OPENED,
-          label: 'Open the path',
+          label: 'Open',
           subject: { type: 'path', path: pathKey(path) },
           card,
           points: 1,

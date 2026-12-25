@@ -9,7 +9,9 @@ import {
   campsIn,
   FIGURE,
   FOREST_SPOT,
+  forestLetterSpot,
   forestTokenSpots,
+  LETTER,
   type Point,
   TOKEN,
 } from './boardGeometry.ts';
@@ -50,7 +52,9 @@ export function Forest({ id, at, ground, clearance, view, room, pawnsAt, names, 
   const spots = forestTokenSpots(tokens, clearance);
   const camps = campsIn(view, id);
   const [first] = room?.spots ?? [];
-  const letterAt = spots[0] ?? (room && first && { x: room.x + first.x - 6, y: room.y + first.y - 2 });
+  const letterAt =
+    forestLetterSpot(spots, clearance) ??
+    (room && first && { x: room.x + first.x - 6 - TOKEN / 2, y: room.y + first.y - 2 - TOKEN / 2 });
   const pieces = [
     ...tokens.map(({ seat, name, count }, i) => {
       const faction = factionAt(view, seat);
@@ -82,7 +86,7 @@ export function Forest({ id, at, ground, clearance, view, room, pawnsAt, names, 
         ]
       : []),
     ...(tokens.length > 0 || camps.length > 0
-      ? [<ForestLetter key="letter" id={id} first={letterAt ?? undefined} legal={marks.legal.has(thing)} />]
+      ? [<ForestLetter key="letter" id={id} at={letterAt ?? undefined} legal={marks.legal.has(thing)} />]
       : []),
     ...pawns.map(({ seat, faction }, i) => (
       <g key={seat} transform={`translate(${pawnsAt.x + (i - (pawns.length - 1) / 2) * 48} ${pawnsAt.y})`}>
@@ -157,19 +161,19 @@ export function Forest({ id, at, ground, clearance, view, room, pawnsAt, names, 
   );
 }
 
-/** Beside the first of the tokens in a forest. */
+/** Beside a token in a forest, or whoever camps there. */
 export const ForestLetter = ({
   id,
-  first = { x: 0, y: 0 },
+  at = { x: 0, y: 0 },
   legal = false,
 }: {
   id: string;
-  first?: Point | undefined;
+  at?: Point | undefined;
   legal?: boolean;
 }) => (
-  <g transform={`translate(${first.x - TOKEN / 2} ${first.y - TOKEN / 2})`} pointerEvents="none">
+  <g transform={`translate(${at.x} ${at.y})`} pointerEvents="none">
     <circle
-      r={legal ? 13 : 11}
+      r={legal ? LETTER + 2 : LETTER}
       fill={legal ? 'var(--color-can)' : 'var(--color-forest)'}
       stroke={legal ? '#fff' : 'var(--color-on-forest)'}
       strokeWidth={legal ? 2.5 : 1.5}
