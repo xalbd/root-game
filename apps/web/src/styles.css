@@ -661,9 +661,9 @@ svg:not([data-in-forests]) > g > .forest-names {
     font-weight: 600;
   }
 }
-/* Nor does what is left of one in a low window. */
+/* In a low window, a hand that was shown to you takes the place of the log while a battle's result is there. */
 @media (width >= 64rem) and (height < 50rem) {
-  [data-part="log"][data-tray] > :has([data-shown-hands]) {
+  [data-part="log"][data-tray]:not([data-fighting]):has([data-shown-hands]) > [data-log] {
     display: none;
   }
   /* What was done just now leaves room for what is to be read below it. */
