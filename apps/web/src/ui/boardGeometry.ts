@@ -207,26 +207,33 @@ export function tokenSpots(groups: { count: number }[]): Point[] {
   });
 }
 
-/** How far a point is from the clearings, shields and closed paths' signs around a forest, from its letter. */
+/** How far a point is from what lies around a forest: clearings, shields, closed paths' signs, and arrows along paths. */
 export type Clearance = (p: Point) => number;
 export const clearanceAround = (layout: Layout, map: MapInfo, letter: Point): Clearance => {
   const around = map.clearings.map((c) => layout.at(c.id));
   // Those of the Marsh have no signs.
   const signs = map.bends ? [] : (map.closed ?? []).map((path) => pathSpot(map, layout, path));
+  // The bridge leads over forests (Law 25.6.2).
+  const ways = waysOf(map)
+    .filter((ends) => !ends.includes('bridge'))
+    .map(([a, b]) => [layout.at(a), layout.at(b)] as const);
   return ({ x, y }) => {
     const p = { x: letter.x + x, y: letter.y + y };
     return Math.min(
       ...around.map((c) => Math.min(distanceToShield(p, c), distanceToClearing(p, c))),
       ...signs.map((sign) => Math.hypot(p.x - sign.x, p.y - sign.y) - SIGN),
+      ...ways.map(([a, b]) => distanceToLine(p, a, b) - SHAFT),
     );
   };
 };
+/** Half of an arrow's shaft, with its edge. */
+const SHAFT = 12;
 /** A corner under something does no harm. */
 const CLEAR = TOKEN / 2 - 8;
-/** For where the rows would lie under a clearing or shield. */
-const SHIFTS = [0, 8, -8, 16, -16, 24, -24];
+/** For where the rows would lie under a clearing, a shield or an arrow. */
+const SHIFTS = [0, 8, -8, 16, -16, 24, -24, 32, -32, 40, -40, 4, -4, 12, -12, 20, -20];
 
-/** Forests are narrow, so there they lie below each other, and in two columns from the third on. */
+/** They lie below each other, or beside each other in a low forest, and in two columns from the third on. */
 export function forestTokenSpots(groups: { count: number }[], clearance?: Clearance): Point[] {
   const { length } = groups;
   const hasNumbers = groups.some((g) => g.count > 1);
@@ -243,13 +250,21 @@ export function forestTokenSpots(groups: { count: number }[], clearance?: Cleara
   if (!clearance) return inColumns(length < 3 ? 1 : 2);
   // One that is alone in its row can lie at either side.
   const shapes = length < 3 ? [] : [inColumns(2), inColumns(2, 1), inColumns(2, 0.5)];
-  const ways = [...shapes, inColumns(1)].flatMap((way) =>
+  const row = groups.map((_, i) => ({ x: (i - (length - 1) / 2) * (TOKEN + 2), y: 0 }));
+  const ways = [...shapes, inColumns(1), ...(length === 2 && !hasNumbers ? [row] : [])].flatMap((way) =>
     SHIFTS.flatMap((dx) => SHIFTS.map((dy) => way.map(({ x, y }) => ({ x: x + dx, y: y + dy })))),
   );
   const roomAt = ({ x, y }: Point, i: number) =>
     Math.min(clearance({ x, y }), (groups[i]?.count ?? 1) > 1 ? clearance({ x: x + TOKEN_COUNT, y }) : CLEAR);
   const room = (way: Point[]) => Math.min(CLEAR, ...way.map(roomAt));
-  return ways.reduce((best, way) => (room(way) > room(best) ? way : best));
+  let best = { way: ways[0] ?? [], room: Number.NEGATIVE_INFINITY };
+  // Few forests are so narrow that all of them have to be tried.
+  for (const way of ways) {
+    if (best.room >= CLEAR) break;
+    const found = room(way);
+    if (found > best.room) best = { way, room: found };
+  }
+  return best.way;
 }
 
 /** The radius of a forest's letter beside its tokens. */

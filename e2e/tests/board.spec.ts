@@ -187,7 +187,8 @@ test('the Alliance play a turn on their board and the map', async ({ meet }) => 
 });
 
 test('the Vagabond plays a turn with their items', async ({ meet }) => {
-  test.setTimeout(120_000);
+  // Four players in WebKit on GitHub need about two minutes for this.
+  test.setTimeout(180_000);
   const { loner, players } = await startGameOfFour(meet, 'Tinker');
   const { page } = loner;
   const board = page.getByRole('region', { name: 'Your board' });

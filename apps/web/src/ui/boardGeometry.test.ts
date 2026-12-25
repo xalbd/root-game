@@ -154,8 +154,22 @@ describe.each(BOARDS)('the %s board', (_, map, narrow) => {
   test.skipIf(narrow)('keeps three kinds of relics in a forest in sight', () => {
     for (const f of map.forests) {
       const clearance = clearanceAround(layout, map, layout.forest(f));
+      // Half a unit less than above, since this counts arrows as well.
       for (const spot of forestTokenSpots([{ count: 1 }, { count: 1 }, { count: 1 }], clearance))
-        expect(clearance(spot), f.id).toBeGreaterThan(TOKEN / 2 - 13);
+        expect(clearance(spot), f.id).toBeGreaterThan(TOKEN / 2 - 13.5);
+    }
+  });
+  test.skipIf(narrow)('keeps two relics in a forest clear of the arrows around it', () => {
+    for (const f of map.forests) {
+      const at = layout.forest(f);
+      for (const spot of forestTokenSpots([{ count: 1 }, { count: 1 }], clearanceAround(layout, map, at))) {
+        const p = { x: at.x + spot.x, y: at.y + spot.y };
+        const gaps = waysOf(map)
+          .filter((ends) => !ends.includes('bridge'))
+          .map(([a, b]) => distanceToLine(p, layout.at(a), layout.at(b)));
+        // An arrow is 24 wide with its edge, so most of a relic stays in sight.
+        expect(Math.min(...gaps), f.id).toBeGreaterThan(TOKEN / 2 + 2);
+      }
     }
   });
   test.skipIf(narrow)('keeps the number of two alike relics in a forest in sight', () => {
