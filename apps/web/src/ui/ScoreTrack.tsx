@@ -1,15 +1,15 @@
-import type { FactionId, PlayerView, SeatView } from '@root/engine';
+import type { FactionId, PlayerView } from '@root/engine';
 import { factionUi } from '../factions/index.ts';
 import { isScoring } from '../lib/goal.ts';
 import type { Names } from '../lib/names.ts';
 import { FigureShape } from './PlayerMark.tsx';
+import { pileSpot, spaceOf } from './scorePiles.ts';
 
 /** Along the edge of the map, as printed on it. In words, every player's score is in their own panel. */
 export function ScoreTrack({ view, names }: { view: PlayerView; names: Names }) {
   const scoring = view.seats.filter(isScoring);
   const spaces = view.targetScore + 1;
   const hires = (points: number) => view.hiring?.markers.includes(points) ?? false;
-  const spaceOf = ({ score }: SeatView) => Math.max(0, Math.min(view.targetScore, score));
   return (
     <div
       aria-hidden="true"
@@ -33,8 +33,8 @@ export function ScoreTrack({ view, names }: { view: PlayerView; names: Names }) 
           ))}
         </ol>
         {scoring.map((seat) => {
-          const points = spaceOf(seat);
-          const same = scoring.filter((s) => spaceOf(s) === points);
+          const points = spaceOf(view, seat);
+          const same = scoring.filter((s) => spaceOf(view, s) === points);
           const { right, up, isSmall } = pileSpot(same.indexOf(seat), same.length);
           const isLast = points === view.targetScore;
           return (
@@ -56,13 +56,6 @@ export function ScoreTrack({ view, names }: { view: PlayerView; names: Names }) 
       </div>
     </div>
   );
-}
-
-/** Where the marker lies that is the nth of several on one space. Everyone's face stays in sight. */
-function pileSpot(n: number, of: number) {
-  // Five or six would reach into the clearing above, so they are smaller and lie in pairs.
-  if (of > 4) return { right: n % 2 ? 9 : -9, up: -2 + Math.floor(n / 2) * 18, isSmall: true };
-  return { right: (n % 2) * 3, up: -2 + n * (of > 3 ? 17 : 21), isSmall: false };
 }
 
 /** The marker that lies on this space until somebody's score gets there (Law 22.1.1). */
