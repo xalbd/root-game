@@ -197,7 +197,7 @@ export const secondVagabond: FactionUi = {
   color: 'black',
   intro: {
     style:
-      'You play like the Vagabond, with a character of your own. You both race for the same three quests, and each ruin hides two items.',
+      'Another Vagabond, with a character of its own. You both race for the same three quests, and each ruin hides two items.',
     difficulty: 'Medium: no army to run, but many choices',
   },
   figure: { ...FIGURE, fill: '#2a2527' },

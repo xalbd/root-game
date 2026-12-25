@@ -25,6 +25,9 @@ const useChoose = (room: RoomState) => {
 /** Whether the factions come from the boxes that are chosen, or from all there are. */
 export function EditionOrAll({ room }: { room: RoomState }) {
   const { off, choose } = useChoose(room);
+  if (room.you === null) {
+    return room.boxes === null ? <p className="text-sm text-on-wood">Any faction can be played</p> : null;
+  }
   return (
     <fieldset aria-label="What to choose from" className="flex gap-1.5">
       {[true, false].map((byBox) => {
@@ -48,17 +51,20 @@ export function EditionOrAll({ room }: { room: RoomState }) {
 
 /** Which boxes this game is played with, as if from a shelf: the base game and any expansions. */
 export function Boxes({ room }: { room: RoomState }) {
-  const { off, choose } = useChoose(room);
+  const { off } = useChoose(room);
   const { boxes } = room;
   if (!boxes) return null;
+  const canChoose = room.you !== null;
   return (
     <section aria-labelledby="edition" className="note grid gap-1.5 p-2">
       <h3 id="edition" className="px-1 text-sm leading-tight font-semibold">
-        Which boxes do you play with? Click an expansion to add it to the base game.
+        {canChoose
+          ? 'Which boxes do you play with? Click an expansion to add it to the base game.'
+          : 'This game is played with the boxes that have a tick.'}
       </h3>
       <ul className="grid grid-cols-2 gap-1.5 sm:grid-cols-3 xl:grid-cols-[4fr_5fr_5fr_5fr_5fr]">
         <li className="flex items-center gap-2 rounded-lg border-2 border-ink bg-white/50 p-1.5">
-          <Box id="base" name="Base game" about="Always in" isIn />
+          <Box id="base" name="Base game" about="Always in" isIn canChoose={canChoose} />
         </li>
         {EXPANSIONS.map(({ id, name, factions, maps }) => {
           const isIn = boxes.includes(id);
@@ -66,18 +72,27 @@ export function Boxes({ room }: { room: RoomState }) {
             ...factions.filter((x) => !SECONDS.includes(x)).map((x) => factionUi(x).name),
             ...(maps.length > 0 ? [count(maps.length, 'map')] : []),
           ];
+          const box = <Box {...{ id, name, isIn, canChoose }} about={about.join(', ')} />;
+          const look = `flex items-center gap-2 rounded-lg border-2 p-1.5 text-left ${
+            isIn ? 'border-ink bg-white/50' : 'border-edge'
+          }`;
+          if (!canChoose) {
+            return (
+              <li key={id} className={look}>
+                {box}
+              </li>
+            );
+          }
           return (
             <li key={id} className="grid">
               <button
                 type="button"
                 aria-pressed={isIn}
                 disabled={off}
-                onClick={() => choose(isIn ? boxes.filter((x) => x !== id) : [...boxes, id])}
-                className={`flex items-center gap-2 rounded-lg border-2 p-1.5 text-left enabled:cursor-pointer enabled:hover:border-ink ${
-                  isIn ? 'border-ink bg-white/50' : 'border-edge'
-                }`}
+                onClick={() => send({ type: 'chooseBox', box: id, isIn: !isIn })}
+                className={`${look} enabled:cursor-pointer enabled:hover:border-ink`}
               >
-                <Box {...{ id, name, isIn }} about={about.join(', ')} />
+                {box}
               </button>
             </li>
           );
@@ -87,7 +102,19 @@ export function Boxes({ room }: { room: RoomState }) {
   );
 }
 
-const Box = ({ id, name, about, isIn }: { id: string; name: string; about: string; isIn: boolean }) => (
+const Box = ({
+  id,
+  name,
+  about,
+  isIn,
+  canChoose,
+}: {
+  id: string;
+  name: string;
+  about: string;
+  isIn: boolean;
+  canChoose?: boolean;
+}) => (
   <>
     <img
       src={boxArt(id)}
@@ -96,7 +123,9 @@ const Box = ({ id, name, about, isIn }: { id: string; name: string; about: strin
     />
     <span className="min-w-0 leading-tight">
       <strong className="block text-sm leading-tight font-semibold">
-        <span aria-hidden="true">{isIn ? '✓' : '+'}</span> {name}
+        {(isIn || canChoose) && <span aria-hidden="true">{isIn ? '✓ ' : '+ '}</span>}
+        {name}
+        {!canChoose && <span className="sr-only">{isIn ? ', in this game' : ', not in this game'}</span>}
       </strong>
       <span className="block text-xs leading-tight">{about}</span>
     </span>

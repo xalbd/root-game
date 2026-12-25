@@ -440,6 +440,25 @@ test('a table plays with the base game and the expansions it chooses, or with ev
   expect(advanced?.from).not.toContain('knaves');
 });
 
+test('two people can change different boxes at the same moment', async () => {
+  const code = await createRoom();
+  const ann = await Tab.enter(code, (await joinRoom(code, 'Ann')).token);
+  const bob = await Tab.enter(code, (await joinRoom(code, 'Bob')).token);
+  ann.send({ type: 'chooseBox', box: 'riverfolk', isIn: true });
+  bob.send({ type: 'chooseBox', box: 'marauder', isIn: true });
+  await ann.state((s) => s.boxes?.join() === 'riverfolk,marauder');
+  bob.send({ type: 'chooseBox', box: 'riverfolk', isIn: false });
+  await ann.state((s) => s.boxes?.join() === 'marauder');
+  bob.send({ type: 'chooseBox', box: 'atlantis', isIn: true });
+  expect(await bob.error()).toMatchObject({ detail: 'no-such-box' });
+  // Whoever still sees the boxes doesn't bring them back.
+  ann.send({ type: 'chooseBoxes', boxes: null });
+  await ann.state((s) => s.boxes === null);
+  bob.send({ type: 'chooseBox', box: 'homeland', isIn: true });
+  bob.send({ type: 'chooseMap', map: 'winter' });
+  expect((await bob.state((s) => s.map === 'winter')).boxes).toBeNull();
+});
+
 test('a room is made elsewhere if the first one cannot be reached', async () => {
   let tries = 0;
   const reach = (failures: number) => ({

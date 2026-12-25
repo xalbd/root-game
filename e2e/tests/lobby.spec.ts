@@ -106,7 +106,15 @@ test('a table chooses its edition: the base game, any expansions, or any faction
   await expect(bob.button('Give up Underground Duchy')).toBeEnabled();
   // Without the box, they choose again.
   await underworld.click();
+  await expect(bob.page.getByRole('alert')).toContainText(
+    'Underworld was taken out, and the Underground Duchy',
+  );
   await expect(bob.button(/^Play /)).toHaveCount(4);
+  // Visitors see what is in, and can't change it.
+  const dot = await meet('Dot');
+  await dot.open(link);
+  await expect(dot.page.getByText('boxes that have a tick')).toBeVisible();
+  await expect(dot.button(/^Underworld /)).toHaveCount(0);
   await expect(ann.page.getByText('Waiting for Ann and Bob to choose a faction.')).toBeVisible();
 });
 

@@ -55,6 +55,8 @@ export const clientMessage = z.discriminatedUnion('type', [
   z.object({ type: z.literal('chooseFaction'), faction: z.string().max(40).nullable() }),
   /** Before the start only, for everybody: the expansions to play with, or null to use everything. */
   z.object({ type: z.literal('chooseBoxes'), boxes: z.array(z.string().max(40)).max(20).nullable() }),
+  /** One of them, so that two people can change different ones at the same moment. */
+  z.object({ type: z.literal('chooseBox'), box: z.string().max(40), isIn: z.boolean() }),
   /** Before the start only, for everybody. */
   z.object({ type: z.literal('chooseMap'), map: z.string().max(40) }),
   z.object({ type: z.literal('chooseDeck'), deck: z.string().max(40) }),

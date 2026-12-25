@@ -230,6 +230,8 @@ export const warriors = (n: number) => count(n, 'warrior');
 
 const list = new Intl.ListFormat('en', { type: 'conjunction' });
 export const join = (items: string[]) => list.format(items);
+const choice = new Intl.ListFormat('en', { type: 'disjunction' });
+export const joinOr = (items: string[]) => choice.format(items);
 
 /** "+2" or "−1", with a real minus. */
 export const signed = (n: number) => (n < 0 ? `−${-n}` : `+${n}`);
