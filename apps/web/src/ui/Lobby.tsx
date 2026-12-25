@@ -2,6 +2,7 @@ import {
   clashIn,
   crowdIn,
   draftFrom,
+  EXPANSIONS,
   isFactionIn,
   MAPS,
   MAX_PLAYERS,
@@ -10,6 +11,7 @@ import {
   playsLike,
   reachCheck,
   reachOf,
+  rules,
   SECONDS,
   whyNoDraft,
 } from '@root/engine';
@@ -17,7 +19,7 @@ import type { RoomState } from '@root/protocol';
 import { type SubmitEvent, useState } from 'react';
 import { factionUi } from '../factions/index.ts';
 import { joinRoom } from '../lib/api.ts';
-import { join as list } from '../lib/names.ts';
+import { joinOr, join as list } from '../lib/names.ts';
 import { notify, reconnect, send, useRoom, watch } from '../lib/store.ts';
 import { saveToken } from '../lib/token.ts';
 import { BoardTitle } from './BoardHeads.tsx';
@@ -48,9 +50,9 @@ export function Lobby({ room }: { room: RoomState }) {
         isOpen ? 'max-w-xl lg:max-w-6xl xl:max-w-[88rem] lg:flex-row lg:items-start lg:py-3' : 'max-w-xl'
       }`}
     >
-      {/* One column on a phone, with the factions in the middle of it. */}
+      {/* One column on a phone, with the factions in the middle of it. Not a grid, or the notice couldn't stay in sight. */}
       <div
-        className={`contents ${isOpen ? `lg:grid lg:w-88 lg:shrink-0 lg:gap-3 ${isPacked ? 'xl:w-76' : ''}` : ''}`}
+        className={`contents ${isOpen ? `lg:flex lg:w-88 lg:shrink-0 lg:flex-col lg:gap-3 ${isPacked ? 'xl:w-76' : ''}` : ''}`}
       >
         <header className="note flex flex-wrap items-baseline justify-between gap-2 px-4 py-2">
           <h1 className="text-xl font-bold">
@@ -366,6 +368,15 @@ const NO_DRAFT = {
   'no-militants': 'Put a militant faction in, one with a sword on its card.',
 };
 
+/** Law 19.8.2.1. */
+function noDraftForTwo({ boxes }: RoomState) {
+  const more = EXPANSIONS.filter(
+    (x) => boxes && !boxes.includes(x.id) && x.factions.some((id) => rules.factions[id]?.isMilitant),
+  ).map((x) => x.name);
+  const add = more.length > 0 ? `Add ${joinOr(more)}, or a third player.` : 'Put more of them in.';
+  return `Two players are dealt only militant factions, and that takes three. ${add}`;
+}
+
 function Start({ room }: { room: RoomState }) {
   const { status, busy } = useRoom();
   const pool = room.advanced?.from;
@@ -378,7 +389,9 @@ function Start({ room }: { room: RoomState }) {
   const isShort = !pool && undecided.length > 0 && draftFrom(room.boxes).length < room.players.length;
   const isReady = isFull && !crowd && !noDraft;
   const text = noDraft
-    ? NO_DRAFT[noDraft]
+    ? noDraft === 'too-few' && room.players.length === 2
+      ? noDraftForTwo(room)
+      : NO_DRAFT[noDraft]
     : room.players.length < MIN_PLAYERS
       ? 'You need someone to play against. Share the link, or let a bot play a faction.'
       : isShort

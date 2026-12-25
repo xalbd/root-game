@@ -192,6 +192,7 @@ export function act(
   if (action.type === 'start') return start(room);
   if (action.type === 'chooseFaction') return chooseFaction(room, player, action.faction);
   if (action.type === 'chooseBoxes') return chooseBoxes(room, action.boxes);
+  if (action.type === 'chooseBox') return chooseBox(room, action);
   if (action.type === 'chooseMap') return chooseMap(room, action.map);
   if (action.type === 'chooseDeck') return chooseDeck(room, action.deck);
   if (action.type === 'chooseLandmarks') return chooseLandmarks(room, action);
@@ -348,6 +349,13 @@ function chooseBoxes(room: Room, boxes: string[] | null): Outcome {
   if (room.map && !isInBoxes(known, 'maps', room.map)) table.map = STANDARD.map;
   if (room.advanced?.from) return { ok: true, room: { ...table, advanced: { from: draftFrom(known) } } };
   return { ok: true, room: withFactions(firstsFirst(table)) };
+}
+
+function chooseBox(room: Room, { box, isIn }: { box: string; isIn: boolean }): Outcome {
+  // Somebody else has just chosen everything.
+  if (!room.boxes) return { ok: true, room };
+  const others = room.boxes.filter((id) => id !== box);
+  return chooseBoxes(room, isIn ? [...others, box] : others);
 }
 
 function chooseMap(room: Room, map: string): Outcome {
