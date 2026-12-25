@@ -48,6 +48,6 @@ export const landmarkSpots = (map: MapInfo, layout: Layout): LandmarkSpot[] =>
       x: clearing.x + (isRow ? 50 : isBelow || id === 'lostcity' ? 8 : ASIDE),
       y: clearing.y + (isBelow ? 1 : -1) * (CLEARING.height / 2 + size.height / 2 - overlap),
     };
-    const water = id === 'ferry' ? landing(at, layout) : undefined;
+    const water = id === 'ferry' ? landing(map, at, layout) : undefined;
     return [{ id, at, isRow, ...size, ...(water ?? beside) }];
   });

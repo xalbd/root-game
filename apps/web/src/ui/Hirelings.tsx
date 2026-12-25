@@ -28,7 +28,7 @@ export function Hirelings({ view, names, onCard }: Props) {
     >
       <ul className="grid grid-cols-3 gap-1">
         {hirelings.map((h) => (
-          <li key={h.seat} className="grid">
+          <li key={h.seat} className="grid min-w-0">
             <Hireling hireling={h} {...{ view, names, onCard }} />
           </li>
         ))}
@@ -86,7 +86,7 @@ function Hireling({ hireling: h, view, names, onCard }: Props & { hireling: Hire
       aria-pressed={use && isOne ? isChosen : undefined}
       data-hireling={h.id}
       data-acting={isActing || undefined}
-      className={`grid cursor-pointer content-between gap-0.5 rounded-md border border-edge p-1 text-left ${
+      className={`grid min-w-0 cursor-pointer grid-cols-1 content-between gap-0.5 rounded-md border border-edge p-1 text-left ${
         isChosen
           ? 'board-piece-on bg-ink text-panel'
           : isActing

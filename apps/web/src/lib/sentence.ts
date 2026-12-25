@@ -363,7 +363,7 @@ function hitSentence(
     stoppedBy && rolled > 0 && `none of the ${rolled} rolled, because of ${stoppedBy}`,
     !stoppedBy &&
       capped < rolled &&
-      `only ${capped} of the ${rolled} rolled, limited by ${limit ?? 'warriors there'}`,
+      `${capped === 0 ? 'none' : `only ${capped}`} of the ${rolled} rolled, limited by ${limit ?? 'warriors there'}`,
     extra > 0 &&
       `includes ${extra} extra${defenseless ? `, ${extra > 1 ? '1 ' : ''}because ${defenseless} is defenseless` : ''}`,
   ].filter(Boolean);

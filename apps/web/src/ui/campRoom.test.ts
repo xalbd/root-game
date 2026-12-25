@@ -69,3 +69,21 @@ test('the Lost City leaves the signs of all three suits in sight, and others lea
   for (const id of ['mousehold', 'foxburrow', 'rabbittown'] as const)
     expect(placed(id).left, id).toBeGreaterThanOrEqual(-6);
 });
+
+test('wherever the Ferry lies, it is beside its clearing and hides no building or piece there', () => {
+  for (const { id, clearings } of MAPS)
+    for (const { id: at } of clearings) {
+      const map = mapFor(id, { suits: {}, ferry: at });
+      const layout = layoutFor(map, false);
+      const spot = landmarkSpots(map, layout).find((l) => l.id === 'ferry');
+      if (!spot) continue;
+      const c = layout.at(at);
+      const [dx, dy] = [Math.abs(spot.x - c.x), Math.abs(spot.y - c.y)];
+      const overlap = Math.min(
+        (CLEARING.width + spot.width) / 2 - dx,
+        (CLEARING.height + spot.height) / 2 - dy,
+      );
+      expect.soft(overlap, `${id} ${at}`).toBeLessThan(26);
+      expect.soft(overlap, `${id} ${at}`).toBeGreaterThan(-20);
+    }
+});

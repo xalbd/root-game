@@ -57,7 +57,7 @@ export const vagabond: FactionUi = {
     coerce: 'Coerce',
     // They use theirs in battle.
     arbiter: 'Protector',
-    ronin: 'Swift Strike',
+    'use:faction': 'Swift Strike',
     slip: 'Slip',
     takeItem: 'Take an item',
     placePawn: 'Start',

@@ -240,13 +240,15 @@ export function forestTokenSpots(groups: { count: number }[], clearance?: Cleara
       y: (Math.floor(i / columns) - (rows - 1) / 2) * (TOKEN + 2),
     }));
   };
-  if (length < 3) return inColumns(1);
-  if (!clearance) return inColumns(2);
+  if (!clearance) return inColumns(length < 3 ? 1 : 2);
   // One that is alone in its row can lie at either side.
-  const ways = [inColumns(2), inColumns(2, 1), inColumns(2, 0.5), inColumns(1)].flatMap((way) =>
+  const shapes = length < 3 ? [] : [inColumns(2), inColumns(2, 1), inColumns(2, 0.5)];
+  const ways = [...shapes, inColumns(1)].flatMap((way) =>
     SHIFTS.flatMap((dx) => SHIFTS.map((dy) => way.map(({ x, y }) => ({ x: x + dx, y: y + dy })))),
   );
-  const room = (way: Point[]) => Math.min(CLEAR, ...way.map(clearance));
+  const roomAt = ({ x, y }: Point, i: number) =>
+    Math.min(clearance({ x, y }), (groups[i]?.count ?? 1) > 1 ? clearance({ x: x + TOKEN_COUNT, y }) : CLEAR);
+  const room = (way: Point[]) => Math.min(CLEAR, ...way.map(roomAt));
   return ways.reduce((best, way) => (room(way) > room(best) ? way : best));
 }
 

@@ -99,7 +99,12 @@ function askForFunds(c: Ctx, seat: Seat, o: Option) {
       o.action === 'recruit' ? 'It goes back to its owner.' : 'You get them back in your next Birdsong.'
     }`,
     options: [
-      { id: 'pay', action: 'pay', label: 'Use', param: choiceOf(usable(c, seat, o), count) },
+      {
+        id: 'pay',
+        action: 'pay',
+        label: count === 1 ? 'Use this warrior' : 'Use these warriors',
+        param: choiceOf(usable(c, seat, o), count),
+      },
       { id: 'back', action: 'back', label: 'Do something else' },
     ],
     unavailable: [],

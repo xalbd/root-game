@@ -1,6 +1,6 @@
 import type { MapInfo } from '@root/engine';
 import { clearingOfThing, clearingThing } from '../lib/choose.ts';
-import { besideForest, between, CLEARING, type Layout, type Point } from './boardGeometry.ts';
+import { besideForest, between, CLEARING, LABEL_HEIGHT, type Layout, type Point } from './boardGeometry.ts';
 
 const HEAD = { length: 26, width: 21 };
 const SHAFT = 8;
@@ -14,12 +14,24 @@ const SLIP = 74;
 /** Where that would still cover the sign of a clearing it passes. */
 const SHORT_SLIP = 46;
 
-/** Where an arrow from one place to another begins and ends. Null if they are so close that it would cover the pawn. */
+/** Where an arrow from one place to another begins and ends. Null if it would cover the pawn or a sign: the place glows anyway. */
 export function arrowEnds(from: string, to: string, map: MapInfo, layout: Layout): [Point, Point] | null {
   const ends = endsOf(from, to, map, layout, SLIP);
-  return ends && to.startsWith('forest:') && crossesClearing(ends, [from, to], map, layout)
-    ? endsOf(from, to, map, layout, SHORT_SLIP)
-    : ends;
+  if (!ends || !to.startsWith('forest:') || !crossesClearing(ends, [from, to], map, layout)) return ends;
+  const short = endsOf(from, to, map, layout, SHORT_SLIP);
+  if (!short) return null;
+  const turned = TURNS.map((angle) => turn(short, angle));
+  return turned.find((x) => !crossesClearing(x, [from, to], map, layout, SIGN_ROOM)) ?? null;
+}
+/** Still from about the same side, if it would lie on a sign otherwise. In degrees. */
+const TURNS = [0, 15, -15, 30, -30, 45, -45];
+/** Half of the shaft, and the sign that sticks out above a clearing. */
+const SIGN_ROOM = { around: SHAFT + 4, above: LABEL_HEIGHT / 2 + SHAFT + 4 };
+/** Around its head. */
+function turn([a, b]: [Point, Point], angle: number): [Point, Point] {
+  const [sin, cos] = [Math.sin((angle * Math.PI) / 180), Math.cos((angle * Math.PI) / 180)];
+  const [dx, dy] = [a.x - b.x, a.y - b.y];
+  return [{ x: b.x + dx * cos - dy * sin, y: b.y + dx * sin + dy * cos }, b];
 }
 function endsOf(from: string, to: string, map: MapInfo, layout: Layout, slip: number): [Point, Point] | null {
   // Such as an enemy that is replaced where it stands (Law 10.4.3.2).
@@ -57,15 +69,19 @@ export function crossesClearing(
   ends: string[],
   map: MapInfo,
   layout: Layout,
+  room = { around: 0, above: 0 },
 ): boolean {
   return map.clearings.some(({ id }) => {
     if (ends.includes(clearingThing(id))) return false;
     const { x, y } = layout.at(id);
-    return [0, 0.25, 0.5, 0.75, 1].some(
-      (t) =>
-        Math.abs(a.x + (b.x - a.x) * t - x) < CLEARING.width / 2 &&
-        Math.abs(a.y + (b.y - a.y) * t - y) < CLEARING.height / 2,
-    );
+    return [0, 0.25, 0.5, 0.75, 1].some((t) => {
+      const dy = a.y + (b.y - a.y) * t - y;
+      return (
+        Math.abs(a.x + (b.x - a.x) * t - x) < CLEARING.width / 2 + room.around &&
+        dy > -CLEARING.height / 2 - room.above &&
+        dy < CLEARING.height / 2 + room.around
+      );
+    });
   });
 }
 

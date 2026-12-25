@@ -238,6 +238,18 @@ describe('the other characters', () => {
     const strike = board().getByRole('button', { name: /Swift Strike/ });
     expect(strike.getAttribute('aria-disabled')).toBe('true');
   });
+  test('Swift Strike is lit in a battle, and used from the board', () => {
+    let game = inFox6('ronin', withItems(item('x1', 'sword')));
+    const fight = decisionOf(game).options.find((o) => o.action === 'battle');
+    game = act(game, fight?.id ?? '');
+    for (let i = 0; i < 5 && !decisionOf(game).options.some((o) => o.action === 'use:faction'); i++)
+      game = act(game, decisionOf(game).options.at(-1)?.id ?? '');
+    show(roomFor(game, 0));
+    const strike = board().getByRole('button', { name: /Swift Strike/ });
+    expect(strike.getAttribute('aria-disabled')).toBe('false');
+    fireEvent.click(strike);
+    expect(sent()).toMatchObject({ optionId: 'use:faction:swift' });
+  });
   test('what a card of the Jailor can do is on the same buttons', () => {
     const start = inFox6('jailor');
     const spend = decisionOf(start).options.find((o) => o.action === 'coerce');

@@ -135,15 +135,15 @@ const LAKES: Record<string, Point[]> = {
     { x: 322, y: 440 },
   ],
 };
-/** Where the Ferry lies on the water, beside each clearing. */
+/** Where the Ferry lies on the Lake, beside each clearing. On other maps it lies like any landmark. */
 const LANDINGS: Record<string, Point> = {
   c5: { x: 476, y: 388 },
   c7: { x: 574, y: 412 },
   c10: { x: 468, y: 538 },
   c12: { x: 846, y: 590 },
 };
-export const landing = (id: string, layout: Layout): Point | undefined =>
-  LANDINGS[id] && layout.place(LANDINGS[id]);
+export const landing = (map: MapInfo, id: string, layout: Layout): Point | undefined =>
+  map.id === 'lake' && LANDINGS[id] ? layout.place(LANDINGS[id]) : undefined;
 
 /** Its shore with bays, or nothing on a map without still water. */
 export function lakePoints(map: MapInfo, layout: Layout): Point[] {

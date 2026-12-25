@@ -156,9 +156,12 @@ export function whereToClick(d: Decision, view: PlayerView, names: Names): strin
   const isMove = options.every((o) => o.subject?.type === 'warrior' && o.to?.at === 'clearing');
   if (isMove && from.length === 1 && from[0])
     return `To move from ${names.shortClearing(from[0])}, click a clearing with a violet edge.`;
-  // Such as where a prisoner is taken.
-  if (from.length === 1 && from[0] && options.every((o) => o.to?.at === 'forest'))
-    return 'Click a forest with a violet edge.';
+  // Such as where a prisoner is taken, or where the Thief gets away to.
+  if (from.length === 1 && from[0] && options.every((o) => o.to?.at === 'forest')) {
+    const [what = '', other] = new Set(options.map((o) => o.label));
+    const where = 'click a forest with a violet edge.';
+    return other ? `C${where.slice(1)}` : `To ${what[0]?.toLowerCase()}${what.slice(1)}, ${where}`;
+  }
   // Such as a Dash that goes on, where it is clear who moves.
   const starts = new Set(options.map((o) => JSON.stringify(o.from)));
   const ends = new Set(options.map((o) => o.to?.at));
@@ -225,7 +228,10 @@ export function whereToClickThem(
     return thing.startsWith('item:') || !isOnMap ? 'on your board' : 'on the map';
   });
   const kinds = new Set(things.map(({ thing }) => thing.split(':')[0]));
-  const noun = ['card', 'item', 'clearing', 'warrior'].find((kind) => kinds.size === 1 && kinds.has(kind));
+  const arePieces = isOnMap && [...kinds].every((kind) => kind === 'piece' || kind === 'warrior');
+  const noun =
+    ['card', 'item', 'clearing', 'warrior'].find((kind) => kinds.size === 1 && kinds.has(kind)) ??
+    (arePieces ? 'piece' : undefined);
   const [sort, ...others] = new Set(things.map(({ thing }) => sortOfThing(thing, names)));
   const what =
     sort && others.length === 0
