@@ -47,7 +47,7 @@ export const riverfolk: FactionUi = {
   piles: {},
   openHand: true,
   forOthers: {
-    'buy-card': { name: 'Buy a hand card', text: SERVICE_EFFECTS.card },
+    'buy-card': { name: 'Buy a card', text: SERVICE_EFFECTS.card },
     'buy-boats': { name: 'Buy Riverboats', text: SERVICE_EFFECTS.boats },
     'buy-mercenaries': { name: 'Buy Mercenaries', text: SERVICE_EFFECTS.mercenaries },
   },

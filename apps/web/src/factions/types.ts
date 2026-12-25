@@ -52,6 +52,8 @@ export interface PieceLook {
   suit?: Suit;
   /** Printed beside the picture, which is then smaller: what it is worth. */
   value?: number;
+  /** What tells it from another with the same name, where its owner chooses between them. */
+  detail?: string;
   /** What it is one kind of, if that is what its owner chooses from: "plot". */
   sort?: string;
   /** The action that a card put down on it is for. */

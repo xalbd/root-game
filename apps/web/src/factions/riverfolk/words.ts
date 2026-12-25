@@ -23,7 +23,7 @@ const IN_TEXT: Record<Service, string> = { ...SERVICE_LABELS, card: 'a hand card
 
 /** What a buyer gets for it (Law 11.2.7). */
 export const SERVICE_EFFECTS: Record<Service, string> = {
-  card: 'take any card from their hand.',
+  card: 'take any of their open cards.',
   boats: 'rivers are paths for you this turn.',
   mercenaries: 'from Daylight on, their warriors rule and battle for you, and share the hits.',
 };
