@@ -347,6 +347,9 @@ test('factions are drafted after the start if the table chose so (Law 19.8)', as
 
   bob.send({ type: 'chooseSetup', advanced: { from: ['vagabond', 'knaves'] } });
   expect(await bob.error()).toMatchObject({ detail: 'no-such-draft' });
+  // Without the first Vagabond, there is no second (Law 9.7).
+  bob.send({ type: 'chooseSetup', advanced: { from: ['marquise', 'eyrie', 'vagabond-2'] } });
+  expect(await bob.error()).toMatchObject({ detail: 'no-such-draft' });
   bob.send({ type: 'chooseSetup', advanced: { from: ['marquise', 'atlantis'] } });
   expect(await bob.error()).toMatchObject({ detail: 'no-such-draft' });
   bob.send({ type: 'chooseSetup', advanced: { from: ['marquise', 'alliance'] } });

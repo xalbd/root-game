@@ -286,7 +286,9 @@ export function checkSecrets(rules: Rules, s: GameState, events: GameEvent[]) {
           return visibility === 'all' || (visibility === 'owner' && seat === viewer) ? [] : cards;
         }),
       ),
-      ...Object.values(s.board).flatMap((c) => c.ruin?.items.map((i) => i.id) ?? []),
+      ...Object.values(s.board).flatMap((c) =>
+        viewer !== null && c.ruin?.seenBy?.includes(viewer) ? [] : (c.ruin?.items.map((i) => i.id) ?? []),
+      ),
     ];
     // Also finds ids inside the ids of options.
     for (const id of hidden) {

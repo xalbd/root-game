@@ -20,9 +20,9 @@ import {
   isHostile,
   type Own,
   type OwnEvent,
-  othersOf,
   record,
   redact,
+  relatedTo,
   relationOf,
 } from './state.ts';
 import { ownMoves } from './travel.ts';
@@ -51,7 +51,7 @@ export type VagabondSummary = {
 const summary = (g: Game, seat: Seat): VagabondSummary => ({
   character: characterOf(g, seat),
   relationships: Object.fromEntries(
-    othersOf(g, seat).map((other) => {
+    relatedTo(g, seat).map((other) => {
       const { status, aided } = relationOf(g, seat, other);
       return [other, { status, aided, needed: STEPS[status]?.aids ?? null }];
     }),
@@ -61,7 +61,7 @@ const summary = (g: Game, seat: Seat): VagabondSummary => ({
   draw: drawCount(g, seat),
 });
 
-/** Law 9, for one Vagabond in a game (without 9.7). */
+/** Law 9. */
 export const vagabond: FactionModule<Own, OwnEvent> = {
   id: 'vagabond',
   setupOrder: 'D',
@@ -107,4 +107,10 @@ export const vagabond: FactionModule<Own, OwnEvent> = {
     ...battleHooks,
     ...removalHooks,
   },
+};
+/** Law 9.7. */
+export const secondVagabond: typeof vagabond = {
+  ...vagabond,
+  id: 'vagabond-2',
+  secondOf: 'vagabond',
 };

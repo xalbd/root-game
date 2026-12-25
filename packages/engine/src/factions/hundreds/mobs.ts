@@ -20,9 +20,9 @@ import {
   warriorsAt,
 } from '../../rules/queries.ts';
 import { because, cannotPlace, refusedPlaces } from '../../rules/refusals.ts';
+import { isKnownUseless, searchRuin } from '../../rules/ruins.ts';
 import { type Choices, orElse, unavailable } from '../choices.ts';
 import { MOB } from './board.ts';
-import { gain } from './hoard.ts';
 import { hasMob, hasMood, say, warlordAt } from './state.ts';
 
 const SUITS: Suit[] = ['fox', 'rabbit', 'mouse'];
@@ -41,14 +41,11 @@ export function raze(c: Ctx, seat: Seat) {
   c.emit({ type: 'named', seat, name: 'Raze' });
   removePieces(c, 'effect', pieces);
 }
-/** The second part. A ruin has a single item, because there is at most one Vagabond (9.7.1). */
+/** The second part. With two items under a ruin, 9.7.3. */
 export function plunder(c: Ctx, seat: Seat) {
   for (const at of strikers(c, seat)) {
-    const [item] = clearing(c, at).ruin?.items ?? [];
-    if (!item) continue;
-    c.emit({ type: 'named', seat, name: 'Raze' });
-    gain(c, seat, { ...item }, { zone: 'ruin', clearing: at });
-    if (clearing(c, at).ruin?.items.length === 0) c.emit({ type: 'ruinRemoved', at });
+    if (clearing(c, at).ruin?.items.length && !isKnownUseless(c, seat, at))
+      searchRuin(c, { seat, at, name: 'Raze', lawRef: '9.7.3' });
   }
 }
 

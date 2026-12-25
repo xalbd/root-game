@@ -72,6 +72,8 @@ export interface FactionModule<S extends Json = Json, E extends FactionEvent = F
   id: FactionId;
   /** Factions that can't be in the same game, and the Law number that says so. */
   notWith?: Record<FactionId, string>;
+  /** The faction that it is a second one of, with the same board and other pieces (Law 9.7). */
+  secondOf?: FactionId;
   /** The letter on the faction board (Law 5.1.7). */
   setupOrder: string;
   /** With a sword on its setup card (Law 19.8.2). */

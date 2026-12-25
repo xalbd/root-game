@@ -110,7 +110,7 @@ export const HIRELINGS: HirelingCard[] = [
     ],
   ),
   card(
-    ['vagabond', 'knaves'],
+    ['vagabond', 'vagabond-2', 'knaves'],
     [
       'exile',
       'The Exile',

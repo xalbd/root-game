@@ -3,7 +3,7 @@ import { type Ctx, clearingAt, type Game } from '../../core/module.ts';
 import type { ClearingId, Item, Seat } from '../../core/types.ts';
 import { seatOf } from '../../rules/hooks.ts';
 import { pawnAt, warriorsAt } from '../../rules/queries.ts';
-import type { Character, Relationship } from './board.ts';
+import { type Character, type Relationship, VAGABONDS } from './board.ts';
 
 /** `aided` counts Aids this turn that haven't improved the relationship yet (Law 9.2.9.1.1). */
 export type Relation = { status: Relationship; aided: number };
@@ -15,6 +15,8 @@ export type Own = {
   usedIn?: number;
   /** Law 26.12.2: the item that a card counts as, until it is exhausted. */
   coerced?: Item;
+  /** Law 9.7.2: the other Vagabond, who keeps the quests of both. */
+  questsWith?: Seat;
 };
 export type OwnEvent =
   | { type: 'characterChosen'; character: Character }
@@ -23,6 +25,7 @@ export type OwnEvent =
   | { type: 'specialUsed'; turn: number }
   | { type: 'coerced'; item: Item }
   | { type: 'coercedUsed' }
+  | { type: 'questsShared'; with: Seat }
   /** Aids only add up within a turn. */
   | { type: 'aidsExpired' };
 
@@ -46,6 +49,9 @@ export function evolve(own: Own, e: OwnEvent): void {
     case 'coercedUsed':
       delete own.coerced;
       return;
+    case 'questsShared':
+      own.questsWith = e.with;
+      return;
     case 'aidsExpired':
       for (const relation of Object.values(own.relations)) relation.aided = 0;
       return;
@@ -63,6 +69,7 @@ export function redact(e: OwnEvent): FactionEvent {
     case 'specialUsed':
     case 'coerced':
     case 'coercedUsed':
+    case 'questsShared':
     case 'aidsExpired':
       return e;
     default:
@@ -83,8 +90,16 @@ export const relationOf = (g: Game, seat: Seat, to: Seat): Relation =>
 export const isHostile = (g: Game, seat: Seat, to: Seat): boolean =>
   relationOf(g, seat, to).status === 'hostile';
 
+/** The other Vagabond, if there is one (Law 9.7). */
+export const rivalOf = (g: Game, seat: Seat): Seat | undefined =>
+  othersOf(g, seat).find((x) => VAGABONDS.includes(seatOf(g, x).faction));
 /** Everybody else. A coalition partner keeps their relationship. */
 export const othersOf = (g: Game, seat: Seat): Seat[] => [...g.s.seats.keys()].filter((x) => x !== seat);
+/** Law 9.2.9: whom there is a relationship with. */
+export const relatedTo = (g: Game, seat: Seat): Seat[] => {
+  const rival = rivalOf(g, seat);
+  return othersOf(g, seat).filter((x) => x !== rival);
+};
 /** Allied factions with warriors here (Law 9.2.9.2). */
 export const alliesAt = (g: Game, seat: Seat, at: ClearingId): Seat[] =>
   othersOf(g, seat).filter((x) => relationOf(g, seat, x).status === 'allied' && warriorsAt(g, at, x) > 0);

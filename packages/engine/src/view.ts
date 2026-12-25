@@ -37,6 +37,7 @@ export function viewFor(s: GameState, viewer: Seat | null, rules: Rules = appRul
       tokens: piecesAt(g, id, tokens, viewer),
       slots: getClearing(mapOf(g), id).slots,
       ruin: ruin !== null, // never what is under it
+      ...(viewer !== null && ruin?.seenBy?.includes(viewer) && { underRuin: ruin.items.map((x) => x.item) }),
       ruler: rulerOf(g, id),
     };
   });
@@ -279,6 +280,8 @@ export function redactEvent(
     }
     case 'ruinsFilled':
       return { type: 'ruinsFilled' };
+    case 'ruinSeen':
+      return { ...e, items: viewer === e.seat ? [...e.items] : null };
     case 'faction': {
       const module = moduleAt(e.seat);
       const event: FactionEvent = module.redact(e.event, viewer === e.seat);
@@ -361,6 +364,7 @@ export function revealsNothing(
       case 'pileFilled':
       case 'pileShuffled':
       case 'ruinsFilled':
+      case 'ruinSeen':
       case 'draftDealt':
         return true;
       case 'itemMoved':

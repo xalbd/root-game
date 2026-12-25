@@ -148,8 +148,13 @@ export function evolve(rules: Rules, s: GameState, e: GameEvent): void {
       }
       return;
     case 'ruinsFilled':
-      for (const [at, items] of Object.entries(e.items)) ruinItems(s, at).push(...items);
+      for (const [at, items] of Object.entries(e.items)) clearing(s, at).ruin = { items: [...items] };
       return;
+    case 'ruinSeen': {
+      const { ruin } = clearing(s, e.at);
+      if (ruin) ruin.seenBy = [...new Set([...(ruin.seenBy ?? []), e.seat])];
+      return;
+    }
     case 'ruinRemoved':
       clearing(s, e.at).ruin = null;
       return;

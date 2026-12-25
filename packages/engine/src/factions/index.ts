@@ -14,7 +14,7 @@ import { marquise } from './marquise/index.ts';
 import { practiceFaction } from './practice/index.ts';
 import { riverfolk } from './riverfolk/index.ts';
 import { undrafted } from './undrafted.ts';
-import { vagabond } from './vagabond/index.ts';
+import { secondVagabond, vagabond } from './vagabond/index.ts';
 
 /** What players can choose from. A faction that is added here appears in the lobby. */
 export const OFFERED_FACTIONS: FactionId[] = [
@@ -43,6 +43,7 @@ export const factions: FactionModule[] = [
   eyrie,
   alliance,
   vagabond,
+  secondVagabond,
   cult,
   riverfolk,
   duchy,
@@ -54,3 +55,11 @@ export const factions: FactionModule[] = [
   knaves,
   undrafted,
 ];
+
+const SECOND_OF = new Map(
+  factions.flatMap(({ id, secondOf }) => (secondOf ? [[id, secondOf] as const] : [])),
+);
+/** What can only be chosen once somebody plays the first one of it (Law 9.7). */
+export const SECONDS: FactionId[] = [...SECOND_OF.keys()];
+/** Whose board, rules and pictures a faction has. */
+export const playsLike = (id: FactionId): FactionId => SECOND_OF.get(id) ?? id;

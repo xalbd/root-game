@@ -306,7 +306,7 @@ function Relationships({ seat, others }: PanelProps) {
       {(Object.keys(RELATIONSHIPS) as Relationship[]).map((status) => {
         const step = stepTo(status);
         const points = step?.points ?? (status === 'allied' ? POINTS_FOR_AIDING_ALLY : null);
-        const here = others.filter((x) => (relationships[x.seat]?.status ?? 'indifferent') === status);
+        const here = others.filter((x) => relationships[x.seat]?.status === status);
         return (
           <div
             key={status}

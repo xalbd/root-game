@@ -343,7 +343,7 @@ function playAndFind(factions: string[], games: number, focus?: Focus): number {
   expect(
     [...listed].filter(
       (x) =>
-        !/^(triggers\.|better-burrow-bank |corvid\.expose |card\.draw |informants |silver-tongue |brazen-demagogue |battle\.ambush spring|hundreds\.(loot|trade) |(advocates|artisans|expedition|farmers|roamers|spies|vaults)\.)/.test(
+        !/^(triggers\.|better-burrow-bank |corvid\.expose |card\.draw |informants |silver-tongue |brazen-demagogue |battle\.ambush spring|hundreds\.(loot|trade) |ruin\.search |(advocates|artisans|expedition|farmers|roamers|spies|vaults)\.)/.test(
           x,
         ),
     ),

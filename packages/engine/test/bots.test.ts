@@ -114,6 +114,8 @@ test('random players finish every game, and nothing is lost, leaked or stuck on 
     // For the advanced setup.
     'draftDealt',
     'factionDrafted',
+    // For two Vagabonds, whose games botsVagabonds.test.ts plays.
+    'ruinSeen',
   ];
   expect([...EVENTS].filter((e) => !events.has(e) && !rare.includes(e))).toEqual([]);
 }, 180_000);
@@ -163,6 +165,7 @@ const EVENTS = new Set(
     pileShuffled: 0,
     ruinRemoved: 0,
     ruinsFilled: 0,
+    ruinSeen: 0,
     ruleTreated: 0,
     scored: 0,
     startingClearing: 0,

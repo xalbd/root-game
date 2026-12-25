@@ -315,9 +315,9 @@ export function piecesOf(clearing: ClearingView, seat: Seat, names: Names, champ
 }
 
 /** "2 building slots, 1 free, 1 under a ruin" */
-export function slotText({ slots, buildings, ruin }: ClearingView): string {
+export function slotText({ slots, buildings, ruin, underRuin }: ClearingView): string {
   const free = slots - buildings.length - (ruin ? 1 : 0);
-  return `${count(slots, 'building slot')}, ${free} free${ruin ? ', 1 under a ruin' : ''}`;
+  return `${count(slots, 'building slot')}, ${free} free${ruin ? `, 1 under a ruin${underRuin ? ` (you have seen ${underRuin.map((x) => `a ${x}`).join(' and ')} there)` : ''}` : ''}`;
 }
 
 /** The outline of a clearing. */

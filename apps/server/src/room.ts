@@ -19,8 +19,10 @@ import {
   OFFERED_FACTIONS,
   OFFERED_HIRELINGS,
   openRequest,
+  playsLike,
   redactEvent,
   requestUndo,
+  SECONDS,
   type Seat,
   type Session,
   type SessionResult,
@@ -280,12 +282,13 @@ function remove(room: Room, by: number, id: number, connected: ReadonlySet<numbe
   const isComputer = room.players.some((p) => p.id === id && p.computer);
   if (id !== by && !isComputer && connected.has(id))
     return refuse('refused', 'You can only remove a player who is away.');
-  return { ok: true, room: { ...room, players: room.players.filter((p) => p.id !== id) } };
+  return { ok: true, room: firstsFirst({ ...room, players: room.players.filter((p) => p.id !== id) }) };
 }
 
 function chooseFaction(room: Room, player: Player, faction: FactionId | null): Outcome {
   if (room.session) return refuse('already-started');
-  if (faction !== null && !OFFERED_FACTIONS.includes(faction)) return refuse('refused', 'no-such-faction');
+  if (faction !== null && ![...OFFERED_FACTIONS, ...SECONDS].includes(faction))
+    return refuse('refused', 'no-such-faction');
   if (faction !== null && room.advanced?.from) return refuse('refused', 'factions-drafted');
   const owner =
     faction === null ? undefined : room.players.find((p) => p !== player && p.faction === faction);
@@ -296,7 +299,17 @@ function chooseFaction(room: Room, player: Player, faction: FactionId | null): O
     return p === owner ? { ...p, faction: player.faction } : p;
   });
   if (clashIn(players.flatMap((p) => p.faction ?? []))) return refuse('refused', 'faction-clash');
-  return { ok: true, room: { ...room, players } };
+  return { ok: true, room: firstsFirst({ ...room, players }) };
+}
+
+/** Whoever is the second of a kind becomes the first when that one is gone (Law 9.7). */
+function firstsFirst(room: Room): Room {
+  const taken = new Set(room.players.map((p) => p.faction));
+  const players = room.players.map((p) => {
+    const first = p.faction && playsLike(p.faction);
+    return first && !taken.has(first) ? { ...p, faction: first } : p;
+  });
+  return { ...room, players };
 }
 
 function chooseMap(room: Room, map: string): Outcome {
@@ -335,8 +348,10 @@ function chooseSetup(room: Room, advanced: Advanced | null): Outcome {
   if (!advanced) return { ok: true, room: withFactions({ ...room, advanced: undefined }) };
   const { from } = advanced;
   if (!from) return { ok: true, room: withFactions({ ...room, advanced }) };
-  const known = OFFERED_FACTIONS.filter((id) => from.includes(id));
-  if (known.length < from.length || clashIn(known)) return refuse('refused', 'no-such-draft');
+  const known = [...OFFERED_FACTIONS, ...SECONDS].filter((id) => from.includes(id));
+  const isFirstThere = known.every((id) => known.includes(playsLike(id)));
+  if (known.length < from.length || clashIn(known) || !isFirstThere)
+    return refuse('refused', 'no-such-draft');
   const players = room.players.map((p) => ({ ...p, faction: null }));
   return { ok: true, room: { ...room, players, advanced: { from: known } } };
 }

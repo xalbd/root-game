@@ -8,7 +8,7 @@ import { score } from '../../rules/score.ts';
 import type { TurnAction } from './action.ts';
 import { POINTS_FOR_AIDING_ALLY, STEPS } from './board.ts';
 import { exhaust, paidItems, payAny, readyItems } from './items.ts';
-import { hereOf, othersOf, record, relationOf } from './state.ts';
+import { hereOf, othersOf, record, relatedTo, relationOf } from './state.ts';
 
 /** Law 9.5.4: "a player", so a coalition partner too. A parameter says what to exhaust, if there is a choice. */
 export const aid: TurnAction = {
@@ -94,6 +94,7 @@ export const aided: FrameHandler = {
 
 /** Law 9.2.9.1, 9.2.9.2.1 and 9.2.9.3.3. An Aid counts once: towards one improvement, or as aid to an ally. */
 function improve(c: Ctx, seat: Seat, to: Seat) {
+  if (!relatedTo(c, seat).includes(to)) return;
   const { status, aided } = relationOf(c, seat, to);
   const step = STEPS[status];
   const count = step ? aided + 1 : 0;

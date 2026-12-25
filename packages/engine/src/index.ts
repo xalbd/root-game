@@ -70,7 +70,7 @@ export {
   TRACKS as HOARD_TRACKS,
   type Track as HoardTrack,
 } from './factions/hundreds/index.ts';
-export { OFFERED_FACTIONS, TOY_FACTIONS } from './factions/index.ts';
+export { OFFERED_FACTIONS, playsLike, SECONDS, TOY_FACTIONS } from './factions/index.ts';
 export {
   type KeepersEvent,
   type KeepersSummary,

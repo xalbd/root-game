@@ -34,6 +34,21 @@ test('one person plays against bots, who move by themselves until it is their tu
   await change([ann], () => choose(ann));
 });
 
+test('a second Vagabond joins the first (Law 9.7)', async ({ meet }) => {
+  const ann = await meet('Ann');
+  await createRoom(ann);
+  await ann.join();
+  await expect(ann.page.getByText('Once somebody else plays the Vagabond.')).toBeVisible();
+  await expect(ann.button('Play Second Vagabond')).toHaveCount(0);
+  await ann.button('Add a bot as Vagabond').click();
+  await ann.button('Play Second Vagabond').click();
+  await ann.button('Add a bot as Marquise de Cat').click();
+  await ann.button('Start the game').click();
+  await expect.poll(() => ann.mustDecide(), { timeout: 90_000 }).toBe(true);
+  await expect(ann.banner).toContainText('Choose your character');
+  await change([ann], () => choose(ann));
+});
+
 test('factions are drafted, set up at homelands, and three of five cards kept (Law 19)', async ({ meet }) => {
   const ann = await meet('Ann');
   await createRoom(ann);
@@ -44,7 +59,7 @@ test('factions are drafted, set up at homelands, and three of five cards kept (L
   await expect(sheet.getByText("This game's setup")).toBeVisible();
   // One takes the place of the other (Law 18.2.1).
   await sheet.getByRole('checkbox', { name: 'Knaves of the Deepwood' }).check();
-  await expect(sheet.getByRole('checkbox', { name: 'Vagabond' })).not.toBeChecked();
+  await expect(sheet.getByRole('checkbox', { name: 'Vagabond', exact: true })).not.toBeChecked();
   await sheet.getByRole('button', { name: 'Close' }).click();
   for (const bots of [1, 2]) {
     await ann.button('Add a bot').click();

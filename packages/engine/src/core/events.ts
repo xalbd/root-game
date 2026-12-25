@@ -4,6 +4,7 @@ import type {
   DraftCard,
   FactionId,
   ForestId,
+  Item,
   ItemPiece,
   ItemZone,
   Json,
@@ -99,6 +100,8 @@ export type GameEvent =
   /** Flips or damages items, or undoes that. */
   | { type: 'itemsChanged'; seat: Seat; ids: string[]; exhausted?: boolean; damaged?: boolean }
   | { type: 'ruinsFilled'; items: Record<ClearingId, ItemPiece[]> }
+  /** `seat` looks under a ruin without having to take what is there (Law 9.7.3). */
+  | { type: 'ruinSeen'; seat: Seat; at: ClearingId; items: Item[] }
   | { type: 'ruinRemoved'; at: ClearingId }
   /** The item, a torch, leaves the game (Law 26.6.2). */
   | { type: 'clearingScorched'; seat: Seat; at: ClearingId; item: string }
@@ -164,6 +167,7 @@ type Redacted =
   | 'pileShuffled'
   | 'handShown'
   | 'ruinsFilled'
+  | 'ruinSeen'
   | 'faction';
 /** What one viewer is told. A hidden card appears as `null`. */
 export type PublicEvent =
@@ -176,5 +180,6 @@ export type PublicEvent =
   | { type: 'marketSwapped'; seat: Seat; slot: number; gives: CardId | null; takes: CardId | null }
   | { type: 'handShown'; seat: Seat; to: Seat; count: number; cards: CardId[] | null }
   | { type: 'ruinsFilled' }
+  | { type: 'ruinSeen'; seat: Seat; at: ClearingId; items: Item[] | null }
   /** `event` is what the faction's module lets this viewer see. */
   | { type: 'faction'; seat: Seat; faction: FactionId; event: FactionEvent };

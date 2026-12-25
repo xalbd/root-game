@@ -112,21 +112,28 @@ export function newGame(
 const itemPieces = (item: Item, count: number): ItemPiece[] =>
   Array.from({ length: count }, (_, i) => ({ id: `${item}-${i + 1}`, item }));
 
-/** Law 5.1.7: each faction sets up in the order of the letters on their boards. */
+const SWAPPED = 'swapped';
+/**
+ * Law 5.1.7: each faction sets up in the order of the letters on their boards. Two Vagabonds have the same one, and it
+ * is random who of them is first (9.7.1).
+ */
 export const setup: FrameHandler = {
   enter(c, f) {
-    const order = setupOrder(c);
+    const letters = setupOrder(c, false).map((seat) => factionOf(c, seat).setupOrder);
+    const isTied = f.data === 0 && new Set(letters).size < letters.length;
+    const step = isTied && c.random(2) === 1 ? SWAPPED : f.step;
+    const order = setupOrder(c, step === SWAPPED);
     const seat = order[f.data as number];
     if (seat === undefined) {
       // Players have made choices, so mark where the first turn begins.
       if (order.length > 0) c.emit({ type: 'turnStarted', seat: c.s.turn.seat, number: c.s.turn.number });
       return c.pop();
     }
-    c.goto('next', (f.data as number) + 1);
+    c.goto(step, (f.data as number) + 1);
     c.push(factionOf(c, seat).setup ?? '', 'start', { seat });
   },
 };
-const setupOrder = (c: Ctx) =>
-  [...c.s.seats.keys()]
+const setupOrder = (c: Ctx, isSwapped: boolean) =>
+  (isSwapped ? [...c.s.seats.keys()].toReversed() : [...c.s.seats.keys()])
     .filter((seat) => factionOf(c, seat).setup)
     .sort((a, b) => factionOf(c, a).setupOrder.localeCompare(factionOf(c, b).setupOrder));

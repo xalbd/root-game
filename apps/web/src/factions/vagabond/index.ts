@@ -187,3 +187,16 @@ export const vagabond: FactionUi = {
   Strip: VagabondStrip,
   Details: VagabondDetails,
 };
+/** Law 9.7. The same but for the pawn. Black is the colour of the Knaves, who are never in a game with them (18.2.1). */
+export const secondVagabond: FactionUi = {
+  ...vagabond,
+  id: 'vagabond-2',
+  name: 'Second Vagabond',
+  color: 'black',
+  intro: {
+    style:
+      'You play like the Vagabond, with a character of your own. You both race for the same three quests, and each ruin hides two items.',
+    difficulty: 'Medium: no army to run, but many choices',
+  },
+  figure: { ...FIGURE, fill: '#2a2527' },
+};

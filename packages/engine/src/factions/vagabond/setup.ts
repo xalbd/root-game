@@ -1,11 +1,12 @@
 import { quests } from '../../content/quests.ts';
 import type { Ctx, FrameHandler } from '../../core/module.ts';
 import type { Seat } from '../../core/types.ts';
+import { seatOf } from '../../rules/hooks.ts';
 import { mapOf } from '../../rules/queries.ts';
 import { fillRuins } from '../../rules/ruins.ts';
-import { CHARACTERS, type Character } from './board.ts';
-import { DECK, drawQuest, OPEN_QUESTS } from './quests.ts';
-import { characterOf, record } from './state.ts';
+import { CHARACTERS, type Character, VAGABONDS } from './board.ts';
+import { DECK, drawQuest, OPEN, OPEN_QUESTS, questsIn } from './quests.ts';
+import { characterOf, record, rivalOf } from './state.ts';
 
 /** Law 9.3. */
 export const setup: FrameHandler = {
@@ -37,24 +38,33 @@ export const setup: FrameHandler = {
     if (o.to?.at !== 'forest') throw new Error(`${o.id} is not a forest`);
     c.pop();
     c.emit({ type: 'pawnPlaced', seat, at: o.to });
-    c.emit({ type: 'pileFilled', seat, pile: DECK, cards: c.shuffle(quests.map((q) => q.id)) });
-    for (let i = 0; i < OPEN_QUESTS; i++) drawQuest(c, seat);
-    fillRuins(c); // 9.3.4
+    const rival = rivalOf(c, seat);
+    if (rival !== undefined && questsIn(c, rival, OPEN).length > 0) {
+      record(c, seat, { type: 'questsShared', with: rival }); // 9.7.2
+    } else {
+      c.emit({ type: 'pileFilled', seat, pile: DECK, cards: c.shuffle(quests.map((q) => q.id)) });
+      for (let i = 0; i < OPEN_QUESTS; i++) drawQuest(c, seat);
+    }
+    fillRuins(c, rival === undefined ? 1 : 2); // 9.3.4, 9.7.1
     takeStartingItems(c, seat);
   },
 };
 
 function askForCharacter(c: Ctx, seat: Seat) {
+  const rival = rivalOf(c, seat);
+  const taken = rival === undefined ? null : characterOf(c, rival);
   c.ask({
     seat,
     kind: 'vagabond.character',
     lawRef: '9.3.1',
     prompt: 'Choose your character. It decides your starting items and your special action.',
-    options: Object.entries(CHARACTERS).map(([id, { name, items, brief }]) => ({
-      id,
-      action: 'chooseCharacter',
-      label: `${name} (${brief}): ${items.join(', ')}`,
-    })),
+    options: Object.entries(CHARACTERS)
+      .filter(([id]) => id !== taken)
+      .map(([id, { name, items, brief }]) => ({
+        id,
+        action: 'chooseCharacter',
+        label: `${name} (${brief}): ${items.join(', ')}`,
+      })),
     unavailable: [],
   });
 }
@@ -64,8 +74,9 @@ function takeStartingItems(c: Ctx, seat: Seat) {
   const character = characterOf(c, seat);
   if (!character) throw new Error('no character has been chosen');
   const { items } = CHARACTERS[character];
+  const start = seatOf(c, seat).faction === VAGABONDS[0] ? 'start' : 'start2';
   for (const [i, item] of items.entries()) {
-    const piece = { id: items.indexOf(item) === i ? `start-${item}` : `start-${item}-2`, item };
+    const piece = { id: items.indexOf(item) === i ? `${start}-${item}` : `${start}-${item}-2`, item };
     c.emit({ type: 'itemMoved', item: piece, from: { zone: 'box' }, to: { zone: 'seat', seat } });
   }
 }

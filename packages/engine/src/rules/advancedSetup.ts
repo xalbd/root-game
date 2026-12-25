@@ -101,12 +101,21 @@ function dealDraft(c: Ctx): DraftCard[] {
   const { militants, insurgents } = draftable(c.rules, advanced?.from ?? [], factions.length, hirelings);
   const [first, ...others] = c.shuffle(militants);
   const dealt = [...(first ? [first] : []), ...c.shuffle([...others, ...insurgents])];
-  const pool = dealt.slice(0, factions.length + 1);
+  const drawn = dealt.slice(0, factions.length + 1);
+  // One Vagabond alone is the first.
+  const pool = drawn.map((id) => {
+    const first = c.rules.factions[id]?.secondOf;
+    return first && !drawn.includes(first) ? first : id;
+  });
+  const taken = new Set<string>();
   return pool.map((faction, i): DraftCard => {
     const { dealtBeside: beside, isMilitant } = c.rules.factions[faction] ?? {};
+    // Both Vagabonds get theirs from the same cards (19.8.2.3).
+    const cards = beside && c.shuffle(beside.of.filter((x) => !taken.has(x))).slice(0, beside.count);
+    for (const card of cards ?? []) taken.add(card);
     return {
       faction,
-      ...(beside && { beside: c.shuffle(beside.of).slice(0, beside.count) }),
+      ...(cards && { beside: cards }),
       ...(i === pool.length - 1 && !isMilitant && { isLocked: true }),
     };
   });

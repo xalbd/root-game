@@ -41,6 +41,8 @@ export interface ClearingView {
   /** Building slots, including those that are taken. */
   slots: number;
   ruin: boolean;
+  /** What the viewer has seen under the ruin. Nobody else is told. */
+  underRuin?: Item[];
   ruler: Seat | null;
 }
 
