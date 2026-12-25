@@ -31,6 +31,6 @@ before writing a faction, card effect or trigger. It has a table of which rule u
   part of the engine.
 - `test/bots.test.ts` plays random games and checks after every step that nothing is lost, leaked or stuck. Add every new
   faction to the `bots….test.ts` of its expansion, together with the real ones. One file runs on one core, so keep each
-  under two minutes: GitHub stops after 15.
-  Name it `bots…` or `computer…`, so that `vitest.config.ts` deals it out among the three jobs. The made-up `rogue` is a Vagabond too, so never seat both.
+  under two minutes: GitHub stops after 15. Name it `bots…` or `computer…`, so that `vitest.config.ts` deals it out
+  among the three jobs. The made-up `rogue` is a Vagabond too, so never seat both.
 - For a risky rule, break the code and see a test fail.
