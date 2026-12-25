@@ -90,6 +90,23 @@ test('several things at once', () => {
   expect(where('clearing:c1', 3)).toBe('Click 3 clearings on the map.');
 });
 
+test('banished warriors are somebody else’s, who are sent away (Law 17.6.1.1)', () => {
+  const game = realGame();
+  const options = ['c5', 'c9'].map((clearing) => ({
+    id: clearing,
+    action: 'sendAway',
+    label: 'Send them there',
+    subject: { type: 'warrior' as const, seat: 1 },
+    from: { at: 'clearing' as const, clearing: 'c1' },
+    to: { at: 'clearing' as const, clearing },
+  }));
+  const names = namesFor(game);
+  const d = { ...decisionOf(game), kind: 'battle.banish', options, unavailable: [] };
+  expect(whereToClick(d, viewFor(game.state, 0), names)).toBe(
+    `To send ${names.seat(1)}'s warriors away from ${names.shortClearing('c1')}, click a clearing with a violet edge.`,
+  );
+});
+
 test('a question about players is answered on their faction boards', () => {
   const game = realGame();
   const view = viewFor(game.state, 0);

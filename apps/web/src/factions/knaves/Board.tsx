@@ -104,7 +104,7 @@ function Stash({ seat }: { seat: SeatView }) {
       <Heading part="stash" className="text-sm leading-5">
         Stash
       </Heading>
-      <ScrollList className="relative -mx-1 flex flex-1 flex-wrap content-start gap-1 px-1.5 py-1">
+      <ScrollList className="relative -mx-1 flex flex-1 flex-wrap content-start gap-x-1 gap-y-0.5 px-1.5 py-0.5">
         {items.map((held) => (
           <li key={held.id}>
             <BoardItem seat={seat.seat} held={held} className="size-8" />
@@ -124,8 +124,9 @@ function Mock({ seat, others }: Pick<PanelProps, 'seat' | 'others'>) {
       <Heading part="mock" className="text-sm leading-5">
         Mock the Powerful
       </Heading>
-      <dl className="grid grid-cols-[1fr_auto] items-center gap-x-1">
-        <dt className="flex h-6 items-center gap-1">
+      <dl className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-1">
+        {/* Of up to three players on one line, of more on two. */}
+        <dt className="flex min-h-6 flex-wrap items-center gap-x-1 @max-[60rem]:gap-x-0.5">
           Prisoners
           {prisoners.length === 0 && <span className="text-muted">none</span>}
           {prisoners.map(({ seat: who, count: n }) => {
@@ -136,7 +137,7 @@ function Mock({ seat, others }: Pick<PanelProps, 'seat' | 'others'>) {
                 title={`${n} of ${other?.name}`}
                 className="flex items-center text-sm font-bold tabular-nums"
               >
-                <PlayerMark faction={other?.faction ?? ''} className="size-4.5" />
+                <PlayerMark faction={other?.faction ?? ''} className="size-4.5 @max-[60rem]:size-3.5" />
                 <span className="sr-only">{other?.name}: </span>
                 {n}
               </span>

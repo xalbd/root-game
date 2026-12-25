@@ -156,8 +156,14 @@ export function whereToClick(d: Decision, view: PlayerView, names: Names): strin
   }
   const from = [...new Set(options.map((o) => o.from?.at === 'clearing' && o.from.clearing))];
   const isMove = options.every((o) => o.subject?.type === 'warrior' && o.to?.at === 'clearing');
-  if (isMove && from.length === 1 && from[0])
-    return `To move from ${names.shortClearing(from[0])}, click a clearing with a violet edge.`;
+  if (from.length === 1 && from[0]) {
+    // Banished warriors all go to one place, and are somebody else's (Law 17.6.1.1).
+    if (only?.subject?.type === 'warrior' && options.every((o) => o.action === 'sendAway')) {
+      const places = new Set(options.map((o) => o.to?.at));
+      return `To send ${names.seat(only.subject.seat)}'s warriors away from ${names.shortClearing(from[0])}, click a ${[...places].sort().join(' or ')} with a violet edge.`;
+    }
+    if (isMove) return `To move from ${names.shortClearing(from[0])}, click a clearing with a violet edge.`;
+  }
   // Such as where a prisoner is taken, or where the Thief gets away to.
   if (from.length === 1 && from[0] && options.every((o) => o.to?.at === 'forest')) {
     const [what = '', other] = new Set(options.map((o) => o.label));

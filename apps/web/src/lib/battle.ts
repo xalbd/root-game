@@ -4,7 +4,17 @@ import { positionsIn } from './replay.ts';
 
 /** The parts of a battle in the order of Law 4.3, as the players know them. */
 export const STEPS = ['Ambush', 'Dice', 'Effects', 'Hits'] as const;
-const STEP_OF: Record<string, number> = { beforeRoll: 1, roll: 1, afterRoll: 2, count: 2, hits: 3, end: 3 };
+const STEP_OF: Record<string, number> = {
+  beforeRoll: 1,
+  strike: 1,
+  afterStrike: 1,
+  roll: 1,
+  afterRoll: 2,
+  count: 2,
+  hits: 3,
+  banish: 3,
+  end: 3,
+};
 export const stepOf = ({ stage }: BattleView): number => STEP_OF[stage] ?? 0;
 
 /** The last battle, from the log. */
