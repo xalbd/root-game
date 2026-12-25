@@ -190,7 +190,7 @@ function Side({
   return (
     <div data-side="" className="grid justify-items-center text-xs leading-tight">
       <PlayerMark faction={names.faction(seat)} className="size-8" />
-      <strong className="mt-0.5 max-w-full truncate text-sm font-semibold">
+      <strong className="mt-0.5 line-clamp-2 max-w-full text-center text-sm leading-4 font-semibold wrap-anywhere">
         {names.seat(seat)}
         {seat === view.you && ' (you)'}
       </strong>
