@@ -192,6 +192,7 @@ export const secondVagabond: FactionUi = {
   ...vagabond,
   id: 'vagabond-2',
   name: 'Second Vagabond',
+  nameWithVariant: 'Vagabond',
   color: 'black',
   intro: {
     style:
