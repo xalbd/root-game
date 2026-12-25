@@ -23,7 +23,7 @@ export function boardColor({ faction }: { faction: FactionId }) {
     ...(hasBack
       ? {
           backgroundImage: `linear-gradient(${veil} 0 0), url("${backArt(faction)}")`,
-          backgroundSize: 'auto, 40rem',
+          backgroundSize: 'auto, 80rem',
         }
       : motif && { backgroundImage: pattern(motif) }),
   };

@@ -33,4 +33,4 @@ is about things for sale and doesn't mention apps.
 The faction figures come from [LederCards/rules](https://github.com/LederCards/rules), `public/inicon`. They are traced, so that
 they stay sharp at any size: `FIGURE` in `src/factions/<id>/icons.ts`.
 
-Converted to WebP, otherwise unchanged. The strips in `boards` are cut to size. `src/lib/art.test.ts` checks that nothing is missing.
+Converted to WebP, otherwise unchanged. The strips in `boards` are cut to size, and the pictures ending in `-back` have their mirror image beside them, so that they repeat without a seam. `src/lib/art.test.ts` checks that nothing is missing.
