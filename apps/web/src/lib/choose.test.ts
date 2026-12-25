@@ -395,3 +395,33 @@ test('what a choice sets off is said before it is made', () => {
   expect(stage).toMatchObject({ at: 'confirm' });
   expect(warningFor(undefined)(d.options[0] as Option)).toBe(consequences[0]);
 });
+
+test('the last card in hand is not spent on a path before it was named', () => {
+  const path = (name: string, held: string): Option => ({
+    id: `${name}:${held}`,
+    action: 'openPath',
+    label: 'Open the path',
+    subject: { type: 'path', path: name },
+    card: held,
+    points: 1,
+  });
+  const asked = (...held: string[]): Decision => ({
+    ...turn,
+    options: [
+      ...held.flatMap((x) => [path('c1-c2', x), path('c3-c4', x)]),
+      { id: 'end', action: 'end', label: 'End turn' },
+    ],
+  });
+  const onPath = pick({ subject: 'path:c1-c2' });
+  const last = play(asked('sappers-bird-1'), pick({ action: 'openPath' }), onPath);
+  expect(last.chosen).toBeUndefined();
+  expect(last.stage).toMatchObject({ at: 'confirm', option: { card: 'sappers-bird-1' } });
+  // Picked by hand, it has been seen.
+  const two = play(
+    asked('sappers-bird-1', 'anvil-fox-1'),
+    pick({ action: 'openPath' }),
+    onPath,
+    card('anvil-fox-1'),
+  );
+  expect(two.chosen).toEqual({ optionId: 'c1-c2:anvil-fox-1' });
+});

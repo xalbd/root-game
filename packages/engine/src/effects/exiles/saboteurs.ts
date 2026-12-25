@@ -18,7 +18,7 @@ export const saboteurs: EffectModule = {
               (card): Option => ({
                 id: card,
                 action: 'use',
-                label: `Discard ${getCard(card).name}`,
+                label: `Discard ${getCard(card).name} of`,
                 subject: { type: 'card', card },
                 from: { at: 'play', seat: target },
                 to: { at: 'discard' },

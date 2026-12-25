@@ -72,7 +72,7 @@ export const hundreds: FactionUi = {
   abilities: (summary) => {
     const { mood } = summary as HundredsSummary;
     return [
-      { name: MOODS[mood].name, text: MOOD_WORDS[mood].short },
+      { name: MOODS[mood].name, text: MOOD_WORDS[mood].short, isOnStrip: true },
       { name: 'Looters', text: 'Can battle for a crafted item' },
     ];
   },

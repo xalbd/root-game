@@ -1,4 +1,15 @@
-import type { ClearingId, Decision, Intent, Json, Option, Param, Place, Seat, Subject } from '@root/engine';
+import {
+  type ClearingId,
+  type Decision,
+  findCard,
+  type Intent,
+  type Json,
+  type Option,
+  type Param,
+  type Place,
+  type Seat,
+  type Subject,
+} from '@root/engine';
 
 /*
  * The one place where what the player does with their hands becomes a choice the engine offered.
@@ -359,6 +370,11 @@ const usesCard = (o: Option) =>
   (o.card !== undefined && o.from?.at !== 'pile') ||
   (o.spends?.length ?? 0) > 0 ||
   (o.subject?.type === 'card' && o.from?.at === 'hand');
+/** The last card in hand, which nobody picked and the button doesn't name. */
+const losesUnnamedCard = (o: Option) => {
+  const card = usesCard(o) && o.card !== undefined && !o.action.startsWith('use:') && findCard(o.card);
+  return card ? !o.label.includes(card.name) : false;
+};
 
 /** Apply a gesture. When it completes a choice, `chosen` is what to send. */
 export function perform(
@@ -406,6 +422,7 @@ export function perform(
     const isPlaced = o.subject?.type === 'piece' && o.from?.at === 'supply' && all.subject && all.to;
     const isAsked = all.action !== undefined || alike.length === d.options.length;
     if (!isAsked && !isMove && !isPlaced && !mainQuestion(d)?.main.includes(o)) return false;
+    if (all.card === undefined && losesUnnamedCard(o)) return false;
     return FACETS.every((f) => f === 'action' || f === 'id' || all[f] !== undefined || !varies(alike, f));
   };
 

@@ -183,7 +183,7 @@ function Abilities({
 }: Pick<SeatProps, 'seat' | 'settingUp'> & { isExpanded: boolean }) {
   const { abilities, more } = factionUi(seat.faction);
   const lines = [
-    ...(abilities?.(seat.summary, settingUp) ?? []),
+    ...(abilities?.(seat.summary, settingUp) ?? []).filter((x) => !x.isOnStrip),
     ...(isExpanded ? (more?.(seat.summary) ?? []) : []),
   ];
   if (lines.length === 0) return null;
