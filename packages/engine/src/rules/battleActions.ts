@@ -2,7 +2,9 @@ import type { Option } from '../core/decisions.ts';
 import type { Battle, Ctx, Self } from '../core/module.ts';
 import type { Json, Seat } from '../core/types.ts';
 import { own, ownOptions, type Usable } from './abilities.ts';
+import { isAutomaton, seatOf } from './hooks.ts';
 import { battleActionsOf, enlistable, maxRolled } from './inBattle.ts';
+import { piecesAt } from './queries.ts';
 
 type Usage = Usable & { isMust: boolean };
 type When = 'beforeRoll' | 'afterRoll';
@@ -12,20 +14,29 @@ const DEFER: Option = { id: 'defer', action: 'defer', label: 'Let the defender g
 /** Law 26.5.2. */
 const helpers = (c: Ctx, b: Battle, seat: Seat): Option[] =>
   seat === b.defender
-    ? enlistable(c, b).map(({ seat: target, label, count }) => {
-        const most = maxRolled(c, { ...b, enlisted: { seat: target, count } }, 'defender');
-        const helps = most > maxRolled(c, b, 'defender');
-        return {
-          id: `enlist:${target}`,
-          action: 'enlist',
-          label,
-          target,
-          note: helps
-            ? `they score 1 point, you roll up to ${most}`
-            : 'they score 1 point, you roll no more hits',
-        };
-      })
+    ? enlistable(c, b)
+        .filter((x) => !isAutomaton(c, seat) || isWorthIt(c, b, x.seat))
+        .map(({ seat: target, label, count }) => {
+          const most = maxRolled(c, { ...b, enlisted: { seat: target, count } }, 'defender');
+          const helps = most > maxRolled(c, b, 'defender');
+          return {
+            id: `enlist:${target}`,
+            action: 'enlist',
+            label,
+            target,
+            note: helps
+              ? `they score 1 point, you roll up to ${most}`
+              : 'they score 1 point, you roll no more hits',
+          };
+        })
     : [];
+
+/** Law of Rootbotics 7.7.6: when a bot enlists somebody. */
+function isWorthIt(c: Ctx, b: Battle, helper: Seat): boolean {
+  const most = maxRolled(c, b, 'defender');
+  const enemies = piecesAt(c, b.at, b.attacker).reduce((n, p) => n + p.count, 0);
+  return most < 3 && most < enemies && seatOf(c, b.defender).score > seatOf(c, helper).score;
+}
 
 type Choices = { options: Option[]; isMust: boolean; none?: string };
 function choicesFor(c: Ctx, b: Battle, seat: Seat, when: When): Choices {
@@ -36,7 +47,8 @@ function choicesFor(c: Ctx, b: Battle, seat: Seat, when: When): Choices {
   );
   return {
     options: [...own.flatMap(ownOptions), ...(when === 'beforeRoll' ? helpers(c, b, seat) : [])],
-    isMust: own.some((u) => u.isMust),
+    // A bot does what it can.
+    isMust: own.some((u) => u.isMust) || isAutomaton(c, seat),
     ...(none[0] && { none: none[0] }),
   };
 }

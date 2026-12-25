@@ -281,7 +281,7 @@ function forceOf(view: PlayerView, names: Names, seat: Seat, at: ClearingId, hel
 /** Why it isn't simply what was rolled. */
 function reasonsFor(
   { rolled, capped, stoppedBy, extra, ignored, from = [] }: SideRoll,
-  { strength, unarmed = 'No warriors' }: FactionUi,
+  { limit, unarmed = 'No warriors' }: FactionUi,
   defenseless: string | null,
 ): string[] {
   const named = (sign: 1 | -1) => from.reduce((n, x) => n + Math.max(0, sign * x.count), 0);
@@ -291,7 +291,7 @@ function reasonsFor(
     capped === 0 && rolled > 0 && `${stoppedBy ?? unarmed}, so no rolled hits`,
     0 < capped &&
       capped < rolled &&
-      `Rolled ${rolled}, but only ${count(capped, strength ? 'sword' : 'warrior')}`,
+      `Rolled ${rolled}, but only ${limit ? limit.only(capped) : count(capped, 'warrior')}`,
     defenseless && spoken(`+1, ${defenseless} is defenseless`),
     ...from.map((x) => `${signed(x.count)}, ${x.name}`),
     more > 0 && `+${more} extra`,

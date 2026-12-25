@@ -1,6 +1,6 @@
 import type { EffectModule } from '../../core/module.ts';
 import type { Seat } from '../../core/types.ts';
-import { askForCard, giveCard, handOf, subjectCard, takeRandomCard } from '../../kit.ts';
+import { askForCard, giveCard, hasCardsToTake, subjectCard, takeRandomCard } from '../../kit.ts';
 import { seatOptions, targetOf } from '../shared.ts';
 
 const FRAME = 'swap-meet';
@@ -37,7 +37,7 @@ export const swapMeet: EffectModule = {
       at: 'any',
       options: (g, { seat }) =>
         seatOptions(
-          [...g.s.seats.keys()].filter((x) => x !== seat && handOf(g, x).length > 0),
+          [...g.s.seats.keys()].filter((x) => x !== seat && hasCardsToTake(g, x)),
           'Swap a random card with',
         ),
       use(c, { seat }, o) {

@@ -2,7 +2,7 @@ import type { Option } from '../core/decisions.ts';
 import type { Ctx, FrameHandler, Game, Self } from '../core/module.ts';
 import type { ClearingId, HeldItem, Item, Seat } from '../core/types.ts';
 import { battleOptions, takeBattle } from '../rules/actions.ts';
-import { drawCards, takeRandomCard } from '../rules/cards.ts';
+import { drawCards, hasCardsToTake, takeRandomCard } from '../rules/cards.ts';
 import type { SettingUp } from '../rules/hirelings.ts';
 import { seatOf } from '../rules/hooks.ts';
 import { movePieces } from '../rules/pieces.ts';
@@ -12,7 +12,6 @@ import {
   clearingsAround,
   clearingsOf,
   craftedItems,
-  handOf,
   isPresent,
   mapOf,
   mayChange,
@@ -251,7 +250,7 @@ const searches = (g: Game, { seat }: Self): Option[] =>
 function robberies(g: Game, { seat }: Self): Option[] {
   const here = clearingsOf(g).filter((x) => isPresent(g, x, seat));
   const victims = [...g.s.seats.keys()].filter(
-    (x) => x !== seat && handOf(g, x).length > 0 && here.some((y) => isPresent(g, y, x)),
+    (x) => x !== seat && hasCardsToTake(g, x) && here.some((y) => isPresent(g, y, x)),
   );
   return kinds(craftedItems(g, seat).filter((x) => !x.exhausted)).flatMap(({ id, item }) =>
     victims.map(

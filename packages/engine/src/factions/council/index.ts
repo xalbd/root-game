@@ -1,6 +1,7 @@
 import type { FactionModule, Game } from '../../core/module.ts';
 import type { Seat } from '../../core/types.ts';
 import { pieceCrafters } from '../../rules/craft.ts';
+import { isAutomaton } from '../../rules/hooks.ts';
 import { assemble, birdsong } from './birdsong.ts';
 import {
   ASSEMBLY_COUNT,
@@ -79,7 +80,7 @@ export const council: FactionModule<Own, CouncilEvent> = {
     forbidsChanges,
     joinsBattle,
     forOthers,
-    onTurnStart: (g, { seat }, who) => opensPleas(g, seat, who),
+    onTurnStart: (g, { seat }, who) => (isAutomaton(g, who) ? [] : opensPleas(g, seat, who)),
     onRemoved: (g, { seat }, removal) => lossesOf(g, seat, removal),
   },
 };

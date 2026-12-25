@@ -234,7 +234,7 @@ function intoDeck(c: Ctx, seat: Seat, card: CardId) {
   c.emit({ type: 'deckShuffled', order: c.shuffle([...c.s.deck]), keepsDiscard: true });
 }
 
-function takeItem(c: Ctx, seat: Seat, name: string, printed: number) {
+export function takeItem(c: Ctx, seat: Seat, name: string, printed: number) {
   // Below what follows, so it runs after that.
   runTriggers(
     c,

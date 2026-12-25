@@ -1,4 +1,5 @@
 import { evictDurableObject, runDurableObjectAlarm, runInDurableObject } from 'cloudflare:test';
+import { OFFERED_HIRELINGS } from '@root/engine';
 import { expect, test } from 'vitest';
 import { createRoom, joinRoom, stubOf, Tab } from './helpers.ts';
 
@@ -56,6 +57,74 @@ test('a second Vagabond is the first as soon as there is no other (Law 9.7)', as
   tab.send({ type: 'removePlayer', playerId: state.players[1]?.id ?? 0 });
   const { players } = await tab.state((s) => s.players.length === 2);
   expect(players[1]?.faction).toBe('vagabond');
+});
+
+test('nobody but the server plays a Clockwork bot, and everybody can choose how (Rootbotics 3.3)', async () => {
+  const { code, tab } = await against('clockwork-marquise', 'clockwork-vagabot');
+  expect(tab.latest.players[1]).toMatchObject({ computer: true, faction: 'clockwork-marquise' });
+  const refused = async (detail: string) =>
+    expect(await tab.error()).toMatchObject({ error: 'refused', detail });
+  tab.chooseFaction('clockwork-eyrie');
+  await refused('no-such-faction');
+  tab.chooseFaction('clockwork-marquise');
+  await refused('no-such-faction');
+  // It takes the place of the other one (Rootbotics 3.2).
+  tab.chooseFaction('marquise');
+  await refused('faction-clash');
+  tab.send({ type: 'chooseSetup', advanced: { from: null } });
+  await refused('clockwork-alone');
+  tab.send({ type: 'chooseHirelings', from: OFFERED_HIRELINGS.map((x) => x.id) });
+  await refused('clockwork-alone');
+
+  const choose = (faction: string, traits: string[], character?: string) =>
+    tab.send({
+      type: 'chooseClockwork',
+      faction,
+      level: 'nightmare',
+      traits,
+      ...(character && { character }),
+    });
+  choose('marquise', []);
+  await refused('no-such-faction');
+  choose('clockwork-marquise', ['swoop']);
+  await refused('no-such-trait');
+  choose('clockwork-marquise', [], 'thief');
+  await refused('no-such-trait');
+  choose('clockwork-marquise', ['iron-will', 'blitz']);
+  choose('clockwork-vagabot', [], 'thief');
+  const { clockwork } = await tab.state((s) => Object.keys(s.clockwork ?? {}).length === 2);
+  expect(clockwork).toEqual({
+    'clockwork-marquise': { level: 'nightmare', traits: ['blitz', 'iron-will'] },
+    'clockwork-vagabot': { level: 'nightmare', traits: [], character: 'thief' },
+  });
+  await evictDurableObject(stubOf(code));
+  tab.send({ type: 'start' });
+  const { view, clockwork: saved } = await tab.state((s) => s.status === 'playing');
+  expect(saved).toEqual(clockwork);
+  const bot = view?.seats.find((s) => s.faction === 'clockwork-marquise');
+  expect(bot?.summary).toMatchObject({ level: 'nightmare', traits: ['blitz', 'iron-will'] });
+});
+
+test('a Clockwork bot replaces the bot whose faction it stands for, but never a person', async () => {
+  const { tab } = await against('marquise', 'eyrie');
+  tab.send({ type: 'addComputer', faction: 'clockwork-eyrie' });
+  const { players } = await tab.state((s) => s.players.some((p) => p.faction === 'clockwork-eyrie'));
+  expect(players.map((p) => p.faction)).toContain('marquise');
+  expect(players.map((p) => p.faction)).not.toContain('eyrie');
+  expect(players).toHaveLength(3);
+  const { faction } = players.find((p) => !p.computer) ?? {};
+  tab.send({ type: 'chooseFaction', faction: 'alliance' });
+  await tab.state((s) => s.players.some((p) => p.faction === 'alliance'));
+  expect(faction).not.toBe('alliance');
+  tab.send({ type: 'addComputer', faction: 'clockwork-alliance' });
+  expect(await tab.error()).toMatchObject({ error: 'refused', detail: 'faction-clash' });
+});
+
+test('Clockwork bots are not added to a game with hirelings', async () => {
+  const { tab } = await against('blue');
+  tab.send({ type: 'chooseHirelings', from: OFFERED_HIRELINGS.map((x) => x.id) });
+  tab.send({ type: 'addComputer', faction: 'clockwork-eyrie' });
+  expect(await tab.error()).toMatchObject({ error: 'refused', detail: 'clockwork-alone' });
 });
 
 test('a game with five factions that start in corners is refused (Law 5)', async () => {

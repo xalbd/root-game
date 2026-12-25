@@ -1,4 +1,5 @@
 import type { FactionId } from './core/types.ts';
+import { rules } from './game.ts';
 
 /** Law 5.2.1: how much each faction adds to the conflict on the map. */
 const REACH: Record<FactionId, number> = {
@@ -24,10 +25,12 @@ const SECOND_REACH: Record<FactionId, { of: FactionId; reach: number }> = {
 /** The least recommended total, by number of players. */
 const NEEDED: Record<number, number> = { 2: 17, 3: 18, 4: 21, 5: 25, 6: 28 };
 
-/** Among these factions. */
+/** Among these factions. The Laws don't say how far a Clockwork bot reaches, so it counts like the faction it stands for. */
 export function reachOf(faction: FactionId, factions: FactionId[] = []): number {
   const second = SECOND_REACH[faction];
-  return second && factions.includes(second.of) ? second.reach : (REACH[faction] ?? 0);
+  return second && factions.includes(second.of)
+    ? second.reach
+    : (REACH[rules.factions[faction]?.automaton?.standsFor ?? faction] ?? 0);
 }
 
 export function reachCheck(factions: FactionId[]): { total: number; needed: number; enough: boolean } {

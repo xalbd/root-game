@@ -16,8 +16,8 @@ import {
   subjectCard,
   useHelper,
 } from './cards.ts';
-import { absorbers, assign, losses } from './hits.ts';
-import { allSources, factionOf, first, sourcesOf } from './hooks.ts';
+import { absorbers, assign, assignAtRandom, losses } from './hits.ts';
+import { allSources, factionOf, first, isAutomaton, sourcesOf } from './hooks.ts';
 import {
   addHits,
   attackersRemain,
@@ -34,7 +34,7 @@ import {
   whatStopsRolled,
 } from './inBattle.ts';
 import { inClearing, movePieces, removePieces } from './pieces.ts';
-import { handOf, matchesClearing, suitsOf } from './queries.ts';
+import { handOf, isPresent, matchesClearing, suitsOf } from './queries.ts';
 import { runTriggers } from './triggers.ts';
 
 const data = (f: Frame) => f.data as Battle;
@@ -70,7 +70,16 @@ export const battle: FrameHandler = {
         // Its own step, because effects such as Field Hospitals resolve before this check.
         return c.goto(attackersRemain(c, b) ? 'beforeRoll' : 'end');
       case 'beforeRoll': // 4.3.2
-        return askForBattleAction(c, b, 'beforeRoll') ? undefined : c.goto('roll');
+        return askForBattleAction(c, b, 'beforeRoll') ? undefined : c.goto('strike');
+      case 'strike': {
+        const strike = first(c, attacker, (h, self) => h.hitsBeforeRoll?.(c, self, b) ?? undefined);
+        if (!strike) return c.goto('roll');
+        c.emit({ type: 'named', seat: attacker, name: strike.name });
+        b.incoming = { attacker: 0, defender: strike.count - (shield(c, b, 'defender') ? 1 : 0) };
+        return takeHits(c, b, 'afterStrike');
+      }
+      case 'afterStrike':
+        return c.goto(isPresent(c, at, defender) ? 'roll' : 'end');
       case 'roll': // 4.3.3
         roll(c, b);
         return c.goto('afterRoll');
@@ -268,7 +277,12 @@ function takeHits(c: Ctx, b: Battle, next: string) {
   const taken: Record<SideName, Record<string, number>> = { attacker: {}, defender: {} };
   let asked = false;
   for (const side of SIDES) {
-    const { fixed, choice } = assign(absorbers(c, b, side), b.incoming[side]);
+    const groups = absorbers(c, b, side);
+    if (isAutomaton(c, b[side])) {
+      taken[side] = assignAtRandom(c, groups, b.incoming[side]);
+      continue;
+    }
+    const { fixed, choice } = assign(groups, b.incoming[side]);
     taken[side] = { ...fixed, ...b.chosen[side] };
     if (!choice || b.chosen[side]) continue;
     asked = true;

@@ -2,8 +2,9 @@ import { getCard } from '../content/index.ts';
 import type { Option, Place } from '../core/decisions.ts';
 import type { Ctx, FrameHandler, Game } from '../core/module.ts';
 import type { CardId, CardSuit, Json, Seat, Zone } from '../core/types.ts';
-import { factionOf, first } from './hooks.ts';
+import { factionOf, first, isAutomaton } from './hooks.ts';
 import { handOf, isOfSuit, wildBy } from './queries.ts';
+import { score } from './score.ts';
 
 export const HAND_LIMIT = 5;
 
@@ -20,6 +21,7 @@ export function drawInto(c: Ctx, to: Zone): CardId | null {
  */
 export function drawCards(c: Ctx, seat: Seat, count = 1, to: Zone = { zone: 'hand', seat }) {
   if (count <= 0) return;
+  if (to.zone === 'hand' && isAutomaton(c, to.seat)) return insteadOfCards(c, to.seat);
   const other =
     to.zone === 'hand' && first(c, seat, (h, self) => h.insteadOfDrawing?.(c, self, count) ?? undefined);
   if (other) return c.push(other.kind, other.step, other.data);
@@ -133,13 +135,28 @@ export function helperNote(g: Game, seat: Seat, card: CardId, suits: readonly Ca
 export const consequence = (notes: string[]): Pick<Option, 'consequences'> =>
   notes.length > 0 ? { consequences: notes } : {};
 
+/** Rootbotics 2.8.1: a bot has no hand, so it scores a point whenever it would get cards. */
+const insteadOfCards = (c: Ctx, seat: Seat) =>
+  score(c, [{ seat, points: 1, reason: 'cards they have no hand for' }]);
+
 /** From one hand to another, or into a pile. Only giver and receiver see it, unless the pile is open. */
 export function giveCard(c: Ctx, from: Seat, card: CardId, to: Zone) {
+  if (to.zone === 'hand' && isAutomaton(c, to.seat)) {
+    discard(c, from, card);
+    return insteadOfCards(c, to.seat);
+  }
   c.emit({ type: 'cardMoved', card, from: { zone: 'hand', seat: from }, to });
 }
 
+/** Whether someone could take a card from this player. From a bot they draw one instead (Rootbotics 2.8.1). */
+export const hasCardsToTake = (g: Game, seat: Seat): boolean =>
+  isAutomaton(g, seat) || handOf(g, seat).length > 0;
 /** Law 21.22. Does nothing if the hand is empty. */
 export function takeRandomCard(c: Ctx, from: Seat, to: Zone): CardId | null {
+  if (isAutomaton(c, from)) {
+    if (to.zone === 'hand') drawCards(c, to.seat);
+    return null;
+  }
   const hand = handOf(c, from);
   if (hand.length === 0) return null;
   const card = hand[c.random(hand.length)] as CardId;

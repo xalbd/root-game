@@ -23,6 +23,9 @@ const REFUSED: Record<string, string> = {
   'corners-taken':
     'The map has four corners, so at most four of the factions can be ones that start in a corner.',
   'faction-clash': "That faction can't be in the same game as one that is already chosen.",
+  'clockwork-alone':
+    'Clockwork bots play without hirelings and without the advanced setup. Take one or the other out.',
+  'no-such-trait': "That bot can't play like that.",
   'faction-missing': 'Everyone has to choose a faction before the game can start.',
   'no-such-faction': "That faction can't be played yet.",
   'factions-drafted': 'In this game the factions are drafted after the start, one player after another.',

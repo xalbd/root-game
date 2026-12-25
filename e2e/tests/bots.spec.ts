@@ -34,6 +34,46 @@ test('one person plays against bots, who move by themselves until it is their tu
   await change([ann], () => choose(ann));
 });
 
+test('Clockwork bots take the place of others, play as chosen, and show what they do', async ({ meet }) => {
+  const ann = await meet('Ann');
+  await ann.open('/');
+  await ann.button('Play against bots').click();
+  await ann.button('Choose Clockwork bots').click();
+  const sheet = ann.page.getByRole('dialog', { name: 'Clockwork bots' });
+  await expect(sheet.getByText('Not together with')).toContainText('Marquise de Cat');
+  await expect(sheet.getByRole('button', { name: 'Add the Mechanical Marquise' })).toHaveCount(0);
+  for (const name of ['Electric Eyrie', 'Automated Alliance', 'Vagabot'])
+    await sheet.getByRole('button', { name: `Add the ${name}` }).click();
+  const eyrie = sheet.getByRole('listitem', { name: 'Electric Eyrie' });
+  await eyrie.getByRole('button', { name: 'Nightmare' }).click();
+  await expect(eyrie.getByRole('button', { name: 'Nightmare' })).toHaveAttribute('aria-pressed', 'true');
+  await eyrie.getByRole('checkbox', { name: 'Swoop' }).click();
+  await expect(eyrie.getByRole('checkbox', { name: 'Swoop' })).toBeChecked();
+  const vagabot = sheet.getByRole('listitem', { name: 'Vagabot' });
+  await vagabot.getByRole('checkbox', { name: 'Tinker' }).click();
+  await expect(vagabot.getByRole('checkbox', { name: 'Tinker' })).toBeChecked();
+  await sheet.getByRole('button', { name: 'Close' }).click();
+  await expect(ann.page.getByRole('heading', { name: 'Players (4 of 6)' })).toBeVisible();
+  await ann.button('Change hirelings').click();
+  await expect(ann.page.getByText('Clockwork bots play only without hirelings.')).toBeVisible();
+  await ann.page.keyboard.press('Escape');
+  await ann.button('Start the game').click();
+  await expect.poll(() => ann.mustDecide(), { timeout: 90_000 }).toBe(true);
+  const others = ann.page.getByRole('list', { name: 'The other players' });
+  await expect(others).toContainText('No hand, no ambushes');
+  await expect(others).toContainText('Swoop');
+  // Its character is dealt when its turn to set up comes.
+  await expect
+    .poll(
+      async () => {
+        if (await ann.mustDecide()) await change([ann], () => choose(ann));
+        return others.textContent();
+      },
+      { timeout: 90_000 },
+    )
+    .toContain('Tinker');
+});
+
 test('a second Vagabond joins the first (Law 9.7)', async ({ meet }) => {
   const ann = await meet('Ann');
   await createRoom(ann);
@@ -58,7 +98,8 @@ test('factions are drafted, set up at homelands, and three of five cards kept (L
   await sheet.getByRole('button', { name: 'Play with: Advanced setup with a draft' }).click();
   await expect(sheet.getByText("This game's setup")).toBeVisible();
   // One takes the place of the other (Law 18.2.1).
-  await sheet.getByRole('checkbox', { name: 'Knaves of the Deepwood' }).check();
+  // Ticked once the server agrees, so not `check`, which looks at once.
+  await sheet.getByRole('checkbox', { name: 'Knaves of the Deepwood' }).click();
   await expect(sheet.getByRole('checkbox', { name: 'Vagabond', exact: true })).not.toBeChecked();
   await sheet.getByRole('button', { name: 'Close' }).click();
   for (const bots of [1, 2]) {

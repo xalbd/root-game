@@ -1,5 +1,5 @@
 import type { EffectModule } from '../core/module.ts';
-import { enemyPlayersOf, handOf, score, takeRandomCard } from '../kit.ts';
+import { enemyPlayersOf, hasCardsToTake, score, takeRandomCard } from '../kit.ts';
 import { seatOptions, targetOf } from './shared.ts';
 
 export const standAndDeliver: EffectModule = {
@@ -10,7 +10,7 @@ export const standAndDeliver: EffectModule = {
       at: 'any',
       options: (g, { seat }) =>
         seatOptions(
-          enemyPlayersOf(g, seat).filter((x) => handOf(g, x).length > 0),
+          enemyPlayersOf(g, seat).filter((x) => hasCardsToTake(g, x)),
           'Take a random card from',
         ),
       use(c, { seat }, o) {

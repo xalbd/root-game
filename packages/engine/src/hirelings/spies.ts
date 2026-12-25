@@ -1,7 +1,7 @@
 import type { FrameHandler, Game } from '../core/module.ts';
 import type { ClearingId, Seat } from '../core/types.ts';
 import { battleOptions } from '../rules/actions.ts';
-import { takeRandomCard } from '../rules/cards.ts';
+import { hasCardsToTake, takeRandomCard } from '../rules/cards.ts';
 import { placeAmong, type SettingUp } from '../rules/hirelings.ts';
 import { inClearing } from '../rules/pieces.ts';
 import {
@@ -9,7 +9,6 @@ import {
   controllerIn,
   enemiesOf,
   enemyPlayersOf,
-  handOf,
   isPresent,
   piecesAt,
   sameSuit,
@@ -43,7 +42,7 @@ const setup: FrameHandler = {
 };
 
 const robbed = (g: Game, seat: Seat, at: ClearingId) =>
-  enemyPlayersOf(g, seat).filter((x) => isPresent(g, at, x) && handOf(g, x).length > 0);
+  enemyPlayersOf(g, seat).filter((x) => isPresent(g, at, x) && hasCardsToTake(g, x));
 const act: FrameHandler = {
   enter(c, f) {
     const { seat } = dataOf<{ seat: Seat }>(f);

@@ -1,4 +1,10 @@
-import { getHirelingCard, HIRELING_COUNT, type HirelingId, OFFERED_HIRELINGS } from '@root/engine';
+import {
+  getHirelingCard,
+  HIRELING_COUNT,
+  type HirelingId,
+  isBotTable,
+  OFFERED_HIRELINGS,
+} from '@root/engine';
 import type { RoomState } from '@root/protocol';
 import { factionUi } from '../factions/index.ts';
 import { cardArt, hirelingCard } from '../lib/art.ts';
@@ -46,7 +52,8 @@ function Hirelings({ room }: { room: RoomState }) {
   const { status, busy } = useRoom();
   const from = chosenIn(room);
   const isOn = from.length > 0;
-  const off = room.you === null || busy || status !== 'live';
+  const hasClockwork = isBotTable(room.players.flatMap((p) => p.faction ?? []));
+  const off = room.you === null || busy || status !== 'live' || hasClockwork;
   const choose = (cards: HirelingId[]) => send({ type: 'chooseHirelings', from: cards });
   return (
     <ChoiceSheet id={ID} title="Hirelings">
@@ -58,6 +65,9 @@ function Hirelings({ room }: { room: RoomState }) {
         With three players one of them shows its weaker side, with four players two do, and with more all
         three. <LawRef rule="19.6.2" />
       </p>
+      {hasClockwork && (
+        <p className="mt-2 text-sm font-medium">Clockwork bots play only without hirelings.</p>
+      )}
       <fieldset aria-label="Play with hirelings" className="mt-3 flex items-center gap-2">
         <span className="text-sm font-medium">Play with hirelings:</span>
         {[false, true].map((on) => (

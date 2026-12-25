@@ -403,3 +403,14 @@ export const testHirelings = (tables: [string[], string[]][]) =>
 const hirelingNames = new RegExp(
   `^(hirelings|${HIRELINGS.flatMap((c) => [c.front.id, c.demoted.id]).join('|')})\\.`,
 );
+
+/** The same for people who play against Clockwork bots, which decide for themselves. */
+export const testClockwork = (tables: string[][]) =>
+  test.each(tables.map((table) => [table]))(
+    'every kind of choice can be made on the table by whoever plays with %s',
+    (factions) => {
+      const isAsked = (d: Decision) => d.kind !== 'clockwork.act';
+      expect(playAndFind(factions, 1, { isAsked, steps: 900 })).toBeGreaterThan(35);
+    },
+    300_000,
+  );

@@ -1,4 +1,13 @@
-import type { FactionId, HirelingId, Json, LandmarkId, PlayerView, PublicEvent, Seat } from '@root/engine';
+import type {
+  BotChoice,
+  FactionId,
+  HirelingId,
+  Json,
+  LandmarkId,
+  PlayerView,
+  PublicEvent,
+  Seat,
+} from '@root/engine';
 import { z } from 'zod';
 
 /*
@@ -63,6 +72,15 @@ export const clientMessage = z.discriminatedUnion('type', [
     type: z.literal('chooseSetup'),
     advanced: z.object({ from: z.array(z.string().max(40)).max(40).nullable() }).nullable(),
   }),
+  /** How a Clockwork bot plays (Law of Rootbotics 3.3), whether or not it is in the game yet. */
+  z.object({
+    type: z.literal('chooseClockwork'),
+    faction: z.string().max(40),
+    level: z.enum(['easy', 'default', 'challenging', 'nightmare']),
+    traits: z.array(z.string().max(40)).max(10),
+    /** Only for the Vagabot. Without one, chance decides. */
+    character: z.string().max(40).optional(),
+  }),
   /** Before the start only: a computer player, with a faction that nobody has, or null in a draft. */
   z.object({ type: z.literal('addComputer'), faction: z.string().max(40).nullable() }),
   /** Before the start only: yourself, a computer player, or a player who isn't connected. */
@@ -121,6 +139,8 @@ export interface RoomState {
   hirelings?: HirelingId[];
   /** The advanced setup (Law 19). `from` are the factions that can be drafted, or null if they were chosen here. */
   advanced?: { from: FactionId[] | null };
+  /** How the Clockwork bots play. One that isn't listed plays as its board says. */
+  clockwork?: Record<FactionId, BotChoice>;
   /** How many landmarks are dealt, and out of which. Without this, none. */
   landmarks?: { count: 0 | 1 | 2; from: LandmarkId[] };
   /** Your player id, or null for a spectator. */

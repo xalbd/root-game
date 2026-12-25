@@ -11,6 +11,7 @@ export {
   drawCards,
   drawInto,
   giveCard,
+  hasCardsToTake,
   showHand,
   spend,
   subjectCard,

@@ -18,7 +18,7 @@ import type {
   Seat,
   Suit,
 } from '../core/types.ts';
-import { allSources, factionOf, first, partiesOf, seatOf, some, sourcesOf } from './hooks.ts';
+import { allSources, factionOf, first, isAutomaton, partiesOf, seatOf, some, sourcesOf } from './hooks.ts';
 
 export { partiesOf };
 
@@ -79,6 +79,7 @@ export function adjacentTo(g: Game, clearing: ClearingId, who?: Seat): ClearingI
   const next = linkedTo(paths, clearing);
   if (who !== undefined && isLeaping(g, who)) next.push(...sameSuit(g, clearing));
   if (who !== undefined) next.push(...linkedByCrafters(g, who, clearing));
+  if (who !== undefined && isAutomaton(g, who)) next.push(...throughClosed(g, clearing));
   if (own && who !== undefined && own.nextTo(g, who).includes(clearing)) next.push(own.id);
   if (who === undefined || !hasRivers(g, who)) return [...new Set(next)];
   return [...new Set([...next, ...linkedTo(rivers, clearing)])];
@@ -113,6 +114,11 @@ function linkedByCrafters(g: Game, who: Seat, clearing: ClearingId): ClearingId[
     .flatMap((x) => x.at ?? []);
   return linked.includes(clearing) ? linked.filter((at) => at !== clearing) : [];
 }
+/** Rootbotics 12.2.1: bots walk along closed paths. Those of the Marsh are flooded instead. */
+const throughClosed = (g: Game, clearing: ClearingId): ClearingId[] => {
+  const { closed = [], bends } = mapOf(g);
+  return bends ? [] : linkedTo(closed, clearing);
+};
 /** Whether rivers are paths for this seat now. */
 export const hasRivers = (g: Game, who: Seat): boolean =>
   allSources(g).some(({ hooks, self }) => hooks.makesRiversPaths?.(g, self, who));
@@ -256,7 +262,12 @@ export const craftedItems = (g: Game, seat: Seat): HeldItem[] =>
 export function openSlots(g: Game, clearing: ClearingId): number {
   if (!isOnMap(g, clearing)) return 0;
   const { buildings, ruin } = at(g, clearing);
-  return getClearing(mapOf(g), clearing).slots - buildings.length - (ruin ? 1 : 0);
+  const covered = g.s.seats.reduce(
+    (n, x, seat) =>
+      n + (g.rules.factions[x.faction]?.hooks?.coversSlots?.(g, { seat, card: null }, clearing) ?? 0),
+    0,
+  );
+  return getClearing(mapOf(g), clearing).slots - buildings.length - (ruin ? 1 : 0) - covered;
 }
 
 /** Law 21.8: everyone but yourself and your partner in a coalition. A hireling stands with its controller (22.3.2). */

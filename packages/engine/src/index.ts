@@ -15,10 +15,12 @@ export {
 } from './content/hirelings.ts';
 export { allCards, DECKS, findCard, getCard, getDeck, getMap, MAPS } from './content/index.ts';
 export { FORGE_ITEMS, getLandmark, LANDMARKS, type LandmarkInfo } from './content/landmarks.ts';
+export { markersOf } from './content/priority.ts';
 export { findQuest, quests } from './content/quests.ts';
 export { mapFor } from './content/terrain.ts';
+export type * from './core/automaton.ts';
 export type * from './core/decisions.ts';
-export { nameFactions, namePlayers } from './core/decisions.ts';
+export { nameClearings, nameFactions, namePlayers } from './core/decisions.ts';
 export type * from './core/events.ts';
 export { evolve } from './core/evolve.ts';
 export { controllerOf, isHireling } from './core/hirelings.ts';
@@ -29,6 +31,12 @@ export { UNDRAFTED } from './core/seats.ts';
 export type * from './core/types.ts';
 export { SYMPATHY_TRACK } from './factions/alliance/board.ts';
 export type { AllianceEvent, AllianceSummary } from './factions/alliance/index.ts';
+export type { ClockworkAllianceSummary } from './factions/clockwork/alliance.ts';
+export type { ClockworkEyrieSummary } from './factions/clockwork/eyrie.ts';
+export type { ClockworkMarquiseSummary } from './factions/clockwork/marquise.ts';
+export { ORDER } from './factions/clockwork/order.ts';
+export type { VagabotSummary } from './factions/clockwork/vagabot.ts';
+export type { VagabotEvent } from './factions/clockwork/vagabotCharacters.ts';
 export {
   type CorvidEvent,
   type CorvidSecrets,
@@ -70,7 +78,7 @@ export {
   TRACKS as HOARD_TRACKS,
   type Track as HoardTrack,
 } from './factions/hundreds/index.ts';
-export { OFFERED_FACTIONS, playsLike, SECONDS, TOY_FACTIONS } from './factions/index.ts';
+export { CLOCKWORK, OFFERED_FACTIONS, playsLike, SECONDS, TOY_FACTIONS } from './factions/index.ts';
 export {
   type KeepersEvent,
   type KeepersSummary,
@@ -110,6 +118,7 @@ export type { Character, Relationship, VagabondEvent, VagabondSummary } from './
 export {
   clashIn,
   crowdIn,
+  isBotTable,
   MAX_IN_CORNERS,
   MAX_PLAYERS,
   MIN_PLAYERS,

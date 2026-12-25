@@ -28,7 +28,7 @@ test('law 5: at most four factions that start in corners', () => {
   expect(crowdIn([...four, 'alliance', 'corvid'])).toBeNull();
   expect(crowdIn([...four, 'council'])).toEqual([...four, 'council']);
   expect(() => setUp([...four, 'council'], [1, 2, 3, 4])).toThrow('Law 5');
-  expect(Object.values(rules.factions).filter((f) => f.startsInCorner)).toHaveLength(7);
+  expect(Object.values(rules.factions).filter((f) => f.startsInCorner && !f.automaton)).toHaveLength(7);
 });
 
 test('law 25.5.1.2: with five players nothing is flooded in the Marsh, and landmarks lie there', () => {

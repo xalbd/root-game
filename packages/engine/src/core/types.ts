@@ -1,3 +1,4 @@
+import type { BotChoice } from './automaton.ts';
 import type { PendingDecision } from './decisions.ts';
 
 /** Index into `GameState.seats`, in turn order. */
@@ -151,6 +152,8 @@ export interface GameState {
     hirelings?: HirelingId[];
     /** The advanced setup (Law 19). `from` are the factions to draft from, or null if everybody has chosen before. */
     advanced?: { from: FactionId[] | null };
+    /** The difficulty and the traits of the Clockwork bots (Rootbotics 3.3), where they aren't the usual ones. */
+    clockwork?: Record<FactionId, BotChoice>;
   };
   seats: SeatState[];
   /** The setup cards that nobody has chosen yet (Law 19.8.2). Only until everyone has a faction. */

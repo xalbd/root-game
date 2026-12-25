@@ -42,7 +42,10 @@ export function crowdIn(chosen: FactionId[]): FactionId[] | null {
 }
 
 /** Which map, deck, landmarks and hirelings are on the table (Law 19.1, 19.2, 19.5, 19.6), and how it is set up. */
-export type Table = Pick<GameState['setup'], 'map' | 'deck' | 'landmarks' | 'hirelings' | 'advanced'>;
+export type Table = Pick<
+  GameState['setup'],
+  'map' | 'deck' | 'landmarks' | 'hirelings' | 'advanced' | 'clockwork'
+>;
 export const STANDARD: Table = { map: 'autumn', deck: 'base' };
 
 /** What keeps this many players from drafting these factions, or null (Law 19.8.1, 19.8.2). */
@@ -60,6 +63,10 @@ export function whyNoDraft(from: FactionId[], players: number, hirelings: Hireli
   return leftOf(militants) < 1 ? 'no-militants' : null;
 }
 
+/** The Law of Rootbotics doesn't say how bots would hire anybody or be drafted. Our ruling: neither goes with them. */
+export const isBotTable = (chosen: FactionId[]): boolean =>
+  chosen.some((id) => rules.factions[id]?.automaton);
+
 /** Law 5.1. `chosen` is in turn order. */
 export function setUp(chosen: FactionId[], seed: RngState, table: Table = STANDARD): GameState {
   if (chosen.length < MIN_PLAYERS || chosen.length > MAX_PLAYERS) {
@@ -74,6 +81,8 @@ export function setUp(chosen: FactionId[], seed: RngState, table: Table = STANDA
   const clash = clashIn(chosen);
   if (clash) throw new Error(`${clash.factions.join(' and ')} can't play together (Law ${clash.law})`);
   if (!table.advanced && crowdIn(chosen)) throw new Error('too many factions start in corners (Law 5)');
+  if (isBotTable(chosen) && (table.hirelings || table.advanced))
+    throw new Error('Clockwork bots play without hirelings and without the advanced setup');
   const setup = { ...table, factions: chosen, targetScore: 30 };
   const state = newGame(rules, setup, seed, { schema: SCHEMA, rulesVersion: RULES_VERSION });
   arrangePractice(state, TOY_FACTIONS);

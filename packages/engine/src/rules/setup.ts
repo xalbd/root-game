@@ -35,6 +35,8 @@ export interface Setup {
   hirelings?: HirelingId[];
   /** Law 19. */
   advanced?: GameState['setup']['advanced'];
+  /** Rootbotics 3.3. */
+  clockwork?: GameState['setup']['clockwork'];
 }
 
 /** Law 5.1, up to the point where players start to choose. Runs to the first decision with `begin`. */
@@ -51,8 +53,9 @@ export function newGame(
     return module;
   });
   const cards = getDeck(setup.deck).map((c) => c.id);
-  // 5.1.3: no dominance cards with two players.
-  const inPlay = cards.filter((id) => factions.length > 2 || getCard(id).kind !== 'dominance');
+  // 5.1.3: no dominance cards with two players. Bots don't count (Rootbotics 3.4).
+  const people = modules.filter((m) => !m.automaton).length;
+  const inPlay = cards.filter((id) => people > 2 || getCard(id).kind !== 'dominance');
   const [deck, afterDeck] = shuffled(seedRng(seed), inPlay);
   let rng = afterDeck;
   const terrain = dealTerrain(getMap(setup.map), factions.length, (list) => {
@@ -93,7 +96,9 @@ export function newGame(
     ...(terrain && { terrain }),
     pawns: {},
     items: Object.entries(itemSupply).flatMap(([item, count]) => itemPieces(item as Item, count)),
-    hands: factions.map(() => deck.splice(setup.advanced ? -HAND_TO_CHOOSE_FROM : -STARTING_HAND)),
+    hands: modules.map((m) =>
+      m.automaton ? [] : deck.splice(setup.advanced ? -HAND_TO_CHOOSE_FROM : -STARTING_HAND),
+    ),
     deck,
     discard: [],
     available: [],

@@ -162,6 +162,8 @@ export interface FactionUi {
   intoPile?: Record<string, { did: string; end: string }>;
   /** What the others can do with its board, by action: a name for it, and what it is good for. */
   forOthers?: Record<string, { name: string; text: string }>;
+  /** A Clockwork bot: it has no hand and crafts without crafting pieces (Rootbotics 1.1, 2.8). */
+  isBot?: true;
   /** Its hand always lies open, so everybody sees what it draws. */
   openHand?: true;
   /** What to say when warriors of any player go into, between or out of the boxes on its board. One or more in a row. */
@@ -178,6 +180,8 @@ export interface FactionUi {
   usesItems?: true;
   /** What it fights with, if it has no warriors. */
   strength?: (seat: SeatView) => string;
+  /** What then limits the hits it can roll. */
+  limit?: { by: string; only: (hits: number) => string };
   /** Why it can't roll any hits, if that isn't for want of warriors. */
   unarmed?: string;
   /** What it pays to craft, if its crafting pieces aren't used up by it. */

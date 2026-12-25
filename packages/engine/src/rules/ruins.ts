@@ -1,4 +1,4 @@
-import type { Option } from '../core/decisions.ts';
+import { clearingIn, type Option } from '../core/decisions.ts';
 import type { Ctx, FrameHandler, Game } from '../core/module.ts';
 import type { ClearingId, Item, ItemPiece, Seat } from '../core/types.ts';
 import { first, seatOf } from './hooks.ts';
@@ -71,8 +71,8 @@ export const lookUnder: FrameHandler = {
       lawRef,
       prompt:
         free.length > 0
-          ? 'You look under the ruin. Choose the item that you take. Nobody else sees the other one.'
-          : 'You look under the ruin, and can take nothing.',
+          ? `You look under the ruin in ${clearingIn(at)}. Choose the item that you take. Nobody else sees the other one.`
+          : `You look under the ruin in ${clearingIn(at)}, and can take nothing.`,
       options: [
         ...free.map(
           ({ id, item }): Option => ({

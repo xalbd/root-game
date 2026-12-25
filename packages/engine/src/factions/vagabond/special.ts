@@ -2,11 +2,17 @@ import { type Option, playerIn } from '../../core/decisions.ts';
 import type { FrameHandler, Game } from '../../core/module.ts';
 import type { Seat } from '../../core/types.ts';
 import { battleOptions, startBattle } from '../../rules/actions.ts';
-import { cardOptions, consequence, drawCards, subjectCard, takeRandomCard } from '../../rules/cards.ts';
+import {
+  cardOptions,
+  consequence,
+  drawCards,
+  hasCardsToTake,
+  subjectCard,
+  takeRandomCard,
+} from '../../rules/cards.ts';
 import { inClearing, removeAllEnemies, removePieces } from '../../rules/pieces.ts';
 import {
   enemiesOf,
-  handOf,
   isOfClearing,
   isPresent,
   isScorched,
@@ -54,7 +60,7 @@ const steal: TurnAction = {
   },
 };
 const victims = (g: Game, seat: Seat): Seat[] =>
-  othersOf(g, seat).filter((x) => isPresent(g, hereOf(g, seat), x) && handOf(g, x).length > 0);
+  othersOf(g, seat).filter((x) => isPresent(g, hereOf(g, seat), x) && hasCardsToTake(g, x));
 
 /** "Take a card from the discard pile matching your clearing." */
 const dayLabor: TurnAction = {

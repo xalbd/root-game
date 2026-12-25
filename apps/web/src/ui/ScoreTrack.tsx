@@ -35,13 +35,13 @@ export function ScoreTrack({ view, names }: { view: PlayerView; names: Names }) 
         {scoring.map((seat) => {
           const points = spaceOf(seat);
           const same = scoring.filter((s) => spaceOf(s) === points);
-          const { right, up } = pileSpot(same.indexOf(seat), same.length);
+          const { right, up, isSmall } = pileSpot(same.indexOf(seat), same.length);
           const isLast = points === view.targetScore;
           return (
             <span
               key={seat.seat}
               title={`${names.seat(seat.seat)}: ${seat.score}`}
-              className="score-marker absolute"
+              className={`score-marker absolute ${isSmall ? 'origin-bottom scale-68' : ''}`}
               style={{
                 left: `${((points + 0.5) / spaces) * 100}%`,
                 bottom: up,
@@ -60,11 +60,10 @@ export function ScoreTrack({ view, names }: { view: PlayerView; names: Names }) 
 
 /** Where the marker lies that is the nth of several on one space. Everyone's face stays in sight. */
 function pileSpot(n: number, of: number) {
-  // Five or six would reach into the clearing above, so the last ones lie beside the others, above the next space.
-  if (of > 4 && n >= PILE) return { right: 28, up: 21 + (n - PILE) * 21 };
-  return { right: (n % 2) * 3, up: -2 + n * (of > 3 ? 17 : 21) };
+  // Five or six would reach into the clearing above, so they are smaller and lie in pairs.
+  if (of > 4) return { right: n % 2 ? 9 : -9, up: -2 + Math.floor(n / 2) * 18, isSmall: true };
+  return { right: (n % 2) * 3, up: -2 + n * (of > 3 ? 17 : 21), isSmall: false };
 }
-const PILE = 3;
 
 /** The marker that lies on this space until somebody's score gets there (Law 22.1.1). */
 const HirelingMarker = ({ points }: { points: number }) => (
