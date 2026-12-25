@@ -1,9 +1,11 @@
 import type { FactionUi } from '../types.ts';
 import { UndraftedBoard } from './Board.tsx';
 
+const ID = 'undrafted';
+
 /** A player who hasn't chosen a faction yet (Law 19.8.3). */
 export const undrafted: FactionUi = {
-  id: 'undrafted',
+  id: ID,
   name: 'No faction yet',
   color: 'grey',
   figure: {
@@ -16,8 +18,12 @@ export const undrafted: FactionUi = {
   piles: {},
   sentence: () => null,
   setup: {
-    'undrafted.choose':
-      'Whatever you leave can be taken by the players after you. Point at a card to read it.',
+    'undrafted.choose': ({ seats }) =>
+      `${
+        seats.filter((s) => s.faction === ID).length > 1
+          ? 'Whatever you leave can be taken by the players after you.'
+          : 'You choose last, from what the others left.'
+      } Point at a card to read it.`,
   },
   Board: UndraftedBoard,
   onBoard: ['draft'],

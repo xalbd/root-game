@@ -55,6 +55,16 @@ test('before the first turn, whoever is first to play', () => {
   expect(setupHint(asked('eyrie.turmoil'), viewAt(1, 9, 1))).toContain('emptied');
 });
 
+test('who drafts last has nobody after them', () => {
+  const drafting = (...factions: string[]) =>
+    setupHint(asked('undrafted.choose'), {
+      ...viewAt(0, 1, 0),
+      seats: factions.map((faction, seat) => ({ seat, faction })),
+    } as unknown as PlayerView);
+  expect(drafting('undrafted', 'undrafted', 'eyrie')).toContain('the players after you');
+  expect(drafting('undrafted', 'marquise', 'eyrie')).toContain('You choose last');
+});
+
 test.each(FACTIONS)('the hints of %s are for questions it is asked', (faction) => {
   const { firstTurn = {}, soon = {}, setup = {}, deciding, actions } = factionUi(faction);
   const known = ['birdsong', 'daylight', 'evening', 'battle.hits', ...Object.keys(deciding)];
