@@ -508,6 +508,11 @@ svg:not([data-in-forests]) > g > .forest-names {
 [data-tight] .crafted-list > :has(button) {
   min-width: 1.75rem;
 }
+/* Long names give way before short ones. */
+[data-tight] .crafted-list:not([data-many]) > [data-long] {
+  flex-shrink: 100;
+  min-width: 4.5rem;
+}
 /* One letter of a name says nothing, so where there are many, each shows its picture. */
 [data-tight] .crafted-list[data-many] {
   /* Items may then lie on each other. */

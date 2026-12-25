@@ -520,13 +520,21 @@ function CraftedList({
         </li>
       ))}
       {play.map((card) => (
-        <li key={card} data-chip="" className="min-w-7">
+        <li
+          key={card}
+          data-chip=""
+          data-long={(findCard(card)?.name.length ?? 0) > LONG_CARD || undefined}
+          className="min-w-7"
+        >
           <CraftedCard card={card} onCard={onCard} holds={countOn({ boxes }, card)} />
         </li>
       ))}
     </ul>
   );
 }
+
+/** Such a name can still be told apart when it is cut short. */
+const LONG_CARD = 12;
 
 /** Another player's crafted card, which some cards take or discard. */
 function CraftedCard({ card, onCard, holds }: Pick<SeatProps, 'onCard'> & { card: CardId; holds: number }) {
