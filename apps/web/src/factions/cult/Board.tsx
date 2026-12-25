@@ -98,9 +98,7 @@ export function CultBoard({ seat, phase, willDraw, onCard }: PanelProps) {
 }
 
 const Row = ({ children }: { children: ReactNode }) => (
-  <div className="flex w-full *:flex-auto @max-[66rem]:[&_.board-action]:px-1 @max-[66rem]:[&_.board-action]:text-xs @min-[66rem]:gap-1">
-    {children}
-  </div>
+  <div className="tight-actions flex w-full *:flex-auto @min-[66rem]:gap-1">{children}</div>
 );
 
 /** In acolytes. */
@@ -124,7 +122,10 @@ function GardenTracks({ seat }: { seat: SeatView }) {
         <tbody>
           {SUITS.map((suit, row) => (
             <tr key={suit}>
-              <th scope="row" className="w-18 pl-1.5 text-left font-heading text-sm @max-[60rem]:text-xs">
+              <th
+                scope="row"
+                className="w-14 pl-1.5 text-left font-heading text-xs @min-[60rem]:w-18 @min-[60rem]:text-sm"
+              >
                 {row === 0 ? (
                   <Heading part="gardens" as="span">
                     Gardens

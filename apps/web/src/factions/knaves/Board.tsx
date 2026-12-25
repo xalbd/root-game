@@ -59,7 +59,7 @@ function Turn({ seat, phase, willDraw }: PanelProps) {
         now={phase}
         aside={<ActionDots label="Actions" left={day?.left ?? ACTIONS} of={day?.of ?? ACTIONS} />}
       >
-        <div className="tight-actions grid w-full grid-cols-4 gap-0.5">
+        <div className="tight-actions grid w-full grid-cols-[repeat(4,auto)] gap-0.5">
           <BoardAction action="move">Move</BoardAction>
           <BoardAction action="battle">Battle</BoardAction>
           <BoardAction action="filch">Filch</BoardAction>

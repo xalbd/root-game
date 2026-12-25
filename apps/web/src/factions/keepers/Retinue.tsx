@@ -73,14 +73,14 @@ function Column({ seat, slot, isNow, onCard }: Props & { slot: Slot; isNow: bool
           <span className="flex-1 text-center">{SLOTS[slot].name}</span>
         </BoardAction>
       ) : (
-        <span className="flex gap-0.5">
+        <span className="-mx-0.5 flex">
           {ACTIONS[slot].map(({ action, name }) =>
             isNow ? (
-              <BoardAction key={action} action={action} className="flex-1">
+              <BoardAction key={action} action={action} className="flex-auto">
                 {name}
               </BoardAction>
             ) : (
-              <span key={action} aria-disabled="true" className="board-action flex-1">
+              <span key={action} aria-disabled="true" className="board-action flex-auto">
                 {name}
               </span>
             ),

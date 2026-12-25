@@ -98,15 +98,15 @@ export function LizardState({ seat, onCard }: PanelProps) {
           {SUITS.map((suit) => {
             const { built, points } = gardens[suit];
             return (
-              <li key={suit} className="flex items-center gap-1">
-                <PieceIcon faction={seat.faction} kind="building" name={GARDENS[suit]} className="size-6" />
-                <strong className="text-base leading-5">{built}</strong>
+              <li key={suit} className="flex items-center gap-0.5">
+                <PieceIcon faction={seat.faction} kind="building" name={GARDENS[suit]} className="size-5" />
+                <strong className="text-sm leading-5">{built}</strong>
                 <span className="sr-only"> built</span>
                 <span
                   title={`Scores ${count(points, 'point')} in the Evening with this order`}
                   className="whitespace-nowrap"
                 >
-                  <LaurelIcon /> {points}
+                  <LaurelIcon />+{points}
                 </span>
               </li>
             );

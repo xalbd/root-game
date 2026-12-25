@@ -116,7 +116,7 @@ function Assemblies({ seat }: { seat: SeatView }) {
   const { left, points } = seat.summary as CouncilSummary;
   return (
     <BoardPart aria-label="Assemblies" className="board-box px-2 pb-1.5">
-      <div className="flex items-baseline justify-between">
+      <div className="flex items-baseline justify-between gap-2">
         <Heading part="assemblies" className="text-sm leading-5">
           Assemblies
         </Heading>
@@ -143,7 +143,7 @@ function Assemblies({ seat }: { seat: SeatView }) {
 
 /** What the next Evening scores as things stand is marked. */
 const Oversee = ({ points }: { points: number }) => (
-  <span className="flex items-center gap-1.5 text-xs">
+  <span className="flex items-center gap-0.5 text-xs @min-[60rem]:gap-1.5">
     <Heading part="oversee" as="span" className="text-sm leading-5">
       Oversee
     </Heading>
@@ -151,7 +151,7 @@ const Oversee = ({ points }: { points: number }) => (
       <span
         key={row.points}
         aria-current={row.points === points ? 'true' : undefined}
-        className={`flex items-center rounded px-1 whitespace-nowrap ${row.points === points ? 'bg-ink font-bold text-panel' : ''}`}
+        className={`flex items-center rounded px-1 whitespace-nowrap ${row.points === points ? 'bg-[#ffe08a] font-bold text-[#23201a]' : ''}`}
       >
         {row.from}: <LaurelIcon />+{row.points}
       </span>
