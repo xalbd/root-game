@@ -26,7 +26,8 @@ export class Play {
   }
   /** Takes the first option of every other question. */
   until(kind: string) {
-    while (this.decision().kind !== kind) {
+    for (let i = 0; this.decision().kind !== kind; i++) {
+      if (i > 500) throw new Error(`${kind} never comes`);
       const [first] = this.decision().options;
       this.answer(first?.id ?? '', randomParam(first?.param, this.#pick));
     }

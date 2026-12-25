@@ -106,7 +106,7 @@ test('law 19.6.5: nobody drafts the faction of a hireling', () => {
     const gone = OFFERED_HIRELINGS.filter(({ id, demoted }) =>
       p.state.hirelings?.some((h) => h.id === id || h.id === demoted.id),
     ).flatMap((x) => x.factions);
-    p.until('draft.choose');
+    p.until('undrafted.choose');
     for (const { faction } of p.state.draft ?? []) expect(gone).not.toContain(faction);
   }
 });
@@ -132,7 +132,7 @@ test('law 19.8.3: the last player sets up first, then the player before them', (
   const [first] = p.options();
   p.answer(first as string);
   expect(p.state.seats[2]?.faction).toBe(first);
-  p.until('draft.choose');
+  p.until('undrafted.choose');
   expect(p.decision().seat).toBe(1);
 });
 
