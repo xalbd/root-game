@@ -183,3 +183,19 @@ test('Black Market: which of its cards, and the Brigand: which item', () => {
     'The Brigand: which item?',
   );
 });
+
+test('a closed path is named once, and its question says what is opened', () => {
+  const option = {
+    id: 'open',
+    action: 'openPath',
+    label: 'Open the path',
+    subject: { type: 'path', path: 'c1-c2' },
+    card: 'ambush-fox-1',
+  } as Option;
+  const places = { ...names, shortClearing: (id: string) => id } as Names;
+  expect(describeOption(option, places)).toBe('Open the path between c1 and c2 with Ambush! (Fox)');
+  const choices: Choice[] = [{ picks: { card: option.card as string }, options: [option] }];
+  expect(question('card', { subject: 'path:c1-c2' }, choices, option.label, places)).toBe(
+    'Open the path: which card?',
+  );
+});
