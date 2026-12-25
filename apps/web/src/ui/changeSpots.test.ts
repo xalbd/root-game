@@ -2,6 +2,7 @@ import { type ClearingId, getMap, type PlayerView } from '@root/engine';
 import { expect, test } from 'vitest';
 import { CLEARING, layoutFor } from './boardGeometry.ts';
 import { type Box, changeSpot, changeSpots, toKeepInSight } from './changeSpots.ts';
+import { pilesOnMap } from './scorePiles.ts';
 
 const meet = (a: Box, b: Box) =>
   Math.min(a.right, b.right) - Math.max(a.left, b.left) > 1 &&
@@ -19,7 +20,7 @@ test.each(maps.flatMap((map) => counts.map((n) => [map, n] as const)))(
       targetScore: 30,
       seats: [],
       pawns: {},
-      clearings: map.clearings.map(({ id }) => ({ id, ruler: 0, warriors: { 0: 3 } })),
+      clearings: [...map.clearings, { id: 'burrow' }].map(({ id }) => ({ id, ruler: 0, warriors: { 0: 3 } })),
     } as unknown as PlayerView;
     const keep = toKeepInSight(view, layout);
     for (const { id } of map.clearings) {
@@ -37,6 +38,43 @@ test.each(maps.flatMap((map) => counts.map((n) => [map, n] as const)))(
     const all = new Map(map.clearings.map(({ id }): [ClearingId, number[]] => [id, Array(n).fill(0)]));
     const spots = [...changeSpots(all, view, layout).values()];
     expect(spots.filter((a, i) => spots.slice(i + 1).some((b) => meet(a, b)))).toEqual([]);
+  },
+);
+
+test.each(maps)(
+  'on the %s map, labels keep clear of piled score markers without leaving their clearing',
+  (name) => {
+    const map = getMap(name);
+    const layout = layoutFor(map, false);
+    for (let score = 0; score <= 30; score++) {
+      const seat = { score, victory: { type: 'points' } };
+      const view = {
+        targetScore: 30,
+        seats: [seat, seat],
+        pawns: {},
+        clearings: [...map.clearings, { id: 'burrow' }].map(({ id }) => ({
+          id,
+          ruler: 0,
+          warriors: { 0: 3 },
+        })),
+      } as unknown as PlayerView;
+      const [pile] = pilesOnMap(view, layout);
+      for (const n of counts) {
+        const all = new Map(map.clearings.map(({ id }): [ClearingId, number[]] => [id, Array(n).fill(0)]));
+        const spots = [...changeSpots(all, view, layout)];
+        for (const [id, spot] of spots) {
+          const what = `${id}, ${n} changes, ${score} points`;
+          expect(pile && meet({ ...pile, bottom: layout.height }, spot), what).toBe(false);
+          expect(Math.abs((spot.left + spot.right) / 2 - layout.at(id).x), what).toBeLessThan(
+            CLEARING.width / 2,
+          );
+          expect(
+            spots.filter(([other, box]) => other !== id && meet(box, spot)),
+            what,
+          ).toEqual([]);
+        }
+      }
+    }
   },
 );
 
