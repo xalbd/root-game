@@ -12,6 +12,7 @@ const NEEDED = '.seat-body :is(.board-piece-can, .board-piece-on)';
  * - `data-roomy` while there is room to spare, if it `mayGrow`: "cards" for what crafted cards say too, or "abilities".
  * - `data-tight` when it doesn't fit, so that its parts can take less room. If that isn't enough, `--tight` makes them
  *   smaller, and then it is "most".
+ * - `data-wraps` on a list of crafted cards that may take a second row even so.
  * - `data-folded` on parts that make room for an expanded one, or, with many players, for all of them.
  */
 export function useTight(ref: RefObject<HTMLElement | null>, mayGrow = false, hasExpanded = false) {
@@ -19,6 +20,17 @@ export function useTight(ref: RefObject<HTMLElement | null>, mayGrow = false, ha
     const el = ref.current;
     if (!el) return;
     const measure = () => {
+      settle();
+      // Whatever room is left goes to names of crafted cards that were cut short.
+      for (const list of el.querySelectorAll<HTMLElement>('.crafted-list')) {
+        const isShort = (name: Element) => name.scrollWidth > name.clientWidth;
+        if (![...list.querySelectorAll('.chip-name')].some(isShort)) continue;
+        list.dataset.wraps = '';
+        if (el.scrollHeight > el.clientHeight) delete list.dataset.wraps;
+      }
+    };
+    const settle = () => {
+      for (const list of el.querySelectorAll<HTMLElement>('[data-wraps]')) delete list.dataset.wraps;
       const isCut = () => el.scrollHeight > el.clientHeight;
       delete el.dataset.tight;
       el.style.removeProperty('--tight');

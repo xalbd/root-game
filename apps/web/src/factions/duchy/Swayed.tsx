@@ -22,7 +22,7 @@ export function Swayed({ ministers }: { ministers: { id: Minister; title: string
           <Face id={id} className={`h-full ${isLow ? 'w-5' : 'w-7'}`} />
           <span className="truncate font-semibold">
             {/* "Duchess of Mud" is whole only where there is room. */}
-            {isLow ? MINISTERS[id].name.replace(/ of .*/, '') : MINISTERS[id].name}
+            {ministers.length < ROW ? MINISTERS[id].name : MINISTERS[id].name.replace(/ of .*/, '')}
           </span>
           {isDone && (
             <>

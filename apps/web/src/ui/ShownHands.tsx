@@ -53,7 +53,7 @@ export function ShownHands({ code, log, you, names, isBrief }: Props) {
                 {names.seat(seat)} showed you their hand. Nobody else saw{' '}
                 {cards.length === 1 ? 'this card' : 'these cards'}:
               </p>
-              {!isShort && (
+              {!isShort && cards.length <= BESIDE_NAME && (
                 <p
                   aria-hidden="true"
                   title="Only you see these cards"
@@ -122,9 +122,13 @@ export function ShownHands({ code, log, you, names, isBrief }: Props) {
   );
 }
 
-/** Enough of every card to point at, and an equal part of the room that is left. Then hands may need a second row. */
+/** Of a card that lies under the next one, in pixels: enough to point at (WCAG 2.5.8 asks for 24). */
+const IN_SIGHT = 25;
+/** As many of one hand as have that much beside the name of its owner. */
+const BESIDE_NAME = 4;
+/** An equal part of the room that is left. Then hands may need a second row. */
 const shareOf = (cards: number) => ({
-  flex: `${Math.max(0, cards - 1)} 1 ${4 + Math.max(0, cards - 1) * 0.9}rem`,
+  flex: `${Math.max(0, cards - 1)} 1 calc(4rem + ${Math.max(0, cards - 1) * IN_SIGHT}px)`,
   maxWidth: 'max-content',
 });
 

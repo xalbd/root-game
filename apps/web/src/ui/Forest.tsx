@@ -81,15 +81,15 @@ export function Forest({ id, at, ground, clearance, view, room, pawnsAt, names, 
           </g>,
         ]
       : []),
-    // Where it can be chosen, `LegalLetters` draws it over the arrows.
-    ...((tokens.length > 0 || camps.length > 0) && !marks.legal.has(thing)
-      ? [<ForestLetter key="letter" id={id} at={letterSpot(spots, clearance, room)} />]
-      : []),
     ...pawns.map(({ seat, faction }, i) => (
       <g key={seat} transform={`translate(${pawnsAt.x + (i - (pawns.length - 1) / 2) * 48} ${pawnsAt.y})`}>
         <MovablePawn {...{ seat, faction }} at={thing} size={FIGURE} />
       </g>
     )),
+    // Over the pawns, since it says where they are. Where it can be chosen, `LegalLetters` draws it over the arrows.
+    ...((tokens.length > 0 || camps.length > 0) && !marks.legal.has(thing)
+      ? [<ForestLetter key="letter" id={id} at={letterSpot(spots, clearance, room)} />]
+      : []),
   ];
   const drop = useDrop(thing);
   const isDropping = !!drop['data-dropping'];
