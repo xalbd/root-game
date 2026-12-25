@@ -4,6 +4,8 @@ import {
   CLEARING,
   distanceToClearing,
   distanceToShield,
+  forestGround,
+  isInside,
   LABEL_HEIGHT,
   layoutFor,
   type Point,
@@ -52,6 +54,19 @@ test.each(BOARDS)('a pawn beside relics on the $name map is in sight', (map) => 
         expect
           .soft(distanceToClearing(p, layout.at(c.id)), `${tokens.length} in ${forest.id}`)
           .toBeGreaterThan(12);
+    }
+});
+
+test.each(BOARDS)('a pawn beside relics has its feet in their forest on the $name map', (map) => {
+  const layout = layoutFor(map, false);
+  for (const forest of map.forests)
+    for (const kinds of [1, 2, 3]) {
+      const tokens = Array.from({ length: kinds }, () => ({ count: 1 }));
+      const [at, spot] = [layout.forest(forest), pawnSpot(map, layout, forest.id, { tokens, pawns: 1 })];
+      const feet = { x: at.x + spot.x, y: at.y + spot.y + 20 };
+      expect
+        .soft(isInside(feet, forestGround(map, layout, forest.id)), `${kinds} in ${forest.id}`)
+        .toBe(true);
     }
 });
 

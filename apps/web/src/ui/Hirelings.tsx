@@ -100,7 +100,7 @@ function Hireling({ hireling: h, view, names, onCard }: Props & { hireling: Hire
     >
       <span className="flex items-center gap-1">
         <WoodenIcon faction={h.id} className="size-6 shrink-0" />
-        <span className="line-clamp-2 min-w-0 text-[0.6875rem] leading-3 font-semibold tracking-tight">
+        <span className="line-clamp-2 min-w-0 py-0.5 text-[0.6875rem] leading-3 font-semibold tracking-tight">
           {name}
         </span>
       </span>

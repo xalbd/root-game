@@ -1,6 +1,6 @@
 import { CAPTAINS, type KnavesSummary } from '@root/engine';
 import { join } from '../../lib/names.ts';
-import { Laurel } from '../../ui/board/Laurel.tsx';
+import { LaurelIcon } from '../../ui/board/Laurel.tsx';
 import { reads } from '../../ui/CardZoom.tsx';
 import { Fact, Facts } from '../../ui/Facts.tsx';
 import { HeldItems } from '../../ui/HeldItems.tsx';
@@ -54,8 +54,12 @@ export function KnavesStrip({ seat, others }: PanelProps) {
         >
           {ACCLAIM - (seat.supply.acclaim ?? 0)}
         </Fact>
-        <Fact label="Next Evening" title="What the prisoners and the acclaim would score in the Evening">
-          <Laurel>+{points.prisoners + points.acclaim}</Laurel>
+        <Fact
+          label="Next Evening"
+          title="What the prisoners and the acclaim would score in the Evening"
+          icon={<LaurelIcon />}
+        >
+          +{points.prisoners + points.acclaim}
         </Fact>
       </Facts>
     </div>
