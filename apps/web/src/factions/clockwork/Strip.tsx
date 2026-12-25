@@ -15,7 +15,7 @@ import { ItemIcon, SuitIcon } from '../../ui/icons.tsx';
 import { PieceIcon } from '../../ui/PieceIcon.tsx';
 import type { PanelProps } from '../types.ts';
 import { orderOf, summaryOf } from './Board.tsx';
-import { cardsOf } from './choice.ts';
+import { type Chosen, changesOf, LEVELS } from './choice.ts';
 
 /** The order card and how the bot was set up, below what sets it apart from the others. */
 export const botStrip =
@@ -23,28 +23,31 @@ export const botStrip =
   (props) => {
     const { seat, onCard } = props;
     const order = orderOf(seat);
+    const changes = changesOf(seat.faction, summaryOf(seat));
+    const nameOf = ({ id, name }: Chosen) => (id in LEVELS ? `${name} difficulty` : name);
     return (
       <div className="grid gap-1">
         <State {...props} />
-        <div className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-xs">
+        <div className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-xs empty:hidden">
           {order && (
             <span className="flex items-center gap-1">
               <span className="text-muted">Order</span>
               <CardChip card={order} onOpen={onCard} />
             </span>
           )}
-          <ul aria-label="Difficulty and traits" className="flex flex-wrap gap-x-1.5">
-            {cardsOf(seat.faction, summaryOf(seat)).map(({ id, name, text, card }) => (
-              <li
-                key={id}
-                title={card ? undefined : text}
-                {...(card && reads(card))}
-                className="font-semibold not-last:after:ml-1.5 not-last:after:font-normal not-last:after:content-['·']"
-              >
-                {name}
-              </li>
-            ))}
-          </ul>
+          {changes.length > 0 && (
+            <ul aria-label="Difficulty and traits" className="flex flex-wrap gap-x-1.5">
+              {changes.map((chosen) => (
+                <li
+                  key={chosen.id}
+                  {...(chosen.card && reads(chosen.card))}
+                  className="font-semibold not-last:after:ml-1.5 not-last:after:font-normal not-last:after:content-['·']"
+                >
+                  {nameOf(chosen)}
+                </li>
+              ))}
+            </ul>
+          )}
         </div>
       </div>
     );

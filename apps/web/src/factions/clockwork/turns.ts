@@ -259,3 +259,14 @@ const TURNS: Record<FactionId, (s: AutomatonSummary, order: Order) => Turn> = {
 };
 export const turnOf = (bot: FactionId, summary: AutomatonSummary, order: Order): Turn =>
   TURNS[bot]?.(summary, order) ?? { birdsong: [], daylight: [], evening: [] };
+
+/** For steps whose name in the engine says too little without the board. */
+const PLAIN: Record<string, string> = {
+  'A new roost': 'Place a new roost',
+  Challenging: 'Place 2 more warriors',
+  Expand: 'Play another order card',
+  Nightmare: 'Score 1 point',
+  Score: 'Score points',
+  Special: 'Its special action',
+};
+export const nextStep = ({ step }: AutomatonSummary): string | null => step && (PLAIN[step] ?? step);

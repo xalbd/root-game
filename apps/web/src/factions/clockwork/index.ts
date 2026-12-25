@@ -8,14 +8,15 @@ import { marquise } from '../marquise/index.ts';
 import type { FactionUi, PanelProps } from '../types.ts';
 import { vagabond } from '../vagabond/index.ts';
 import { botBoard } from './Board.tsx';
-import { cardsOf, charactersOf } from './choice.ts';
+import { changesOf, charactersOf } from './choice.ts';
 import { BotDetails } from './Details.tsx';
 import { parts } from './parts.ts';
 import { AllianceState, EyrieState, MarquiseState, VagabotState } from './States.tsx';
 import { AllianceStrip, botStrip, EyrieStrip, MarquiseStrip, VagabotStrip } from './Strip.tsx';
-import { SPECIALS } from './turns.ts';
+import { nextStep, SPECIALS } from './turns.ts';
 
 const ORDER = 'orders';
+const ACT = 'clockwork.act';
 type Own = Pick<FactionUi, 'id' | 'name' | 'abilities' | 'intro'> &
   Partial<FactionUi> & {
     State: ComponentType<PanelProps>;
@@ -46,9 +47,11 @@ function bot(
     ...(motif && { motif }),
     pieces,
     isBot: true,
-    deciding: { 'clockwork.act': 'following their board' },
+    deciding: { [ACT]: 'following their board' },
     actions: {},
-    more: (summary) => cardsOf(own.id, summary as AutomatonSummary).map(({ name, text }) => ({ name, text })),
+    next: (kind, summary) => (kind === ACT ? nextStep(summary as AutomatonSummary) : null),
+    more: (summary) =>
+      changesOf(own.id, summary as AutomatonSummary).map(({ name, text }) => ({ name, text })),
     sentence: () => null,
     Board: botBoard(State, columns, hasShortDaylight),
     Strip: botStrip(Small),
@@ -138,7 +141,7 @@ export const clockwork: FactionUi[] = [
       difficulty: 'Slow at first, hard to stop later',
     },
     deciding: {
-      'clockwork.act': 'following their board',
+      [ACT]: 'following their board',
       'clockwork-alliance.outrage': 'paying for Outrage',
     },
     basics: basics(
