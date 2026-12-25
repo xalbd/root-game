@@ -513,8 +513,8 @@ svg:not([data-in-forests]) > g > .forest-names {
 }
 /* Long names give way before short ones. */
 [data-tight] .crafted-list:not([data-many]) > [data-long] {
-  flex-shrink: 100;
-  min-width: 4.5rem;
+  flex-shrink: 9999;
+  min-width: 3.75rem;
 }
 /* One letter of a name says nothing, so where there are many, each shows its picture. */
 [data-tight] .crafted-list[data-many] {
@@ -553,6 +553,16 @@ svg:not([data-in-forests]) > g > .forest-names {
     width: 1px;
     height: 1px;
     clip-path: inset(50%);
+  }
+}
+/* Three or more in one row, with as much of their names as possible. */
+[data-tight] .crafted-list:not([data-many], [data-wraps]):has(> [data-chip]:nth-last-child(3)) button {
+  gap: 0.125rem;
+  padding-right: 0.25rem;
+  letter-spacing: -0.02em;
+  > svg {
+    width: 0.8rem;
+    height: 0.8rem;
   }
 }
 /* Until you do something, the summary of what the others did stands in for the log and a hand shown before. */
