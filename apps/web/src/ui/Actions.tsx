@@ -82,6 +82,12 @@ export function Actions({ decision, draft, names, warning, meaning, disabled, un
         {undo}
       </div>
       <Mistake {...{ decision, draft, names }} />
+      {/* "You have no actions left": then what the cards or places below are for isn't said yet. */}
+      {isAsking && decision.kind === 'turn.action' && stage.at === 'choose' && whereTo === null && (
+        <p className="text-sm font-semibold">
+          <WithPlaces text={title(stage, names, faction)} />
+        </p>
+      )}
       {isAsking && meaning && <p className="text-sm">{meaning}</p>}
       <fieldset disabled={disabled} className="grid gap-2">
         <legend className="sr-only">Your choices</legend>

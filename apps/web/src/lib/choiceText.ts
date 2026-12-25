@@ -21,6 +21,7 @@ import {
   type Picks,
   type Spread,
   type Thing,
+  thingOf,
 } from './choose.ts';
 import { usedHireling } from './hirelings.ts';
 import { itemName, type Names, upper, warriors } from './names.ts';
@@ -181,12 +182,13 @@ export function describeOption(o: Option, names: Names, amount?: number): string
     return `${o.label.replace(/ the path$/, '')} ${subjectName(o.subject, names).replace('The', 'the')}${o.card ? ` with ${names.card(o.card)}` : ''}`;
   const from = isOnMap(o.from) && placeName(o.from, names);
   const to = isOnMap(o.to) && placeName(o.to, names);
+  const isAtOnce = from !== false && from === to;
   const isGift = o.from?.at === 'hand' && o.to && 'seat' in o.to && o.to.seat !== o.from.seat;
   const receiver = isGift && o.target === undefined && o.to && 'seat' in o.to ? o.to.seat : null;
   // Someone else's warriors who come along with a pawn.
   const along = o.target !== undefined && o.subject?.type === 'pawn' && amount !== undefined;
   return [
-    o.label,
+    from || to ? placeless(o.label) : o.label,
     along
       ? `${amount} of ${names.seat(o.target as number)}'s warriors`
       : o.target !== undefined && names.seat(o.target),
@@ -195,10 +197,11 @@ export function describeOption(o: Option, names: Names, amount?: number): string
       !along &&
       !isLed(o) &&
       (o.subject?.type === 'warrior' ? warriors(amount) : amount),
-    from && `from ${from}`,
-    to && `${from ? 'to' : 'in'} ${to}`,
+    from && !isAtOnce && `from ${from}`,
+    to && `${from && !isAtOnce ? 'to' : 'in'} ${to}`,
     receiver !== null && `to ${names.seat(receiver)}`,
-    o.note && `(${o.note})`,
+    // "Free 2 warriors" has the number that lists of places get from its note.
+    o.note && !o.label.includes(o.note) && `(${o.note})`,
   ]
     .filter(Boolean)
     .join(' ');
@@ -231,11 +234,16 @@ export function meaningsOf(
 /** Without the end that a player's name would follow: "Give Cobbler to" */
 const bare = (label: string) => label.replace(/ (to|of|from|with)$/, '');
 
+/** "Start here", which goes on with "in Fox 1" */
+const placeless = (label: string) => label.replace(/ (here|there)$/, '');
+
 /** Whether an action already says which pile it is about. Not "Add Cobbler to Battle (Battle column)". */
 const saysPile = (label: string, pile: string) =>
   pile
     .split(' ')
     .some((word) => word.length > 3 && label.toLowerCase().includes(word.toLowerCase().replace(/s$/, '')));
+
+const isSame = (a: Subject | undefined, b: Subject | undefined) => a && b && thingOf(a) === thingOf(b);
 
 /** Asks for one facet, and says what is known already. */
 export function question(
@@ -260,7 +268,7 @@ export function question(
     case 'from':
       if (options.every((o) => o.from?.at === 'hand')) return `${bare(label)} from whom?`;
       if (!isOnMap(example.from)) return `${label}: from where?`;
-      return `${label}${to ? ` to ${to}` : ''} from which clearing?`;
+      return `${placeless(label)}${to ? ` to ${to}` : ''} from which clearing?`;
     case 'to': {
       const card =
         example.subject?.type === 'card' && known.subject ? ` ${names.card(example.subject.card)}` : '';
@@ -271,7 +279,7 @@ export function question(
       if (!isOnMap(example.to)) return `${label}:${card} to where?`;
       const kind = example.to.at;
       const where = options.every((o) => o.to?.at === kind) ? `which ${kind}` : 'which clearing or forest';
-      return from ? `${label} from ${from} to ${where}?` : `${label} in ${where}?`;
+      return from ? `${placeless(label)} from ${from} to ${where}?` : `${placeless(label)} in ${where}?`;
     }
     case 'target':
       if (options.some((o) => o.target === undefined)) return `${label}${to ? ` to ${to}` : ''}: with whom?`;
@@ -294,11 +302,13 @@ export function question(
       }
       if (options.some(isLed) && options.some((o) => o.subject?.type === 'warrior'))
         return `${bare(label)}${from ? ` from ${from}` : ''}${to ? ` to ${to}` : ''}: who?`;
-      if (options.every((o) => o.subject?.type === 'warrior'))
+      if (facet === 'subject' && options.every((o) => o.subject?.type === 'warrior')) {
+        const where = to ? ` in ${to}` : '';
         // The name of a card is no verb.
-        return usedCard(example.action)
-          ? `${label.split(':')[0]}: whose warriors${to ? ` in ${to}` : ''}?`
-          : `${bare(label)} whose warrior${to ? ` in ${to}` : ''}?`;
+        if (usedCard(example.action)) return `${label.split(':')[0]}: whose warriors${where}?`;
+        const what = bare(label);
+        return / warriors?$/.test(what) ? `${what}${where}: whose?` : `${what} whose warrior${where}?`;
+      }
       const place = known.to && example.to?.at === 'pile' ? placeName(example.to, names) : '';
       const pile = place && !saysPile(label, place) ? ` (${place})` : '';
       const isQuest = example.subject?.type === 'card' && findQuest(example.subject.card) !== undefined;
@@ -308,7 +318,7 @@ export function question(
           ? 'which card'
           : options.every((o) => o.subject?.type === 'item')
             ? 'which item'
-            : `which ${sort ?? 'one'}`;
+            : `which ${sort && sort !== 'piece' ? sort : 'one'}`;
       return `${bare(label)}${to ? ` ${from && from !== to ? 'to' : 'in'} ${to}` : pile}: ${which}?`;
     }
     default: {
@@ -317,7 +327,11 @@ export function question(
       const ways = choices.map((c) => c.options[0].label.slice(start.length));
       if (start && ways.length === 2) return `${start}${ways.join(', or ')}?`;
       // "Choose a leader"
-      return label.startsWith('Choose') ? label : `${label}: which way?`;
+      if (label.startsWith('Choose')) return label;
+      // The same card in several ways, or several things that have only a name.
+      const isOneThing =
+        example.subject !== undefined && options.every((o) => isSame(o.subject, example.subject));
+      return `${label}: which ${isOneThing ? 'way' : 'one'}?`;
     }
   }
 }
@@ -375,10 +389,20 @@ export function choiceLabel(
         return `${names.seat(example.target)}'s ${subjectName(example.subject, names)}`;
       return example.subject ? subjectName(example.subject, names) : example.label;
     case 'card':
-      return example.note ?? (example.card === undefined ? example.label : names.card(example.card));
+      return example.card === undefined
+        ? (example.note ?? example.label)
+        : cardLabel(options, example.card, names);
     default:
       return upper(example.label.slice(start.length));
   }
+}
+
+/** "Sappers (Bird): fox clearings", but only the card if it can be used in several ways. */
+function cardLabel([{ note }, ...others]: Choice['options'], card: CardId, names: Names): string {
+  const { name } = findCard(card) ?? {};
+  // "Loyal Vizier, bird"
+  if (note && (!name || note.startsWith(name))) return note;
+  return note && others.length === 0 ? `${names.card(card)}: ${note}` : names.card(card);
 }
 
 /** For the list you get by clicking a clearing or a card first. */

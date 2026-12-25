@@ -199,3 +199,52 @@ test('a closed path is named once, and its question says what is opened', () => 
     'Open the path: which card?',
   );
 });
+
+test('no question and no button says anything twice', () => {
+  const strikes = [0, 1].map((target): Choice => {
+    const option = {
+      action: 'strike',
+      label: 'Remove 1 warrior of',
+      subject: { type: 'warrior', seat: target },
+      target,
+    };
+    return { picks: { subject: `warrior:${target}` }, options: [option as Option] };
+  });
+  expect(question('subject', {}, strikes, 'Remove 1 warrior of', names)).toBe('Remove 1 warrior: whose?');
+
+  const at = { at: 'clearing', clearing: 'c2' } as const;
+  const start = { action: 'start', label: 'Start here', to: at } as Option;
+  expect(describeOption(start, names)).toBe('Start in Rabbit 2 (top)');
+  expect(question('to', {}, [{ picks: {}, options: [start] }], 'Start here', names)).toBe(
+    'Start in which clearing?',
+  );
+  expect(describeOption({ ...start, label: 'Free 2 warriors', note: '2' }, names)).toBe(
+    'Free 2 warriors in Rabbit 2 (top)',
+  );
+  expect(describeOption({ ...start, label: 'Replace a mob', from: at }, names)).toBe(
+    'Replace a mob in Rabbit 2 (top)',
+  );
+});
+
+test('a card to spend is named, whatever it is spent as', () => {
+  const recruit = (suit: string) =>
+    ({ label: `Recruit in ${suit} clearings`, card: 'ambush-bird-1', note: `${suit} clearings` }) as Option;
+  const label = (...options: [Option, ...Option[]]) =>
+    choiceLabel('card', { picks: {}, options }, names, 'corvid');
+  expect(label(recruit('fox'), recruit('mouse'))).toBe('Ambush! (Fox)');
+  expect(label(recruit('fox'))).toBe('Ambush! (Fox): fox clearings');
+  // Of the Decree, where the name comes first already.
+  expect(label({ ...recruit('fox'), note: 'Ambush!, bird' })).toBe('Ambush!, bird');
+});
+
+test('a warrior that a card places is no question about whose it is', () => {
+  const option = {
+    action: 'recruit',
+    label: 'Recruit two warriors',
+    subject: { type: 'warrior', seat: 0 },
+  } as Option;
+  const choices: Choice[] = [{ picks: {}, options: [{ ...option, card: 'ambush-bird-1' }] }];
+  expect(question('card', {}, choices, 'Recruit two warriors', names)).toBe(
+    'Recruit two warriors: which card?',
+  );
+});

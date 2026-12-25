@@ -14,7 +14,9 @@ export function HundredsStrip({ seat }: PanelProps) {
     <>
       <p className="flex min-w-0 gap-1 text-xs" {...reads(mood)}>
         <strong className="font-semibold">{MOODS[mood].name}:</strong>
-        <span className="truncate">{short}</span>
+        <span className="truncate in-data-expanded:whitespace-normal in-data-roomy:whitespace-normal">
+          {short}
+        </span>
       </p>
       {/* What the next Evening brings goes onto a line of its own as a whole, once items take the room. */}
       <div

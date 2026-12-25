@@ -136,7 +136,7 @@ function takeItEasy(c: Ctx, seat: Seat) {
     options: [first, ...others].map((target) => ({
       id: `release:${target}`,
       action: 'release',
-      label: 'Let warriors go of',
+      label: 'Release warriors of',
       target,
     })),
     unavailable: [],
