@@ -207,7 +207,8 @@ export function tokenSpots(groups: { count: number }[]): Point[] {
   });
 }
 
-/** How far a point is from what lies around a forest: clearings, shields, closed paths' signs, and arrows along paths. */
+/** How far a point is from what lies around a forest: clearings, shields, closed paths' signs, and arrows along paths.
+ * Beyond a path it is less than zero: that is another forest, or none. */
 export type Clearance = (p: Point) => number;
 export const clearanceAround = (layout: Layout, map: MapInfo, letter: Point): Clearance => {
   const around = map.clearings.map((c) => layout.at(c.id));
@@ -217,14 +218,36 @@ export const clearanceAround = (layout: Layout, map: MapInfo, letter: Point): Cl
   const ways = waysOf(map)
     .filter((ends) => !ends.includes('bridge'))
     .map(([a, b]) => [layout.at(a), layout.at(b)] as const);
+  const rivers = riverBorders(map).map(([a, b]) => [layout.at(a), layout.at(b)] as const);
   return ({ x, y }) => {
     const p = { x: letter.x + x, y: letter.y + y };
     return Math.min(
       ...around.map((c) => Math.min(distanceToShield(p, c), distanceToClearing(p, c))),
       ...signs.map((sign) => Math.hypot(p.x - sign.x, p.y - sign.y) - SIGN),
-      ...ways.map(([a, b]) => distanceToLine(p, a, b) - SHAFT),
+      ...ways.map(([a, b]) => {
+        const distance = distanceToLine(p, a, b);
+        return (areApart(letter, p, a, b) ? -distance : distance) - SHAFT;
+      }),
+      ...rivers.map(([a, b]) => distanceToLine(p, a, b) * (areApart(letter, p, a, b) ? -1 : 1)),
     );
   };
+};
+/** Where a river alone parts two forests, as on the Winter map. A lake's shore is no straight line. */
+const riverBorders = (map: MapInfo): MapInfo['paths'] => {
+  if (map.coast) return [];
+  const ways = new Set(waysOf(map).flatMap(([a, b]) => [`${a}-${b}`, `${b}-${a}`]));
+  return map.forests.flatMap(({ id }) => {
+    const outline = forestOutline(map, id);
+    return outline
+      .map((a, i): [string, string] => [a, outline[(i + 1) % outline.length] as string])
+      .filter(([a, b]) => !ways.has(`${a}-${b}`));
+  });
+};
+/** Whether the line between two points crosses the one between two others. */
+const areApart = (p: Point, q: Point, a: Point, b: Point): boolean => {
+  const side = (from: Point, to: Point, x: Point) =>
+    (to.x - from.x) * (x.y - from.y) - (to.y - from.y) * (x.x - from.x) > 0;
+  return side(a, b, p) !== side(a, b, q) && side(p, q, a) !== side(p, q, b);
 };
 /** Half of an arrow's shaft, with its edge. */
 const SHAFT = 12;
@@ -250,8 +273,10 @@ export function forestTokenSpots(groups: { count: number }[], clearance?: Cleara
   if (!clearance) return inColumns(length < 3 ? 1 : 2);
   // One that is alone in its row can lie at either side.
   const shapes = length < 3 ? [] : [inColumns(2), inColumns(2, 1), inColumns(2, 0.5)];
-  const row = groups.map((_, i) => ({ x: (i - (length - 1) / 2) * (TOKEN + 2), y: 0 }));
-  const ways = [...shapes, inColumns(1), ...(length === 2 && !hasNumbers ? [row] : [])].flatMap((way) =>
+  const inRow = (apart: number) => groups.map((_, i) => ({ x: (i - (length - 1) / 2) * apart, y: 0 }));
+  // Where nothing else fits, they overlap.
+  const rows = hasNumbers ? [] : [TOKEN + 2, TOKEN - 8, TOKEN - 16].map(inRow);
+  const ways = [...shapes, inColumns(1), ...(length > 1 ? rows : [])].flatMap((way) =>
     SHIFTS.flatMap((dx) => SHIFTS.map((dy) => way.map(({ x, y }) => ({ x: x + dx, y: y + dy })))),
   );
   const roomAt = ({ x, y }: Point, i: number) =>
@@ -271,7 +296,7 @@ export function forestTokenSpots(groups: { count: number }[], clearance?: Cleara
 export const LETTER = 11;
 /** At a corner of the first token, or of another where something covers that or it would cover a token itself. */
 export function forestLetterSpot(tokens: Point[], clearance: Clearance): Point | undefined {
-  const corners = [-1, 1].flatMap((y) => [-1, 1].map((x) => ({ x: (x * TOKEN) / 2, y: (y * TOKEN) / 2 })));
+  const corners = [-1, 1].flatMap((y) => [-1, 1, 0].map((x) => ({ x: (x * TOKEN) / 2, y: (y * TOKEN) / 2 })));
   const spots = tokens.flatMap((token) =>
     corners.map((corner) => {
       const spot = { x: token.x + corner.x, y: token.y + corner.y };

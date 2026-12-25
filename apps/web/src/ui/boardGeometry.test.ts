@@ -1,4 +1,12 @@
-import { type ClearingView, getMap, MAPS, type MapInfo, mapFor, type PlayerView } from '@root/engine';
+import {
+  type ClearingView,
+  forestOutline,
+  getMap,
+  MAPS,
+  type MapInfo,
+  mapFor,
+  type PlayerView,
+} from '@root/engine';
 import { describe, expect, test } from 'vitest';
 import {
   besideFirst,
@@ -14,6 +22,7 @@ import {
   forestGround,
   forestLetterSpot,
   forestTokenSpots,
+  isInside,
   isOnCliff,
   LABEL_HEIGHT,
   LETTER,
@@ -186,6 +195,22 @@ describe.each(BOARDS)('the %s board', (_, map, narrow) => {
         const tokens = forestTokenSpots(Array(kinds).fill({ count: 1 }), clearance);
         const letter = forestLetterSpot(tokens, clearance);
         expect(letter && clearance(letter), `${f.id} with ${kinds}`).toBeGreaterThan(LETTER - 5);
+      }
+    }
+  });
+  test.skipIf(narrow)('keeps relics and the letter in their own forest, and out of the lake', () => {
+    for (const f of map.forests) {
+      const at = layout.forest(f);
+      const clearance = clearanceAround(layout, map, at);
+      const outline = forestOutline(map, f.id).map(layout.at);
+      // Only paths and the shore are the edge of a forest by the lake, not the line between its clearings there.
+      const lake = lakePoints(map, layout);
+      const isHome = (p: Point) => (lake.length ? !isInside(p, lake) : isInside(p, outline));
+      for (const kinds of [1, 2, 3]) {
+        const tokens = forestTokenSpots(Array(kinds).fill({ count: 1 }), clearance);
+        const letter = forestLetterSpot(tokens, clearance);
+        for (const p of letter ? [...tokens, letter] : tokens)
+          expect.soft(isHome({ x: at.x + p.x, y: at.y + p.y }), `${f.id} with ${kinds}`).toBe(true);
       }
     }
   });
