@@ -252,9 +252,11 @@ export function Table({ room, view: current }: { room: RoomState; view: PlayerVi
       className={`note relative grid min-h-0 min-w-0 content-start gap-2 overflow-y-auto p-2.5 max-lg:border-ink ${
         isOver
           ? ''
-          : isListed && decision
-            ? `scroll-pb-14 lg:min-h-36 lg:shrink lg:[&~*]:shrink-[99] ${isBegun ? '' : 'lg:fades'}` // the log makes way for it, and its last row covers nothing
-            : `lg:shrink-0 ${decision ? '' : 'lg:max-h-1/2'}`
+          : past
+            ? 'lg:fades lg:shrink'
+            : isListed && decision
+              ? `scroll-pb-14 lg:min-h-36 lg:shrink lg:[&~*]:shrink-[99] ${isBegun ? '' : 'lg:fades'}` // the log makes way for it, and its last row covers nothing
+              : `lg:shrink-0 ${decision ? '' : 'lg:max-h-1/2'}`
       }`}
       data-part="actions"
       data-over={isOver || undefined}
@@ -264,7 +266,7 @@ export function Table({ room, view: current }: { room: RoomState; view: PlayerVi
     >
       {isPhone && tray}
       {past ? (
-        <WhatHappened group={groups.at(-1)} view={view} />
+        <WhatHappened group={groups.at(-1)} view={view} hasTray={hasTray} />
       ) : view.winners.length > 0 ? (
         <GameOver {...{ room, view, names, log }} />
       ) : decision ? (
