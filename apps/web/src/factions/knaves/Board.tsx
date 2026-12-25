@@ -28,7 +28,7 @@ export function KnavesBoard(props: PanelProps) {
   const { options } = useAction('chooseCaptain');
   if (options.length > 0) return <CaptainChoice {...{ seat, options }} />;
   return (
-    <div className="grid min-h-0 flex-1 grid-cols-[19rem_13.5rem_minmax(0,1fr)_5.5rem] gap-1.5 @min-[60rem]:grid-cols-[22rem_22.5rem_minmax(0,1fr)_7rem]">
+    <div className="grid min-h-0 flex-1 grid-cols-[19rem_13.5rem_minmax(0,1fr)_5.625rem] gap-1.5 @min-[60rem]:grid-cols-[22rem_22.5rem_minmax(0,1fr)_7.25rem]">
       <Turn {...props} />
       <Captains seat={seat} />
       <div className="flex min-h-0 min-w-0 flex-col gap-1.5">
@@ -126,7 +126,7 @@ function Mock({ seat, others }: Pick<PanelProps, 'seat' | 'others'>) {
       </Heading>
       <dl className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-1">
         {/* Of up to three players on one line, of more on two. */}
-        <dt className="flex min-h-6 flex-wrap items-center gap-x-1 @max-[60rem]:gap-x-0.5">
+        <dt className="flex min-h-6 flex-wrap items-center gap-x-1 @max-[60rem]:gap-x-0.5 @max-[60rem]:tracking-tight">
           Prisoners
           {prisoners.length === 0 && <span className="text-muted">none</span>}
           {prisoners.map(({ seat: who, count: n }) => {

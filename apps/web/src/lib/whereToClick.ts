@@ -1,6 +1,6 @@
 import { type Decision, findCard, type Option, type PlayerView, type Seat } from '@root/engine';
 import { factionUi } from '../factions/index.ts';
-import { sortOf, usedCard, verbOf } from './choiceText.ts';
+import { sortOf, usedCard, usedLandmark, verbOf } from './choiceText.ts';
 import {
   cardOfThing,
   clearingOfThing,
@@ -152,7 +152,12 @@ export function whereToClick(d: Decision, view: PlayerView, names: Names): strin
     const { onBoard } = factionUi(own?.faction ?? '');
     if (options.every((o) => o.action === only?.action && onBoard?.includes(o.action)))
       return clickTo(options, view, names, 'one with a violet edge on your board');
-    return clickTo(options, view, names, isOnMap ? 'a clearing with a violet edge' : elsewhere);
+    if (isOnMap) return clickTo(options, view, names, 'a clearing with a violet edge');
+    // What a faction does has a button on its board, next to whatever else can begin it.
+    const isPrinted = (o: Option) =>
+      o.hireling === undefined && !usedCard(o.action) && !usedLandmark(o.action) && !isMine(view, o.action);
+    const isOneThing = options.every((o) => o.action === only?.action && isPrinted(o));
+    return clickTo(options, view, names, isOneThing && !isFromHand ? ON_BOARD : elsewhere);
   }
   const from = [...new Set(options.map((o) => o.from?.at === 'clearing' && o.from.clearing))];
   const isMove = options.every((o) => o.subject?.type === 'warrior' && o.to?.at === 'clearing');
@@ -202,7 +207,7 @@ export function whereToClick(d: Decision, view: PlayerView, names: Names): strin
 function clickTo(options: Option[], view: PlayerView, names: Names, where: string): string {
   const own = view.seats.find((s) => s.seat === view.you);
   const [action, ...others] = new Set(options.map((o) => o.action));
-  const couldMeanAnything = /^(anything|one|a (clearing|forest|card)) /.test(where);
+  const couldMeanAnything = /^(anything|one|what|a (clearing|forest|card)) /.test(where);
   const verb =
     own && action && others.length === 0 && couldMeanAnything
       ? verbOf(action, factionAt(view, view.decisions[0]?.as ?? view.you))

@@ -45,6 +45,7 @@ export function PlayedCard({ card, onOpen, isLow, holds = 0 }: Props) {
   const options = decision?.options.filter((o) => o.action === action) ?? [];
   const canUse = options.length > 0;
   const { suit, name } = getCard(card);
+  const isTight = !isLow && hasLongWord(name);
   const isChosen = decision !== null && draft.steps.some((s) => s.action === action);
   const look = isChosen
     ? 'bg-ink text-panel board-piece-on'
@@ -59,7 +60,7 @@ export function PlayedCard({ card, onOpen, isLow, holds = 0 }: Props) {
       className={`flex ${isLow ? 'h-4.75' : 'h-7.5'} w-full cursor-pointer items-stretch overflow-hidden rounded-sm border border-edge text-left ${look}`}
       onClick={() => (canUse ? gesture({ type: 'pick', picks: { action }, isBrief: true }) : onOpen(card))}
     >
-      <span className="relative w-5 shrink-0">
+      <span className={`relative shrink-0 ${isTight ? 'w-3.5' : 'w-5'}`}>
         <img
           src={cardArt(card)}
           alt=""
@@ -69,7 +70,7 @@ export function PlayedCard({ card, onOpen, isLow, holds = 0 }: Props) {
         <SuitIcon suit={suit} className="absolute bottom-0 left-0 size-3.5" />
       </span>
       <span
-        className={`min-w-0 flex-1 self-center pl-0.75 leading-3 font-semibold tracking-tight ${!isLow && hasLongWord(name) ? 'text-[0.59375rem] tracking-tighter hyphens-auto' : `text-[0.65625rem] ${isLow ? 'truncate' : ''}`}`}
+        className={`min-w-0 flex-1 self-center leading-3 font-semibold tracking-tight ${isTight ? 'pl-0.5 text-[0.59375rem] tracking-tighter' : `pl-0.75 text-[0.65625rem] ${isLow ? 'truncate' : ''}`}`}
       >
         {name}
       </span>

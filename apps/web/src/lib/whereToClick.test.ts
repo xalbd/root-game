@@ -90,6 +90,25 @@ test('several things at once', () => {
   expect(where('clearing:c1', 3)).toBe('Click 3 clearings on the map.');
 });
 
+test('with one kind of action left, its button on the board is pointed out', () => {
+  const game = realGame();
+  const d = decisionOf(game);
+  const view = viewFor(game.state, 0);
+  const battles = ['c1', 'c2'].map((clearing) => ({
+    id: clearing,
+    action: 'battle',
+    label: `Battle ${clearing}`,
+    target: 1,
+    to: { at: 'clearing' as const, clearing },
+  }));
+  const where = (options: typeof d.options) =>
+    whereToClick({ ...d, kind: 'turn.action', options, unavailable: [] }, view, namesFor(game));
+  expect(where(battles.slice(0, 1))).toBe('To battle, click what has a violet edge on your board.');
+  expect(where([...battles, { ...battles[0], id: 'x', action: 'move' } as (typeof battles)[0]])).toBe(
+    'Click anything with a violet edge.',
+  );
+});
+
 test('banished warriors are somebody else’s, who are sent away (Law 17.6.1.1)', () => {
   const game = realGame();
   const options = ['c5', 'c9'].map((clearing) => ({
