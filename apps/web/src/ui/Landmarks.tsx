@@ -2,7 +2,7 @@ import { type ClearingId, getLandmark, type LandmarkId, type MapInfo, type Playe
 import type { KeyboardEvent } from 'react';
 import { cardBackArt, landmarkArt, landmarkCard } from '../lib/art.ts';
 import { usedLandmark } from '../lib/choiceText.ts';
-import { thingOf } from '../lib/choose.ts';
+import { stageOf, thingOf } from '../lib/choose.ts';
 import type { Names } from '../lib/names.ts';
 import { gesture } from '../lib/store.ts';
 import { useAsked } from './board/useAsked.ts';
@@ -161,7 +161,10 @@ function MarketCard({
   const drop = useDrop(thing);
   const { decision, draft } = useAsked();
   // Once a card is chosen for it, or clicked in the hand.
-  const chosen = draft.look ?? draft.steps.findLast((s) => s.subject)?.subject;
+  const stage = decision && stageOf(decision, draft);
+  // The only card in the hand needs no click.
+  const asked = stage?.at === 'choose' && stage.facet === 'to' ? stage.known.subject : undefined;
+  const chosen = draft.look ?? draft.steps.findLast((s) => s.subject)?.subject ?? asked;
   const option = decision?.options.find(
     (o) => o.to && thingOf(o.to) === thing && o.subject && thingOf(o.subject) === chosen,
   );
@@ -192,7 +195,7 @@ function MarketCard({
           height={CARD.height + 8}
           rx={6}
           fill="var(--color-can)"
-          className="can-rim"
+          data-lit
         />
       )}
       <rect y={2} width={CARD.width} height={CARD.height} rx={3} fill="#0008" />

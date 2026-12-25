@@ -1,4 +1,10 @@
-import { type BanditsEvent, type FactionId, HIRELINGS, type HirelingId } from '@root/engine';
+import {
+  type BanditsEvent,
+  type BrigandEvent,
+  type FactionId,
+  HIRELINGS,
+  type HirelingId,
+} from '@root/engine';
 import { FIGURE as ALLIANCE } from '../factions/alliance/icons.ts';
 import { FIGURE as CORVID } from '../factions/corvid/icons.ts';
 import { FIGURE as COUNCIL } from '../factions/council/icons.ts';
@@ -11,6 +17,7 @@ import { FIGURE as KEEPERS } from '../factions/keepers/icons.ts';
 import { FIGURE as MARQUISE } from '../factions/marquise/icons.ts';
 import { FIGURE as RIVERFOLK } from '../factions/riverfolk/icons.ts';
 import type { FactionUi, Figure, Wooden } from '../factions/types.ts';
+import { ITEMS_IN_TEXT } from '../lib/names.ts';
 import * as wood from './pieces.ts';
 
 /** What a card's two sides look like. The factions that a card comes from are never in play with it (Law 19.6.5), so it can have their colour and figure. */
@@ -103,7 +110,11 @@ const LOOKS: Record<HirelingId, Look> = {
         'use:exile.0': 'Move and battle with the Exile',
         'use:exile.9': 'Give the Exile an item',
         'use:brigand.0': 'The Brigand: take an item from a ruin',
-        'use:brigand.1': 'The Brigand: take a random card',
+        'use:brigand.1': 'The Brigand: exhaust an item to take a random card',
+      },
+      sentence(e, { seat, player }) {
+        const { by, item, from } = e as BrigandEvent;
+        return `${seat}: ${player(by)} exhausted ${ITEMS_IN_TEXT[item]} to take a random card from ${player(from)}.`;
       },
     },
   },

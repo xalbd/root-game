@@ -264,6 +264,8 @@ export function question(
         example.subject?.type === 'card' && known.subject ? ` ${names.card(example.subject.card)}` : '';
       if (options.every((o) => o.to?.at === 'hand'))
         return label.endsWith(' to') ? `${label} whom?` : `${label}:${card} to whom?`;
+      if (options.every((o) => o.to?.at === 'market'))
+        return `${label}: swap${card || ' a card'} for which one?`;
       if (!isOnMap(example.to)) return `${label}:${card} to where?`;
       const kind = example.to.at;
       const where = options.every((o) => o.to?.at === kind) ? `which ${kind}` : 'which clearing or forest';
@@ -298,7 +300,13 @@ export function question(
       const place = known.to && example.to?.at === 'pile' ? placeName(example.to, names) : '';
       const pile = place && !saysPile(label, place) ? ` (${place})` : '';
       const isQuest = example.subject?.type === 'card' && findQuest(example.subject.card) !== undefined;
-      const which = isQuest ? 'which quest' : isCard ? 'which card' : `which ${sort ?? 'one'}`;
+      const which = isQuest
+        ? 'which quest'
+        : isCard
+          ? 'which card'
+          : options.every((o) => o.subject?.type === 'item')
+            ? 'which item'
+            : `which ${sort ?? 'one'}`;
       return `${bare(label)}${to ? ` ${from && from !== to ? 'to' : 'in'} ${to}` : pile}: ${which}?`;
     }
     default: {

@@ -165,3 +165,21 @@ test('what a hireling or a landmark does is in their part of the Law', () => {
   expect(uses('move')).toBeNull();
   expect(uses('use:gangs.0', 'move')).toBeNull();
 });
+
+test('Black Market: which of its cards, and the Brigand: which item', () => {
+  const choicesOf = (options: unknown[], facet: 'to' | 'subject') =>
+    (options as Option[]).map((o, i): Choice => ({ picks: { [facet]: `${i}` }, options: [o] }));
+  const card = { type: 'card', card: 'tax-collector-fox-1' };
+  const swaps = [0, 1, 2].map((slot) => ({ action: 'swap', subject: card, to: { at: 'market', slot } }));
+  expect(question('to', { subject: 'card' }, choicesOf(swaps, 'to'), 'Black Market', names)).toMatch(
+    /^Black Market: swap .+ for which one\?$/,
+  );
+  const items = ['bag', 'boot'].map((item) => ({
+    action: 'rob',
+    label: `exhaust the ${item}`,
+    subject: { type: 'item', id: item, item },
+  }));
+  expect(question('subject', {}, choicesOf(items, 'subject'), 'The Brigand', names)).toBe(
+    'The Brigand: which item?',
+  );
+});

@@ -27,7 +27,7 @@ export function TokenAsked({
       o.to?.at === 'clearing' &&
       o.to.clearing === at,
   );
-  const [option, another] = draft.steps.length === 0 ? (about ?? []) : [];
+  const [option, another] = draft.steps.length === 0 && draft.look === null ? (about ?? []) : [];
   if (!option || another) return children;
   return (
     // biome-ignore lint/a11y/noStaticElementInteractions: with the keyboard, the clearing around it offers the same
@@ -39,10 +39,8 @@ export function TokenAsked({
         gesture({ type: 'pick', picks: { id: option.id } });
       }}
     >
-      <g className="can-rim">
-        <circle r={TOKEN / 2 + 7} fill="var(--color-can)" />
-        <circle r={TOKEN / 2 + 3} fill="#fff" />
-      </g>
+      <circle r={TOKEN / 2 + 7} fill="var(--color-can)" />
+      <circle r={TOKEN / 2 + 3} fill="#fff" />
       {children}
     </g>
   );

@@ -1247,6 +1247,7 @@ describe('The Exile and The Brigand', () => {
     expect(s.state.seats[0]?.items.map((x) => x.id)).toEqual(['ruin-boot']);
     use(s, 'brigand', 'rob:ruin-boot:1');
     expect(s.state.hands[0]).toEqual(['root-tea-fox-1']);
+    expect(s.find('faction').at(-1)?.event).toEqual({ type: 'robs', by: 0, item: 'boot', from: 1 });
     expect(s.state.seats[0]?.items[0]?.exhausted).toBe(true);
     expect(usable(s, 'brigand')).toEqual([]);
   });

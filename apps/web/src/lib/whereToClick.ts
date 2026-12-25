@@ -92,6 +92,7 @@ export function whereToClickNext(stage: Stage, view: PlayerView, names: Names): 
   }
   const isIn = (kind: string) => options.every((o) => o[stage.facet === 'to' ? 'to' : 'from']?.at === kind);
   if (stage.facet === 'from' || stage.facet === 'to') {
+    if (isIn('market')) return 'Click a card with a violet edge at the Black Market.';
     return `Click a ${isIn('clearing') ? 'clearing' : isIn('forest') ? 'forest' : 'clearing or forest'} with a violet edge.`;
   }
   const [card] = options.map((o) =>

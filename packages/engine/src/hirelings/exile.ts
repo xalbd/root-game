@@ -1,6 +1,6 @@
 import type { Option } from '../core/decisions.ts';
 import type { Ctx, FrameHandler, Game, Self } from '../core/module.ts';
-import type { ClearingId, HeldItem, Seat } from '../core/types.ts';
+import type { ClearingId, HeldItem, Item, Seat } from '../core/types.ts';
 import { battleOptions, takeBattle } from '../rules/actions.ts';
 import { drawCards, takeRandomCard } from '../rules/cards.ts';
 import type { SettingUp } from '../rules/hirelings.ts';
@@ -192,8 +192,11 @@ export const exile = hireling({
   ],
 });
 
+export type BrigandEvent = { type: 'robs'; by: Seat; item: Item; from: Seat };
 export const brigand = hireling({
   id: 'brigand',
+  evolve: () => {},
+  redact: (e) => e,
   setup: 'brigand.setup',
   frames: {
     'brigand.setup': {
@@ -221,8 +224,11 @@ export const brigand = hireling({
         phase: 'daylight',
         at: 'any',
         options: (g, self) => robberies(g, self),
-        use(c, { seat }, o) {
+        use(c, self, o) {
+          const { seat } = self;
           if (o.subject?.type !== 'item' || o.target === undefined) throw new Error(`${o.id} robs nobody`);
+          const event: BrigandEvent = { type: 'robs', by: seat, item: o.subject.item, from: o.target };
+          c.emit({ type: 'faction', seat: ownSeat(self), event });
           c.emit({ type: 'itemsChanged', seat, ids: [o.subject.id], exhausted: true });
           takeRandomCard(c, o.target, { zone: 'hand', seat });
         },
