@@ -224,6 +224,7 @@ Where the Law leaves room, this is what the app does. Change one if you play it 
 | Diaspora, frog cards (16.2.2) | Their back is different, as in Leder's booklet, so everybody sees how many a hand holds and whether one is on top of the deck. Each of the three Laborers is a card of its own |
 | Diaspora, drawing (16.2.3.1) | Whoever draws several cards at once chooses for the first of them. Cards drawn one after the other, as for each reconciled enclave, are asked about each time |
 | Diaspora, Companions | A frog card counts as another suit whenever it is spent or revealed, and Companions are discarded for it. Not for a card that is given to somebody, as for Aid, Outrage or Negotiations |
+| Diaspora, Negotiations (16.2.6) | If a hireling that nobody controls rules there, nobody gets a card, as for Reconcile |
 | Diaspora, Stewards | The card from the Pond is crafted for nothing. One that can't be crafted, such as an ambush, stays in the hand |
 | Diaspora, forced cards | Settlers, Agitators, Militias and Assimilationists do nothing if there is nothing to choose. Otherwise whoever crafts them has to choose |
 | Diaspora, Retaliate (16.6.1) | Asked again after each battle. An enclave without a warrior of theirs can't battle (4.3) |

@@ -2,7 +2,7 @@ import { describe, expect, test } from 'vitest';
 import { frogCards } from '../src/content/frogCards.ts';
 import type { CardId, ClearingId, DiasporaSummary, FactionId, GameState, Phase, Seat } from '../src/index.ts';
 import { removeAllEnemies, startBattle, warriorsAt } from '../src/kit.ts';
-import { autumnWorld, craftFor, deal, loadDice, put, Scene } from './scene.ts';
+import { autumnWorld, craftFor, deal, hire, loadDice, put, Scene } from './scene.ts';
 
 /* The Autumn map. Fox 1, 6, 8, 10. Mouse 3, 5, 7, 11. Rabbit 2, 4, 9, 12. The river: 2, 4, 7, 9, 11. */
 type Arrange = (s: GameState) => void;
@@ -407,6 +407,23 @@ describe('law 16.2.6: Negotiations', () => {
     s.answer('negotiate:c1').answer(`give:${MOUSE}`);
     expect([tokens(s, 'c1'), hand(s), hand(s, 1)]).toEqual([['peaceful'], [MOUSE], [FOX]]);
     expect(s.sentTo(null)).not.toContain(MOUSE);
+  });
+  test('a hireling that nobody controls gets no card, but its controller does', () => {
+    const talks = (controller: Seat | null) =>
+      day(
+        (x) => {
+          const h = hire(x, 'patrol', controller);
+          put(x, h, 'warrior', 'c1', 3);
+          put(x, 0, 'militant', 'c1');
+          put(x, 1, 'warrior', 'c1');
+          deal(x, 1, FOX);
+        },
+        ['eyrie'],
+      ).answer('negotiate:c1');
+    const free = talks(null);
+    expect([tokens(free, 'c1'), hand(free, 1)]).toEqual([['peaceful'], [FOX]]);
+    const paid = talks(0).answer(`give:${FOX}`);
+    expect([tokens(paid, 'c1'), hand(paid), hand(paid, 1)]).toEqual([['peaceful'], [FOX], []]);
   });
   test('without a card to give it is not possible', () => {
     const s = day(
