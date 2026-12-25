@@ -145,9 +145,10 @@ test('factions are drafted, set up at homelands, and three of five cards kept (L
   await expect
     .poll(
       async () => {
+        // In this order: a question that comes up in between would be answered as if it were the last one.
+        const mustDecide = await ann.mustDecide();
         const text = (await ann.banner.textContent()) ?? '';
-        if (!text.includes('keep the other 3') && (await ann.mustDecide()))
-          await change([ann], () => choose(ann));
+        if (!text.includes('keep the other 3') && mustDecide) await change([ann], () => choose(ann));
         return text;
       },
       { timeout: 90_000 },
