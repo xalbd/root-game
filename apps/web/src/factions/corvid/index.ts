@@ -70,7 +70,7 @@ export const corvid: FactionUi = {
   basics: [
     {
       title: 'Points',
-      text: 'Each time they flip a plot, they score 1 point for every face-up plot on the map. So plots that stay on the map are worth more every time.',
+      text: 'Each time you flip a plot, you score 1 point for every face-up plot on the map. So plots that stay on the map are worth more every time.',
       law: '13.4.2',
     },
     {
@@ -80,7 +80,7 @@ export const corvid: FactionUi = {
     },
     {
       title: 'Good to know',
-      text: 'On your turn you can guess a hidden plot where you have pieces, by showing a matching card. A right guess removes it for a point, and a wrong one costs you the card. An attack there is riskier: a hidden plot deals 1 more hit.',
+      text: 'On their turns, the others can guess a hidden plot where they have pieces, by showing a matching card. A right guess removes it for a point, and a wrong one gives you the card. If they attack you there instead, a hidden plot deals 1 more hit.',
       law: '13.2.4',
     },
   ],

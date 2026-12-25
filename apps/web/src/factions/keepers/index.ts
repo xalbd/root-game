@@ -96,7 +96,7 @@ export const keepers: FactionUi = {
   basics: [
     {
       title: 'Points',
-      text: 'They score for the relics they recover: 1 to 3 points each, and 2 more for every set of a figure, a tablet and jewelry.',
+      text: 'You score for the relics you recover: 1 to 3 points each, and 2 more for every set of a figure, a tablet and jewelry.',
       law: '15.5.2.3',
     },
     {

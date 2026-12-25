@@ -32,6 +32,15 @@ export function sitesFor(g: Game, id: LandmarkId): ClearingId[] {
   return apart.length > 0 ? apart : free;
 }
 
+/** The card's words without what doesn't concern this table: other maps, and how many should play. */
+const setupText = (g: Game, setup: string) =>
+  setup
+    .replace('Not recommended for two-player games. ', '')
+    .replace(
+      / in a clearing on the river\. \(On the lake map, place it( in a coastal clearing\.)\)/,
+      mapOf(g).coast ? '$1' : ' in a clearing on the river.',
+    );
+
 type Deal = { left: LandmarkId[]; seat: Seat };
 
 export const landmarkSetup: FrameHandler = {
@@ -54,7 +63,7 @@ export const landmarkSetup: FrameHandler = {
       seat,
       kind: 'landmark.place',
       lawRef: '19.5.3',
-      prompt: setup,
+      prompt: setupText(c, setup),
       options: sitesFor(c, id).map((x) => ({
         id: `landmark:${id}:${x}`,
         action: 'landmark',

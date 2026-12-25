@@ -66,7 +66,12 @@ async function createRoom(request: Request, env: Env): Promise<Response> {
   const tries = (await allowed(env.CREATE_LIMIT, request)) ? CODE_ATTEMPTS : 0;
   for (let i = 0; i < tries; i++) {
     const code = newRoomCode();
-    if (await env.ROOMS.getByName(code).create(code)) return ok({ code });
+    try {
+      if (await env.ROOMS.getByName(code).create(code)) return ok({ code });
+    } catch (error) {
+      // While a new version goes live, a room can be out of reach for a moment. The next one may not be.
+      if (i === tries - 1) throw error;
+    }
   }
   return fail(429, { error: 'too-many-rooms' });
 }
