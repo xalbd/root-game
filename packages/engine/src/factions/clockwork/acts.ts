@@ -2,10 +2,11 @@ import type { Act, Progress, Step } from '../../core/automaton.ts';
 import type { Ctx, Game } from '../../core/module.ts';
 import type { ClearingId, Seat } from '../../core/types.ts';
 import { battleOptions, everyWay, takeBattle } from '../../rules/actions.ts';
-import { inClearing, movePieces, placePieces } from '../../rules/pieces.ts';
+import { inClearing, isTripped, movePieces, placePieces } from '../../rules/pieces.ts';
 import { score } from '../../rules/score.ts';
 import { isFerried } from '../../rules/terrain.ts';
 import { ORDER } from './order.ts';
+import { hireFor } from './services.ts';
 import { bySetup } from './targets.ts';
 
 /** What is left of a list after the last act of this step. The acts are called after what they are about. */
@@ -39,7 +40,14 @@ export function battleIn(
   const [target] = order(players);
   const option = options.find((o) => o.target === target);
   if (!option) return null;
-  return { ...option, id: `battle:${at}`, run: (c) => takeBattle(c, seat, option) };
+  return {
+    ...option,
+    id: `battle:${at}`,
+    run(c) {
+      hireFor(c, seat, at);
+      takeBattle(c, seat, option);
+    },
+  };
 }
 
 /** Where the bot could go with warriors from here (2.3), the Ferry included. */
@@ -65,6 +73,7 @@ export function moveAct(seat: Seat, from: ClearingId, way: Way, count: number, t
     id: `move:${from}`,
     label: `Move ${count} ${count === 1 ? 'warrior' : 'warriors'}`,
     run(c) {
+      if (isTripped(c, seat, from)) return;
       then?.();
       movePieces(c, {
         actor: seat,

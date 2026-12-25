@@ -20,6 +20,7 @@ import { automaton } from './automaton.ts';
 import { choiceOf, hasTrait, isHard, levelOf } from './options.ts';
 import { boardSuit, discardOrder, orderOf, orderSuit, revealOrder } from './order.ts';
 import { restart } from './script.ts';
+import { orHire } from './services.ts';
 import { atRandom } from './setup.ts';
 import { craftStep, discardStep, nightmareStep, revealStep } from './steps.ts';
 import { byPriority, countAt, enemiesAt, isOrdered, mostFirst, pointsOf } from './targets.ts';
@@ -127,14 +128,16 @@ const build: Step = {
     if (done.length > 0 || suit === null) return [];
     const name = OF_SUIT[suit] ?? (mostFirst(TIES, (x) => builtOf(g, seat, x))[0] as Building);
     if (inSupply(g, seat, name) === 0) return [];
-    const places = mostFirst(inHighest(g, ruledBy(g, seat)), (at) => warriorsAt(g, at, seat));
-    return firstAct(
-      places.filter((at) => canPlace(g, seat, name, at)),
-      (at) =>
-        placeAct(g, seat, name, at, 1, (c) => {
-          memo.built = true;
-          placePieces(c, seat, name, at);
-        }),
+    return orHire(g, seat, (now) =>
+      firstAct(
+        mostFirst(inHighest(now, ruledBy(now, seat)), (at) => warriorsAt(now, at, seat)).filter((at) =>
+          canPlace(now, seat, name, at),
+        ),
+        (at) =>
+          placeAct(g, seat, name, at, 1, (c) => {
+            if (placePieces(c, seat, name, at) > 0) memo.built = true;
+          }),
+      ),
     );
   },
 };

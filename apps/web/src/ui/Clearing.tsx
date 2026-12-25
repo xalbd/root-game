@@ -76,6 +76,8 @@ interface Props {
   /** What sets it apart from the others that can be chosen. */
   note: string | undefined;
   active: boolean;
+  /** Its priority marker, while the bots that go by it are being read about. */
+  priority: number | null;
   onChoose: () => void;
 }
 
@@ -137,6 +139,7 @@ export function Clearing({
   amount,
   note,
   active,
+  priority,
   onChoose,
 }: Props) {
   const thing = clearingThing(clearing.id);
@@ -167,6 +170,7 @@ export function Clearing({
     battle && 'battle here now',
     legal && `you can choose this${note ? ` (${note})` : ''}`,
     chosen && 'chosen',
+    priority && `number ${priority} in the order of the bots`,
     amount && `${amount.value} of ${amount.max} taken from here`,
   ]
     .filter(Boolean)
@@ -259,6 +263,7 @@ export function Clearing({
       )}
       {isScorched && <Torch />}
       {battle && !thrown && <BattleMarker />}
+      {priority !== null && <PriorityMarker n={priority} />}
       {amount && <Amount {...amount} />}
       <Ground
         id={clearing.id}
@@ -555,6 +560,17 @@ function CostRing({ seat, name, at }: { seat: Seat; name: string; at: string }) 
     </g>
   ) : null;
 }
+
+const ORDINAL: Record<number, string> = { 1: '1st', 2: '2nd', 3: '3rd' };
+/** Law of Rootbotics 3.1. On the lower rim, and an ordinal, or it could be taken for the clearing's own number. */
+const PriorityMarker = ({ n }: { n: number }) => (
+  <g transform={`translate(0 ${-TOP - 10})`} data-priority={n} pointerEvents="none">
+    <rect x={-29} y={-17} width={58} height={34} rx={17} fill="#fffdf8" stroke="#1c1c1c" strokeWidth={3.5} />
+    <text textAnchor="middle" dominantBaseline="central" fontSize={23} fontWeight={700} fill="#1c1c1c">
+      {ORDINAL[n] ?? `${n}th`}
+    </text>
+  </g>
+);
 
 /** How many of the pieces here are part of the choice in progress. */
 function Amount({ value, max }: { value: number; max: number }) {

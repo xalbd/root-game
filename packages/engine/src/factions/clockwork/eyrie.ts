@@ -26,6 +26,7 @@ import { automaton } from './automaton.ts';
 import { choiceOf, hasTrait, isHard, levelOf } from './options.ts';
 import { boardSuit, ORDER, orderOf } from './order.ts';
 import { SCRIPT } from './script.ts';
+import { orHire } from './services.ts';
 import { atRandom, botCorners } from './setup.ts';
 import { craftStep, nightmareStep, revealStep } from './steps.ts';
 import { byPriority, countAt, enemiesAt, isOrdered, mostFirst, pointsOf } from './targets.ts';
@@ -71,8 +72,7 @@ const newRoost: Step = {
     const open = clearingsOf(g).filter((at) => isOrdered(g, seat, at) && canPlace(g, seat, 'roost', at));
     return firstAct(byPriority(g, open), (at) =>
       placeAct(g, seat, 'roost', at, 1, (c) => {
-        placePieces(c, seat, 'roost', at);
-        placePieces(c, seat, 'warrior', at, 4);
+        if (placePieces(c, seat, 'roost', at) > 0) placePieces(c, seat, 'warrior', at, 4);
       }),
     );
   },
@@ -215,9 +215,14 @@ const build: Step = {
   name: 'Build',
   acts(g, { seat, done, memo }) {
     if (done.length > 0 || memo.turmoil) return [];
-    const places = ruledBy(g, seat).filter((at) => !roostAt(g, seat, at) && canPlace(g, seat, 'roost', at));
-    const [at] = byPriority(g, places);
-    if (at && inSupply(g, seat, 'roost') > 0) return [placeAct(g, seat, 'roost', at, 1)];
+    const acts = orHire(g, seat, (now) => {
+      if (inSupply(now, seat, 'roost') === 0) return [];
+      const places = ruledBy(now, seat).filter(
+        (at) => !roostAt(now, seat, at) && canPlace(now, seat, 'roost', at),
+      );
+      return firstAct(byPriority(now, places), (at) => placeAct(g, seat, 'roost', at, 1));
+    });
+    if (acts.length > 0) return acts;
     return [
       {
         id: 'turmoil',

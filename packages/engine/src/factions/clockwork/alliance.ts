@@ -84,7 +84,7 @@ function spread(g: Game, seat: Seat, scoresPoints = true): Act {
   const points = scoresPoints ? Math.max(0, next.points - (isMartial(g, seat, at) ? 1 : 0)) : 0;
   return {
     ...placeAct(g, seat, 'sympathy', at, 1, (c) => {
-      placePieces(c, seat, 'sympathy', at);
+      if (placePieces(c, seat, 'sympathy', at) === 0) return;
       score(c, [{ seat, points, reason: 'spreading sympathy' }]);
     }),
     label: 'Spread sympathy',

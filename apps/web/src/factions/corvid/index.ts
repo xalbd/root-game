@@ -1,11 +1,11 @@
-import type { CorvidSummary } from '@root/engine';
+import type { CorvidEvent, CorvidSummary } from '@root/engine';
 import type { FactionUi } from '../types.ts';
 import { CorvidBoard } from './Board.tsx';
 import { CorvidDetails } from './Details.tsx';
 import { explains, parts } from './explains.ts';
 import { BACK, BOMB, EXTORTION, FEATHER, FIGURE, RAID, SNARE, WOODEN } from './icons.ts';
 import { CorvidStrip } from './Strip.tsx';
-import { sentence } from './words.ts';
+import { aPlot, sentence } from './words.ts';
 
 export const corvid: FactionUi = {
   id: 'corvid',
@@ -53,7 +53,8 @@ export const corvid: FactionUi = {
   },
   piles: {},
   sentence,
-  notable: (e) => (e.type === 'flipped' ? `Flipped a ${e.plot}` : null),
+  notable: (e) =>
+    e.type === 'flipped' ? `Flipped ${aPlot((e as CorvidEvent & { type: 'flipped' }).plot)}` : null,
   warning({ action }, { summary }) {
     const { actionsLeft } = summary as CorvidSummary;
     if (action !== 'end' || !actionsLeft) return null;

@@ -237,6 +237,8 @@ export interface Hooks {
    * (Law 17.2.3), or null.
    */
   forbidsChanges?(g: Game, self: Self, who: Seat, at: ClearingId): Forbidder | null;
+  /** The piece of the owner here that a Clockwork bot removes instead of placing or leaving (Rootbotics 11.8.2), or null. */
+  tripsBots?(g: Game, self: Self, who: Seat, at: ClearingId): string | null;
   /** Whether `who` can't be battled here (Law 22). Asked of everybody. */
   forbidsBattle?(g: Game, self: Self, who: Seat, at: ClearingId): boolean;
   /** Whoever attacks the owner has to spend a matching card first (Law 22.2), because of what has this name. */
@@ -257,8 +259,8 @@ export interface Hooks {
   makesRiversPaths?(g: Game, self: Self, who: Seat): boolean;
   /** Needs no rule to move along a river (Law 11.2.2). */
   swims?: boolean;
-  /** Who treats this faction's warriors as their own now, or null (Law 11.2.7.3). */
-  fightsFor?(g: Game, self: Self): Seat | null;
+  /** Whether `who` treats this faction's warriors as their own now (Law 11.2.7.3). */
+  fightsFor?(g: Game, self: Self, who: Seat): boolean;
   /** Needs no rule for this move. */
   ignoresRule?(g: Game, self: Self, from: ClearingId, to: ClearingId): boolean;
   /** Law 9.2.3. */

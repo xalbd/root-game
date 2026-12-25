@@ -406,6 +406,7 @@ function cardSentence(
   what = id === null ? 'a card' : names.card(id),
 ): string {
   const { seat } = names;
+  const was = id === null || what === names.card(id) ? 'was' : 'were';
   switch (to.zone) {
     case 'hand':
       if (from.zone === 'hand') return `${seat(from.seat)} gave ${seat(to.seat)} ${what}.`;
@@ -424,9 +425,10 @@ function cardSentence(
       const into = factionUi(names.faction(to.seat)).intoPile?.[to.pile];
       if (into) {
         const { did, end } = into;
-        return 'seat' in from
-          ? `${seat(from.seat)} ${did} ${what}${end}.`
-          : `${upper(what)} was ${did}${end}.`;
+        // A bot has no hand, so its cards come from the deck.
+        const { isBot, discards } = factionUi(names.faction(to.seat));
+        const who = 'seat' in from ? from.seat : isBot && to.pile !== discards ? to.seat : null;
+        return who !== null ? `${seat(who)} ${did} ${what}${end}.` : `${upper(what)} ${was} ${did}${end}.`;
       }
       const pile = pileName(to, names);
       const isGift = 'seat' in from && from.seat !== to.seat;
@@ -441,13 +443,15 @@ function cardSentence(
         ? from.zone === 'play'
           ? `${seat(from.seat)} shuffled ${what} into the deck.`
           : `${seat(from.seat)} returned ${what} to the deck.`
-        : `${upper(what)} was returned to the deck.`;
+        : `${upper(what)} ${was} returned to the deck.`;
     case 'discard':
     case 'pond':
     case 'available': {
       const rest =
         to.zone === 'available' ? ', and anyone can take it' : to.zone === 'pond' ? ' to the Pond' : '';
-      if (!('seat' in from)) return `${upper(what)} was discarded${rest}.`;
+      if (!('seat' in from)) return `${upper(what)} ${was} discarded${rest}.`;
+      if (from.zone === 'pile' && factionUi(names.faction(from.seat)).onlyCard === from.pile)
+        return `${seat(from.seat)} discarded their ${pileName(from, names)}, ${what}${rest}.`;
       const source = from.zone === 'pile' ? ` from their ${pileName(from, names)}` : '';
       return `${seat(from.seat)} discarded ${what}${source}${rest}.`;
     }

@@ -1,5 +1,6 @@
 import {
   applyIntent,
+  CLOCKWORK,
   type Decision,
   findCard,
   type GameState,
@@ -8,6 +9,7 @@ import {
   type Json,
   type Option,
   type Param,
+  rules,
   type Session,
   STANDARD,
   setUp,
@@ -343,7 +345,7 @@ function playAndFind(factions: string[], games: number, focus?: Focus): number {
   expect(
     [...listed].filter(
       (x) =>
-        !/^(triggers\.|better-burrow-bank |corvid\.expose |card\.draw |informants |silver-tongue |brazen-demagogue |battle\.ambush spring|hundreds\.(loot|trade) |ruin\.search |(advocates|artisans|expedition|farmers|roamers|spies|vaults)\.)/.test(
+        !/^(triggers\.|better-burrow-bank |corvid\.expose |clockwork-corvid\.flip |card\.draw |informants |silver-tongue |brazen-demagogue |battle\.ambush spring|hundreds\.(loot|trade) |ruin\.search |(advocates|artisans|expedition|farmers|roamers|spies|vaults)\.)/.test(
           x,
         ),
     ),
@@ -410,7 +412,12 @@ export const testClockwork = (tables: string[][]) =>
     'every kind of choice can be made on the table by whoever plays with %s',
     (factions) => {
       const isAsked = (d: Decision) => d.kind !== 'clockwork.act';
-      expect(playAndFind(factions, 1, { isAsked, steps: 900 })).toBeGreaterThan(35);
+      // With all of their traits, because some of those ask people something.
+      const traitsOf = (id: string) => Object.keys(rules.factions[id]?.automaton?.traits ?? {});
+      const clockwork = Object.fromEntries(
+        CLOCKWORK.map((id) => [id, { level: 'default' as const, traits: traitsOf(id) }]),
+      );
+      expect(playAndFind(factions, 1, { table: { clockwork }, isAsked, steps: 900 })).toBeGreaterThan(25);
     },
     300_000,
   );

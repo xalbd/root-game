@@ -1,4 +1,15 @@
-import type { AutomatonSummary, CardSuit, FactionId, PlayerView, VagabotSummary } from '@root/engine';
+import {
+  type AutomatonSummary,
+  type CardSuit,
+  type ClockworkCorvidSummary,
+  type ClockworkCultSummary,
+  type ClockworkDuchySummary,
+  type FactionId,
+  MINISTERS,
+  type Minister,
+  type PlayerView,
+  type VagabotSummary,
+} from '@root/engine';
 
 /* What a Clockwork bot does each turn, in our words, as its board says it. */
 
@@ -187,7 +198,7 @@ export const SPECIALS: Record<string, string> = {
   ranger: 'Hideout: slip into a forest with 3 or more damaged items',
   vagrant: 'Instigate: make two others here battle',
   scoundrel: 'Scorched Earth: remove everything where 3 enemy pieces are, for 1 point',
-  arbiter: 'Nothing: the Arbiter helps defenders instead',
+  arbiter: 'No special action. He can join a defender’s battle instead',
 };
 function vagabot(s: AutomatonSummary): Turn {
   const { plan, character } = s as unknown as VagabotSummary;
@@ -251,11 +262,231 @@ function vagabot(s: AutomatonSummary): Turn {
   };
 }
 
+/** What those do who have a step of their own (Rootbotics 10.7). */
+const MINISTRY: [Minister, string, string][] = [
+  ['marshal', '10.7.2', 'place a warrior'],
+  ['brigadier', '10.7.4', 'dig again'],
+  ['banker', '10.7.5', 'build again'],
+  ['mayor', '10.7.6', 'a warrior for 1 point'],
+  ['earl', '10.7.7', 'score 1 for each citadel'],
+  ['baron', '10.7.8', 'score 1 for each market'],
+  ['duchess', '10.7.9', 'score 2 for 3 tunnels'],
+];
+function duchy(s: AutomatonSummary, order: Order): Turn {
+  const { ministers, recruit } = s as unknown as ClockworkDuchySummary;
+  const has = (trait: string) => s.traits.includes(trait);
+  const party = has('overwhelm') ? 3 : 4;
+  return {
+    birdsong: [
+      reveal('10.4.1'),
+      craft('10.4.2'),
+      { step: 'Recruit', law: '10.4.3', text: `Recruit ${recruit} into the Burrow` },
+    ],
+    daylight: [
+      {
+        step: 'Dig',
+        law: '10.5.1',
+        text: `Dig up with ${party} warriors in one of the ${ordered(order)}${has('overwhelm') ? ', twice' : ''}`,
+      },
+      { step: 'Battle', law: '10.5.2', text: `Battle in all ${ordered(order)}` },
+      {
+        step: 'Build',
+        law: '10.5.3',
+        text: 'Build where it rules with the most: a citadel with 9 or more in supply, else a market. 1 point if it can’t',
+      },
+      ...MINISTRY.filter(([id]) => ministers.some((x) => x.id === id && x.swayed)).map(([id, law, does]) => ({
+        step: MINISTERS[id].name,
+        law,
+        text: `${MINISTERS[id].name.replace(/ of .*/, '')}: ${does}`,
+      })),
+    ],
+    evening: [
+      {
+        step: 'Rally',
+        law: '10.6.1',
+        text: `Retreat from ${ordered(order)} with only 1 or 2`,
+      },
+      {
+        step: 'Return to the Burrow',
+        law: '10.6.1',
+        text: 'Leave 4 in each clearing, the rest go to the Burrow',
+      },
+      { step: 'Score', law: '10.6.2', text: 'Score 1 for each market' },
+      {
+        step: 'Sway',
+        law: '10.6.3',
+        text: order === null || isBird(order) ? 'Sway a minister' : `Sway a ${order} minister`,
+      },
+      ...nightmare(s),
+      discard('10.6.4'),
+    ],
+  };
+}
+
+function corvid(s: AutomatonSummary, order: Order): Turn {
+  const { recruit } = s as unknown as ClockworkCorvidSummary;
+  const twice = s.traits.includes('mastermind') ? ', twice' : '';
+  return {
+    birdsong: [
+      reveal('11.4.1'),
+      craft('11.4.2'),
+      {
+        step: 'Recruit',
+        law: '11.4.3',
+        text: `Recruit ${recruit} in each of two ${ordered(order)}`,
+      },
+      {
+        step: 'Flip plots',
+        law: '11.4.4',
+        text: 'Flip every plot. Each scores 1 for every plot then face up',
+      },
+    ],
+    daylight: [
+      {
+        step: 'Battle',
+        law: '11.5.1',
+        text: `Battle in all ${ordered(order)} where it has 2 warriors or more`,
+      },
+      {
+        step: 'Move',
+        law: '11.5.2',
+        text: `Move all but 2 warriors out of the ${ordered(order)} with a face-up plot, to where it has no plot yet`,
+      },
+      {
+        step: 'Plot',
+        law: '11.5.3',
+        text: `Trade a warrior for a plot in one of the ${ordered(order)}${twice}`,
+      },
+      {
+        step: 'The Plot Thickens',
+        law: '11.5.4',
+        text: 'Trade another one wherever it has 3 or more and no plot, once',
+      },
+    ],
+    evening: [
+      { step: 'Score', law: '11.6.1', text: 'Score 1 for each face-up extortion' },
+      ...nightmare(s),
+      discard('11.6.2'),
+    ],
+  };
+}
+
+function cult(s: AutomatonSummary, order: Order): Turn {
+  const { rituals } = s as unknown as ClockworkCultSummary;
+  return {
+    birdsong: [
+      {
+        step: 'Set the order',
+        law: '8.4.1',
+        text: 'The most common suit in the Lost Souls is the order, or bird on a tie',
+      },
+      {
+        step: 'Perform conspiracies',
+        law: '8.4.2',
+        text: `For each acolyte: move the marker on, and do what it says in the ${ordered(order)}`,
+      },
+    ],
+    daylight: [
+      {
+        step: 'Rituals',
+        law: '8.5',
+        text: `Reveal the top ${rituals} Lost Souls. Each places a warrior in a clearing of its suit, and a garden if it rules there. A bird makes an acolyte`,
+      },
+    ],
+    evening: [
+      {
+        step: 'Score',
+        law: '8.6.1',
+        text: isBird(order)
+          ? 'Score its shortest garden track'
+          : `Score its ${order ? `${order} gardens` : 'gardens of the order'}`,
+      },
+      {
+        step: 'Discard the Lost Souls',
+        law: '8.6.2',
+        text: 'Discard all other Lost Souls',
+      },
+      { step: 'Craft', law: '8.6.4', text: 'Craft the item on a new card, for 1 point' },
+      {
+        step: 'Add it to the Lost Souls',
+        law: '8.6.4',
+        text: `Add that card${s.traits.includes('erratic') ? ' and another' : ''} to the Lost Souls`,
+      },
+      ...nightmare(s),
+    ],
+  };
+}
+
+function riverfolk(s: AutomatonSummary, order: Order): Turn {
+  const garrison = s.level === 'easy' ? '' : ` with ${hard(s) ? '2 warriors' : 'a warrior'}`;
+  return {
+    birdsong: [
+      { step: 'Stock the Market', law: '9.4.1', text: 'Fill the Market up to 5 cards' },
+      {
+        step: 'Craft an item',
+        law: '9.4.2',
+        text: 'Craft the first new card with an item, for 1 point',
+      },
+    ],
+    daylight: [
+      {
+        step: 'Build and garrison',
+        law: '9.5.1',
+        text: `Place a trade post${garrison} in one of the ${ordered(order)}, beside whoever paid the most`,
+      },
+      {
+        step: 'Recruit',
+        law: '9.5.2',
+        text: isBird(order)
+          ? 'Recruit 1 in each clearing on the river'
+          : `Recruit 1 in each of the ${ordered(order)}`,
+      },
+      {
+        step: 'Check for Protectionism',
+        law: '9.2.4',
+        text: 'Protectionism, if nobody has paid or no warriors are left in its supply:',
+      },
+      {
+        step: 'Organize',
+        law: '9.5.3',
+        text: 'Score 1 point, and place 2 warriors where the most enemies are',
+      },
+      {
+        step: 'Battle',
+        law: '9.5.4',
+        text: `Battle everywhere if nobody has paid, or else in all ${ordered(order)}`,
+      },
+    ],
+    evening: [
+      {
+        step: 'Score',
+        law: '9.6.1',
+        text: 'Score 1 for each warrior of whoever paid the most',
+      },
+      {
+        step: 'Racketeering',
+        law: '9.6.2',
+        text: 'Protectionism: all but 2 in each clearing go to Payments',
+      },
+      {
+        step: 'Discard from the Market',
+        law: '9.6.3',
+        text: 'Discard the leftmost card, or 2 if nobody had paid',
+      },
+      ...nightmare(s),
+    ],
+  };
+}
+
 const TURNS: Record<FactionId, (s: AutomatonSummary, order: Order) => Turn> = {
   'clockwork-marquise': marquise,
   'clockwork-eyrie': eyrie,
   'clockwork-alliance': alliance,
   'clockwork-vagabot': vagabot,
+  'clockwork-duchy': duchy,
+  'clockwork-corvid': corvid,
+  'clockwork-cult': cult,
+  'clockwork-riverfolk': riverfolk,
 };
 export const turnOf = (bot: FactionId, summary: AutomatonSummary, order: Order): Turn =>
   TURNS[bot]?.(summary, order) ?? { birdsong: [], daylight: [], evening: [] };
@@ -263,6 +494,21 @@ export const turnOf = (bot: FactionId, summary: AutomatonSummary, order: Order):
 /** For steps whose name in the engine says too little without the board. */
 const PLAIN: Record<string, string> = {
   'A new roost': 'Place a new roost',
+  // The ministers of the Duchy.
+  Marshal: 'Its Marshal places a warrior',
+  Brigadier: 'Its Brigadier digs',
+  Banker: 'Its Banker builds',
+  Mayor: 'Its Mayor trades a warrior for a point',
+  'Earl of Stone': 'Score for its citadels',
+  'Baron of Dirt': 'Score for its markets',
+  'Duchess of Mud': 'Score for its tunnels',
+  Rally: 'Retreat with small groups',
+  Sway: 'Sway a minister',
+  Plot: 'Place a plot',
+  'The Plot Thickens': 'Place another plot',
+  Craft: 'Reveal a card to craft',
+  Organize: 'Place warriors, under Protectionism',
+  Racketeering: 'Take warriors into Payments',
   Challenging: 'Place 2 more warriors',
   Expand: 'Play another order card',
   Nightmare: 'Score 1 point',

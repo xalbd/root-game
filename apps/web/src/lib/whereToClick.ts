@@ -32,7 +32,10 @@ import { factionAt } from './seats.ts';
 function ownCards(card: string, view: PlayerView, names: Names): string {
   if (view.hand.includes(card)) return 'in your hand';
   const open = openHandWith(view, card);
-  if (open) return `in ${names.seat(open.seat)}'s hand`;
+  if (open) {
+    const { market, piles } = factionUi(open.faction);
+    return `in ${names.seat(open.seat)}'s ${market ? piles[market] : 'hand'}`;
+  }
   const { secretPiles = [], piles } = factionUi(factionAt(view, view.you));
   const [pile] = secretPiles;
   return pile ? `among your ${piles[pile]}` : 'beside your hand';

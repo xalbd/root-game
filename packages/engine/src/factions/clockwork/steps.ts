@@ -2,7 +2,8 @@ import { getCard } from '../../content/index.ts';
 import type { Step } from '../../core/automaton.ts';
 import { orderPlace, scores } from './acts.ts';
 import { levelOf } from './options.ts';
-import { canCraft, craftForFree, discardOrder, orderOf, revealOrder } from './order.ts';
+import { canCraft, craftForFree, discardOrder, orderOf, orderZone, revealOrder } from './order.ts';
+import { buyCard } from './services.ts';
 
 /** Birdsong begins alike for almost all of them: they reveal the order card and craft its item. */
 export const revealStep = (law: string): Step => ({
@@ -27,7 +28,8 @@ export const craftStep = (law: string): Step => ({
   name: 'Craft its item',
   acts(g, { seat, done }) {
     const card = orderOf(g, seat);
-    if (done.length > 0 || card === null || !canCraft(g, seat, card)) return [];
+    if (done.includes('craft') || card === null) return [];
+    if (!canCraft(g, seat, card)) return buyCard(g, seat, card, orderZone(seat));
     return [
       {
         id: 'craft',

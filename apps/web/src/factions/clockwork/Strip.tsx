@@ -1,12 +1,15 @@
 import type {
+  CardSuit,
   ClockworkAllianceSummary,
   ClockworkEyrieSummary,
   ClockworkMarquiseSummary,
+  Level,
+  SeatView,
   Suit,
   VagabotSummary,
 } from '@root/engine';
 import type { ComponentType, ReactNode } from 'react';
-import { count, itemName } from '../../lib/names.ts';
+import { count, itemName, suitName } from '../../lib/names.ts';
 import { LaurelIcon } from '../../ui/board/Laurel.tsx';
 import { CardChip } from '../../ui/CardChip.tsx';
 import { reads } from '../../ui/CardZoom.tsx';
@@ -14,25 +17,36 @@ import { Fact, Facts } from '../../ui/Facts.tsx';
 import { ItemIcon, SuitIcon } from '../../ui/icons.tsx';
 import { PieceIcon } from '../../ui/PieceIcon.tsx';
 import type { PanelProps } from '../types.ts';
-import { orderOf, summaryOf } from './Board.tsx';
 import { type Chosen, changesOf, LEVELS } from './choice.ts';
+import { orderOf, summaryOf } from './order.ts';
 
-/** The order card and how the bot was set up, below what sets it apart from the others. */
+/** The order and how the bot was set up, below what sets it apart from the others. */
 export const botStrip =
-  (State: ComponentType<PanelProps>): ComponentType<PanelProps> =>
+  (
+    State: ComponentType<PanelProps>,
+    suitIn: (seat: SeatView) => CardSuit | null,
+  ): ComponentType<PanelProps> =>
   (props) => {
     const { seat, onCard } = props;
     const order = orderOf(seat);
+    const suit = suitIn(seat);
     const changes = changesOf(seat.faction, summaryOf(seat));
     const nameOf = ({ id, name }: Chosen) => (id in LEVELS ? `${name} difficulty` : name);
     return (
       <div className="grid gap-1">
         <State {...props} />
         <div className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-xs empty:hidden">
-          {order && (
+          {suit && (
             <span className="flex items-center gap-1">
               <span className="text-muted">Order</span>
-              <CardChip card={order} onOpen={onCard} />
+              {order ? (
+                <CardChip card={order} onOpen={onCard} />
+              ) : (
+                <span title={`It acts in ${suitName(suit).toLowerCase()} clearings`}>
+                  <SuitIcon suit={suit} className="size-4.5" />
+                  <span className="sr-only">{suitName(suit)}</span>
+                </span>
+              )}
             </span>
           )}
           {changes.length > 0 && (
@@ -53,19 +67,19 @@ export const botStrip =
     );
   };
 
-const Tally = ({ icon, label, children }: { icon: ReactNode; label: string; children: ReactNode }) => (
+export const Tally = ({ icon, label, children }: { icon: ReactNode; label: string; children: ReactNode }) => (
   <Fact label={label} icon={icon}>
     {children}
   </Fact>
 );
-const EveningPoints = ({ points }: { points: number }) => (
+const EveningPoints = ({ points, level }: { points: number; level: Level }) => (
   <Fact
     label="Every Evening"
-    title="Points scored each Evening for roosts on the map"
+    title={`Points scored each Evening for roosts on the map${level === 'nightmare' ? ', and 1 for Nightmare' : ''}`}
     icon={<LaurelIcon />}
     unit="per turn"
   >
-    +{points}
+    +{points + (level === 'nightmare' ? 1 : 0)}
   </Fact>
 );
 
@@ -90,7 +104,7 @@ export function MarquiseStrip({ seat }: PanelProps) {
 }
 
 export function EyrieStrip({ seat }: PanelProps) {
-  const { decree, roosts, points } = seat.summary as unknown as ClockworkEyrieSummary;
+  const { decree, roosts, points, level } = seat.summary as unknown as ClockworkEyrieSummary;
   return (
     <>
       <section aria-label="Decree" className="grid grid-cols-4 gap-1">
@@ -113,7 +127,7 @@ export function EyrieStrip({ seat }: PanelProps) {
           {roosts}
           <span className="text-xs font-normal"> of 7</span>
         </Tally>
-        <EveningPoints points={points} />
+        <EveningPoints points={points} level={level} />
       </Facts>
     </>
   );
