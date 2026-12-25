@@ -16,7 +16,8 @@ export function MapChoice({ room }: { room: RoomState }) {
     <TableThing
       sheet={ID}
       name={`${map.name} map`}
-      button={room.you === null ? 'See maps' : 'Change map'}
+      button={room.you === null ? 'See all' : 'Change'}
+      label={room.you === null ? 'See all maps' : 'Change map'}
       picture={<MiniMap map={map} className="h-13 w-18 rounded-sm" />}
     >
       <Maps room={room} />

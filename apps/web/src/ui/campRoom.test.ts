@@ -12,7 +12,7 @@ import {
   SIGN,
   signSpot,
 } from './boardGeometry.ts';
-import { CAMP_FIGURE, campRoom, pawnSpot } from './campRoom.ts';
+import { CAMP_FIGURE, campRoom, pawnSpots } from './campRoom.ts';
 import { landmarkSpots } from './landmarkSpots.ts';
 
 /** With the Ferry and the Tower on them, and the Marsh under water. */
@@ -48,7 +48,8 @@ test.each(BOARDS)('a pawn beside relics on the $name map is in sight', (map) => 
   const layout = layoutFor(map, false);
   for (const forest of map.forests)
     for (const tokens of [[{ count: 1 }], [{ count: 1 }, { count: 1 }]]) {
-      const [at, spot] = [layout.forest(forest), pawnSpot(map, layout, forest.id, { tokens, pawns: 1 })];
+      const at = layout.forest(forest);
+      const [spot = at] = pawnSpots(map, layout, forest.id, { tokens, pawns: 1 });
       const p = { x: at.x + spot.x, y: at.y + spot.y };
       for (const c of map.clearings)
         expect
@@ -62,11 +63,25 @@ test.each(BOARDS)('a pawn beside relics has its feet in their forest on the $nam
   for (const forest of map.forests)
     for (const kinds of [1, 2, 3]) {
       const tokens = Array.from({ length: kinds }, () => ({ count: 1 }));
-      const [at, spot] = [layout.forest(forest), pawnSpot(map, layout, forest.id, { tokens, pawns: 1 })];
+      const at = layout.forest(forest);
+      const [spot = at] = pawnSpots(map, layout, forest.id, { tokens, pawns: 1 });
       const feet = { x: at.x + spot.x, y: at.y + spot.y + 20 };
       expect
         .soft(isInside(feet, forestGround(map, layout, forest.id)), `${kinds} in ${forest.id}`)
         .toBe(true);
+    }
+});
+
+test.each(BOARDS)('two pawns in one forest can be told apart on the $name map', (map) => {
+  const layout = layoutFor(map, false);
+  for (const forest of map.forests)
+    for (const kinds of [0, 1, 2]) {
+      const tokens = Array.from({ length: kinds }, () => ({ count: 1 }));
+      const [a, b] = pawnSpots(map, layout, forest.id, { tokens, pawns: 2 });
+      if (!a || !b) throw new Error('two pawns stand there');
+      expect
+        .soft(Math.max(Math.abs(a.x - b.x), Math.abs(a.y - b.y)), `${kinds} in ${forest.id}`)
+        .toBeGreaterThanOrEqual(24);
     }
 });
 

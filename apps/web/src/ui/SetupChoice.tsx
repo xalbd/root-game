@@ -55,8 +55,8 @@ export function SetupChoice({ room }: { room: RoomState }) {
     <TableThing
       sheet={ID}
       name={room.advanced?.from ? 'Advanced setup, draft' : (way?.name ?? '')}
-      button={room.you === null ? 'See setups' : 'Change'}
-      label={room.you === null ? undefined : 'Change setup'}
+      button={room.you === null ? 'See all' : 'Change'}
+      label={room.you === null ? 'See all setups' : 'Change setup'}
       picture={
         <span className="flex h-11 items-center" aria-hidden="true">
           {['marquise', 'eyrie'].map((id, i) => (

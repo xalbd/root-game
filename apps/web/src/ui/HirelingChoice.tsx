@@ -34,8 +34,8 @@ export function HirelingChoice({ room }: { room: RoomState }) {
             ? count(HIRELING_COUNT, 'hireling')
             : `${count(HIRELING_COUNT, 'hireling')} out of ${from.length}`
       }
-      button={room.you === null ? 'See hirelings' : 'Change'}
-      label={room.you === null ? undefined : 'Change hirelings'}
+      button={room.you === null ? 'See all' : 'Change'}
+      label={room.you === null ? 'See all hirelings' : 'Change hirelings'}
       picture={
         <WoodenIcon
           faction={from[0] ?? ALL[0] ?? ''}

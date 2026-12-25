@@ -27,8 +27,8 @@ export function LandmarkChoice({ room }: { room: RoomState }) {
             ? count(n, 'landmark')
             : `${count(n, 'landmark')} out of ${from.length}`
       }
-      button={room.you === null ? 'See landmarks' : 'Change'}
-      label={room.you === null ? undefined : 'Change landmarks'}
+      button={room.you === null ? 'See all' : 'Change'}
+      label={room.you === null ? 'See all landmarks' : 'Change landmarks'}
       picture={
         <img
           src={landmarkArt(from[0] ?? 'tower')}

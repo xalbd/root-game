@@ -793,8 +793,8 @@ describe('the lobby', () => {
   });
   test('whoever only watches can read about the maps and decks', () => {
     show(lobby(null, null, 'eyrie'));
-    expect(button('See maps')).toBeTruthy();
-    expect(button('See decks')).toBeTruthy();
+    expect(button('See all maps')).toBeTruthy();
+    expect(button('See all decks')).toBeTruthy();
     expect(screen.queryByRole('button', { name: /^Play on/, hidden: true })).toBeNull();
   });
   test('warns of factions that rarely meet, but lets them play', () => {

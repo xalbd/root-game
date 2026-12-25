@@ -17,7 +17,8 @@ export function DeckChoice({ room }: { room: RoomState }) {
     <TableThing
       sheet={ID}
       name={`${deck.name} deck`}
-      button={room.you === null ? 'See decks' : 'Change deck'}
+      button={room.you === null ? 'See all' : 'Change'}
+      label={room.you === null ? 'See all decks' : 'Change deck'}
       picture={
         <span className="flex h-13 items-center" aria-hidden="true">
           {ownCards(deck.id)

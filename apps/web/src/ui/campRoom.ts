@@ -91,7 +91,7 @@ const obstacles = (map: MapInfo, layout: Layout, watched: Path[]): Box[] => [
     ? []
     : [{ ...SUPPLY, x: layout.supply.x + SUPPLY.width / 2, y: layout.supply.y + SUPPLY.height / 2 }]),
 ];
-/** Of a pawn, and to the next one. */
+/** Of a pawn, with its edge. */
 const PAWN = { width: 44, height: 48 };
 /** What it costs a pawn to stand with a corner outside of its forest, or with its middle or feet there. */
 const [CORNER_OUT, FEET_OUT] = [60, 4000];
@@ -100,15 +100,16 @@ const [CORNER_OUT, FEET_OUT] = [60, 4000];
  * Where the pawns in a forest stand, from its letter: in sight, and inside the forest if anyhow possible. In a low one
  * they may cover a part of its tokens, rather than seem to stand on a path or in the next forest.
  */
-export function pawnSpot(
+export function pawnSpots(
   map: MapInfo,
   layout: Layout,
   id: string,
   { tokens, pawns }: { tokens: { count: number }[]; pawns: number },
   watched: Path[] = [],
-): Point {
+): Point[] {
   const forest = map.forests.find((f) => f.id === id);
-  if (!forest || tokens.length === 0 || pawns === 0) return { x: 0, y: 0 };
+  if (!forest || pawns === 0) return [];
+  if (tokens.length === 0 && pawns === 1) return [{ x: 0, y: 0 }];
   const letter = layout.forest(forest);
   const ground = forestGround(map, layout, id);
   const clearance = clearanceAround(layout, map, letter);
@@ -128,11 +129,10 @@ export function pawnSpot(
     ),
     ...(mark ? [from(mark, 2 * LETTER, 2 * LETTER)] : []),
   ];
-  const width = pawns * PAWN.width;
   const isOut = (p: Point) => !isInside(p, ground);
   const badness = (p: Point) => {
-    const box = from(p, width, PAWN.height);
-    const [w, h] = [width / 2 - 6, PAWN.height / 2 - 4];
+    const box = from(p, PAWN.width, PAWN.height);
+    const [w, h] = [PAWN.width / 2 - 6, PAWN.height / 2 - 4];
     const corners = [-w, w].flatMap((x) => [-h, h].map((y) => ({ x: box.x + x, y: box.y + y })));
     return (
       // Clearings and signs hide the pawn, and the pawn hides the others.
@@ -145,10 +145,15 @@ export function pawnSpot(
     );
   };
   const steps = Array.from({ length: (2 * REACH) / EACH + 1 }, (_, i) => i * EACH - REACH);
-  return steps
-    .flatMap((x) => steps.map((y) => ({ x, y })))
-    .map((p) => ({ p, bad: badness(p) }))
-    .reduce((best, x) => (x.bad < best.bad ? x : best)).p;
+  const places = steps.flatMap((x) => steps.map((y) => ({ x, y })));
+  // One after the other, each clear of those before it.
+  return Array.from({ length: pawns }, () => {
+    const { p } = places
+      .map((p) => ({ p, bad: badness(p) }))
+      .reduce((best, x) => (x.bad < best.bad ? x : best));
+    own.push(from(p, PAWN.width, PAWN.height));
+    return p;
+  });
 }
 
 /** Where so many figures have the most room, from the letter of the forest: clear of clearings, tokens and pawns. */
@@ -163,7 +168,7 @@ export function campRoom(
   if (!forest) return rowsOf(figures, 3);
   const letter = layout.forest(forest);
   const ground = forestGround(map, layout, id);
-  const pawn = pawnSpot(map, layout, id, { tokens, pawns }, watched);
+  const standing = pawnSpots(map, layout, id, { tokens, pawns }, watched);
   const taken: Box[] = [
     ...obstacles(map, layout, watched),
     ...forestTokenSpots(tokens, clearanceAround(layout, map, letter)).map(({ x, y }) => ({
@@ -172,9 +177,7 @@ export function campRoom(
       width: TOKEN + 6,
       height: TOKEN + 4,
     })),
-    ...(pawns > 0
-      ? [{ x: letter.x + pawn.x, y: letter.y + pawn.y, width: pawns * PAWN.width, height: PAWN.height }]
-      : []),
+    ...standing.map((p) => ({ ...PAWN, x: letter.x + p.x, y: letter.y + p.y })),
   ];
   const badness = (box: Box) => {
     const [w, h] = [box.width / 2 - 8, box.height / 2 - 8];

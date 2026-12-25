@@ -12,8 +12,8 @@ export function TableThing({
   sheet: string;
   name: string;
   button: string;
-  /** For the button, where its text says too little by itself. */
-  label?: string | undefined;
+  /** For the button, whose text says too little by itself. */
+  label: string;
   picture: ReactNode;
   /** The sheet, with the id `sheet`. */
   children: ReactNode;
