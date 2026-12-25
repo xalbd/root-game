@@ -13,6 +13,8 @@ export type Own = {
 export type CorvidEvent =
   | { type: 'plotted'; at: ClearingId; plot: Plot | null; turn: number }
   | { type: 'flipped'; at: ClearingId; plot: Plot }
+  /** A plot from the supply takes its place, face up (Rootbotics 11.7.1). */
+  | { type: 'replaced'; at: ClearingId; plot: Plot }
   | { type: 'tricked'; at: ClearingId; with: ClearingId }
   /** Law 13.2.4. The Corvids see the card, and nobody else but its owner does. */
   | { type: 'exposed'; at: ClearingId; by: Seat; guess: Plot; isRight: boolean; card: CardId | null }
@@ -63,6 +65,7 @@ export function evolve(own: Own, e: CorvidEvent): void {
       own.placed = { turn: e.turn, count: own.placed.turn === e.turn ? own.placed.count + 1 : 1 };
       return;
     case 'flipped':
+    case 'replaced':
       own.plots[e.at] = { plot: e.plot, isUp: true };
       return;
     case 'tricked': {
@@ -90,6 +93,7 @@ export function redact(e: CorvidEvent, isOwner: boolean): FactionEvent {
     case 'plotted':
       return { type: e.type, at: e.at, plot: isOwner ? e.plot : null, turn: e.turn };
     case 'flipped':
+    case 'replaced':
       return { type: e.type, at: e.at, plot: e.plot };
     case 'tricked':
       return { type: e.type, at: e.at, with: e.with };
@@ -105,4 +109,4 @@ export function redact(e: CorvidEvent, isOwner: boolean): FactionEvent {
   }
 }
 export const reveals = (e: CorvidEvent): boolean =>
-  e.type === 'flipped' || e.type === 'exposed' || e.type === 'plotLost';
+  e.type === 'flipped' || e.type === 'replaced' || e.type === 'exposed' || e.type === 'plotLost';

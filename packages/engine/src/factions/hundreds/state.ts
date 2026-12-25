@@ -4,8 +4,8 @@ import type { ClearingId, HeldItem, Seat, Suit } from '../../core/types.ts';
 import { seatOf } from '../../rules/hooks.ts';
 import {
   championAt,
-  hiredBy,
   isEnemy,
+  isHiredBy,
   isPresent,
   partiesOf,
   piecesAt,
@@ -44,7 +44,7 @@ export const enemyPieces = (g: Game, seat: Seat, at: ClearingId): number =>
     .filter((x) => isEnemy(g, seat, x) && isPresent(g, at, x))
     .reduce((sum, x) => {
       const groups = piecesAt(g, at, x);
-      const theirs = groups.filter((p) => p.kind !== 'warrior' || hiredBy(g, x) !== seat);
+      const theirs = groups.filter((p) => p.kind !== 'warrior' || !isHiredBy(g, x, seat));
       return sum + (groups.length === 0 ? 1 : theirs.reduce((n, p) => n + p.count, 0));
     }, 0);
 

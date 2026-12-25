@@ -1,4 +1,4 @@
-import { type AutomatonSummary, type CardSuit, CLOCKWORK, rules } from '@root/engine';
+import { type AutomatonSummary, type CardSuit, CLOCKWORK, DUTY, rules } from '@root/engine';
 import { expect, test } from 'vitest';
 import { nextStep, turnOf } from './turns.ts';
 
@@ -12,6 +12,7 @@ test.each(CLOCKWORK)('the board of %s has words for every step, in its order', (
     traits: Object.keys(automaton.traits),
     step: null,
     character: Object.keys(automaton.characters ?? {})[0],
+    ministers: Object.keys(DUTY).map((id) => ({ id, swayed: true })),
     plan: ['explore', 'quest', 'aid', 'battle', 'repair', 'special'],
   } as unknown as AutomatonSummary;
   for (const phase of PHASES) {

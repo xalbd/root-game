@@ -2,10 +2,11 @@ import type { Option } from '../../core/decisions.ts';
 import type { Ctx, FrameHandler, Game } from '../../core/module.ts';
 import type { ClearingId, Seat } from '../../core/types.ts';
 import { takeRandomCard } from '../../rules/cards.ts';
-import { inClearing, removeAllEnemies, removePieces } from '../../rules/pieces.ts';
+import { inClearing, removePieces } from '../../rules/pieces.ts';
 import { enemyPlayersOf, isPresent, mayChange, warriorsAt } from '../../rules/queries.ts';
 import { score } from '../../rules/score.ts';
 import { type Choices, orElse, unavailable } from '../choices.ts';
+import { blast } from './blast.ts';
 import { PLOT, type Plot } from './board.ts';
 import { say } from './plots.ts';
 import { faceDown, faceUp, plotAt } from './state.ts';
@@ -63,7 +64,7 @@ export const bomb: FrameHandler = {
     const { seat, at } = f.data as Bomb;
     if (f.step === 'blast') {
       c.goto('gone');
-      return removeAllEnemies(c, seat, [at]);
+      return blast(c, seat, at);
     }
     c.pop();
     // What the blast set off may have moved it away.

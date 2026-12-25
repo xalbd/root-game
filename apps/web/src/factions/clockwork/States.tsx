@@ -2,45 +2,23 @@ import {
   type ClockworkAllianceSummary,
   type ClockworkEyrieSummary,
   type ClockworkMarquiseSummary,
-  type Suit,
   SYMPATHY_TRACK,
   type VagabotSummary,
 } from '@root/engine';
-import type { ReactNode } from 'react';
 import { cardArt } from '../../lib/art.ts';
 import { count } from '../../lib/names.ts';
 import { BoardItem } from '../../ui/board/BoardItem.tsx';
 import { BoardPart } from '../../ui/board/BoardPart.tsx';
 import { Heading } from '../../ui/board/Heading.tsx';
-import { Laurel } from '../../ui/board/Laurel.tsx';
 import { ScrollList } from '../../ui/board/ScrollList.tsx';
 import { reads } from '../../ui/CardZoom.tsx';
 import { SuitIcon } from '../../ui/icons.tsx';
 import { PieceIcon } from '../../ui/PieceIcon.tsx';
 import { WithPlaces } from '../../ui/WithPlaces.tsx';
+import { SUITS } from '../cult/words.ts';
 import type { PanelProps } from '../types.ts';
 import { charactersOf } from './choice.ts';
-
-const SUITS: Suit[] = ['fox', 'rabbit', 'mouse'];
-
-function Pips({ of, filled }: { of: number; filled: number }) {
-  return (
-    <span aria-hidden="true" className="flex gap-0.5">
-      {Array.from({ length: of }, (_, i) => (
-        <span
-          // biome-ignore lint/suspicious/noArrayIndexKey: places on a track
-          key={i}
-          className={`size-2 rounded-xs border border-[#23201a] ${i < filled ? 'bg-[#23201a]' : ''}`}
-        />
-      ))}
-    </span>
-  );
-}
-const Points = ({ children, title }: { children: ReactNode; title: string }) => (
-  <span title={title} className="ml-auto [--grow:0.85]">
-    <Laurel>{children}</Laurel>
-  </span>
-);
+import { Pips, Points } from './marks.tsx';
 
 const BUILDINGS = [
   ['sawmill', 'Sawmills', 'fox'],

@@ -74,6 +74,35 @@ test('Clockwork bots take the place of others, play as chosen, and show what the
     .toContain('Tinker');
 });
 
+test('people buy from the Riverfolk Robots, beside the other bots of the second box', async ({ meet }) => {
+  // Ann may be last, after a whole turn of each bot, one step at a time.
+  test.slow();
+  const ann = await meet('Ann');
+  await createRoom(ann);
+  await ann.join();
+  await ann.button('Play Marquise de Cat').click();
+  await ann.button('Choose Clockwork bots').click();
+  const sheet = ann.page.getByRole('dialog', { name: 'Clockwork bots' });
+  for (const name of ['Drillbit Duchy', 'Cogwheel Corvids', 'Logical Lizards', 'Riverfolk Robots']) {
+    await sheet.getByRole('button', { name: `Add the ${name}` }).click();
+    await expect(sheet.getByRole('button', { name: `Remove the ${name}` })).toBeEnabled();
+  }
+  await sheet.getByRole('button', { name: 'Close' }).click();
+  await expect(ann.page.getByRole('list', { name: 'Clockwork bots in this game' })).toContainText(
+    'Riverfolk Robots: Normal',
+  );
+  await ann.button('Start the game').click();
+  const others = ann.page.getByRole('list', { name: 'The other players' });
+  const boats = others.getByRole('button', { name: /Buy .*Riverboats/ });
+  await expect(async () => {
+    if ((await boats.count()) === 0 && (await ann.mustDecide())) await change([ann], () => choose(ann));
+    expect(await boats.count()).toBe(1);
+  }).toPass({ timeout: 120_000 });
+  await expect(others.getByRole('list', { name: 'Their Market, open to everyone' })).toBeVisible();
+  await boats.click();
+  await expect(others).toContainText('has Riverboats this turn');
+});
+
 test('a second Vagabond joins the first (Law 9.7)', async ({ meet }) => {
   const ann = await meet('Ann');
   await createRoom(ann);

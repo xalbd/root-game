@@ -2,8 +2,12 @@ import type { FactionModule } from '../core/module.ts';
 import type { FactionId } from '../core/types.ts';
 import { alliance } from './alliance/index.ts';
 import { clockworkAlliance } from './clockwork/alliance.ts';
+import { clockworkCorvid } from './clockwork/corvid.ts';
+import { clockworkCult } from './clockwork/cult.ts';
+import { clockworkDuchy } from './clockwork/duchy.ts';
 import { clockworkEyrie } from './clockwork/eyrie.ts';
 import { clockworkMarquise } from './clockwork/marquise.ts';
+import { clockworkRiverfolk } from './clockwork/riverfolk.ts';
 import { vagabot } from './clockwork/vagabot.ts';
 import { corvid } from './corvid/index.ts';
 import { council } from './council/index.ts';
@@ -40,7 +44,16 @@ export const OFFERED_FACTIONS: FactionId[] = [
 /** For tests only. */
 export const TOY_FACTIONS: FactionId[] = ['orange', 'blue', 'green', 'grey'];
 
-const clockwork: FactionModule[] = [clockworkMarquise, clockworkEyrie, clockworkAlliance, vagabot];
+const clockwork: FactionModule[] = [
+  clockworkMarquise,
+  clockworkEyrie,
+  clockworkAlliance,
+  vagabot,
+  clockworkDuchy,
+  clockworkCorvid,
+  clockworkCult,
+  clockworkRiverfolk,
+];
 /** Bots that only play for themselves (Law of Rootbotics). */
 export const CLOCKWORK: FactionId[] = clockwork.map(({ id }) => id);
 

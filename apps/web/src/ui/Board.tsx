@@ -1,4 +1,4 @@
-import type { ClearingId, MapInfo, PlayerView } from '@root/engine';
+import { type ClearingId, type MapInfo, markersOf, type PlayerView } from '@root/engine';
 import type { PublicLogEntry } from '@root/protocol';
 import { useMemo, useRef } from 'react';
 import { factionUi } from '../factions/index.ts';
@@ -54,6 +54,7 @@ interface Props {
   /** What to point out, or null. */
   deed: Deed | null;
   changes: Changes | null;
+  showsPriority: boolean;
 }
 
 /** Below this width in pixels, text on the landscape board would be too small to read. */
@@ -71,6 +72,7 @@ export function Board({
   log,
   deed,
   changes,
+  showsPriority,
 }: Props) {
   const ref = useRef<SVGSVGElement>(null);
   const narrow = useIsNarrow(ref, NARROW);
@@ -105,6 +107,7 @@ export function Board({
   const isBegun = useRoom(({ draft }) => draft.steps.length > 0);
   // Going back in time or returning isn't something that happened, so nothing moves.
   const time = useRoom(({ past }) => (past ? 'past' : 'now'));
+  const priority = showsPriority ? markersOf(view.mapId) : null;
   const viewBox = `0 0 ${layout.width} ${layout.height}`;
   const own = view.seats.find((s) => s.seat === view.you);
   const inForests =
@@ -179,6 +182,7 @@ export function Board({
                 note={marks.notes.get(clearingThing(place.id))}
                 battle={place.id === battleAt}
                 thrown={place.id === fight?.at && fight.rolls !== null}
+                priority={priority ? priority.indexOf(place.id) + 1 : null}
                 onChoose={() => onThing(clearingThing(place.id))}
               />
             )

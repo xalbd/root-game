@@ -275,6 +275,8 @@ question that the server answers for it, so that people can follow. Several acts
 `order.ts` have the tie-breaks of the Law of Rootbotics (2.6), `steps.ts` what several bots share, and `options.ts` difficulty and traits. No person can hold the seat of
 one: `CLOCKWORK` lists them, and `isBotTable` says whether any is in a game. Laws are cited as `Rootbotics 4.5.1`. A new bot needs a place in the tables of `test/botsClockwork.test.ts`,
 a file in `test/clockwork/`, and on the screen `factions/clockwork/` of the web app: `turns.ts` has words for each step.
+A bot without an order card of its own has `orderCard` in its `automaton`. `services.ts` is how bots buy from the Riverfolk: wrap the acts of
+placing a building in `orHire`. Plots that treat bots differently ask `isTripped` and `isAutomaton`; whose warriors fight for whom is the hook `fightsFor`.
 
 ## Test it
 

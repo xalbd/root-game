@@ -160,6 +160,10 @@ export interface FactionUi {
   discards?: string;
   /** The one for cards that were only shown, and lie open until the Evening. */
   reveals?: string;
+  /** The one with cards that the others can buy. */
+  market?: string;
+  /** The one that never holds more than a card. */
+  onlyCard?: string;
   /** What happens to a card that goes into a pile, if it isn't simply added to it: "revealed Anvil (Fox)". */
   intoPile?: Record<string, { did: string; end: string }>;
   /** What the others can do with its board, by action: a name for it, and what it is good for. */
