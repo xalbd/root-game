@@ -453,6 +453,23 @@ describe('law 16.2.2: frog cards', () => {
     a.answer('battle:c6:1');
     expect(warriors(a, 'c6', 1)).toBe(0);
   });
+  test('Agitators from somebody else say that the Diaspora attacks', () => {
+    const s = from(
+      'daylight',
+      (x) => {
+        put(x, 0, 'peaceful', 'c1');
+        put(x, 0, 'warrior', 'c6', 2);
+        put(x, 1, 'warrior', 'c6');
+        put(x, 1, 'workshop', 'c1');
+        deal(x, 1, AGITATORS);
+      },
+      ['marquise'],
+      1,
+    );
+    s.answer(starting(s, `craft:${AGITATORS}`)[0] ?? 'nothing');
+    expect(s.asked).toEqual(['1 frogs.agitators']);
+    expect(s.decision().options.map((o) => [o.target, o.battle?.attacker])).toEqual([[1, 0]]);
+  });
   test('Militias turn or place a Militant enclave anywhere', () => {
     const s = crafting(MILITIAS, (x) => put(x, 0, 'peaceful', 'c1'));
     expect(s.options()).toHaveLength(12);

@@ -21,7 +21,7 @@ test('the Diaspora settles, which gives a clearing the frog suit, and provokes',
     await board.getByRole('button', { name: 'Provoke' }).click();
     if (wasAttacked) await frogs.map.locator('[data-legal]').first().click();
     else await frogs.clearing('Rabbit 9').click();
-    await frogs.button(wasAttacked ? /^Provoke: place a/ : /^Provoke: turn this enclave Militant in/).click();
+    await frogs.button(wasAttacked ? /^Provoke: place a/ : /^Provoke: turn an enclave Militant in/).click();
   });
   for (const p of [cats, birds]) {
     await expect(p.log).toContainText(

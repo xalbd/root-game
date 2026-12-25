@@ -76,7 +76,7 @@ export const assimilationists = forced({
       .map((at) => ({
         id: `assimilate:${at}`,
         action: 'assimilate',
-        label: 'Remove this enclave',
+        label: 'Remove an enclave',
         subject: enclave(diaspora, PEACEFUL),
         from: inClearing(at),
         to: { at: 'supply', seat: diaspora },

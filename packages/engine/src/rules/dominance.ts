@@ -1,4 +1,4 @@
-import { getCard } from '../content/index.ts';
+import { getCard, titleOf } from '../content/index.ts';
 import type { Option } from '../core/decisions.ts';
 import type { Ctx, Game } from '../core/module.ts';
 import type { CardId, Seat, Victory } from '../core/types.ts';
@@ -43,7 +43,7 @@ export function dominanceOptions(g: Game, seat: Seat): Option[] {
           (paid): Option => ({
             id: `dominance:take:${card}:${paid}`,
             action: 'takeDominance',
-            label: `Take ${getCard(card).name} for ${getCard(paid).name}`,
+            label: `Take ${titleOf(card)} for ${titleOf(paid)}`,
             subject: { type: 'card', card },
             from: { at: 'available' },
             to: { at: 'hand', seat },
@@ -56,7 +56,7 @@ export function dominanceOptions(g: Game, seat: Seat): Option[] {
 }
 
 function activations(g: Game, seat: Seat, card: CardId): Option[] {
-  const { name } = getCard(card);
+  const name = titleOf(card);
   const base: Option = {
     id: `dominance:activate:${card}`,
     action: 'activateDominance',

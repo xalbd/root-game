@@ -195,7 +195,7 @@ function adjourn(c: Ctx, seat: Seat) {
         (at): Option => ({
           id: `remove:${at}`,
           action: 'remove',
-          label: 'Remove this assembly',
+          label: 'Remove an assembly',
           subject: {
             type: 'piece',
             seat,

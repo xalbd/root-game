@@ -33,7 +33,7 @@ export function militantOptions(
         (at): Option => ({
           id: `${action}:${at}`,
           action,
-          label: 'Turn this enclave Militant',
+          label: 'Turn an enclave Militant',
           subject: enclave(seat, PEACEFUL),
           to: inClearing(at),
         }),

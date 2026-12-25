@@ -247,6 +247,17 @@ const saysPile = (label: string, pile: string) =>
 
 const isSame = (a: Subject | undefined, b: Subject | undefined) => a && b && thingOf(a) === thingOf(b);
 
+const SHARED = ['takeDominance', 'activateDominance', 'formCoalition', 'openPath'];
+/** Whether what is asked in general doesn't say yet what these choices are for: only one of its actions is left. */
+export function needsQuestion(
+  { kind, prompt }: Pick<Decision, 'kind' | 'prompt'>,
+  option: Option,
+  faction: string,
+) {
+  if (kind === 'turn.action' || SHARED.includes(option.action)) return true;
+  return option.action.startsWith('use:') && !prompt.includes(actionName(option.action, faction));
+}
+
 /** Asks for one facet, and says what is known already. */
 export function question(
   facet: Facet,
@@ -264,13 +275,19 @@ export function question(
     return id === null ? null : names.clearing(id);
   };
   const [from, to] = [at('from'), at('to')];
+  // "Replace a warrior of", with the name that belongs there if it is known.
+  const isSettled = options.every((o) => o.target === example.target);
+  const whole =
+    isSettled && example.target !== undefined && bare(label) !== label
+      ? `${label} ${names.seat(example.target)}`
+      : bare(label);
   switch (facet) {
     case 'action':
       return 'What do you want to do?';
     case 'from':
       if (options.every((o) => o.from?.at === 'hand')) return `${bare(label)} from whom?`;
       if (!isOnMap(example.from)) return `${label}: from where?`;
-      return `${placeless(label)}${to ? ` to ${to}` : ''} from which clearing?`;
+      return `${placeless(whole)}${to ? ` to ${to}` : ''} from which clearing?`;
     case 'to': {
       const card =
         example.subject?.type === 'card' && known.subject ? ` ${names.card(example.subject.card)}` : '';
@@ -281,7 +298,7 @@ export function question(
       if (!isOnMap(example.to)) return `${label}:${card} to where?`;
       const kind = example.to.at;
       const where = options.every((o) => o.to?.at === kind) ? `which ${kind}` : 'which clearing or forest';
-      return from ? `${placeless(label)} from ${from} to ${where}?` : `${placeless(label)} in ${where}?`;
+      return from ? `${placeless(whole)} from ${from} to ${where}?` : `${placeless(whole)} in ${where}?`;
     }
     case 'target':
       if (options.some((o) => o.target === undefined)) return `${label}${to ? ` to ${to}` : ''}: with whom?`;
@@ -290,6 +307,10 @@ export function question(
     case 'card': {
       const ways = waysOf(choices);
       if (ways) return `${ways.start}${ways.each.join(', or ')}?`;
+      // "Take Dominance (Mouse) for which card?"
+      const [bought, ...prices] = new Set(options.map((o) => o.label.split(' for ')[0]));
+      if (facet === 'card' && prices.length === 0 && options.every((o) => o.label.includes(' for ')))
+        return `${bought} for which card?`;
       const isCard = facet === 'card' || example.subject?.type === 'card';
       const sort = sortOf(options, names);
       // Either can be clicked first.
@@ -320,7 +341,9 @@ export function question(
           ? 'which card'
           : options.every((o) => o.subject?.type === 'item')
             ? 'which item'
-            : `which ${sort && sort !== 'piece' ? sort : 'one'}`;
+            : isMixed(choices)
+              ? 'which way'
+              : `which ${sort && sort !== 'piece' ? sort : 'one'}`;
       return `${bare(label)}${to ? ` ${from && from !== to ? 'to' : 'in'} ${to}` : pile}: ${which}?`;
     }
     default: {
@@ -341,13 +364,18 @@ export function question(
 /** Two things to do, of which only one is about a piece, so its label says more than the piece's name. */
 function waysOf(choices: readonly Choice[]) {
   const start = sharedStart(choices);
-  const isMixed = new Set(choices.map((c) => c.options[0].subject === undefined)).size > 1;
-  if (!start || !isMixed || choices.length !== 2) return null;
+  if (!start || !isMixed(choices) || choices.length !== 2) return null;
   return { start, each: choices.map((c) => c.options[0].label.slice(start.length)) };
 }
-/** What the question has said already, so that the buttons don't repeat it. */
-export const startOf = (facet: Facet, choices: readonly Choice[]) =>
-  facet === 'subject' ? (waysOf(choices)?.start ?? '') : sharedStart(choices);
+/** Several things to do, not all of them with a piece: "Assault", or "Move, then assault" with the Ronin. */
+const isMixed = (choices: readonly Choice[]) =>
+  new Set(choices.map((c) => c.options[0].subject === undefined)).size > 1 &&
+  new Set(choices.map((c) => c.options[0].label)).size === choices.length;
+/** What the question has said already, so that the buttons don't repeat it. Null if they need their whole label. */
+export function startOf(facet: Facet, choices: readonly Choice[]): string | null {
+  if (facet !== 'subject') return sharedStart(choices);
+  return waysOf(choices)?.start ?? (isMixed(choices) ? null : '');
+}
 /** "Errand: ", if that is how all of them start. The question says it, so the buttons don't have to. */
 export function sharedStart(choices: readonly Choice[]): string {
   const labels = choices.flatMap((c) => c.options.map((o) => o.label));
@@ -364,9 +392,10 @@ export function choiceLabel(
   { options }: Choice,
   names: Names,
   faction: string,
-  start = '',
+  start: string | null = '',
 ): string {
   const [example] = options;
+  if (start === null) return example.label;
   switch (facet) {
     case 'action':
       return options.length === 1 ? describeOption(example, names) : groupName(options, faction);

@@ -30,7 +30,7 @@ const act: FrameHandler = {
         options: held.map((at) => ({
           id: `remove:${at}`,
           action: 'remove',
-          label: 'Remove this foothold',
+          label: 'Remove a foothold',
           subject: { type: 'piece', seat, kind: 'token', name: FOOTHOLD },
           from: inClearing(at),
           to: { at: 'supply', seat },

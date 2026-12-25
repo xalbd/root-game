@@ -68,7 +68,7 @@ export function delveOptions(g: Game, seat: Seat, at: ClearingId, card: CardId |
       return {
         id: `delve:${at}:${forest}:${name}`,
         action: 'delve',
-        label: 'Delve this relic',
+        label: 'Delve a relic',
         subject: token(seat, name),
         from: { at: 'forest', forest },
         to: inClearing(at),
@@ -151,7 +151,7 @@ export function recoverOptions(g: Game, seat: Seat, at: ClearingId, card: CardId
       return {
         id: `recover:${at}:${name}`,
         action: 'recover',
-        label: bonus > 0 ? 'Recover this relic and complete a set' : 'Recover this relic',
+        label: bonus > 0 ? 'Recover a relic and complete a set' : 'Recover a relic',
         subject: token(seat, name),
         from: inClearing(at),
         to: { at: 'box', seat, box: 'relics' },

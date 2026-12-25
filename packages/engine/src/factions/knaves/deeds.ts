@@ -49,11 +49,11 @@ function waysTo(g: Game, seat: Seat, deed: Deed): Choices {
   if (!place) return no('Your Captain is not on the map.');
   const battles = () => captainBattles(g, seat).map((o) => as(deed, o));
   /** A move first, to where there is somebody to fight. */
-  const charges = (isOpen: boolean) =>
+  const charges = (isOpen: boolean, label: string = DEEDS[deed].name) =>
     isOpen
       ? captainMoves(g, seat)
           .filter((o) => enemyAt(g, seat, o.to))
-          .map((o) => as(deed, o))
+          .map((o) => ({ ...as(deed, o), label }))
       : [];
   switch (deed) {
     case 'dash':
@@ -62,7 +62,7 @@ function waysTo(g: Game, seat: Seat, deed: Deed): Choices {
         () => no('Your Captain cannot move.'),
       );
     case 'assault':
-      return orElse([...battles(), ...charges(isActing(g, seat, 'ronin'))], () =>
+      return orElse([...battles(), ...charges(isActing(g, seat, 'ronin'), 'Move, then assault')], () =>
         no('There is no enemy with your Captain.'),
       );
     case 'skirmish': {

@@ -1,4 +1,4 @@
-import { getCard } from '../../content/index.ts';
+import { titleOf } from '../../content/index.ts';
 import type { Option } from '../../core/decisions.ts';
 import type { Ctx, FrameHandler } from '../../core/module.ts';
 import type { Seat } from '../../core/types.ts';
@@ -26,7 +26,7 @@ export const aid: TurnAction = {
           (card): Option => ({
             id: `aid:${target}:${card}`,
             action: 'aid',
-            label: `Give ${getCard(card).name} to`,
+            label: `Give ${titleOf(card)} to`,
             subject: { type: 'card', card },
             from: { at: 'hand', seat },
             to: { at: 'hand', seat: target },

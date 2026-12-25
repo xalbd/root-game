@@ -112,7 +112,7 @@ export const forOthers: NonNullable<Hooks['forOthers']> = {
         (at): Option => ({
           id: `negotiate:${at}`,
           action: 'negotiate',
-          label: 'Negotiate: turn this enclave Peaceful',
+          label: 'Negotiate: turn an enclave Peaceful',
           subject: enclave(seat, MILITANT),
           to: inClearing(at),
           ...(owed(g, who, at) !== null && {
