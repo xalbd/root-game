@@ -9,6 +9,7 @@ import {
   besideFirst,
   championsIn,
   FIGURE,
+  ledIn,
   lineUp,
   type Point,
   ranksOf,
@@ -45,8 +46,9 @@ export function HitPieces({ view, names, id, at }: Props) {
     ) : null;
   };
   const armies = lineUp(view, clearing);
-  const apart = besideFirst(standingIn(view, clearing), armies);
-  const ranks = ranksOf(standingIn(view, clearing), armies);
+  const led = ledIn(view, id);
+  const apart = besideFirst(standingIn(view, clearing), armies, led);
+  const ranks = ranksOf(standingIn(view, clearing), armies, led);
   // Rings of figures side by side only just touch.
   const size = FIGURE * 2 - (apart.size > 0 ? 8 : 0);
   const tokens = grouped(clearing.tokens);

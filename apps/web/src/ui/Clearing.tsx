@@ -22,6 +22,7 @@ import {
   clearingRim,
   FIGURE,
   LABEL_HEIGHT,
+  ledIn,
   lineUp,
   type Point,
   pawnsAt,
@@ -85,8 +86,9 @@ interface Props {
 function armiesIn(view: PlayerView, clearing: ClearingView) {
   const armies = lineUp(view, clearing);
   const standing = standingIn(view, clearing);
-  const apart = besideFirst(standing, armies);
-  const ranks = ranksOf(standing, armies);
+  const led = ledIn(view, clearing.id);
+  const apart = besideFirst(standing, armies, led);
+  const ranks = ranksOf(standing, armies, led);
   const armyOf = (seat: Seat) => {
     const names = championsIn(view, seat, { at: 'clearing', clearing: clearing.id });
     const { x, y } = spotFor(seat, armies);
