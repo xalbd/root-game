@@ -563,8 +563,9 @@ function CostRing({ seat, name, at }: { seat: Seat; name: string; at: string }) 
 
 const ORDINAL: Record<number, string> = { 1: '1st', 2: '2nd', 3: '3rd' };
 /** Law of Rootbotics 3.1. On the lower rim, and an ordinal, or it could be taken for the clearing's own number. */
+/** Below the building slots, which stay in sight. */
 const PriorityMarker = ({ n }: { n: number }) => (
-  <g transform={`translate(0 ${-TOP - 10})`} data-priority={n} pointerEvents="none">
+  <g transform={`translate(0 ${-TOP + 9})`} data-priority={n} pointerEvents="none">
     <rect x={-29} y={-17} width={58} height={34} rx={17} fill="#fffdf8" stroke="#1c1c1c" strokeWidth={3.5} />
     <text textAnchor="middle" dominantBaseline="central" fontSize={23} fontWeight={700} fill="#1c1c1c">
       {ORDINAL[n] ?? `${n}th`}

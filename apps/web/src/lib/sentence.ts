@@ -425,9 +425,10 @@ function cardSentence(
       const into = factionUi(names.faction(to.seat)).intoPile?.[to.pile];
       if (into) {
         const { did, end } = into;
-        // A bot has no hand, so its cards come from the deck.
+        // A bot has no hand, so its cards come from the deck, or from where it bought them.
         const { isBot, discards } = factionUi(names.faction(to.seat));
-        const who = 'seat' in from ? from.seat : isBot && to.pile !== discards ? to.seat : null;
+        const isOwn = isBot && to.pile !== discards && !('seat' in from && from.zone !== 'pile');
+        const who = isOwn ? to.seat : 'seat' in from ? from.seat : null;
         return who !== null ? `${seat(who)} ${did} ${what}${end}.` : `${upper(what)} ${was} ${did}${end}.`;
       }
       const pile = pileName(to, names);

@@ -80,7 +80,7 @@ export function BoardPiece({ seat, faction, piece, label, count, className = 'si
       ))}
       <span className={`relative block ${count === 0 ? 'opacity-35' : ''}`}>{icon}</span>
       {count !== undefined && (
-        <span className="absolute -right-1.5 -bottom-1 rounded-full bg-ink px-1.5 text-xs font-semibold text-panel tabular-nums">
+        <span className="absolute -right-1.5 -bottom-1 z-1 rounded-full bg-ink px-1.5 text-xs font-semibold text-panel tabular-nums">
           {count}
         </span>
       )}

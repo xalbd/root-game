@@ -131,7 +131,7 @@ Where the Law leaves room, this is what the app does. Change one if you play it 
 | Mechanical Marquise, moving (Rootbotics 4.5.4) | Warriors that have just arrived in a clearing stay there, also if its own turn to move comes later |
 | Bots buying services (Rootbotics 9.7) | The Basic Services only. A Hand Card must bring an item that they can craft, Mercenaries come with battles of up to two own warriors and for a building that couldn't be placed otherwise |
 | Bots and the plots of the Corvids (Rootbotics 11.8) | Whoever would set off a snare removes it, and scores for the token |
-| Drillbit Duchy, ministers (Rootbotics 10.7) | The Law shows no suits for the last three. They go on as fox, rabbit, mouse. Each citadel on the map shows one Mole for recruiting |
+| Drillbit Duchy, ministers (Rootbotics 10.7) | The Law shows no suits for the last three. They go on as fox, rabbit, mouse. Each citadel on the map shows one Mole for recruiting. The Mayor (10.7.6) can take a warrior from the Burrow, which is a clearing that they rule |
 | Drillbit Duchy, Investors | Outside of their own turn nothing is ordered, so they sway the first minister of a suit where a building was removed |
 | Cogwheel Corvids, Bomb (Rootbotics 11.7.1) | With no plot left in their supply it stays. Extortion takes cards only from who has a hand |
 | Logical Lizards, Birdsong (Rootbotics 8.4.2) | They stop after a round of the whole track in which nothing could be done, and keep those acolytes |

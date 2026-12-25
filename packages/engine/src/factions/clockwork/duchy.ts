@@ -221,8 +221,9 @@ const brigadier = duty('brigadier', '10.7.4', (g, { seat, done }) => {
   return act ? [act] : [];
 });
 const banker = duty('banker', '10.7.5', buildActs);
+/** From the Burrow too, a clearing that they always rule (10.2.2). It has no priority, so it comes after others with as many. */
 const mayor = duty('mayor', '10.7.6', (g, { seat, done }) => {
-  const [at] = mostFirst(ruled(g, seat), (x) => warriorsAt(g, x, seat));
+  const [at] = mostFirst([...ruled(g, seat), BURROW], (x) => warriorsAt(g, x, seat));
   if (done.length > 0 || !at || warriorsAt(g, at, seat) === 0) return [];
   return [
     {
