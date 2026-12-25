@@ -49,6 +49,7 @@ export function BattleTray({ view, names, latest, isBrief }: Props) {
           : null
       }
       most={battle?.most[role]}
+      stoppedBy={battle?.stoppedBy?.[role]}
       defenseless={role === 'attacker' && latest?.defenseless ? to.seat(defender) : null}
       latest={latest}
       isOver={!battle}
@@ -171,6 +172,7 @@ function Side({
   roll,
   force,
   most,
+  stoppedBy,
   defenseless,
   latest,
   isOver,
@@ -180,6 +182,7 @@ function Side({
   roll: SideRoll | undefined;
   force: string | null;
   most: number | undefined;
+  stoppedBy: string | undefined;
   /** Who takes an extra hit because they can't fight back, still to be `spoken`. */
   defenseless: string | null;
   isOver: boolean;
@@ -204,7 +207,13 @@ function Side({
         </span>
       ) : (
         most !== undefined && (
-          <span className="text-muted">{most === 0 ? 'Rolls no hits' : `Up to ${count(most, 'hit')}`}</span>
+          <span className="text-muted">
+            {most > 0
+              ? `Up to ${count(most, 'hit')}`
+              : stoppedBy
+                ? `${stoppedBy}: rolls no hits`
+                : 'Rolls no hits'}
+          </span>
         )
       )}
       {latest && <Losses {...{ seat, names, isOver }} battle={latest} />}

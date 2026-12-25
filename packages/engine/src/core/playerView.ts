@@ -118,6 +118,8 @@ export interface BattleView {
   stage: string;
   /** The most hits each side's die can deal, with the warriors and swords that are there now (Law 4.3.3.1). */
   most: { attacker: number; defender: number };
+  /** What keeps a side from dealing any of them, by name, such as Looters (Law 14.2.5). */
+  stoppedBy?: { attacker?: string; defender?: string };
   dice: [number, number] | null;
   /** How each side comes to its hits, once the dice are rolled. */
   rolls: { attacker: SideRoll; defender: SideRoll } | null;

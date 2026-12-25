@@ -115,10 +115,12 @@ export function whereToClickNext(stage: Stage, view: PlayerView, names: Names): 
 export function whereToClick(d: Decision, view: PlayerView, names: Names): string | null {
   if (asksWhom(d)) {
     const where = 'Click a faction board with a violet edge.';
-    // The name of a player is to follow, as in "Extra card for".
+    // The name of a player is to follow, as in "Extra card for", "Force to attack:" and "Battle".
     const labels = new Set(d.options.filter((o) => o.target !== undefined).map((o) => o.label));
     const [label = ''] = labels;
-    return labels.size === 1 && / (to|of|from|for)$/.test(label) ? `${label} whom? ${where}` : where;
+    if (labels.size !== 1) return where;
+    if (label.endsWith(' to attack:')) return `${label.replace(/ to attack:$/, ' whom to attack?')} ${where}`;
+    return /^Battle$| (to|of|from|for|with)$/.test(label) ? `${label} whom? ${where}` : where;
   }
   const all = d.options.filter((o) => !isWayOut(o.action) && isOnTable(o, view));
   // Giving up has a button of its own on the board, which needs no pointing out while something else will do.

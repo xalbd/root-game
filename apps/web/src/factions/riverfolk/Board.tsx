@@ -111,7 +111,7 @@ const Row = ({ children }: { children: ReactNode }) => (
 function Posts({ seat, others }: Whose) {
   const { posts } = seat.summary as RiverfolkSummary;
   return (
-    <div className="board-box relative">
+    <div className="board-box relative isolate">
       <table
         aria-label="Trade posts. Placing one empties its space, which can then hold a fund to craft with."
         className="absolute inset-0 h-full w-full table-fixed text-center"
