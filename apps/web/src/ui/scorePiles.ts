@@ -33,12 +33,3 @@ export function pilesOnMap(view: PlayerView, { width, height }: Pick<Layout, 'wi
     return n > 1 ? [{ left: middle - half, right: middle + half, top }] : [];
   });
 }
-
-/** The nearest place for something this wide and low on the map where no pile of markers covers it. */
-export function besidePiles(piles: Pile[], left: number, width: number, bottom: number, end: number): number {
-  const tall = piles.filter((p) => p.top < bottom);
-  const isFree = (x: number) =>
-    x >= 0 && x + width <= end && tall.every((p) => x >= p.right || x + width <= p.left);
-  const free = [left, ...tall.flatMap((p) => [p.right, p.left - width])].filter(isFree);
-  return free.toSorted((a, b) => Math.abs(a - left) - Math.abs(b - left))[0] ?? left;
-}
