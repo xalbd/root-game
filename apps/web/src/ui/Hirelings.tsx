@@ -104,7 +104,7 @@ function Hireling({ hireling: h, view, names, onCard }: Props & { hireling: Hire
           {name}
         </span>
       </span>
-      <span className="flex h-4 items-center gap-0.75" title={controlText(h, names)}>
+      <span className="flex h-4 items-center gap-0.5" title={controlText(h, names)}>
         {isFree ? (
           <span className="opacity-75">For hire</span>
         ) : (
@@ -136,7 +136,7 @@ const Markers = ({ n }: { n: number }) => (
         aria-hidden="true"
         viewBox="0 0 12 12"
         // They lie on each other, so that the name has room.
-        className={`size-2.75 ${i > 0 ? '-ml-1.25' : ''}`}
+        className={`size-2.75 ${i === 0 ? '' : n > 2 ? '-ml-2' : '-ml-1.25'}`}
       >
         <path
           d="M6 .8Q7.6-.4 9 1.2Q11.6 1.4 11 3.8Q12.4 6 11 8.2Q11.6 10.8 9 10.8Q7.6 12.4 6 11.2Q4.4 12.4 3 10.8Q.4 10.8 1 8.2Q-.4 6 1 3.8Q.4 1.4 3 1.2Q4.4-.4 6 .8Z"
