@@ -23,7 +23,7 @@ import {
 import { campsRoom, othersIn } from './Camps.tsx';
 import { Clearing } from './Clearing.tsx';
 import { pawnSpot } from './campRoom.ts';
-import { Forest } from './Forest.tsx';
+import { Forest, LegalLetters } from './Forest.tsx';
 import { HitPieces } from './HitPieces.tsx';
 import { Landmarks } from './Landmarks.tsx';
 import { ChangeTags, DeedForests, DeedMoves, DeedPlaces, PointedPlaces } from './LastDeed.tsx';
@@ -212,6 +212,15 @@ export function Board({
         {hitAt && <HitPieces {...{ view, names }} id={hitAt} at={layout.at(hitAt)} />}
         <PickPieces {...{ map, view, names, layout }} forests={map.forests} />
         <MoveArrows {...{ map, layout }} />
+        <LegalLetters
+          {...{ view, marks }}
+          forests={map.forests.map((f) => ({
+            id: f.id,
+            at: layout.forest(f),
+            room: rooms.get(f.id) ?? null,
+            clearance: () => clearanceAround(layout, map, layout.forest(f)),
+          }))}
+        />
         <NoteTags notes={marks.notes} layout={layout} />
         {arrow && (
           <g pointerEvents="none">

@@ -51,10 +51,6 @@ export function Forest({ id, at, ground, clearance, view, room, pawnsAt, names, 
   const tokens = grouped(view.forests?.[id] ?? []);
   const spots = forestTokenSpots(tokens, clearance);
   const camps = campsIn(view, id);
-  const [first] = room?.spots ?? [];
-  const letterAt =
-    forestLetterSpot(spots, clearance) ??
-    (room && first && { x: room.x + first.x - 6 - TOKEN / 2, y: room.y + first.y - 2 - TOKEN / 2 });
   const pieces = [
     ...tokens.map(({ seat, name, count }, i) => {
       const faction = factionAt(view, seat);
@@ -85,8 +81,9 @@ export function Forest({ id, at, ground, clearance, view, room, pawnsAt, names, 
           </g>,
         ]
       : []),
-    ...(tokens.length > 0 || camps.length > 0
-      ? [<ForestLetter key="letter" id={id} at={letterAt ?? undefined} legal={marks.legal.has(thing)} />]
+    // Where it can be chosen, `LegalLetters` draws it over the arrows.
+    ...((tokens.length > 0 || camps.length > 0) && !marks.legal.has(thing)
+      ? [<ForestLetter key="letter" id={id} at={letterSpot(spots, clearance, room)} />]
       : []),
     ...pawns.map(({ seat, faction }, i) => (
       <g key={seat} transform={`translate(${pawnsAt.x + (i - (pawns.length - 1) / 2) * 48} ${pawnsAt.y})`}>
@@ -160,6 +157,33 @@ export function Forest({ id, at, ground, clearance, view, room, pawnsAt, names, 
     </g>
   );
 }
+
+function letterSpot(tokens: Point[], clearance: Clearance, room: CampRoom | null): Point | undefined {
+  const [first] = room?.spots ?? [];
+  const beside = room &&
+    first && { x: room.x + first.x - 6 - TOKEN / 2, y: room.y + first.y - 2 - TOKEN / 2 };
+  return forestLetterSpot(tokens, clearance) ?? beside ?? undefined;
+}
+
+/** The letters of forests with something in them that can be chosen. An arrow that leads there would cover them. */
+export const LegalLetters = ({
+  forests,
+  view,
+  marks,
+}: Pick<Props, 'view' | 'marks'> & {
+  forests: (Pick<Props, 'id' | 'at' | 'room'> & { clearance: () => Clearance })[];
+}) => (
+  <>
+    {forests.map(({ id, at, room, clearance }) => {
+      const tokens = grouped(view.forests?.[id] ?? []);
+      if (!marks.legal.has(`forest:${id}`) || (tokens.length === 0 && campsIn(view, id).length === 0))
+        return null;
+      const around = clearance();
+      const spot = letterSpot(forestTokenSpots(tokens, around), around, room) ?? { x: 0, y: 0 };
+      return <ForestLetter key={id} id={id} at={{ x: at.x + spot.x, y: at.y + spot.y }} legal />;
+    })}
+  </>
+);
 
 /** Beside a token in a forest, or whoever camps there. */
 export const ForestLetter = ({
