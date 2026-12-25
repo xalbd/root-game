@@ -94,7 +94,7 @@ const obstacles = (map: MapInfo, layout: Layout, watched: Path[]): Box[] => [
 /** Of a pawn, and to the next one. */
 const PAWN = { width: 44, height: 48 };
 /** What it costs a pawn to stand with a corner outside of its forest, or with its middle or feet there. */
-const [CORNER_OUT, FEET_OUT] = [60, 1500];
+const [CORNER_OUT, FEET_OUT] = [60, 4000];
 
 /**
  * Where the pawns in a forest stand, from its letter: in sight, and inside the forest if anyhow possible. In a low one
