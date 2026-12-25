@@ -5,7 +5,7 @@ import { WoodenShape } from './Wooden.tsx';
 
 const WIDTH = 640;
 const HEIGHT = 340;
-const CLEARING = { x: WIDTH / 2, y: 238, width: 400, height: 112 };
+const CLEARING = { x: WIDTH / 2, y: 236, width: 520, height: 146 };
 const SUITS: Suit[] = ['fox', 'rabbit', 'mouse'];
 
 /** How far out of the clearing's middle: 1 is its edge. */
@@ -26,20 +26,37 @@ const ROWS: Tree[][] = Array.from({ length: 24 }, (_, row) =>
   }).filter(({ x, y }) => reach(x, y) > 1.2 && Math.hypot((x - WIDTH / 2) / 165, (y - 80) / 76) > 1),
 );
 
-const RIM = Array.from({ length: 46 }, (_, i) => {
-  const angle = (i / 46) * 2 * Math.PI;
+/** Along the edge of the clearing, evenly spaced. */
+const EDGE = Array.from({ length: 2000 }, (_, i) => {
+  const angle = (i / 2000) * 2 * Math.PI;
   const round = (v: number, half: number) => Math.sign(v) * Math.abs(v) ** 0.5 * half;
   return {
-    x: CLEARING.x + round(Math.cos(angle), CLEARING.width / 2 + 4 + chance(i) * 9),
-    y: CLEARING.y + round(Math.sin(angle), CLEARING.height / 2 + 4 + chance(i + 50) * 7),
-    size: 1 + chance(i + 99) * 0.5,
-    suit: SUITS[Math.floor(chance(i + 150) * SUITS.length)] ?? 'fox',
+    x: CLEARING.x + round(Math.cos(angle), CLEARING.width / 2 + 7),
+    y: CLEARING.y + round(Math.sin(angle), CLEARING.height / 2 + 7),
   };
-}).toSorted((a, b) => a.y - b.y);
+}).filter(
+  (() => {
+    let last = { x: 0, y: 0 };
+    return (p: typeof last) => {
+      const isFar = Math.hypot(p.x - last.x, p.y - last.y) >= 21;
+      if (isFar) last = p;
+      return isFar;
+    };
+  })(),
+);
+const RIM = EDGE.map(({ x, y }, i) => ({
+  x: x + (chance(i) - 0.5) * 8,
+  y: y + (chance(i + 70) - 0.5) * 8,
+  size: 1 + chance(i + 140) * 0.5,
+  suit: SUITS[Math.floor(chance(i + 210) * SUITS.length)] ?? 'fox',
+})).toSorted((a, b) => a.y - b.y);
 
 /** The wooden pieces of all factions in a clearing of the woodland. Decoration only. */
 export function TitleScene({ factions }: { factions: readonly FactionId[] }) {
-  const step = (CLEARING.width - 40) / factions.length;
+  // In two rows, the back one between those in front, so that every face can be seen.
+  const back = Math.floor(factions.length / 2);
+  const rows = [factions.slice(0, back), factions.slice(back)];
+  const step = (CLEARING.width - 50) / (factions.length - back);
   return (
     <svg
       viewBox={`0 0 ${WIDTH} ${HEIGHT}`}
@@ -67,15 +84,17 @@ export function TitleScene({ factions }: { factions: readonly FactionId[] }) {
       {RIM.map((t) => (
         <AutumnTree key={`${t.x},${t.y}`} {...t} />
       ))}
-      {factions.map((faction, i) => (
-        <g
-          key={faction}
-          transform={`translate(${CLEARING.x + (i - (factions.length - 1) / 2) * step} ${CLEARING.y - 4}) scale(38)`}
-        >
-          <ellipse cy={1.14} rx={0.85} ry={0.2} fill="#0003" />
-          <WoodenShape faction={faction} />
-        </g>
-      ))}
+      {rows.map((row, r) =>
+        row.map((faction, i) => (
+          <g
+            key={faction}
+            transform={`translate(${CLEARING.x + (i - (row.length - 1) / 2) * step} ${CLEARING.y - 34 + r * 58}) scale(31)`}
+          >
+            <ellipse cy={1.14} rx={0.85} ry={0.2} fill="#0003" />
+            <WoodenShape faction={faction} />
+          </g>
+        )),
+      )}
     </svg>
   );
 }
