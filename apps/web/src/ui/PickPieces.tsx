@@ -1,4 +1,4 @@
-import type { Location, PlayerView, Subject } from '@root/engine';
+import type { Location, MapInfo, PlayerView, Subject } from '@root/engine';
 import type { KeyboardEvent, ReactNode } from 'react';
 import { subjectName } from '../lib/choiceText.ts';
 import { stageOf, type Thing, thingOf } from '../lib/choose.ts';
@@ -7,12 +7,13 @@ import { isPieceOnMap } from '../lib/onTable.ts';
 import { gesture } from '../lib/store.ts';
 import { useAsked } from './board/useAsked.ts';
 import type { Layout, Point } from './boardGeometry.ts';
-import { forestTokenSpots, SLOT, slotSpots, TOKEN, tokenSpots } from './boardGeometry.ts';
+import { clearanceAround, forestTokenSpots, SLOT, slotSpots, TOKEN, tokenSpots } from './boardGeometry.ts';
 import { CrowdCounts, grouped } from './Clearing.tsx';
 import { ForestLetter } from './Forest.tsx';
 
 type Piece = { subject: Extract<Subject, { type: 'piece' }>; thing: Thing; spot: Point; size: number };
 interface Props {
+  map: MapInfo;
   view: PlayerView;
   names: Names;
   layout: Layout;
@@ -23,7 +24,7 @@ interface Props {
  * A ring around each piece on the map that can be chosen, such as a building that makes way for another, or around each
  * of those to choose several from, such as what goes along with a move (Law 15.2.4).
  */
-export function PickPieces({ view, names, layout, forests }: Props) {
+export function PickPieces({ map, view, names, layout, forests }: Props) {
   const { decision, draft } = useAsked();
   const stage = decision && stageOf(decision, draft);
   if (stage?.at === 'spread') {
@@ -101,7 +102,8 @@ export function PickPieces({ view, names, layout, forests }: Props) {
     const forest = forests.find((f) => f.id === id);
     if (!forest) return null;
     const { x, y } = layout.forest(forest);
-    const [first] = forestTokenSpots(grouped(view.forests?.[id] ?? []));
+    const clearance = clearanceAround(layout, map, { x, y });
+    const [first] = forestTokenSpots(grouped(view.forests?.[id] ?? []), clearance);
     return (
       <g key={`letter ${id}`} transform={`translate(${x} ${y})`} pointerEvents="none">
         <ForestLetter {...{ id, first }} legal />
@@ -123,9 +125,10 @@ export function PickPieces({ view, names, layout, forests }: Props) {
     if (place.at === 'forest') {
       const forest = forests.find((f) => f.id === place.forest);
       const tokens = grouped(view.forests?.[place.forest] ?? []);
-      const spots = forestTokenSpots(tokens);
-      const token = forest && at('token', TOKEN, layout.forest(forest));
-      return token ? tokens.flatMap((t, i) => token(t, spots[i])) : [];
+      if (!forest) return [];
+      const letter = layout.forest(forest);
+      const spots = forestTokenSpots(tokens, clearanceAround(layout, map, letter));
+      return tokens.flatMap((t, i) => at('token', TOKEN, letter)(t, spots[i]));
     }
     const clearing = view.clearings.find((c) => c.id === place.clearing);
     if (!clearing) return [];

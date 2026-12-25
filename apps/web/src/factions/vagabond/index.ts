@@ -47,9 +47,9 @@ export const vagabond: FactionUi = {
     repair: 'Repair an item',
     steal: 'Steal',
     dayLabor: 'Day Labor',
-    hideout: 'Hideout',
+    hideout: 'Use Hideout',
     instigate: 'Instigate',
-    scorch: 'Scorched Earth',
+    scorch: 'Use Scorched Earth',
     improvise: 'Improvise',
     glide: 'Glide',
     con: 'Con',
@@ -193,6 +193,7 @@ export const secondVagabond: FactionUi = {
   ...vagabond,
   id: 'vagabond-2',
   name: 'Second Vagabond',
+  nameWithVariant: 'Vagabond',
   color: 'black',
   intro: {
     style:

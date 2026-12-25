@@ -96,8 +96,9 @@ export function SeatCard({
   const { seat, view, names, onOpen } = props;
   const drop = useDrop(seatSpot(seat.seat));
   const isTurn = hasTurn(props);
-  const { name: faction, variant, scores } = factionUi(seat.faction);
-  const name = [faction, variant?.(seat.summary)].filter(Boolean).join(', ');
+  const { name: faction, nameWithVariant = faction, variant, scores } = factionUi(seat.faction);
+  const which = variant?.(seat.summary);
+  const name = which ? `${nameWithVariant}, ${which}` : faction;
   return (
     // biome-ignore lint/a11y/useKeyWithClickEvents: there is a button in it for the keyboard
     <li

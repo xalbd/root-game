@@ -140,6 +140,11 @@ test('a dominance card beside the map is taken by clicking the card that pays fo
   expect(whereToClick(d, view, namesFor(game))).toBe(
     'To take a dominance card, click a card with a violet edge in your hand.',
   );
+  // On their turn, they most likely want to go on.
+  const end: Option = { id: 'end', action: 'end', label: 'Go to Evening' };
+  expect(whereToClick({ ...d, kind: 'turn.action', options: [take, end] }, view, namesFor(game))).toBe(
+    'Click “Go to Evening” on your board. To take a dominance card, click a card with a violet edge in your hand.',
+  );
 });
 
 test('with one thing left to do on your turn, says what', () => {
@@ -282,3 +287,18 @@ test('a hireling moves, even if the faction that decides for it marches', () => 
   ]);
 });
 const option = (action: string): Option => ({ id: action, action, label: action });
+
+test('says where to click for each of two things to do', () => {
+  const game = realGame();
+  const own = viewFor(game.state, 0);
+  const seats = own.seats.map((s) => (s.seat === 0 ? { ...s, faction: 'council' as const } : s));
+  const at = { at: 'clearing', clearing: 'c1' } as const;
+  const options: Option[] = [
+    { id: 'place', action: 'placeLoyalists', label: 'Place Loyalists', to: at },
+    { id: 'gain', action: 'gainLoyalist', label: 'Gain a Loyalist' },
+  ];
+  const d = { ...decisionOf(game), kind: 'council.closed', options };
+  expect(whereToClick(d, { ...own, seats }, namesFor(game))).toBe(
+    'To place Loyalists, click a clearing with a violet edge. To gain a Loyalist, click one with a violet edge on your board.',
+  );
+});

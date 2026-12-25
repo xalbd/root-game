@@ -1,6 +1,7 @@
 import type { MapInfo } from '@root/engine';
 import {
   CLEARING,
+  clearanceAround,
   forestGround,
   forestTokenSpots,
   isInside,
@@ -98,9 +99,9 @@ export function pawnSpot(
   watched: Path[] = [],
 ): Point {
   const forest = map.forests.find((f) => f.id === id);
-  const spots = forestTokenSpots(tokens);
-  if (!forest || spots.length === 0) return { x: 0, y: 0 };
+  if (!forest || tokens.length === 0) return { x: 0, y: 0 };
   const letter = layout.forest(forest);
+  const spots = forestTokenSpots(tokens, clearanceAround(layout, map, letter));
   const taken = obstacles(map, layout, watched);
   const [xs, ys] = [spots.map((p) => p.x), spots.map((p) => p.y)];
   const [left, right, top, bottom] = [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)];
@@ -135,7 +136,7 @@ export function campRoom(
   const pawn = pawnSpot(map, layout, id, { tokens, pawns }, watched);
   const taken: Box[] = [
     ...obstacles(map, layout, watched),
-    ...forestTokenSpots(tokens).map(({ x, y }) => ({
+    ...forestTokenSpots(tokens, clearanceAround(layout, map, letter)).map(({ x, y }) => ({
       x: letter.x + x,
       y: letter.y + y,
       width: TOKEN + 6,

@@ -11,7 +11,15 @@ import type { Names } from '../lib/names.ts';
 import type { Changes } from '../lib/recap.ts';
 import { useRoom } from '../lib/store.ts';
 import { useAsked } from './board/useAsked.ts';
-import { campsIn, forestGround, type Layout, layoutFor, line, wayBetween } from './boardGeometry.ts';
+import {
+  campsIn,
+  clearanceAround,
+  forestGround,
+  type Layout,
+  layoutFor,
+  line,
+  wayBetween,
+} from './boardGeometry.ts';
 import { campsRoom, othersIn } from './Camps.tsx';
 import { Clearing } from './Clearing.tsx';
 import { pawnSpot } from './campRoom.ts';
@@ -148,6 +156,7 @@ export function Board({
             id={forest.id}
             at={layout.forest(forest)}
             ground={forest.ground}
+            clearance={clearanceAround(layout, map, layout.forest(forest))}
             room={rooms.get(forest.id) ?? null}
             pawnsAt={pawnSpot(map, layout, forest.id, othersIn(view, forest.id), watchedPaths(view))}
             {...{ view, names, marks, onThing }}
@@ -197,7 +206,7 @@ export function Board({
         {deed && <DeedMoves {...{ deed, map, view, layout }} />}
         <Motions key={time} {...{ map, view, layout, log }} />
         {hitAt && <HitPieces {...{ view, names }} id={hitAt} at={layout.at(hitAt)} />}
-        <PickPieces {...{ view, names, layout }} forests={map.forests} />
+        <PickPieces {...{ map, view, names, layout }} forests={map.forests} />
         <MoveArrows {...{ map, layout }} />
         <NoteTags notes={marks.notes} layout={layout} />
         {arrow && (

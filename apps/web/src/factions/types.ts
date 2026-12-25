@@ -224,6 +224,8 @@ export interface FactionUi {
   more?: (summary: unknown) => { name: string; text: string }[];
   /** Which one of its kind they play, to go with the faction's name. */
   variant?: (summary: unknown) => string | null;
+  /** What to call it beside its variant, if that already tells it from another faction. */
+  nameWithVariant?: string;
   /** Always visible in the player's panel. */
   Strip?: ComponentType<PanelProps>;
   /** One click away. */

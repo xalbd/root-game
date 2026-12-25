@@ -6,6 +6,7 @@ import {
   clearingOfThing,
   emptyDraft,
   isGivingUp,
+  isNextStep,
   isWayOut,
   marksFor,
   type Stage,
@@ -137,6 +138,10 @@ export function whereToClick(d: Decision, view: PlayerView, names: Names): strin
     return `To use ${findCard(card)?.name}, click ${isOnMap ? 'a clearing with a violet edge' : 'it under Crafted on your board'}.`;
   // On your turn an action, a piece or a card may begin it, and places have no violet edge yet.
   if (options.length > 0 && d.kind === 'turn.action') {
+    // Few want to pay for one. With nothing else left, most go on.
+    const next = d.options.find((o) => isNextStep(d, o.action));
+    if (next && options.every((o) => /Dominance$/.test(o.action)))
+      return `${clickOnBoard(next.label)} ${clickTo(options, view, names, 'a card with a violet edge in your hand')}`;
     const isFromHand = options.every((o) => o.subject?.type === 'card' && view.hand.includes(o.subject.card));
     const elsewhere = isFromHand ? 'a card with a violet edge in your hand' : ANYTHING;
     const { onBoard } = factionUi(own?.faction ?? '');
@@ -156,11 +161,17 @@ export function whereToClick(d: Decision, view: PlayerView, names: Names): strin
   const ends = new Set(options.map((o) => o.to?.at));
   if (starts.size === 1 && ends.size === 2 && ends.has('clearing') && ends.has('forest'))
     return clickTo(options, view, names, 'a clearing or forest with a violet edge');
-  const places = [
-    ...new Set(
-      options.map((o) => placeOf(o, view, names, isOnMap || options.every((o) => o.action === only?.action))),
-    ),
-  ];
+  const place = (o: Option) =>
+    placeOf(o, view, names, isOnMap || options.every((x) => x.action === only?.action));
+  const places = [...new Set(options.map(place))];
+  // "To place Loyalists, click a clearing with a violet edge. To gain a Loyalist, click ..."
+  const each = [...Map.groupBy(options, (o) => o.action).values()].map((same) => {
+    const [where = '', another] = new Set(same.map(place));
+    const at = where === ON_BOARD ? 'one with a violet edge on your board' : where;
+    return another ? '' : clickTo(same, view, names, at);
+  });
+  if (each.length === 2 && places.length === 2 && each.every((text) => text.startsWith('To ')))
+    return each.join(' ');
   if (places.length === 2 && places.every((p) => PLACE.test(p)))
     return clickTo(options, view, names, 'a clearing or forest with a violet edge');
   if (places.length === 0) return null;

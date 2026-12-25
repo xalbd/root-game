@@ -36,6 +36,7 @@ const ACTIONS: Record<string, string> = {
   openPath: 'Open a path',
   move: 'Move',
   battle: 'Battle',
+  ambush: 'Ambush',
   drive: 'Send away',
   flee: 'Move into a forest',
   sendAway: 'Send warriors away',

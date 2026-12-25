@@ -207,17 +207,42 @@ export function tokenSpots(groups: { count: number }[]): Point[] {
   });
 }
 
+/** How far a point is from the clearings and shields around a forest, from its letter. */
+export type Clearance = (p: Point) => number;
+export const clearanceAround = (layout: Layout, map: MapInfo, letter: Point): Clearance => {
+  const around = map.clearings.map((c) => layout.at(c.id));
+  return ({ x, y }) => {
+    const p = { x: letter.x + x, y: letter.y + y };
+    return Math.min(...around.map((c) => Math.min(distanceToShield(p, c), distanceToClearing(p, c))));
+  };
+};
+/** A corner under something does no harm. */
+const CLEAR = TOKEN / 2 - 8;
+/** For where the rows would lie under a clearing or shield. */
+const SHIFTS = [0, 8, -8, 16, -16, 24, -24];
+
 /** Forests are narrow, so there they lie below each other, and in two columns from the third on. */
-export function forestTokenSpots(groups: { count: number }[]): Point[] {
+export function forestTokenSpots(groups: { count: number }[], clearance?: Clearance): Point[] {
   const { length } = groups;
-  const columns = length > 2 ? 2 : 1;
-  const rows = Math.ceil(length / columns);
-  // Room for a number at the right.
-  const left = columns > 1 ? 18 : groups.some((g) => g.count > 1) ? 8 : 0;
-  return Array.from({ length }, (_, i) => ({
-    x: ((i % columns) - (columns - 1) / 2) * (TOKEN + TOKEN_COUNT) - left,
-    y: (Math.floor(i / columns) - (rows - 1) / 2) * (TOKEN + 2),
-  }));
+  const hasNumbers = groups.some((g) => g.count > 1);
+  const inColumns = (columns: number, side = 0): Point[] => {
+    const rows = Math.ceil(length / columns);
+    // Room for a number at the right.
+    const left = columns > 1 ? 18 : hasNumbers ? 8 : 0;
+    const isAlone = (i: number) => columns > 1 && i === length - 1 && length % columns === 1;
+    return Array.from({ length }, (_, i) => ({
+      x: ((i % columns) + (isAlone(i) ? side : 0) - (columns - 1) / 2) * (TOKEN + TOKEN_COUNT) - left,
+      y: (Math.floor(i / columns) - (rows - 1) / 2) * (TOKEN + 2),
+    }));
+  };
+  if (length < 3) return inColumns(1);
+  if (!clearance) return inColumns(2);
+  // One that is alone in its row can lie at either side.
+  const ways = [inColumns(2), inColumns(2, 1), inColumns(2, 0.5), inColumns(1)].flatMap((way) =>
+    SHIFTS.flatMap((dx) => SHIFTS.map((dy) => way.map(({ x, y }) => ({ x: x + dx, y: y + dy })))),
+  );
+  const room = (way: Point[]) => Math.min(CLEAR, ...way.map(clearance));
+  return ways.reduce((best, way) => (room(way) > room(best) ? way : best));
 }
 
 /** Whoever camps in a forest: each player's warriors, those with names of their own apart from the others. */

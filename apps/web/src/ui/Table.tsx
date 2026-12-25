@@ -433,7 +433,7 @@ export function Table({ room, view: current }: { room: RoomState; view: PlayerVi
       >
         {/* Everyone's result has to fit below them. */}
         <Supplies view={view} low={hasTray || isOver} />
-        {view.draft && own?.faction !== UNDRAFTED && <DraftLeft cards={view.draft} />}
+        <DraftLeft view={view} names={names} />
         {!isOver && (
           <Hirelings {...{ view, names }} onCard={(card) => toggleDetail({ type: 'card', card })} />
         )}
