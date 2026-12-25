@@ -32,9 +32,15 @@ export type * from './core/types.ts';
 export { SYMPATHY_TRACK } from './factions/alliance/board.ts';
 export type { AllianceEvent, AllianceSummary } from './factions/alliance/index.ts';
 export type { ClockworkAllianceSummary } from './factions/clockwork/alliance.ts';
+export type { ClockworkCorvidSummary } from './factions/clockwork/corvid.ts';
+export { type ClockworkCultSummary, CONSPIRACIES, type LizardEvent } from './factions/clockwork/cult.ts';
+export type { ClockworkDuchySummary, DrillbitEvent } from './factions/clockwork/duchy.ts';
 export type { ClockworkEyrieSummary } from './factions/clockwork/eyrie.ts';
 export type { ClockworkMarquiseSummary } from './factions/clockwork/marquise.ts';
+export { DUTY } from './factions/clockwork/ministers.ts';
 export { ORDER } from './factions/clockwork/order.ts';
+export type { ClockworkRiverfolkSummary, RobotEvent } from './factions/clockwork/riverfolk.ts';
+export { MARKET } from './factions/clockwork/services.ts';
 export type { VagabotSummary } from './factions/clockwork/vagabot.ts';
 export type { VagabotEvent } from './factions/clockwork/vagabotCharacters.ts';
 export {

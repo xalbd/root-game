@@ -1,6 +1,13 @@
 import { type BotChoice, CLOCKWORK, clashIn, type FactionId } from '@root/engine';
 import type { RoomState } from '@root/protocol';
-import { type Chosen, charactersOf, LEVELS, levelOf, traitsOf } from '../factions/clockwork/choice.ts';
+import {
+  type Chosen,
+  cardsOf,
+  charactersOf,
+  LEVELS,
+  levelOf,
+  traitsOf,
+} from '../factions/clockwork/choice.ts';
 import { factionUi } from '../factions/index.ts';
 import { cardArt } from '../lib/art.ts';
 import { join as list } from '../lib/names.ts';
@@ -26,16 +33,27 @@ export function ClockworkChoice({ room, seats }: Props) {
     <li className="note grid min-w-0 content-between gap-2 p-3">
       <div className="grid gap-1.5">
         <h3 className="font-heading text-xl leading-none">Clockwork bots</h3>
-        <div className="flex h-14 justify-between">
-          {CLOCKWORK.map((id) => (
-            <Portrait key={id} faction={id} className="h-full w-1/4 min-w-0" />
+        <div className="grid grid-cols-4 gap-y-1">
+          {(playing.length > 0 ? playing : CLOCKWORK).map((id) => (
+            <Portrait key={id} faction={id} className="h-11 w-full min-w-0" />
           ))}
         </div>
-        <p className="text-sm leading-snug">
-          {playing.length === 0
-            ? 'Automated factions with simple boards of their own, as hard as you like.'
-            : `${list(playing.map((id) => factionUi(id).name))} ${playing.length === 1 ? 'plays' : 'play'}.`}
-        </p>
+        {playing.length === 0 ? (
+          <p className="text-sm leading-snug">
+            Automated factions with simple boards of their own, as hard as you like.
+          </p>
+        ) : (
+          <ul aria-label="Clockwork bots in this game" className="text-sm leading-snug">
+            {playing.map((id) => (
+              <li key={id}>
+                <strong className="font-semibold">{factionUi(id).name}:</strong>{' '}
+                {cardsOf(id, room.clockwork?.[id] ?? AS_PRINTED)
+                  .map((x) => x.name)
+                  .join(', ')}
+              </li>
+            ))}
+          </ul>
+        )}
       </div>
       <button type="button" className="btn justify-self-end" popoverTarget={ID}>
         {room.you === null ? 'See them' : playing.length === 0 ? 'Choose' : 'Change'}

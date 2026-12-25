@@ -29,18 +29,21 @@ export const PLOT_WORDS: Record<Plot, Explained & { name: string; short: string 
   },
 };
 
+/** "an extortion" */
+export const aPlot = (plot: Plot): string => `${plot === 'extortion' ? 'an' : 'a'} ${plot}`;
+
 export function sentence(event: FactionEvent, { seat, player, card, clearing }: Words): string | null {
   const e = event as CorvidEvent;
   switch (e.type) {
     case 'flipped':
-      return `${seat} flipped a ${e.plot} in ${clearing(e.at)}.`;
+      return `${seat} flipped ${aPlot(e.plot)} in ${clearing(e.at)}.`;
     case 'tricked':
       return `${seat} swapped the plots in ${clearing(e.at)} and ${clearing(e.with)}.`;
     case 'exposed': {
       const shown = e.card ? `, showing ${card(e.card)}` : '';
       return e.isRight
         ? `${player(e.by)} exposed the ${e.guess} in ${clearing(e.at)}${shown}.`
-        : `${player(e.by)} guessed a ${e.guess} in ${clearing(e.at)}, which was wrong.`;
+        : `${player(e.by)} guessed ${aPlot(e.guess)} in ${clearing(e.at)}, which was wrong.`;
     }
     case 'plotLost':
       return e.plot === 'raid' ? `The plot that left ${clearing(e.at)} was a raid.` : null;

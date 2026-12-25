@@ -1,6 +1,6 @@
 import type { Option } from './decisions.ts';
 import type { Ctx, Game } from './module.ts';
-import type { FactionId, Json, Phase, Seat } from './types.ts';
+import type { CardId, FactionId, Json, Phase, Seat } from './types.ts';
 
 /*
  * A Clockwork bot follows a list of steps in each phase. Whatever it does on the table is a question with one option,
@@ -43,6 +43,8 @@ export type BotCard = { name: string; text: string };
 export interface Automaton {
   /** The faction whose place it takes, with the same pieces (3.2). */
   standsFor: FactionId;
+  /** Which card sets the order (2.7), if it isn't one that they reveal for it. */
+  orderCard?(g: Game, seat: Seat): CardId | null;
   script: Script;
   levels: Record<Exclude<Level, 'default'>, string>;
   /** By their ids. */

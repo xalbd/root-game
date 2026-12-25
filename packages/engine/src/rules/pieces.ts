@@ -2,13 +2,13 @@ import type { RemovalCause, RemovedGroup } from '../core/events.ts';
 import { returnKey } from '../core/evolve.ts';
 import type { Ctx, Game, Hooks, Movement, Removal, Self, Trigger } from '../core/module.ts';
 import type { ClearingId, Location, PieceGroup, Seat } from '../core/types.ts';
-import { allSources, factionOf, partiesOf, seatsFromCurrent, sourcesOf } from './hooks.ts';
+import { allSources, factionOf, isAutomaton, partiesOf, seatsFromCurrent, sourcesOf } from './hooks.ts';
 import { battleIn } from './inBattle.ts';
 import {
   canPlace,
-  hiredBy,
   inSupply,
   isEnemy,
+  isHiredBy,
   mapOf,
   mayChange,
   openSlots,
@@ -25,7 +25,7 @@ import { runTriggers } from './triggers.ts';
  */
 export function placePieces(c: Ctx, seat: Seat, name: string, at: ClearingId, count = 1): number {
   const kind = pieceKind(c, seat, name);
-  if (!canPlace(c, seat, name, at)) return 0;
+  if (!canPlace(c, seat, name, at) || isTripped(c, seat, at)) return 0;
   const slots = kind === 'building' ? openSlots(c, at) : Infinity;
   const n = Math.min(count, inSupply(c, seat, name), slots);
   if (n <= 0) return 0;
@@ -87,7 +87,7 @@ export const enemyPiecesAt = (g: Game, by: Seat, at: ClearingId): PieceGroup[] =
     ? partiesOf(g)
         .filter((seat) => isEnemy(g, by, seat))
         .flatMap((seat) =>
-          removableAt(g, at, seat).filter((p) => p.kind !== 'warrior' || hiredBy(g, seat) !== by),
+          removableAt(g, at, seat).filter((p) => p.kind !== 'warrior' || !isHiredBy(g, seat, by)),
         ) // 11.2.7.3
     : [];
 
@@ -123,8 +123,24 @@ function extraPoints(c: Ctx, removal: Removal) {
   ]);
 }
 
+/**
+ * Rootbotics 11.8.2: a bot that would place here or leave removes the snare, and that is all it does. Placing and moving
+ * ask this themselves. Ask first if something else comes before that, and then don't go on.
+ */
+export function isTripped(c: Ctx, seat: Seat, at: ClearingId): boolean {
+  if (!isAutomaton(c, seat)) return false;
+  for (const { hooks, self } of allSources(c)) {
+    const name = hooks.tripsBots?.(c, self, seat, at);
+    if (!name) continue;
+    removePieces(c, 'effect', [{ seat: self.seat, kind: 'token', name, count: 1, at, by: seat }]);
+    return true;
+  }
+  return false;
+}
+
 /** Move pieces that are allowed to go. Whether the move is legal is for `moveOptions` to say. */
 export function movePieces(c: Ctx, m: Movement) {
+  if (m.from.at === 'clearing' && isTripped(c, m.actor, m.from.clearing)) return;
   const moved = { ...m, pieces: m.pieces.filter((p) => p.count > 0) };
   c.emit({ type: 'piecesMoved', ...moved });
   if (moved.ferry) takeFerry(c, moved);

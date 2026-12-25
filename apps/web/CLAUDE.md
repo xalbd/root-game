@@ -123,7 +123,8 @@ Shared code never names a faction. It asks `factions/index.ts`, which lists one 
 
 A Clockwork bot is a `bot()` in `factions/clockwork/index.ts`: it takes the pieces and colours of the faction it stands for, and
 has its own `State` for the board and `Small` for the panel. `turns.ts` says what it does, and its test compares that with the engine.
-`ui/ClockworkChoice.tsx` is where the lobby adds them.
+`ui/ClockworkChoice.tsx` is where the lobby adds them. While one of them is being read about, the map shows the priority markers. A pile
+that others can buy from is its `market`.
 
 ## Easy to get wrong
 

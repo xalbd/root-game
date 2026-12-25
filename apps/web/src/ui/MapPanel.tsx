@@ -24,6 +24,8 @@ interface Props {
   deed: Deed | null;
   /** What the others did since your last turn, at the start of a new one. */
   changes: Changes | null;
+  /** In which order the bots act there (Rootbotics 2.1). */
+  showsPriority?: boolean;
 }
 
 /** The map, drawn or as text. */
@@ -38,6 +40,7 @@ export function MapPanel({
   log,
   deed,
   changes,
+  showsPriority = false,
 }: Props) {
   const asText = useMapAsText((s) => s.on);
   const map = mapFor(view.mapId, view.terrain);
@@ -80,7 +83,7 @@ export function MapPanel({
         ) : (
           <Board
             map={map}
-            {...{ view, names, marks, battleAt, fight, active, onThing, log, deed, changes }}
+            {...{ view, names, marks, battleAt, fight, active, onThing, log, deed, changes, showsPriority }}
           />
         )}
       </div>

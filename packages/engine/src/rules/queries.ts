@@ -285,13 +285,13 @@ export const enemiesOf = (g: Game, seat: Seat): Seat[] =>
 export const enemyPlayersOf = (g: Game, seat: Seat): Seat[] =>
   [...g.s.seats.keys()].filter((other) => isEnemy(g, seat, other));
 
-/** Who treats this seat's warriors as their own now (Law 11.2.7.3). */
-export const hiredBy = (g: Game, seat: Seat): Seat | null =>
-  first(g, seat, (h, self) => h.fightsFor?.(g, self)) ?? null;
+/** Whether `who` treats this seat's warriors as their own now (Law 11.2.7.3). */
+export const isHiredBy = (g: Game, seat: Seat, who: Seat): boolean =>
+  some(g, seat, (h, self) => h.fightsFor?.(g, self, who));
 /** Whose warriors this seat may treat as its own against `opponent`, where there are some. */
 export const hiredAt = (g: Game, seat: Seat, clearing: ClearingId, opponent: Seat): Seat | null =>
   [...g.s.seats.keys()].find(
-    (x) => x !== seat && x !== opponent && warriorsAt(g, clearing, x) > 0 && hiredBy(g, x) === seat,
+    (x) => x !== seat && x !== opponent && warriorsAt(g, clearing, x) > 0 && isHiredBy(g, x, seat),
   ) ?? null;
 
 /** Law 2.5: strictly the most warriors and buildings. A tie means nobody rules, except by Law 7.2.2. `more` asks what if. */
@@ -306,7 +306,11 @@ export function rulerOf(g: Game, clearing: ClearingId, more?: { seat: Seat; coun
   // Hired warriors count for whoever hired them, and for nobody else (11.2.7.3).
   const warriors = new Map<Seat, number>();
   const add = (side: Seat, n: number) => n > 0 && warriors.set(side, (warriors.get(side) ?? 0) + n);
-  for (const seat of g.s.seats.keys()) add(hiredBy(g, seat) ?? seat, warriorsAt(g, clearing, seat));
+  for (const seat of g.s.seats.keys()) {
+    const count = warriorsAt(g, clearing, seat);
+    const hirers = count > 0 ? [...g.s.seats.keys()].filter((x) => isHiredBy(g, seat, x)) : [];
+    for (const side of hirers.length > 0 ? hirers : [seat]) add(side, count);
+  }
   // 22.3.1: those of a hireling count for its controller, or else for itself.
   const hirelings = hirelingSeats(g.s);
   for (const h of hirelings) add(sideOf(g.s, h), warriorsAt(g, clearing, h) + buildingsAt(g, clearing, h));

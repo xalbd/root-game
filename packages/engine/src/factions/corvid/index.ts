@@ -1,7 +1,6 @@
 import type { FactionModule, Game } from '../../core/module.ts';
 import type { ClearingId, Seat } from '../../core/types.ts';
 import { pieceCrafters } from '../../rules/craft.ts';
-import { isEnemy } from '../../rules/queries.ts';
 import { muster } from '../muster.ts';
 import { birdsong } from './birdsong.ts';
 import { PER_PLOT, PLOT, PLOTS, type Plot, WARRIOR_COUNT } from './board.ts';
@@ -11,6 +10,7 @@ import { bomb } from './flip.ts';
 import { lossTriggers, lost } from './losses.ts';
 import { costOf } from './plots.ts';
 import { setup } from './setup.ts';
+import { snare, snared } from './snare.ts';
 import {
   type CorvidEvent,
   evolve,
@@ -18,7 +18,6 @@ import {
   faceUp,
   imagined,
   type Own,
-  ownOf,
   plotAt,
   plotsLeft,
   redact,
@@ -98,15 +97,8 @@ export const corvid: FactionModule<Own, CorvidEvent> = {
         : null,
     forbidsPlacing: snare,
     forbidsLeaving: snare,
+    tripsBots: snared,
     onRemoved: (g, { seat }, removal) => lossTriggers(g, seat, removal),
     forOthers,
   },
 };
-
-/** Law 13.7.2. */
-function snare(g: Game, { seat }: { seat: Seat }, who: Seat, at: ClearingId) {
-  const x = ownOf(g, seat).plots[at];
-  return x?.isUp && x.plot === 'snare' && isEnemy(g, seat, who)
-    ? { name: 'A snare', lawRef: '13.7.2' }
-    : null;
-}

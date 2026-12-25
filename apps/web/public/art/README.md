@@ -25,7 +25,7 @@ is about things for sale and doesn't mention apps.
 | `cards/setup-*` | The same, `adset-setup-*` and `card-*adset`, without most of the margin | Faction |
 | `cards/hireling-*` | The same, `adset-hirelings-*`, made smaller. Each side of a card is a picture of its own | Hireling |
 | `cards/clockwork-*` | The same, `difficulty-*`, `trait-*` and `vagabot-character-*`, made smaller | Clockwork bot |
-| `figures/clockwork-*` | The same: the bot on one of those cards, cut to size | Clockwork bot |
+| `figures/clockwork-*` | The same: the bot on its Easy card, cut to size | Clockwork bot |
 | `cards/back-frog`, `cards/pond` | The same, page 3: the back of the frog cards, and what they are discarded onto | |
 | `landmarks` | The same, `landmark-*`, the pieces cut out, with a white and dark edge of our own | Landmark |
 | `phases` | Learning to Play Root, page 7. Evening is made as dark as on the real boards | Phase |

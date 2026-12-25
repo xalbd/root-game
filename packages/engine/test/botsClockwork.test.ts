@@ -32,6 +32,38 @@ const OTHERS: Record<FactionId, FactionId[][]> = {
     ['corvid', 'cult'],
     ['diaspora', 'duchy'],
   ],
+  'clockwork-corvid': [
+    ['marquise', 'eyrie'],
+    ['alliance', 'vagabond'],
+    ['cult', 'duchy'],
+    ['riverfolk', 'clockwork-marquise'],
+    ['clockwork-vagabot', 'clockwork-alliance'],
+    ['keepers', 'knaves'],
+  ],
+  'clockwork-cult': [
+    ['marquise', 'eyrie'],
+    ['alliance', 'vagabond'],
+    ['corvid', 'duchy'],
+    ['riverfolk', 'clockwork-marquise'],
+    ['clockwork-corvid', 'clockwork-duchy'],
+    ['hundreds', 'keepers'],
+  ],
+  'clockwork-riverfolk': [
+    ['marquise', 'eyrie'],
+    ['alliance', 'vagabond'],
+    ['corvid', 'duchy'],
+    ['clockwork-marquise', 'clockwork-eyrie'],
+    ['clockwork-cult', 'clockwork-duchy'],
+    ['clockwork-vagabot', 'clockwork-alliance'],
+    ['hundreds', 'keepers'],
+  ],
+  'clockwork-duchy': [
+    ['marquise', 'eyrie'],
+    ['alliance', 'vagabond'],
+    ['cult', 'corvid'],
+    ['riverfolk', 'hundreds'],
+    ['keepers', 'council'],
+  ],
 };
 
 test.each(CLOCKWORK)(

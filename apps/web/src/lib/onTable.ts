@@ -34,9 +34,12 @@ function ownsCard(view: PlayerView, card: string): boolean {
 export const whoseBoard = (view: PlayerView, action: string): SeatView | undefined =>
   view.seats.find((s) => s.seat !== view.you && factionUi(s.faction).forOthers?.[action]);
 
-/** Whose hand lies open with this card in it, if that is another player. */
+/** Whose hand or market lies open with this card in it, if that is another player. */
 export const openHandWith = (view: PlayerView, card: string): SeatView | undefined =>
-  view.seats.find((s) => s.seat !== view.you && s.hand?.includes(card));
+  view.seats.find((s) => {
+    const market = s.piles[factionUi(s.faction).market ?? '']?.cards;
+    return s.seat !== view.you && (s.hand?.includes(card) || market?.includes(card));
+  });
 
 export function isThingOnTable(thing: Thing, view: PlayerView): boolean {
   if (/^(clearing|forest|path):/.test(thing)) return true;

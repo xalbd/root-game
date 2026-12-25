@@ -89,7 +89,7 @@ export const riverfolk: FactionModule<Own, RiverfolkEvent> = {
     swims: true,
     makesRiversPaths: (g, { seat }, who) => who === seat || hirerOf(g, seat, 'boats') === who,
     // 11.2.7.3: not in Birdsong.
-    fightsFor: (g, { seat }) => (g.s.turn.phase === 'birdsong' ? null : hirerOf(g, seat, 'mercenaries')),
+    fightsFor: (g, { seat }, who) => g.s.turn.phase !== 'birdsong' && hirerOf(g, seat, 'mercenaries') === who,
     onTurnStart: (g, { seat }, who) => (isAutomaton(g, who) ? [] : opensShop(g, seat, who)),
     onRemoved: (_g, { seat }, removal) => disruptions(seat, removal),
   },

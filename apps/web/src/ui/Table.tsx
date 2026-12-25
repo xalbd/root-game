@@ -126,6 +126,9 @@ export function Table({ room, view: current }: { room: RoomState; view: PlayerVi
   const settingUp = useMemo(() => isSettingUp(log), [log]);
   const seats = useMemo(() => view.seats.map((s) => s.seat), [view.seats]);
   const isReading = useDetails((s) => s.open.length > 0);
+  /** Nobody can ambush a bot (Rootbotics 2.8.2). */
+  const canBeSurprised =
+    view.you !== null && view.seats.some((s) => s.seat !== view.you && !factionUi(s.faction).isBot);
   const hasOpenHand = view.seats.some((s) => s.seat === view.you && s.hand !== undefined);
   const openSeat = useDetails((s) => s.open.findLast((d) => d.type === 'seat')?.seat);
   const goesOn = room.goesOn === true && view.decisions[0];
@@ -210,6 +213,9 @@ export function Table({ room, view: current }: { room: RoomState; view: PlayerVi
     isPhone || view.you !== null ? undefined : (read ?? view.seats.find((s) => s.seat === view.turn.seat));
   // As at a real table: from the player after you on, in turn order.
   const others = own ? [...view.seats.slice(own.seat + 1), ...view.seats.slice(0, own.seat)] : view.seats;
+  const isReadingBot = view.seats.some(
+    (s) => (s.seat === expanded || s === read) && factionUi(s.faction).isBot,
+  );
   const seatProps = (s: SeatView) => ({
     seat: s,
     ...{ view, names, settingUp },
@@ -313,7 +319,7 @@ export function Table({ room, view: current }: { room: RoomState; view: PlayerVi
                 ]}
           </p>
           {isPhone && undo}
-          {view.you !== null && view.turn.seat !== view.you && !settingUp && (
+          {canBeSurprised && view.turn.seat !== view.you && !settingUp && (
             // The one thing to do here stays in sight, whatever happened just now.
             <div className="sticky -bottom-2.5 -mx-2.5 -mb-2.5 basis-[calc(100%+1.25rem)] bg-parchment px-2.5 pt-1 pb-2.5">
               <NoAmbush short isOpen={hasOpenHand} on={room.declinesAmbushes} disabled={disabled} />
@@ -400,6 +406,7 @@ export function Table({ room, view: current }: { room: RoomState; view: PlayerVi
         battleAt={view.battle?.at ?? null}
         fight={isOver ? null : battle}
         active={!!decision && !room.readOnly}
+        showsPriority={isReadingBot}
       />
       {read && !watched && <TheirBoard {...seatProps(read)} />}
       {isPhone && actions}

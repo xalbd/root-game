@@ -3,13 +3,16 @@ import type { Ctx, Game } from '../../core/module.ts';
 import type { CardId, CardSuit, Seat, Suit, Zone } from '../../core/types.ts';
 import { discard, drawInto } from '../../rules/cards.ts';
 import { obstacle, takeItem } from '../../rules/craft.ts';
-import { seatOf } from '../../rules/hooks.ts';
+import { factionOf, seatOf } from '../../rules/hooks.ts';
 
 /** The pile with the order card, which everybody sees (Law of Rootbotics 2.7). */
 export const ORDER = 'orders';
-const orderZone = (seat: Seat): Zone => ({ zone: 'pile', seat, pile: ORDER });
+export const orderZone = (seat: Seat): Zone => ({ zone: 'pile', seat, pile: ORDER });
 
-export const orderOf = (g: Game, seat: Seat): CardId | null => seatOf(g, seat).piles[ORDER]?.[0] ?? null;
+export function orderOf(g: Game, seat: Seat): CardId | null {
+  const own = factionOf(g, seat).automaton?.orderCard;
+  return own ? own(g, seat) : (seatOf(g, seat).piles[ORDER]?.[0] ?? null);
+}
 /** Null only between turns, or if there are no cards left at all. */
 export function orderSuit(g: Game, seat: Seat): CardSuit | null {
   const card = orderOf(g, seat);
