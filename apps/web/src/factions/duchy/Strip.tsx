@@ -26,6 +26,7 @@ export function DuchyStrip({ seat }: PanelProps) {
           ministers={swayed.map((id) => ({
             id,
             title: `${MINISTERS[id].name}, a ${MINISTERS[id].rank}. ${DEEDS[id].text}${turn?.worked.includes(id) ? ' Has acted this turn.' : ''}`,
+            isDone: turn?.worked.includes(id) ?? false,
           }))}
         />
       )}
