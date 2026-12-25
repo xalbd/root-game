@@ -4,7 +4,8 @@ import { factionUi } from '../factions/index.ts';
 /** What a choice before the first turn, or one that comes up rarely, is about. */
 export function setupHint(d: Decision, view: PlayerView): string | null {
   const own = view.seats.find((s) => s.seat === view.you);
-  return (own && factionUi(own.faction).setup?.[d.kind]) ?? null;
+  const hint = own && factionUi(own.faction).setup?.[d.kind];
+  return (typeof hint === 'function' ? hint(view) : hint) ?? null;
 }
 
 /** By then everyone has seen the most important actions. */

@@ -207,13 +207,18 @@ export function tokenSpots(groups: { count: number }[]): Point[] {
   });
 }
 
-/** How far a point is from the clearings and shields around a forest, from its letter. */
+/** How far a point is from the clearings, shields and closed paths' signs around a forest, from its letter. */
 export type Clearance = (p: Point) => number;
 export const clearanceAround = (layout: Layout, map: MapInfo, letter: Point): Clearance => {
   const around = map.clearings.map((c) => layout.at(c.id));
+  // Those of the Marsh have no signs.
+  const signs = map.bends ? [] : (map.closed ?? []).map((path) => pathSpot(map, layout, path));
   return ({ x, y }) => {
     const p = { x: letter.x + x, y: letter.y + y };
-    return Math.min(...around.map((c) => Math.min(distanceToShield(p, c), distanceToClearing(p, c))));
+    return Math.min(
+      ...around.map((c) => Math.min(distanceToShield(p, c), distanceToClearing(p, c))),
+      ...signs.map((sign) => Math.hypot(p.x - sign.x, p.y - sign.y) - SIGN),
+    );
   };
 };
 /** A corner under something does no harm. */
@@ -243,6 +248,25 @@ export function forestTokenSpots(groups: { count: number }[], clearance?: Cleara
   );
   const room = (way: Point[]) => Math.min(CLEAR, ...way.map(clearance));
   return ways.reduce((best, way) => (room(way) > room(best) ? way : best));
+}
+
+/** The radius of a forest's letter beside its tokens. */
+export const LETTER = 11;
+/** At a corner of the first token, or of another where something covers that or it would cover a token itself. */
+export function forestLetterSpot(tokens: Point[], clearance: Clearance): Point | undefined {
+  const corners = [-1, 1].flatMap((y) => [-1, 1].map((x) => ({ x: (x * TOKEN) / 2, y: (y * TOKEN) / 2 })));
+  const spots = tokens.flatMap((token) =>
+    corners.map((corner) => {
+      const spot = { x: token.x + corner.x, y: token.y + corner.y };
+      const others = tokens.filter((t) => t !== token);
+      const toOthers = Math.min(...others.map((t) => Math.hypot(t.x - spot.x, t.y - spot.y) - TOKEN / 2 + 8));
+      return { spot, room: Math.min(LETTER, clearance(spot), toOthers) };
+    }),
+  );
+  return spots.reduce<(typeof spots)[number] | undefined>(
+    (best, x) => (!best || x.room > best.room ? x : best),
+    undefined,
+  )?.spot;
 }
 
 /** Whoever camps in a forest: each player's warriors, those with names of their own apart from the others. */

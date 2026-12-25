@@ -7,7 +7,15 @@ import { isPieceOnMap } from '../lib/onTable.ts';
 import { gesture } from '../lib/store.ts';
 import { useAsked } from './board/useAsked.ts';
 import type { Layout, Point } from './boardGeometry.ts';
-import { clearanceAround, forestTokenSpots, SLOT, slotSpots, TOKEN, tokenSpots } from './boardGeometry.ts';
+import {
+  clearanceAround,
+  forestLetterSpot,
+  forestTokenSpots,
+  SLOT,
+  slotSpots,
+  TOKEN,
+  tokenSpots,
+} from './boardGeometry.ts';
 import { CrowdCounts, grouped } from './Clearing.tsx';
 import { ForestLetter } from './Forest.tsx';
 
@@ -103,10 +111,10 @@ export function PickPieces({ map, view, names, layout, forests }: Props) {
     if (!forest) return null;
     const { x, y } = layout.forest(forest);
     const clearance = clearanceAround(layout, map, { x, y });
-    const [first] = forestTokenSpots(grouped(view.forests?.[id] ?? []), clearance);
+    const at = forestLetterSpot(forestTokenSpots(grouped(view.forests?.[id] ?? []), clearance), clearance);
     return (
       <g key={`letter ${id}`} transform={`translate(${x} ${y})`} pointerEvents="none">
-        <ForestLetter {...{ id, first }} legal />
+        <ForestLetter {...{ id, at }} legal />
       </g>
     );
   }

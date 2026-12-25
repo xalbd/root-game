@@ -212,7 +212,7 @@ export interface FactionUi {
   /** What is dealt out with its setup card in a draft: which picture it has, and its name. */
   dealtBeside?: { card: (id: string) => CardId; name: (id: string) => string };
   /** What the choices before the first turn are about, by kind of decision. */
-  setup?: Record<string, string>;
+  setup?: Record<string, string | ((view: PlayerView) => string)>;
   /**
    * How to begin, for the player's first turn. By kind of decision, or by phase for `turn.action`, which every phase
    * may use.

@@ -37,6 +37,7 @@ import { rangeOf, rangeText } from '../lib/forecast.ts';
 import type { Names } from '../lib/names.ts';
 import { askedAs, promptOf } from '../lib/prompt.ts';
 import { ruleChanges } from '../lib/ruleChange.ts';
+import { gain, worthOfEach } from '../lib/worth.ts';
 import { cardText, craftText } from './CardFace.tsx';
 import { Forecast, ForecastNotes } from './Forecast.tsx';
 import { ItemIcon, SuitIcon } from './icons.tsx';
@@ -159,13 +160,14 @@ export function StageBody({ stage, ...body }: Body & { stage: Stage }) {
       return (
         <>
           <Row>
-            {stage.choices.map((c) => (
+            {stage.choices.map((c, i) => (
               <ChoiceButton key={JSON.stringify(c.picks)} choice={c} onGesture={onGesture}>
                 <ChoiceIcon choice={c} facet={stage.facet} names={names} />
                 <Label
                   text={choiceLabel(stage.facet, c, names, faction, startOf(stage.facet, stage.choices))}
                 />
                 {stage.facet === 'target' && <Danger option={c.options[0]} />}
+                <Worth text={worthOfEach(stage.choices.map((x) => x.options))[i]} />
               </ChoiceButton>
             ))}
             <Others options={stage.others} names={names} onGesture={onGesture} />
@@ -194,6 +196,7 @@ export function StageBody({ stage, ...body }: Body & { stage: Stage }) {
           <Crafting option={stage.option} faction={faction} />
           <Forecast option={stage.option} you={body.decision.seat} names={names} />
           {warning(stage.option) && <p className="text-sm">{warning(stage.option)}</p>}
+          {gain(stage.option) && <p className="text-sm font-semibold">{gain(stage.option)}</p>}
           <button type="button" className="btn btn-main w-fit" onClick={() => onGesture({ type: 'confirm' })}>
             <Label text={describeOption(stage.option, names, stage.amount ?? undefined)} />
           </button>
@@ -237,7 +240,7 @@ export const Others = ({
   isAside = false,
   onGesture,
 }: Send & { options: Option[]; names: Names; isAside?: boolean }) =>
-  options.map((o) => (
+  options.map((o, i) => (
     <button
       key={o.id}
       type="button"
@@ -245,8 +248,12 @@ export const Others = ({
       onClick={() => onGesture({ type: 'pick', picks: { id: o.id } })}
     >
       <Label text={describeOption(o, names)} />
+      <Worth text={worthOfEach(options.map((x) => [x]))[i]} />
     </button>
   ));
+
+const Worth = ({ text }: { text: string | null | undefined }) =>
+  text ? <span className="text-xs font-normal"> {text}</span> : null;
 
 /** What an enemy may do to whoever attacks them. */
 const Danger = ({ option: { battle } }: { option: Option }) =>
