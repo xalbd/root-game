@@ -7,6 +7,7 @@ async function against(...factions: string[]) {
   const code = await createRoom();
   const { token } = await joinRoom(code, 'Ann');
   const tab = await Tab.enter(code, token);
+  tab.send({ type: 'chooseBoxes', boxes: null });
   tab.chooseFaction('orange');
   for (const faction of factions) tab.send({ type: 'addComputer', faction });
   await tab.state((s) => s.players.length === factions.length + 1);

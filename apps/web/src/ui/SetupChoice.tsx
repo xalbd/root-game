@@ -1,7 +1,10 @@
 import {
+  type Boxes,
   clashIn,
+  draftFrom,
   type FactionId,
   isBotTable,
+  isFactionIn,
   OFFERED_FACTIONS,
   playsLike,
   rules,
@@ -15,8 +18,6 @@ import { LawRef } from './LawRef.tsx';
 import { ChoiceSheet, TableThing } from './TableThing.tsx';
 
 const ID = 'setup';
-/** All that can be in one game. */
-const ALL = OFFERED_FACTIONS.filter((_, i) => !clashIn(OFFERED_FACTIONS.slice(0, i + 1)));
 
 type Advanced = RoomState['advanced'] | null;
 const WAYS: {
@@ -24,7 +25,8 @@ const WAYS: {
   text: string;
   law: string;
   is: (a: Advanced) => boolean;
-  from?: FactionId[] | null;
+  /** Those in this game's boxes are dealt. */
+  isDraft?: true;
 }[] = [
   {
     name: 'Standard setup',
@@ -37,14 +39,13 @@ const WAYS: {
     text: 'Everybody chooses a faction here. The last player sets up first and may start almost anywhere, not only in a corner. Then everybody gets five cards and keeps three.',
     law: '19.8.3',
     is: (a) => a?.from === null,
-    from: null,
   },
   {
     name: 'Advanced setup with a draft',
     text: 'The same, but factions are dealt after the start, one more than there are players. The last player chooses first, then sets up at once.',
     law: '19.8',
     is: (a) => !!a?.from,
-    from: ALL,
+    isDraft: true,
   },
 ];
 
@@ -86,7 +87,7 @@ function Setups({ room }: { room: RoomState }) {
         <p className="mt-2 text-sm font-medium">Clockwork bots know only the standard setup.</p>
       )}
       <ul className="mt-3 grid gap-2">
-        {WAYS.map(({ name, text, law, is, from }) => {
+        {WAYS.map(({ name, text, law, is, isDraft }, i) => {
           const isChosen = is(room.advanced);
           return (
             <li
@@ -107,7 +108,10 @@ function Setups({ room }: { room: RoomState }) {
                   aria-label={`Play with: ${name}`}
                   disabled={off || hasClockwork}
                   onClick={() =>
-                    send({ type: 'chooseSetup', advanced: from === undefined ? null : { from } })
+                    send({
+                      type: 'chooseSetup',
+                      advanced: i === 0 ? null : { from: isDraft ? draftFrom(room.boxes) : null },
+                    })
                   }
                 >
                   Use this setup
@@ -117,13 +121,13 @@ function Setups({ room }: { room: RoomState }) {
           );
         })}
       </ul>
-      {pool && <Pool from={pool} off={off} />}
+      {pool && <Pool from={pool} boxes={room.boxes} off={off} />}
     </ChoiceSheet>
   );
 }
 
 /** Which factions can be dealt (Law 19.8.1). */
-function Pool({ from, off }: { from: FactionId[]; off: boolean }) {
+function Pool({ from, boxes, off }: { from: FactionId[]; boxes: Boxes; off: boolean }) {
   const toggle = (id: FactionId) => {
     // Without the first one, there is no second (Law 9.7).
     if (from.includes(id)) return from.filter((x) => x !== id && playsLike(x) !== id);
@@ -140,29 +144,31 @@ function Pool({ from, off }: { from: FactionId[]; off: boolean }) {
         never in the same game. A second Vagabond is for adventurous groups. <LawRef rule="19.8.1" />
       </p>
       <ul className="mt-2 grid grid-cols-3 gap-3 sm:grid-cols-5 lg:grid-cols-7">
-        {[...OFFERED_FACTIONS, ...SECONDS].map((id) => {
-          const { name } = factionUi(id);
-          const isIn = from.includes(id);
-          return (
-            <li key={id} className="grid content-start gap-1">
-              <img
-                src={cardArt(setupCard(id))}
-                alt={rules.factions[id]?.isMilitant ? 'Militant' : ''}
-                loading="lazy"
-                className={`aspect-598/830 w-full rounded-md shadow-sm ${isIn ? '' : 'opacity-45 grayscale'}`}
-              />
-              <label className="flex items-start gap-1.5 text-sm leading-tight">
-                <input
-                  type="checkbox"
-                  checked={isIn}
-                  disabled={off}
-                  onChange={() => send({ type: 'chooseSetup', advanced: { from: toggle(id) } })}
+        {[...OFFERED_FACTIONS, ...SECONDS]
+          .filter((id) => isFactionIn(boxes, id))
+          .map((id) => {
+            const { name } = factionUi(id);
+            const isIn = from.includes(id);
+            return (
+              <li key={id} className="grid content-start gap-1">
+                <img
+                  src={cardArt(setupCard(id))}
+                  alt={rules.factions[id]?.isMilitant ? 'Militant' : ''}
+                  loading="lazy"
+                  className={`aspect-598/830 w-full rounded-md shadow-sm ${isIn ? '' : 'opacity-45 grayscale'}`}
                 />
-                {name}
-              </label>
-            </li>
-          );
-        })}
+                <label className="flex items-start gap-1.5 text-sm leading-tight">
+                  <input
+                    type="checkbox"
+                    checked={isIn}
+                    disabled={off}
+                    onChange={() => send({ type: 'chooseSetup', advanced: { from: toggle(id) } })}
+                  />
+                  {name}
+                </label>
+              </li>
+            );
+          })}
       </ul>
     </section>
   );

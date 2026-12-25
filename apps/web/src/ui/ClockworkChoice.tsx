@@ -1,4 +1,4 @@
-import { type BotChoice, CLOCKWORK, clashIn, type FactionId } from '@root/engine';
+import { type BotChoice, CLOCKWORK, clashIn, type FactionId, isFactionIn } from '@root/engine';
 import type { RoomState } from '@root/protocol';
 import {
   type Chosen,
@@ -28,13 +28,14 @@ interface Props {
 
 /** Leder's automated opponents, beside the factions that people play. */
 export function ClockworkChoice({ room, seats }: Props) {
-  const playing = CLOCKWORK.filter((id) => room.players.some((p) => p.faction === id));
+  const offered = CLOCKWORK.filter((id) => isFactionIn(room.boxes, id));
+  const playing = offered.filter((id) => room.players.some((p) => p.faction === id));
   return (
     <li className="note grid min-w-0 content-between gap-2 p-3">
       <div className="grid gap-1.5">
         <h3 className="font-heading text-xl leading-none">Clockwork bots</h3>
         <div className="grid grid-cols-4 gap-y-1">
-          {(playing.length > 0 ? playing : CLOCKWORK).map((id) => (
+          {(playing.length > 0 ? playing : offered).map((id) => (
             <Portrait key={id} faction={id} className="h-11 w-full min-w-0" />
           ))}
         </div>
@@ -85,7 +86,7 @@ function Bots({ room, seats }: Props) {
         </p>
       )}
       <ul className="mt-3 grid gap-3">
-        {CLOCKWORK.map((id) => (
+        {CLOCKWORK.filter((id) => isFactionIn(room.boxes, id)).map((id) => (
           <Bot
             key={id}
             {...{ id, room, off }}

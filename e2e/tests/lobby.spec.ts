@@ -1,5 +1,5 @@
 import { expect, test } from './fixtures.ts';
-import { createRoom } from './play.ts';
+import { allowAnyFaction, createRoom } from './play.ts';
 
 test('friends join by link, someone who joined twice is removed, and with factions the game starts', async ({
   meet,
@@ -7,6 +7,7 @@ test('friends join by link, someone who joined twice is removed, and with factio
   const ann = await meet('Ann');
   const link = await createRoom(ann);
   await ann.join();
+  await allowAnyFaction(ann);
   await expect(ann.button('Start the game')).toBeDisabled();
 
   const bob = await meet('Bob');
@@ -74,6 +75,39 @@ test('the lobby warns about factions that would rarely meet, and lets them start
     await expect(warning).toContainText('Woodland Alliance 3');
   }
   await expect(ann.button('Start the game')).toBeEnabled();
+});
+
+test('a table chooses its edition: the base game, any expansions, or any faction', async ({ meet }) => {
+  const ann = await meet('Ann');
+  const link = await createRoom(ann);
+  await ann.join();
+  const bob = await meet('Bob');
+  await bob.open(link);
+  await bob.join();
+  const play = (faction: string) => bob.button(`Play ${faction}`);
+  await expect(bob.button('By edition')).toHaveAttribute('aria-pressed', 'true');
+  await expect(bob.button(/^Play /)).toHaveCount(4);
+  const underworld = ann.button(/^Underworld /);
+  await underworld.click();
+  await expect(underworld).toHaveAttribute('aria-pressed', 'true');
+  await play('Underground Duchy').click();
+  await expect(bob.button('Give up Underground Duchy')).toBeEnabled();
+  await expect(play('Lizard Cult')).toHaveCount(0);
+  await ann.button('Change map').click();
+  await expect(ann.button('Play on the Lake map')).toBeVisible();
+  await expect(ann.button('Play on the Gorge map')).toHaveCount(0);
+  await ann.page.keyboard.press('Escape');
+
+  await allowAnyFaction(ann);
+  await expect(play('Lizard Cult')).toBeVisible();
+  // Back at the editions, nobody loses what they have chosen.
+  await bob.button('By edition').click();
+  await expect(underworld).toHaveAttribute('aria-pressed', 'true');
+  await expect(bob.button('Give up Underground Duchy')).toBeEnabled();
+  // Without the box, they choose again.
+  await underworld.click();
+  await expect(bob.button(/^Play /)).toHaveCount(4);
+  await expect(ann.page.getByText('Waiting for Ann and Bob to choose a faction.')).toBeVisible();
 });
 
 // Not one of the people, whose tests fail as soon as anything is missing.

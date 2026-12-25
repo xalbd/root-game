@@ -289,6 +289,9 @@ test('any player can choose the map and the deck, which are kept and played with
   watcher.send({ type: 'chooseMap', map: 'winter' });
   expect(await watcher.error()).toMatchObject({ error: 'not-a-player' });
   bob.send({ type: 'chooseMap', map: 'marsh' });
+  expect(await bob.error()).toMatchObject({ detail: 'not-in-boxes' });
+  bob.send({ type: 'chooseBoxes', boxes: ['homeland'] });
+  bob.send({ type: 'chooseMap', map: 'marsh' });
   await watcher.state((s) => s.map === 'marsh');
   bob.send({ type: 'chooseDeck', deck: 'tarot' });
   expect(await bob.error()).toMatchObject({ detail: 'no-such-deck' });
@@ -342,6 +345,7 @@ test('factions are drafted after the start if the table chose so (Law 19.8)', as
   const watcher = await Tab.enter(code);
   const ann = await Tab.enter(code, (await joinRoom(code, 'Ann')).token);
   const bob = await Tab.enter(code, (await joinRoom(code, 'Bob')).token);
+  ann.send({ type: 'chooseBoxes', boxes: null });
   ann.chooseFaction('marquise');
   bob.send({ type: 'addComputer', faction: 'eyrie' });
   await watcher.state((s) => s.players.filter((p) => p.faction).length === 2);
@@ -378,6 +382,7 @@ test('factions are drafted after the start if the table chose so (Law 19.8)', as
 test('without the draft again, bots have factions, and people choose', async () => {
   const code = await createRoom();
   const ann = await Tab.enter(code, (await joinRoom(code, 'Ann')).token);
+  ann.send({ type: 'chooseBoxes', boxes: null });
   ann.send({ type: 'chooseSetup', advanced: { from: DRAFTED } });
   await ann.state((s) => s.advanced !== undefined);
   ann.send({ type: 'addComputer', faction: null });
@@ -389,6 +394,50 @@ test('without the draft again, bots have factions, and people choose', async () 
   await ann.state((s) => s.advanced === undefined);
   ann.send({ type: 'addComputer', faction: null });
   expect(await ann.error()).toMatchObject({ detail: 'no-such-faction' });
+});
+
+test('a table plays with the base game and the expansions it chooses, or with everything', async () => {
+  const code = await createRoom();
+  const watcher = await Tab.enter(code);
+  const ann = await Tab.enter(code, (await joinRoom(code, 'Ann')).token);
+  const refused = async (detail: string) =>
+    expect(await ann.error()).toMatchObject({ error: 'refused', detail });
+  expect(ann.latest.boxes).toEqual([]);
+  ann.chooseFaction('duchy');
+  await refused('not-in-boxes');
+  ann.send({ type: 'addComputer', faction: 'clockwork-duchy' });
+  await refused('not-in-boxes');
+  ann.send({ type: 'chooseBoxes', boxes: ['atlantis'] });
+  await refused('no-such-box');
+  watcher.send({ type: 'chooseBoxes', boxes: null });
+  expect(await watcher.error()).toMatchObject({ error: 'not-a-player' });
+
+  // In the order in which they came out, whatever is clicked first.
+  ann.send({ type: 'chooseBoxes', boxes: ['homeland', 'underworld'] });
+  await watcher.state((s) => s.boxes?.join() === 'underworld,homeland');
+  ann.chooseFaction('duchy');
+  ann.send({ type: 'addComputer', faction: 'diaspora' });
+  ann.send({ type: 'addComputer', faction: 'clockwork-corvid' });
+  ann.send({ type: 'addComputer', faction: 'eyrie' });
+  ann.send({ type: 'chooseMap', map: 'lake' });
+  await watcher.state((s) => s.map === 'lake' && s.players.length === 4);
+  await evictDurableObject(stubOf(code));
+  const later = await Tab.enter(code);
+  expect(later.latest.boxes).toEqual(['underworld', 'homeland']);
+
+  // Without the box, people choose again, bots play something else, and the map goes back too.
+  ann.send({ type: 'chooseBoxes', boxes: [] });
+  const { players, map } = await later.state((s) => s.boxes?.length === 0);
+  expect(players.map((p) => p.faction)).toEqual([null, 'marquise', 'eyrie']);
+  expect(map).toBe('autumn');
+
+  ann.send({ type: 'chooseSetup', advanced: { from: ['marquise', 'duchy'] } });
+  await refused('not-in-boxes');
+  ann.send({ type: 'chooseSetup', advanced: { from: ['marquise', 'eyrie', 'alliance'] } });
+  ann.send({ type: 'chooseBoxes', boxes: ['underworld'] });
+  const { advanced } = await later.state((s) => s.boxes?.length === 1);
+  expect(advanced?.from).toEqual(expect.arrayContaining(['marquise', 'duchy', 'corvid']));
+  expect(advanced?.from).not.toContain('knaves');
 });
 
 test('a room is made elsewhere if the first one cannot be reached', async () => {

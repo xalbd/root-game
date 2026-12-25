@@ -82,7 +82,7 @@ export interface FactionModule<S extends Json = Json, E extends FactionEvent = F
   /** With a sword on its setup card (Law 19.8.2). */
   isMilitant?: true;
   /** What is dealt out beside its setup card. Its `setup` gets that as `beside` (Law 19.8.2.3, 19.8.2.4). */
-  dealtBeside?: { of: string[]; count: number };
+  dealtBeside?: { of: (g: Game) => string[]; count: number };
   /** Its setup starts in a corner clearing (Law 5). */
   startsInCorner?: true;
   /**

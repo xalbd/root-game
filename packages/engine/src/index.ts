@@ -1,6 +1,7 @@
 /// <reference path="./globals.d.ts" />
 export { decide } from './bot/index.ts';
 export { itemSupply } from './content/baseDeck.ts';
+export { type Boxes, EXPANSIONS, type Expansion, isInBoxes } from './content/expansions.ts';
 export { adjacentForests, forestOutline } from './content/forests.ts';
 export {
   CONTROL_DIE,
@@ -124,7 +125,9 @@ export type { Character, Relationship, VagabondEvent, VagabondSummary } from './
 export {
   clashIn,
   crowdIn,
+  draftFrom,
   isBotTable,
+  isFactionIn,
   MAX_IN_CORNERS,
   MAX_PLAYERS,
   MIN_PLAYERS,
