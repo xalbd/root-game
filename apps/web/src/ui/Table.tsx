@@ -289,7 +289,11 @@ export function Table({ room, view: current }: { room: RoomState; view: PlayerVi
               type="button"
               aria-expanded={isListed}
               className="w-fit cursor-pointer text-xs text-muted underline underline-offset-3 hover:text-ink"
-              onClick={() => showAllChoices(!isListed)}
+              onClick={(e) => {
+                // It is at the bottom, and the question starts at the top.
+                e.currentTarget.closest('[data-part]')?.scrollTo(0, 0);
+                showAllChoices(!isListed);
+              }}
             >
               {isListed ? 'Hide the list of choices' : 'All choices'}
             </button>
