@@ -49,7 +49,7 @@ export function Home() {
       </header>
       <section className="note shadow-lg grid gap-3 p-4">
         <h2 className="text-lg font-semibold">New game</h2>
-        <p className="text-sm text-muted">Create a room, then send its link to one, two or three friends.</p>
+        <p className="text-sm text-muted">Create a room, then send its link to up to five friends.</p>
         <button
           type="button"
           className="btn btn-main"
