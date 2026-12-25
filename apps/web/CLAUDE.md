@@ -23,7 +23,8 @@ React, Tailwind and an SVG board. The server's `PlayerView` is the only source o
 - `ui/BattleTray.tsx` shows a battle, an ambush, who gets the higher roll, and how it went until the next thing happens (`lib/battle.ts`, from the log). For whoever has the next choice open, that takes only three lines, and hands they were shown one row: what is asked always comes first.
   `ui/Die.tsx` draws and rolls the dice, in rings of their players' colours. `ui/ThrownDice.tsx` puts the same two on
   the lower corners of the clearing, where nothing else lies.
-  In a battle that asks you something, `Table` lowers the piles and hides the log, so that nothing beside the map scrolls.
+  In a battle that asks you something, `Table` lowers the piles, and the log makes way unless a few whole lines of it fit, so that nothing beside the map
+  scrolls. The result of the game does the same.
   `ui/HitPieces.tsx` makes the pieces that can take hits clickable. A crafted card shown as a `PlayedCard` is pressed to
   use it. A piece on the map that takes a card says so with `takesCardFor` in its `PieceLook`.
 - The list of buttons (`ui/Actions.tsx`) is closed at first. `ui/Question.tsx` stands in for it, with buttons only for what
@@ -71,7 +72,7 @@ React, Tailwind and an SVG board. The server's `PlayerView` is the only source o
 - On the map, a pawn is as large as a warrior and has a fixed spot in the same row (`standingIn` in `ui/boardGeometry.ts`). After changing a size or a clearing's position there, look at a full map: `boardGeometry.test.ts` only checks that nothing overlaps.
 - `lib/recap.ts` sums up what the others did for the start of your turn. A faction's `notable` adds events of its own.
   Pointing at a line lights its clearings (`lib/pointedAt.ts`). It goes away once you act after your Birdsong. Until you act it stands in for the log and for a hand
-  you were shown; a battle hides both of those (`[data-part="log"]` in `styles.css`).
+  you were shown; a battle hides the hand, and the log where it has no room (`[data-part="log"]` in `styles.css`).
   `changesFor` there gives the tags on the map: pieces gained and lost in each clearing since your last turn.
 - A card's name in the log leads to a picture, not to that copy of the card: `lib/cardsInText.ts` takes any copy.
 - Violet (`--color-can`, `.can-rim`) marks what can be used now, and black what is chosen, on the boards and in the hand with a tick (`ChosenMark`). Never both on one thing. Nothing else is violet.
