@@ -1036,7 +1036,7 @@ svg:not([data-in-forests]) > g > .forest-names {
   /* While you hold a card, it would lie over the places where that can go, and after a click under the question. */
   body:not(:has([data-held], [data-on-the-spot]))
     .hand-cards
-    > li:is(:hover, :has(:focus-visible))
+    > li:is(:hover:not([data-resting] > *), :has(:focus-visible))
     .hand-zoom {
     opacity: 1;
     visibility: visible;
