@@ -137,7 +137,7 @@ export function SeatCard({
           isExpanded={onExpand && isExpanded}
         />
         <span
-          className={`min-w-0 flex-1 ${name.length > LONG_FACTION ? 'line-clamp-2 text-[0.6875rem] leading-3 tracking-tight' : 'line-clamp-2 text-xs leading-3'}`}
+          className={`line-clamp-2 min-w-0 flex-1 py-0.5 leading-3 ${name.length > LONG_FACTION ? 'text-[0.6875rem] tracking-tight' : 'text-xs'}`}
           title={name}
         >
           {name}

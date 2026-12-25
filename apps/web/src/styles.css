@@ -508,6 +508,9 @@ svg:not([data-in-forests]) > g > .forest-names {
 [data-tight] .crafted-list > :has(button) {
   min-width: 1.75rem;
 }
+[data-tight] .crafted-list[data-wraps] {
+  flex-wrap: wrap;
+}
 /* Long names give way before short ones. */
 [data-tight] .crafted-list:not([data-many]) > [data-long] {
   flex-shrink: 100;
