@@ -40,7 +40,7 @@ export const riverfolk: FactionUi = {
     export: 'Export a card',
     draw: 'Draw a card',
     recruit: 'Recruit a warrior',
-    establish: 'Trade post',
+    establish: 'Place a trade post',
     price: 'Set a cost',
     start: 'Start here',
   },

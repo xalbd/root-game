@@ -104,6 +104,10 @@ test('with one kind of action left, its button on the board is pointed out', () 
   const where = (options: typeof d.options) =>
     whereToClick({ ...d, kind: 'turn.action', options, unavailable: [] }, view, namesFor(game));
   expect(where(battles.slice(0, 1))).toBe('To battle, click what has a violet edge on your board.');
+  const path = { type: 'path' as const, path: 'c1-c2' };
+  expect(where([{ id: 'open', action: 'openPath', label: 'Open a path', subject: path }])).toBe(
+    'To open a path, click a closed path with a violet edge.',
+  );
   expect(where([...battles, { ...battles[0], id: 'x', action: 'move' } as (typeof battles)[0]])).toBe(
     'Click anything with a violet edge.',
   );
