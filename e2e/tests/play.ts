@@ -328,8 +328,9 @@ const exactly = (name: string) =>
       .replace(/(?=[,:;])/g, '\\s*')}$`,
   );
 
-/** Make one choice by pressing buttons, whatever is being asked, without knowing the rules. */
-export async function choose(player: Person) {
+/** Make one choice by pressing buttons, whatever is being asked, without knowing the rules. The peaceful rather end their turn than battle. */
+export async function choose(player: Person, isPeaceful = false) {
+  const tasteOf = (name: string) => (isPeaceful && /^Battle/.test(name) ? 22 : taste(name));
   const { actions, choices } = player;
   for (let click = 0; click < MAX_CLICKS && player.choices === choices; click++) {
     let names: string[] = [];
@@ -351,8 +352,8 @@ export async function choose(player: Person) {
         throw new Error(`Nothing to press for 15 seconds.\n${await player.story()}`, { cause });
       });
     if (player.choices > choices) return;
-    const best = Math.min(...names.map(taste));
-    const good = names.filter((name) => taste(name) === best);
+    const best = Math.min(...names.map(tasteOf));
+    const good = names.filter((name) => tasteOf(name) === best);
     const name = good[Math.floor(Math.random() * good.length)] as string;
     // Several can have the same name, such as two damaged boots. Pressing one that is chosen would take it back.
     const free = actions.locator(':enabled:not([aria-pressed=true])');
@@ -367,11 +368,11 @@ export async function choose(player: Person) {
 }
 
 /** Let them play on until this player could end their turn, or their phase with another button. */
-export async function untilActing(player: Person, players: Person[], end = 'End turn') {
+export async function untilActing(player: Person, players: Person[], end = 'End turn', isPeaceful = false) {
   for (;;) {
     const next = await whoDecides(players);
     if (next === player && (await player.button(end).isVisible())) return;
-    await change(players, () => choose(next));
+    await change(players, () => choose(next, isPeaceful));
   }
 }
 
