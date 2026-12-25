@@ -6,7 +6,7 @@ import { PieceIcon } from '../../ui/PieceIcon.tsx';
 import { WoodenIcon } from '../../ui/Wooden.tsx';
 import type { PanelProps } from '../types.ts';
 import { parts } from './explains.ts';
-import { Face } from './Ministers.tsx';
+import { Swayed } from './Swayed.tsx';
 import { DEEDS } from './words.ts';
 
 const PIECES = [
@@ -22,22 +22,13 @@ export function DuchyStrip({ seat }: PanelProps) {
       {swayed.length === 0 ? (
         <p className="text-xs text-muted">No ministers yet</p>
       ) : (
-        <ul aria-label="Swayed ministers" className="flex min-w-0 gap-1 text-xs">
-          {swayed.map((id) => {
-            const { name, rank } = MINISTERS[id];
-            const isDone = turn?.worked.includes(id);
-            return (
-              <li
-                key={id}
-                title={`${name}, a ${rank}. ${DEEDS[id].text}${isDone ? ' Has acted this turn.' : ''}`}
-                className={`flex h-7 min-w-0 flex-1 items-center gap-1 overflow-hidden rounded border border-line bg-panel ${swayed.length > 3 ? 'justify-center' : 'pr-1'}`}
-              >
-                <Face id={id} className="h-full w-7" />
-                <span className={swayed.length > 3 ? 'sr-only' : 'truncate font-semibold'}>{name}</span>
-              </li>
-            );
-          })}
-        </ul>
+        <Swayed
+          ministers={swayed.map((id) => ({
+            id,
+            title: `${MINISTERS[id].name}, a ${MINISTERS[id].rank}. ${DEEDS[id].text}${turn?.worked.includes(id) ? ' Has acted this turn.' : ''}`,
+            isDone: turn?.worked.includes(id) ?? false,
+          }))}
+        />
       )}
       <Facts>
         {PIECES.map(({ name, kind, one, part }) => (

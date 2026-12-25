@@ -7,6 +7,7 @@ import { CrownIcon, SuitIcon } from '../../ui/icons.tsx';
 import { PieceIcon } from '../../ui/PieceIcon.tsx';
 import { WoodenIcon } from '../../ui/Wooden.tsx';
 import { Face } from '../duchy/Ministers.tsx';
+import { Swayed } from '../duchy/Swayed.tsx';
 import type { PanelProps } from '../types.ts';
 import { Pips } from './marks.tsx';
 import { Tally } from './Strip.tsx';
@@ -81,20 +82,7 @@ export function DuchyStrip({ seat }: PanelProps) {
       {swayed.length === 0 ? (
         <p className="text-xs text-muted">No ministers now</p>
       ) : (
-        <ul aria-label="Swayed ministers" className="flex min-w-0 gap-1 text-xs">
-          {swayed.map(({ id }) => (
-            <li
-              key={id}
-              title={`${MINISTERS[id].name}. ${DUTY[id]}`}
-              className={`flex h-7 min-w-0 flex-1 items-center gap-1 overflow-hidden rounded border border-line bg-panel ${swayed.length > 3 ? 'justify-center' : 'pr-1'}`}
-            >
-              <Face id={id} className="h-full w-7" />
-              <span className={swayed.length > 3 ? 'sr-only' : 'truncate font-semibold'}>
-                {MINISTERS[id].name}
-              </span>
-            </li>
-          ))}
-        </ul>
+        <Swayed ministers={swayed.map(({ id }) => ({ id, title: `${MINISTERS[id].name}. ${DUTY[id]}` }))} />
       )}
       <Facts>
         {pieces.map(({ kind, name, title, count: n }) => (
