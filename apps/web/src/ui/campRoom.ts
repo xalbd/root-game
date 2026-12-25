@@ -136,8 +136,9 @@ export function pawnSpot(
     const corners = [-w, w].flatMap((x) => [-h, h].map((y) => ({ x: box.x + x, y: box.y + y })));
     return (
       // Clearings and signs hide the pawn, and the pawn hides the others.
-      2 * around.reduce((sum, other) => sum + shared(box, other), 0) +
-      own.reduce((sum, other) => sum + shared(box, other), 0) +
+      3 * around.reduce((sum, other) => sum + shared(box, other), 0) +
+      // A half of each of two relics is better hidden than all of one.
+      own.reduce((sum, other) => sum + (3 * shared(box, other) ** 2) / (other.width * other.height), 0) +
       corners.filter(isOut).length * CORNER_OUT +
       [box, { x: box.x, y: box.y + h }].filter(isOut).length * FEET_OUT +
       Math.hypot(p.x, p.y)
