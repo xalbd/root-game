@@ -644,6 +644,12 @@ svg:not([data-in-forests]) > g > .forest-names {
   [data-squeeze~="3"] > [data-part="actions"]:not(:has([data-just-now])) ~ * {
     flex-shrink: 99;
   }
+  /* Down to its heading if need be: it can be read after the answer. */
+  [data-squeeze~="3"]
+    > [data-part="actions"]:not([data-list], :has([data-just-now]))
+    ~ :is([data-recap], [data-instead-of-log]) {
+    min-height: 2.75rem;
+  }
   /* Who won and the buttons below it, also when a board is opened after the game. */
   [data-part="actions"][data-over] {
     min-height: 7.75rem;

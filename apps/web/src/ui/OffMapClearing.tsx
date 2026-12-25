@@ -99,7 +99,8 @@ export function OffMapClearing({ clearing, at, view, names, legal, aside, chosen
           )}
         </g>
       )}
-      <g transform={`translate(${-OFF_MAP.width / 2 - 5} ${-OFF_MAP.height / 2 + 3})`}>
+      {/* At the bottom: the changes of the clearing above reach down to the upper rim. */}
+      <g transform={`translate(${-OFF_MAP.width / 2 - 5} ${OFF_MAP.height / 2 - 8})`}>
         <rect y={-12} width={68} height={25} rx={12.5} fill="#fbeadb" stroke="#1c1c1c" strokeWidth={2} />
         <text
           x={34}
