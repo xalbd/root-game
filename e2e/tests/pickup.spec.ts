@@ -114,7 +114,7 @@ test('a march, a building and a battle take only clicks on the table', async ({ 
   });
 });
 
-test('whoever stands between two of another army can be picked up', async ({ meet }) => {
+test('whoever stands right beside another army can be picked up, and it stays together', async ({ meet }) => {
   const { loner } = await startGameOfFour(meet);
   const { page } = loner;
   await page.routeWebSocket(/./, (socket) => {
@@ -124,7 +124,7 @@ test('whoever stands between two of another army can be picked up', async ({ mee
       const clearing = view?.clearings.find((c) => c.id === 'c7');
       const eve = view?.seats.find((s) => s.faction === 'vagabond');
       if (view && clearing && eve) {
-        // Second in the row, with a free spot on both sides.
+        // Second in the row, so that the first army has no room beside its first figure.
         const [first, ...others] = view.seats.filter((s) => s !== eve);
         if (first) {
           view.seats = [first, eve, ...others];
@@ -147,5 +147,6 @@ test('whoever stands between two of another army can be picked up', async ({ mee
       }).length,
   );
   expect(covered).toBe(0);
-  await expect(loner.clearing('Mouse 7').locator('ellipse')).toHaveCount(3);
+  // The army is one crowd with one shadow, and never on both sides of the pawn.
+  await expect(loner.clearing('Mouse 7').locator('ellipse')).toHaveCount(2);
 });
