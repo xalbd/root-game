@@ -1,6 +1,6 @@
 import type { Decision, PlayerView } from '@root/engine';
 import type { RoomState } from '@root/protocol';
-import { decidingWords } from '../factions/index.ts';
+import { decidingWords, factionUi } from '../factions/index.ts';
 import { join, type Names } from './names.ts';
 import { promptOf } from './prompt.ts';
 
@@ -121,11 +121,14 @@ export function headline(
     const title = settingUp ? 'Set up your side' : isTurn ? 'Your turn' : 'Your decision';
     return { tone: 'you', title, detail: promptOf(mine, names), lawRef: mine.lawRef, tab: `▶ ${title}` };
   }
+  const [first, another] = view.waitingOn;
+  const seat = view.seats.find((s) => s.seat === first?.seat);
+  const next = first && seat && !another && factionUi(seat.faction).next?.(first.kind, seat.summary);
   const waiting = view.waitingOn.map((w) => `${names.seat(w.seat)}: ${deciding(w.kind)}`);
   return {
     tone: 'other',
     title: settingUp ? 'Setting up' : myTurn ? 'Your turn, on hold' : `${names.seat(view.turn.seat)}'s turn`,
-    detail: `Waiting on ${waiting.join('; ')}`,
+    detail: next ? `Next: ${next}` : `Waiting on ${waiting.join('; ')}`,
     lawRef: view.waitingOn[0]?.lawRef ?? null,
     tab: `Waiting on ${join(view.waitingOn.map((w) => names.seat(w.seat)))}`,
   };

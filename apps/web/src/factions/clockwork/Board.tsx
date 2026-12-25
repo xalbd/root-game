@@ -91,13 +91,16 @@ function OrderCard({ card, isUsed, onCard }: OrderProps) {
 function Steps({ lines, now }: { lines: Line[]; now: string | null }) {
   return (
     <ol className="grid w-full gap-px text-[0.6875rem] leading-3.25">
-      {lines.map(({ step, law, text }) => (
+      {lines.map(({ step, law, text }, i) => (
         <li
           key={text}
           aria-current={step === now ? 'step' : undefined}
           title={`Law of Rootbotics ${law}`}
-          className={`-mx-1 rounded-sm px-1 ${step === now ? 'bg-ink font-semibold text-panel' : ''}`}
+          className={`-mx-1 grid grid-cols-[0.625rem_1fr] rounded-sm px-0.5 ${step === now ? 'bg-ink font-semibold text-panel' : ''}`}
         >
+          <span aria-hidden="true" className="font-semibold">
+            {i + 1}
+          </span>
           {text}
         </li>
       ))}

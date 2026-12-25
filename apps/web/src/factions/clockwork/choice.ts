@@ -29,8 +29,11 @@ const listed = (bot: FactionId, cards: Record<string, { name: string; text: stri
 export const traitsOf = (bot: FactionId): Chosen[] => listed(bot, botOf(bot)?.traits);
 export const charactersOf = (bot: FactionId): Chosen[] => listed(bot, botOf(bot)?.characters);
 
-/** The cards beside its board. */
+/** The cards beside its board: its difficulty, then its traits. */
 export const cardsOf = (bot: FactionId, { level, traits }: BotChoice): Chosen[] => [
   levelOf(bot, level),
   ...traitsOf(bot).filter((x) => traits.includes(x.id)),
 ];
+/** Those that change how it plays: the usual difficulty doesn't. */
+export const changesOf = (bot: FactionId, choice: BotChoice): Chosen[] =>
+  cardsOf(bot, choice).filter(({ card }) => card !== null);

@@ -1,6 +1,6 @@
 import { type AutomatonSummary, type CardSuit, CLOCKWORK, rules } from '@root/engine';
 import { expect, test } from 'vitest';
-import { turnOf } from './turns.ts';
+import { nextStep, turnOf } from './turns.ts';
 
 const PHASES = ['birdsong', 'daylight', 'evening'] as const;
 
@@ -25,4 +25,11 @@ test.each(CLOCKWORK)('the board of %s has words for every step, in its order', (
       if (bot !== 'clockwork-vagabot') expect(places).toEqual(places.toSorted((a, b) => a - b));
     }
   }
+});
+
+test('the bar at the top says what a bot does next, also where its step has a name of its own', () => {
+  const at = (step: string | null) => nextStep({ step } as unknown as AutomatonSummary);
+  expect(at('Battle')).toBe('Battle');
+  expect(at('Challenging')).toBe('Place 2 more warriors');
+  expect(at(null)).toBeNull();
 });

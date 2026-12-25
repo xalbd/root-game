@@ -143,6 +143,8 @@ export interface FactionUi {
   pieces: Record<string, PieceLook>;
   /** For others who wait, by kind of decision. These are public, so they may not depend on anything else. */
   deciding: Record<string, string>;
+  /** What comes next while a bot plays its turn by itself. Null while it decides something else. */
+  next?: (kind: string, summary: SeatView['summary']) => string | null;
   /**
    * Names for actions, for a button that covers several options and for those that are unavailable. Buttons are in
    * this order.
