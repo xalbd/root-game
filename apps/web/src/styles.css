@@ -629,6 +629,13 @@ svg:not([data-in-forests]) > g > .forest-names {
   [data-part="log"] > [data-cramped] ~ [data-log] {
     min-height: 5.5rem;
   }
+  /* A battle and the result of the game need little of it: a few whole lines, or nothing. */
+  :is([data-part="log"][data-fighting], [data-part="log"]:has(> [data-over])) > [data-log] {
+    min-height: 7rem;
+  }
+  :is([data-squeeze~="1"][data-fighting], [data-squeeze~="1"]:has(> [data-over])) > [data-log] {
+    display: none;
+  }
   /* The bar along the top asks the same. */
   [data-squeeze~="2"] [data-asked-above] {
     position: absolute;
