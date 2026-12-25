@@ -4,6 +4,7 @@ import { create } from 'zustand';
 import { roomExists } from './api.ts';
 import { type Draft, emptyDraft, type Gesture, perform, toIntent } from './choose.ts';
 import { type Connection, connect, type Status } from './connection.ts';
+import { lostWithBoxes } from './edition.ts';
 import { errorText, REJOIN_GONE, rejoinEndText } from './errors.ts';
 import { spliceLog } from './log.ts';
 import { playerName } from './names.ts';
@@ -126,6 +127,8 @@ export function receive(code: string, m: ServerMessage) {
       forgetToken(code, usedToken);
       set({ notice: 'You are no longer in this game. You can join again.' });
     }
+    const lost = room && lostWithBoxes(room, m);
+    if (lost) set({ notice: lost });
     if (m.you !== null && usedPending) {
       promotePending(code, usedPending);
       [usedToken, usedPending] = [usedPending, null];
