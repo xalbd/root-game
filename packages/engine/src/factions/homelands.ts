@@ -31,7 +31,8 @@ export interface Wish {
 /** The places that come closest to what the card asks for, from as far as it says to as near as it must (19.8.3.2). */
 function byDistance(g: Game, seat: Seat, { pieces, between, onEdge }: Wish): ClearingId[][] {
   const far = distances(g, seat);
-  const open = clearingsOf(g).filter((at) => far.get(at) !== 0);
+  const own = g.s.seats[seat]?.homelands ?? [];
+  const open = clearingsOf(g).filter((at) => far.get(at) !== 0 && !own.includes(at));
   const fits = open.filter((at) => pieces.every((name) => canPlace(g, seat, name, at)));
   const edge = edgeOf(g);
   const onIt = onEdge ? fits.filter((at) => edge.includes(at)) : fits;
@@ -76,7 +77,8 @@ export function pairFor(g: Game, seat: Seat, wish: Wish): ClearingId[] {
   const nearest = tiers.at(-1) ?? [];
   if (first !== undefined) {
     const beside = adjacentTo(g, first);
-    return tiers.map((x) => x.filter((at) => beside.includes(at))).find((x) => x.length > 0) ?? [];
+    const found = [...tiers.map((x) => x.filter((at) => beside.includes(at))), ...tiers];
+    return found.find((x) => x.length > 0) ?? [];
   }
   const withOneBeside = (from: ClearingId[], others: ClearingId[]) =>
     from.filter((at) => adjacentTo(g, at).some((x) => others.includes(x)));

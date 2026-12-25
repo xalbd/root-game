@@ -33,13 +33,19 @@ export const setup: FrameHandler = {
               kind: 'keepers.corner',
               prompt: 'Choose the corner where your first four warriors start.',
             });
-      case 'edge':
-        return pick(c, seat, isAdvanced(c) ? pairFor(c, seat, HOMELAND) : nextOnEdge(c, seat), {
+      case 'edge': {
+        const places = isAdvanced(c) ? pairFor(c, seat, HOMELAND) : nextOnEdge(c, seat);
+        const home = c.s.seats[seat]?.home;
+        const isBeside = !!home && places.every((at) => adjacentTo(c, home).includes(at));
+        return pick(c, seat, places, {
           kind: 'keepers.edge',
-          prompt: isAdvanced(c)
-            ? 'Choose your second homeland, next to the first, with four more warriors.'
-            : 'Place four more warriors in the next clearing along the map edge.',
+          prompt: !isAdvanced(c)
+            ? 'Place four more warriors in the next clearing along the map edge.'
+            : isBeside
+              ? 'Choose your second homeland, next to the first, with four more warriors.'
+              : 'Choose your second homeland, with four more warriors. There is no room next to the first.',
         });
+      }
       default: {
         // 15.3.4
         const far = mapOf(c).forests.filter(({ id }) =>
@@ -83,7 +89,7 @@ function pick(c: Ctx, seat: Seat, places: ClearingId[], about: { kind: string; p
       refused: refusedHomelands(c, seat, HOMELAND, places, {
         otherwise:
           step === 'edge'
-            ? 'It is not next to your first homeland, or nearer to an enemy homeland than another.'
+            ? 'It is not next to your first homeland, or it is nearer to an enemy homeland than another.'
             : 'The other places are farther from enemy homelands, with room beside them for the second.',
       }),
     }),

@@ -1,4 +1,5 @@
 import { expect, test } from 'vitest';
+import { pairFor } from '../src/factions/homelands.ts';
 import {
   type FactionId,
   type GameState,
@@ -11,7 +12,7 @@ import {
   UNDRAFTED,
   whyNoDraft,
 } from '../src/index.ts';
-import { adjacentTo, warriorsAt } from '../src/rules/queries.ts';
+import { adjacentTo, edgeOf, warriorsAt } from '../src/rules/queries.ts';
 import { dice, playBots } from './bot.ts';
 import { Play } from './play.ts';
 
@@ -213,6 +214,18 @@ test('the Keepers: two homelands side by side on the edge', () => {
   const [a, b] = p.state.seats[0]?.homelands ?? [];
   expect(apart(p.state, a as string, b as string)).toBe(1);
   for (const at of [a, b]) expect(nearest(p.state, 0, at as string)).toBeGreaterThan(2);
+});
+
+test('law 19.8.3.3: with no room beside their first homeland, the Keepers put the second one elsewhere', () => {
+  const p = table(['keepers', 'eyrie'], 2);
+  const g = { s: p.state, rules };
+  const [keepers, eyrie] = p.state.seats;
+  if (keepers) keepers.homelands = ['c1'];
+  if (eyrie) eyrie.homelands = adjacentTo(g, 'c1');
+  const places = pairFor(g, 0, { pieces: ['warrior'], onEdge: true, between: 2 });
+  expect(places).not.toEqual([]);
+  for (const at of ['c1', ...adjacentTo(g, 'c1')]) expect(places).not.toContain(at);
+  for (const at of places) expect(edgeOf(g)).toContain(at);
 });
 
 test('the Corvids: a plot that nobody else knows, and then a warrior for each suit', () => {
