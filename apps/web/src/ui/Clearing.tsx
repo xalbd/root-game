@@ -22,7 +22,6 @@ import {
   clearingRim,
   FIGURE,
   LABEL_HEIGHT,
-  ledIn,
   lineUp,
   type Point,
   pawnsAt,
@@ -86,9 +85,8 @@ interface Props {
 function armiesIn(view: PlayerView, clearing: ClearingView) {
   const armies = lineUp(view, clearing);
   const standing = standingIn(view, clearing);
-  const led = ledIn(view, clearing.id);
-  const apart = besideFirst(standing, armies, led);
-  const ranks = ranksOf(standing, armies, led);
+  const apart = besideFirst(standing, armies);
+  const ranks = ranksOf(standing, armies);
   const armyOf = (seat: Seat) => {
     const names = championsIn(view, seat, { at: 'clearing', clearing: clearing.id });
     const { x, y } = spotFor(seat, armies);
@@ -104,17 +102,22 @@ function armiesIn(view: PlayerView, clearing: ClearingView) {
   return { armies, armyOf };
 }
 
-/** The numbers on the crowds. */
+/** The numbers on the crowds. A leader counts as well: they fight like any other. */
 export function CrowdCounts({ view, clearing }: { view: PlayerView; clearing: ClearingView }) {
   const { armies, armyOf } = armiesIn(view, clearing);
   return armies.map((seat) => {
     const { x, y, n, stand } = armyOf(seat);
+    const { champions, places, number } = stand;
+    // Behind their leader the others hardly show, so it goes on whoever is in front.
+    const middle = champions.length > 0 && !places ? 0 : number;
     return (
-      n > 1 &&
-      stand.number !== null && (
-        <g key={seat} pointerEvents="none" transform={`translate(${x + stand.number} ${y})`}>
+      n > 0 &&
+      n + champions.length > 1 &&
+      middle !== null && (
+        <g key={seat} pointerEvents="none" transform={`translate(${x + middle} ${y})`}>
           <CrowdCount
-            {...{ seat, champions: stand.champions }}
+            {...{ seat, champions }}
+            leaders={champions.length}
             size={FIGURE}
             at={clearingThing(clearing.id)}
             count={n}

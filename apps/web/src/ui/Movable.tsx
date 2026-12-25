@@ -5,7 +5,15 @@ import { championThing, type Thing, thingOf } from '../lib/choose.ts';
 import { foeSpot } from '../lib/drop.ts';
 import { SPOT, type Stand } from './boardGeometry.ts';
 import { Swords } from './Swords.tsx';
-import { useCanFight, useDrop, useGrab, useHeldFrom, useIsLeaving, useWarriorsHeld } from './useDrag.ts';
+import {
+  useCanFight,
+  useDrop,
+  useGrab,
+  useHeldFrom,
+  useIsLeaving,
+  useIsLed,
+  useWarriorsHeld,
+} from './useDrag.ts';
 import { Pawn, Rim, WoodenShape } from './Wooden.tsx';
 
 /* Pieces on the map that can be dragged, or that others can be dragged onto. For use within an SVG, around 0,0. */
@@ -197,10 +205,19 @@ export function CrowdCount({
   size,
   count,
   champions,
-}: Omit<Owned, 'faction'> & { count: number; champions: Stand['champions'] }) {
+  leaders = 0,
+}: Omit<Owned, 'faction'> & {
+  /** Without the champions. */
+  count: number;
+  champions: Stand['champions'];
+  /** How many of the champions are part of the crowd, and of its number. */
+  leaders?: number;
+}) {
   const held = useWarriorsHeld(seat, at, namesOf(champions));
+  const led = useIsLed(seat, at, namesOf(champions)) ? 1 : 0;
   const here = count - useArrivingAt(seat, at);
-  return here > 1 && here > held ? <Count n={here - held} size={size} /> : null;
+  const all = here + leaders;
+  return all > 1 && here > held ? <Count n={all - held - Math.min(led, leaders)} size={size} /> : null;
 }
 
 export const CountPill = ({
