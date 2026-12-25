@@ -127,7 +127,7 @@ function Hireling({ hireling: h, view, names, onCard }: Props & { hireling: Hire
 
 /** Control markers, of which one goes at the end of each turn. More than three would push the name aside. */
 const Markers = ({ n }: { n: number }) => (
-  <span aria-hidden="true" className="ml-auto flex shrink-0">
+  <span aria-hidden="true" className="-mr-0.75 ml-auto flex shrink-0">
     {n > 3 && <b className="mr-0.5">{n}</b>}
     {Array.from({ length: n > 3 ? 1 : n }, (_, i) => (
       <svg
