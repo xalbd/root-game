@@ -113,7 +113,9 @@ export const SPECIAL: Record<
 /** Where the whole name has no room. */
 export const specialLabel = (character: Character): string =>
   character === 'scoundrel' ? 'Scorch' : SPECIAL[character].name;
-export const specialAction = (character: Character): string => CHARACTERS[character].action ?? character;
+/** Swift Strike is offered in battles, like the effects of cards. */
+export const specialAction = (character: Character): string =>
+  character === 'ronin' ? 'use:faction' : (CHARACTERS[character].action ?? character);
 
 export function sentence(event: FactionEvent, { seat, player }: Words): string | null {
   const e = event as VagabondEvent;

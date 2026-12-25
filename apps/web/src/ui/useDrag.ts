@@ -51,6 +51,9 @@ export const useWhereTo = (): string | null =>
       const isOnlyOut = [...held.spots].every((spot) => spot.startsWith('clearing:'));
       return `Where to? Click a clearing with a violet edge${isOnlyOut ? '' : ', or an arrow'}.`;
     }
+    // Beside a letter there isn't always room for an arrow.
+    if (canGo && !canFight && [...held.spots].some((spot) => spot.startsWith('forest:')))
+      return 'Where to? Click an arrow or a violet letter.';
     if (canGo)
       return canFight ? 'Click an arrow to move, or an enemy to battle.' : 'Where to? Click an arrow.';
     return canFight ? 'Click an enemy to battle.' : null;

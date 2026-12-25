@@ -432,7 +432,8 @@ drag-and-drop are two ways to pick the **same option**, without touching the rul
 - Drop warriors on an enemy in the same clearing, or on that player's panel, to battle.
 - Drop a card on your own panel to craft it, on a column of the Decree, on a clearing, on the discard pile or on another
   player.
-- From the map, an arrow leads to every place where a lifted army or pawn can go. Point at one, and a row of numbers beside
+- From the map, an arrow leads to every place where a lifted army or pawn can go. Into a forest there is only the
+  violet letter where an arrow would cover a sign. Point at one, and a row of numbers beside
   that place says how many go and stay, and who will rule then. Click a number, or the arrow or place itself for all of
   them. The mouse wheel, the arrow keys, + and - and digits change the number too, and a drag can end on one. Crossed
   swords are on every enemy that it can battle instead, and a click on them does that.

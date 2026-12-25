@@ -32,7 +32,9 @@ export function useAction(action: string): {
 } {
   const { decision, draft } = useAsked();
   const faction = useRoom(({ room }) => room?.view?.seats.find((s) => s.seat === decision?.seat)?.faction);
-  if (!decision || !faction || !isOwnDoing(decision, faction))
+  // What a faction can do in any battle, such as the Swift Strike of the Ronin.
+  const isInBattle = decision?.kind === 'battle.effect' && action === 'use:faction';
+  if (!decision || !faction || !(isInBattle || isOwnDoing(decision, faction)))
     return { options: [], why: undefined, isChosen: false };
   const options = decision.options.filter((o) => o.action === action);
   const stage = draft.steps.length > 0 ? stageOf(decision, draft) : null;

@@ -60,7 +60,7 @@ export const trade: FrameHandler = {
       seat,
       kind: 'hundreds.trade',
       lawRef: '14.2.3',
-      prompt: `Keep the ${item.item}, or remove it for good to score its points?`,
+      prompt: `Keep the ${item.item} for your Hoard, or remove the item for good to score its points?`,
       options: [
         {
           id: 'keep',

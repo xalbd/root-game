@@ -158,6 +158,13 @@ describe.each(BOARDS)('the %s board', (_, map, narrow) => {
         expect(clearance(spot), f.id).toBeGreaterThan(TOKEN / 2 - 13);
     }
   });
+  test.skipIf(narrow)('keeps the number of two alike relics in a forest in sight', () => {
+    for (const f of map.forests) {
+      const clearance = clearanceAround(layout, map, layout.forest(f));
+      for (const spot of forestTokenSpots([{ count: 2 }], clearance))
+        expect.soft(clearance({ x: spot.x + TOKEN / 2 + 4, y: spot.y }), f.id).toBeGreaterThan(5);
+    }
+  });
   test.skipIf(narrow)('shows the letter of a forest with relics', () => {
     for (const f of map.forests) {
       const clearance = clearanceAround(layout, map, layout.forest(f));
