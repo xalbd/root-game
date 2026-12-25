@@ -1,6 +1,7 @@
 import type { MapInfo } from '@root/engine';
 import { useShallow } from 'zustand/react/shallow';
 import { isFromMap, isPlace } from '../lib/aim.ts';
+import { isChampion } from '../lib/choose.ts';
 import { useHeld } from '../lib/drag.ts';
 import type { Layout } from './boardGeometry.ts';
 import { arrowEnds, MapArrow } from './MapArrow.tsx';
@@ -12,7 +13,8 @@ export function MoveArrows({ map, layout }: { map: MapInfo; layout: Layout }) {
       from: held && !held.returning && isFromMap(held) ? held.grab.from : null,
       spots: held?.spots,
       aim: held?.aim ?? null,
-      amount: held?.amount?.value,
+      // All who go, with whoever leads them, as in the numbers on the map.
+      amount: held?.amount && held.amount.value + (isChampion(held.grab.thing) ? 1 : 0),
     })),
   );
   if (from === null || !spots) return null;

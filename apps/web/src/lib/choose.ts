@@ -34,6 +34,7 @@ export const clearingThing = (id: string): Thing => `clearing:${id}`;
 /** A warrior with a name of its own. */
 export const championThing = (seat: Seat, name: string): Thing =>
   thingOf({ type: 'piece', seat, kind: 'warrior', name });
+export const isChampion = (thing: Thing) => thing.startsWith('piece:warrior:');
 export const cardThing = (id: string): Thing => `card:${id}`;
 const parse = (kind: string, thing: Thing) =>
   thing.startsWith(`${kind}:`) ? thing.slice(kind.length + 1) : null;
