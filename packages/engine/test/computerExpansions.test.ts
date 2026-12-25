@@ -40,3 +40,7 @@ test.each([
 test('and with bandits and the Exile, who is never there with a Vagabond', () => {
   finish(['eyrie', 'alliance', 'marquise'], { hirelings: ['bandits', 'exile', 'roamers'] });
 }, 180_000);
+
+test('and with two Vagabonds (Law 9.7)', () => {
+  finish(['vagabond', 'marquise', 'vagabond-2', 'eyrie']);
+}, 180_000);

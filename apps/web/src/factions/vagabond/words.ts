@@ -126,6 +126,8 @@ export function sentence(event: FactionEvent, { seat, player }: Words): string |
       return e.status === 'hostile'
         ? `${player(e.seat)} turned hostile to ${seat}.`
         : `${seat}'s relationship with ${player(e.seat)} is now ${RELATIONSHIPS[e.status]}.`;
+    case 'questsShared':
+      return `${seat} shares the quests of ${player(e.with)}.`;
     // The card that was given already says it.
     case 'aided':
     case 'aidsExpired':

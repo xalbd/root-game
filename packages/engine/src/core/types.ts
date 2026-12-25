@@ -104,8 +104,8 @@ export interface ClearingState {
   warriors: Record<Seat, number>;
   buildings: { seat: Seat; name: string }[];
   tokens: { seat: Seat; name: string }[];
-  /** Null without a ruin. The items under it are secret. */
-  ruin: { items: ItemPiece[] } | null;
+  /** Null without a ruin. The items under it are secret, except from those who have looked (Law 9.7.3). */
+  ruin: { items: ItemPiece[]; seenBy?: Seat[] } | null;
 }
 
 /** 128-bit generator state. Never leaves the server. */

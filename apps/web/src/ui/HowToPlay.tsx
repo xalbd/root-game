@@ -1,4 +1,4 @@
-import { type FactionId, type MapInfo, STANDARD } from '@root/engine';
+import { type FactionId, type MapInfo, playsLike, STANDARD } from '@root/engine';
 import { type ToggleEvent, useRef } from 'react';
 import { factionUi } from '../factions/index.ts';
 import { AT_THIS_TABLE, BASICS, type Rule, type RulePictureId } from '../lib/basics.ts';
@@ -63,7 +63,7 @@ export function HowToPlay({ factions, map }: { factions: FactionId[]; map?: MapI
         {factions.length > 1 ? 'The factions' : 'Your faction'}
       </h3>
       <ul className="grid gap-3 lg:grid-cols-2">
-        {factions.map((id) => (
+        {[...new Set(factions.map(playsLike))].map((id) => (
           <Faction key={id} id={id} />
         ))}
       </ul>

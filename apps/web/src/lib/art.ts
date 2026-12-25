@@ -1,4 +1,11 @@
-import type { CardId, FactionId, HirelingId, Item, LandmarkId } from '@root/engine';
+import {
+  type CardId,
+  type FactionId,
+  type HirelingId,
+  type Item,
+  type LandmarkId,
+  playsLike,
+} from '@root/engine';
 
 /* Leder Games' own pictures, in public/art. See the README there. */
 
@@ -11,18 +18,18 @@ export const frogBackArt = '/art/cards/back-frog.webp';
 export const pondArt = '/art/cards/pond.webp';
 export const itemArt = (item: Item) => `/art/items/${item}.webp`;
 /** What a faction's board is printed on, for those with `hasBack`. */
-export const backArt = (faction: FactionId) => `/art/boards/${faction}-back.webp`;
+export const backArt = (faction: FactionId) => `/art/boards/${playsLike(faction)}-back.webp`;
 /** An animal of a faction, for before and after a game. */
-export const portraitArt = (faction: FactionId) => `/art/figures/${faction}.webp`;
+export const portraitArt = (faction: FactionId) => `/art/figures/${playsLike(faction)}.webp`;
 /** What is printed along the top of a faction's board, and only the animals in it. */
-export const stripArt = (faction: FactionId) => `/art/boards/${faction}.webp`;
-export const headsArt = (faction: FactionId) => `/art/boards/${faction}-heads.webp`;
+export const stripArt = (faction: FactionId) => `/art/boards/${playsLike(faction)}.webp`;
+export const headsArt = (faction: FactionId) => `/art/boards/${playsLike(faction)}-heads.webp`;
 /** What identifies the card of a landmark for `cardArt` and `reads`. */
 export const landmarkCard = (id: LandmarkId): CardId => `landmark-${id}`;
 /** The same for one side of a hireling card, which lies on its side. */
 export const hirelingCard = (id: HirelingId): CardId => `hireling-${id}`;
 export const isWide = (id: CardId): boolean => id.startsWith('hireling-');
 /** The card of a faction for the advanced setup (Law 19.8). */
-export const setupCard = (id: FactionId): CardId => `setup-${id}`;
+export const setupCard = (id: FactionId): CardId => `setup-${playsLike(id)}`;
 /** Its piece (Law 24). */
 export const landmarkArt = (name: LandmarkId) => `/art/landmarks/${name}.webp`;

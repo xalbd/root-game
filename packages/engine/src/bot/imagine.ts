@@ -61,7 +61,9 @@ export function imagine(real: GameState, seat: Seat, rules: Rules, entropy: RngS
   const like = top ? s.deck.findLastIndex((id) => backOf(id) === backOf(top)) : -1;
   if (like >= 0) s.deck.push(...s.deck.splice(like, 1));
 
-  const ruins = Object.values(s.board).flatMap(({ ruin }) => (ruin ? [ruin] : []));
+  const ruins = Object.values(s.board).flatMap(({ ruin }) =>
+    ruin && !ruin.seenBy?.includes(seat) ? [ruin] : [],
+  );
   const items = mixed(
     ruins.flatMap((r) => r.items),
     ({ id }) => id,

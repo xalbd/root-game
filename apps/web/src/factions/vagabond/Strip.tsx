@@ -14,13 +14,15 @@ const LOOKS: Partial<Record<Relationship, string>> = {
 
 export function VagabondStrip({ seat, others, onCard }: PanelProps) {
   const { relationships, quests } = seat.summary as VagabondSummary;
+  // Not the other Vagabond (Law 9.2.9).
+  const related = others.filter((x) => relationships[x.seat]);
   return (
     <div className="grid grid-cols-[minmax(0,1fr)] gap-1 lg:gap-0.75">
       <HeldItems items={seat.items} />
-      {others.length > IN_WORDS ? (
-        <Chart {...{ others, relationships }} />
+      {related.length > IN_WORDS ? (
+        <Chart others={related} relationships={relationships} />
       ) : (
-        <Row {...{ others, relationships }} />
+        <Row others={related} relationships={relationships} />
       )}
       {quests.open.length > 0 && (
         <ul aria-label="Open quests" className="grid grid-cols-3 gap-1">

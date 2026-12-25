@@ -8,7 +8,7 @@ import { suitsOf } from '../../rules/queries.ts';
 import { isScoring, score } from '../../rules/score.ts';
 import type { TurnAction } from './action.ts';
 import { costOf, exhaust, paidItems, payAny, pickedItems, pickItems, readyItems } from './items.ts';
-import { hereOf, isSpent, ONCE, useUp } from './state.ts';
+import { hereOf, isSpent, ONCE, ownOf, useUp } from './state.ts';
 
 /** Names of the faction's own piles. */
 export const DECK = 'questDeck';
@@ -17,7 +17,13 @@ export const DONE = 'questsDone';
 export const OPEN_QUESTS = 3;
 const REWARD_CARDS = 2;
 
-export const questsIn = (g: Game, seat: Seat, pile: string): CardId[] => seatOf(g, seat).piles[pile] ?? [];
+/** Who has the deck and the open quests, which both Vagabonds share (Law 9.7.2). */
+const keeperOf = (g: Game, seat: Seat, pile: string): Seat =>
+  pile === DONE ? seat : (ownOf(g, seat).questsWith ?? seat);
+export const questsIn = (g: Game, seat: Seat, pile: string): CardId[] =>
+  seatOf(g, keeperOf(g, seat, pile)).piles[pile] ?? [];
+const inPile = (g: Game, seat: Seat, pile: string) =>
+  ({ zone: 'pile', seat: keeperOf(g, seat, pile), pile }) as const;
 function questInfo(id: CardId): QuestInfo {
   const quest = findQuest(id);
   if (!quest) throw new Error(`unknown quest ${id}`);
@@ -28,8 +34,7 @@ function questInfo(id: CardId): QuestInfo {
 export function drawQuest(c: Ctx, seat: Seat) {
   const card = questsIn(c, seat, DECK).at(-1);
   if (card === undefined) return;
-  const from = { zone: 'pile', seat, pile: DECK } as const;
-  c.emit({ type: 'cardMoved', card, from, to: { zone: 'pile', seat, pile: OPEN } });
+  c.emit({ type: 'cardMoved', card, from: inPile(c, seat, DECK), to: inPile(c, seat, OPEN) });
 }
 
 /** The two items to exhaust, or null if they aren't both ready. */
@@ -67,11 +72,10 @@ function rewards(g: Game, seat: Seat, q: QuestInfo, action: string, name = q.nam
     reward('cards', `draw ${REWARD_CARDS} cards`),
   ];
 }
-const inPile = (seat: Seat, pile: string) => ({ zone: 'pile', seat, pile }) as const;
 /** Once its items are paid for. Returns the quest. */
 function complete(c: Ctx, seat: Seat, o: Option): CardId {
   const card = subjectCard(o);
-  c.emit({ type: 'cardMoved', card, from: inPile(seat, OPEN), to: inPile(seat, DONE) });
+  c.emit({ type: 'cardMoved', card, from: inPile(c, seat, OPEN), to: inPile(c, seat, DONE) });
   if (o.id.endsWith(':points')) {
     const points = doneOf(c, seat, questInfo(card).suit);
     score(c, [{ seat, points, reason: 'completing a quest' }]);
@@ -181,7 +185,8 @@ export const con: TurnAction = {
     exhaust(c, seat, paidItems(readyItems(c, seat), ANY_TWO, param));
     c.emit({ type: 'named', seat, name: 'Con' });
     const card = complete(c, seat, o);
-    c.emit({ type: 'cardMoved', card, from: inPile(seat, DONE), to: inPile(seat, DECK) });
-    c.emit({ type: 'pileShuffled', seat, pile: DECK, order: c.shuffle([...questsIn(c, seat, DECK)]) });
+    c.emit({ type: 'cardMoved', card, from: inPile(c, seat, DONE), to: inPile(c, seat, DECK) });
+    const order = c.shuffle([...questsIn(c, seat, DECK)]);
+    c.emit({ type: 'pileShuffled', seat: keeperOf(c, seat, DECK), pile: DECK, order });
   },
 };

@@ -1,4 +1,7 @@
-import type { Item } from '../../core/types.ts';
+import type { FactionId, Item } from '../../core/types.ts';
+
+/** Two can play together (Law 9.7). They only differ in their piece. */
+export const VAGABONDS: FactionId[] = ['vagabond', 'vagabond-2'];
 
 /** From one space of the Relationships chart to the next, and Hostile beside it (Law 9.2.9). */
 export type Relationship = 'indifferent' | 'friendly1' | 'friendly2' | 'allied' | 'hostile';

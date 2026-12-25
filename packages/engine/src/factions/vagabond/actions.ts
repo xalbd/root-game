@@ -4,7 +4,7 @@ import { battleOptions, moveOptions, takeBattle, takeMove } from '../../rules/ac
 import { removePieces } from '../../rules/pieces.ts';
 import { at, enemiesOf, mayChange, removableAt, warriorsAt } from '../../rules/queries.ts';
 import { changesForbidden } from '../../rules/refusals.ts';
-import { score } from '../../rules/score.ts';
+import { isKnownUseless, searchRuin } from '../../rules/ruins.ts';
 import type { TurnAction } from './action.ts';
 import { damagedItems, readyItems } from './items.ts';
 import { hereOf } from './state.ts';
@@ -33,13 +33,14 @@ export const battle: TurnAction = {
   take: takeBattle,
 };
 
-/** Law 9.5.3. A ruin has a single item, because there is only one Vagabond (9.7.1). */
+/** Law 9.5.3 and 9.7.3. */
 export const explore: TurnAction = {
   law: '9.5.3',
   pays: 'torch',
   options(g, seat) {
     const here = hereOf(g, seat);
-    if (!at(g, here).ruin?.items.length || !mayChange(g, seat, here)) return [];
+    if (!at(g, here).ruin?.items.length || !mayChange(g, seat, here) || isKnownUseless(g, seat, here))
+      return [];
     return [
       {
         id: 'explore',
@@ -50,19 +51,15 @@ export const explore: TurnAction = {
       },
     ];
   },
-  otherwise: (g, seat) =>
-    at(g, hereOf(g, seat)).ruin
-      ? changesForbidden(g, seat, hereOf(g, seat))
-      : 'There is no ruin in your clearing.',
+  otherwise(g, seat) {
+    const here = hereOf(g, seat);
+    if (!at(g, here).ruin) return 'There is no ruin in your clearing.';
+    return isKnownUseless(g, seat, here)
+      ? 'You have seen what is under the ruin, and you already have one from another ruin.'
+      : changesForbidden(g, seat, here);
+  },
   take(c, seat) {
-    const here = hereOf(c, seat);
-    const [item] = at(c, here).ruin?.items ?? [];
-    if (!item) throw new Error('nothing to find here');
-    const from = { zone: 'ruin', clearing: here } as const;
-    c.emit({ type: 'named', seat, name: 'Explore' });
-    c.emit({ type: 'itemMoved', item: { ...item }, from, to: { zone: 'seat', seat } });
-    if (at(c, here).ruin?.items.length === 0) c.emit({ type: 'ruinRemoved', at: here });
-    score(c, [{ seat, points: 1, reason: 'exploring a ruin' }]);
+    searchRuin(c, { seat, at: hereOf(c, seat), name: 'Explore', lawRef: '9.7.3', points: 1 });
   },
 };
 

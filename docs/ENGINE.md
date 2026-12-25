@@ -201,6 +201,8 @@ Names in *italics* are hooks.
 | 17.2.5 Peacekeepers | *joinsBattle*: warriors for either side. A `guard` takes hits after the defender's own warriors |
 | 17.4 Revealed cards | an open pile. The card is chosen in one question and the action in the next, and only then is it shown |
 | 17.6.1.1 Banish | `banishOptions` and `takeBanish`: a battle with `banishes`, where the attacker's hits move warriors (`rules/banish.ts`). *stopsRolledHits* names what cancels a side's dice, as in looting |
+| **Two Vagabonds** 9.7 A second faction with the same rules | `secondOf` in a module that spreads the first one's. `playsLike` gives the first one's id, for pictures and names of decisions, and `SECONDS` what can only be chosen after it |
+| **Two Vagabonds** 9.7.3 Looking under a ruin without telling | `searchRuin` in `rules/ruins.ts`. `seenBy` keeps who knows, for `viewFor`, `imagine` and `reseed` |
 | **Knaves of the Deepwood** 18.2.1 Not with the Vagabond | `notWith`, which `clashIn` reads for the lobby, the server and `setUp` |
 | 18.2.4 Deepwood Runners | `roams`: warriors in forests stand in `camps`, moved by `warriorsCamped`. *ownMoves* adds the moves |
 | 18.2.5 Captains | `champions` with `fallLast` |

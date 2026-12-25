@@ -163,6 +163,7 @@ const EVENTS = new Set(
     pileShuffled: 0,
     ruinRemoved: 0,
     ruinsFilled: 0,
+    ruinSeen: 0,
     ruleTreated: 0,
     scored: 0,
     startingClearing: 0,

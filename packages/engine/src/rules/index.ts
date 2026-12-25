@@ -8,6 +8,7 @@ import { landmarkSetup } from './landmarks.ts';
 import { leap } from './leap.ts';
 import { offer } from './phaseActions.ts';
 import { LEAP } from './queries.ts';
+import { lookUnder } from './ruins.ts';
 import { setup } from './setup.ts';
 import { triggers } from './triggers.ts';
 import { turn } from './turn.ts';
@@ -23,6 +24,7 @@ export const sharedFrames: Handlers = {
   turn,
   offer,
   [LEAP]: leap,
+  'ruin.search': lookUnder,
   battle,
   craft,
   triggers,

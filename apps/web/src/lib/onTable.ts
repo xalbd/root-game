@@ -1,4 +1,4 @@
-import type { Decision, Option, PlayerView, SeatView } from '@root/engine';
+import { type Decision, type Option, type PlayerView, playsLike, type SeatView } from '@root/engine';
 import { factionUi } from '../factions/index.ts';
 import {
   cardOfThing,
@@ -62,7 +62,7 @@ export const isAskedOnMap = ({ subject, from, to }: Option) =>
 
 /** Whether it is about what is printed on a faction's own board. A card that lets them move, say, or a hireling isn't. */
 export const isOwnDoing = ({ kind, as }: Decision, faction: string): boolean =>
-  as === undefined && (kind === 'turn.action' || kind.startsWith(`${faction}.`));
+  as === undefined && (kind === 'turn.action' || kind.startsWith(`${playsLike(faction)}.`));
 
 /** What can be done by clicking on the player's own board. */
 export function onOwnBoard(view: PlayerView): readonly string[] {

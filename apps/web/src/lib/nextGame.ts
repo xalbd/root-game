@@ -1,4 +1,4 @@
-import { STANDARD } from '@root/engine';
+import { SECONDS, STANDARD } from '@root/engine';
 import type { NextRoom } from '@root/protocol';
 import { createRoom, joinRoom } from './api.ts';
 import { navigate, roomPath } from './router.ts';
@@ -46,6 +46,7 @@ export async function playAgain() {
   }
 }
 
+const isSecond = (id: string | null) => id !== null && SECONDS.includes(id);
 /** The same map, deck, landmarks, setup and bots there. */
 function bringTable(code: string) {
   const { room } = useRoom.getState();
@@ -59,6 +60,8 @@ function bringTable(code: string) {
     // In a draft, bots choose a faction again as well.
     ...room.players
       .filter((p) => p.computer)
+      // Whoever is the second of a kind comes after the first (Law 9.7).
+      .toSorted((a, b) => Number(isSecond(a.faction)) - Number(isSecond(b.faction)))
       .map((p) => ({ type: 'addComputer' as const, faction: room.advanced?.from ? null : p.faction })),
   ]);
 }

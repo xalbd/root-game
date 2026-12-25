@@ -17,6 +17,7 @@ const DECIDING: Record<string, string> = {
   'battle.flee': 'choosing which forest a warrior goes to',
   'battle.banish': 'choosing where warriors are banished to',
   'hand.discard': 'discarding cards',
+  'ruin.search': 'choosing an item from a ruin',
   'hand.keep': 'choosing which cards to keep',
   'triggers.order': 'choosing what is resolved first',
   'triggers.side': 'choosing what is resolved first',

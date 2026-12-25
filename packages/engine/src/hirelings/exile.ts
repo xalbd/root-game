@@ -4,7 +4,7 @@ import type { ClearingId, HeldItem, Item, Seat } from '../core/types.ts';
 import { battleOptions, takeBattle } from '../rules/actions.ts';
 import { drawCards, takeRandomCard } from '../rules/cards.ts';
 import type { SettingUp } from '../rules/hirelings.ts';
-import { first, seatOf } from '../rules/hooks.ts';
+import { seatOf } from '../rules/hooks.ts';
 import { movePieces } from '../rules/pieces.ts';
 import {
   adjacentForests,
@@ -18,7 +18,7 @@ import {
   mayChange,
   pawnAt,
 } from '../rules/queries.ts';
-import { fillRuins } from '../rules/ruins.ts';
+import { fillRuins, searchRuin } from '../rules/ruins.ts';
 import { score } from '../rules/score.ts';
 import { dataOf, hireling, ownSeat, pawn, start } from './base.ts';
 
@@ -215,7 +215,7 @@ export const brigand = hireling({
         options: (g, self) => searches(g, self),
         use(c, { seat }, o) {
           if (o.to?.at !== 'clearing') throw new Error(`${o.id} is nowhere`);
-          search(c, seat, o.to.clearing);
+          searchRuin(c, { seat, at: o.to.clearing, lawRef: LAW });
         },
       },
     },
@@ -247,16 +247,6 @@ const searches = (g: Game, { seat }: Self): Option[] =>
       label: 'take the item from a ruin',
       to: { at: 'clearing', clearing: x },
     }));
-function search(c: Ctx, seat: Seat, clearing: ClearingId) {
-  const from = { zone: 'ruin', clearing } as const;
-  const [found] = at(c, clearing).ruin?.items ?? [];
-  if (!found) throw new Error('nothing to find here');
-  const item = { ...found };
-  const take = first(c, seat, (h) => h.takesItem);
-  if (take) take(c, seat, item, from);
-  else c.emit({ type: 'itemMoved', item, from, to: { zone: 'seat', seat } });
-  if (at(c, clearing).ruin?.items.length === 0) c.emit({ type: 'ruinRemoved', at: clearing });
-}
 /** Any player who shares a clearing with them and has a card, for any crafted item that is face up. */
 function robberies(g: Game, { seat }: Self): Option[] {
   const here = clearingsOf(g).filter((x) => isPresent(g, x, seat));

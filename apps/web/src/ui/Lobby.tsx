@@ -5,8 +5,10 @@ import {
   MAX_PLAYERS,
   MIN_PLAYERS,
   OFFERED_FACTIONS,
+  playsLike,
   reachCheck,
   reachOf,
+  SECONDS,
   whyNoDraft,
 } from '@root/engine';
 import type { RoomState } from '@root/protocol';
@@ -214,10 +216,11 @@ function Players({ room }: { room: RoomState }) {
   );
 }
 
+const FACTIONS = [...OFFERED_FACTIONS, ...SECONDS];
 /** With more than two rows of factions, there is only room for the faces beside their names and for how hard they are. */
-const isCrowded = OFFERED_FACTIONS.length > 8;
+const isCrowded = FACTIONS.length > 8;
 /** With more than three rows of four, a wide window has five in a row, and the figure takes the place of the faces. */
-const isPacked = OFFERED_FACTIONS.length > 12;
+const isPacked = FACTIONS.length > 12;
 
 /** Everyone can read about the factions. Players choose one, and can change their mind until the start. */
 function Factions({ room }: { room: RoomState }) {
@@ -237,7 +240,7 @@ function Factions({ room }: { room: RoomState }) {
       </div>
       <HowToPlay factions={OFFERED_FACTIONS} map={MAPS.find((m) => m.id === room.map)} />
       <ul className={`grid gap-3 lg:grid-cols-3 ${isPacked ? 'xl:grid-cols-5 xl:gap-2' : 'xl:grid-cols-4'}`}>
-        {OFFERED_FACTIONS.map((id) => {
+        {FACTIONS.map((id) => {
           const { name, intro } = factionUi(id);
           const owner = room.players.find((p) => p.faction === id);
           const isMine = owner !== undefined && owner.id === room.you;
@@ -245,6 +248,11 @@ function Factions({ room }: { room: RoomState }) {
           // Whoever plays the one may change to the other.
           const clash = owner ? null : clashIn([...taken(room.players.filter((p) => p !== me)), id]);
           const pool = room.advanced?.from;
+          const first = playsLike(id);
+          /** Without the first one, there is no second (Law 9.7). */
+          const isEarly = (players: RoomState['players']) => first !== id && !taken(players).includes(first);
+          const waitsFor =
+            !pool && !clash && !owner && isEarly(room.players.filter((p) => p !== me)) ? first : null;
           const clashesWithBot = clashIn([...taken(room.players), id]) !== null;
           return (
             <li
@@ -274,6 +282,11 @@ function Factions({ room }: { room: RoomState }) {
                       {isMine ? 'You play this' : `${owner.name} plays this`}
                     </p>
                   )}
+                  {waitsFor && (
+                    <p className="flex-1 text-sm leading-snug font-medium">
+                      Once somebody else plays the {factionUi(waitsFor).name}. <LawRef rule="9.7" />
+                    </p>
+                  )}
                   {pool && !pool.includes(id) && (
                     <p className="flex-1 text-sm font-medium">Not in the draft</p>
                   )}
@@ -284,17 +297,22 @@ function Factions({ room }: { room: RoomState }) {
                       <LawRef rule={clash.law} />
                     </p>
                   )}
-                  {me && !pool && !owner && !clashesWithBot && room.players.length < SEATS && (
-                    <button
-                      type="button"
-                      className="btn"
-                      aria-label={`Add a bot as ${name}`}
-                      disabled={busy || status !== 'live'}
-                      onClick={() => send({ type: 'addComputer', faction: id })}
-                    >
-                      Add a bot
-                    </button>
-                  )}
+                  {me &&
+                    !pool &&
+                    !owner &&
+                    !clashesWithBot &&
+                    !isEarly(room.players) &&
+                    room.players.length < SEATS && (
+                      <button
+                        type="button"
+                        className="btn"
+                        aria-label={`Add a bot as ${name}`}
+                        disabled={busy || status !== 'live'}
+                        onClick={() => send({ type: 'addComputer', faction: id })}
+                      >
+                        Add a bot
+                      </button>
+                    )}
                   {me?.faction && owner?.computer && (
                     <button
                       type="button"
@@ -306,7 +324,7 @@ function Factions({ room }: { room: RoomState }) {
                       Swap
                     </button>
                   )}
-                  {me && !pool && (isMine || !(owner || clash)) && (
+                  {me && !pool && (isMine || !(owner || clash || waitsFor)) && (
                     <button
                       type="button"
                       className={`btn ${isMine ? '' : 'btn-main'}`}
@@ -388,8 +406,8 @@ function ReachWarning({ factions }: { factions: string[] }) {
     <p role="status" className="rounded-lg border-2 border-ink bg-panel px-4 py-2 text-sm">
       <strong className="font-semibold">These factions may not meet often enough for a lively game.</strong>{' '}
       Their reach adds up to {total} (
-      {factions.map((id) => `${factionUi(id).name} ${reachOf(id)}`).join(', ')}), and the rules advise at
-      least {needed} for {factions.length} players. You can still start. <LawRef rule="5.2" />
+      {factions.map((id) => `${factionUi(id).name} ${reachOf(id, factions)}`).join(', ')}), and the rules
+      advise at least {needed} for {factions.length} players. You can still start. <LawRef rule="5.2" />
     </p>
   );
 }

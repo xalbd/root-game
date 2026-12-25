@@ -1,4 +1,4 @@
-import { clashIn, type FactionId, OFFERED_FACTIONS, rules } from '@root/engine';
+import { clashIn, type FactionId, OFFERED_FACTIONS, playsLike, rules, SECONDS } from '@root/engine';
 import type { RoomState } from '@root/protocol';
 import { factionUi } from '../factions/index.ts';
 import { cardArt, setupCard } from '../lib/art.ts';
@@ -113,9 +113,10 @@ function Setups({ room }: { room: RoomState }) {
 /** Which factions can be dealt (Law 19.8.1). */
 function Pool({ from, off }: { from: FactionId[]; off: boolean }) {
   const toggle = (id: FactionId) => {
-    if (from.includes(id)) return from.filter((x) => x !== id);
+    // Without the first one, there is no second (Law 9.7).
+    if (from.includes(id)) return from.filter((x) => x !== id && playsLike(x) !== id);
     // Two that can't be in one game take each other's place (Law 18.2.1).
-    return [...from.filter((x) => !clashIn([x, id])), id];
+    return [...new Set([...from.filter((x) => !clashIn([x, id])), playsLike(id), id])];
   };
   return (
     <section aria-labelledby="draft-pool" className="mt-4">
@@ -124,10 +125,10 @@ function Pool({ from, off }: { from: FactionId[]; off: boolean }) {
       </h3>
       <p className="text-sm leading-snug">
         One militant faction is always among them, with a sword on its card. The Vagabond and the Knaves are
-        never in the same game. <LawRef rule="19.8.1" />
+        never in the same game. A second Vagabond is for adventurous groups. <LawRef rule="19.8.1" />
       </p>
       <ul className="mt-2 grid grid-cols-3 gap-3 sm:grid-cols-5 lg:grid-cols-7">
-        {OFFERED_FACTIONS.map((id) => {
+        {[...OFFERED_FACTIONS, ...SECONDS].map((id) => {
           const { name } = factionUi(id);
           const isIn = from.includes(id);
           return (

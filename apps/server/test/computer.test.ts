@@ -49,6 +49,15 @@ test('the Knaves and the Vagabond are never in one game, whoever plays them (Law
   expect(await tab.error()).toMatchObject({ error: 'refused', detail: 'faction-clash' });
 });
 
+test('a second Vagabond is the first as soon as there is no other (Law 9.7)', async () => {
+  const { tab } = await against('vagabond', 'vagabond-2');
+  const state = tab.latest;
+  expect(state.players.slice(1).map((p) => p.faction)).toEqual(['vagabond', 'vagabond-2']);
+  tab.send({ type: 'removePlayer', playerId: state.players[1]?.id ?? 0 });
+  const { players } = await tab.state((s) => s.players.length === 2);
+  expect(players[1]?.faction).toBe('vagabond');
+});
+
 test('a game with five factions that start in corners is refused (Law 5)', async () => {
   const { tab } = await against('marquise', 'eyrie', 'duchy', 'cult', 'council');
   tab.send({ type: 'start' });

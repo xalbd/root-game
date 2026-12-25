@@ -17,7 +17,7 @@ export function reseed(s: GameState, rules: Rules, entropy: RngState) {
       if (visibility[name] === 'none') st.piles[name] = again(cards);
     }
   }
-  const ruins = Object.values(s.board).flatMap(({ ruin }) => (ruin ? [ruin] : []));
+  const ruins = Object.values(s.board).flatMap(({ ruin }) => (ruin && !ruin.seenBy ? [ruin] : []));
   const items = again(ruins.flatMap((r) => r.items));
   for (const ruin of ruins) ruin.items = items.splice(0, ruin.items.length);
   s.rng = rng;

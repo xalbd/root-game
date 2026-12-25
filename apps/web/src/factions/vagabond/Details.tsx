@@ -30,7 +30,8 @@ export function VagabondDetails({ seat, others }: PanelProps) {
       <Block title="Relationships">
         <ul className="grid gap-1">
           {others.map(({ seat: other, faction, name }) => {
-            const status = relationships[other]?.status ?? 'indifferent';
+            const status = relationships[other]?.status;
+            if (!status) return null; // the other Vagabond (Law 9.2.9)
             return (
               <li key={other} className="flex items-start gap-1.5">
                 <PlayerMark faction={faction} className="size-6" />

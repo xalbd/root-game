@@ -45,6 +45,20 @@ for (const character of Object.keys(CHARACTERS) as Character[]) {
   }, 180_000);
 }
 
+test('law 9.7: they finish every game with two Vagabonds', () => {
+  const seen = new Set<string>();
+  const on = (_: unknown, events: GameEvent[]) => {
+    for (const e of events) seen.add(e.type === 'faction' ? String(e.event.type) : e.type);
+  };
+  for (const factions of [
+    ['vagabond', 'vagabond-2', 'marquise', 'hundreds'],
+    ['eyrie', 'vagabond-2', 'riverfolk', 'vagabond', 'alliance'],
+  ])
+    for (let seed = 1; seed <= 3; seed++)
+      playBots(realCardRules, autumnGame(factions, seed), seed, MAX_STEPS, { on });
+  for (const e of ['ruinSeen', 'questsShared']) expect(seen).toContain(e);
+}, 180_000);
+
 /** Decisions that were asked before the clearing burned down can still lead there. */
 const GRACE = 12;
 test.each([
