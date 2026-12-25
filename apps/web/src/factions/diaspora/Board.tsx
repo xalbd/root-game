@@ -125,8 +125,8 @@ function Enclaves({ seat }: { seat: SeatView }) {
       </div>
       <div className="grid grid-cols-2 gap-2">
         <Side seat={seat} name="peaceful" n={peaceful} title="Peaceful" law="fears">
-          Adds the frog suit to its clearing. If you are attacked at one, or it is removed, all of them where
-          that enemy has pieces turn Militant, each with a new warrior.
+          Adds the frog suit. If an enemy attacks you at one or removes it, all where they have pieces turn
+          Militant, each with a new warrior.
         </Side>
         <Side seat={seat} name="militant" n={militant} title="Militant" law="negotiations">
           Covers the suit of its clearing, so only frogs match there. You battle there every Evening. An enemy
@@ -153,23 +153,23 @@ function Side({
   children: string;
 }) {
   return (
-    <div className="flex min-w-0 items-start gap-2.5 pt-1">
-      <BoardPiece
-        seat={seat.seat}
-        faction={seat.faction}
-        piece={{ kind: 'token', name }}
-        label={`${title} enclave, ${n} on the map`}
-        className="size-13"
-      />
-      <div className="min-w-0 text-xs leading-tight">
-        <Heading part={law} as="span" className="text-sm">
-          {title}
-        </Heading>
-        <p>
+    <div className="min-w-0 pt-0.5">
+      <div className="flex items-center gap-1.5">
+        <BoardPiece
+          seat={seat.seat}
+          faction={seat.faction}
+          piece={{ kind: 'token', name }}
+          label={`${title} enclave, ${n} on the map`}
+          className="size-9 @min-[60rem]:size-12"
+        />
+        <span className="text-xs leading-tight">
+          <Heading part={law} as="span" className="block text-sm leading-4">
+            {title}
+          </Heading>
           <strong className="text-sm font-bold tabular-nums">{n}</strong> on the map
-        </p>
-        <p className="mt-0.5 text-[0.6875rem] leading-tight">{children}</p>
+        </span>
       </div>
+      <p className="mt-0.5 text-[0.6875rem] leading-tight @min-[60rem]:text-xs">{children}</p>
     </div>
   );
 }

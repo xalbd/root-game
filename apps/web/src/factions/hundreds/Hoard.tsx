@@ -88,7 +88,7 @@ export function Oppress({ seat }: { seat: SeatView }) {
   return (
     <BoardPart
       aria-label="Oppress"
-      className="board-box flex items-center gap-1 px-1 py-0.5 text-xs whitespace-nowrap"
+      className="board-box flex items-center gap-1 px-1 py-0.5 text-[0.6875rem] whitespace-nowrap @min-[60rem]:text-xs"
     >
       <Heading part="oppress" className="text-sm leading-5">
         Oppress
