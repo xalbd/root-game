@@ -1,5 +1,6 @@
 import { getCard } from '../../content/index.ts';
 import type { Option } from '../../core/decisions.ts';
+import { isHireling } from '../../core/hirelings.ts';
 import type { Battle, Ctx, FrameHandler, Game, Hooks, Removal, Trigger } from '../../core/module.ts';
 import type { ClearingId, Seat } from '../../core/types.ts';
 import { cardOptions, giveCard, subjectCard } from '../../rules/cards.ts';
@@ -87,9 +88,14 @@ const TALKS = '16.2.6';
 const KEY = 'diaspora.negotiations';
 type Talks = { seat: Seat; by: Seat; at: ClearingId; ruler: Seat };
 
+/** Law 16.2.6 and 16.4.2.2: a hireling that nobody controls is no player (22.3.1), and has no hand. */
+export function playerRuling(g: Game, at: ClearingId): Seat | null {
+  const ruler = rulerOf(g, at);
+  return ruler !== null && isHireling(g.s, ruler) ? null : ruler;
+}
 /** Whom a seat has to give a card for this enclave, or null. */
 function owed(g: Game, by: Seat, at: ClearingId): Seat | null {
-  const ruler = rulerOf(g, at);
+  const ruler = playerRuling(g, at);
   return ruler === by ? null : ruler;
 }
 /** Law 16.2.6. */

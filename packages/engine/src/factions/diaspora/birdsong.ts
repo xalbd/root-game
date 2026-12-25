@@ -1,15 +1,15 @@
 import type { Option } from '../../core/decisions.ts';
-import { isHireling } from '../../core/hirelings.ts';
 import type { Ctx, FrameHandler } from '../../core/module.ts';
 import type { ClearingId, Seat } from '../../core/types.ts';
 import { drawCards } from '../../rules/cards.ts';
 import { craftCard, craftOptions } from '../../rules/craft.ts';
 import { sharedActions, takeShared } from '../../rules/phaseActions.ts';
 import { inClearing } from '../../rules/pieces.ts';
-import { handOf, mayChange, rulerOf } from '../../rules/queries.ts';
+import { handOf, mayChange } from '../../rules/queries.ts';
 import { type Choices, together, unavailable } from '../choices.ts';
 import { crafters, MILITANT, militantOf } from './board.ts';
 import { atMilitant, enclave, turnOver } from './enclaves.ts';
+import { playerRuling } from './relations.ts';
 
 const LAW = { craft: '16.4.1', choose: '16.4.2', rally: '16.4.2.1', reconcile: '16.4.2.2' };
 
@@ -103,11 +103,6 @@ function rallyOrReconcile(c: Ctx, seat: Seat, hasReconciled: boolean) {
       ...shared.unavailable,
     ],
   });
-}
-/** Law 16.4.2.2: a hireling that nobody controls is no player (22.3.1). */
-function playerRuling(c: Ctx, at: ClearingId): Seat | null {
-  const ruler = rulerOf(c, at);
-  return ruler !== null && isHireling(c.s, ruler) ? null : ruler;
 }
 function reconciling(c: Ctx, seat: Seat, at: ClearingId): Option {
   const ruler = playerRuling(c, at);
