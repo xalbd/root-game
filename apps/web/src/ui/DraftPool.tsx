@@ -10,7 +10,12 @@ export function DraftPool({ cards, options = [] }: { cards: DraftCard[]; options
   return (
     <ul className="flex h-full justify-center gap-1.5">
       {cards.map((card) => (
-        <PoolCard key={card.faction} card={card} option={options.find((o) => o.id === card.faction)} />
+        <PoolCard
+          key={card.faction}
+          card={card}
+          option={options.find((o) => o.id === card.faction)}
+          isCrowded={cards.length > MOST_WITH_CARD}
+        />
       ))}
     </ul>
   );
@@ -37,48 +42,64 @@ export const DraftLeft = ({ cards }: { cards: DraftCard[] }) => (
 
 const isMilitant = (id: FactionId) => rules.factions[id]?.isMilitant === true;
 
+/** With more than this, only the words fit, and the card comes up when it is pointed at. */
+const MOST_WITH_CARD = 4;
+
 function PoolCard({
   card: { faction, beside = [], isLocked },
   option,
+  isCrowded,
 }: {
   card: DraftCard;
   option: Option | undefined;
+  isCrowded: boolean;
 }) {
   const { name, intro, dealtBeside } = factionUi(faction);
-  const militant = isMilitant(faction);
-  const face = (
-    <span className="flex h-full min-h-0 flex-col items-center gap-0.5 p-1 text-center">
-      <span className="flex min-h-0 flex-1 items-center justify-center gap-0.5">
+  const about = [intro?.difficulty.split(':')[0], isMilitant(faction) && 'militant']
+    .filter(Boolean)
+    .join(', ');
+  // Such as the Vagabond's character.
+  const others = beside.length > 0 && (
+    <span className="flex justify-center gap-0.5">
+      <span className="sr-only">With {beside.map((id) => dealtBeside?.name(id) ?? id).join(', ')}.</span>
+      {beside.map((id) => (
         <img
-          src={cardArt(setupCard(faction))}
+          key={id}
+          src={cardArt(dealtBeside?.card(id) ?? id)}
           alt=""
-          // Dealt face up but turned on its side (Law 19.8.2.2).
-          className={`h-full rounded-sm shadow ${isLocked ? 'scale-75 rotate-90' : ''}`}
+          {...reads(dealtBeside?.card(id) ?? id)}
+          className={`rounded-xs bg-[#47505f] shadow ${isCrowded ? 'h-8' : 'h-11'}`}
         />
-        {beside.length > 0 && (
-          <span className={`grid h-full content-center gap-0.5 ${beside.length > 1 ? 'grid-cols-2' : ''}`}>
-            {beside.map((id) => (
-              <img
-                key={id}
-                src={cardArt(dealtBeside?.card(id) ?? id)}
-                alt=""
-                {...reads(dealtBeside?.card(id) ?? id)}
-                className="h-12 rounded-xs bg-[#47505f] shadow"
-              />
-            ))}
-          </span>
-        )}
-      </span>
-      <strong className="font-heading text-sm leading-3.5 font-normal text-balance">{name}</strong>
-      <span className="text-[0.6875rem] leading-3">
-        {beside.length > 0 && (
-          <span className="sr-only">With {beside.map((id) => dealtBeside?.name(id) ?? id).join(', ')}. </span>
-        )}
-        {isLocked ? 'Once a militant one is taken' : militant ? 'Militant' : intro?.difficulty.split(':')[0]}
+      ))}
+    </span>
+  );
+  const face = (
+    <span className="flex h-full min-h-0 gap-2 p-1.5 text-left">
+      {!isCrowded && (
+        <span className="flex w-2/5 shrink-0 flex-col justify-center gap-1">
+          <img
+            src={cardArt(setupCard(faction))}
+            alt=""
+            // Dealt face up but turned on its side (Law 19.8.2.2).
+            className={`min-h-0 rounded-sm object-contain ${isLocked ? 'scale-75 rotate-90' : ''}`}
+          />
+          {others}
+        </span>
+      )}
+      <span className="flex min-w-0 flex-1 flex-col gap-1">
+        <span className="flex items-center gap-1.5">
+          <PlayerMark faction={faction} className="size-6 shrink-0" />
+          <strong className="font-heading text-sm leading-4 font-normal text-balance">{name}</strong>
+        </span>
+        <span className="flex flex-wrap items-center justify-between gap-1 text-xs leading-tight font-semibold">
+          {isLocked ? 'Only once a militant one is taken' : about}
+          {isCrowded && others}
+        </span>
+        <span className="text-xs leading-tight">{intro?.style}</span>
       </span>
     </span>
   );
-  const look = `min-w-0 max-w-44 flex-1 rounded-md bg-[#fffdf8] text-[#23201a] ${isLocked ? 'opacity-75' : ''}`;
+  const look = `min-w-0 max-w-72 flex-1 overflow-hidden rounded-md bg-[#fffdf8] text-[#23201a] ${isLocked ? 'opacity-75' : ''}`;
   return (
     <li className="contents">
       {option ? (
