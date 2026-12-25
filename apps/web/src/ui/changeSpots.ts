@@ -22,7 +22,7 @@ const shared = (a: Box, b: Box) =>
 
 /** What says the most about a clearing: its suit and number, who rules it, and the armies. All of one beside the map. */
 export function toKeepInSight(view: PlayerView, layout: Layout): (Box & { id: ClearingId })[] {
-  return view.clearings.flatMap(({ id, ruler, warriors }) => {
+  return [...view.clearings, ...(view.ownClearings ?? [])].flatMap(({ id, ruler, warriors }) => {
     const { x, y } = layout.at(id);
     if (!layout.isOnMap(id)) {
       const [side, half] = [OFF_MAP.width / 2, OFF_MAP.height / 2];

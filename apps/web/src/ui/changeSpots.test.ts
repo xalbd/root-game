@@ -20,7 +20,8 @@ test.each(maps.flatMap((map) => counts.map((n) => [map, n] as const)))(
       targetScore: 30,
       seats: [],
       pawns: {},
-      clearings: [...map.clearings, { id: 'burrow' }].map(({ id }) => ({ id, ruler: 0, warriors: { 0: 3 } })),
+      clearings: map.clearings.map(({ id }) => ({ id, ruler: 0, warriors: { 0: 3 } })),
+      ownClearings: [{ id: 'burrow' }],
     } as unknown as PlayerView;
     const keep = toKeepInSight(view, layout);
     for (const { id } of map.clearings) {
