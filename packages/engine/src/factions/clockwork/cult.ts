@@ -212,9 +212,8 @@ function birdRitual(g: Game, seat: Seat, card: CardId): Omit<Act, 'id' | 'action
     subject: { type: 'card', card },
     ...(from && { from: inClearing(from) }),
     run(c) {
-      c.emit({ type: 'cardMoved', card, from: zoneOf(seat, LOST_SOULS), to: zoneOf(seat, REVEALED) });
-      // Through the Lost Souls, or it would come back there.
-      c.emit({ type: 'cardMoved', card, from: zoneOf(seat, REVEALED), to: zoneOf(seat, LOST_SOULS) });
+      c.emit({ type: 'named', seat, name: 'Bird ritual' });
+      // Straight from the Lost Souls, or it would come back there.
       c.emit({ type: 'cardMoved', card, from: zoneOf(seat, LOST_SOULS), to: { zone: 'discard' } });
       if (from) {
         payPieces(c, [{ seat, kind: 'warrior', name: 'warrior', count: 1, at: from }]);

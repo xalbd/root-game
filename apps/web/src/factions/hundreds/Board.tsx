@@ -150,7 +150,7 @@ const DayAction = ({ isNow, action, name }: { isNow: boolean; action: string; na
 function Supply({ seat }: { seat: SeatView }) {
   const left = (name: string) => seat.supply[name] ?? 0;
   const { warrior = 0 } = seat.supply;
-  const own = { seat: seat.seat, faction: seat.faction, className: 'size-7' };
+  const own = { seat: seat.seat, faction: seat.faction, className: 'size-6.5' };
   return (
     <BoardPart aria-label="Supply" className="board-box px-1 pb-1.5">
       <Heading part="mobs" className="text-sm leading-5">

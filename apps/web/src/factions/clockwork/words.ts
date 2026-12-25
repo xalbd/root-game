@@ -56,9 +56,9 @@ export const cogwheels: Sentence = (event, words) => {
     return `${words.seat} put a face-up ${e.plot} in its place in ${words.clearing(e.at)}.`;
   return corvid(event, words);
 };
-export const lizards: Sentence = (event) => {
+export const lizards: Sentence = (event, { seat }) => {
   const e = event as LizardEvent;
-  return e.type === 'ordered' ? `${ANIMALS[e.suit]} are the order now.` : null; // the battles and pieces say the rest
+  return e.type === 'ordered' ? `${ANIMALS[e.suit]} are the order of ${seat} now.` : null; // the battles and pieces say the rest
 };
 export const robots: Sentence = (event, words) => {
   const e = event as RobotEvent;
