@@ -34,6 +34,9 @@ export const OnCard = ({ n }: { n: number }) => (
   </span>
 );
 
+/** "Codebreakers" would be cut off on the narrowest boards. */
+const hasLongWord = (name: string) => name.split(' ').some((word) => word.length > 11);
+
 /** A card you crafted, small. While its effect can be used, pressing it does that. Otherwise it opens the card. */
 export function PlayedCard({ card, onOpen, isLow, holds = 0 }: Props) {
   const { decision, draft } = useAsked();
@@ -66,7 +69,7 @@ export function PlayedCard({ card, onOpen, isLow, holds = 0 }: Props) {
         <SuitIcon suit={suit} className="absolute bottom-0 left-0 size-3.5" />
       </span>
       <span
-        className={`min-w-0 flex-1 self-center pl-0.75 text-[0.65625rem] leading-3 font-semibold tracking-tight ${isLow ? 'truncate' : ''}`}
+        className={`min-w-0 flex-1 self-center pl-0.75 leading-3 font-semibold tracking-tight ${!isLow && hasLongWord(name) ? 'text-[0.59375rem] tracking-tighter hyphens-auto' : `text-[0.65625rem] ${isLow ? 'truncate' : ''}`}`}
       >
         {name}
       </span>

@@ -55,7 +55,7 @@ export function RiverfolkBoard({ seat, others, phase, willDraw, onCard }: PanelP
         </Phase>
         <Phase phase="evening" now={phase}>
           <span className="flex w-full items-center gap-1.5">
-            <span className="flex-1">
+            <span className="block flex-1 first-letter:uppercase">
               <DrawAndKeep {...{ seat, draw: 0, willDraw }} />, set costs
             </span>
             <MoveOn idle="End turn" isTurn={phase !== null && phase !== 'birdsong'} />
@@ -104,7 +104,7 @@ const BOXES = [
 ];
 
 const Row = ({ children }: { children: ReactNode }) => (
-  <div className="flex w-full gap-1 *:flex-auto">{children}</div>
+  <div className="tight-actions flex w-full gap-1 *:flex-auto @min-[60rem]:gap-1.5">{children}</div>
 );
 
 /** Whoever craft with a space leave a warrior on it. */
@@ -130,14 +130,17 @@ function PostRow({ suit, empty, gone, seat, others }: Whose & { suit: Suit; empt
   const used = totalIn(seat, box);
   return (
     <tr>
-      <th scope="row" className="w-20 pl-2 text-left font-heading text-sm">
+      <th scope="row" className="w-15 pl-2 text-left @min-[60rem]:w-20 font-heading text-sm">
         {suit === 'fox' && (
           <Heading part="posts" as="span">
             Posts
           </Heading>
         )}
         <span className="sr-only">{suitName(suit)}</span>
-        <SuitIcon suit={suit} className="block size-5" />
+        <span className="flex flex-wrap items-center gap-x-0.5 font-sans text-xs">
+          <SuitIcon suit={suit} className="block size-5" />
+          {used > 0 && <Purse seat={seat} others={others} box={box} size="size-4.5" />}
+        </span>
       </th>
       {[0, 1, 2].map((i) => (
         <td key={i} className="relative @min-[60rem]:[--grow:1.16]">
@@ -153,11 +156,6 @@ function PostRow({ suit, empty, gone, seat, others }: Whose & { suit: Suit; empt
             }
             state={spaceState(i, empty)}
           />
-          {i === 0 && used > 0 && (
-            <span className="absolute inset-y-0 right-full z-10 -mr-3.5 flex items-center text-xs">
-              <Purse seat={seat} others={others} box={box} />
-            </span>
-          )}
         </td>
       ))}
     </tr>
