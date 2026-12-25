@@ -3,7 +3,7 @@ import { useEffect } from 'react';
 import { aimsAt, isFromMap } from '../lib/aim.ts';
 import { cardArt } from '../lib/art.ts';
 import { meaningsOf } from '../lib/choiceText.ts';
-import { cardOfThing, clearingOfThing, type Thing } from '../lib/choose.ts';
+import { cardOfThing, clearingOfThing, isChampion, type Thing } from '../lib/choose.ts';
 import { type Held, listenForDrags, RETURN_MS, useHeld } from '../lib/drag.ts';
 import { droppedOn } from '../lib/drop.ts';
 import type { Names } from '../lib/names.ts';
@@ -57,7 +57,8 @@ export function HeldThing({ view, names }: { view: PlayerView; names: Names }) {
             <Picture thing={grab.thing} view={view} />
             {amount && (
               <span className="absolute -right-2 -bottom-1 rounded-full bg-ink px-1.5 text-sm font-semibold text-panel">
-                {isLed(grab.thing) && '+'}
+                {/* Then the number is that of the others who go along. */}
+                {isChampion(grab.thing) && '+'}
                 {amount.value}
               </span>
             )}
@@ -71,9 +72,6 @@ export function HeldThing({ view, names }: { view: PlayerView; names: Names }) {
     </>
   );
 }
-
-/** Then the number is that of the others who go along. */
-const isLed = (thing: Thing) => thing.startsWith('piece:warrior:');
 
 function capture(it: Element, pointer: number) {
   if (it.hasPointerCapture?.(pointer)) return;

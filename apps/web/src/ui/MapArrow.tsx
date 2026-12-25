@@ -94,7 +94,7 @@ export function MapArrow({
 }: {
   ends: [Point, Point];
   fill: string;
-  amount?: number | undefined;
+  amount?: number | null | undefined;
   /** How wide it is for the pointer, if that is more than what can be seen. */
   reach?: number;
 }) {
@@ -112,7 +112,7 @@ export function MapArrow({
         strokeWidth={8}
         paintOrder="stroke"
       />
-      {amount !== undefined && (
+      {amount != null && (
         <g transform={`translate(${middle} 0) rotate(${-angle})`}>
           <circle r={19} fill="#1c1c1c" stroke="#fff" strokeWidth={3.5} />
           <text textAnchor="middle" dominantBaseline="central" fontSize={23} fontWeight={700} fill="#fff">
