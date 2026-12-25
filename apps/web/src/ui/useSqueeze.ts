@@ -37,8 +37,8 @@ function makeFit(el: HTMLElement) {
 }
 
 function squeeze(el: HTMLElement) {
-  // The list of choices shrinks and scrolls, but what matters less goes before any of it does.
-  const list = el.querySelector('[data-list]');
+  // The list of choices and everyone's result shrink and scroll, but what matters less goes before any of it does.
+  const list = el.querySelector('[data-list], [data-over]');
   const isCut = () => [el, list].some((x) => x && x.scrollHeight > x.clientHeight + 1);
   delete el.dataset.squeeze;
   for (const level of LEVELS) {

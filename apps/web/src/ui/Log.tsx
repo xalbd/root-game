@@ -14,15 +14,13 @@ interface Props {
   you: Seat | null;
   /** On a phone, whether it is on screen. */
   shown: boolean;
-  /** Out of the way for now. New lines are still announced. */
-  hidden: boolean;
   /** Shows the table as it was at this version. */
   onLookBack: (version: number) => void;
   /** The same for one step before now. */
   onLatest: (() => void) | null;
 }
 
-export function Log({ groups, seats, hirelings, you, shown: isShown, hidden, onLookBack, onLatest }: Props) {
+export function Log({ groups, seats, hirelings, you, shown: isShown, onLookBack, onLatest }: Props) {
   const [recent, setRecent] = useState(false);
   const since = sinceLastTurn(groups, you);
   const shown = recent && since !== null ? groups.filter((g) => g.key >= since) : groups;
@@ -44,7 +42,7 @@ export function Log({ groups, seats, hirelings, you, shown: isShown, hidden, onL
     if (!el) return;
     isAtEnd.current = !recent;
     el.scrollTo({ top: recent ? 0 : el.scrollHeight });
-  }, [recent, isShown, hidden]);
+  }, [recent, isShown]);
   // biome-ignore lint/correctness/useExhaustiveDependencies: whenever there is a new line
   useEffect(() => {
     // While looking back, the newest line is what the table shows.
@@ -69,7 +67,7 @@ export function Log({ groups, seats, hirelings, you, shown: isShown, hidden, onL
       <section
         aria-labelledby="log-title"
         data-log=""
-        className={`note min-h-0 flex-1 flex-col max-lg:min-h-48 lg:@container-size lg:min-h-10.5 lg:overflow-hidden ${hidden ? 'hidden' : 'flex'}`}
+        className="note flex min-h-0 flex-1 flex-col max-lg:min-h-48 lg:@container-size lg:min-h-10.5 lg:overflow-hidden"
       >
         <div className="flex min-h-10 items-center justify-between gap-2 border-b border-line px-3 py-0.5">
           <h2 id="log-title" className="text-sm font-semibold lg:font-heading lg:text-base">

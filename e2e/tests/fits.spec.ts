@@ -67,12 +67,14 @@ test('in a battle, everything beside the map is in sight', async ({ meet }) => {
     while (await cats.mustDecide()) await change(players, () => choose(cats));
   }
   await birds.button('Hide the list of choices').click();
-  expect(await below(birds, '[data-part="log"]'), 'cut off in the battle').toBeLessThanOrEqual(1);
-  await expect(birds.log).toBeHidden();
   const usual = birds.page.viewportSize() ?? { width: 1440, height: 900 };
+  await birds.page.setViewportSize({ width: 1440, height: 1000 });
+  await expect(birds.log, 'its last lines have room').toBeVisible();
+  expect(await below(birds, '[data-part="log"]'), 'cut off in the battle').toBeLessThanOrEqual(1);
   await birds.page.setViewportSize({ width: 1280, height: 720 });
   for (const part of ['[data-part="log"]', '[data-part="actions"]'])
     await expect.poll(() => below(birds, part), `${part} cut off on a laptop`).toBeLessThanOrEqual(1);
+  await expect(birds.log, 'makes way for the question').toBeHidden();
   await birds.page.setViewportSize(usual);
   await birds.button('All choices').click();
   await change(players, () => choose(birds));

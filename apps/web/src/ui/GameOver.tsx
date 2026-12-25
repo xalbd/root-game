@@ -206,7 +206,11 @@ function Sources({
     // The most points come first. Everyone's score has to fit beside the map, so the rest shows after a click.
     <p
       className={`text-xs leading-snug text-muted ${
-        isOpen ? '' : short ? 'lg:line-clamp-1' : 'lg:line-clamp-2 lg:[@media(max-height:50rem)]:line-clamp-1'
+        isOpen
+          ? ''
+          : short
+            ? 'lg:line-clamp-1'
+            : 'lg:line-clamp-2 lg:[@media(max-height:50rem)]:line-clamp-1 lg:[@media(min-height:56rem)]:line-clamp-3'
       }`}
     >
       {all}

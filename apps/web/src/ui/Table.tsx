@@ -203,7 +203,7 @@ export function Table({ room, view: current }: { room: RoomState; view: PlayerVi
   const lastOnMap = useMemo(() => lastDeed(log), [log]);
   const deed = lastOnMap && isAbout(lastOnMap, latest) ? lastOnMap : null;
   const justNow = !settingUp && !hasTray && latest?.lines.some((l) => !l.undone) ? latest : null;
-  // The battle and the question then fill the column. The tray says what the log would.
+  // The battle and the question come first. The tray says most of what the log would.
   const isFighting = hasTray && view.battle !== null && decision !== undefined;
   const you = view.seats.find((s) => s.seat === view.you);
   const own = isPhone ? undefined : you;
@@ -489,7 +489,6 @@ export function Table({ room, view: current }: { room: RoomState; view: PlayerVi
           )}
         {!isPhone && shownHands}
         <Log
-          hidden={isFighting}
           {...{ groups }}
           seats={view.seats}
           hirelings={view.hirelings}
