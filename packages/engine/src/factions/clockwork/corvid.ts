@@ -279,7 +279,7 @@ const losses = (g: Game, seat: Seat, { pieces }: Removal): Trigger[] =>
       kind: LOST,
       step: 'start',
       data: { seat, at } satisfies Loss,
-      label: 'A lost plot of the Cogwheel Corvids',
+      label: `Loss of the plot in ${placeName(g, at)}`,
     }));
 /** 11.7.4, and the Backup Plans card. */
 const lost: FrameHandler = {

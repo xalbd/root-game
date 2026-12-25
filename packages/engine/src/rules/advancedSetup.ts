@@ -53,11 +53,12 @@ function setUpNext(c: Ctx, i: number) {
   }
   if (!c.s.draft) c.emit({ type: 'draftDealt', cards: dealDraft(c) });
   const pool = c.s.draft ?? [];
+  const isLast = !c.s.seats.slice(0, seat).some((x) => x.faction === UNDRAFTED);
   c.ask({
     seat,
     kind: 'undrafted.choose',
     lawRef: '19.8.3',
-    prompt: 'Choose your faction. You set it up right away, before the next player chooses.',
+    prompt: `Choose your faction. You set it up right away${isLast ? '' : ', before the next player chooses'}.`,
     options: pool
       .filter((x) => !x.isLocked)
       .map(
