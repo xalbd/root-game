@@ -360,7 +360,7 @@ function corvid(s: AutomatonSummary, order: Order): Turn {
       {
         step: 'The Plot Thickens',
         law: '11.5.4',
-        text: 'Trade another one wherever it has 3 or more and no plot, once',
+        text: 'Trade another in the fullest clearing with 3 or more and no plot',
       },
     ],
     evening: [

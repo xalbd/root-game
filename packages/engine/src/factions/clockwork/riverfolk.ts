@@ -361,6 +361,16 @@ const opens = (g: Game, seat: Seat, buyer: Seat): Trigger[] =>
           label: 'Buy services of the Riverfolk Robots',
         },
       ];
+/** Short enough for the bar at the top. The Involved card matters more than how one pays, which every service says. */
+function question(g: Game, { seat, buyer, left }: Sale): string {
+  if (hasTrait(g, seat, 'involved') && hirerOf(g, seat, 'mercenaries') === null)
+    return `Buy ${left === 1 ? 'a service' : `up to ${left} services`}? Without Mercenaries, the Robots fight for your enemies this turn.`;
+  return `Buy services of the Riverfolk Robots? You can buy ${left === 1 ? 'one' : left}. ${
+    hasWarriors(g, buyer)
+      ? 'You pay with warriors from your supply.'
+      : 'They pay with their own warriors, since you have none.'
+  }`;
+}
 const shop: FrameHandler = {
   enter(c, f) {
     const sale = f.data as Sale;
@@ -371,11 +381,7 @@ const shop: FrameHandler = {
       seat: buyer,
       kind: SHOP,
       lawRef: `${LAW} 9.2.3`,
-      prompt: `Buy services of the Riverfolk Robots? You can buy ${left === 1 ? 'one' : left}. ${
-        hasWarriors(c, buyer)
-          ? 'You pay with warriors from your supply.'
-          : 'They pay with their own warriors, since you have none.'
-      }`,
+      prompt: question(c, sale),
       options: [...options, { id: 'continue', action: 'continue', label: 'Go on' }],
       unavailable: missing,
     });

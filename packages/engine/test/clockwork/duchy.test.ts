@@ -91,6 +91,18 @@ describe('rootbotics 10: Drillbit Duchy', () => {
     // The Mayor's point, and the Earl's for each citadel.
     expect(s.state.seats[0]?.score).toBe(1 + (s.state.seats[0]?.supply.citadel === 1 ? 2 : 1));
   });
+  test('10.7.6: the Mayor takes a warrior from the Burrow where most of them are', () => {
+    const from = (burrow: number) => {
+      const s = duchy('daylight', {
+        pieces: [{ warrior: { c5: 2, burrow } }],
+        order: FOX,
+        swayed: ['mayor'],
+      });
+      return acts(s).find((x) => x.startsWith('remove'));
+    };
+    expect(from(3)).toBe('remove:burrow');
+    expect(from(2)).toBe('remove:c5');
+  });
   test('10.6.1: lonely warriors rally at a building nearby, and all but four go home', () => {
     const s = duchy('evening', {
       pieces: [{ warrior: { c1: 2, c5: 6 }, market: { c5: 1 }, tunnel: { c5: 1 } }],
