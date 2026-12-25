@@ -12,8 +12,9 @@ interface Props {
 
 /** While looking back: what had just been done, in large print, where the question is while playing. */
 export function WhatHappened({ group, view, hasTray }: Props) {
-  const faction = group && markOf(group, view);
   const lines = group?.lines.filter((l) => !(hasTray && l.isOnTray)) ?? [];
+  // Without the first line, what follows can be somebody else's doing.
+  const faction = group && lines[0] === group.lines[0] && markOf(group, view);
   return (
     <div className="grid gap-2">
       {lines.length > 0 && (

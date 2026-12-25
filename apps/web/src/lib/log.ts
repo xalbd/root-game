@@ -49,7 +49,8 @@ export interface LogLine {
 }
 const isOnTray = (e: PublicEvent) =>
   ['battleStarted', 'ambushDeclined', 'diceRolled'].includes(e.type) ||
-  (e.type === 'piecesRemoved' && e.cause === 'battle');
+  (e.type === 'piecesRemoved' && e.cause === 'battle') ||
+  (e.type === 'itemsChanged' && !!e.damaged);
 const doer = (e: PublicEvent): Seat | undefined =>
   e.type === 'piecesMoved'
     ? e.actor

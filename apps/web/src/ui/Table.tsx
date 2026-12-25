@@ -231,7 +231,7 @@ export function Table({ room, view: current }: { room: RoomState; view: PlayerVi
   // The list is there for keyboards, for screen readers and for anyone stuck. A phone has no board to use instead.
   const canClose = own !== undefined && factionUi(own.faction).Board !== undefined;
   const isListed = useAllChoices((s) => s.open) || !canClose;
-  const shownHands = view.winners.length === 0 && (
+  const shownHands = view.winners.length === 0 && !past && (
     <ShownHands
       code={room.code}
       log={everything}
@@ -253,13 +253,14 @@ export function Table({ room, view: current }: { room: RoomState; view: PlayerVi
         isOver
           ? ''
           : past
-            ? 'lg:fades lg:shrink'
+            ? 'lg:min-h-16 lg:shrink lg:fades lg:[&~*]:shrink-[99]'
             : isListed && decision
               ? `scroll-pb-14 lg:min-h-36 lg:shrink lg:[&~*]:shrink-[99] ${isBegun ? '' : 'lg:fades'}` // the log makes way for it, and its last row covers nothing
               : `lg:shrink-0 ${decision ? '' : 'lg:max-h-1/2'}`
       }`}
       data-part="actions"
       data-over={isOver || undefined}
+      data-past={past !== null || undefined}
       data-list={(isListed && !!decision) || undefined}
       // What happened on a long turn needs scrolling, and has nothing else in it to focus.
       tabIndex={past ? 0 : undefined}
