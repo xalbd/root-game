@@ -1,3 +1,4 @@
+import type { PublicEvent } from '@root/engine';
 import { expect, test } from 'vitest';
 import { act, decisionOf, namesFor, newGame, publicLog } from '../test/fixtures.ts';
 import { changesFor, pointsText, recapFor } from './recap.ts';
@@ -211,5 +212,32 @@ test('the others come in the order of their turns, and what they did to you come
     `Attacked ${names.seat(0)} in ${names.shortClearing('c2')}`,
     `Placed a sawmill in ${names.shortClearing('c1')}`,
     `Placed a wood in ${names.shortClearing('c1')}`,
+  ]);
+});
+
+test('several attacks and losses of one kind take a line each', () => {
+  const names = namesFor(newGame(3));
+  const lost = (at: string) => ({
+    type: 'piecesRemoved' as const,
+    cause: 'battle' as const,
+    pieces: [{ seat: 0, kind: 'token' as const, name: 'sympathy', count: 1, at, by: 1 }],
+  });
+  const fight = (attacker: number, at: string) =>
+    ({ type: 'battleStarted' as const, attacker, defender: 0, at }) as PublicEvent;
+  const events: PublicEvent[] = [
+    { type: 'turnStarted', seat: 1, number: 1 },
+    fight(1, 'c1'),
+    lost('c1'),
+    fight(1, 'c5'),
+    { type: 'turnStarted', seat: 2, number: 2 },
+    fight(2, 'c8'),
+    lost('c8'),
+    { type: 'turnStarted', seat: 0, number: 3 },
+  ];
+  const recap = recapFor([{ type: 'step', version: 1, seat: 2, events }], 0, [0, 1, 2], names);
+  const [a, b, c] = ['c1', 'c5', 'c8'].map(names.shortClearing);
+  expect(recap?.toYou.map((t) => t.text)).toEqual([
+    `You lost 2 sympathys in ${a} and ${c}.`,
+    `${names.seat(1)} attacked you in ${a} and ${b}, and ${names.seat(2)} in ${c}.`,
   ]);
 });

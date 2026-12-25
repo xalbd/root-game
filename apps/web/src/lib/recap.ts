@@ -103,6 +103,7 @@ export function recapFor(log: PublicLogEntry[], you: Seat, seats: Seat[], names:
     isFirst,
     toYou: [
       ...lossesOf(events, you, names),
+      ...attacksOn(others, names),
       ...others.flatMap(({ seat, deeds }) =>
         deeds.toYou.map(({ text, places }) => ({
           text: `${names.seat(seat)} ${text.charAt(0).toLowerCase()}${text.slice(1)}.`,
@@ -110,14 +111,28 @@ export function recapFor(log: PublicLogEntry[], you: Seat, seats: Seat[], names:
         })),
       ),
     ],
-    others: others.map(({ seat, points, deeds: { toYou, rest } }) => ({
+    others: others.map(({ seat, points, deeds: { attacks, toYou, rest } }) => ({
       seat,
       points,
       did: rest,
-      wasIdle: toYou.length + rest.length === 0,
+      wasIdle: attacks.length + toYou.length + rest.length === 0,
     })),
   };
 }
+
+/** All in one sentence: "Bob attacked you in Fox 1, and Eve in Fox 8." */
+function attacksOn(others: { seat: Seat; deeds: Deeds }[], names: Names): Told[] {
+  const by = others.filter(({ deeds }) => deeds.attacks.length > 0);
+  if (by.length === 0) return [];
+  const parts = by.map(
+    ({ seat, deeds }, i) =>
+      `${names.seat(seat)}${i === 0 ? ' attacked you' : ''} in ${join(deeds.attacks.map(names.shortClearing))}`,
+  );
+  return [{ text: `${joinParts(parts)}.`, places: unique(by.flatMap(({ deeds }) => deeds.attacks)) }];
+}
+/** Each part may have an "and" of its own, so a comma comes before the last one too. */
+const joinParts = (parts: string[]) =>
+  parts.length < 2 ? parts.join('') : `${parts.slice(0, -1).join(', ')}, and ${parts.at(-1)}`;
 
 const unique = <T>(all: T[]): T[] => [...new Set(all)];
 
@@ -131,6 +146,14 @@ function lossesOf(events: PublicEvent[], you: Seat, names: Names): Told[] {
     .flatMap((e) => (e.type === 'piecesRemoved' && e.cause !== 'cost' ? e.pieces : []))
     .filter((p) => p.seat === you);
   if (lost.length === 0) return items;
+  const all = unique(lost.map((p) => p.at));
+  const [first] = lost;
+  // "3 sympathy tokens in Fox 1, Fox 8, and Mouse 5"
+  if (first && all.length > 1 && all.length === lost.length)
+    if (lost.every((p) => p.count === 1 && p.name === first.name)) {
+      const what = names.pieces({ ...first, count: lost.length });
+      return [{ text: `You lost ${what} in ${join(all.map(names.shortClearing))}.`, places: all }, ...items];
+    }
   const places = [...Map.groupBy(lost, (p) => p.at)].map(([at, here]) => {
     const kinds = [...Map.groupBy(here, (p) => p.name).values()].map((same) => {
       const [first] = same as [(typeof same)[number]];
@@ -138,16 +161,13 @@ function lossesOf(events: PublicEvent[], you: Seat, names: Names): Told[] {
     });
     return `${join(kinds)} in ${names.shortClearing(at)}`;
   });
-  return [{ text: `You lost ${join(places)}.`, places: unique(lost.map((p) => p.at)) }, ...items];
+  return [{ text: `You lost ${join(places)}.`, places: all }, ...items];
 }
 
-function deedsOf(
-  events: PublicEvent[],
-  seat: Seat,
-  you: Seat,
-  names: Names,
-): { toYou: Told[]; rest: Told[] } {
-  const deeds: { toYou: Told[]; rest: Told[] } = { toYou: [], rest: [] };
+/** `attacks` are the clearings where they attacked you. */
+type Deeds = { attacks: ClearingId[]; toYou: Told[]; rest: Told[] };
+function deedsOf(events: PublicEvent[], seat: Seat, you: Seat, names: Names): Deeds {
+  const deeds: Deeds = { attacks: [], toYou: [], rest: [] };
   const tell = (text: string, places: ClearingId[] = [], isToYou = false) => {
     const all = unique(places);
     deeds[isToYou ? 'toYou' : 'rest'].push({
@@ -163,12 +183,9 @@ function deedsOf(
 
   const battles = events.flatMap((e) => (e.type === 'battleStarted' && e.attacker === seat ? [e] : []));
   for (const [defender, fought] of Map.groupBy(battles, (b) => b.defender)) {
-    const whom = defender === you ? 'you' : names.seat(defender);
-    tell(
-      `Attacked ${whom} in`,
-      fought.map((b) => b.at),
-      defender === you,
-    );
+    const places = fought.map((b) => b.at);
+    if (defender === you) deeds.attacks = unique(places);
+    else tell(`Attacked ${names.seat(defender)} in`, places);
   }
 
   const placed = events.flatMap((e) => (e.type === 'piecesPlaced' && e.seat === seat ? [e] : []));
