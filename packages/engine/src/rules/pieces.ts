@@ -57,7 +57,11 @@ export function removePieces(
   const removal: Removal = { cause, pieces: removed, ...(wiped ? { wiped } : {}), id, ...fromTreetop };
   const paid = {
     ...removal,
-    pieces: removed.filter((p) => p.kind === 'warrior' || !factionOf(c, p.seat).hooks?.isWorthless),
+    pieces: removed.filter((p) => {
+      const { isWorthless, scoresNothing } = factionOf(c, p.seat).hooks ?? {};
+      const free = scoresNothing?.(c, { seat: p.seat, card: null }) ?? [];
+      return p.kind === 'warrior' || !(isWorthless || free.includes(p.name));
+    }),
   };
   score(c, [...basePoints(c, paid), ...extraPoints(c, paid)]);
   for (const { hooks, self } of allSources(c)) {

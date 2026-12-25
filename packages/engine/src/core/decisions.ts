@@ -157,6 +157,11 @@ export const nameFactions = (label: string, nameOf: (id: FactionId) => string) =
 export const namePlayers = (prompt: string, nameOf: (seat: Seat) => string) =>
   prompt.replace(/\{player (\d+)\}/g, (_, seat) => nameOf(Number(seat)));
 
+/** The same for a clearing in a prompt, which the interface shows by its suit and number. */
+export const clearingIn = (id: ClearingId) => `{clearing ${id}}`;
+export const nameClearings = (prompt: string, nameOf: (id: ClearingId) => string) =>
+  prompt.replace(/\{clearing ([^}]+)\}/g, (_, id) => nameOf(id));
+
 export interface Decision {
   id: string;
   seat: Seat;
@@ -165,7 +170,7 @@ export interface Decision {
   /** Public: other players see this, `as` and `lawRef`, and nothing else about the decision. */
   kind: string;
   lawRef: string;
-  /** May name a player with `playerIn`. */
+  /** May name a player with `playerIn` and a clearing with `clearingIn`. */
   prompt: string;
   options: Option[];
   unavailable: Unavailable[];

@@ -1,15 +1,15 @@
 import type { ParamKeys, Subject } from '../core/decisions.ts';
 import type { RemovedGroup } from '../core/events.ts';
-import type { Battle, Game, HitTarget, SideName } from '../core/module.ts';
+import type { Battle, Ctx, Game, HitTarget, SideName } from '../core/module.ts';
 import type { ClearingId, Seat } from '../core/types.ts';
-import { factionOf, first } from './hooks.ts';
+import { factionOf, first, isAutomaton } from './hooks.ts';
 import { other } from './inBattle.ts';
 import { followersAt, isSheltered, piecesAt, removableAt, warriorsAt } from './queries.ts';
 
 /** How `Battle.sides.taken` and an allocation of hits name what takes them. */
 export const targetKey = (t: HitTarget): string =>
   t.type === 'item' ? `item:${t.id}` : `${t.seat}:${t.kind}:${t.name}`;
-const sizeOf = (t: HitTarget) => (t.type === 'item' ? 1 : t.count);
+const sizeOf = (t: HitTarget) => (t.type === 'item' ? 1 : t.count * (t.each ?? 1));
 const subjectOf = (t: HitTarget): Subject => {
   if (t.type === 'item') return { type: 'item', id: t.id, item: t.item };
   return t.kind === 'warrior' && t.name === 'warrior'
@@ -25,7 +25,10 @@ export function absorbers(g: Game, b: Battle, side: SideName): HitTarget[][] {
   if (own) return own;
   // Whatever protects them from being removed does so in battle too.
   const here = isSheltered(g, b.at, seat) ? [] : piecesAt(g, b.at, seat);
-  const pieces = here.map((p): HitTarget => ({ type: 'piece', ...p }));
+  const each = first(g, seat, (h, self) => h.hitsPerBuilding?.(g, self));
+  const pieces = here.map(
+    (p): HitTarget => ({ type: 'piece', ...p, ...(p.kind === 'building' && each && { each }) }),
+  );
   const isWarrior = (t: HitTarget) => t.type === 'piece' && t.kind === 'warrior';
   const warriors = pieces.filter(isWarrior);
   const names = here.flatMap((p) =>
@@ -38,7 +41,10 @@ export function absorbers(g: Game, b: Battle, side: SideName): HitTarget[][] {
   return [
     ...(hired > 0 ? splitHits(names, seat, hired, ally as Seat) : inTurn(g, seat, warriors)),
     ...(side === 'defender' && b.guards ? [guards(g, b, b.guards)] : []),
-    pieces.filter((t) => !isWarrior(t)),
+    // Rootbotics 1.2.1: a bot loses its tokens before its buildings.
+    ...(isAutomaton(g, seat) ? ['token', 'building'] : [null]).map((kind) =>
+      pieces.filter((t) => !isWarrior(t) && (kind === null || (t.type === 'piece' && t.kind === kind))),
+    ),
   ];
 }
 const plainWarriors = (g: Game, at: ClearingId, seat: Seat): HitTarget[] => {
@@ -101,6 +107,25 @@ export function assign(groups: HitTarget[][], hits: number) {
   return { fixed, choice: null };
 }
 
+/** Rootbotics 1.2.1: chance decides for a bot, one piece after another. */
+export function assignAtRandom(c: Ctx, groups: HitTarget[][], hits: number): Record<string, number> {
+  const { fixed, choice } = assign(groups, hits);
+  if (!choice) return fixed;
+  const each = new Map(
+    groups.flat().map((t) => [targetKey(t), t.type === 'piece' ? (t.each ?? 1) : 1] as const),
+  );
+  const pieces = Object.entries(choice.max).flatMap(([key, most]) =>
+    Array.from({ length: most / (each.get(key) ?? 1) }, () => key),
+  );
+  let left = choice.total;
+  for (const key of c.shuffle(pieces)) {
+    const n = Math.min(left, each.get(key) ?? 1);
+    if (n > 0) fixed[key] = (fixed[key] ?? 0) + n;
+    left -= n;
+  }
+  return fixed;
+}
+
 /** Turn an assignment into what happens on the table. */
 export function losses(g: Game, b: Battle, side: SideName, taken: Record<string, number>) {
   const pieces: RemovedGroup[] = [];
@@ -108,7 +133,8 @@ export function losses(g: Game, b: Battle, side: SideName, taken: Record<string,
   // The same warriors can be in several groups.
   const targets = new Map(absorbers(g, b, side).flatMap((group) => group.map((t) => [targetKey(t), t])));
   for (const t of targets.values()) {
-    const count = taken[targetKey(t)] ?? 0;
+    const hits = taken[targetKey(t)] ?? 0;
+    const count = t.type === 'piece' ? Math.floor(hits / (t.each ?? 1)) : hits;
     if (count === 0) continue;
     if (t.type === 'item') items.push(t.id);
     else {

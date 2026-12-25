@@ -1,0 +1,192 @@
+import type {
+  ClockworkAllianceSummary,
+  ClockworkEyrieSummary,
+  ClockworkMarquiseSummary,
+  Suit,
+  VagabotSummary,
+} from '@root/engine';
+import type { ComponentType, ReactNode } from 'react';
+import { count, itemName } from '../../lib/names.ts';
+import { LaurelIcon } from '../../ui/board/Laurel.tsx';
+import { CardChip } from '../../ui/CardChip.tsx';
+import { reads } from '../../ui/CardZoom.tsx';
+import { Fact, Facts } from '../../ui/Facts.tsx';
+import { ItemIcon, SuitIcon } from '../../ui/icons.tsx';
+import { PieceIcon } from '../../ui/PieceIcon.tsx';
+import type { PanelProps } from '../types.ts';
+import { orderOf, summaryOf } from './Board.tsx';
+import { cardsOf } from './choice.ts';
+
+/** The order card and how the bot was set up, below what sets it apart from the others. */
+export const botStrip =
+  (State: ComponentType<PanelProps>): ComponentType<PanelProps> =>
+  (props) => {
+    const { seat, onCard } = props;
+    const order = orderOf(seat);
+    return (
+      <div className="grid gap-1">
+        <State {...props} />
+        <div className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-xs">
+          {order && (
+            <span className="flex items-center gap-1">
+              <span className="text-muted">Order</span>
+              <CardChip card={order} onOpen={onCard} />
+            </span>
+          )}
+          <ul aria-label="Difficulty and traits" className="flex flex-wrap gap-x-1.5">
+            {cardsOf(seat.faction, summaryOf(seat)).map(({ id, name, text, card }) => (
+              <li
+                key={id}
+                title={card ? undefined : text}
+                {...(card && reads(card))}
+                className="font-semibold not-last:after:ml-1.5 not-last:after:font-normal not-last:after:content-['·']"
+              >
+                {name}
+              </li>
+            ))}
+          </ul>
+        </div>
+      </div>
+    );
+  };
+
+const Tally = ({ icon, label, children }: { icon: ReactNode; label: string; children: ReactNode }) => (
+  <Fact label={label} icon={icon}>
+    {children}
+  </Fact>
+);
+const EveningPoints = ({ points }: { points: number }) => (
+  <Fact
+    label="Every Evening"
+    title="Points scored each Evening for roosts on the map"
+    icon={<LaurelIcon />}
+    unit="per turn"
+  >
+    +{points}
+  </Fact>
+);
+
+export function MarquiseStrip({ seat }: PanelProps) {
+  const { tracks } = seat.summary as unknown as ClockworkMarquiseSummary;
+  return (
+    <Facts>
+      {(['sawmill', 'workshop', 'recruiter'] as const).map((name) => (
+        <Tally
+          key={name}
+          label={`${count(tracks[name].built, name)}, for ${count(tracks[name].points, 'point')} when it scores that track`}
+          icon={<PieceIcon faction={seat.faction} kind="building" name={name} className="size-5" />}
+        >
+          {tracks[name].built}
+          <span className="ml-1 text-xs font-normal">
+            <LaurelIcon /> {tracks[name].points}
+          </span>
+        </Tally>
+      ))}
+    </Facts>
+  );
+}
+
+export function EyrieStrip({ seat }: PanelProps) {
+  const { decree, roosts, points } = seat.summary as unknown as ClockworkEyrieSummary;
+  return (
+    <>
+      <section aria-label="Decree" className="grid grid-cols-4 gap-1">
+        {(['fox', 'mouse', 'rabbit', 'bird'] as const).map((column) => (
+          <span
+            key={column}
+            title={`${count(decree[column], 'card')} in the ${column} column of its Decree`}
+            className="flex items-center justify-center gap-1 rounded bg-track"
+          >
+            <SuitIcon suit={column} className="size-4.5" />
+            <strong className="text-base leading-6">{decree[column]}</strong>
+          </span>
+        ))}
+      </section>
+      <Facts>
+        <Tally
+          label="Roosts"
+          icon={<PieceIcon faction={seat.faction} kind="building" name="roost" className="size-5" />}
+        >
+          {roosts}
+          <span className="text-xs font-normal"> of 7</span>
+        </Tally>
+        <EveningPoints points={points} />
+      </Facts>
+    </>
+  );
+}
+
+const SUITS: Suit[] = ['fox', 'rabbit', 'mouse'];
+export function AllianceStrip({ seat }: PanelProps) {
+  const { bases, sympathy, next } = seat.summary as unknown as ClockworkAllianceSummary;
+  const built = SUITS.filter((suit) => bases[suit]);
+  return (
+    <Facts>
+      <Tally
+        label="Sympathy on the map"
+        icon={<PieceIcon faction={seat.faction} kind="token" name="sympathy" className="size-5" />}
+      >
+        {sympathy}
+        {next !== null && (
+          <span className="ml-1 text-xs font-normal" title="What the next one scores">
+            next <LaurelIcon /> {next}
+          </span>
+        )}
+      </Tally>
+      <Fact label="Bases" unit={built.length === 0 ? 'bases' : undefined}>
+        {built.length === 0
+          ? '0'
+          : built.map((suit) => (
+              <span key={suit} title={`The ${suit} base`} className="mr-0.5 inline-block align-[-0.2em]">
+                <PieceIcon faction={seat.faction} kind="building" name={`base-${suit}`} className="size-5" />
+                <span className="sr-only">{suit} </span>
+              </span>
+            ))}
+      </Fact>
+    </Facts>
+  );
+}
+
+export function VagabotStrip({ seat }: PanelProps) {
+  const { most, track } = seat.summary as unknown as VagabotSummary;
+  return (
+    <>
+      <ul aria-label="Items" className="flex flex-wrap gap-0.5">
+        {seat.items.map(({ id, item, exhausted, damaged }) => {
+          const label = [
+            itemName(item),
+            exhausted && 'face down',
+            damaged && 'damaged',
+            track.includes(id) && 'on the Battle Track',
+          ]
+            .filter(Boolean)
+            .join(', ');
+          return (
+            <li key={id} data-item={id} title={label} className="relative">
+              <ItemIcon
+                item={item}
+                className={`size-5.5 ${exhausted ? 'item-down' : ''} ${damaged ? 'opacity-50' : ''}`}
+              />
+              {damaged && (
+                <span
+                  aria-hidden="true"
+                  className="absolute -right-0.5 -bottom-0.5 size-2 rounded-full border border-panel bg-[#c1272d]"
+                />
+              )}
+              <span className="sr-only">{label}</span>
+            </li>
+          );
+        })}
+      </ul>
+      <Facts>
+        <Fact
+          label="Most hits"
+          title="The most hits that it can roll, from its Battle Track"
+          unit={most === 1 ? 'hit at most' : 'hits at most'}
+        >
+          {most}
+        </Fact>
+      </Facts>
+    </>
+  );
+}

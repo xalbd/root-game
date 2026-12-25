@@ -57,6 +57,11 @@ function bringTable(code: string) {
     ...(room.landmarks ? [{ type: 'chooseLandmarks' as const, ...room.landmarks }] : []),
     ...(room.hirelings ? [{ type: 'chooseHirelings' as const, from: room.hirelings }] : []),
     ...(room.advanced ? [{ type: 'chooseSetup' as const, advanced: room.advanced }] : []),
+    ...Object.entries(room.clockwork ?? {}).map(([faction, choice]) => ({
+      type: 'chooseClockwork' as const,
+      faction,
+      ...choice,
+    })),
     // In a draft, bots choose a faction again as well.
     ...room.players
       .filter((p) => p.computer)

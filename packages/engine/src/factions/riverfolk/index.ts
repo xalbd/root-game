@@ -1,5 +1,6 @@
 import type { FactionModule, Game } from '../../core/module.ts';
 import type { Seat, Suit } from '../../core/types.ts';
+import { isAutomaton } from '../../rules/hooks.ts';
 import { inSupply } from '../../rules/queries.ts';
 import {
   craftSpaces,
@@ -89,7 +90,7 @@ export const riverfolk: FactionModule<Own, RiverfolkEvent> = {
     makesRiversPaths: (g, { seat }, who) => who === seat || hirerOf(g, seat, 'boats') === who,
     // 11.2.7.3: not in Birdsong.
     fightsFor: (g, { seat }) => (g.s.turn.phase === 'birdsong' ? null : hirerOf(g, seat, 'mercenaries')),
-    onTurnStart: (g, { seat }, who) => opensShop(g, seat, who),
+    onTurnStart: (g, { seat }, who) => (isAutomaton(g, who) ? [] : opensShop(g, seat, who)),
     onRemoved: (_g, { seat }, removal) => disruptions(seat, removal),
   },
 };

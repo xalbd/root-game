@@ -121,6 +121,10 @@ Shared code never names a faction. It asks `factions/index.ts`, which lists one 
    `factions/marquise/Board.tsx`. Without one, the player gets the `Strip`. A card can be put on a `BoardAction`
    (`actionSpot` in `lib/drop.ts`).
 
+A Clockwork bot is a `bot()` in `factions/clockwork/index.ts`: it takes the pieces and colours of the faction it stands for, and
+has its own `State` for the board and `Small` for the panel. `turns.ts` says what it does, and its test compares that with the engine.
+`ui/ClockworkChoice.tsx` is where the lobby adds them.
+
 ## Easy to get wrong
 
 - Whatever shows a card or quest small gets `{...reads(card)}` (`ui/CardZoom.tsx`) instead of a `title`: pointing at it shows it

@@ -1,4 +1,12 @@
-import { clashIn, type FactionId, OFFERED_FACTIONS, playsLike, rules, SECONDS } from '@root/engine';
+import {
+  clashIn,
+  type FactionId,
+  isBotTable,
+  OFFERED_FACTIONS,
+  playsLike,
+  rules,
+  SECONDS,
+} from '@root/engine';
 import type { RoomState } from '@root/protocol';
 import { factionUi } from '../factions/index.ts';
 import { cardArt, setupCard } from '../lib/art.ts';
@@ -71,8 +79,12 @@ function Setups({ room }: { room: RoomState }) {
   const { status, busy } = useRoom();
   const off = room.you === null || busy || status !== 'live';
   const pool = room.advanced?.from;
+  const hasClockwork = isBotTable(room.players.flatMap((p) => p.faction ?? []));
   return (
     <ChoiceSheet id={ID} title="Setup">
+      {hasClockwork && (
+        <p className="mt-2 text-sm font-medium">Clockwork bots know only the standard setup.</p>
+      )}
       <ul className="mt-3 grid gap-2">
         {WAYS.map(({ name, text, law, is, from }) => {
           const isChosen = is(room.advanced);
@@ -93,7 +105,7 @@ function Setups({ room }: { room: RoomState }) {
                   type="button"
                   className="btn btn-main"
                   aria-label={`Play with: ${name}`}
-                  disabled={off}
+                  disabled={off || hasClockwork}
                   onClick={() =>
                     send({ type: 'chooseSetup', advanced: from === undefined ? null : { from } })
                   }

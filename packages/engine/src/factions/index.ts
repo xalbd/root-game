@@ -1,6 +1,10 @@
 import type { FactionModule } from '../core/module.ts';
 import type { FactionId } from '../core/types.ts';
 import { alliance } from './alliance/index.ts';
+import { clockworkAlliance } from './clockwork/alliance.ts';
+import { clockworkEyrie } from './clockwork/eyrie.ts';
+import { clockworkMarquise } from './clockwork/marquise.ts';
+import { vagabot } from './clockwork/vagabot.ts';
 import { corvid } from './corvid/index.ts';
 import { council } from './council/index.ts';
 import { cult } from './cult/index.ts';
@@ -36,6 +40,10 @@ export const OFFERED_FACTIONS: FactionId[] = [
 /** For tests only. */
 export const TOY_FACTIONS: FactionId[] = ['orange', 'blue', 'green', 'grey'];
 
+const clockwork: FactionModule[] = [clockworkMarquise, clockworkEyrie, clockworkAlliance, vagabot];
+/** Bots that only play for themselves (Law of Rootbotics). */
+export const CLOCKWORK: FactionId[] = clockwork.map(({ id }) => id);
+
 /** Every faction that can be played. */
 export const factions: FactionModule[] = [
   ...TOY_FACTIONS.map(practiceFaction),
@@ -53,6 +61,7 @@ export const factions: FactionModule[] = [
   council,
   diaspora,
   knaves,
+  ...clockwork,
   undrafted,
 ];
 
@@ -61,5 +70,5 @@ const SECOND_OF = new Map(
 );
 /** What can only be chosen once somebody plays the first one of it (Law 9.7). */
 export const SECONDS: FactionId[] = [...SECOND_OF.keys()];
-/** Whose board, rules and pictures a faction has. */
+/** Whose board, rules and pictures a faction has. A Clockwork bot has its own board, and only the same pieces. */
 export const playsLike = (id: FactionId): FactionId => SECOND_OF.get(id) ?? id;

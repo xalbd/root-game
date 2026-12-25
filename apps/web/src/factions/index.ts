@@ -1,6 +1,7 @@
 import type { FactionId } from '@root/engine';
 import { hirelingUis } from '../hirelings/index.ts';
 import { alliance } from './alliance/index.ts';
+import { clockwork } from './clockwork/index.ts';
 import { corvid } from './corvid/index.ts';
 import { council } from './council/index.ts';
 import { cult } from './cult/index.ts';
@@ -36,6 +37,7 @@ const factions: FactionUi[] = [
   council,
   diaspora,
   knaves,
+  ...clockwork,
   undrafted,
   ...practice,
 ];

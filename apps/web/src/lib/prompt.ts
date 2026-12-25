@@ -1,4 +1,4 @@
-import { type Decision, nameFactions, namePlayers } from '@root/engine';
+import { type Decision, nameClearings, nameFactions, namePlayers } from '@root/engine';
 import type { RoomState } from '@root/protocol';
 import { factionUi } from '../factions/index.ts';
 import { isNextStep } from './choose.ts';
@@ -10,8 +10,10 @@ export const isOnlyNextStep = (d: Decision) =>
   d.options.length === 1 && d.options.every((o) => isNextStep(d, o.action));
 
 /** What is asked. Actions that can't be done are not worth naming. */
-export const promptOf = (d: Decision, { seat }: Pick<Names, 'seat'>) =>
-  isOnlyNextStep(d) ? `Nothing left to do here. ${d.options[0]?.label}.` : namePlayers(d.prompt, seat);
+export const promptOf = (d: Decision, { seat, clearing }: Pick<Names, 'seat' | 'clearing'>) =>
+  isOnlyNextStep(d)
+    ? `Nothing left to do here. ${d.options[0]?.label}.`
+    : nameClearings(namePlayers(d.prompt, seat), clearing);
 
 /** Whose words fit the choices: a hireling moves, even if the faction that decides for it marches. */
 export const askedAs = ({ as, seat }: Pick<Decision, 'as' | 'seat'>, { faction }: Pick<Names, 'faction'>) =>

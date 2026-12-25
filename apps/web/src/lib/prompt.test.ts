@@ -12,7 +12,8 @@ const asked = (kind: string, ...actions: string[]): Decision => ({
   unavailable: [],
 });
 
-const says = (d: Decision) => promptOf(d, { seat: (seat) => ['Ann', 'Bob'][seat] ?? '' });
+const says = (d: Decision) =>
+  promptOf(d, { clearing: (id) => id, seat: (seat) => ['Ann', 'Bob'][seat] ?? '' });
 
 test('with nothing to do but go on, that is what is asked', () => {
   expect(says(asked('turn.action', 'end'))).toBe('Nothing left to do here. Go to Evening.');

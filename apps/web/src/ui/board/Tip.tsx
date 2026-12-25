@@ -1,5 +1,6 @@
 import type { Unavailable } from '@root/engine';
 import type { Explained } from '../../factions/types.ts';
+import { lawName } from '../../lib/law.ts';
 
 /**
  * Beside whatever is in a `group/tip`. Why something can't be done comes at once. What it is or does waits a moment, so as
@@ -29,8 +30,11 @@ export function Tip({
   );
 }
 
-const TipLine = ({ text, law }: Explained) => (
-  <span className="block">
-    {text} {/^\d/.test(law) && <span className="whitespace-nowrap opacity-80">(Law {law})</span>}
-  </span>
-);
+const TipLine = ({ text, law }: Explained) => {
+  const cited = lawName(law);
+  return (
+    <span className="block">
+      {text} {cited && <span className="whitespace-nowrap opacity-80">({cited})</span>}
+    </span>
+  );
+};

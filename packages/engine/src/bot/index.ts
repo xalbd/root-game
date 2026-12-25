@@ -55,6 +55,13 @@ export function decide(
   };
   const newSeed = (): RngState => [pick(2 ** 32), pick(2 ** 32), pick(2 ** 32), pick(2 ** 32)];
 
+  // Chance decides for a Clockwork bot whatever its rules leave open.
+  if (rules.factions[s.seats[d.as ?? seat]?.faction ?? '']?.automaton) {
+    const o = d.options[pick(d.options.length)];
+    const param = anyParam(o?.param, pick);
+    return o ? { decisionId: d.id, optionId: o.id, ...(param === undefined ? {} : { param }) } : null;
+  }
+
   let left = waysToAnswer(d, pick);
   let spent = 0;
   // Everything gets a try, then the better half again and again.

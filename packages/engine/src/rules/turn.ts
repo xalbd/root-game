@@ -1,7 +1,7 @@
 import type { Ctx, FrameHandler } from '../core/module.ts';
 import type { Frame, Phase } from '../core/types.ts';
 import { checkDominance } from './dominance.ts';
-import { allSources, factionOf, sourcesOf } from './hooks.ts';
+import { allSources, factionOf, isAutomaton, sourcesOf } from './hooks.ts';
 import { offerEffects } from './phaseActions.ts';
 import { scorePass } from './terrain.ts';
 import { runTriggers } from './triggers.ts';
@@ -26,7 +26,7 @@ export const turn: FrameHandler = {
         c.emit({ type: 'phaseStarted', seat, phase });
         c.goto('main');
         if (phase === 'birdsong') checkDominance(c, seat); // 3.3.1.1
-        offerEffects(c, 'start', offers === 'both' || offers === 'start');
+        if (!isAutomaton(c, seat)) offerEffects(c, 'start', offers === 'both' || offers === 'start');
         if (phase !== 'birdsong') return;
         // Pushed last, so it comes first.
         return runTriggers(

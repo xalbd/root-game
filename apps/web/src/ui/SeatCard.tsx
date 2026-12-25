@@ -293,7 +293,7 @@ export function SeatFacts({
   names,
   onCard,
 }: Pick<SeatProps, 'seat' | 'view' | 'names' | 'onCard'>) {
-  const { Strip } = factionUi(seat.faction);
+  const { Strip, isBot } = factionUi(seat.faction);
   const way = wayToWin(seat, view, names);
   const shown = revealedBy(seat).length;
   return (
@@ -321,25 +321,27 @@ export function SeatFacts({
         className="-mx-1.5 flex items-center gap-3 bg-track px-1.75 py-0.5"
       >
         <Facts>
-          <Fact label="Hand" title="Cards in hand" icon={<CardIcon />}>
-            {seat.handCount}
-            {seat.frogsInHand !== undefined && seat.frogsInHand > 0 && (
-              <span
-                className="ml-1 inline-flex items-center gap-0.5 align-[0.05em] text-xs leading-4 font-semibold"
-                title={`${count(seat.frogsInHand, 'frog card')} among them. Their back is different, so everybody can tell.`}
-              >
-                <SuitIcon suit="frog" className="size-4" />
-                {seat.frogsInHand}
-                <span className="sr-only"> of them frog cards</span>
-              </span>
-            )}
-            {shown > 0 && (
-              <span className="ml-1 text-xs font-semibold" title="Revealed this turn">
-                +{shown}
-                <span className="sr-only"> revealed</span>
-              </span>
-            )}
-          </Fact>
+          {!isBot && (
+            <Fact label="Hand" title="Cards in hand" icon={<CardIcon />}>
+              {seat.handCount}
+              {seat.frogsInHand !== undefined && seat.frogsInHand > 0 && (
+                <span
+                  className="ml-1 inline-flex items-center gap-0.5 align-[0.05em] text-xs leading-4 font-semibold"
+                  title={`${count(seat.frogsInHand, 'frog card')} among them. Their back is different, so everybody can tell.`}
+                >
+                  <SuitIcon suit="frog" className="size-4" />
+                  {seat.frogsInHand}
+                  <span className="sr-only"> of them frog cards</span>
+                </span>
+              )}
+              {shown > 0 && (
+                <span className="ml-1 text-xs font-semibold" title="Revealed this turn">
+                  +{shown}
+                  <span className="sr-only"> revealed</span>
+                </span>
+              )}
+            </Fact>
+          )}
           <Fact label="Rules" title="Clearings ruled" icon={<CrownIcon />}>
             {seat.clearingsRuled}
           </Fact>
@@ -356,16 +358,25 @@ export function SeatFacts({
             </SupplyFact>
           )}
         </Facts>
-        <span className="ml-auto text-xs" title="Crafting pieces that can still be used this turn, by suit">
-          {SUITS.some((suit) => (seat.crafting[suit] ?? 0) > 0) ? (
-            <>
-              <span className="sr-only">Crafting </span>
-              <Power crafting={seat.crafting} />
-            </>
-          ) : (
-            <span className="text-muted">No crafting</span>
-          )}
-        </span>
+        {isBot ? (
+          <span
+            className="ml-auto text-xs text-muted"
+            title="Hates surprises: ambush cards can't be played against a bot (Rootbotics 2.8.2)"
+          >
+            No hand, no ambushes
+          </span>
+        ) : (
+          <span className="ml-auto text-xs" title="Crafting pieces that can still be used this turn, by suit">
+            {SUITS.some((suit) => (seat.crafting[suit] ?? 0) > 0) ? (
+              <>
+                <span className="sr-only">Crafting </span>
+                <Power crafting={seat.crafting} />
+              </>
+            ) : (
+              <span className="text-muted">No crafting</span>
+            )}
+          </span>
+        )}
       </div>
       <Crafted seat={seat} onCard={onCard} />
       {Strip && <Strip {...panelProps({ seat, view, names, onCard })} />}

@@ -2,6 +2,8 @@ import {
   ASKED_ANYWAY,
   answerUndo,
   applyIntent,
+  type BotChoice,
+  CLOCKWORK,
   clashIn,
   crowdIn,
   DECKS,
@@ -10,6 +12,7 @@ import {
   type GameState,
   HIRELING_COUNT,
   type HirelingId,
+  isBotTable,
   LANDMARKS,
   type LogEntry,
   logRejoin,
@@ -22,6 +25,7 @@ import {
   playsLike,
   redactEvent,
   requestUndo,
+  rules,
   SECONDS,
   type Seat,
   type Session,
@@ -98,6 +102,8 @@ export interface Room {
   hirelings?: HirelingId[];
   /** Without it, everybody sets up as their faction board says. */
   advanced?: Advanced;
+  /** How the Clockwork bots play. One that isn't here plays as its board says. */
+  clockwork?: Record<FactionId, BotChoice>;
   /** Never reused, or the open tab of a player who left would speak for whoever joined next. */
   nextPlayerId: number;
   /** Open requests, oldest first. */
@@ -183,6 +189,7 @@ export function act(
   if (action.type === 'chooseLandmarks') return chooseLandmarks(room, action);
   if (action.type === 'chooseHirelings') return chooseHirelings(room, action.from);
   if (action.type === 'chooseSetup') return chooseSetup(room, action.advanced);
+  if (action.type === 'chooseClockwork') return chooseClockwork(room, action);
   if (action.type === 'addComputer') return addComputer(room, action.faction);
   if (action.type === 'removePlayer') return remove(room, player.id, action.playerId, connected);
   const { session } = room;
@@ -285,15 +292,22 @@ function remove(room: Room, by: number, id: number, connected: ReadonlySet<numbe
   return { ok: true, room: firstsFirst({ ...room, players: room.players.filter((p) => p.id !== id) }) };
 }
 
+/** Nobody but a computer player can have the board of a Clockwork bot. */
+const openTo = ({ computer }: Player): FactionId[] => [
+  ...OFFERED_FACTIONS,
+  ...SECONDS,
+  ...(computer ? CLOCKWORK : []),
+];
+
 function chooseFaction(room: Room, player: Player, faction: FactionId | null): Outcome {
   if (room.session) return refuse('already-started');
-  if (faction !== null && ![...OFFERED_FACTIONS, ...SECONDS].includes(faction))
-    return refuse('refused', 'no-such-faction');
+  if (faction !== null && !openTo(player).includes(faction)) return refuse('refused', 'no-such-faction');
   if (faction !== null && room.advanced?.from) return refuse('refused', 'factions-drafted');
   const owner =
     faction === null ? undefined : room.players.find((p) => p !== player && p.faction === faction);
   // A computer player doesn't mind changing places, but has to have a faction.
-  if (owner && !(owner.computer && player.faction)) return refuse('refused', 'faction-taken');
+  if (owner && !(owner.computer && player.faction && !isBotTable([faction ?? ''])))
+    return refuse('refused', 'faction-taken');
   const players = room.players.map((p) => {
     if (p === player) return { ...p, faction };
     return p === owner ? { ...p, faction: player.faction } : p;
@@ -339,13 +353,33 @@ function chooseHirelings(room: Room, from: HirelingId[]): Outcome {
   const known = OFFERED_HIRELINGS.map((x) => x.id).filter((id) => from.includes(id));
   if (known.length < from.length || (known.length > 0 && known.length < HIRELING_COUNT))
     return refuse('refused', 'no-such-hirelings');
+  if (known.length > 0 && hasBots(room)) return refuse('refused', 'clockwork-alone');
   return { ok: true, room: { ...room, hirelings: known } };
+}
+
+const hasBots = (room: Room): boolean => isBotTable(room.players.flatMap((p) => p.faction ?? []));
+
+type Choice = BotChoice & { faction: FactionId };
+function chooseClockwork(room: Room, { faction, level, traits, character }: Choice): Outcome {
+  if (room.session) return refuse('already-started');
+  const bot = CLOCKWORK.includes(faction) ? rules.factions[faction]?.automaton : undefined;
+  if (!bot) return refuse('refused', 'no-such-faction');
+  // In the order of the list, and each at most once.
+  const known = Object.keys(bot.traits).filter((id) => traits.includes(id));
+  if (
+    known.length < traits.length ||
+    (character !== undefined && !Object.hasOwn(bot.characters ?? {}, character))
+  )
+    return refuse('refused', 'no-such-trait');
+  const choice = { level, traits: known, ...(character !== undefined && { character }) };
+  return { ok: true, room: { ...room, clockwork: { ...room.clockwork, [faction]: choice } } };
 }
 
 type Advanced = NonNullable<RoomState['advanced']>;
 function chooseSetup(room: Room, advanced: Advanced | null): Outcome {
   if (room.session) return refuse('already-started');
   if (!advanced) return { ok: true, room: withFactions({ ...room, advanced: undefined }) };
+  if (hasBots(room)) return refuse('refused', 'clockwork-alone');
   const { from } = advanced;
   if (!from) return { ok: true, room: withFactions({ ...room, advanced }) };
   const known = [...OFFERED_FACTIONS, ...SECONDS].filter((id) => from.includes(id));
@@ -371,8 +405,15 @@ function withFactions(room: Room): Room {
   return { ...room, players };
 }
 
-function addComputer(room: Room, faction: FactionId | null): Outcome {
-  if (room.session) return refuse('already-started');
+/** A Clockwork bot takes the seat of a computer player with the faction it stands for (Law of Rootbotics 3.2). */
+const makesRoom = (room: Room, bot: FactionId): Room => ({
+  ...room,
+  players: room.players.filter((p) => !(p.computer && p.faction && clashIn([p.faction, bot]))),
+});
+
+function addComputer(before: Room, faction: FactionId | null): Outcome {
+  if (before.session) return refuse('already-started');
+  const room = faction && CLOCKWORK.includes(faction) ? makesRoom(before, faction) : before;
   if (room.players.length >= seatsIn()) return refuse('room-full');
   const taken = new Set(room.players.map((p) => p.name));
   const name = COMPUTER_NAMES.find((n) => !taken.has(n)) ?? 'Bot';
@@ -387,7 +428,9 @@ function addComputer(room: Room, faction: FactionId | null): Outcome {
   const joined = { ...room, players: [...room.players, player], nextPlayerId: player.id + 1 };
   if (room.advanced?.from) return { ok: true, room: joined };
   if (!faction) return refuse('refused', 'no-such-faction');
-  return chooseFaction(joined, player, faction);
+  if (CLOCKWORK.includes(faction) && (room.advanced || room.hirelings?.length))
+    return refuse('refused', 'clockwork-alone');
+  return chooseFaction(firstsFirst(joined), player, faction);
 }
 
 /** The computer player who has something to decide, unless an open request to undo should be answered first. */
@@ -425,12 +468,14 @@ const tableOf = ({
   landmarks,
   hirelings,
   advanced,
+  clockwork,
 }: Room): Table => ({
   map,
   deck,
   ...(landmarks && landmarks.count !== 0 && { landmarks: { count: landmarks.count, from: landmarks.from } }),
   ...(hirelings && hirelings.length > 0 && { hirelings }),
   ...(advanced && { advanced }),
+  ...(clockwork && { clockwork }),
 });
 
 const landmarksOf = ({ session, landmarks }: Room): Pick<RoomState, 'landmarks'> => {
@@ -446,6 +491,11 @@ const hirelingsOf = ({ session, hirelings }: Room): Pick<RoomState, 'hirelings'>
 const advancedOf = ({ session, advanced }: Room): Pick<RoomState, 'advanced'> => {
   const chosen = session ? session.state.setup.advanced : advanced;
   return chosen ? { advanced: chosen } : {};
+};
+
+const clockworkOf = ({ session, clockwork }: Room): Pick<RoomState, 'clockwork'> => {
+  const chosen = session ? session.state.setup.clockwork : clockwork;
+  return chosen ? { clockwork: chosen } : {};
 };
 
 /** What a player plays. In a draft they choose it during the game. */
@@ -609,6 +659,7 @@ export function roomState(
     ...landmarksOf(room),
     ...hirelingsOf(room),
     ...advancedOf(room),
+    ...clockworkOf(room),
     you: you?.id ?? null,
     version: session?.version ?? 0,
     view,

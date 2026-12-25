@@ -20,6 +20,7 @@ import { notify, reconnect, send, useRoom, watch } from '../lib/store.ts';
 import { saveToken } from '../lib/token.ts';
 import { BoardTitle } from './BoardHeads.tsx';
 import { boardColor } from './boardColor.ts';
+import { ClockworkChoice } from './ClockworkChoice.tsx';
 import { HowToPlay, HowToPlayButton } from './HowToPlay.tsx';
 import { LawRef } from './LawRef.tsx';
 import { PersonalLink, RoomLink } from './Links.tsx';
@@ -340,6 +341,7 @@ function Factions({ room }: { room: RoomState }) {
             </li>
           );
         })}
+        <ClockworkChoice room={room} seats={SEATS} />
       </ul>
     </section>
   );

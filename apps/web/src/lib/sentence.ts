@@ -52,7 +52,7 @@ export function sentence(e: PublicEvent, names: Names, previous?: PublicEvent): 
       const what = names.pieces({ seat: e.seat, kind: 'token', name: first.name, count: 1 });
       const sort = factionUi(names.faction(e.seat)).pieces[first.name]?.sort ?? 'token';
       return others.length === 0
-        ? `${upper(what)} was put into forest ${first.forest}.`
+        ? `${seat(e.seat)}'s ${what.replace(/^an? /, '')} was put into forest ${first.forest}.`
         : `${seat(e.seat)} placed ${count(e.tokens.length, sort)} in the forests.`;
     }
     case 'warriorsCamped': {
@@ -147,17 +147,17 @@ export function sentence(e: PublicEvent, names: Names, previous?: PublicEvent): 
     case 'ambushDeclined':
       return e.foil ? `${seat(e.seat)} did not foil the ambush.` : `${seat(e.seat)} played no ambush.`;
     case 'diceRolled': {
-      const hasSwords = (of: Seat) => factionUi(names.faction(of)).strength !== undefined;
+      const limit = (of: Seat) => factionUi(names.faction(of)).limit?.by;
       const [high, low] = [Math.max(...e.dice), Math.min(...e.dice)];
       return [
         `Dice: ${high} and ${low}.`,
         hitSentence(
           `${seat(e.attacker)} attacks`,
-          hasSwords(e.attacker),
+          limit(e.attacker),
           e.hits.attacker,
           e.defenseless ? seat(e.defender) : undefined,
         ),
-        hitSentence(`${seat(e.defender)} defends`, hasSwords(e.defender), e.hits.defender),
+        hitSentence(`${seat(e.defender)} defends`, limit(e.defender), e.hits.defender),
       ].join(' ');
     }
     case 'hitsCounted':
@@ -355,7 +355,7 @@ function repeated(run: PublicEvent[], names: Names, previous?: PublicEvent): str
 
 function hitSentence(
   who: string,
-  isArmed: boolean,
+  limit: string | undefined,
   { rolled, capped, stoppedBy, extra }: Hits,
   defenseless?: string,
 ): string {
@@ -363,7 +363,7 @@ function hitSentence(
     stoppedBy && rolled > 0 && `none of the ${rolled} rolled, because of ${stoppedBy}`,
     !stoppedBy &&
       capped < rolled &&
-      `only ${capped} of the ${rolled} rolled, limited by ${isArmed ? 'undamaged swords' : 'warriors there'}`,
+      `only ${capped} of the ${rolled} rolled, limited by ${limit ?? 'warriors there'}`,
     extra > 0 &&
       `includes ${extra} extra${defenseless ? `, ${extra > 1 ? '1 ' : ''}because ${defenseless} is defenseless` : ''}`,
   ].filter(Boolean);

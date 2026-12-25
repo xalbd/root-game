@@ -1,3 +1,4 @@
+import type { Automaton } from './automaton.ts';
 import type { Decision, Option, Unavailable } from './decisions.ts';
 import type { FactionEvent, GameEvent, NamedHits, RemovalCause, RemovedGroup } from './events.ts';
 import type {
@@ -74,6 +75,8 @@ export interface FactionModule<S extends Json = Json, E extends FactionEvent = F
   notWith?: Record<FactionId, string>;
   /** The faction that it is a second one of, with the same board and other pieces (Law 9.7). */
   secondOf?: FactionId;
+  /** For a Clockwork bot, which no person can play. It has no hand, and nobody can surprise it (Rootbotics 2.8). */
+  automaton?: Automaton;
   /** The letter on the faction board (Law 5.1.7). */
   setupOrder: string;
   /** With a sword on its setup card (Law 19.8.2). */
@@ -244,6 +247,8 @@ export interface Hooks {
   forbidsLeaving?(g: Game, self: Self, who: Seat, at: ClearingId): Forbidder | null;
   /** Nobody ever scores for removing the owner's buildings and tokens. */
   isWorthless?: true;
+  /** Nobody scores for removing the owner's pieces with these names. */
+  scoresNothing?(g: Game, self: Self): string[];
   /** How much each of the owner's tokens counts towards rule. Without this, it doesn't. */
   tokensRule?: number;
   /** Clearings with the owner's crafting pieces are adjacent for them. */
@@ -266,6 +271,9 @@ export interface Hooks {
     options(g: Game, self: Self, from: ((at: ClearingId) => boolean) | undefined): Option[];
     take(c: Ctx, self: Self, o: Option, param: Json | undefined): void;
   };
+
+  /** How many building slots something of the owner covers here. */
+  coversSlots?(g: Game, self: Self, at: ClearingId): number;
 
   /* Cards and points */
   /** The owner may spend or reveal one card of this suit as another, once each turn, or by discarding this card. */
@@ -324,8 +332,12 @@ export interface Hooks {
   takesHits?(c: Ctx, self: Self, count: number): void;
   /** What can absorb hits, in the order the groups must be used up (Law 9.2.7, 9.2.9.2.4). */
   absorbs?(g: Game, self: Self, b: Battle): HitTarget[][];
+  /** How many hits it takes to remove one of the owner's buildings. */
+  hitsPerBuilding?(g: Game, self: Self): number | undefined;
   /** As defender: a matching card or the owner's own card can be spent to ambush for this many hits. */
   ambushesFor?: number;
+  /** As attacker: hits that land before the dice are rolled. */
+  hitsBeforeRoll?(g: Game, self: Self, b: Battle): NamedHits | null;
   /** Something the player may choose to do, once per battle (Law 4.3.2, 4.3.4). */
   battleAction?: {
     when: 'beforeRoll' | 'afterRoll';
@@ -433,7 +445,15 @@ export type Trigger = {
 };
 
 export type HitTarget =
-  | { type: 'piece'; seat: Seat; kind: 'warrior' | 'building' | 'token'; name: string; count: number }
+  | {
+      type: 'piece';
+      seat: Seat;
+      kind: 'warrior' | 'building' | 'token';
+      name: string;
+      count: number;
+      /** Hits it takes to remove one, if that is more than one. Fewer do nothing. */
+      each?: number;
+    }
   | { type: 'item'; id: string; item: Item };
 
 /** Different ways for a single warrior to go. */

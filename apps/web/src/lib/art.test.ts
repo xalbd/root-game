@@ -2,6 +2,7 @@ import {
   allCards,
   CAPTAIN_IDS,
   CHARACTERS,
+  CLOCKWORK,
   LANDMARKS,
   MINISTER_IDS,
   MOOD_IDS,
@@ -9,6 +10,7 @@ import {
   OFFERED_HIRELINGS,
 } from '@root/engine';
 import { expect, test } from 'vitest';
+import { charactersOf, levelOf, traitsOf } from '../factions/clockwork/choice.ts';
 import { LEADERS } from '../factions/eyrie/words.ts';
 import { factionUi } from '../factions/index.ts';
 import { captainCard } from '../factions/knaves/words.ts';
@@ -28,7 +30,7 @@ import {
 } from './art.ts';
 import { ITEMS_IN_TEXT } from './names.ts';
 
-test('there is a picture of every card, quest, leader, character, minister, mood, Captain, item, landmark, hireling and faction board, and no other', () => {
+test('there is a picture of every card, quest, leader, character, minister, mood, Captain, item, landmark, hireling, faction board and Clockwork bot, and no other', () => {
   const { seats } = vagabondGame().state;
   const quests = ['questDeck', 'quests'].flatMap((pile) => seats[0]?.piles[pile] ?? []);
   expect(quests).toHaveLength(15);
@@ -58,6 +60,14 @@ test('there is a picture of every card, quest, leader, character, minister, mood
     ...OFFERED_HIRELINGS.flatMap(({ front, demoted }) => [front, demoted]).map((h) =>
       cardArt(hirelingCard(h.id)),
     ),
+    ...CLOCKWORK.flatMap((id) => [
+      portraitArt(id),
+      ...[
+        ...(['easy', 'challenging', 'nightmare'] as const).map((level) => levelOf(id, level)),
+        ...traitsOf(id),
+        ...charactersOf(id),
+      ].flatMap((x) => (x.card ? [cardArt(x.card)] : [])),
+    ]),
     // In styles.css.
     ...['birdsong', 'daylight', 'evening'].map((phase) => `/art/phases/${phase}.webp`),
   ];

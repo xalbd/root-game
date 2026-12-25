@@ -267,6 +267,15 @@ each option on such tables, plays on at random until the turn is over (`choices.
 (`worth.ts`). It never asks which faction it is, so a new faction needs nothing here but a place in
 `test/computer.test.ts`, and `imagined` in its module if it has `secrets`. That test also proves that nothing hidden changes what a bot does.
 
+## Clockwork bots
+
+Leder's automated factions are modules with an `automaton`, in `factions/clockwork/`, built by `automaton()`. Its `script` lists the
+steps of each phase, in the order of the board. A step either `does` something at once or offers `acts`, one at a time, as a
+question that the server answers for it, so that people can follow. Several acts mean that chance decides. `targets.ts` and
+`order.ts` have the tie-breaks of the Law of Rootbotics (2.6), `steps.ts` what several bots share, and `options.ts` difficulty and traits. No person can hold the seat of
+one: `CLOCKWORK` lists them, and `isBotTable` says whether any is in a game. Laws are cited as `Rootbotics 4.5.1`. A new bot needs a place in the tables of `test/botsClockwork.test.ts`,
+a file in `test/clockwork/`, and on the screen `factions/clockwork/` of the web app: `turns.ts` has words for each step.
+
 ## Test it
 
 - `test/scene.ts` sets up one situation: `new Scene(factions, arrange, run)`. Name tests after the Law, as in

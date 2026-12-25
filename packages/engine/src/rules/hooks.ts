@@ -8,6 +8,8 @@ import type { Seat, SeatState } from '../core/types.ts';
 export const seatOf = (g: Game, seat: Seat): SeatState => seatState(g.s, seat);
 export const factionOf = (g: Game, seat: Seat): FactionModule => moduleOf(g.rules, seatOf(g, seat));
 
+export const isAutomaton = (g: Game, seat: Seat): boolean => factionOf(g, seat).automaton !== undefined;
+
 export interface Source {
   self: Self;
   hooks: Hooks;
