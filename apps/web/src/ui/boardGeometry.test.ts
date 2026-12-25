@@ -5,6 +5,7 @@ import {
   besideForest,
   between,
   CLEARING,
+  clearanceAround,
   cliffs,
   distanceToClearing,
   distanceToLine,
@@ -148,6 +149,13 @@ describe.each(BOARDS)('the %s board', (_, map, narrow) => {
         }
     },
   );
+  test.skipIf(narrow)('keeps three kinds of relics in a forest in sight', () => {
+    for (const f of map.forests) {
+      const clearance = clearanceAround(layout, map, layout.forest(f));
+      for (const spot of forestTokenSpots([{ count: 1 }, { count: 1 }, { count: 1 }], clearance))
+        expect(clearance(spot), f.id).toBeGreaterThan(TOKEN / 2 - 13);
+    }
+  });
   test.skipIf(narrow || map.bends)('shows the sign on every closed path', () => {
     for (const [a, b] of map.closed ?? []) {
       const sign = signSpot(layout.at(a), layout.at(b));

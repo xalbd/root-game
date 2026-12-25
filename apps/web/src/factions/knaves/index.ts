@@ -61,7 +61,7 @@ export const knaves: FactionUi = {
     serve: 'Serve',
     trick: 'Flip another item',
     craft: 'Craft a card',
-    protect: 'Protect the Weak',
+    protect: 'Protect the weak',
     chooseCaptain: 'Choose a Captain',
     placeCaptain: 'Place a Captain',
     release: 'Choose who frees prisoners',

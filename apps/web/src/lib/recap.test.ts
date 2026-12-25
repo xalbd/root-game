@@ -266,6 +266,8 @@ test('what a card or an effect removed names it, and the losses go by kind', () 
     removed('effect', piece('warrior', 'c1', 3), piece('warrior', 'c5')),
     { type: 'turnStarted', seat: 2, number: 2 },
     removed('effect', piece('warrior', 'c1', 1, 2)),
+    { type: 'named', seat: 2, name: 'Strike' },
+    removed('effect', piece('warrior', 'c5', 1, 2)),
     { type: 'battleStarted', attacker: 2, defender: 1, at: 'c1' },
     { type: 'battleStarted', attacker: 2, defender: 1, at: 'c5' },
     { type: 'turnStarted', seat: 0, number: 3 },
@@ -275,6 +277,7 @@ test('what a card or an effect removed names it, and the losses go by kind', () 
   expect(recap?.toYou.map((t) => t.text)).toEqual([
     `${names.seat(1)}'s ${names.card(card)} cost you 4 warriors in ${a} and ${b}.`,
     `${names.seat(2)} removed pieces of yours: 1 warrior in ${a}.`,
+    `${names.seat(2)}'s Strike cost you 1 warrior in ${b}.`,
     `You lost a garden in ${b} and 4 warriors in ${a}, ${b}, and ${c}.`,
   ]);
   expect(recap?.others[1]?.did.map((d) => d.text)).toEqual([`Attacked ${names.seat(1)} in ${a} and ${b}`]);

@@ -140,8 +140,8 @@ export function whereToClick(d: Decision, view: PlayerView, names: Names): strin
   if (options.length > 0 && d.kind === 'turn.action') {
     // Few want to pay for one. With nothing else left, most go on.
     const next = d.options.find((o) => isNextStep(d, o.action));
-    if (options.every((o) => o.action === 'takeDominance'))
-      return `${next ? `${clickOnBoard(next.label)} ` : ''}To take a dominance card, click a card with a violet edge in your hand.`;
+    if (next && options.every((o) => /Dominance$/.test(o.action)))
+      return `${clickOnBoard(next.label)} ${clickTo(options, view, names, 'a card with a violet edge in your hand')}`;
     const isFromHand = options.every((o) => o.subject?.type === 'card' && view.hand.includes(o.subject.card));
     const elsewhere = isFromHand ? 'a card with a violet edge in your hand' : ANYTHING;
     const { onBoard } = factionUi(own?.faction ?? '');

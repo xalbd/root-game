@@ -4,7 +4,15 @@ import { factionUi } from '../factions/index.ts';
 import { type Marks, type Thing, thingOf } from '../lib/choose.ts';
 import type { Names } from '../lib/names.ts';
 import { factionAt } from '../lib/seats.ts';
-import { campsIn, FIGURE, FOREST_SPOT, forestTokenSpots, type Point, TOKEN } from './boardGeometry.ts';
+import {
+  type Clearance,
+  campsIn,
+  FIGURE,
+  FOREST_SPOT,
+  forestTokenSpots,
+  type Point,
+  TOKEN,
+} from './boardGeometry.ts';
 import { Camps, campText } from './Camps.tsx';
 import { grouped } from './Clearing.tsx';
 import type { CampRoom } from './campRoom.ts';
@@ -18,6 +26,8 @@ interface Props {
   /** Its whole outline, on both sides of a river. */
   ground: string;
   view: PlayerView;
+  /** Tokens keep clear of what is around it. */
+  clearance: Clearance;
   /** Where warriors camp, if there are any. */
   room: CampRoom | null;
   /** Where pawns stand, from its letter. */
@@ -28,7 +38,7 @@ interface Props {
 }
 
 /** Pawns and tokens in a forest, and an edge round all of the forest if it can be chosen. */
-export function Forest({ id, at, ground, view, room, pawnsAt, names, marks, onThing }: Props) {
+export function Forest({ id, at, ground, clearance, view, room, pawnsAt, names, marks, onThing }: Props) {
   const thing = `forest:${id}`;
   // Also of a hireling (Law 22.2).
   const pawns = Object.entries(view.pawns).flatMap(([key, place]) =>
@@ -37,7 +47,7 @@ export function Forest({ id, at, ground, view, room, pawnsAt, names, marks, onTh
       : [],
   );
   const tokens = grouped(view.forests?.[id] ?? []);
-  const spots = forestTokenSpots(tokens);
+  const spots = forestTokenSpots(tokens, clearance);
   const camps = campsIn(view, id);
   const [first] = room?.spots ?? [];
   const letterAt = spots[0] ?? (room && first && { x: room.x + first.x - 6, y: room.y + first.y - 2 });

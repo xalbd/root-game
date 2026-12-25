@@ -158,19 +158,19 @@ function lossesOf(events: PublicEvent[], you: Seat, names: Names): Told[] {
 
 /** What the others removed outside of battles: "Fay's Favor of the Mice (Mouse) cost you 3 warriors in Mouse 5." */
 function removalsOf(events: PublicEvent[], you: Seat, names: Names): Told[] {
-  // An effect that happens at once follows its card.
-  let crafted: { seat: Seat; card: string } | null = null;
+  // What was used comes just before what it does: a card, or a name such as "Strike".
+  let used: { seat: Seat; what: string } | null = null;
   const removed: { by: string; pieces: RemovedGroup[] }[] = [];
   for (const e of events) {
-    if (e.type === 'cardCrafted') crafted = e;
-    else if (e.type === 'turnStarted' || e.type === 'battleStarted') crafted = null;
+    if (e.type === 'cardCrafted') used = { seat: e.seat, what: names.card(e.card) };
+    else if (e.type === 'named') used = { seat: e.seat, what: e.name };
+    else if (['turnStarted', 'phaseStarted', 'battleStarted', 'piecesMoved'].includes(e.type)) used = null;
     if (e.type !== 'piecesRemoved' || e.cause !== 'effect') continue;
-    const source = crafted;
-    crafted = null;
+    const source = used;
+    used = null;
     const mine = e.pieces.filter((p) => p.seat === you && p.by !== you);
     for (const [by, pieces] of Map.groupBy(mine, (p) => p.by)) {
-      const did =
-        source?.seat === by ? `'s ${names.card(source.card)} cost you` : ' removed pieces of yours:';
+      const did = source?.seat === by ? `'s ${source.what} cost you` : ' removed pieces of yours:';
       removed.push({ by: `${names.seat(by)}${did}`, pieces });
     }
   }
