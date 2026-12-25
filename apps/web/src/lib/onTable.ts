@@ -112,7 +112,7 @@ export function isAnsweredOnTheTable(stage: Stage, view: PlayerView): boolean {
   const { facet, choices } = stage;
   return choices.every(({ picks }) => {
     const thing = picks[facet] ?? '';
-    if (facet === 'from' || facet === 'to') return /^(clearing|forest):/.test(thing);
+    if (facet === 'from' || facet === 'to') return /^(clearing|forest|market):/.test(thing);
     if (facet !== 'subject' && facet !== 'card') return false;
     return !thing.startsWith('warrior:') && isThingOnTable(thing, view);
   });

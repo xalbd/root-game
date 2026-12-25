@@ -55,6 +55,12 @@ describe('sentences', () => {
       say({ type: 'cardMoved', card: null, from: { zone: 'hand', seat: 1 }, to: { zone: 'hand', seat: 2 } }),
     ).toBe('Ben gave Cat a card.');
   });
+  test('a robbery by the Brigand says with which item, and from whom', () => {
+    const event = { type: 'robs', by: 1, item: 'bag', from: 2 };
+    expect(say({ type: 'faction', faction: 'brigand', seat: 0, event } as PublicEvent)).toMatch(
+      /: Ben exhausted a bag to take a random card from Cat\.$/,
+    );
+  });
   test('your own card is named', () => {
     const e = {
       type: 'cardMoved',

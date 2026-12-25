@@ -21,6 +21,9 @@ test('at the Black Market, a card from the hand is swapped for one that nobody h
   await setUpSides(cats, birds, players);
   await untilActing(cats, players);
   await cats.hand.locator('[data-grab^="card:"]').first().click();
+  for (const slot of [0, 1, 2]) {
+    await expect(cats.map.locator(`[data-market="${slot}"] [data-lit]`)).toBeVisible();
+  }
   await change(players, () =>
     cats.map
       .getByRole('button', { name: /^Swap for this one/ })
