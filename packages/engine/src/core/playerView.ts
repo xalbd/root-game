@@ -4,6 +4,7 @@ import type {
   CardId,
   ClearingId,
   ClearingSuit,
+  DraftCard,
   FactionId,
   ForestId,
   HeldItem,
@@ -128,6 +129,8 @@ export interface PlayerView {
   mapId: string;
   /** What was dealt or placed on that map, for `mapFor` (Law 25). */
   terrain?: Terrain;
+  /** The setup cards that nobody has chosen yet (Law 19.8.2). */
+  draft?: DraftCard[];
   turn: { seat: Seat; number: number; phase: Phase };
   targetScore: number;
   seats: SeatView[];

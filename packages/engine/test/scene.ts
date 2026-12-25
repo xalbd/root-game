@@ -1,6 +1,7 @@
 import { moduleOf, seatState } from '../src/core/hirelings.ts';
 import { nextInt, seedRng } from '../src/core/rng.ts';
 import { begin, step } from '../src/core/runtime.ts';
+import { seatFor } from '../src/core/seats.ts';
 import {
   type CardId,
   type ClearingId,
@@ -19,7 +20,6 @@ import {
   STANDARD,
   viewFor,
 } from '../src/index.ts';
-import { seatFor } from '../src/rules/setup.ts';
 import { autumnGame, realCardRules, stubGame, stubRules } from './stubs/index.ts';
 
 /** One rule at a time, on a board the test has arranged. Everybody starts without cards and pieces on the map. */

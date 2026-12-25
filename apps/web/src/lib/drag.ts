@@ -286,7 +286,7 @@ export function listenForDrags(): () => void {
       const isFirstTap =
         e.pointerType === 'touch' && inHand.amount && aimsAt(inHand, spot) && inHand.aim !== spot;
       if (isFirstTap) return aim(spot);
-      if (isBesideNumbers(at)) return;
+      if (inHand.amount && isBesideNumbers(at)) return;
       pressedAt(e.target as Element, at);
       return putDownAt(inHand, spot, at);
     }

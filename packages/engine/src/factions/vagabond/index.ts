@@ -4,7 +4,7 @@ import { suitsOf } from '../../rules/queries.ts';
 import { aided } from './aid.ts';
 import { askAlly, battleHooks } from './battle.ts';
 import { birdsong } from './birdsong.ts';
-import { type Character, type Relationship, STEPS } from './board.ts';
+import { CHARACTERS, type Character, type Relationship, STEPS } from './board.ts';
 import { coerce } from './coerce.ts';
 import { daylight } from './daylight.ts';
 import { evening } from './evening.ts';
@@ -65,6 +65,7 @@ const summary = (g: Game, seat: Seat): VagabondSummary => ({
 export const vagabond: FactionModule<Own, OwnEvent> = {
   id: 'vagabond',
   setupOrder: 'D',
+  dealtBeside: { of: Object.keys(CHARACTERS), count: 1 },
   pieces: { pawn: { kind: 'pawn', count: 1 } },
   keepsItems: true, // 9.2.5, 14.2.5
   piles: { [DECK]: 'none', [OPEN]: 'all', [DONE]: 'all' },

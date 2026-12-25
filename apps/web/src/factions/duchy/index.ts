@@ -27,6 +27,7 @@ export const duchy: FactionUi = {
     tunnel: { one: 'a tunnel', many: 'tunnels', icon: TUNNEL },
   },
   deciding: {
+    'duchy.followers': 'placing more warriors',
     'duchy.corner': 'choosing where to surface',
     'duchy.minister': 'acting with a minister',
     'duchy.mayor': 'choosing whom the Mayor stands in for',
@@ -44,6 +45,7 @@ export const duchy: FactionUi = {
     bank: 'Spend cards for points',
     craft: 'Craft a card',
     corner: 'Start here',
+    spread: 'Place a warrior',
     lose: 'Lose a minister',
   },
   piles: { revealed: 'revealed cards' },
@@ -107,8 +109,9 @@ export const duchy: FactionUi = {
     },
   ],
   setup: {
+    'duchy.followers': 'They stand as evenly as possible in the clearings next to your homeland.',
     'duchy.corner':
-      'You start there with 2 warriors and a tunnel, and with 2 warriors in each clearing next to it.',
+      'You start there with 2 warriors and a tunnel, and with more warriors in the clearings next to it.',
   },
   firstTurn: {
     daylight:

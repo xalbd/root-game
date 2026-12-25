@@ -111,7 +111,7 @@ export const keepers: FactionUi = {
   ],
   setup: {
     'keepers.corner': 'You start there with 4 warriors, and with 4 more in a clearing next to it.',
-    'keepers.edge': 'It is at the edge of the map, next to your corner.',
+    'keepers.edge': 'It is at the edge of the map, next to where you just placed 4.',
   },
   firstTurn: {
     birdsong:

@@ -2,7 +2,8 @@ import type { FrameHandler } from '../../core/module.ts';
 import type { Seat } from '../../core/types.ts';
 import { inClearing, placePieces } from '../../rules/pieces.ts';
 import { canPlace, clearingsOf, cornersOf } from '../../rules/queries.ts';
-import { cornerOptions } from '../corners.ts';
+import { cornerOptions, settle } from '../corners.ts';
+import { homelandsFor, isAdvanced } from '../homelands.ts';
 
 const FIRST = 4;
 const SECOND = 2;
@@ -35,11 +36,15 @@ export const setup: FrameHandler = {
     c.ask({
       seat,
       kind: 'council.corner',
-      lawRef: '17.3.2',
-      prompt: `Choose the corner where you start, with ${FIRST} warriors.`,
+      lawRef: isAdvanced(c) ? '19.8.3.1' : '17.3.2',
+      prompt: isAdvanced(c)
+        ? `Choose your homeland, with ${FIRST} warriors. It can be any clearing.`
+        : `Choose the corner where you start, with ${FIRST} warriors.`,
       options: cornerOptions(
         seat,
-        cornersOf(c).filter((at) => canPlace(c, seat, 'warrior', at)),
+        isAdvanced(c)
+          ? homelandsFor(c, seat, { pieces: ['warrior'] })
+          : cornersOf(c).filter((at) => canPlace(c, seat, 'warrior', at)),
         warrior,
       ),
       unavailable: [],
@@ -52,7 +57,7 @@ export const setup: FrameHandler = {
       c.pop();
       return placePieces(c, seat, 'warrior', at, SECOND);
     }
-    c.emit({ type: 'startingClearing', seat, at });
+    settle(c, seat, at);
     placePieces(c, seat, 'warrior', at, FIRST);
     c.goto('second');
   },

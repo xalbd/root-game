@@ -25,6 +25,7 @@ export const marquise: FactionUi = {
     recruiter: { one: 'a recruiter', many: 'recruiters', icon: HANDSHAKE },
   },
   deciding: {
+    'marquise.homeland': 'choosing their homelands',
     'marquise.keep': 'choosing where the keep goes',
     'marquise.buildings': 'placing their first buildings',
     'marquise.wood': 'choosing where the wood goes',
@@ -88,6 +89,7 @@ export const marquise: FactionUi = {
     },
   ],
   setup: {
+    'marquise.homeland': 'Your three buildings go there, one in each, and your keep in one of them.',
     'marquise.keep': 'Nobody else can place pieces in the clearing with your keep.',
     'marquise.buildings':
       'A sawmill makes wood every turn, a workshop crafts cards, and a recruiter is where new warriors arrive.',

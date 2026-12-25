@@ -68,6 +68,7 @@ function foretellRaze(g: Game, seat: Seat, who: Seat, { subject, from, to }: Opt
 /** Law 14. */
 export const hundreds: FactionModule<Own, HundredsEvent> = {
   id: 'hundreds',
+  isMilitant: true,
   setupOrder: 'J',
   startsInCorner: true,
   pieces: {

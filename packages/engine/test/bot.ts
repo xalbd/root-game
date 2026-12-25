@@ -182,6 +182,12 @@ const allItems = (s: GameState) => [
 
 function checkCounts(rules: Rules, s: GameState, totals: Totals, events: GameEvent[], items: Set<string>) {
   for (const e of events) {
+    if (e.type === 'factionDrafted') {
+      const pieces = JSON.parse(totals.pieces) as Record<string, number>;
+      for (const [name, { kind, count }] of Object.entries(rules.factions[e.faction]?.pieces ?? {}))
+        if (kind !== 'pawn') pieces[`${e.seat} ${name}`] = count;
+      totals.pieces = written(pieces);
+    }
     if (e.type !== 'piecesRemoved') continue;
     for (const { seat, name, count } of e.pieces) {
       if (!rules.factions[s.setup.factions[seat] ?? '']?.pieces[name]?.leavesForGood) continue;
@@ -234,7 +240,8 @@ function checkRefusals(s: GameState) {
       const [action, piece] = what.split(' ');
       const offered = options.filter(
         (o) =>
-          o.action === action && (piece ? o.subject?.type === 'piece' && o.subject.name === piece : true),
+          o.action === action &&
+          (!piece || (o.subject?.type === 'piece' ? o.subject.name : o.subject?.type) === piece),
       );
       // About pieces that stay where they are, not about places to go (Law 15.5.2.3.1).
       if (piece && all.every((r) => r.from && !r.at)) {

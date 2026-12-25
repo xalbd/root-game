@@ -7,16 +7,16 @@ import { ownOf, say } from './state.ts';
 /** Law 18.3. */
 export const setup: FrameHandler = {
   enter(c, f) {
-    const { seat } = f.data as { seat: Seat };
+    const { seat, beside: dealt = CAPTAIN_IDS } = f.data as { seat: Seat; beside?: string[] };
     const { captains } = ownOf(c, seat);
     if (captains.length < CREW) {
       const left = CREW - captains.length;
       return c.ask({
         seat,
         kind: 'knaves.captain',
-        lawRef: '18.3.2',
+        lawRef: dealt === CAPTAIN_IDS ? '18.3.2' : '19.8.2.4',
         prompt: `Choose ${left === CREW ? 'three Captains, one after the other' : left === 1 ? 'your last Captain' : 'your second Captain'}. Each brings two items and an ability.`,
-        options: CAPTAIN_IDS.filter((id) => !captains.includes(id)).map((id) => {
+        options: CAPTAIN_IDS.filter((id) => dealt.includes(id) && !captains.includes(id)).map((id) => {
           const { name, items, brief } = CAPTAINS[id];
           return { id, action: 'chooseCaptain', label: `${name} (${brief}): ${items.join(', ')}` };
         }),

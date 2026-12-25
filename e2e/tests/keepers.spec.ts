@@ -14,7 +14,8 @@ test('the Keepers encamp, move out and gather a Retinue, with the relics in sigh
     await expect(forest).not.toHaveText(/worth/);
   }
 
-  await untilActing(badgers, players, 'Go to Daylight');
+  // Or the Keepers may rule nothing by then, and couldn't move.
+  await untilActing(badgers, players, 'Go to Daylight', true);
   const { page } = badgers;
   const ways = page.getByRole('group', { name: 'Waystations' });
   await ways.getByRole('button', { name: 'Waystation for tablets' }).first().click();
@@ -24,7 +25,6 @@ test('the Keepers encamp, move out and gather a Retinue, with the relics in sigh
   await change(players, () => badgers.button('Go to Daylight').click());
 
   // The Faithful Retainer in the first column moves some of the warriors.
-  // Those beside the waystation, because the others may have attacked in Mouse 5 by now.
   await page.locator('[data-grab^="warrior:"][data-from="clearing:c9"]').first().click();
   await page.locator('[data-arrow]').first().hover();
   // One warrior alone has no numbers to choose from.

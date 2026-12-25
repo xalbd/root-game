@@ -40,6 +40,7 @@ function summary(g: Game, seat: Seat): MarquiseSummary {
 /** Law 6. */
 export const marquise: FactionModule = {
   id: 'marquise',
+  isMilitant: true,
   setupOrder: 'A',
   startsInCorner: true,
   pieces: {

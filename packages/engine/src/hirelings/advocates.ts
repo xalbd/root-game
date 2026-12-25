@@ -60,20 +60,24 @@ const plead: FrameHandler = {
         unavailable: [],
       });
     }
-    // One clearing after another.
-    const at = left?.find((x) => swayed(c, seat, x).length > 0);
-    if (at === undefined) {
+    const open = (left ?? []).filter((x) => swayed(c, seat, x).length > 0);
+    if (open.length === 0) {
       c.pop();
       return grow(c, seat);
     }
-    const options = swayed(c, seat, at);
+    // One clearing after another. Which ones matters if there are too few warriors for all of them (Law 1.5.4).
+    const by = controllerIn(c, seat);
+    const isShort = by !== null && inSupply(c, by, 'warrior') < open.length;
+    const options = (isShort ? open : open.slice(0, 1)).flatMap((x) => swayed(c, seat, x));
     const [only] = options;
     if (only && options.length === 1) return replace(c, seat, left ?? [], only);
     c.ask({
       seat,
       kind: 'advocates.replace',
       lawRef: LAW,
-      prompt: 'Choose whose warrior you replace with one of yours.',
+      prompt: isShort
+        ? 'You have too few warriors for all of these clearings. Choose which enemy warrior you replace next.'
+        : 'Choose whose warrior you replace with one of yours.',
       options,
       unavailable: [],
     });
@@ -123,7 +127,7 @@ function grow(c: Ctx, seat: Seat) {
 
 export const advocates = hireling({
   id: 'advocates',
-  pieces: warriors(9),
+  pieces: warriors(8),
   setup: 'advocates.setup',
   whenHired: 'advocates.hired',
   frames: {

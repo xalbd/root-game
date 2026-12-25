@@ -27,6 +27,7 @@ export const cult: FactionUi = {
     'garden-mouse': { one: 'a mouse garden', many: 'mouse gardens', icon: BLOSSOM, suit: 'mouse' },
   },
   deciding: {
+    'cult.followers': 'placing more warriors',
     'cult.corner': 'choosing where to start',
     'cult.garden': 'choosing the first garden',
     'cult.outcast': 'choosing the first Outcast',
@@ -43,6 +44,7 @@ export const cult: FactionUi = {
     sacrifice: 'Sacrifice for an acolyte',
     craft: 'Craft a card',
     corner: 'Start here',
+    spread: 'Place a warrior',
     outcast: 'Choose the Outcast',
   },
   piles: { lostSouls: 'Lost Souls', revealed: 'revealed cards' },
@@ -99,6 +101,7 @@ export const cult: FactionUi = {
     },
   ],
   setup: {
+    'cult.followers': 'They stand as evenly as possible in the clearings next to your homeland.',
     'cult.outcast':
       'Later, the suit that is discarded the most becomes the Outcast. Your battles, moves and conversions happen in its clearings.',
   },
