@@ -273,9 +273,9 @@ test('what a card or an effect removed names it, and the losses go by kind', () 
   const recap = recapFor([{ type: 'step', version: 1, seat: 2, events }], 0, [0, 1, 2], names);
   const [a, b, c] = ['c1', 'c5', 'c8'].map(names.shortClearing);
   expect(recap?.toYou.map((t) => t.text)).toEqual([
-    `You lost a garden in ${b} and 4 warriors in ${a}, ${b}, and ${c}.`,
     `${names.seat(1)}'s ${names.card(card)} cost you 4 warriors in ${a} and ${b}.`,
     `${names.seat(2)} removed pieces of yours: 1 warrior in ${a}.`,
+    `You lost a garden in ${b} and 4 warriors in ${a}, ${b}, and ${c}.`,
   ]);
   expect(recap?.others[1]?.did.map((d) => d.text)).toEqual([`Attacked ${names.seat(1)} in ${a} and ${b}`]);
 });

@@ -104,9 +104,10 @@ export function recapFor(log: PublicLogEntry[], you: Seat, seats: Seat[], names:
     turn,
     isFirst,
     toYou: [
+      // It often costs the most, and nothing else explains it.
+      ...removalsOf(events, you, names),
       ...lossesOf(events, you, names),
       ...attacksOn(others, names),
-      ...removalsOf(events, you, names),
       ...others.flatMap(({ seat, deeds }) =>
         deeds.toYou.map(({ text, places }) => ({
           text: `${names.seat(seat)} ${text.charAt(0).toLowerCase()}${text.slice(1)}.`,
