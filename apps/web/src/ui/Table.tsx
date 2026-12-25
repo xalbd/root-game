@@ -18,14 +18,7 @@ import { closeDetail, closeDetails, toggleDetail, useDetails } from '../lib/deta
 import { goalOf } from '../lib/goal.ts';
 import { actingHireling } from '../lib/hirelings.ts';
 import { isAbout, lastDeed } from '../lib/lastDeed.ts';
-import {
-  groupLog,
-  isNewToTheTable,
-  isSettingUp,
-  type LogGroup,
-  sinceLastTurn,
-  wouldUndo,
-} from '../lib/log.ts';
+import { groupLog, isNewToTheTable, isSettingUp, sinceLastTurn, wouldUndo } from '../lib/log.ts';
 import { makeNames } from '../lib/names.ts';
 import { nearWin } from '../lib/nearWin.ts';
 import { askedAs } from '../lib/prompt.ts';
@@ -74,6 +67,7 @@ import { useIsLow, useIsPhone } from './useIsPhone.ts';
 import { useKeepFocus } from './useKeepFocus.ts';
 import { useSqueeze } from './useSqueeze.ts';
 import { useTight } from './useTight.ts';
+import { WhatHappened } from './WhatHappened.tsx';
 import { WhyNotHere } from './WhyNot.tsx';
 import { YourFaction } from './YourFaction.tsx';
 
@@ -270,7 +264,7 @@ export function Table({ room, view: current }: { room: RoomState; view: PlayerVi
     >
       {isPhone && tray}
       {past ? (
-        <WhatHappened group={groups.at(-1)} />
+        <WhatHappened group={groups.at(-1)} view={view} />
       ) : view.winners.length > 0 ? (
         <GameOver {...{ room, view, names, log }} />
       ) : decision ? (
@@ -550,23 +544,6 @@ function TopBar({ room, undo }: { room: RoomState; undo: ReactNode }) {
         </div>
       </div>
     </header>
-  );
-}
-
-/** The latest thing in the log, where the question is while playing. */
-function WhatHappened({ group }: { group: LogGroup | undefined }) {
-  return (
-    <div className="grid gap-1">
-      {group?.lines.map(({ text }) => (
-        <p key={text} className="font-semibold">
-          {text}
-        </p>
-      ))}
-      <p className="text-sm text-muted">
-        This is how the table looked then. Go back to now to play on. Nobody else sees that you are looking
-        back.
-      </p>
-    </div>
   );
 }
 
