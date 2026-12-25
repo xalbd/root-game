@@ -19,7 +19,7 @@ export function FactionBoard({
   instead?: ReactNode;
 }) {
   const { seat } = props;
-  const { name, abilities: abilitiesOf, Board } = factionUi(seat.faction);
+  const { name, abilities: abilitiesOf, Board, intro } = factionUi(seat.faction);
   // Beside the button that closes it, there is only room for what the small board doesn't say.
   const hasNumbers = Board && !end;
   const way = wayToWin(seat, props.view, props.names);
@@ -44,7 +44,7 @@ export function FactionBoard({
         <p className="flex-auto shrink-0 text-center font-heading text-[1.1875rem] leading-none whitespace-nowrap">
           {name}
         </p>
-        {Board && <BoardHeads faction={seat.faction} />}
+        {Board && intro && <BoardHeads faction={seat.faction} />}
         {Board && way && (
           <p
             className={`shrink-0 rounded-sm px-1.5 py-0.5 text-xs font-semibold ${way.isNear ? 'bg-near-win text-[#1c1c1c]' : 'bg-parchment text-ink'}`}

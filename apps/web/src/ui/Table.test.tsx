@@ -271,6 +271,25 @@ describe('choosing', () => {
     expect(sent().at(-1)).toMatchObject({ type: 'intent', intent: { param: 1 } });
   });
 
+  test('a click on what a lone warrior would do sends it there', () => {
+    show(roomFor(spread(), 0));
+    const at = { clientX: 1, clientY: 1, pointerId: 1, isPrimary: true, button: 0 };
+    let under: Element | null = null;
+    document.elementFromPoint = () => under;
+    const press = (what: string) => {
+      under = document.querySelector(what);
+      if (!under) throw new Error(`there is no ${what}`);
+      for (const type of ['pointerMove', 'pointerDown', 'pointerUp'] as const) fireEvent[type](under, at);
+    };
+    press('[data-grab^="warrior:"][data-from="clearing:c5"]');
+    under = document.querySelector('[data-arrow]');
+    if (!under) throw new Error('no arrow');
+    fireEvent.pointerMove(under, at);
+    expect(document.querySelector('[data-amount]')).toBeNull();
+    press('[data-destination]');
+    expect(sent().at(-1)).toMatchObject({ type: 'intent' });
+  });
+
   test('a game from other rules can be looked at, but nothing works', () => {
     const game = play(newGame(2), 'recruit');
     show({ ...roomFor(game, 0), readOnly: true });

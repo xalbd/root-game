@@ -111,6 +111,9 @@ test('random players finish every game, and nothing is lost, leaked or stuck on 
     'hirelingEarned',
     'hirelingHired',
     'hirelingTired',
+    // For the advanced setup.
+    'draftDealt',
+    'factionDrafted',
   ];
   expect([...EVENTS].filter((e) => !events.has(e) && !rare.includes(e))).toEqual([]);
 }, 180_000);
@@ -123,6 +126,8 @@ const EVENTS = new Set(
     hirelingEarned: 0,
     hirelingHired: 0,
     hirelingTired: 0,
+    draftDealt: 0,
+    factionDrafted: 0,
     ambushDeclined: 0,
     ambushPlayed: 0,
     battleEnded: 0,

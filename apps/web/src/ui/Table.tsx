@@ -1,4 +1,4 @@
-import { type CardId, mapFor, type PlayerView, type Seat, type SeatView } from '@root/engine';
+import { type CardId, mapFor, type PlayerView, type Seat, type SeatView, UNDRAFTED } from '@root/engine';
 import type { RoomState } from '@root/protocol';
 import { type CSSProperties, type ReactNode, useEffect, useMemo, useRef, useState } from 'react';
 import { factionUi } from '../factions/index.ts';
@@ -40,6 +40,7 @@ import { Banner, useTabTitle } from './Banner.tsx';
 import { BattleTray } from './BattleTray.tsx';
 import { useAsked } from './board/useAsked.ts';
 import { CardZoom } from './CardZoom.tsx';
+import { DraftLeft } from './DraftPool.tsx';
 import { Flights } from './Flights.tsx';
 import { GameOver } from './GameOver.tsx';
 import { HeldThing } from './HeldThing.tsx';
@@ -76,6 +77,11 @@ import { useTight } from './useTight.ts';
 import { WhyNotHere } from './WhyNot.tsx';
 import { YourFaction } from './YourFaction.tsx';
 
+/** Where all that can be done with the hand is one thing. */
+const HAND_HINTS: Record<string, string> = {
+  'hand.discard': 'Choose what to discard',
+  'hand.keep': 'Choose what to put back',
+};
 const onThing = (thing: Thing) => gesture({ type: 'thing', thing });
 
 export function Table({ room, view: current }: { room: RoomState; view: PlayerView }) {
@@ -411,7 +417,7 @@ export function Table({ room, view: current }: { room: RoomState; view: PlayerVi
               {...{ view, marks, disabled, onThing }}
               onRead={(card) => toggleDetail({ type: 'card', card })}
               isUseful={isUseful}
-              isDiscarding={decision?.kind === 'hand.discard'}
+              hint={HAND_HINTS[decision?.kind ?? '']}
             />
           </div>
         </div>
@@ -427,6 +433,7 @@ export function Table({ room, view: current }: { room: RoomState; view: PlayerVi
       >
         {/* Everyone's result has to fit below them. */}
         <Supplies view={view} low={hasTray || isOver} />
+        {view.draft && own?.faction !== UNDRAFTED && <DraftLeft cards={view.draft} />}
         {!isOver && (
           <Hirelings {...{ view, names }} onCard={(card) => toggleDetail({ type: 'card', card })} />
         )}
@@ -487,7 +494,10 @@ export function Table({ room, view: current }: { room: RoomState; view: PlayerVi
       {!isPhone && <OnTheSpot {...{ decision, draft, view, names, warning, disabled }} onGesture={gesture} />}
       <WhyNotHere {...{ decision, draft }} />
       <HowToPlay
-        factions={(own ? [own, ...others] : others).map((s) => s.faction)}
+        // In a draft, also what can still be chosen.
+        factions={[...(own ? [own, ...others] : others), ...(view.draft ?? [])]
+          .map((x) => x.faction)
+          .filter((id) => id !== UNDRAFTED)}
         map={mapFor(view.mapId, view.terrain)}
       />
       <HeldThing view={view} names={names} />

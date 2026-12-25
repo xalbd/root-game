@@ -93,6 +93,7 @@ const tokens = Object.fromEntries(
 /** Law 15. */
 export const keepers: FactionModule<Own, KeepersEvent> = {
   id: 'keepers',
+  isMilitant: true,
   setupOrder: 'K',
   startsInCorner: true,
   pieces: {

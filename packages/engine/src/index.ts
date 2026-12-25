@@ -18,13 +18,14 @@ export { FORGE_ITEMS, getLandmark, LANDMARKS, type LandmarkInfo } from './conten
 export { findQuest, quests } from './content/quests.ts';
 export { mapFor } from './content/terrain.ts';
 export type * from './core/decisions.ts';
-export { namePlayers } from './core/decisions.ts';
+export { nameFactions, namePlayers } from './core/decisions.ts';
 export type * from './core/events.ts';
 export { evolve } from './core/evolve.ts';
 export { controllerOf, isHireling } from './core/hirelings.ts';
 export type * from './core/module.ts';
 export type * from './core/playerView.ts';
 export { validParam } from './core/runtime.ts';
+export { UNDRAFTED } from './core/seats.ts';
 export type * from './core/types.ts';
 export { SYMPATHY_TRACK } from './factions/alliance/board.ts';
 export type { AllianceEvent, AllianceSummary } from './factions/alliance/index.ts';
@@ -119,6 +120,7 @@ export {
   STANDARD,
   setUp,
   type Table,
+  whyNoDraft,
 } from './game.ts';
 export type { BanditsEvent, BanditsSummary } from './hirelings/bandits.ts';
 export type { BrigandEvent } from './hirelings/exile.ts';

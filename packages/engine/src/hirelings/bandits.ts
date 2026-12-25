@@ -14,6 +14,7 @@ import {
   isPresent,
   mapOf,
   removableAt,
+  warriorsAt,
 } from '../rules/queries.ts';
 import { pathOf } from '../rules/terrain.ts';
 import { atController, dataOf, hireling, ownSeat, placesWith, start, warriors } from './base.ts';
@@ -301,8 +302,12 @@ export const gangs = hireling({
         use(c, self, o) {
           const seat = ownSeat(self);
           if (o.to?.at === 'clearing') placePieces(c, seat, 'warrior', o.to.clearing);
-          else
-            oneAtEach(c, self.seat, placesWith(c, seat), 'Place 1 of your warriors at each Bandit warrior.');
+          else {
+            const bandits = placesWith(c, seat).flatMap((at) =>
+              Array.from({ length: warriorsAt(c, at, seat) }, () => at),
+            );
+            oneAtEach(c, self.seat, bandits, 'Place 1 of your warriors at each Bandit warrior.');
+          }
         },
       },
     },

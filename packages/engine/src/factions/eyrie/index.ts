@@ -58,6 +58,7 @@ function summary(g: Game, seat: Seat): EyrieSummary {
 /** The Eyrie Dynasties (Law 7). */
 export const eyrie: FactionModule<Own, EyrieEvent> = {
   id: 'eyrie',
+  isMilitant: true,
   setupOrder: 'B',
   startsInCorner: true,
   pieces: { warrior: { kind: 'warrior', count: 20 }, roost: { kind: 'building', count: 7 } },

@@ -1,12 +1,14 @@
-import { HIRELINGS } from './content/hirelings.ts';
+import { HIRELING_COUNT, HIRELINGS } from './content/hirelings.ts';
 import type { Rules } from './core/module.ts';
 import { createRules } from './core/registry.ts';
-import type { FactionId, GameState, RngState } from './core/types.ts';
+import { UNDRAFTED } from './core/seats.ts';
+import type { FactionId, GameState, HirelingId, RngState } from './core/types.ts';
 import { effects } from './effects/index.ts';
 import { factions, TOY_FACTIONS } from './factions/index.ts';
 import { arrangePractice } from './factions/practice/index.ts';
 import { hirelings } from './hirelings/index.ts';
 import { landmarks } from './landmarks/index.ts';
+import { draftable } from './rules/advancedSetup.ts';
 import { hirelingsFor } from './rules/hirelings.ts';
 import { sharedFrames } from './rules/index.ts';
 import { newGame } from './rules/setup.ts';
@@ -39,19 +41,39 @@ export function crowdIn(chosen: FactionId[]): FactionId[] | null {
   return inCorners.length > MAX_IN_CORNERS ? inCorners : null;
 }
 
-/** Which map, deck, landmarks and hirelings are on the table (Law 19.1, 19.2, 19.5, 19.6). */
-export type Table = Pick<GameState['setup'], 'map' | 'deck' | 'landmarks' | 'hirelings'>;
+/** Which map, deck, landmarks and hirelings are on the table (Law 19.1, 19.2, 19.5, 19.6), and how it is set up. */
+export type Table = Pick<GameState['setup'], 'map' | 'deck' | 'landmarks' | 'hirelings' | 'advanced'>;
 export const STANDARD: Table = { map: 'autumn', deck: 'base' };
+
+/** What keeps this many players from drafting these factions, or null (Law 19.8.1, 19.8.2). */
+export function whyNoDraft(from: FactionId[], players: number, hirelings: HirelingId[] = []) {
+  if (clashIn(from)) return 'clash';
+  const { militants, insurgents } = draftable(rules, from, players);
+  // Whichever hirelings are dealt, enough must be left (19.6.5).
+  const leftOf = (list: FactionId[]) =>
+    HIRELINGS.filter((x) => hirelings.includes(x.id))
+      .map((x) => x.factions.filter((id) => list.includes(id)).length)
+      .toSorted((a, b) => b - a)
+      .slice(0, HIRELING_COUNT)
+      .reduce((n, gone) => n - gone, list.length);
+  if (leftOf([...militants, ...insurgents]) <= players) return 'too-few';
+  return leftOf(militants) < 1 ? 'no-militants' : null;
+}
 
 /** Law 5.1. `chosen` is in turn order. */
 export function setUp(chosen: FactionId[], seed: RngState, table: Table = STANDARD): GameState {
   if (chosen.length < MIN_PLAYERS || chosen.length > MAX_PLAYERS) {
     throw new Error('this game is for 2 to 6 players');
   }
-  if (new Set(chosen).size < chosen.length) throw new Error('two players have the same faction');
+  const { from = null } = table.advanced ?? {};
+  if (from) {
+    if (chosen.some((id) => id !== UNDRAFTED)) throw new Error('factions are drafted, not chosen');
+    if (whyNoDraft(from, chosen.length, table.hirelings))
+      throw new Error('these factions can not be drafted');
+  } else if (new Set(chosen).size < chosen.length) throw new Error('two players have the same faction');
   const clash = clashIn(chosen);
   if (clash) throw new Error(`${clash.factions.join(' and ')} can't play together (Law ${clash.law})`);
-  if (crowdIn(chosen)) throw new Error('too many factions start in corners (Law 5)');
+  if (!table.advanced && crowdIn(chosen)) throw new Error('too many factions start in corners (Law 5)');
   const setup = { ...table, factions: chosen, targetScore: 30 };
   const state = newGame(rules, setup, seed, { schema: SCHEMA, rulesVersion: RULES_VERSION });
   arrangePractice(state, TOY_FACTIONS);

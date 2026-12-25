@@ -333,3 +333,56 @@ test('any player can choose the map and the deck, which are kept and played with
   ann.send({ type: 'chooseMap', map: 'winter' });
   expect(await ann.error()).toMatchObject({ error: 'already-started' });
 });
+
+const DRAFTED = ['marquise', 'eyrie', 'alliance', 'vagabond', 'cult', 'duchy'];
+
+test('factions are drafted after the start if the table chose so (Law 19.8)', async () => {
+  const code = await createRoom();
+  const watcher = await Tab.enter(code);
+  const ann = await Tab.enter(code, (await joinRoom(code, 'Ann')).token);
+  const bob = await Tab.enter(code, (await joinRoom(code, 'Bob')).token);
+  ann.chooseFaction('marquise');
+  bob.send({ type: 'addComputer', faction: 'eyrie' });
+  await watcher.state((s) => s.players.filter((p) => p.faction).length === 2);
+
+  bob.send({ type: 'chooseSetup', advanced: { from: ['vagabond', 'knaves'] } });
+  expect(await bob.error()).toMatchObject({ detail: 'no-such-draft' });
+  bob.send({ type: 'chooseSetup', advanced: { from: ['marquise', 'atlantis'] } });
+  expect(await bob.error()).toMatchObject({ detail: 'no-such-draft' });
+  bob.send({ type: 'chooseSetup', advanced: { from: ['marquise', 'alliance'] } });
+  await ann.state((s) => s.advanced?.from?.length === 2 && s.players.every((p) => p.faction === null));
+  ann.chooseFaction('eyrie');
+  expect(await ann.error()).toMatchObject({ detail: 'factions-drafted' });
+  ann.send({ type: 'start' });
+  expect(await ann.error()).toMatchObject({ detail: 'draft-too-few' });
+
+  bob.send({ type: 'chooseSetup', advanced: { from: DRAFTED } });
+  await ann.state((s) => s.advanced?.from?.length === DRAFTED.length);
+  bob.send({ type: 'addComputer', faction: null });
+  await ann.state((s) => s.players.length === 4);
+  await evictDurableObject(stubOf(code));
+  expect((await Tab.enter(code)).latest.advanced).toEqual({ from: DRAFTED });
+
+  const again = await Tab.enter(code);
+  ann.send({ type: 'start' });
+  const { players, view, advanced } = await again.state((s) => s.status === 'playing');
+  expect(players.map((p) => p.faction)).toEqual([null, null, null, null]);
+  expect(advanced).toEqual({ from: DRAFTED });
+  expect(view?.draft).toHaveLength(5);
+});
+
+test('without the draft again, bots have factions, and people choose', async () => {
+  const code = await createRoom();
+  const ann = await Tab.enter(code, (await joinRoom(code, 'Ann')).token);
+  ann.send({ type: 'chooseSetup', advanced: { from: DRAFTED } });
+  await ann.state((s) => s.advanced !== undefined);
+  ann.send({ type: 'addComputer', faction: null });
+  await ann.state((s) => s.players.length === 2);
+  ann.send({ type: 'chooseSetup', advanced: { from: null } });
+  const { players } = await ann.state((s) => s.advanced?.from === null);
+  expect(players.map((p) => p.faction)).toEqual([null, 'marquise']);
+  ann.send({ type: 'chooseSetup', advanced: null });
+  await ann.state((s) => s.advanced === undefined);
+  ann.send({ type: 'addComputer', faction: null });
+  expect(await ann.error()).toMatchObject({ detail: 'no-such-faction' });
+});

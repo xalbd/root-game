@@ -1,5 +1,5 @@
 import type { NamedHits } from './events.ts';
-import type { CardId, ClearingId, Item, Json, Location, PieceKind, Seat } from './types.ts';
+import type { CardId, ClearingId, FactionId, Item, Json, Location, PieceKind, Seat } from './types.ts';
 
 /** The one input an option may need. Anything more complex is a follow-up decision. */
 export type Param =
@@ -150,6 +150,10 @@ export interface Refused {
 
 /** Stands for the name of a player in a prompt or a label, because names belong to the room. `namePlayers` puts them in. */
 export const playerIn = (seat: Seat) => `{player ${seat}}`;
+/** The same for a faction, whose name belongs to the interface. */
+export const factionIn = (id: FactionId) => `{faction ${id}}`;
+export const nameFactions = (label: string, nameOf: (id: FactionId) => string) =>
+  label.replace(/\{faction ([^}]+)\}/g, (_, id) => nameOf(id));
 export const namePlayers = (prompt: string, nameOf: (seat: Seat) => string) =>
   prompt.replace(/\{player (\d+)\}/g, (_, seat) => nameOf(Number(seat)));
 

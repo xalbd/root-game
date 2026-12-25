@@ -1,5 +1,6 @@
-import { type Decision, namePlayers } from '@root/engine';
+import { type Decision, nameFactions, namePlayers } from '@root/engine';
 import type { RoomState } from '@root/protocol';
+import { factionUi } from '../factions/index.ts';
 import { isNextStep } from './choose.ts';
 import { makeNames, type Names } from './names.ts';
 import { factionsOf } from './seats.ts';
@@ -16,14 +17,17 @@ export const promptOf = (d: Decision, { seat }: Pick<Names, 'seat'>) =>
 export const askedAs = ({ as, seat }: Pick<Decision, 'as' | 'seat'>, { faction }: Pick<Names, 'faction'>) =>
   faction(as ?? seat);
 
-/** Names belong to the room, so the engine leaves a gap for them in labels such as "Make Bob attack". */
+/** Names are not the engine's business, so it leaves a gap for them in labels such as "Make Bob attack". */
 export function withNamedLabels<T extends Pick<RoomState, 'players' | 'view'>>(room: T): T {
   const { players, view } = room;
-  if (!view?.decisions.some((d) => d.options.some((o) => o.label.includes('{player ')))) return room;
+  if (!view?.decisions.some((d) => d.options.some((o) => /\{(player|faction) /.test(o.label)))) return room;
   const { seat } = makeNames(players, factionsOf(view), view);
   const decisions = view.decisions.map((d) => ({
     ...d,
-    options: d.options.map((o) => ({ ...o, label: namePlayers(o.label, seat) })),
+    options: d.options.map((o) => ({
+      ...o,
+      label: nameFactions(namePlayers(o.label, seat), (id) => factionUi(id).name),
+    })),
   }));
   return { ...room, view: { ...view, decisions } };
 }

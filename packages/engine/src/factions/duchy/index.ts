@@ -66,6 +66,7 @@ function summary(g: Game, seat: Seat): DuchySummary {
 /** Law 12. */
 export const duchy: FactionModule<Own, DuchyEvent> = {
   id: 'duchy',
+  isMilitant: true,
   setupOrder: 'H',
   startsInCorner: true,
   pieces: {

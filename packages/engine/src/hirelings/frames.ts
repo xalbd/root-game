@@ -76,7 +76,7 @@ const march: FrameHandler = {
   },
 };
 
-/** A warrior in each of these. If there are too few, whoever controls them says where they go (Law 1.5.4). */
+/** A warrior in each of these, or several in one that is named more than once. If there are too few, whoever controls them says where they go (Law 1.5.4). */
 export function oneAtEach(c: Ctx, seat: Seat, at: ClearingId[], prompt: string) {
   const among = at.filter((x) => canPlace(c, seat, 'warrior', x));
   if (inSupply(c, seat, 'warrior') >= among.length) {

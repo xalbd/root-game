@@ -5,7 +5,7 @@ import { battleOptions, moveOptions } from '../rules/actions.ts';
 import { discard } from '../rules/cards.ts';
 import { placeAmong, type SettingUp } from '../rules/hirelings.ts';
 import { seatOf } from '../rules/hooks.ts';
-import { inClearing, payPieces } from '../rules/pieces.ts';
+import { inClearing, payPieces, placePieces } from '../rules/pieces.ts';
 import { canPlace, clearingsOf, inSupply, tokensAt } from '../rules/queries.ts';
 import { dataOf, hireling, ownSeat, start, warriors } from './base.ts';
 import { moveThenBattle, oneAtEach } from './frames.ts';
@@ -58,7 +58,13 @@ const act: FrameHandler = {
       unavailable: [],
     });
   },
-  answer(c, _f, { seat }, o) {
+  answer(c, _f, { seat }, o, param) {
+    if (o.action === 'camp') {
+      if (o.to?.at !== 'clearing') throw new Error(`${o.id} is nowhere`);
+      placePieces(c, seat, FOOTHOLD, o.to.clearing);
+      if (typeof param === 'number' && param > 0) placePieces(c, seat, 'warrior', o.to.clearing, param);
+      return;
+    }
     if (o.from?.at === 'clearing') {
       c.goto('place');
       return payPieces(c, [{ seat, kind: 'token', name: FOOTHOLD, count: 1, at: o.from.clearing }]);
@@ -68,17 +74,30 @@ const act: FrameHandler = {
     oneAtEach(c, seat, footholds(c, seat), 'Place 1 Expedition warrior at each foothold.');
   },
 };
-/** Our ruling: as many warriors as there are, up to three. A foothold goes even without any. */
+/** A foothold goes even without any warriors. */
 function placeCamp(c: Parameters<FrameHandler['enter']>[0], seat: Seat) {
-  const free = clearingsOf(c).filter((at) => tokensAt(c, at, seat, FOOTHOLD) === 0);
-  const hasWarriors = inSupply(c, seat, 'warrior') > 0;
-  placeAmong(c, {
-    by: seat,
-    hireling: seat,
-    group: hasWarriors ? CAMP : { [FOOTHOLD]: 1 },
-    among: free,
-    times: 1,
-    prompt: `Place a foothold${hasWarriors ? ' and up to 3 Expedition warriors' : ''} where there is no foothold.`,
+  const max = Math.min(CAMP.warrior, inSupply(c, seat, 'warrior'));
+  const free = clearingsOf(c).filter(
+    (at) => canPlace(c, seat, FOOTHOLD, at) && !footholds(c, seat).includes(at),
+  );
+  if (free.length === 0) return;
+  c.ask({
+    seat,
+    kind: 'expedition.place',
+    lawRef: LAW,
+    prompt: `Place a foothold${max > 0 ? ' and up to 3 Expedition warriors' : ''} where there is no foothold.`,
+    options: free.map((at) => ({
+      id: `camp:${at}`,
+      action: 'camp',
+      label: 'Place a foothold here',
+      subject: { type: 'piece', seat, kind: 'token', name: FOOTHOLD },
+      from: { at: 'supply', seat },
+      to: inClearing(at),
+      ...(max > 0 && {
+        param: { type: 'count' as const, min: 0, max: canPlace(c, seat, 'warrior', at) ? max : 0 },
+      }),
+    })),
+    unavailable: [],
   });
 }
 

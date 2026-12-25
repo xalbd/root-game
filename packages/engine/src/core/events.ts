@@ -1,6 +1,7 @@
 import type {
   CardId,
   ClearingId,
+  DraftCard,
   FactionId,
   ForestId,
   ItemPiece,
@@ -59,7 +60,11 @@ export type GameEvent =
   | { type: 'pileFilled'; seat: Seat; pile: string; cards: CardId[] }
   | { type: 'pileShuffled'; seat: Seat; pile: string; order: CardId[] }
   | { type: 'handShown'; seat: Seat; to: Seat; cards: CardId[] }
-  | { type: 'startingClearing'; seat: Seat; at: ClearingId }
+  | { type: 'startingClearing'; seat: Seat; at: ClearingId; isHomeland?: true }
+  /** Law 19.8.2. */
+  | { type: 'draftDealt'; cards: DraftCard[] }
+  /** Law 19.8.3. */
+  | { type: 'factionDrafted'; seat: Seat; faction: FactionId; beside?: string[] }
   | ({ type: 'piecesPlaced'; at: ClearingId } & PieceGroup)
   /** Tokens put into forests, one for each (Law 15.3.1). */
   | { type: 'forestsFilled'; seat: Seat; tokens: { name: string; forest: ForestId }[] }

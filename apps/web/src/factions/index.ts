@@ -15,6 +15,7 @@ import { practice } from './practice.ts';
 import { riverfolk } from './riverfolk/index.ts';
 import { SHAPES } from './shapes.ts';
 import type { FactionUi } from './types.ts';
+import { undrafted } from './undrafted/index.ts';
 import { vagabond } from './vagabond/index.ts';
 
 export type { FactionUi, Figure, PanelProps, PieceLook } from './types.ts';
@@ -34,6 +35,7 @@ const factions: FactionUi[] = [
   council,
   diaspora,
   knaves,
+  undrafted,
   ...practice,
 ];
 

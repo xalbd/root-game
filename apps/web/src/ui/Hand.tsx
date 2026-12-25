@@ -14,8 +14,8 @@ export interface HandProps {
   /** Instead of the usual title. */
   header?: ReactNode;
   marks: Marks;
-  /** They are to be discarded. */
-  isDiscarding?: boolean;
+  /** What to choose cards for, if there is nothing else to do with them now. */
+  hint?: string | undefined;
   /** Whether anything can be done with a card right now. */
   isUseful: (thing: Thing) => boolean;
   disabled: boolean;
@@ -24,17 +24,7 @@ export interface HandProps {
 }
 
 /** All of your cards in little room, so they overlap. Pointing at one shows it large above them, and moving on the next one. */
-export function Hand({
-  cards,
-  pile,
-  header,
-  marks,
-  isDiscarding,
-  isUseful,
-  disabled,
-  onThing,
-  onRead,
-}: HandProps) {
+export function Hand({ cards, pile, header, marks, hint, isUseful, disabled, onThing, onRead }: HandProps) {
   return (
     <section
       data-zone={pile ? undefined : 'hand'}
@@ -47,9 +37,7 @@ export function Hand({
             Your hand <span className="font-sans text-sm">({cards.length})</span>
           </h2>
           {cards.some((card) => isUseful(cardThing(card)) && !isChosen(marks, card)) && (
-            <p className="min-w-0 truncate text-xs">
-              {isDiscarding ? 'Choose what to discard' : 'Violet edge: can be used now'}
-            </p>
+            <p className="min-w-0 truncate text-xs">{hint ?? 'Violet edge: can be used now'}</p>
           )}
         </div>
       )}

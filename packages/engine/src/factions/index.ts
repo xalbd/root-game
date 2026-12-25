@@ -13,6 +13,7 @@ import { knaves } from './knaves/index.ts';
 import { marquise } from './marquise/index.ts';
 import { practiceFaction } from './practice/index.ts';
 import { riverfolk } from './riverfolk/index.ts';
+import { undrafted } from './undrafted.ts';
 import { vagabond } from './vagabond/index.ts';
 
 /** What players can choose from. A faction that is added here appears in the lobby. */
@@ -51,4 +52,5 @@ export const factions: FactionModule[] = [
   council,
   diaspora,
   knaves,
+  undrafted,
 ];

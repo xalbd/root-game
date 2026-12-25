@@ -34,6 +34,45 @@ test('one person plays against bots, who move by themselves until it is their tu
   await change([ann], () => choose(ann));
 });
 
+test('factions are drafted, set up at homelands, and three of five cards kept (Law 19)', async ({ meet }) => {
+  const ann = await meet('Ann');
+  await createRoom(ann);
+  await ann.join();
+  await ann.button('Change setup').click();
+  const sheet = ann.page.getByRole('dialog', { name: 'Setup' });
+  await sheet.getByRole('button', { name: 'Play with: Advanced setup with a draft' }).click();
+  await expect(sheet.getByText("This game's setup")).toBeVisible();
+  // One takes the place of the other (Law 18.2.1).
+  await sheet.getByRole('checkbox', { name: 'Knaves of the Deepwood' }).check();
+  await expect(sheet.getByRole('checkbox', { name: 'Vagabond' })).not.toBeChecked();
+  await sheet.getByRole('button', { name: 'Close' }).click();
+  for (const bots of [1, 2]) {
+    await ann.button('Add a bot').click();
+    await expect(ann.page.getByText('Drafts a faction')).toHaveCount(bots + 1);
+  }
+  await ann.button('Start the game').click();
+  const pool = ann.page.getByRole('group', { name: 'Factions to choose from' });
+  await expect(ann.banner).toBeVisible();
+  await expect(ann.banner).toContainText('Choose your faction', { timeout: 90_000 });
+  await pool.getByRole('button').first().click();
+  await expect(pool).toHaveCount(0);
+  const hand = ann.page.getByRole('region', { name: 'Your hand' });
+  await expect
+    .poll(
+      async () => {
+        const text = (await ann.banner.textContent()) ?? '';
+        if (!text.includes('keep the other 3') && (await ann.mustDecide()))
+          await change([ann], () => choose(ann));
+        return text;
+      },
+      { timeout: 90_000 },
+    )
+    .toContain('keep the other 3');
+  await expect(hand.getByRole('listitem')).toHaveCount(5);
+  await change([ann], () => choose(ann));
+  await expect(hand.getByRole('listitem')).toHaveCount(3);
+});
+
 test('six play at one table, but at most four of them start in corners', async ({ meet }) => {
   const ann = await meet('Ann');
   await ann.open('/');

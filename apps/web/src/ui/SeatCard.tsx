@@ -64,6 +64,7 @@ export function panelProps({
         p.seat === seat.seat ? [{ name: p.name, at: c.id }] : [],
       ),
     ),
+    draft: view.draft,
     others: view.seats
       .filter((s) => s.seat !== seat.seat)
       .map((s) => ({ seat: s.seat, faction: s.faction, name: names.seat(s.seat) })),

@@ -147,6 +147,7 @@ export const vagabond: FactionUi = {
       law: '9.2.7',
     },
   ],
+  dealtBeside: { card: (id) => id, name: (id) => CHARACTERS[id as keyof typeof CHARACTERS]?.name ?? id },
   setup: {
     'vagabond.character': 'You use items for almost everything you do, and find or craft more as you play.',
     'vagabond.forest':

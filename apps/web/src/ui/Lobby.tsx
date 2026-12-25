@@ -7,6 +7,7 @@ import {
   OFFERED_FACTIONS,
   reachCheck,
   reachOf,
+  whyNoDraft,
 } from '@root/engine';
 import type { RoomState } from '@root/protocol';
 import { type SubmitEvent, useState } from 'react';
@@ -146,11 +147,9 @@ function JoinForm({ code }: { code: string }) {
 
 function Players({ room }: { room: RoomState }) {
   const { status, busy } = useRoom();
+  const isOpen = room.status === 'lobby' && !room.readOnly;
   const canRemove = (p: RoomState['players'][number]) =>
-    room.you !== null &&
-    room.status === 'lobby' &&
-    !room.readOnly &&
-    (p.id === room.you || p.computer || !p.connected);
+    room.you !== null && isOpen && (p.id === room.you || p.computer || !p.connected);
   // So that the button to start stays in sight.
   const isLong = room.players.length > 4;
   return (
@@ -175,7 +174,11 @@ function Players({ room }: { room: RoomState }) {
                 </strong>
                 <br />
                 <span className={`text-muted ${isLong ? 'text-xs' : 'text-sm'}`}>
-                  {p.faction ? factionUi(p.faction).name : 'No faction yet'}
+                  {p.faction
+                    ? factionUi(p.faction).name
+                    : room.advanced?.from
+                      ? 'Drafts a faction'
+                      : 'No faction yet'}
                 </span>
               </span>
             </span>
@@ -196,6 +199,17 @@ function Players({ room }: { room: RoomState }) {
           </li>
         ))}
       </ul>
+      {/* Otherwise there is a button on each faction. */}
+      {room.you !== null && isOpen && room.advanced?.from && room.players.length < SEATS && (
+        <button
+          type="button"
+          className="btn justify-self-start"
+          disabled={busy || status !== 'live'}
+          onClick={() => send({ type: 'addComputer', faction: null })}
+        >
+          Add a bot
+        </button>
+      )}
     </section>
   );
 }
@@ -217,7 +231,7 @@ function Factions({ room }: { room: RoomState }) {
     >
       <div className="flex items-center justify-between gap-3">
         <h2 id="factions" className="font-heading text-2xl leading-none text-on-wood">
-          {me && !me.faction ? 'Choose your faction' : 'Factions'}
+          {me && !me.faction && !room.advanced?.from ? 'Choose your faction' : 'Factions'}
         </h2>
         <HowToPlayButton />
       </div>
@@ -230,6 +244,7 @@ function Factions({ room }: { room: RoomState }) {
           const taken = (players: RoomState['players']) => players.flatMap((p) => p.faction ?? []);
           // Whoever plays the one may change to the other.
           const clash = owner ? null : clashIn([...taken(room.players.filter((p) => p !== me)), id]);
+          const pool = room.advanced?.from;
           const clashesWithBot = clashIn([...taken(room.players), id]) !== null;
           return (
             <li
@@ -259,6 +274,9 @@ function Factions({ room }: { room: RoomState }) {
                       {isMine ? 'You play this' : `${owner.name} plays this`}
                     </p>
                   )}
+                  {pool && !pool.includes(id) && (
+                    <p className="flex-1 text-sm font-medium">Not in the draft</p>
+                  )}
                   {clash && (
                     <p className="flex-1 text-sm leading-snug font-medium">
                       Not in the same game as the{' '}
@@ -266,7 +284,7 @@ function Factions({ room }: { room: RoomState }) {
                       <LawRef rule={clash.law} />
                     </p>
                   )}
-                  {me && !owner && !clashesWithBot && room.players.length < SEATS && (
+                  {me && !pool && !owner && !clashesWithBot && room.players.length < SEATS && (
                     <button
                       type="button"
                       className="btn"
@@ -288,7 +306,7 @@ function Factions({ room }: { room: RoomState }) {
                       Swap
                     </button>
                   )}
-                  {me && (isMine || !(owner || clash)) && (
+                  {me && !pool && (isMine || !(owner || clash)) && (
                     <button
                       type="button"
                       className={`btn ${isMine ? '' : 'btn-main'}`}
@@ -309,15 +327,24 @@ function Factions({ room }: { room: RoomState }) {
   );
 }
 
+const NO_DRAFT = {
+  clash: "Two of the factions that can be dealt can't be in the same game. Take one of them out.",
+  'too-few': 'Too few factions can be dealt for this many players. Put more of them in.',
+  'no-militants': 'Put a militant faction in, one with a sword on its card.',
+};
+
 function Start({ room }: { room: RoomState }) {
   const { status, busy } = useRoom();
-  const undecided = room.players.filter((p) => !p.faction);
+  const pool = room.advanced?.from;
+  const undecided = pool ? [] : room.players.filter((p) => !p.faction);
   const chosen = room.players.flatMap((p) => p.faction ?? []);
   const isFull = room.players.length >= MIN_PLAYERS && undecided.length === 0;
-  const crowd = crowdIn(chosen);
-  const isReady = isFull && !crowd;
-  const text =
-    room.players.length < MIN_PLAYERS
+  const crowd = room.advanced ? null : crowdIn(chosen);
+  const noDraft = isFull && pool ? whyNoDraft(pool, room.players.length, room.hirelings) : null;
+  const isReady = isFull && !crowd && !noDraft;
+  const text = noDraft
+    ? NO_DRAFT[noDraft]
+    : room.players.length < MIN_PLAYERS
       ? 'You need someone to play against. Share the link, or let a bot play a faction.'
       : undecided.length > 0
         ? `Waiting for ${list(undecided.map((p) => p.name))} to choose a faction.`
@@ -327,7 +354,7 @@ function Start({ room }: { room: RoomState }) {
   return (
     <section className="order-2 grid gap-1.5">
       {crowd && <CrowdedCorners factions={crowd} />}
-      {isReady && <ReachWarning factions={chosen} />}
+      {isReady && !pool && <ReachWarning factions={chosen} />}
       <button
         type="button"
         className="btn btn-main min-h-12! text-base shadow-lg"
