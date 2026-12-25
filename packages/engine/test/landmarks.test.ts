@@ -450,6 +450,9 @@ describe('Rabbittown', () => {
     expect(s.options().filter((o) => o.startsWith('use:rabbittown'))).toEqual([
       'use:rabbittown:ambush-rabbit-1',
     ]);
+    expect(s.decision().options.find((o) => o.id === 'use:rabbittown:ambush-rabbit-1')?.label).toMatch(
+      /^Rabbittown: spend Ambush.* to place 2 warriors and battle$/,
+    );
     s.answer('use:rabbittown:ambush-rabbit-1');
     expect(warriorsAt(s.g, 'c4', 0)).toBe(2);
     expect(s.asked).toEqual(['0 landmark.rabbittown']);

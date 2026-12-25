@@ -122,6 +122,8 @@ const fits = (o: Option, picks: Picks) =>
   FACETS.every((f) => picks[f] === undefined || picks[f] === facetOf(o, f));
 const narrow = (options: Option[], steps: Picks[]) =>
   options.filter((o) => steps.every((picks) => fits(o, picks)));
+/** What the choices so far leave. */
+export const optionsLeft = (d: Decision, draft: Draft) => narrow(d.options, draft.steps);
 const known = (steps: Picks[]): Picks => Object.assign({}, ...steps);
 
 function choicesFor(options: Option[], facet: Facet): Choice[] {
@@ -532,6 +534,9 @@ function notesOn(options: readonly Option[]): Marks['notes'] {
   );
 }
 
+/** What one of the things that can be done there would bring, before it is clear which. */
+const notesAt = (options: readonly Option[]) => notesOn(options.filter((o) => o.note));
+
 type SpreadStage = Extract<Stage, { at: 'spread' }>;
 /** Another one instead, if there is only one to choose. */
 const isExchange = ({ param }: SpreadStage, { value }: Spread) => totalOf(param) === 1 && value === 0;
@@ -571,7 +576,11 @@ export function marksFor(d: Decision, draft: Draft): Marks {
       const [from, to] = [only?.from, only?.to].map((p) => p && thingOf(p));
       return only
         ? { ...noMarks, legal: real([card, ...[from, to].filter(isPlace)]) }
-        : { ...noMarks, legal: real(beginnings(d)) };
+        : {
+            ...noMarks,
+            legal: real(beginnings(d)),
+            notes: d.as === undefined ? noMarks.notes : notesAt(d.options),
+          };
     }
     case 'look': {
       const next = d.options.flatMap((o) =>

@@ -4,7 +4,16 @@ import { type CSSProperties, type ReactNode, useEffect, useMemo, useRef, useStat
 import { factionUi } from '../factions/index.ts';
 import { showAllChoices, useAllChoices } from '../lib/allChoices.ts';
 import { latestBattle } from '../lib/battle.ts';
-import { marksFor, mentions, noMarks, playersAsked, stageOf, type Thing } from '../lib/choose.ts';
+import { lawOfUse } from '../lib/choiceText.ts';
+import {
+  marksFor,
+  mentions,
+  noMarks,
+  optionsLeft,
+  playersAsked,
+  stageOf,
+  type Thing,
+} from '../lib/choose.ts';
 import { closeDetail, closeDetails, toggleDetail, useDetails } from '../lib/details.ts';
 import { goalOf } from '../lib/goal.ts';
 import { actingHireling } from '../lib/hirelings.ts';
@@ -162,6 +171,7 @@ export function Table({ room, view: current }: { room: RoomState; view: PlayerVi
   const isChoosing = isBegun || (decision?.id === draft.decisionId && draft.look !== null);
   const whereTo = useWhereTo();
   const asking = whereTo ?? (isBegun && title(stageOf(decision, draft), names, askedAs(decision, names)));
+  const law = isBegun ? lawOfUse(optionsLeft(decision, draft)) : null;
   // Before anything is begun, whatever could be part of a choice. After that, or if the only choice is which ones, what fits.
   const isUseful = (thing: Thing) =>
     isBegun || marks.amounts.size > 0
@@ -340,7 +350,7 @@ export function Table({ room, view: current }: { room: RoomState; view: PlayerVi
           <ReplayBar {...{ past, played, names, settingUp, now }} />
         ) : (
           <Banner
-            headline={asking ? { ...now, detail: asking } : now}
+            headline={asking ? { ...now, detail: asking, lawRef: law ?? now.lawRef } : now}
             turn={settingUp ? null : view.turn}
             hireling={isOver ? undefined : actingHireling(view)?.id}
             who={(!settingUp && !isOver && view.seats.find((s) => s.seat === view.turn.seat)) || null}

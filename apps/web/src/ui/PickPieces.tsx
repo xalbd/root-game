@@ -8,7 +8,7 @@ import { gesture } from '../lib/store.ts';
 import { useAsked } from './board/useAsked.ts';
 import type { Layout, Point } from './boardGeometry.ts';
 import { forestTokenSpots, SLOT, slotSpots, TOKEN, tokenSpots } from './boardGeometry.ts';
-import { grouped } from './Clearing.tsx';
+import { CrowdCounts, grouped } from './Clearing.tsx';
 import { ForestLetter } from './Forest.tsx';
 
 type Piece = { subject: Extract<Subject, { type: 'piece' }>; thing: Thing; spot: Point; size: number };
@@ -29,7 +29,7 @@ export function PickPieces({ view, names, layout, forests }: Props) {
   if (stage?.at === 'spread') {
     const { from } = stage.option;
     if (from?.at !== 'clearing' || !stage.spread.every((s) => s.subject?.type === 'piece')) return null;
-    return piecesIn(from).map((piece, i) => {
+    const rings = piecesIn(from).map((piece, i) => {
       const entry = stage.spread.find((s) => s.thing === piece.thing);
       if (!entry) return null;
       const { value, max, key } = entry;
@@ -47,6 +47,12 @@ export function PickPieces({ view, names, layout, forests }: Props) {
         </Ring>
       );
     });
+    return (
+      <>
+        {rings}
+        {numbersIn(from)}
+      </>
+    );
   }
   if (stage?.at !== 'choose' || (stage.facet !== 'subject' && stage.facet !== 'from')) return null;
   const options = stage.choices.flatMap((c) => c.options);
@@ -75,10 +81,22 @@ export function PickPieces({ view, names, layout, forests }: Props) {
         />
       );
     }),
-    // The ring would hide it.
+    // The ring would hide them.
     place.at === 'forest' && letterOf(place.forest),
+    numbersIn(place),
   ]);
 
+  function numbersIn(place: Location) {
+    const clearing = place.at === 'clearing' && view.clearings.find((c) => c.id === place.clearing);
+    if (!clearing) return null;
+    const { x, y } = layout.at(clearing.id);
+    return (
+      // biome-ignore lint/a11y/noAriaHiddenOnFocusable: nothing in it can have the focus, and the clearing's name says it
+      <g key={`numbers ${clearing.id}`} transform={`translate(${x} ${y})`} aria-hidden="true">
+        <CrowdCounts {...{ view, clearing }} />
+      </g>
+    );
+  }
   function letterOf(id: string) {
     const forest = forests.find((f) => f.id === id);
     if (!forest) return null;

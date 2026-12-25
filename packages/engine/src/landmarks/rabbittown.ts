@@ -1,3 +1,4 @@
+import { getCard } from '../content/index.ts';
 import type { Option } from '../core/decisions.ts';
 import type { FrameHandler, Game, LandmarkModule } from '../core/module.ts';
 import type { ClearingId, Seat } from '../core/types.ts';
@@ -64,24 +65,24 @@ export const rabbittown: LandmarkModule = {
         // Without warriors to place there is still the battle.
         if (count === 0 && battleOptions(g, seat, (x) => x === at).length === 0) return [];
         const isEmpty = !partiesOf(g).some((x) => isEnemy(g, seat, x) && isPresent(g, at, x));
-        const label =
+        const what =
           count === 0
-            ? 'battle there'
-            : `place ${count === 1 ? '1 warrior' : `${count} warriors`} there${isEmpty ? '' : ' and battle'}`;
-
-        return handOf(g, seat)
-          .filter((card) => matchesSuit(g, card, 'rabbit'))
-          .map(
-            (card): Option => ({
-              id: card,
-              action: 'muster',
-              label,
-              subject: { type: 'card', card },
-              from: { at: 'hand', seat },
-              to: inClearing(at),
-              ...consequence(helperNote(g, seat, card, ['rabbit'])),
-            }),
-          );
+            ? 'battle'
+            : `place ${count === 1 ? '1 warrior' : `${count} warriors`}${isEmpty ? '' : ' and battle'}`;
+        const cards = handOf(g, seat).filter((card) => matchesSuit(g, card, 'rabbit'));
+        const [only, another] = cards;
+        const label = `spend ${only && !another ? getCard(only).name : 'a card'} to ${what}`;
+        return cards.map(
+          (card): Option => ({
+            id: card,
+            action: 'muster',
+            label,
+            subject: { type: 'card', card },
+            from: { at: 'hand', seat },
+            to: inClearing(at),
+            ...consequence(helperNote(g, seat, card, ['rabbit'])),
+          }),
+        );
       },
       use(c, { seat }, o) {
         const at = landmarkAt(c, ID) as ClearingId;

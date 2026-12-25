@@ -178,7 +178,7 @@ Where the Law leaves room, this is what the app does. Change one if you play it 
 | Advanced setup, homelands (19.8.3) | Where the distance on the card can't be kept, only places as far away as possible are offered. If nowhere has room for all pieces, as many as fit are placed (1.5.4). The Marquise's three homelands hang together, chosen one at a time |
 | Advanced setup, the draft (19.8.1, 19.8.2) | Two players draft militant factions only. The Vagabond and the Knaves are never both in the pool. Factions of the hirelings in play are left out |
 | Advanced setup without the draft | The factions chosen in the lobby set up by the same cards and in the same order, the last player first. The Vagabond and the Knaves choose among all characters and Captains |
-| Hirelings, colours | They have the colour of the faction they come from, which is never in the same game (19.6.5) |
+| Hirelings, colours | They have the colour of the faction they come from, which is never in the same game (19.6.5). The Prosperous Farmers have that of straw, because yellow is the Lizard Cult's |
 | Last Dynasty and others that must act | What can't be done by the rules, such as a move without rule, is left out (1.5.5) |
 | Riverfolk Flotilla | "May draw a card" is always done. On a map where no clearing at a river is on the edge, it starts in any clearing at a river |
 | Popular Band | Whoever moved a piece into its clearing in this turn moves none out of it, whichever piece it was |

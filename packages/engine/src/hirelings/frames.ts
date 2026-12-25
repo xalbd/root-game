@@ -1,10 +1,8 @@
-import { getHireling } from '../content/hirelings.ts';
 import type { Option } from '../core/decisions.ts';
 import type { Ctx, FrameHandler, Handlers } from '../core/module.ts';
 import type { ClearingId, Seat } from '../core/types.ts';
 import { battleOptions, moveOptions, takeBattle, takeMove } from '../rules/actions.ts';
-import { placeAmong } from '../rules/hirelings.ts';
-import { seatOf } from '../rules/hooks.ts';
+import { hirelingName as nameOf, placeAmong } from '../rules/hirelings.ts';
 import { placePieces } from '../rules/pieces.ts';
 import { canPlace, inSupply } from '../rules/queries.ts';
 import { dataOf } from './base.ts';
@@ -13,8 +11,6 @@ import { dataOf } from './base.ts';
 
 const LAW = '22.2';
 const DONE = (label: string): Option => ({ id: 'done', action: 'done', label });
-
-const nameOf = (c: Ctx, seat: Seat) => getHireling(seatOf(c, seat).faction).name;
 
 type Battles = {
   seat: Seat;

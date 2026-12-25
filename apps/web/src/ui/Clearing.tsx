@@ -79,6 +79,48 @@ interface Props {
   onChoose: () => void;
 }
 
+/** Who stands here, and where and how each of them does. */
+function armiesIn(view: PlayerView, clearing: ClearingView) {
+  const armies = lineUp(view, clearing);
+  const standing = standingIn(view, clearing);
+  const apart = besideFirst(standing, armies);
+  const ranks = ranksOf(standing, armies);
+  const armyOf = (seat: Seat) => {
+    const names = championsIn(view, seat, { at: 'clearing', clearing: clearing.id });
+    const { x, y } = spotFor(seat, armies);
+    const lean = crowdLean(x);
+    return {
+      x,
+      y,
+      lean,
+      n: (clearing.warriors[seat] ?? 0) - names.length,
+      stand: standOf(names, lean, apart.get(seat), ranks.get(seat)),
+    };
+  };
+  return { armies, armyOf };
+}
+
+/** The numbers on the crowds. */
+export function CrowdCounts({ view, clearing }: { view: PlayerView; clearing: ClearingView }) {
+  const { armies, armyOf } = armiesIn(view, clearing);
+  return armies.map((seat) => {
+    const { x, y, n, stand } = armyOf(seat);
+    return (
+      n > 1 &&
+      stand.number !== null && (
+        <g key={seat} pointerEvents="none" transform={`translate(${x + stand.number} ${y})`}>
+          <CrowdCount
+            {...{ seat, champions: stand.champions }}
+            size={FIGURE}
+            at={clearingThing(clearing.id)}
+            count={n}
+          />
+        </g>
+      )
+    );
+  });
+}
+
 const [LEFT, TOP] = [-CLEARING.width / 2, -CLEARING.height / 2];
 
 export function Clearing({
@@ -100,23 +142,8 @@ export function Clearing({
   const thing = clearingThing(clearing.id);
   const drop = useDrop(thing);
   const dropping = drop['data-dropping'];
-  const armies = lineUp(view, clearing);
   const here = { at: 'clearing', clearing: clearing.id } as const;
-  const standing = standingIn(view, clearing);
-  const apart = besideFirst(standing, armies);
-  const ranks = ranksOf(standing, armies);
-  const armyOf = (seat: Seat) => {
-    const names = championsIn(view, seat, here);
-    const { x, y } = spotFor(seat, armies);
-    const lean = crowdLean(x);
-    return {
-      x,
-      y,
-      lean,
-      n: (clearing.warriors[seat] ?? 0) - names.length,
-      stand: standOf(names, lean, apart.get(seat), ranks.get(seat)),
-    };
-  };
+  const { armies, armyOf } = armiesIn(view, clearing);
   const pawns = pawnsAt(view, clearing.id);
   const isScorched = isScorchedIn(view, clearing.id);
   const present = seatsOf(view).flatMap((seat) => {
@@ -218,17 +245,7 @@ export function Clearing({
       })}
       <Tokens clearing={clearing} view={view} />
       {/* Over the tokens, so that no number is ever hidden. */}
-      {armies.map((seat) => {
-        const { x, y, n, stand } = armyOf(seat);
-        return (
-          n > 1 &&
-          stand.number !== null && (
-            <g key={seat} pointerEvents="none" transform={`translate(${x + stand.number} ${y})`}>
-              <CrowdCount {...{ seat, champions: stand.champions }} size={FIGURE} at={thing} count={n} />
-            </g>
-          )
-        );
-      })}
+      <CrowdCounts {...{ view, clearing }} />
       <FoeBadges {...{ clearing, armies, pawns }} tree={treetopIn(view, clearing.id)} />
       {aside && !dropping && (
         <Ground id={clearing.id} grow={3} fill="#141a14" opacity={0.35} pointerEvents="none" />

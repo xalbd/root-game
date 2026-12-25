@@ -27,7 +27,8 @@ const ONE = { warrior: 1 };
 /** The paths with a bandit, as the ids of their clearings with a dash. */
 type Own = { paths: string[] };
 export type BanditsSummary = Own;
-export type BanditsEvent = { type: 'lurks' | 'leaves'; path: string };
+export type BanditsEvent =
+  { type: 'lurks' | 'leaves'; path: string } | { type: 'robs'; path: string; from: Seat };
 const pathsOf = (g: Game, seat: Seat) => (seatOf(g, seat).own as Own).paths;
 const tell = (c: Ctx, seat: Seat, event: BanditsEvent) => c.emit({ type: 'faction', seat, event });
 
@@ -82,11 +83,12 @@ const placing: FrameHandler = {
   },
 };
 
-const isRobbed = (g: Game, seat: Seat, m: Parameters<typeof pathOf>[1]) => {
+const robbedOn = (g: Game, seat: Seat, m: Parameters<typeof pathOf>[1]): string | null => {
   const path = pathOf(g, m);
-  return path !== null && pathsOf(g, seat).includes(path);
+  return path !== null && pathsOf(g, seat).includes(path) ? path : null;
 };
-type Robbed = { seat: Seat; at: ClearingId; pieces: MovedGroup[] };
+/** `seat` moved past a bandit of `bandits`. */
+type Robbed = { seat: Seat; at: ClearingId; pieces: MovedGroup[]; bandits: Seat; path: string };
 /** What whoever moved can give up: one of the pieces, or an item of a pawn that has some. */
 function losses(g: Game, { at, pieces }: Robbed): Option[] {
   return pieces.flatMap(({ seat, kind, name = kind }): Option[] => {
@@ -121,6 +123,7 @@ const robbery: FrameHandler = {
     const options = losses(c, data);
     const [only] = options;
     if (!only) return c.pop();
+    tell(c, data.bandits, { type: 'robs', path: data.path, from: data.seat });
     if (options.length === 1) return give(c, data, only);
     c.ask({
       seat: data.seat,
@@ -155,6 +158,7 @@ export const bandits = hireling({
   evolve(own, e: FactionEvent) {
     const state = own as Own;
     const { type, path } = e as BanditsEvent;
+    if (type === 'robs') return;
     state.paths = [...state.paths.filter((x) => x !== path), ...(type === 'lurks' ? [path] : [])];
   },
   redact: (e) => e,
@@ -186,22 +190,30 @@ export const bandits = hireling({
     },
   },
   hooks: {
-    onMoved: (g, { seat }, m) =>
-      m.to.at === 'clearing' && isEnemy(g, seat, m.actor) && isRobbed(g, seat, m)
+    onMoved(g, { seat }, m) {
+      const path = robbedOn(g, seat, m);
+      return m.to.at === 'clearing' && isEnemy(g, seat, m.actor) && path !== null
         ? [
             {
               because: m.actor,
               kind: 'bandits.rob',
               step: 'lose',
-              data: { seat: m.actor, at: m.to.clearing, pieces: m.pieces } satisfies Robbed,
+              data: {
+                seat: m.actor,
+                at: m.to.clearing,
+                pieces: m.pieces,
+                bandits: seat,
+                path,
+              } satisfies Robbed,
               label: 'The Highway Bandits rob whoever moved',
             },
           ]
-        : [],
+        : [];
+    },
     foretells(g, { seat }, who, { subject, from, to, ferry }) {
       if ((subject?.type !== 'warrior' && subject?.type !== 'pawn') || !isEnemy(g, seat, who)) return null;
       if (from?.at !== 'clearing' || to?.at !== 'clearing') return null;
-      if (!isRobbed(g, seat, { from, to, ...(ferry && { ferry }) })) return null;
+      if (robbedOn(g, seat, { from, to, ...(ferry && { ferry }) }) === null) return null;
       const isRich = subject.type === 'pawn' && factionOf(g, subject.seat).keepsItems;
       if (subject.type === 'pawn' && !isRich) return null;
       return `There is a bandit on this path, so ${isRich ? 'one of your items is damaged' : 'one of the pieces that move is removed'}.`;
@@ -212,7 +224,7 @@ export const bandits = hireling({
       onMoved: (g, self, m) =>
         m.to.at === 'clearing' &&
         m.actor === self.seat &&
-        isRobbed(g, ownSeat(self), m) &&
+        robbedOn(g, ownSeat(self), m) !== null &&
         inSupply(g, self.seat, 'warrior') > 0
           ? [
               {
@@ -276,11 +288,11 @@ export const gangs = hireling({
               ? placesWith(g, seat).filter((at) => canPlace(g, self.seat, 'warrior', at))
               : [];
           return [
-            ...(near.length > 0 ? [start('join', 'place a warrior of yours at each')] : []),
+            ...(near.length > 0 ? [start('join', 'place a warrior of yours at each Bandit')] : []),
             ...roomFor(g, seat).map((at) => ({
               id: `gather:${at}`,
               action: 'gather',
-              label: 'place a Bandit warrior',
+              label: 'place one more Bandit',
               subject: { type: 'warrior' as const, seat },
               from: { at: 'supply' as const, seat },
               to: inClearing(at),
