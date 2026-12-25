@@ -83,7 +83,7 @@ export const hundreds: FactionUi = {
   basics: [
     {
       title: 'Points',
-      text: 'Every Evening they score for the clearings they rule that have a piece of theirs and none of an enemy: 1 point for one, up to 4 for six. Any piece of yours there prevents it.',
+      text: 'Every Evening you score for the clearings you rule that have a piece of yours and none of an enemy: 1 point for one, up to 4 for six.',
       law: '14.6.2',
     },
     {

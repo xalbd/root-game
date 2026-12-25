@@ -2,6 +2,7 @@ import { evictDurableObject, runInDurableObject } from 'cloudflare:test';
 import { env } from 'cloudflare:workers';
 import { ROOM_CODE_ALPHABET } from '@root/protocol';
 import { expect, test, vi } from 'vitest';
+import worker from '../src/index.ts';
 import { createRoom, get, joinRoom, post, slowHashing, startGame, stubOf, Tab } from './helpers.ts';
 
 const missing = 'BBBBBB';
@@ -388,4 +389,27 @@ test('without the draft again, bots have factions, and people choose', async () 
   await ann.state((s) => s.advanced === undefined);
   ann.send({ type: 'addComputer', faction: null });
   expect(await ann.error()).toMatchObject({ detail: 'no-such-faction' });
+});
+
+test('a room is made elsewhere if the first one cannot be reached', async () => {
+  let tries = 0;
+  const reach = (failures: number) => ({
+    CREATE_LIMIT: { limit: async () => ({ success: true }) },
+    ROOMS: {
+      getByName: () => ({
+        create: async () => {
+          if (tries++ < failures) throw new Error('out of reach');
+          return true;
+        },
+      }),
+    },
+  });
+  const ask = (failures: number) =>
+    worker.fetch(
+      new Request('https://root.test/api/rooms', { method: 'POST' }) as never,
+      reach(failures) as unknown as Env,
+    );
+  expect((await ask(1)).status).toBe(201);
+  tries = 0;
+  expect((await ask(99)).status).toBe(500);
 });

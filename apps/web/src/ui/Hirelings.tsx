@@ -1,4 +1,4 @@
-import { type CardId, getHireling, type HirelingView, type PlayerView } from '@root/engine';
+import { type CardId, getHireling, type HirelingView, type PlayerView, type Seat } from '@root/engine';
 import { hirelingCard } from '../lib/art.ts';
 import { actingHireling, controlText, hiresText, isUseOf } from '../lib/hirelings.ts';
 import type { Names } from '../lib/names.ts';
@@ -19,7 +19,10 @@ interface Props {
 export function Hirelings({ view, names, onCard }: Props) {
   const { hirelings = [], hiring } = view;
   if (hirelings.length === 0) return null;
-  const soon = view.seats.filter(({ seat }) => (hiring?.earned[seat] ?? 0) > 0);
+  // Whoever is choosing one now needs no reminder.
+  const isChoosing = (seat: Seat) =>
+    view.waitingOn.some((w) => w.seat === seat && w.kind === 'hirelings.take');
+  const soon = view.seats.filter(({ seat }) => (hiring?.earned[seat] ?? 0) > 0 && !isChoosing(seat));
   return (
     <section
       aria-label="Hirelings"
@@ -120,10 +123,11 @@ function Hireling({ hireling: h, view, names, onCard }: Props & { hireling: Hire
   );
 }
 
-/** Control markers, of which one goes at the end of each turn. */
+/** Control markers, of which one goes at the end of each turn. More than three would push the name aside. */
 const Markers = ({ n }: { n: number }) => (
   <span aria-hidden="true" className="ml-auto flex shrink-0 gap-px">
-    {Array.from({ length: n }, (_, i) => (
+    {n > 3 && <b className="mr-0.5">{n}</b>}
+    {Array.from({ length: n > 3 ? 1 : n }, (_, i) => (
       <svg
         // biome-ignore lint/suspicious/noArrayIndexKey: markers are all alike
         key={i}

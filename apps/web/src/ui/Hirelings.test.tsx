@@ -29,6 +29,23 @@ test('Law 22.1: who has which hireling and for how long, and who is about to hir
   expect(screen.getByText(`${names.seat(1)} will hire 2 hirelings at the end of their turn.`)).toBeTruthy();
 });
 
+test('whoever is choosing one needs no reminder, and many markers become a number', () => {
+  const table = { ...STANDARD, hirelings: ['patrol', 'flotilla', 'spies'] };
+  const game = startSession(setUp(['eyrie', 'alliance'], [1, 2, 3, 4], table));
+  const { state } = game;
+  const [mine] = state.hirelings ?? [];
+  if (!mine || !state.hiring) throw new Error('no hirelings');
+  Object.assign(mine, { controller: 0, left: 4 });
+  state.hiring.earned = { 0: 1 };
+  const view = viewFor(state, 0);
+  view.waitingOn = [{ seat: 0, kind: 'hirelings.take', lawRef: '22.1.1' }];
+  render(<Hirelings view={view} names={namesFor(game)} onCard={() => {}} />);
+  expect(screen.queryByText(/will hire/)).toBeNull();
+  const [first] = screen.getAllByRole('button');
+  expect(first?.querySelectorAll('path[fill="#4c4a24"]')).toHaveLength(1);
+  expect(first?.querySelector('b')?.textContent).toBe('4');
+});
+
 test('everyone sees which one acts now', () => {
   const table = { ...STANDARD, hirelings: ['patrol', 'flotilla', 'spies'] };
   const game = startSession(setUp(['eyrie', 'alliance'], [1, 2, 3, 4], table));
