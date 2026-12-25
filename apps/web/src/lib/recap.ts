@@ -6,6 +6,8 @@ import { count, itemsInText, join, type Names, warriors } from './names.ts';
 
 /* What the others did since your last turn, short enough to read in one look. The log has the details. */
 
+type RemovedGroup = Extract<PublicEvent, { type: 'piecesRemoved' }>['pieces'][number];
+
 /** `places` are the clearings that the text names. */
 export interface Told {
   text: string;
@@ -104,6 +106,7 @@ export function recapFor(log: PublicLogEntry[], you: Seat, seats: Seat[], names:
     toYou: [
       ...lossesOf(events, you, names),
       ...attacksOn(others, names),
+      ...removalsOf(events, you, names),
       ...others.flatMap(({ seat, deeds }) =>
         deeds.toYou.map(({ text, places }) => ({
           text: `${names.seat(seat)} ${text.charAt(0).toLowerCase()}${text.slice(1)}.`,
@@ -142,26 +145,60 @@ function lossesOf(events: PublicEvent[], you: Seat, names: Names): Told[] {
     0,
   );
   const items = damaged > 0 ? [{ text: `${count(damaged, 'item')} of yours got damaged.`, places: [] }] : [];
-  const lost = events
-    .flatMap((e) => (e.type === 'piecesRemoved' && e.cause !== 'cost' ? e.pieces : []))
-    .filter((p) => p.seat === you);
-  if (lost.length === 0) return items;
-  const all = unique(lost.map((p) => p.at));
-  const [first] = lost;
-  // "3 sympathy tokens in Fox 1, Fox 8, and Mouse 5"
-  if (first && all.length > 1 && all.length === lost.length)
-    if (lost.every((p) => p.count === 1 && p.name === first.name)) {
-      const what = names.pieces({ ...first, count: lost.length });
-      return [{ text: `You lost ${what} in ${join(all.map(names.shortClearing))}.`, places: all }, ...items];
+  const lost = events.flatMap((e) =>
+    e.type === 'piecesRemoved' && e.cause !== 'cost'
+      ? e.pieces.filter((p) => p.seat === you && (e.cause === 'battle' || p.by === you))
+      : [],
+  );
+  return lost.length === 0
+    ? items
+    : [{ text: `You lost ${piecesText(lost, names)}.`, places: unique(lost.map((p) => p.at)) }, ...items];
+}
+
+/** What the others removed outside of battles: "Fay's Favor of the Mice (Mouse) cost you 3 warriors in Mouse 5." */
+function removalsOf(events: PublicEvent[], you: Seat, names: Names): Told[] {
+  // An effect that happens at once follows its card.
+  let crafted: { seat: Seat; card: string } | null = null;
+  const removed: { by: string; pieces: RemovedGroup[] }[] = [];
+  for (const e of events) {
+    if (e.type === 'cardCrafted') crafted = e;
+    else if (e.type === 'turnStarted' || e.type === 'battleStarted') crafted = null;
+    if (e.type !== 'piecesRemoved' || e.cause !== 'effect') continue;
+    const source = crafted;
+    crafted = null;
+    const mine = e.pieces.filter((p) => p.seat === you && p.by !== you);
+    for (const [by, pieces] of Map.groupBy(mine, (p) => p.by)) {
+      const did =
+        source?.seat === by ? `'s ${names.card(source.card)} cost you` : ' removed pieces of yours:';
+      removed.push({ by: `${names.seat(by)}${did}`, pieces });
     }
-  const places = [...Map.groupBy(lost, (p) => p.at)].map(([at, here]) => {
-    const kinds = [...Map.groupBy(here, (p) => p.name).values()].map((same) => {
-      const [first] = same as [(typeof same)[number]];
-      return names.pieces({ ...first, count: same.reduce((n, p) => n + p.count, 0) });
-    });
-    return `${join(kinds)} in ${names.shortClearing(at)}`;
+  }
+  return [...Map.groupBy(removed, (r) => r.by)].map(([by, all]) => {
+    const pieces = all.flatMap((r) => r.pieces);
+    return {
+      text: `${by} ${piecesText(pieces, names)}.`,
+      places: unique(pieces.map((p) => p.at)),
+    };
   });
-  return [{ text: `You lost ${join(places)}.`, places: all }, ...items];
+}
+
+/** By kind, because the map shows how many there were in each place: "a sawmill in Fox 1 and 4 warriors in Fox 1 and Mouse 5" */
+function piecesText(pieces: RemovedGroup[], names: Names): string {
+  const kinds = [...Map.groupBy(pieces, (p) => p.name).values()]
+    .map((same) => {
+      const [first] = same as [RemovedGroup];
+      const places = unique(same.map((p) => p.at));
+      return {
+        ...first,
+        count: same.reduce((n, p) => n + p.count, 0),
+        where: join(places.map(names.shortClearing)),
+      };
+    })
+    .sort((a, b) => Number(a.kind === 'warrior') - Number(b.kind === 'warrior'));
+  const parts = [...Map.groupBy(kinds, (k) => k.where)].map(
+    ([where, same]) => `${join(same.map(names.pieces))} in ${where}`,
+  );
+  return parts.length === 2 && !parts[0]?.includes(' and ') ? parts.join(' and ') : joinParts(parts);
 }
 
 /** `attacks` are the clearings where they attacked you. */
@@ -181,12 +218,19 @@ function deedsOf(events: PublicEvent[], seat: Seat, you: Seat, names: Names): De
     if (notable) tell(notable);
   }
 
+  const attacked: Told[] = [];
   const battles = events.flatMap((e) => (e.type === 'battleStarted' && e.attacker === seat ? [e] : []));
   for (const [defender, fought] of Map.groupBy(battles, (b) => b.defender)) {
-    const places = fought.map((b) => b.at);
-    if (defender === you) deeds.attacks = unique(places);
-    else tell(`Attacked ${names.seat(defender)} in`, places);
+    const places = unique(fought.map((b) => b.at));
+    if (defender === you) deeds.attacks = places;
+    else
+      attacked.push({ text: `${names.seat(defender)} in ${join(places.map(names.shortClearing))}`, places });
   }
+  if (attacked.length > 0)
+    deeds.rest.push({
+      text: `Attacked ${joinParts(attacked.map((a) => a.text))}`,
+      places: unique(attacked.flatMap((a) => a.places)),
+    });
 
   const placed = events.flatMap((e) => (e.type === 'piecesPlaced' && e.seat === seat ? [e] : []));
   // Buildings before wood and the like.

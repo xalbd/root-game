@@ -241,3 +241,58 @@ test('several attacks and losses of one kind take a line each', () => {
     `${names.seat(1)} attacked you in ${a} and ${b}, and ${names.seat(2)} in ${c}.`,
   ]);
 });
+
+test('what a card or an effect removed names it, and the losses go by kind', () => {
+  const names = namesFor(newGame(3));
+  const piece = (name: string, at: string, count = 1, by = 1) => ({
+    seat: 0,
+    kind: name === 'warrior' ? ('warrior' as const) : ('building' as const),
+    name,
+    count,
+    at,
+    by,
+  });
+  const removed = (cause: 'battle' | 'effect', ...pieces: ReturnType<typeof piece>[]) => ({
+    type: 'piecesRemoved' as const,
+    cause,
+    pieces,
+  });
+  const card = 'favor-of-the-mice-mouse-1';
+  const events: PublicEvent[] = [
+    { type: 'turnStarted', seat: 1, number: 1 },
+    removed('battle', piece('warrior', 'c1'), piece('garden', 'c5'), piece('warrior', 'c5', 2)),
+    removed('battle', piece('warrior', 'c8')),
+    { type: 'cardCrafted', seat: 1, card },
+    removed('effect', piece('warrior', 'c1', 3), piece('warrior', 'c5')),
+    { type: 'turnStarted', seat: 2, number: 2 },
+    removed('effect', piece('warrior', 'c1', 1, 2)),
+    { type: 'battleStarted', attacker: 2, defender: 1, at: 'c1' },
+    { type: 'battleStarted', attacker: 2, defender: 1, at: 'c5' },
+    { type: 'turnStarted', seat: 0, number: 3 },
+  ];
+  const recap = recapFor([{ type: 'step', version: 1, seat: 2, events }], 0, [0, 1, 2], names);
+  const [a, b, c] = ['c1', 'c5', 'c8'].map(names.shortClearing);
+  expect(recap?.toYou.map((t) => t.text)).toEqual([
+    `You lost a garden in ${b} and 4 warriors in ${a}, ${b}, and ${c}.`,
+    `${names.seat(1)}'s ${names.card(card)} cost you 4 warriors in ${a} and ${b}.`,
+    `${names.seat(2)} removed pieces of yours: 1 warrior in ${a}.`,
+  ]);
+  expect(recap?.others[1]?.did.map((d) => d.text)).toEqual([`Attacked ${names.seat(1)} in ${a} and ${b}`]);
+});
+
+test('attacks on several players stand in one line', () => {
+  const names = namesFor(newGame(3));
+  const fight = (defender: number, at: string) =>
+    ({ type: 'battleStarted', attacker: 1, defender, at }) as PublicEvent;
+  const events: PublicEvent[] = [
+    { type: 'turnStarted', seat: 1, number: 1 },
+    fight(2, 'c1'),
+    fight(3, 'c5'),
+    { type: 'turnStarted', seat: 0, number: 2 },
+  ];
+  const recap = recapFor([{ type: 'step', version: 1, seat: 1, events }], 0, [0, 1], names);
+  const [a, b] = ['c1', 'c5'].map(names.shortClearing);
+  expect(recap?.others[0]?.did).toEqual([
+    { text: `Attacked ${names.seat(2)} in ${a}, and ${names.seat(3)} in ${b}`, places: ['c1', 'c5'] },
+  ]);
+});
