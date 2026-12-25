@@ -1,4 +1,4 @@
-import { MAPS } from '@root/engine';
+import { isInBoxes, MAPS } from '@root/engine';
 import type { RoomState } from '@root/protocol';
 import { MAP_INTROS } from '../lib/maps.ts';
 import { send, useRoom } from '../lib/store.ts';
@@ -31,9 +31,12 @@ function Maps({ room }: { room: RoomState }) {
     <ChoiceSheet id={ID} title="Maps">
       <p className="mt-1 text-sm">
         On every map but Autumn, the suits of the clearings are dealt at random. <LawRef rule="19.1" />
+        {room.boxes &&
+          MAPS.some((map) => !isInBoxes(room.boxes, 'maps', map.id)) &&
+          ' Expansions bring more maps.'}
       </p>
       <ul className="mt-3 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        {MAPS.map((map) => {
+        {MAPS.filter((map) => isInBoxes(room.boxes, 'maps', map.id)).map((map) => {
           const isChosen = map.id === room.map;
           const intro = MAP_INTROS[map.id];
           return (

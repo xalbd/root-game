@@ -1,5 +1,6 @@
+import { isInBoxes } from '../../content/expansions.ts';
 import { quests } from '../../content/quests.ts';
-import type { Ctx, FrameHandler } from '../../core/module.ts';
+import type { Ctx, FrameHandler, Game } from '../../core/module.ts';
 import type { Seat } from '../../core/types.ts';
 import { seatOf } from '../../rules/hooks.ts';
 import { mapOf } from '../../rules/queries.ts';
@@ -7,6 +8,10 @@ import { fillRuins } from '../../rules/ruins.ts';
 import { CHARACTERS, type Character, VAGABONDS } from './board.ts';
 import { DECK, drawQuest, OPEN, OPEN_QUESTS, questsIn } from './quests.ts';
 import { characterOf, record, rivalOf } from './state.ts';
+
+/** Those that this game is played with. */
+export const charactersIn = (g: Game): Character[] =>
+  (Object.keys(CHARACTERS) as Character[]).filter((id) => isInBoxes(g.s.setup.boxes, 'characters', id));
 
 /** Law 9.3. */
 export const setup: FrameHandler = {
@@ -58,13 +63,12 @@ function askForCharacter(c: Ctx, seat: Seat) {
     kind: 'vagabond.character',
     lawRef: '9.3.1',
     prompt: 'Choose your character. It decides your starting items and your special action.',
-    options: Object.entries(CHARACTERS)
-      .filter(([id]) => id !== taken)
-      .map(([id, { name, items, brief }]) => ({
-        id,
-        action: 'chooseCharacter',
-        label: `${name} (${brief}): ${items.join(', ')}`,
-      })),
+    options: charactersIn(c)
+      .filter((id) => id !== taken)
+      .map((id) => {
+        const { name, items, brief } = CHARACTERS[id];
+        return { id, action: 'chooseCharacter', label: `${name} (${brief}): ${items.join(', ')}` };
+      }),
     unavailable: [],
   });
 }

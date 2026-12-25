@@ -8,11 +8,15 @@ import {
   crowdIn,
   DECKS,
   decide,
+  draftFrom,
+  EXPANSIONS,
   type FactionId,
   type GameState,
   HIRELING_COUNT,
   type HirelingId,
   isBotTable,
+  isFactionIn,
+  isInBoxes,
   LANDMARKS,
   type LogEntry,
   logRejoin,
@@ -104,6 +108,8 @@ export interface Room {
   advanced?: Advanced;
   /** How the Clockwork bots play. One that isn't here plays as its board says. */
   clockwork?: Record<FactionId, BotChoice>;
+  /** The expansions it is played with, beside the base game. Null, or nothing in an old room, if everything can be used. */
+  boxes?: string[] | null;
   /** Never reused, or the open tab of a player who left would speak for whoever joined next. */
   nextPlayerId: number;
   /** Open requests, oldest first. */
@@ -147,6 +153,7 @@ export const newRoom = (code: string): Room => ({
   code,
   players: [],
   nextPlayerId: 1,
+  boxes: [],
   rejoins: [],
   nextRejoinId: 1,
   session: null,
@@ -184,6 +191,7 @@ export function act(
   if (room.readOnly) return refuse('refused', OLD_RULES);
   if (action.type === 'start') return start(room);
   if (action.type === 'chooseFaction') return chooseFaction(room, player, action.faction);
+  if (action.type === 'chooseBoxes') return chooseBoxes(room, action.boxes);
   if (action.type === 'chooseMap') return chooseMap(room, action.map);
   if (action.type === 'chooseDeck') return chooseDeck(room, action.deck);
   if (action.type === 'chooseLandmarks') return chooseLandmarks(room, action);
@@ -302,6 +310,7 @@ const openTo = ({ computer }: Player): FactionId[] => [
 function chooseFaction(room: Room, player: Player, faction: FactionId | null): Outcome {
   if (room.session) return refuse('already-started');
   if (faction !== null && !openTo(player).includes(faction)) return refuse('refused', 'no-such-faction');
+  if (faction !== null && !isFactionIn(room.boxes, faction)) return refuse('refused', 'not-in-boxes');
   if (faction !== null && room.advanced?.from) return refuse('refused', 'factions-drafted');
   const owner =
     faction === null ? undefined : room.players.find((p) => p !== player && p.faction === faction);
@@ -326,9 +335,25 @@ function firstsFirst(room: Room): Room {
   return { ...room, players };
 }
 
+/** What isn't in them any more leaves the table. Computer players take another faction. */
+function chooseBoxes(room: Room, boxes: string[] | null): Outcome {
+  if (room.session) return refuse('already-started');
+  // In the order of the list, and each at most once.
+  const known = boxes && EXPANSIONS.map((x) => x.id).filter((id) => boxes.includes(id));
+  if (known && boxes && known.length < boxes.length) return refuse('refused', 'no-such-box');
+  const players = room.players
+    .filter((p) => !p.faction || !CLOCKWORK.includes(p.faction) || isFactionIn(known, p.faction))
+    .map((p) => (p.faction && !isFactionIn(known, p.faction) ? { ...p, faction: null } : p));
+  const table = { ...room, boxes: known, players };
+  if (room.map && !isInBoxes(known, 'maps', room.map)) table.map = STANDARD.map;
+  if (room.advanced?.from) return { ok: true, room: { ...table, advanced: { from: draftFrom(known) } } };
+  return { ok: true, room: withFactions(firstsFirst(table)) };
+}
+
 function chooseMap(room: Room, map: string): Outcome {
   if (room.session) return refuse('already-started');
   if (!MAPS.some((m) => m.id === map)) return refuse('refused', 'no-such-map');
+  if (!isInBoxes(room.boxes, 'maps', map)) return refuse('refused', 'not-in-boxes');
   return { ok: true, room: { ...room, map } };
 }
 
@@ -386,6 +411,7 @@ function chooseSetup(room: Room, advanced: Advanced | null): Outcome {
   const isFirstThere = known.every((id) => known.includes(playsLike(id)));
   if (known.length < from.length || clashIn(known) || !isFirstThere)
     return refuse('refused', 'no-such-draft');
+  if (!known.every((id) => isFactionIn(room.boxes, id))) return refuse('refused', 'not-in-boxes');
   const players = room.players.map((p) => ({ ...p, faction: null }));
   return { ok: true, room: { ...room, players, advanced: { from: known } } };
 }
@@ -396,7 +422,11 @@ function withFactions(room: Room): Room {
   const players = room.players.map((p) => {
     if (!p.computer || p.faction) return p;
     const faction = OFFERED_FACTIONS.find(
-      (id) => !taken.includes(id) && !clashIn([...taken, id]) && !crowdIn([...taken, id]),
+      (id) =>
+        isFactionIn(room.boxes, id) &&
+        !taken.includes(id) &&
+        !clashIn([...taken, id]) &&
+        !crowdIn([...taken, id]),
     );
     if (!faction) return p;
     taken.push(faction);
@@ -469,6 +499,7 @@ const tableOf = ({
   hirelings,
   advanced,
   clockwork,
+  boxes,
 }: Room): Table => ({
   map,
   deck,
@@ -476,6 +507,7 @@ const tableOf = ({
   ...(hirelings && hirelings.length > 0 && { hirelings }),
   ...(advanced && { advanced }),
   ...(clockwork && { clockwork }),
+  ...(boxes && { boxes }),
 });
 
 const landmarksOf = ({ session, landmarks }: Room): Pick<RoomState, 'landmarks'> => {
@@ -660,6 +692,7 @@ export function roomState(
     ...hirelingsOf(room),
     ...advancedOf(room),
     ...clockworkOf(room),
+    boxes: room.boxes ?? null,
     you: you?.id ?? null,
     version: session?.version ?? 0,
     view,

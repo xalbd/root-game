@@ -90,6 +90,7 @@ export function roomFor(s: Session, viewer: Seat | null): RoomState {
     deckId: s.state.setup.deck,
     ...(s.state.setup.landmarks && { landmarks: s.state.setup.landmarks }),
     ...(s.state.setup.hirelings && { hirelings: s.state.setup.hirelings }),
+    boxes: null,
     you: viewer === null ? null : viewer + 1,
     version: s.version,
     view,

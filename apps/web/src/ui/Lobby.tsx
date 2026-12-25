@@ -1,6 +1,8 @@
 import {
   clashIn,
   crowdIn,
+  draftFrom,
+  isFactionIn,
   MAPS,
   MAX_PLAYERS,
   MIN_PLAYERS,
@@ -21,6 +23,7 @@ import { saveToken } from '../lib/token.ts';
 import { BoardTitle } from './BoardHeads.tsx';
 import { boardColor } from './boardColor.ts';
 import { ClockworkChoice } from './ClockworkChoice.tsx';
+import { Boxes, EditionOrAll } from './EditionChoice.tsx';
 import { HowToPlay, HowToPlayButton } from './HowToPlay.tsx';
 import { LawRef } from './LawRef.tsx';
 import { PersonalLink, RoomLink } from './Links.tsx';
@@ -38,6 +41,7 @@ export function Lobby({ room }: { room: RoomState }) {
   const joined = room.you !== null;
   const watching = useRoom((s) => s.watching);
   const isOpen = room.status === 'lobby' && !room.readOnly;
+  const isPacked = isPackedIn(room);
   return (
     <main
       className={`before-game mx-auto flex flex-col gap-3 p-4 lg:min-h-dvh lg:justify-center lg:gap-5 ${
@@ -217,15 +221,19 @@ function Players({ room }: { room: RoomState }) {
   );
 }
 
-const FACTIONS = [...OFFERED_FACTIONS, ...SECONDS];
+/** Those that can be chosen in this room. */
+const factionsIn = ({ boxes }: RoomState) =>
+  [...OFFERED_FACTIONS, ...SECONDS].filter((id) => isFactionIn(boxes, id));
 /** With more than two rows of factions, there is only room for the faces beside their names and for how hard they are. */
-const isCrowded = FACTIONS.length > 8;
+const isCrowdedIn = (room: RoomState) => factionsIn(room).length > 7;
 /** With more than three rows of four, a wide window has five in a row, and the figure takes the place of the faces. */
-const isPacked = FACTIONS.length > 12;
+const isPackedIn = (room: RoomState) => factionsIn(room).length > 11;
 
 /** Everyone can read about the factions. Players choose one, and can change their mind until the start. */
 function Factions({ room }: { room: RoomState }) {
   const { status, busy } = useRoom();
+  const isCrowded = isCrowdedIn(room);
+  const isPacked = isPackedIn(room);
   const me = room.players.find((p) => p.id === room.you);
   const choose = (faction: string | null) => send({ type: 'chooseFaction', faction });
   return (
@@ -237,11 +245,15 @@ function Factions({ room }: { room: RoomState }) {
         <h2 id="factions" className="font-heading text-2xl leading-none text-on-wood">
           {me && !me.faction && !room.advanced?.from ? 'Choose your faction' : 'Factions'}
         </h2>
-        <HowToPlayButton />
+        <div className="flex items-center gap-3">
+          <EditionOrAll room={room} />
+          <HowToPlayButton />
+        </div>
       </div>
+      <Boxes room={room} />
       <HowToPlay factions={OFFERED_FACTIONS} map={MAPS.find((m) => m.id === room.map)} />
       <ul className={`grid gap-3 lg:grid-cols-3 ${isPacked ? 'xl:grid-cols-5 xl:gap-2' : 'xl:grid-cols-4'}`}>
-        {FACTIONS.map((id) => {
+        {factionsIn(room).map((id) => {
           const { name, intro } = factionUi(id);
           const owner = room.players.find((p) => p.faction === id);
           const isMine = owner !== undefined && owner.id === room.you;
@@ -350,7 +362,7 @@ function Factions({ room }: { room: RoomState }) {
 
 const NO_DRAFT = {
   clash: "Two of the factions that can be dealt can't be in the same game. Take one of them out.",
-  'too-few': 'Too few factions can be dealt for this many players. Put more of them in.',
+  'too-few': 'Too few factions can be dealt for this many players. Put more of them in, or add an expansion.',
   'no-militants': 'Put a militant faction in, one with a sword on its card.',
 };
 
@@ -362,16 +374,20 @@ function Start({ room }: { room: RoomState }) {
   const isFull = room.players.length >= MIN_PLAYERS && undecided.length === 0;
   const crowd = room.advanced ? null : crowdIn(chosen);
   const noDraft = isFull && pool ? whyNoDraft(pool, room.players.length, room.hirelings) : null;
+  /** As many as can be in one game. */
+  const isShort = !pool && undecided.length > 0 && draftFrom(room.boxes).length < room.players.length;
   const isReady = isFull && !crowd && !noDraft;
   const text = noDraft
     ? NO_DRAFT[noDraft]
     : room.players.length < MIN_PLAYERS
       ? 'You need someone to play against. Share the link, or let a bot play a faction.'
-      : undecided.length > 0
-        ? `Waiting for ${list(undecided.map((p) => p.name))} to choose a faction.`
-        : crowd
-          ? 'Change one of the factions that start in a corner to start the game.'
-          : 'Nobody can join after the start. Turn order is random.';
+      : isShort
+        ? 'There are fewer factions than players. Add an expansion.'
+        : undecided.length > 0
+          ? `Waiting for ${list(undecided.map((p) => p.name))} to choose a faction.`
+          : crowd
+            ? 'Change one of the factions that start in a corner to start the game.'
+            : 'Nobody can join after the start. Turn order is random.';
   return (
     <section className="order-2 grid gap-1.5">
       {crowd && <CrowdedCorners factions={crowd} />}

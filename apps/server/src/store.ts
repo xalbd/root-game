@@ -26,6 +26,7 @@ interface Meta {
   hirelings?: Room['hirelings'];
   advanced?: Room['advanced'];
   clockwork?: Room['clockwork'];
+  boxes?: Room['boxes'];
   nextPlayerId: number;
   rejoins: Room['rejoins'];
   nextRejoinId: number;
@@ -52,6 +53,7 @@ export function loadRoom(sql: SqlStorage): Room | null {
     hirelings,
     advanced,
     clockwork,
+    boxes,
     nextPlayerId,
     rejoins,
     nextRejoinId,
@@ -71,6 +73,7 @@ export function loadRoom(sql: SqlStorage): Room | null {
     hirelings,
     advanced,
     clockwork,
+    boxes,
     nextPlayerId,
     rejoins: readOnly ? [] : rejoins,
     nextRejoinId,
@@ -122,6 +125,7 @@ export function saveRoom(storage: DurableObjectStorage, prev: Room | null, next:
       hirelings: next.hirelings,
       advanced: next.advanced,
       clockwork: next.clockwork,
+      boxes: next.boxes,
       nextPlayerId: next.nextPlayerId,
       rejoins: next.rejoins,
       nextRejoinId: next.nextRejoinId,

@@ -112,7 +112,7 @@ function dealDraft(c: Ctx): DraftCard[] {
   return pool.map((faction, i): DraftCard => {
     const { dealtBeside: beside, isMilitant } = c.rules.factions[faction] ?? {};
     // Both Vagabonds get theirs from the same cards (19.8.2.3).
-    const cards = beside && c.shuffle(beside.of.filter((x) => !taken.has(x))).slice(0, beside.count);
+    const cards = beside && c.shuffle(beside.of(c).filter((x) => !taken.has(x))).slice(0, beside.count);
     for (const card of cards ?? []) taken.add(card);
     return {
       faction,
