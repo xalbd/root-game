@@ -53,11 +53,8 @@ test.each(maps)(
         targetScore: 30,
         seats: [seat, seat],
         pawns: {},
-        clearings: [...map.clearings, { id: 'burrow' }].map(({ id }) => ({
-          id,
-          ruler: 0,
-          warriors: { 0: 3 },
-        })),
+        clearings: map.clearings.map(({ id }) => ({ id, ruler: 0, warriors: { 0: 3 } })),
+        ownClearings: [{ id: 'burrow' }],
       } as unknown as PlayerView;
       const [pile] = pilesOnMap(view, layout);
       for (const n of counts) {

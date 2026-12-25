@@ -22,12 +22,13 @@ const shared = (a: Box, b: Box) =>
 
 /** What says the most about a clearing: its suit and number, who rules it, and the armies. All of one beside the map. */
 export function toKeepInSight(view: PlayerView, layout: Layout): (Box & { id: ClearingId })[] {
-  return [...view.clearings, ...(view.ownClearings ?? [])].flatMap(({ id, ruler, warriors }) => {
+  const beside = (view.ownClearings ?? []).map(({ id }) => {
     const { x, y } = layout.at(id);
-    if (!layout.isOnMap(id)) {
-      const [side, half] = [OFF_MAP.width / 2, OFF_MAP.height / 2];
-      return [{ id, left: x - side, right: x + side, top: y - half, bottom: y + half }];
-    }
+    const [side, half] = [OFF_MAP.width / 2, OFF_MAP.height / 2];
+    return { id, left: x - side, right: x + side, top: y - half, bottom: y + half };
+  });
+  const onMap = view.clearings.flatMap(({ id, ruler, warriors }) => {
+    const { x, y } = layout.at(id);
     const [left, top] = [x - CLEARING.width / 2, y - CLEARING.height / 2];
     const boxes = [
       { left, right: left + LABEL_HEIGHT * 2, top: top - LABEL_HEIGHT / 2, bottom: top + LABEL_HEIGHT / 2 },
@@ -47,6 +48,7 @@ export function toKeepInSight(view: PlayerView, layout: Layout): (Box & { id: Cl
     }
     return boxes.map((box) => ({ ...box, id }));
   });
+  return [...onMap, ...beside];
 }
 
 /** Where the label with this many changes goes: on the lower edge of its clearing, or as near as nothing is covered. */
