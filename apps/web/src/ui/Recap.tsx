@@ -65,7 +65,7 @@ export function Recap({ log, you, seats, names, nearWins, onWatch, isCramped }: 
       )}
       <ul className="grid gap-2.5 lg:gap-1.5">
         {recap.others.map(({ seat, points, did, wasIdle }) => (
-          <li key={seat} className="flex gap-2">
+          <li key={seat} data-other="" className="flex gap-2">
             <PlayerMark faction={names.faction(seat)} className="size-6" />
             <div className="min-w-0">
               <p>
