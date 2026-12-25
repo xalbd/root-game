@@ -12,7 +12,7 @@ const BRIEF: Record<HirelingId, string> = {
   exile: 'A lone fighter in the forests, with three items to move and battle.',
   brigand: 'Take items from ruins, and use crafted items to steal cards.',
   flotilla: 'Each turn, everyone at it draws a card. Then it sails along the river and may battle.',
-  divers: 'You need no rule to move to or from clearings on the river.',
+  divers: 'You can move to and from clearings on the river without ruling them.',
   prophets: 'Each turn, make a player at a Prophet battle, or move them away.',
   envoys: 'Each turn, take a card of the most common suit from the top of the discard pile.',
   expedition: 'Each turn, a foothold with warriors. Then they move and battle, or more come.',

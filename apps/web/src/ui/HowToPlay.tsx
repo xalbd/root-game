@@ -1,7 +1,19 @@
-import { type FactionId, type MapInfo, playsLike, STANDARD } from '@root/engine';
-import { type ToggleEvent, useRef } from 'react';
+import {
+  type FactionId,
+  getHireling,
+  getLandmark,
+  type HirelingId,
+  type LandmarkId,
+  MAPS,
+  type MapInfo,
+  playsLike,
+  STANDARD,
+} from '@root/engine';
+import { type ReactNode, type ToggleEvent, useRef } from 'react';
 import { factionUi } from '../factions/index.ts';
+import { briefOf } from '../hirelings/brief.ts';
 import { AT_THIS_TABLE, BASICS, type Rule, type RulePictureId } from '../lib/basics.ts';
+import { LANDMARK_BRIEFS } from '../lib/landmarks.ts';
 import { MAP_INTROS } from '../lib/maps.ts';
 import { BoardTitle } from './BoardHeads.tsx';
 import { boardColor } from './boardColor.ts';
@@ -9,6 +21,7 @@ import { LawRef } from './LawRef.tsx';
 import { PlayerMark } from './PlayerMark.tsx';
 import { RulePicture } from './RulePicture.tsx';
 import { ScoreRows } from './ScoreRows.tsx';
+import { WoodenIcon } from './Wooden.tsx';
 
 const ID = 'how-to-play';
 
@@ -19,7 +32,20 @@ export const HowToPlayButton = ({ className = 'btn' }: { className?: string }) =
 );
 
 /** A rules sheet laid over everything: what you need for a first game. Once per page, for any number of buttons. */
-export function HowToPlay({ factions, map }: { factions: FactionId[]; map?: MapInfo }) {
+export function HowToPlay({
+  factions,
+  map,
+  hirelings = [],
+}: {
+  factions: FactionId[];
+  map?: MapInfo;
+  /** Those in play. */
+  hirelings?: HirelingId[];
+}) {
+  // The text of a map already tells of the Ferry or Tower printed on it.
+  const printed = MAPS.find((m) => m.id === map?.id);
+  const told = { ferry: printed?.ferry, tower: printed?.tower } as Partial<Record<LandmarkId, string>>;
+  const landmarks = (map?.landmarks ?? []).filter(({ id }) => !told[id]);
   const top = useRef<HTMLHeadingElement>(null);
   const special = map && map.id !== STANDARD.map ? MAP_INTROS[map.id] : undefined;
   return (
@@ -54,10 +80,35 @@ export function HowToPlay({ factions, map }: { factions: FactionId[]; map?: MapI
       {map && special && (
         <>
           <h3 className="mt-5 mb-1 flex items-center gap-3 font-heading text-xl">
-            The {map.name} map <LawRef rule={special.law} />
+            The {map.name} map{' '}
+            <span className="font-sans">
+              <LawRef rule={special.law} />
+            </span>
           </h3>
           <p className="text-sm">{special.text}</p>
         </>
+      )}
+      {landmarks.length > 0 && (
+        <Extras title="Landmarks" law="24.1" text="They belong to nobody, and can’t be battled or removed.">
+          {landmarks.map(({ id }) => (
+            <Extra key={id} name={getLandmark(id).name}>
+              {LANDMARK_BRIEFS[id]}
+            </Extra>
+          ))}
+        </Extras>
+      )}
+      {hirelings.length > 0 && (
+        <Extras
+          title="Hirelings"
+          law="22.1"
+          text="The first to reach 4, 8 and 12 points each hire one at the end of their turn. A die says for how many turns. After that, they give it to another player."
+        >
+          {hirelings.map((id) => (
+            <Extra key={id} name={getHireling(id).name} icon={<WoodenIcon faction={id} className="size-6" />}>
+              {briefOf(id)}
+            </Extra>
+          ))}
+        </Extras>
       )}
       <h3 className="mt-5 mb-2 font-heading text-xl">
         {factions.length > 1 ? 'The factions' : 'Your faction'}
@@ -76,6 +127,38 @@ export function HowToPlay({ factions, map }: { factions: FactionId[]; map?: MapI
     </div>
   );
 }
+
+/** What only some tables have. */
+const Extras = ({
+  title,
+  law,
+  text,
+  children,
+}: {
+  title: string;
+  law: string;
+  text: string;
+  children: ReactNode;
+}) => (
+  <section aria-label={title}>
+    <h3 className="mt-5 mb-1 flex items-center gap-3 font-heading text-xl">
+      {title}{' '}
+      <span className="font-sans">
+        <LawRef rule={law} />
+      </span>
+    </h3>
+    <p className="text-sm">{text}</p>
+    <ul className="mt-2 grid gap-x-6 gap-y-2 text-sm lg:grid-cols-3">{children}</ul>
+  </section>
+);
+const Extra = ({ name, icon, children }: { name: string; icon?: ReactNode; children: ReactNode }) => (
+  <li className="flex items-start gap-2">
+    {icon}
+    <span>
+      <strong>{name}:</strong> {children}
+    </span>
+  </li>
+);
 
 const Entry = ({ title, text, law, picture }: Rule & { picture?: RulePictureId }) => (
   <div>
