@@ -444,17 +444,17 @@ function riverfolk(s: AutomatonSummary, order: Order): Turn {
       {
         step: 'Check for Protectionism',
         law: '9.2.4',
-        text: 'Protectionism, if nobody has paid or no warriors are left in its supply:',
+        text: 'It turns to Protectionism if nobody has paid, or if no warriors are left in its supply',
       },
       {
         step: 'Organize',
         law: '9.5.3',
-        text: 'Score 1 point, and place 2 warriors where the most enemies are',
+        text: 'Protectionism: score 1 point, and place 2 warriors where the most enemies are',
       },
       {
         step: 'Battle',
         law: '9.5.4',
-        text: `Battle everywhere if nobody has paid, or else in all ${ordered(order)}`,
+        text: `Protectionism: battle in all ${ordered(order)}, or everywhere if nobody has paid`,
       },
     ],
     evening: [
