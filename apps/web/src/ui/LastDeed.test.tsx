@@ -8,6 +8,7 @@ const map = getMap('autumn');
 const layout = layoutFor(map, false);
 const view = {
   targetScore: 30,
+  pawns: {},
   seats: [{ seat: 0, faction: 'marquise', score: 0, victory: { type: 'points' } }],
   clearings: map.clearings.map(({ id }) => ({ id })),
 } as unknown as PlayerView;

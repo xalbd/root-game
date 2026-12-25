@@ -1,5 +1,5 @@
 import type { ClearingId, PlayerView } from '@root/engine';
-import { CLEARING, LABEL_HEIGHT, type Layout, ROWS, RULER } from './boardGeometry.ts';
+import { CLEARING, LABEL_HEIGHT, type Layout, pawnsAt, ROWS, RULER } from './boardGeometry.ts';
 import { pilesOnMap } from './scorePiles.ts';
 
 export interface Box {
@@ -39,7 +39,7 @@ export function toKeepInSight(view: PlayerView, layout: Layout): (Box & { id: Cl
           bottom: height + RULER.height / 2,
         });
       }
-      if (Object.values(warriors ?? {}).some((n) => n > 0)) {
+      if (Object.values(warriors ?? {}).some((n) => n > 0) || pawnsAt(view, id).length > 0) {
         const row = y + ROWS.warriors;
         boxes.push({ left: left + 15, right: left + CLEARING.width - 15, top: row - 25, bottom: row + 25 });
       }
