@@ -14,7 +14,16 @@ const over = {
   status: 'finished' as const,
   players: played.players.map((p, i) => (i === 0 ? p : { ...p, computer: true as const })),
 };
-const lobby = { ...over, code: NEW, status: 'lobby' as const, view: null, players: over.players.slice(0, 1) };
+const lobby = {
+  ...over,
+  code: NEW,
+  status: 'lobby' as const,
+  view: null,
+  boxes: [] as string[] | null,
+  players: over.players.slice(0, 1),
+};
+/** The new room once everything can be used there, as in the game before. */
+const open = { ...lobby, boxes: null };
 const added = () => FakeSocket.last.sent.map((m) => JSON.parse(m)).filter((m) => m.type === 'addComputer');
 
 beforeEach(() => {
@@ -47,11 +56,14 @@ async function goOnTo(code: string) {
 test('whoever opens the next room brings the bots, one after another', async () => {
   await goOnTo(NEW);
   const [, first, second] = over.players;
+  expect(added()).toEqual([]);
+  expect(FakeSocket.last.sent.at(-1)).toBe('{"type":"chooseBoxes","boxes":null}');
+  FakeSocket.last.receive(open);
   expect(added()).toEqual([{ type: 'addComputer', faction: first?.faction }]);
-  FakeSocket.last.receive({ ...lobby, players: over.players.slice(0, 2) });
+  FakeSocket.last.receive({ ...open, players: over.players.slice(0, 2) });
   expect(added()).toHaveLength(2);
   expect(added()[1]).toEqual({ type: 'addComputer', faction: second?.faction });
-  FakeSocket.last.receive({ ...lobby, players: over.players });
+  FakeSocket.last.receive({ ...open, players: over.players });
   expect(added()).toHaveLength(2);
 });
 
@@ -60,12 +72,13 @@ test('they play on the same map again, with the same deck and landmarks', async 
   const landmarks = { count: 1, from: ['tower'] };
   Object.assign(over, { map: 'lake', deckId: 'exiles', landmarks });
   await goOnTo(NEW);
+  FakeSocket.last.receive(open);
   Object.assign(over, { map, deckId, landmarks: undefined });
   const last = () => FakeSocket.last.sent.map((m) => JSON.parse(m)).at(-1);
   expect(last()).toEqual({ type: 'chooseMap', map: 'lake' });
-  FakeSocket.last.receive({ ...lobby, map: 'lake' });
+  FakeSocket.last.receive({ ...open, map: 'lake' });
   expect(last()).toEqual({ type: 'chooseDeck', deck: 'exiles' });
-  FakeSocket.last.receive({ ...lobby, map: 'lake', deckId: 'exiles' });
+  FakeSocket.last.receive({ ...open, map: 'lake', deckId: 'exiles' });
   expect(last()).toEqual({ type: 'chooseLandmarks', ...landmarks });
 });
 

@@ -1,10 +1,11 @@
+import { type Boxes, isInBoxes } from './content/expansions.ts';
 import { HIRELING_COUNT, HIRELINGS } from './content/hirelings.ts';
 import type { Rules } from './core/module.ts';
 import { createRules } from './core/registry.ts';
 import { UNDRAFTED } from './core/seats.ts';
 import type { FactionId, GameState, HirelingId, RngState } from './core/types.ts';
 import { effects } from './effects/index.ts';
-import { factions, TOY_FACTIONS } from './factions/index.ts';
+import { factions, OFFERED_FACTIONS, TOY_FACTIONS } from './factions/index.ts';
 import { arrangePractice } from './factions/practice/index.ts';
 import { hirelings } from './hirelings/index.ts';
 import { landmarks } from './landmarks/index.ts';
@@ -33,6 +34,15 @@ export function clashIn(chosen: FactionId[]): { factions: [FactionId, FactionId]
   return null;
 }
 
+/** Whether a faction is in the base game or one of these expansions. A Clockwork bot is where the faction is that it stands for. */
+export const isFactionIn = (boxes: Boxes, id: FactionId): boolean =>
+  isInBoxes(boxes, 'factions', rules.factions[id]?.automaton?.standsFor ?? id);
+/** All of them that can be in one game: the one that clashes with an earlier one is the last (Law 18.2.1). */
+export function draftFrom(boxes: Boxes): FactionId[] {
+  const offered = OFFERED_FACTIONS.filter((id) => isFactionIn(boxes, id));
+  return offered.filter((_, i) => !clashIn(offered.slice(0, i + 1)));
+}
+
 /** With more of these, there aren't enough corners (Law 5). */
 export const MAX_IN_CORNERS = 4;
 /** The factions that start in corners, if they are too many. */
@@ -44,7 +54,7 @@ export function crowdIn(chosen: FactionId[]): FactionId[] | null {
 /** Which map, deck, landmarks and hirelings are on the table (Law 19.1, 19.2, 19.5, 19.6), and how it is set up. */
 export type Table = Pick<
   GameState['setup'],
-  'map' | 'deck' | 'landmarks' | 'hirelings' | 'advanced' | 'clockwork'
+  'map' | 'deck' | 'landmarks' | 'hirelings' | 'advanced' | 'clockwork' | 'boxes'
 >;
 export const STANDARD: Table = { map: 'autumn', deck: 'base' };
 
@@ -78,6 +88,11 @@ export function setUp(chosen: FactionId[], seed: RngState, table: Table = STANDA
     if (whyNoDraft(from, chosen.length, table.hirelings))
       throw new Error('these factions can not be drafted');
   } else if (new Set(chosen).size < chosen.length) throw new Error('two players have the same faction');
+  if (
+    !isInBoxes(table.boxes, 'maps', table.map) ||
+    [...chosen, ...(from ?? [])].some((id) => !isFactionIn(table.boxes, id))
+  )
+    throw new Error('not in the boxes of this game');
   const clash = clashIn(chosen);
   if (clash) throw new Error(`${clash.factions.join(' and ')} can't play together (Law ${clash.law})`);
   if (!table.advanced && crowdIn(chosen)) throw new Error('too many factions start in corners (Law 5)');

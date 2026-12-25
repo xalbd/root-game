@@ -22,6 +22,7 @@ export async function openRoom(
     if (players.length === 0) link = await createRoom(player, home);
     else await player.open(link);
     await player.join();
+    if (players.length === 0) await allowAnyFaction(player);
     await player.button(`Play ${faction}`).click();
     await expect(player.button(`Give up ${faction}`)).toBeEnabled();
     players.push(player);
@@ -228,6 +229,12 @@ export async function setUpSides(cats: Person, birds: Person, players: Person[])
     });
   }
   await change(players, () => birds.button(/^Despot/).click());
+}
+
+/** Instead of the base game alone, which every room starts with. */
+export async function allowAnyFaction(player: Person) {
+  await player.button('Any faction').click();
+  await expect(player.button('Any faction')).toHaveAttribute('aria-pressed', 'true');
 }
 
 /** Returns the room's link. */

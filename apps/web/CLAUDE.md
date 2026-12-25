@@ -112,7 +112,7 @@ Shared code never names a faction. It asks `factions/index.ts`, which lists one 
    `SupplyFact` for pieces in the supply, so that they can be dragged onto the map. Both read the summary type that the
    engine exports. A faction whose items are more than crafted ones sets `usesItems` and shows them with
    `ui/HeldItems.tsx`.
-3. Add its id to `OFFERED_FACTIONS` in the engine, and its reach to `reach.ts`. The lobby and the server follow. Add it to a table in the `ui/reach….test.tsx` of its expansion and its Law chapter to `lib/basics.test.ts`.
+3. Add its id to `OFFERED_FACTIONS` in the engine, and to its box in `content/expansions.ts` (so with maps and characters; what is in no box counts as base game), and its reach to `reach.ts`. The lobby and the server follow. Add it to a table in the `ui/reach….test.tsx` of its expansion and its Law chapter to `lib/basics.test.ts`.
 
 4. Add a `Board` for the player's own faction, 830 by 200 pixels, from the parts in `ui/board/`: `Phase`, `BoardAction` for
    whatever is printed as an action (with `step` where the printed board numbers it, what it does goes into the faction's `explains.ts`), `BoardPiece`, `BoardItem` for the items a player holds, `TrackSpace`, `CraftedBox`,

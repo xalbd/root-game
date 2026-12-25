@@ -1,5 +1,5 @@
 import { expect, test } from './fixtures.ts';
-import { change, choose, createRoom } from './play.ts';
+import { allowAnyFaction, change, choose, createRoom } from './play.ts';
 
 test('one click seats somebody at a table of bots', async ({ meet }) => {
   const ann = await meet('Ann');
@@ -17,6 +17,7 @@ test('one person plays against bots, who move by themselves until it is their tu
   const ann = await meet('Ann');
   await createRoom(ann);
   await ann.join();
+  await allowAnyFaction(ann);
   await ann.button('Play Woodland Alliance').click();
   await ann.button('Add a bot as Marquise de Cat').click();
   await ann.button('Add a bot as Eyrie Dynasties').click();
@@ -80,6 +81,7 @@ test('people buy from the Riverfolk Robots, beside the other bots of the second 
   const ann = await meet('Ann');
   await createRoom(ann);
   await ann.join();
+  await allowAnyFaction(ann);
   await ann.button('Play Marquise de Cat').click();
   await ann.button('Choose Clockwork bots').click();
   const sheet = ann.page.getByRole('dialog', { name: 'Clockwork bots' });
@@ -107,6 +109,7 @@ test('a second Vagabond joins the first (Law 9.7)', async ({ meet }) => {
   const ann = await meet('Ann');
   await createRoom(ann);
   await ann.join();
+  await allowAnyFaction(ann);
   await expect(ann.page.getByText('Once somebody else plays the Vagabond.')).toBeVisible();
   await expect(ann.button('Play Second Vagabond')).toHaveCount(0);
   await ann.button('Add a bot as Vagabond').click();
@@ -122,6 +125,7 @@ test('factions are drafted, set up at homelands, and three of five cards kept (L
   const ann = await meet('Ann');
   await createRoom(ann);
   await ann.join();
+  await allowAnyFaction(ann);
   await ann.button('Change setup').click();
   const sheet = ann.page.getByRole('dialog', { name: 'Setup' });
   await sheet.getByRole('button', { name: 'Play with: Advanced setup with a draft' }).click();
@@ -163,6 +167,7 @@ test('six play at one table, but at most four of them start in corners', async (
   const ann = await meet('Ann');
   await ann.open('/');
   await ann.button('Play against bots').click();
+  await allowAnyFaction(ann);
   for (const faction of ['Lizard Cult', 'Underground Duchy'])
     await ann.button(`Add a bot as ${faction}`).click();
   await ann.button('Remove Bot Moss').click(); // the Vagabond

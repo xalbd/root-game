@@ -34,6 +34,8 @@ const REFUSED: Record<string, string> = {
   'draft-too-few': 'More factions have to be up for the draft, one more than there are players.',
   'draft-no-militants': 'At least one militant faction has to be up for the draft.',
   'no-such-map': "That map can't be played yet.",
+  'no-such-box': "That expansion can't be played yet.",
+  'not-in-boxes': 'That comes with an expansion that this game is played without.',
   'no-such-deck': "That deck can't be played yet.",
   'request-open': 'Somebody has already asked to undo.',
   'no-request': 'That request to undo is no longer open.',

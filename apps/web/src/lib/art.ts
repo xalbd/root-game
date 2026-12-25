@@ -35,5 +35,7 @@ export const botCard = (bot: FactionId, id: string): CardId => `${bot}-${id}`;
 export const isWide = (id: CardId): boolean => id.startsWith('hireling-');
 /** The card of a faction for the advanced setup (Law 19.8). */
 export const setupCard = (id: FactionId): CardId => `setup-${playsLike(id)}`;
+/** The box of the base game, or of an expansion. */
+export const boxArt = (id: string) => `/art/boxes/${id}.webp`;
 /** Its piece (Law 24). */
 export const landmarkArt = (name: LandmarkId) => `/art/landmarks/${name}.webp`;

@@ -47,11 +47,13 @@ export async function playAgain() {
 }
 
 const isSecond = (id: string | null) => id !== null && SECONDS.includes(id);
-/** The same map, deck, landmarks, setup and bots there. */
+/** The same expansions, map, deck, landmarks, setup and bots there. */
 function bringTable(code: string) {
   const { room } = useRoom.getState();
   if (!room) return;
   sendThere(code, [
+    // First of all, because the others may come from them.
+    ...(room.boxes?.length === 0 ? [] : [{ type: 'chooseBoxes' as const, boxes: room.boxes }]),
     ...(room.map === STANDARD.map ? [] : [{ type: 'chooseMap' as const, map: room.map }]),
     ...(room.deckId === STANDARD.deck ? [] : [{ type: 'chooseDeck' as const, deck: room.deckId }]),
     ...(room.landmarks ? [{ type: 'chooseLandmarks' as const, ...room.landmarks }] : []),

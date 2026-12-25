@@ -154,6 +154,8 @@ export interface GameState {
     advanced?: { from: FactionId[] | null };
     /** The difficulty and the traits of the Clockwork bots (Rootbotics 3.3), where they aren't the usual ones. */
     clockwork?: Record<FactionId, BotChoice>;
+    /** The expansions it is played with. Without this, everything can be used. */
+    boxes?: string[];
   };
   seats: SeatState[];
   /** The setup cards that nobody has chosen yet (Law 19.8.2). Only until everyone has a faction. */

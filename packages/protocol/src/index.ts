@@ -53,6 +53,8 @@ export const clientMessage = z.discriminatedUnion('type', [
   z.object({ type: z.literal('start') }),
   /** Before the start only. Null gives it up. */
   z.object({ type: z.literal('chooseFaction'), faction: z.string().max(40).nullable() }),
+  /** Before the start only, for everybody: the expansions to play with, or null to use everything. */
+  z.object({ type: z.literal('chooseBoxes'), boxes: z.array(z.string().max(40)).max(20).nullable() }),
   /** Before the start only, for everybody. */
   z.object({ type: z.literal('chooseMap'), map: z.string().max(40) }),
   z.object({ type: z.literal('chooseDeck'), deck: z.string().max(40) }),
@@ -143,6 +145,8 @@ export interface RoomState {
   clockwork?: Record<FactionId, BotChoice>;
   /** How many landmarks are dealt, and out of which. Without this, none. */
   landmarks?: { count: 0 | 1 | 2; from: LandmarkId[] };
+  /** The expansions that are used beside the base game, or null if everything can be. */
+  boxes: string[] | null;
   /** Your player id, or null for a spectator. */
   you: number | null;
   version: number;
