@@ -9,6 +9,7 @@ import { CLEARING, clearingRim, LABEL_HEIGHT, type Layout, offMapRim } from './b
 import { arrowEnds, crossesClearing, MapArrow } from './MapArrow.tsx';
 import { PieceShape } from './PieceIcon.tsx';
 import { FigureShape } from './PlayerMark.tsx';
+import { besidePiles, pilesOnMap } from './scorePiles.ts';
 import { WoodenShape } from './Wooden.tsx';
 
 interface Props {
@@ -54,6 +55,7 @@ export function PointedPlaces({ layout }: Pick<Props, 'layout'>) {
 
 /** At the start of your turn: how many pieces more or fewer there are than after your last one. */
 export function ChangeTags({ changes, view, layout }: { changes: Changes } & Pick<Props, 'view' | 'layout'>) {
+  const piles = pilesOnMap(view, layout);
   return [...changes].map(([id, all]) => {
     // Its number says enough, and there is no room.
     if (!layout.isOnMap(id)) return null;
@@ -63,8 +65,9 @@ export function ChangeTags({ changes, view, layout }: { changes: Changes } & Pic
     const rows = Math.ceil(all.length / perRow);
     const [width, height] = [perRow * 56 + 4, rows * 26 + 2];
     // On the lower edge of the clearing, but never off the board.
-    const left = Math.min(x - CLEARING.width / 2, layout.width - width - 2);
     const low = Math.min(y + CLEARING.height / 2 - 10, layout.height - height - 3);
+    const end = layout.width - 2;
+    const left = besidePiles(piles, Math.min(x - CLEARING.width / 2, end - width), width, low + height, end);
     const isOverName = view.clearings.some(({ id: other }) => {
       const name = layout.at(other);
       const [nameLeft, nameTop] = [

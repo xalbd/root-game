@@ -7,7 +7,8 @@ import { ChangeTags } from './LastDeed.tsx';
 const map = getMap('autumn');
 const layout = layoutFor(map, false);
 const view = {
-  seats: [{ seat: 0, faction: 'marquise' }],
+  targetScore: 30,
+  seats: [{ seat: 0, faction: 'marquise', score: 0, victory: { type: 'points' } }],
   clearings: map.clearings.map(({ id }) => ({ id })),
 } as unknown as PlayerView;
 
