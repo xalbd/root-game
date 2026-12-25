@@ -44,7 +44,13 @@ export interface LogLine {
   isAside?: boolean;
   /** The other players it was done to. */
   touched?: Seat[];
+  /** The panel of the battle shows it as well. */
+  isOnTray?: boolean;
 }
+const isOnTray = (e: PublicEvent) =>
+  ['battleStarted', 'ambushDeclined', 'diceRolled'].includes(e.type) ||
+  (e.type === 'piecesRemoved' && e.cause === 'battle') ||
+  (e.type === 'itemsChanged' && !!e.damaged);
 const doer = (e: PublicEvent): Seat | undefined =>
   e.type === 'piecesMoved'
     ? e.actor
@@ -90,7 +96,7 @@ export function groupLog(log: PublicLogEntry[], of: Names, you: Seat | null = nu
     kind: LogGroup['kind'],
     text: string,
     isUndone: boolean,
-    more: Pick<LogLine, 'crafted' | 'touched'> = {},
+    more: Pick<LogLine, 'crafted' | 'touched' | 'isOnTray'> = {},
     by?: Seat,
   ) =>
     groups.push({
@@ -144,6 +150,7 @@ export function groupLog(log: PublicLogEntry[], of: Names, you: Seat | null = nu
           undone: isUndone,
           isAside: isDiscarded(event, names.faction),
           touched,
+          isOnTray: isOnTray(event),
           points: event.type === 'scored' && event.seat === group.seat ? event.points : undefined,
         });
       else {
@@ -152,7 +159,11 @@ export function groupLog(log: PublicLogEntry[], of: Names, you: Seat | null = nu
           'action',
           text,
           isUndone,
-          { crafted: event.type === 'cardCrafted' ? event.card : undefined, touched },
+          {
+            crafted: event.type === 'cardCrafted' ? event.card : undefined,
+            touched,
+            isOnTray: isOnTray(event),
+          },
           doer(event),
         );
         group = groups.at(-1);
