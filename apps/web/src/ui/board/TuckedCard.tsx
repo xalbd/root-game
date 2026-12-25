@@ -61,7 +61,7 @@ export function TuckedCard({
   /** From `useGrab`. */
   grab?: object;
 }) {
-  const isLong = card !== null && name.length > 7;
+  const isLong = hasNames && card !== null && name.length > 7;
   const edge = (
     <>
       {suit.node}
