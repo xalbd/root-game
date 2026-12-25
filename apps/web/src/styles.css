@@ -553,6 +553,15 @@ svg:not([data-in-forests]) > g > .forest-names {
     flex-shrink: 99;
     min-height: 7rem;
   }
+  /* With four others or more, what they did needs the room more than what can't be done now. */
+  [data-part="log"]:has([data-recap] [data-other]:nth-child(4)) {
+    [data-reasons="open"] {
+      display: none;
+    }
+    [data-reasons="folded"] {
+      display: block;
+    }
+  }
   /* After that, the last few lines of the log are in sight too. */
   [data-part="log"][data-acted] > [data-recap] ~ [data-log] {
     flex-basis: 9rem;

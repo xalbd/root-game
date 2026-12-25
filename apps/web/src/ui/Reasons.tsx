@@ -6,7 +6,7 @@ import { WithPlaces } from './WithPlaces.tsx';
 const nameOf = ({ action, note }: Unavailable, faction: string) =>
   actionName(action, faction) + (note ? ` (${note})` : '');
 
-/** What can't be done now, and why. Folded on a phone, where the map needs the room. */
+/** What can't be done now, and why. Folded where something else needs the room: on a phone the map, and at a full table what many others did. */
 export function Reasons({ unavailable, faction }: { unavailable: Unavailable[]; faction: string }) {
   // One reason often covers several actions, such as having none left this turn.
   const byReason = Map.groupBy(unavailable, (u) => `${u.lawRef} ${u.reason}`);
@@ -25,9 +25,11 @@ export function Reasons({ unavailable, faction }: { unavailable: Unavailable[]; 
   );
   return (
     <>
-      <div className="max-lg:hidden">{reasons}</div>
-      <details className="text-sm lg:hidden">
-        <summary className="min-h-9 cursor-pointer content-center text-muted">
+      <div data-reasons="open" className="max-lg:hidden">
+        {reasons}
+      </div>
+      <details data-reasons="folded" className="text-sm lg:hidden">
+        <summary className="max-lg:min-h-9 cursor-pointer content-center text-muted">
           What you can't do now, and why
         </summary>
         {reasons}
