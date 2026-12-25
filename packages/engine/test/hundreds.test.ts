@@ -447,8 +447,9 @@ describe('moods in battle', () => {
 });
 
 describe('law 14.2.5: looters', () => {
-  const raid = (dice: [number, number], enemies = 1) =>
+  const raid = (dice: [number, number], enemies = 1, hasCard = false) =>
     fight((x) => {
+      if (hasCard) deal(x, 1, 'ambush-fox-1');
       feel(x, 'rowdy');
       put(x, 0, 'warlord', 'c6');
       put(x, 0, 'warrior', 'c6', 3);
@@ -466,6 +467,15 @@ describe('law 14.2.5: looters', () => {
     expect(hoard(s)).toEqual(['boot']);
     expect(s.state.seats[1]?.items).toEqual([]);
     expect(s.state.seats[0]?.own).toMatchObject({ looting: null });
+  });
+  test('everyone sees why they roll no hits', () => {
+    const s = raid([3, 0], 1, true).answer('loot');
+    expect(s.view(null).battle).toMatchObject({
+      stage: 'ambush',
+      most: { attacker: 0, defender: 1 },
+      stoppedBy: { attacker: 'Looters' },
+    });
+    expect(raid([3, 0], 1, true).answer('fight').view(null).battle?.stoppedBy).toBeUndefined();
   });
   test('nothing without ruling the clearing, or without saying so', () => {
     const lost = raid([0, 0], 6).answer('loot');

@@ -57,6 +57,28 @@ test('hits are taken by clicking the pieces', () => {
   expect(sent()[0].intent).toMatchObject({ optionId: 'take', param: { '2:building:base-fox': 1 } });
 });
 
+test('a side that rolls no hits because of an ability says which (Law 14.2.5)', () => {
+  const room = roomFor(
+    fight((x) => x.state.pending[0]?.kind === 'battle.hits'),
+    2,
+  );
+  const battle = room.view?.battle;
+  if (!room.view || !battle) throw new Error('no battle');
+  const most = { attacker: 0, defender: 0 };
+  const looting = {
+    ...battle,
+    dice: null,
+    rolls: null,
+    hits: null,
+    most,
+    stoppedBy: { attacker: 'Looters' },
+  };
+  show({ ...room, view: { ...room.view, battle: looting } });
+  const tray = within(screen.getByRole('region', { name: 'Battle' }));
+  expect(tray.getByText('Looters: rolls no hits')).toBeTruthy();
+  expect(tray.getByText('Rolls no hits')).toBeTruthy();
+});
+
 test('nobody else sees what can take the hits', () => {
   const s = fight((x) => x.state.pending[0]?.kind === 'battle.hits');
   show(roomFor(s, 0));

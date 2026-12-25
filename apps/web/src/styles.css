@@ -1035,7 +1035,7 @@ svg:not([data-in-forests]) > g > .forest-names {
 }
 .board-box {
   border: 1px solid transparent;
-  /* The parchment and its torn edge. */
+  /* The parchment and its torn edge. Safari leaves it out behind a placed table, unless the box is `isolate`. */
   border-image: var(--torn) 40 fill / 7px / 2px round;
 }
 .board-now {

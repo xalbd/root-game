@@ -92,18 +92,17 @@ test('several things at once', () => {
 
 test('a question about players is answered on their faction boards', () => {
   const game = realGame();
-  const options = [1, 2].map((target) => ({
-    id: `${target}`,
-    action: 'use',
-    label: 'Extra card for',
-    target,
-  }));
-  const d = { ...decisionOf(game), kind: 'effect', options, unavailable: [] };
   const view = viewFor(game.state, 0);
-  expect(whereToClick(d, view, namesFor(game))).toBe(
-    'Extra card for whom? Click a faction board with a violet edge.',
-  );
-  expect(offTable(d, view)).toEqual([]);
+  const asked = (label: string) => {
+    const options = [1, 2].map((target) => ({ id: `${target}`, action: 'use', label, target }));
+    return { ...decisionOf(game), kind: 'effect', options, unavailable: [] };
+  };
+  const whom = (label: string) => whereToClick(asked(label), view, namesFor(game));
+  expect(whom('Extra card for')).toBe('Extra card for whom? Click a faction board with a violet edge.');
+  expect(whom('Swap a card with')).toMatch(/^Swap a card with whom\? Click/);
+  expect(whom('Force to attack:')).toMatch(/^Force whom to attack\? Click/);
+  expect(whom('Battle')).toMatch(/^Battle whom\? Click/);
+  expect(offTable(asked('Battle'), view)).toEqual([]);
 });
 
 test('what can be done now has a name, in the order of the board and without ending the turn', () => {
