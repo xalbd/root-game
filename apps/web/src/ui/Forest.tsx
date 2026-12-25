@@ -33,7 +33,7 @@ interface Props {
   /** Where warriors camp, if there are any. */
   room: CampRoom | null;
   /** Where pawns stand, from its letter. */
-  pawnsAt: Point;
+  pawnsAt: Point[];
   names: Names;
   marks: Marks;
   onThing: (thing: Thing) => void;
@@ -82,7 +82,7 @@ export function Forest({ id, at, ground, clearance, view, room, pawnsAt, names, 
         ]
       : []),
     ...pawns.map(({ seat, faction }, i) => (
-      <g key={seat} transform={`translate(${pawnsAt.x + (i - (pawns.length - 1) / 2) * 48} ${pawnsAt.y})`}>
+      <g key={seat} transform={`translate(${pawnsAt[i]?.x ?? 0} ${pawnsAt[i]?.y ?? 0})`}>
         <MovablePawn {...{ seat, faction }} at={thing} size={FIGURE} />
       </g>
     )),

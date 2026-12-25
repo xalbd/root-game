@@ -22,7 +22,7 @@ import {
 } from './boardGeometry.ts';
 import { campsRoom, othersIn } from './Camps.tsx';
 import { Clearing } from './Clearing.tsx';
-import { pawnSpot } from './campRoom.ts';
+import { pawnSpots } from './campRoom.ts';
 import { Forest, LegalLetters } from './Forest.tsx';
 import { HitPieces } from './HitPieces.tsx';
 import { Landmarks } from './Landmarks.tsx';
@@ -161,7 +161,7 @@ export function Board({
             ground={forest.ground}
             clearance={clearanceAround(layout, map, layout.forest(forest))}
             room={rooms.get(forest.id) ?? null}
-            pawnsAt={pawnSpot(map, layout, forest.id, othersIn(view, forest.id), watchedPaths(view))}
+            pawnsAt={pawnSpots(map, layout, forest.id, othersIn(view, forest.id), watchedPaths(view))}
             {...{ view, names, marks, onThing }}
           />
         ))}
