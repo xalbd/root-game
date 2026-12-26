@@ -28,6 +28,7 @@ A table first chooses its edition in the lobby (`ui/EditionChoice.tsx`): the bas
 - A real screen reader. A browser test runs [axe](https://github.com/dequelabs/axe-core) on every screen, which finds
   missing names, bad contrast and the like, but not whether a turn makes sense by ear.
 - Dragging with a finger on a real device.
+- How the sounds go together. They were chosen by name and by measuring them, and nobody has listened to a game yet.
 - Safari itself and real phones. CI plays part of the browser tests in Firefox and in WebKit, which Safari is made of,
   but not on a Mac. All browser tests play in Chromium at 1440 by 900, and those in
   `phone.spec.ts` at the size of an iPhone 13, upright and on its side.
@@ -415,6 +416,11 @@ crafted effects, plus a strip designed for each faction:
   a line of it lights its clearings on the map. Until you act, it stands in for the log. Tags on the map count every piece
   gained and lost there. The log can also be cut
   down to the same time.
+- Pieces, cards, dice and battles can be heard, points are plucked notes, and a short tune says that it's your turn. A
+  button beside Options turns the sound off. Sounds come from the log, as the moving pieces do, so they tell nobody more than the screen. A hidden card sounds like any
+  other. They are on at first, but browsers allow them only after the first click. Out of sight, only what calls the
+  player is played: their turn, a question, and the end. The recordings are
+  [Kenney's](../apps/web/public/sounds/README.md), in the public domain.
 - Whoever wants it gets a notification from the browser when they have to decide and the tab is in the background. It works
   only while the tab is open.
 - One colour means one thing: violet is what can be used now, black what is chosen. On the map there is always white beside

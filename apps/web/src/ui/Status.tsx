@@ -9,20 +9,22 @@ const TEXT: Record<Status, string> = {
   stopped: 'Disconnected',
 };
 
-export function ConnectionStatus() {
+/** `isBrief`: on a desktop only a dot, as long as all is well. */
+export function ConnectionStatus({ isBrief = false }: { isBrief?: boolean }) {
   const status = useRoom((s) => s.status);
   const live = status === 'live';
   return (
     <span className="inline-flex items-center gap-2 text-sm">
       <span
         role="status"
+        title={isBrief && live ? TEXT[status] : undefined}
         className={`inline-flex items-center gap-1.5 ${live ? 'text-muted' : 'font-semibold'}`}
       >
         <span
           aria-hidden="true"
           className={`size-2.5 rounded-full border-2 border-current ${live ? 'bg-current' : ''}`}
         />
-        {TEXT[status]}
+        <span className={isBrief && live ? 'lg:sr-only' : ''}>{TEXT[status]}</span>
       </span>
       {status === 'waiting' && (
         <button type="button" className="btn" onClick={reconnect}>

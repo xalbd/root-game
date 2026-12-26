@@ -20,7 +20,7 @@ export type Motion = Pieces &
     | { type: 'leave'; at: Location }
   );
 
-function motionsOf(e: PublicEvent): Motion[] {
+export function motionsOf(e: PublicEvent): Motion[] {
   switch (e.type) {
     case 'piecesMoved':
       return e.pieces.map((p) => ({ ...p, name: p.name ?? p.kind, type: 'move', from: e.from, to: e.to }));
@@ -81,7 +81,7 @@ export const flightsSince = (log: PublicLogEntry[], seen: number): (CardMotion |
     return e.type === 'itemMoved' ? [{ item: e.item, from: e.from, to: e.to }] : [];
   });
 
-const eventsSince = (log: PublicLogEntry[], seen: number): PublicEvent[] =>
+export const eventsSince = (log: PublicLogEntry[], seen: number): PublicEvent[] =>
   seen === 0 || log.length - seen > MAX_ENTRIES
     ? []
     : log.slice(seen).flatMap((entry) => ('events' in entry ? entry.events : []));
