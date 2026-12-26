@@ -22,6 +22,7 @@ test('pointing at a small card or quest shows it whole, beside it', async ({ mee
   const { page } = cats;
   await page.routeWebSocket(/./, (socket) => {
     socket.connectToServer().onMessage((text) => {
+      if (text === 'pong') return socket.send(text);
       const message = JSON.parse(String(text)) as RoomState;
       withCards(message);
       socket.send(JSON.stringify(message));

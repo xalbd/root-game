@@ -55,17 +55,22 @@ export function useMapZoom(frame: RefObject<HTMLElement | null>, isOn: boolean):
       const { spread, at } = fingers(e, box);
       pinch = { spread, zoom: last.current, part: partAt(box, at, last.current) };
     };
+    /** Or the browser would move or enlarge something itself, and stop telling about the fingers. */
+    const keep = (e: TouchEvent) => {
+      if ((pan || pinch) && e.cancelable) e.preventDefault();
+    };
     const move = (e: TouchEvent) => {
       const [finger] = e.touches;
-      if (pan && finger && e.touches.length === 1)
+      if (pan && finger && e.touches.length === 1) {
+        keep(e);
         return box.scrollTo({
           left: pan.left + pan.from.x - finger.clientX,
           top: pan.top + pan.from.y - finger.clientY,
           behavior: 'instant',
         });
+      }
       if (!pinch || e.touches.length !== 2) return;
-      // Or the browser would enlarge the whole page.
-      e.preventDefault();
+      keep(e);
       const { spread, at } = fingers(e, box);
       grip.current = { at, part: pinch.part };
       setZoom((pinch.zoom * spread) / pinch.spread);
@@ -90,8 +95,11 @@ export function useMapZoom(frame: RefObject<HTMLElement | null>, isOn: boolean):
       touched.clear();
     };
     box.addEventListener('touchstart', start, { passive: true });
+    // Browsers only wait for an answer where such a listener was before the finger came.
+    box.addEventListener('touchmove', keep, { passive: false });
     return () => {
       box.removeEventListener('touchstart', start);
+      box.removeEventListener('touchmove', keep);
       letGo();
     };
   }, [frame, isOn]);

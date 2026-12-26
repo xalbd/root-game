@@ -9,7 +9,9 @@ export class FakeSocket {
   }
 
   readyState = 0;
+  /** Messages only. */
   sent: string[] = [];
+  pings = 0;
   url: string;
   onopen: (() => void) | null = null;
   onmessage: ((e: { data: string }) => void) | null = null;
@@ -20,7 +22,8 @@ export class FakeSocket {
     FakeSocket.all.push(this);
   }
   send(data: string) {
-    this.sent.push(data);
+    if (data === 'ping') this.pings++;
+    else this.sent.push(data);
   }
   close() {
     this.readyState = 3;

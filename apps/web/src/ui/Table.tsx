@@ -303,6 +303,19 @@ export function Table({ room, view: current }: { room: RoomState; view: PlayerVi
             <Actions
               {...{ decision, draft, names, warning, meaning, disabled }}
               undo={isPhone && undo}
+              news={
+                isPhone &&
+                news &&
+                !isChoosing && (
+                  <button
+                    type="button"
+                    className="min-h-9 cursor-pointer text-xs font-semibold underline underline-offset-3"
+                    onClick={() => setTab('log')}
+                  >
+                    Since your last turn
+                  </button>
+                )
+              }
               isBrief={isBrief}
               onGesture={gesture}
             />
@@ -310,15 +323,6 @@ export function Table({ room, view: current }: { room: RoomState; view: PlayerVi
             <Question {...{ decision, draft, view, names, warning, meaning, disabled }} onGesture={gesture} />
           )}
           <div className="flex flex-wrap items-center gap-x-5 max-lg:-my-1.5">
-            {isPhone && news && !isChoosing && (
-              <button
-                type="button"
-                className="min-h-9 cursor-pointer text-xs font-semibold underline underline-offset-3"
-                onClick={() => setTab('log')}
-              >
-                Since your last turn
-              </button>
-            )}
             {(canClose || isPhone) && (
               <button
                 type="button"
@@ -571,9 +575,8 @@ function TopBar({ room, undo }: { room: RoomState; undo: ReactNode }) {
       <h1 className="text-sm lg:sr-only">
         Room <strong className="tracking-wider">{room.code}</strong>
       </h1>
-      <div className="flex items-center gap-2 lg:flex-1">
+      <div className="flex items-center gap-2 lg:flex-1 lg:flex-wrap lg:gap-1.5">
         <ConnectionStatus isBrief />
-        <span className="lg:flex-1" />
         <span data-asks="" className="contents">
           {undo}
         </span>
