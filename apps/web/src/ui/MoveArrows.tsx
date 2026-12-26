@@ -14,7 +14,7 @@ export function MoveArrows({ map, layout }: { map: MapInfo; layout: Layout }) {
       spots: held?.spots,
       aim: held?.aim ?? null,
       // All who go, with whoever leads them, as in the numbers on the map.
-      amount: held?.amount && held.amount.value + (isChampion(held.grab.thing) ? 1 : 0),
+      amount: held?.amount?.isChosen && held.amount.value + (isChampion(held.grab.thing) ? 1 : 0),
     })),
   );
   if (from === null || !spots) return null;
@@ -42,7 +42,7 @@ export function MoveArrows({ map, layout }: { map: MapInfo; layout: Layout }) {
           <MapArrow
             ends={ends}
             fill={isAim ? '#1c1c1c' : 'var(--color-can)'}
-            amount={isAim ? amount : undefined}
+            amount={(isAim && amount) || undefined}
             reach={reach}
           />
         </g>

@@ -66,10 +66,24 @@ test('warriors and cards can be dragged, and nobody else sees what is being held
     await carryTo(page, cats.clearing('Fox 6'));
     await page.mouse.up();
   });
+  await test.step('dropped without a number, they wait for one', async () => {
+    const { choices } = cats;
+    await pickUp(page, warriorsIn(page, 'c6'));
+    await carryTo(page, cats.clearing('Rabbit 4'));
+    await page.mouse.up();
+    await expect(cats.actions).toContainText('How many go?');
+    await carryTo(page, beside.locator('[data-amount="2"]'));
+    await expect(beside).toContainText('All 2 go');
+    // The bare table.
+    await page.mouse.click(150, 620);
+    await expect(beside).toHaveCount(0);
+    await expect(held).toHaveCount(0);
+    expect(cats.choices).toBe(choices);
+  });
   await change(players, async () => {
     await pickUp(page, warriorsIn(page, 'c6'));
     await carryTo(page, cats.clearing('Rabbit 4'));
-    await expect(beside).toContainText('All 2 go');
+    await expect(beside).toContainText('How many go?');
     await carryTo(page, beside.locator('[data-amount="1"]'));
     await expect(beside).toContainText('1 goes, 1 stays');
     await page.mouse.up();

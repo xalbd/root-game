@@ -50,6 +50,7 @@ export const useWarriorsHeld = (seat: Seat, from: Thing, champions: string[]) =>
 /** What to ask while an army or a pawn was clicked, and arrows and swords show what it can do. Buttons have a question of their own. */
 export const useWhereTo = (): string | null =>
   useHeld(({ held }) => {
+    if (held?.isDown) return 'How many go? Click a number.';
     if (!held?.byClick || held.implied || held.returning || !isFromMap(held)) return null;
     const [canGo, canFight] = [isPlace, isFoe].map((is) => [...held.spots].some(is));
     // From a forest it can be too short a way for an arrow.

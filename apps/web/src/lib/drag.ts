@@ -1,5 +1,14 @@
 import { create } from 'zustand';
-import { type Aim, aimAt, aimsAt, isBesideNumbers, isFromMap, isPointedAt, numberAt } from './aim.ts';
+import {
+  type Aim,
+  aimAt,
+  aimsAt,
+  isBesideNumbers,
+  isFromMap,
+  isPointedAt,
+  numberAt,
+  unpointed,
+} from './aim.ts';
 import { cardOfThing, stageOf, type Thing, thingOf } from './choose.ts';
 import { amountsOf, droppedOn, type Grab, isOnlyForBoard, type Spot, seatSpot, spotsFor } from './drop.ts';
 import { onItsWay } from './onItsWay.ts';
@@ -15,6 +24,16 @@ export interface Point {
   x: number;
   y: number;
 }
+/** How many of them, if there is a choice. */
+export interface Amount {
+  value: number;
+  min: number;
+  max: number;
+  /** Chosen with a key or the wheel, and kept while no number is pointed at. */
+  set: number | null;
+  /** Whether the player chose `value`. Until then it is all of them, but they don't go without a number. */
+  isChosen: boolean;
+}
 export interface Held {
   grab: Grab;
   decisionId: string;
@@ -28,8 +47,9 @@ export interface Held {
   implied: boolean;
   /** The mouse, pen or finger that drags it. */
   pointer: number | null;
-  /** How many of them, if there is a choice. `rest` is for when no number is pointed at. */
-  amount: { value: number; rest: number; min: number; max: number } | null;
+  amount: Amount | null;
+  /** Put down on `aim`, which stays there until a number is clicked. */
+  isDown: boolean;
   /** Where it was picked up, on the screen. */
   start: Point;
   at: Point;
@@ -54,7 +74,7 @@ function setAmount(n: number) {
   if (!held?.amount) return;
   const { min, max } = held.amount;
   const value = Math.min(max, Math.max(min, n));
-  hold({ ...held, amount: { min, max, value, rest: value } });
+  hold({ ...held, amount: { min, max, value, set: value, isChosen: true } });
 }
 
 /** A shorter way than this is a click by an unsteady hand. */
@@ -68,8 +88,9 @@ const NOWHERE = { x: 0, y: 0 };
 /** With the number that is pointed at, or as many as before one was. */
 function withNumberAt(held: Held, at: Point): Held {
   if (!held.amount) return held;
-  const value = numberAt(at) ?? (isBesideNumbers(at) ? held.amount.value : held.amount.rest);
-  return value === held.amount.value ? held : { ...held, amount: { ...held.amount, value } };
+  const value = numberAt(at);
+  if (value !== null) return { ...held, amount: { ...held.amount, value, isChosen: true } };
+  return isBesideNumbers(at) ? held : { ...held, amount: unpointed(held.amount) };
 }
 
 function spotAt({ x, y }: Point, spots: ReadonlySet<Spot>): Spot | null {
@@ -175,6 +196,7 @@ export function listenForDrags(): () => void {
     aiming = { at, timer: setTimeout(() => aim(at), wait) };
   };
   const moveTo = (held: Held, at: Point) => {
+    if (held.isDown) return hold(withNumberAt(held, at));
     const over = spotAt(at, held.spots);
     const next = { ...held, at, over };
     const pointed = over !== null && aimsAt(held, over) ? over : null;
@@ -220,7 +242,7 @@ export function listenForDrags(): () => void {
     if (!implied) getSelection()?.removeAllRanges();
     const amounts = amountsOf(decision, grab);
     // All of them, as when a hand sweeps up a stack.
-    const amount = amounts && { ...amounts, value: amounts.max, rest: amounts.max };
+    const amount = amounts && { ...amounts, value: amounts.max, set: null, isChosen: false };
     const byClick = pointer === null;
     const over = byClick ? null : spotAt(at, spots);
     const held: Held = {
@@ -235,6 +257,7 @@ export function listenForDrags(): () => void {
       byClick,
       pointer,
       amount,
+      isDown: false,
       returning: false,
     };
     hold(over !== null && aimsAt(held, over) ? aimAt(held, over) : held);
@@ -254,8 +277,14 @@ export function listenForDrags(): () => void {
     useHeld.setState({ putAt: at });
   };
   /** As many as the number right there says, however fast the pointer came. */
-  const putDownAt = (held: Held, spot: Spot, at: Point) =>
-    putDown(held, spot, at, withNumberAt(held, at).amount?.value);
+  const putDownAt = (held: Held, spot: Spot, at: Point) => {
+    const { amount } = withNumberAt(held, at);
+    if (!amount || amount.isChosen || !aimsAt(held, spot)) return putDown(held, spot, at, amount?.value);
+    // Never all of them just because nobody said how many.
+    pressed = null;
+    stopAiming();
+    hold({ ...aimAt(held, spot), at, over: spot, byClick: true, pointer: null, isDown: true });
+  };
   /** What is on its way is held too, so that the map shows where it can go. */
   const followDraft = () => {
     const { held } = useHeld.getState();
@@ -289,10 +318,7 @@ export function listenForDrags(): () => void {
     const spot = canHold(inHand) ? spotAt(at, inHand.spots) : null;
     if (inHand && spot) {
       skipNextClick();
-      // A finger can't point, so its first tap only opens the numbers. Below them there is nothing to choose.
-      const isFirstTap =
-        e.pointerType === 'touch' && inHand.amount && aimsAt(inHand, spot) && inHand.aim !== spot;
-      if (isFirstTap) return aim(spot);
+      // Below the numbers there is nothing to choose.
       if (inHand.amount && isBesideNumbers(at)) return;
       pressedAt(e.target as Element, at);
       return putDownAt(inHand, spot, at);
@@ -330,7 +356,12 @@ export function listenForDrags(): () => void {
 
   const onDown = (e: PointerEvent) => {
     byKey = false;
-    if (pressed) return letGo(); // a second finger
+    if (pressed) {
+      // A second finger enlarges the map, while what was clicked waits.
+      if (!useHeld.getState().held?.byClick) return letGo();
+      pressed = null;
+      return;
+    }
     if (e.button !== 0 || !e.isPrimary) return;
     pressed = {
       grab: grabAt(e.target),
@@ -382,12 +413,16 @@ export function listenForDrags(): () => void {
     if (!byKey || !canHold(held) || !held.byClick) return;
     const spot = (e.target as Element).closest('[data-drop]')?.getAttribute('data-drop') ?? '';
     aim(held.spots.has(spot) && aimsAt(held, spot) ? spot : null);
+    // It is a slider then, which starts at all of them.
+    changeAmount(0);
   };
   /** Returns whether the key was for the number of whatever goes to the place in focus. */
   const onAimKey = (e: KeyboardEvent, held: Held): boolean => {
     if (held.aim === null || !(e.target instanceof Element)) return false;
-    if (e.target.closest('[data-drop]')?.getAttribute('data-drop') !== held.aim) return false;
+    const isThere = e.target.closest('[data-drop]')?.getAttribute('data-drop') === held.aim;
+    if (!isThere && !held.isDown) return false;
     if (e.key === 'Enter' || e.key === ' ') {
+      if (held.amount && !held.amount.isChosen) return true;
       const { left, bottom } = e.target.getBoundingClientRect();
       putDown(held, held.aim, { x: left, y: bottom });
       return true;

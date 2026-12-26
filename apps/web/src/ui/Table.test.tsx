@@ -290,6 +290,56 @@ describe('choosing', () => {
     expect(sent().at(-1)).toMatchObject({ type: 'intent' });
   });
 
+  /** Points at things of the page, which has no size here. */
+  function pointer() {
+    let under: Element | null = null;
+    document.elementFromPoint = () => under;
+    return (type: 'pointerMove' | 'pointerDown' | 'pointerUp', what: string, x = 1) => {
+      under = document.querySelector(what);
+      if (!under) throw new Error(`there is no ${what}`);
+      fireEvent[type](under, { clientX: x, clientY: 1, pointerId: 1, isPrimary: true, button: 0 });
+    };
+  }
+  function dropArmy(fire: ReturnType<typeof pointer>) {
+    const army = '[data-grab^="warrior:"][data-from="clearing:c1"]';
+    fire('pointerDown', army);
+    fire('pointerMove', army, 50);
+    fire('pointerMove', '[data-arrow]', 60);
+    fire('pointerUp', '[data-arrow]', 60);
+  }
+  test('a dropped army waits for a number, and only the number sends it', () => {
+    show(roomFor(spread(), 0));
+    const fire = pointer();
+    const moves = () => sent().filter(({ type }) => type === 'intent').length;
+    const beside = () => document.querySelector('[data-destination]');
+    dropArmy(fire);
+    expect(moves()).toBe(0);
+    expect(beside()?.textContent).toContain('How many go?');
+    expect(document.querySelector('[data-on]')).toBeNull();
+    // The place itself says no number either.
+    fire('pointerDown', '[data-arrow]', 60);
+    fire('pointerUp', '[data-arrow]', 60);
+    expect(moves()).toBe(0);
+    // On the way to a number the pointer may cross anything.
+    fire('pointerMove', 'main', 90);
+    expect(beside()?.textContent).toContain('How many go?');
+    // The bare table puts them back.
+    fire('pointerDown', 'main', 90);
+    fire('pointerUp', 'main', 90);
+    expect(beside()).toBeNull();
+    expect(moves()).toBe(0);
+  });
+  test('a number clicked after the drop sends that many', () => {
+    show(roomFor(spread(), 0));
+    const fire = pointer();
+    dropArmy(fire);
+    fire('pointerMove', '[data-amount="1"]', 70);
+    expect(document.querySelector('[data-destination]')?.textContent).toContain('1 goes');
+    fire('pointerDown', '[data-amount="1"]', 70);
+    fire('pointerUp', '[data-amount="1"]', 70);
+    expect(sent().at(-1)).toMatchObject({ type: 'intent', intent: { param: 1 } });
+  });
+
   test('a game from other rules can be looked at, but nothing works', () => {
     const game = play(newGame(2), 'recruit');
     show({ ...roomFor(game, 0), readOnly: true });

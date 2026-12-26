@@ -48,7 +48,7 @@ test('a march, a building and a battle take only clicks on the table', async ({ 
     await pickUp(warriorsIn('c6'));
     await expect(cats.actions).toContainText('Where to? Click an arrow.');
     await page.locator('[data-arrow][data-drop="clearing:c5"]').hover();
-    await expect(beside).toContainText('All 2 go');
+    await expect(beside).toContainText('How many go?');
     await beside.locator('[data-amount="1"]').hover();
     await expect(beside).toContainText('1 goes, 1 stays');
     await page.mouse.wheel(0, -100);

@@ -24,12 +24,23 @@ export function Destination({ view, names }: { view: PlayerView; names: Names })
   const [style, setStyle] = useState<CSSProperties>({ visibility: 'hidden' });
   // Its size stays the same for every number, so it only has to find its place once.
   useLayoutEffect(() => {
-    if (!aim || !box.current) return;
-    const { width, height } = box.current.getBoundingClientRect();
-    const place = placeOf(aim);
-    const map = document.querySelector('[data-map]')?.getBoundingClientRect();
-    if (place && map)
-      setStyle(besidePlace({ width, height }, place, { map, screen: screenBox() }, keptFor(aim)));
+    if (!aim) return;
+    const settle = () => {
+      if (!box.current) return;
+      const { width, height } = box.current.getBoundingClientRect();
+      const place = placeOf(aim);
+      const map = document.querySelector('[data-map]')?.getBoundingClientRect();
+      if (place && map)
+        setStyle(besidePlace({ width, height }, place, { map, screen: screenBox() }, keptFor(aim)));
+    };
+    settle();
+    // An enlarged map can be moved while the numbers wait.
+    document.addEventListener('scroll', settle, true);
+    addEventListener('resize', settle);
+    return () => {
+      document.removeEventListener('scroll', settle, true);
+      removeEventListener('resize', settle);
+    };
   }, [aim]);
   if (!decision || !grab || aim === null) return null;
 
@@ -40,8 +51,9 @@ export function Destination({ view, names }: { view: PlayerView; names: Names })
     ? Array.from({ length: amount.max - amount.min + 1 }, (_, i) => amount.min + i)
     : [1];
   const value = amount?.value ?? 1;
+  const isChosen = !amount || amount.isChosen;
   const rules = numbers.map((n) => (only ? ruleAfter(only, n, decision.seat, names) : null));
-  const rule = rules[numbers.indexOf(value)];
+  const rule = isChosen ? rules[numbers.indexOf(value)] : undefined;
   // Then the numbers are those of the others.
   // A plain move and a Dash can lead to the same place.
   const [subject] = options.map((o) => o.subject);
@@ -49,7 +61,8 @@ export function Destination({ view, names }: { view: PlayerView; names: Names })
     subject?.type === 'piece' &&
     options.every((o) => o.subject?.type === 'piece' && o.subject.name === subject.name);
   const led = isLed ? names.pieces({ ...subject, count: 1 }) : null;
-  const goes = amount && (led ? withLeader(led, value, amount.max) : howMany(value, amount.max));
+  const chosen = amount && (led ? withLeader(led, value, amount.max) : howMany(value, amount.max));
+  const goes = isChosen ? chosen : led ? 'How many go along?' : 'How many go?';
   const crowned = only && firstToRule(only, clearingOfThing(aim), decision.seat);
   const faction = askedAs(decision, names);
   return (
@@ -66,13 +79,13 @@ export function Destination({ view, names }: { view: PlayerView; names: Names })
         {amount && (
           <div
             // The crown has room of its own in every line.
-            className={`mx-auto grid w-fit ${crowned ? 'gap-y-2 pt-2' : ''} ${numbers.length > 10 ? 'grid-cols-6' : 'grid-flow-col'}`}
+            className={`mx-auto grid w-fit ${crowned ? 'gap-y-2 pt-2' : ''} ${numbers.length > 10 ? 'grid-cols-6' : numbers.length > 6 ? 'grid-cols-6 lg:grid-flow-col lg:grid-cols-none' : 'grid-flow-col'}`}
           >
             {numbers.map((n) => (
               <span
                 key={n}
                 data-amount={n}
-                data-on={(n <= value && (n > 0 || value === 0)) || undefined}
+                data-on={(isChosen && n <= value && (n > 0 || value === 0)) || undefined}
                 className="amount-cell"
               >
                 {n === crowned && <CrownIcon className="amount-crown" />}
@@ -84,7 +97,7 @@ export function Destination({ view, names }: { view: PlayerView; names: Names })
         <div className="grid max-w-48 gap-0.5 justify-self-center font-medium text-balance">
           {goes && <p className="font-semibold">{goes}</p>}
           {(!amount || options.length > 1) &&
-            meaningsOf(options, names, faction, value).map((text, i) => (
+            meaningsOf(options, names, faction, isChosen ? value : undefined).map((text, i) => (
               <p key={text}>
                 {i > 0 && <span className="text-muted">or </span>}
                 <WithPlaces text={text} />
