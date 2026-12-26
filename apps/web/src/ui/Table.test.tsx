@@ -611,7 +611,7 @@ describe('a real game', () => {
     show(roomFor(realGame(), 0));
     const marquise = panel(/^Ana.*open everything/);
     expect(marquise?.textContent).toContain('0 points of /30');
-    expect(marquise?.textContent).toContain('Actions left: 3');
+    expect(marquise?.textContent).toContain('3 actions left');
     const next = within(marquise as HTMLElement).getByRole('button', { name: /^Sawmill/ });
     expect(next.getAttribute('aria-label')).toBe('Sawmill: costs 1 wood, scores 1 point');
     const eyrie = panel(/^Ben, read more/);
