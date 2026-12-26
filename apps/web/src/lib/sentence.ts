@@ -97,6 +97,8 @@ export function sentence(e: PublicEvent, names: Names, previous?: PublicEvent): 
     case 'ruinRemoved':
       if (previous?.type === 'itemMoved' && previous.from.zone === 'ruin') return null;
       return `The ruin in ${clearing(e.at)} is gone.`;
+    case 'ruinKept':
+      return `${seat(e.seat)} took nothing, because they already have that item from another ruin. The ruin in ${clearing(e.at)} stays.`;
     case 'ruinSeen': {
       const found = e.items ? ` and saw ${join(e.items.map((x) => `a ${x}`))}` : '';
       return `${seat(e.seat)} looked under the ruin in ${clearing(e.at)}${found}.`;

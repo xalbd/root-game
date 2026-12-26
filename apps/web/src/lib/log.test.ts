@@ -55,6 +55,14 @@ describe('sentences', () => {
       say({ type: 'cardMoved', card: null, from: { zone: 'hand', seat: 1 }, to: { zone: 'hand', seat: 2 } }),
     ).toBe('Ben gave Cat a card.');
   });
+  test('a ruin that stays says why, and one that is seen says no more than that', () => {
+    expect(say({ type: 'ruinKept', seat: 1, at: 'c6' })).toBe(
+      'Ben took nothing, because they already have that item from another ruin. The ruin in Fox 6 stays.',
+    );
+    expect(say({ type: 'ruinSeen', seat: 1, at: 'c6', items: null })).toBe(
+      'Ben looked under the ruin in Fox 6.',
+    );
+  });
   test('a robbery by the Brigand says with which item, and from whom', () => {
     const event = { type: 'robs', by: 1, item: 'bag', from: 2 };
     expect(say({ type: 'faction', faction: 'brigand', seat: 0, event } as PublicEvent)).toMatch(

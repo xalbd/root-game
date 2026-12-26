@@ -42,6 +42,7 @@ export function searchRuin(c: Ctx, search: Search) {
   if (name) c.emit({ type: 'named', seat, name });
   if (canTake(c, seat, only)) return take(c, search, only);
   c.emit({ type: 'ruinSeen', seat, at, items: [only.item] });
+  c.emit({ type: 'ruinKept', seat, at });
 }
 function take(c: Ctx, { seat, at, points }: Search, { id, item }: ItemPiece) {
   const from = { zone: 'ruin', clearing: at } as const;
@@ -96,8 +97,8 @@ export const lookUnder: FrameHandler = {
   },
   answer(c, f, _d, o) {
     c.pop();
-    if (o.id === LEAVE) return;
     const search = f.data as Search;
+    if (o.id === LEAVE) return c.emit({ type: 'ruinKept', seat: search.seat, at: search.at });
     const item = under(c, search.at).find((x) => o.id === `take:${x.id}`);
     if (!item) throw new Error(`${o.id} is not under the ruin`);
     take(c, search, item);
