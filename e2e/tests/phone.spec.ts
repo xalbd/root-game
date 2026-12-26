@@ -165,6 +165,21 @@ test('on a phone a finger drags warriors, and moves an enlarged map', async ({ m
         if (!document.elementFromPoint(x, y)?.closest('[data-grab]')) return [x, y];
     throw new Error('pieces everywhere');
   });
+  // What happened to the finger, if the map doesn't follow it.
+  await page.evaluate(() => {
+    const told: string[] = [];
+    Object.assign(window, { told });
+    for (const type of ['touchstart', 'touchmove', 'touchend', 'touchcancel', 'pointercancel', 'scroll'])
+      document.addEventListener(
+        type,
+        (e) => {
+          const frame = document.querySelector('[data-map] > div');
+          const on = e.target instanceof Element ? e.target.outerHTML.slice(0, 80) : 'the page';
+          told.push(`${type} ${frame?.scrollLeft} of ${frame?.scrollWidth} on ${on}`);
+        },
+        true,
+      );
+  });
   // What is under the finger may be drawn anew meanwhile, as when somebody builds there.
   await drag(free, [free[0] + 50, free[1] + 30], () =>
     page.evaluate(([x, y]) => {
@@ -176,7 +191,8 @@ test('on a phone a finger drags warriors, and moves an enlarged map', async ({ m
     }, free),
   );
   const after = await middle(cats.map);
-  expect(after[0] - before[0]).toBeCloseTo(50, 0);
+  const told = await page.evaluate(() => (window as unknown as { told: string[] }).told.join('\n'));
+  expect(after[0] - before[0], `from ${free}\n${told}`).toBeCloseTo(50, 0);
   expect(after[1] - before[1]).toBeCloseTo(30, 0);
   expect(cats.choices).toBe(choices);
 });
