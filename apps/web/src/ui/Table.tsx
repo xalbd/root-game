@@ -58,6 +58,7 @@ import { ReplayBar } from './ReplayBar.tsx';
 import { ScoreStrip } from './ScoreStrip.tsx';
 import { SeatCard } from './SeatCard.tsx';
 import { ShownHands } from './ShownHands.tsx';
+import { SoundButton, SoundSetting } from './SoundSetting.tsx';
 import { ConnectionStatus, Notice } from './Status.tsx';
 import { Supplies } from './Supplies.tsx';
 import { TheirBoard } from './TheirBoard.tsx';
@@ -65,6 +66,7 @@ import { UndoButton, UndoRequest } from './Undo.tsx';
 import { useWhereTo } from './useDrag.ts';
 import { useIsLow, useIsPhone } from './useIsPhone.ts';
 import { useKeepFocus } from './useKeepFocus.ts';
+import { useSounds } from './useSounds.ts';
 import { useSqueeze } from './useSqueeze.ts';
 import { useTight } from './useTight.ts';
 import { WhatHappened } from './WhatHappened.tsx';
@@ -161,8 +163,20 @@ export function Table({ room, view: current }: { room: RoomState; view: PlayerVi
 
   const now = headline(current, room.status, names, isSettingUp(everything), goesOn !== false);
   // They needn't come back for a question that they answered in advance.
-  const isAnswered = room.declinesAmbushes && decision?.kind === 'battle.ambush';
+  const isAnswered = room.declinesAmbushes && current.decisions[0]?.kind === 'battle.ambush';
   useTabTitle(now, isAnswered);
+  const { request } = room.undo;
+  const isAskedToUndo = request && current.you !== null && request.by !== current.you;
+  const open = room.goesOn || isAnswered ? undefined : current.decisions[0];
+  useSounds(log, {
+    yourTurn:
+      current.you !== null && current.turn.seat === current.you && !isSettingUp(everything)
+        ? current.turn.number
+        : null,
+    // Also while they look back.
+    asked: open?.id ?? (isAskedToUndo ? `undo ${request.id}` : null),
+    isOver: current.winners.length > 0,
+  });
   // What they have begun is asked at the top too, for when they click on the table instead of the buttons.
   const isBegun = decision?.id === draft.decisionId && draft.steps.length > 0;
   const isChoosing = isBegun || (decision?.id === draft.decisionId && draft.look !== null);
@@ -524,11 +538,12 @@ function TopBar({ room, undo }: { room: RoomState; undo: ReactNode }) {
         Room <strong className="tracking-wider">{room.code}</strong>
       </h1>
       <div className="flex items-center gap-2 lg:flex-1">
-        <ConnectionStatus />
+        <ConnectionStatus isBrief />
         <span className="lg:flex-1" />
         <span data-asks="" className="contents">
           {undo}
         </span>
+        <SoundButton />
         <button type="button" className="btn" popoverTarget="links">
           Options
         </button>
@@ -542,6 +557,7 @@ function TopBar({ room, undo }: { room: RoomState; undo: ReactNode }) {
             <RoomLink code={room.code} />
             {room.you !== null && <PersonalLink code={room.code} />}
             {room.you !== null && <NotifySetting />}
+            <SoundSetting />
             <MapSetting />
           </div>
         </div>
