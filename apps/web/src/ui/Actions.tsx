@@ -59,11 +59,13 @@ interface Props {
   disabled: boolean;
   /** Beside the title. */
   undo?: ReactNode;
+  /** Under the title, where the button beside it leaves room. */
+  news?: ReactNode;
   /** Places on the map are chosen there. */
   isBrief?: boolean;
   onGesture: (g: Gesture) => void;
 }
-type Body = Omit<Props, 'meaning' | 'disabled' | 'draft' | 'undo'> & { faction: string };
+type Body = Omit<Props, 'meaning' | 'disabled' | 'draft' | 'undo' | 'news'> & { faction: string };
 
 /** The current choice as a list of buttons. Everything the board and the hand offer can also be done from here. */
 export function Actions({
@@ -74,6 +76,7 @@ export function Actions({
   meaning,
   disabled,
   undo,
+  news,
   isBrief = false,
   onGesture,
 }: Props) {
@@ -100,14 +103,17 @@ export function Actions({
   return (
     <div data-asked="" className="grid content-start gap-2">
       <div className="flex items-start justify-between gap-2">
-        <h3 tabIndex={-1} className="text-base leading-snug font-semibold outline-none">
-          <WithPlaces
-            text={
-              (isBrief ? whereTo?.replaceAll('Click', 'Tap') : whereTo) ??
-              (isAsking ? promptOf(decision, names) : title(stage, names, faction))
-            }
-          />
-        </h3>
+        <div>
+          <h3 tabIndex={-1} className="text-base leading-snug font-semibold outline-none">
+            <WithPlaces
+              text={
+                (isBrief ? whereTo?.replaceAll('Click', 'Tap') : whereTo) ??
+                (isAsking ? promptOf(decision, names) : title(stage, names, faction))
+              }
+            />
+          </h3>
+          {news}
+        </div>
         {isBrief && wayBack ? (
           <fieldset disabled={disabled} className="flex shrink-0 gap-2">
             {wayBack}
