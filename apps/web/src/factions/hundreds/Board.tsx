@@ -1,7 +1,6 @@
 import type { HoardTrack, HundredsSummary, SeatView } from '@root/engine';
 import type { ReactNode } from 'react';
 import { count } from '../../lib/names.ts';
-import { ActionDots } from '../../ui/board/ActionDots.tsx';
 import { BoardAction, MoveOn } from '../../ui/board/BoardAction.tsx';
 import { BoardPart } from '../../ui/board/BoardPart.tsx';
 import { BoardPiece } from '../../ui/board/BoardPiece.tsx';
@@ -123,11 +122,8 @@ function DayStep({
       <Step order={step} />
       <span className="flex w-14.5 shrink-0 flex-col text-[0.6875rem] leading-3 font-semibold">
         <span className="flex flex-wrap items-center gap-x-0.5">
-          <ActionDots
-            label={track === 'command' ? 'Command' : 'Advance'}
-            left={isNow ? day.left : strength}
-            of={Math.max(strength, isNow ? day.left : 0)}
-          />
+          <span>{track === 'command' ? 'Command' : 'Advance'}</span>
+          <span className="font-bold">{isNow ? `${day.left} left` : `up to ${strength}`}</span>
         </span>
       </span>
       {children}

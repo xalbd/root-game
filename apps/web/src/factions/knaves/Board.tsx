@@ -1,6 +1,6 @@
 import { DEEDS, type Deed, type KnavesSummary, type SeatView } from '@root/engine';
 import { count, itemName } from '../../lib/names.ts';
-import { ActionDots } from '../../ui/board/ActionDots.tsx';
+import { ActionsLeft } from '../../ui/board/ActionsLeft.tsx';
 import { BoardAction, MoveOn } from '../../ui/board/BoardAction.tsx';
 import { BoardItem } from '../../ui/board/BoardItem.tsx';
 import { BoardPart } from '../../ui/board/BoardPart.tsx';
@@ -54,11 +54,7 @@ function Turn({ seat, phase, willDraw }: PanelProps) {
         <span className="flex-1">Ready a Captain who is face up</span>
         <MoveOn isTurn={phase === 'birdsong'} />
       </Phase>
-      <Phase
-        phase="daylight"
-        now={phase}
-        aside={<ActionDots label="Actions" left={day?.left ?? ACTIONS} of={day?.of ?? ACTIONS} />}
-      >
+      <Phase phase="daylight" now={phase} aside={day ? <ActionsLeft n={day.left} /> : `${ACTIONS} actions`}>
         <div className="tight-actions grid w-full grid-cols-[repeat(4,auto)] gap-0.5">
           <BoardAction action="move">Move</BoardAction>
           <BoardAction action="battle">Battle</BoardAction>
