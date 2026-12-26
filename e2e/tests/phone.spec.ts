@@ -191,6 +191,7 @@ test('on a phone your turn begins with a way to see what the others did', async 
     await change(players, async () => choose((await birds.mustDecide()) ? birds : cats, true));
   }
   await untilActing(cats, players);
+  await expect(cats.button('Since your last turn')).toBeInViewport({ ratio: 1 });
   await cats.button('Since your last turn').tap();
   const recap = cats.page.getByRole('region', { name: 'Since your last turn' });
   await expect(recap).toContainText('Bob');
