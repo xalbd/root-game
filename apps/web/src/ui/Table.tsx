@@ -571,9 +571,8 @@ function TopBar({ room, undo }: { room: RoomState; undo: ReactNode }) {
       <h1 className="text-sm lg:sr-only">
         Room <strong className="tracking-wider">{room.code}</strong>
       </h1>
-      <div className="flex items-center gap-2 lg:flex-1">
+      <div className="flex items-center gap-2 lg:flex-1 lg:flex-wrap lg:gap-1.5">
         <ConnectionStatus isBrief />
-        <span className="lg:flex-1" />
         <span data-asks="" className="contents">
           {undo}
         </span>

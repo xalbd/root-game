@@ -8,6 +8,7 @@ const undo = { type: 'undo', expectedVersion: 1, mode: 'free' } as const;
 let connection: Connection;
 let statuses: Status[];
 let received: unknown[];
+let pings: number[];
 let token: string | null;
 const onRefused = vi.fn();
 
@@ -15,13 +16,14 @@ beforeEach(() => {
   vi.useFakeTimers();
   vi.stubGlobal('WebSocket', FakeSocket);
   FakeSocket.all = [];
-  [statuses, received, token] = [[], [], null];
+  [statuses, received, pings, token] = [[], [], [], null];
   onRefused.mockClear();
   connection = connect({
     url: 'ws://test/ws',
     token: () => token,
     onMessage: (m) => received.push(m),
     onStatus: (s) => statuses.push(s),
+    onPing: (ms) => pings.push(ms),
     onRefused,
     random: () => 1,
   });
@@ -144,17 +146,38 @@ describe('reconnecting', () => {
 describe('a silent connection', () => {
   test('is checked, and kept when it answers', () => {
     goLive();
-    vi.advanceTimersByTime(25_000);
-    expect(FakeSocket.last.sent.at(-1)).toBe('ping');
-    FakeSocket.last.receive('pong');
-    vi.advanceTimersByTime(20_000);
+    for (let i = 1; i <= 3; i++) {
+      vi.advanceTimersByTime(i === 1 ? 1_000 : 10_000);
+      expect(FakeSocket.last.pings).toBeGreaterThanOrEqual(i);
+      while (pings.length < FakeSocket.last.pings) FakeSocket.last.receive('pong');
+    }
     expect(FakeSocket.all).toHaveLength(1);
     expect(received).toEqual([state]);
+  });
+  test('is replaced when a ping gets no answer', () => {
+    goLive();
+    vi.advanceTimersByTime(9_000);
+    expect(statuses.at(-1)).toBe('waiting');
+  });
+  test('says how long each answer took, also when two are on their way', () => {
+    goLive();
+    vi.advanceTimersByTime(1_000);
+    vi.advanceTimersByTime(30);
+    document.dispatchEvent(new Event('visibilitychange'));
+    vi.advanceTimersByTime(20);
+    FakeSocket.last.receive('pong');
+    vi.advanceTimersByTime(5);
+    FakeSocket.last.receive('pong');
+    FakeSocket.last.receive('pong');
+    expect(pings).toEqual([50, 25]);
   });
   test('is replaced when a message gets no answer', () => {
     goLive();
     connection.send(undo);
-    vi.advanceTimersByTime(8_000);
+    vi.advanceTimersByTime(1_000);
+    // That the server is there doesn't mean it got the message.
+    FakeSocket.last.receive('pong');
+    vi.advanceTimersByTime(7_000);
     expect(statuses.at(-1)).toBe('waiting');
   });
 });

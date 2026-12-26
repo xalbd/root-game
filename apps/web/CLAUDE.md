@@ -11,7 +11,7 @@ React, Tailwind and an SVG board. The server's `PlayerView` is the only source o
 - Anything others see about a decision depends only on its public `kind`. A new kind needs words in its faction's
   `deciding`, or in `lib/waiting.ts` if it isn't about one faction. A bot that plays by its board says its next step instead (`next`).
 - `lib/store.ts` holds the room and what is selected. `lib/details.ts` holds what is open to read. `lib/connection.ts`
-  reconnects. `lib/token.ts` keeps the player's token in this browser.
+  reconnects, and pings the server every 10 seconds: without a `pong` it reconnects, so tests that change messages pass it on. `lib/token.ts` keeps the player's token in this browser.
 - Every player's key numbers stay visible on a desktop without clicking (`ui/SeatCard.tsx`, and `ui/OwnBoard.tsx` for
   your own). Cards, piles and more about a player open in `ui/Inspector.tsx`, beside the map. On a phone it is a sheet from
   below. On a desktop a click on a player also lays their faction board on the lower part of the map (`ui/TheirBoard.tsx`).
