@@ -117,13 +117,16 @@ function DayStep({
 }) {
   const { strength } = (seat.summary as HundredsSummary).hoard[track];
   const isNow = day?.step === track;
+  const isOver = day && !isNow && step === '2nd';
   return (
     <div className="flex items-center gap-1">
       <Step order={step} />
       <span className="flex w-14.5 shrink-0 flex-col text-[0.6875rem] leading-3 font-semibold">
         <span className="flex flex-wrap items-center gap-x-0.5">
           <span>{track === 'command' ? 'Command' : 'Advance'}</span>
-          <span className="font-bold">{isNow ? `${day.left} left` : `up to ${strength}`}</span>
+          <span className="font-bold">
+            {isNow ? `${day.left} left` : isOver ? 'done' : `up to ${strength}`}
+          </span>
         </span>
       </span>
       {children}

@@ -1,4 +1,4 @@
-import type { Session } from '@root/engine';
+import type { HundredsSummary, Session } from '@root/engine';
 import type { RoomState } from '@root/protocol';
 import { act as change, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
@@ -52,6 +52,24 @@ test('a mood is chosen among the cards on the board', () => {
   expect(board('Choose a mood').queryByRole('button', { name: /^Stubborn/ })).toBeNull();
   fireEvent.click(board('Choose a mood').getByRole('button', { name: /^Wrathful/ }));
   expect(sent()).toMatchObject({ optionId: 'wrathful' });
+});
+
+test('a step of Daylight says how much is left of it, what is to come, or that it is over', () => {
+  const room = roomFor(until('turn.action'), 0);
+  const summary = room.view?.seats[0]?.summary as HundredsSummary;
+  const daylight = () => screen.getAllByLabelText('Daylight').at(-1)?.textContent;
+  summary.mood = 'rowdy';
+  summary.day = { step: 'command', left: 1 };
+  show(room);
+  expect(daylight()).toMatch(/Command1 left.*Advanceup to 1/);
+  summary.day = { step: 'prowess', left: 1 };
+  show(room);
+  expect(daylight()).toMatch(/Commanddone.*Advance1 left/);
+  // The other way round.
+  summary.mood = 'grandiose';
+  summary.day = { step: 'command', left: 1 };
+  show(room);
+  expect(daylight()).toMatch(/Command1 left.*Advancedone|Advancedone.*Command1 left/);
 });
 
 test('the warlord can be picked up apart from the others', () => {
