@@ -624,27 +624,29 @@ function Ruin({ items, seen = [] }: { items: number; seen?: Item[] }) {
       </g>
       {/* What is left to find sticks out below: face down, except for whoever has seen it. */}
       {Array.from({ length: items }, (_, i) => {
-        const x = (i - (items - 1) / 2) * 17;
+        const x = (i - (items - 1) / 2) * 18;
         const item = seen[i];
         return (
           // biome-ignore lint/suspicious/noArrayIndexKey: they are all alike
           <g key={i} transform={`translate(${x} 17)`}>
-            <rect
-              x={-8}
-              y={-8}
-              width={16}
-              height={16}
-              rx={3}
-              fill="#2f2c28"
-              stroke="#fff"
-              strokeWidth={1.5}
-            />
             {item ? (
-              <image href={itemArt(item)} x={-7} y={-7} width={14} height={14} />
+              <image href={itemArt(item)} x={-9} y={-9} width={18} height={18} />
             ) : (
-              <text y={4.5} textAnchor="middle" fontSize={13} fontWeight={700} fill="#fff">
-                ?
-              </text>
+              <>
+                <rect
+                  x={-8}
+                  y={-8}
+                  width={16}
+                  height={16}
+                  rx={3}
+                  fill="#2f2c28"
+                  stroke="#fff"
+                  strokeWidth={1.5}
+                />
+                <text y={4.5} textAnchor="middle" fontSize={13} fontWeight={700} fill="#fff">
+                  ?
+                </text>
+              </>
             )}
           </g>
         );
