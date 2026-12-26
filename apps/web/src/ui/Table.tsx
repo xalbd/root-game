@@ -303,6 +303,19 @@ export function Table({ room, view: current }: { room: RoomState; view: PlayerVi
             <Actions
               {...{ decision, draft, names, warning, meaning, disabled }}
               undo={isPhone && undo}
+              news={
+                isPhone &&
+                news &&
+                !isChoosing && (
+                  <button
+                    type="button"
+                    className="min-h-9 cursor-pointer text-xs font-semibold underline underline-offset-3"
+                    onClick={() => setTab('log')}
+                  >
+                    Since your last turn
+                  </button>
+                )
+              }
               isBrief={isBrief}
               onGesture={gesture}
             />
@@ -310,15 +323,6 @@ export function Table({ room, view: current }: { room: RoomState; view: PlayerVi
             <Question {...{ decision, draft, view, names, warning, meaning, disabled }} onGesture={gesture} />
           )}
           <div className="flex flex-wrap items-center gap-x-5 max-lg:-my-1.5">
-            {isPhone && news && !isChoosing && (
-              <button
-                type="button"
-                className="min-h-9 cursor-pointer text-xs font-semibold underline underline-offset-3"
-                onClick={() => setTab('log')}
-              >
-                Since your last turn
-              </button>
-            )}
             {(canClose || isPhone) && (
               <button
                 type="button"
