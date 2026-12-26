@@ -1,6 +1,5 @@
 import type { PlayerView } from '@root/engine';
 import type { KeyboardEvent } from 'react';
-import { factionUi } from '../factions/index.ts';
 import { type Marks, type Thing, thingOf } from '../lib/choose.ts';
 import type { Names } from '../lib/names.ts';
 import { factionAt } from '../lib/seats.ts';
@@ -18,7 +17,7 @@ import {
 import { Camps, campText } from './Camps.tsx';
 import { grouped } from './Clearing.tsx';
 import type { CampRoom } from './campRoom.ts';
-import { CountPill, MovablePawn, MovableToken, Stack } from './Movable.tsx';
+import { MovablePawn, MovableToken, Stack, StackCount } from './Movable.tsx';
 import { PieceShape } from './PieceIcon.tsx';
 import { useDrop } from './useDrag.ts';
 
@@ -61,15 +60,7 @@ export function Forest({ id, at, ground, clearance, view, room, pawnsAt, names, 
             <Stack count={count}>{piece}</Stack>
             {piece}
           </MovableToken>
-          {count > 1 && (
-            <g transform={`translate(${TOKEN / 2 + 5} -5)`}>
-              <CountPill
-                n={count}
-                color={`var(--color-tile-${factionUi(faction).color})`}
-                ink={`var(--color-on-tile-${factionUi(faction).color})`}
-              />
-            </g>
-          )}
+          <StackCount n={count} size={TOKEN} />
         </g>
       );
     }),

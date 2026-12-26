@@ -220,15 +220,7 @@ export function CrowdCount({
   return all > 1 && here > held ? <Count n={all - held - Math.min(led, leaders)} size={size} /> : null;
 }
 
-export const CountPill = ({
-  n,
-  color = '#1c1c1c',
-  ink = '#fff',
-}: {
-  n: number;
-  color?: string;
-  ink?: string;
-}) => (
+const CountPill = ({ n }: { n: number }) => (
   <>
     <rect
       x={n > 9 ? -16 : -12}
@@ -236,33 +228,41 @@ export const CountPill = ({
       width={n > 9 ? 32 : 24}
       height={22}
       rx={11}
-      fill={color}
+      fill="#1c1c1c"
       stroke="#fff"
       strokeWidth={1.5}
     />
-    <text textAnchor="middle" dominantBaseline="central" fontSize={20} fontWeight={700} fill={ink}>
+    <text textAnchor="middle" dominantBaseline="central" fontSize={20} fontWeight={700} fill="#fff">
       {n}
     </text>
   </>
 );
 
-/** How far each piece of a stack shows behind the one before it. */
-const STACK_STEP = 4.5;
+/** How far each piece of a stack shows beside the one before it: far enough to count two or three without a number. */
+const STACK_STEP = 10;
 
-/** The pieces behind the first, up to two of them, so that one can be told from many at a glance. */
+/** The pieces beside the first, up to two of them, fanned out like real ones on a table. */
 export function Stack({ count, children }: { count: number; children: ReactNode }) {
   return [2, 1]
     .filter((behind) => behind < count)
     .map((behind) => (
       <g
         key={behind}
-        transform={`translate(${behind * STACK_STEP} ${-behind * STACK_STEP})`}
-        style={{ filter: `brightness(${1 - behind * 0.22})` }}
+        transform={`translate(${behind * STACK_STEP} ${-behind * 2})`}
+        style={{ filter: `brightness(${1 - behind * 0.1})` }}
       >
         {children}
       </g>
     ));
 }
+
+/** On the lower edge of a stack of tokens, the same as on armies. */
+export const StackCount = ({ n, size }: { n: number; size: number }) =>
+  n > 1 ? (
+    <g transform={`translate(${size / 2 + 9} ${size / 4})`} data-stack={n}>
+      <CountPill n={n} />
+    </g>
+  ) : null;
 
 export function MovablePawn({ seat, faction, at, size }: Owned) {
   const grab = useGrab(thingOf({ type: 'pawn', seat }), at);

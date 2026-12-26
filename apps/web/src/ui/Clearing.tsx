@@ -40,7 +40,6 @@ import { reads } from './CardZoom.tsx';
 import { CROWN, suitPath } from './icons.tsx';
 import { EDGE } from './landmarkSpots.ts';
 import {
-  CountPill,
   CrowdCount,
   Foe,
   FoeBadge,
@@ -49,6 +48,7 @@ import {
   MovableToken,
   MovableWarriors,
   Stack,
+  StackCount,
 } from './Movable.tsx';
 import { PieceShape } from './PieceIcon.tsx';
 import { FigureShape } from './PlayerMark.tsx';
@@ -516,16 +516,7 @@ function Tokens({ clearing, view }: { clearing: ClearingView; view: PlayerView }
               <Activated from={TOKEN / 2 - 3} />
             )}
             <CostRing {...token} at={clearingThing(clearing.id)} />
-            {token.count > 1 && (
-              // In the colour of the token, unlike the numbers of warriors.
-              <g transform={`translate(${TOKEN / 2 + 9} 4)`}>
-                <CountPill
-                  n={token.count}
-                  color={`var(--color-tile-${factionUi(factionAt(view, token.seat)).color})`}
-                  ink={`var(--color-on-tile-${factionUi(factionAt(view, token.seat)).color})`}
-                />
-              </g>
-            )}
+            <StackCount n={token.count} size={TOKEN} />
           </Foe>
         </g>
       )
