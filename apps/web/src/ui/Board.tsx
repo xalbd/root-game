@@ -140,7 +140,8 @@ export function Board({
         data-in-forests={inForests}
         // Then the places are marked, and not what stands there as well. Nor is it part of an action that was begun.
         data-choosing={hasPlaces || isBegun || undefined}
-        className="relative size-full rounded-lg select-none"
+        // Browsers ask only the whole drawing about fingers, not a piece in it. `useMapZoom` moves the map instead.
+        className="relative size-full touch-none rounded-lg select-none"
       >
         {hasPlaces && (
           <path

@@ -295,20 +295,31 @@ export function Table({ room, view: current }: { room: RoomState; view: PlayerVi
           ) : (
             <Question {...{ decision, draft, view, names, warning, meaning, disabled }} onGesture={gesture} />
           )}
-          {(canClose || isPhone) && (
-            <button
-              type="button"
-              aria-expanded={isListed && !isBrief}
-              className="w-fit cursor-pointer text-xs text-muted underline underline-offset-3 hover:text-ink"
-              onClick={(e) => {
-                // It is at the bottom, and the question starts at the top.
-                e.currentTarget.closest('[data-part]')?.scrollTo(0, 0);
-                showAllChoices(isBrief || !isListed);
-              }}
-            >
-              {isListed && !isBrief ? 'Hide the list of choices' : 'All choices'}
-            </button>
-          )}
+          <div className="flex flex-wrap items-center gap-x-5 max-lg:-my-1.5">
+            {isPhone && news && !isChoosing && (
+              <button
+                type="button"
+                className="min-h-9 cursor-pointer text-xs font-semibold underline underline-offset-3"
+                onClick={() => setTab('log')}
+              >
+                Since your last turn
+              </button>
+            )}
+            {(canClose || isPhone) && (
+              <button
+                type="button"
+                aria-expanded={isListed && !isBrief}
+                className="w-fit cursor-pointer text-xs text-muted underline underline-offset-3 hover:text-ink max-lg:min-h-9"
+                onClick={(e) => {
+                  // It is at the bottom, and the question starts at the top.
+                  e.currentTarget.closest('[data-part]')?.scrollTo(0, 0);
+                  showAllChoices(isBrief || !isListed);
+                }}
+              >
+                {isListed && !isBrief ? 'Hide the list of choices' : 'All choices'}
+              </button>
+            )}
+          </div>
           {decision.kind === 'battle.ambush' && (
             <NoAmbush short isOpen={hasOpenHand} on={room.declinesAmbushes} disabled={disabled} />
           )}
