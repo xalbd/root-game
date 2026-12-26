@@ -23,7 +23,11 @@ export function Supplies({ view, low }: { view: PlayerView; low: boolean }) {
   const drop = useDrop(DISCARD);
   const taken = discardsTakenBy(view);
   return (
-    <section aria-label="Shared supplies" data-low={low || undefined} className="grid gap-2 text-sm">
+    <section
+      aria-label="Shared supplies"
+      data-low={low || undefined}
+      className="grid gap-2 text-sm max-lg:order-last"
+    >
       <div
         data-piles={taken && view.pond ? 'five' : taken || view.pond ? 'four' : undefined}
         className="flex justify-around gap-2 px-3 py-2 data-[piles=four]:gap-1 data-[piles=four]:px-1 data-[piles=five]:gap-0.5 data-[piles=five]:px-0.5 max-lg:panel lg:py-1 lg:text-on-wood"

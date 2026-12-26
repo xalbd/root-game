@@ -14,7 +14,7 @@ export function OwnBoard(props: SeatProps) {
       data-seat={seat.seat}
       aria-label="Your board"
       data-own-board=""
-      className={`@container faction-board flex min-h-0 min-w-0 flex-col gap-1.5 rounded-lg p-2 pt-0.5 shadow-lg`}
+      className={`@container faction-board flex min-h-0 min-w-0 flex-col gap-1.5 rounded-lg p-2 pt-0.5 shadow-lg max-lg:h-61.5 max-lg:w-[52rem]`}
       style={boardColor(seat)}
     >
       <FactionBoard

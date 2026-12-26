@@ -96,7 +96,7 @@ export function BattleTray({ view, names, latest, isBrief }: Props) {
       {battle && battle.stage !== 'end' && (
         <ol
           aria-label="Steps of the battle"
-          className="flex justify-between border-t border-line pt-1.5 text-xs"
+          className="flex justify-between border-t border-line pt-1.5 text-xs max-lg:hidden"
         >
           {STEPS.map((name, i) => (
             <li

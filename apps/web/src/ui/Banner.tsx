@@ -46,7 +46,7 @@ export function Banner({
     <section
       aria-label="Whose turn it is"
       aria-live="polite"
-      className={`flex min-h-12 flex-wrap items-center gap-x-4 gap-y-0.5 rounded-lg border-2 px-4 py-1.5 lg:min-h-10 lg:flex-nowrap lg:py-0 ${
+      className={`flex items-center gap-x-4 rounded-lg border-2 max-lg:min-h-12 max-lg:gap-x-2.5 max-lg:px-2.5 lg:min-h-10 lg:px-4 ${
         loud
           ? 'phases-on-ink border-ink bg-ink text-panel'
           : who
@@ -60,19 +60,24 @@ export function Banner({
           <PlayerMark faction={who.faction} className="size-6.5" />
         </span>
       )}
-      <h2 className="shrink-0 text-xl font-bold lg:font-heading lg:text-2xl lg:leading-none">
-        {tone === 'you' && <span aria-hidden="true">▶ </span>}
-        <WithPlaces text={title} />
-      </h2>
-      {hireling && <WoodenIcon faction={hireling} className="-mr-2 size-8 max-lg:hidden" />}
-      <p
-        // All of it is in the panel beside the map. Two small lines are as high as a large one with its margins, so the
-        // map stays where it is.
-        title={detail}
-        className={`lg:line-clamp-2 ${isLong ? 'text-base leading-snug lg:text-sm lg:leading-4' : 'text-base leading-snug'} ${tone === 'you' ? 'max-lg:hidden' : ''}`}
-      >
-        <WithPlaces text={detail ?? ''} />
-      </p>
+      {/* On a phone always as high, so that the map stays where it is. */}
+      <div className="max-lg:min-w-0 max-lg:flex-1 lg:contents">
+        <h2
+          className={`shrink-0 font-bold ${tone === 'you' ? 'text-xl' : 'text-base max-lg:leading-4'} lg:font-heading lg:text-2xl lg:leading-none`}
+        >
+          {tone === 'you' && <span aria-hidden="true">▶ </span>}
+          <WithPlaces text={title} />
+        </h2>
+        {hireling && <WoodenIcon faction={hireling} className="-mr-2 size-8 max-lg:hidden" />}
+        <p
+          // All of it is in the panel beside the map. Two small lines are as high as a large one with its margins, so the
+          // map stays where it is.
+          title={detail}
+          className={`max-lg:text-xs max-lg:leading-3.5 lg:line-clamp-2 ${isLong ? 'lg:text-sm lg:leading-4' : 'lg:text-base lg:leading-snug'} ${tone === 'you' ? 'max-lg:hidden' : tone === 'over' ? '' : 'max-lg:line-clamp-2'}`}
+        >
+          <WithPlaces text={detail ?? ''} />
+        </p>
+      </div>
       {lawRef && (
         <span className="shrink-0 max-lg:hidden">
           <LawRef rule={lawRef} />
@@ -91,7 +96,7 @@ export const PHASES = { birdsong: 'Birdsong', daylight: 'Daylight', evening: 'Ev
 /** Where the turn is, in its three phases. */
 function Phases({ turn }: { turn: PlayerView['turn'] }) {
   return (
-    <div className="flex items-center gap-2 text-xs">
+    <div className="flex items-center gap-2 text-xs max-lg:flex-col max-lg:items-end max-lg:gap-0.5">
       <span className="opacity-85">Turn {turn.number}</span>
       <ol aria-label="Phases of the turn" className="flex overflow-hidden rounded-full border border-current">
         {Object.entries(PHASES).map(([phase, name]) => {
@@ -100,7 +105,7 @@ function Phases({ turn }: { turn: PlayerView['turn'] }) {
             <li
               key={phase}
               aria-current={isNow ? 'step' : undefined}
-              className={`px-2.5 py-0.5 ${isNow ? 'phase-now font-bold' : 'opacity-85 max-sm:sr-only'}`}
+              className={`px-2.5 py-0.5 ${isNow ? 'phase-now font-bold' : 'opacity-85 max-lg:sr-only'}`}
             >
               {name}
             </li>

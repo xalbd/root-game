@@ -840,6 +840,9 @@ svg:not([data-in-forests]) > g > .forest-names {
         "map sheet" minmax(0, 1fr)
         "map tabs" auto / minmax(0, 1fr) 21rem;
     }
+    .table-grid .hand-cards {
+      --card: 5.25rem;
+    }
   }
   .table-grid [data-part] {
     grid-area: sheet;
@@ -848,6 +851,7 @@ svg:not([data-in-forests]) > g > .forest-names {
   }
   .table-grid:not([data-tab="actions"]) [data-part="actions"],
   .table-grid:not([data-tab="cards"]) [data-part="cards"],
+  .table-grid:not([data-tab="board"]) [data-part="board"],
   .table-grid:not([data-tab="players"]) [data-part="players"],
   .table-grid:not([data-tab="log"]) [data-part="log"] > :not([data-inspector]),
   .table-grid:not([data-tab="room"]) [data-part="room"] {
