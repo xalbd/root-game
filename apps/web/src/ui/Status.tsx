@@ -9,25 +9,43 @@ const TEXT: Record<Status, string> = {
   stopped: 'Disconnected',
 };
 
-/** `isBrief`: on a desktop only a dot, as long as all is well. */
+/** The words or the ping beside it say the same. Only a filled dot is connected. */
+const COLOR: Record<Status, string> = {
+  connecting: 'border-current',
+  live: 'border-[#1d6b34] bg-[#35a853]',
+  waiting: 'border-[#c1272d]',
+  stopped: 'border-[#c1272d]',
+};
+
+/** `isBrief`: on a desktop only a dot and the ping, as long as all is well. */
 export function ConnectionStatus({ isBrief = false }: { isBrief?: boolean }) {
   const status = useRoom((s) => s.status);
+  const ping = useRoom((s) => s.ping);
   const live = status === 'live';
+  const isLost = status === 'waiting' || status === 'stopped';
   return (
-    <span className="inline-flex items-center gap-2 text-sm">
+    <span
+      className={`inline-flex items-center gap-1.5 text-sm ${isBrief ? 'lg:mr-auto' : ''} ${isBrief && isLost ? 'lg:basis-full lg:justify-between' : ''}`}
+    >
       <span
         role="status"
         title={isBrief && live ? TEXT[status] : undefined}
         className={`inline-flex items-center gap-1.5 ${live ? 'text-muted' : 'font-semibold'}`}
       >
-        <span
-          aria-hidden="true"
-          className={`size-2.5 rounded-full border-2 border-current ${live ? 'bg-current' : ''}`}
-        />
+        <span aria-hidden="true" className={`size-2.5 shrink-0 rounded-full border-2 ${COLOR[status]}`} />
         <span className={isBrief && live ? 'lg:sr-only' : ''}>{TEXT[status]}</span>
       </span>
+      {/* Outside of the status, or a screen reader would read out every change. */}
+      {live && ping !== null && (
+        <span
+          title="Ping: how long the server takes to answer you"
+          className={`text-xs whitespace-nowrap text-muted tabular-nums ${isBrief ? 'max-lg:hidden' : ''}`}
+        >
+          {ping < 1000 ? `${ping} ms` : `${(ping / 1000).toFixed(1)} s`}
+        </span>
+      )}
       {status === 'waiting' && (
-        <button type="button" className="btn" onClick={reconnect}>
+        <button type="button" className="btn whitespace-nowrap" onClick={reconnect}>
           Try now
         </button>
       )}

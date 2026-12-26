@@ -13,6 +13,7 @@ test("all of the Vagabond's items are in sight, on their board and on the others
   for (const { page } of [loner, cats]) {
     await page.routeWebSocket(/./, (socket) => {
       socket.connectToServer().onMessage((text) => {
+        if (text === 'pong') return socket.send(text);
         const message = JSON.parse(String(text)) as RoomState;
         const seat = message.view?.seats.find((s) => s.faction === 'vagabond');
         if (seat) {
