@@ -32,8 +32,10 @@ export class Person {
     page.on('request', (r) => this.urls.push(r.url()));
     page.on('requestfailed', (r) => {
       const why = r.failure()?.errorText ?? '';
-      // Leaving a page stops the pictures and fonts that are still on their way.
-      if (/abort/i.test(why) && /^(image|font)$/.test(r.resourceType())) return;
+      // Leaving a page stops the pictures, fonts and sounds that are still on their way.
+      const isExtra =
+        /^(image|font)$/.test(r.resourceType()) || new URL(r.url()).pathname.startsWith('/sounds/');
+      if (/abort/i.test(why) && isExtra) return;
       this.problems.push(`failed: ${r.url()} ${why}`);
     });
     page.on('response', (r) => {
