@@ -44,7 +44,7 @@ test('late in a game, the numbers of every other player are in sight', async ({ 
   for (const { page, banner, name } of players) {
     await page.routeWebSocket(/./, (socket) => {
       socket.connectToServer().onMessage((text) => {
-        if (text === 'pong') return;
+        if (text === 'pong') return socket.send(text);
         const message = JSON.parse(String(text)) as RoomState;
         late(message);
         socket.send(JSON.stringify(message));

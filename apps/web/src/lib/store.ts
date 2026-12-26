@@ -28,6 +28,8 @@ interface RoomStore {
   room: RoomState | null;
   log: PublicLogEntry[];
   status: Status;
+  /** How long the server last took to answer, in milliseconds, or null while that isn't known. */
+  ping: number | null;
   /** We sent something and the server hasn't answered yet. */
   busy: boolean;
   /** The room can't be shown at all. */
@@ -50,6 +52,7 @@ const initial: RoomStore = {
   room: null,
   log: [],
   status: 'connecting',
+  ping: null,
   busy: false,
   missing: false,
   notice: null,
@@ -90,10 +93,13 @@ export function enterRoom(code: string) {
     },
     onMessage: (m) => receive(code, m),
     onStatus: (status) => {
-      set(status === 'live' ? { status } : { status, busy: false, asking: false, askedFor: null });
+      set(
+        status === 'live' ? { status } : { status, ping: null, busy: false, asking: false, askedFor: null },
+      );
       if (status === 'live' && wasLost) versions?.onReconnect();
       wasLost = status === 'waiting' || (wasLost && status === 'connecting');
     },
+    onPing: (ping) => set({ ping }),
     onRefused: async () => {
       if (!(await roomExists(code)) && useRoom.getState().code === code) giveUp();
     },

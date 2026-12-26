@@ -119,6 +119,7 @@ test('whoever stands right beside another army can be picked up, and it stays to
   const { page } = loner;
   await page.routeWebSocket(/./, (socket) => {
     socket.connectToServer().onMessage((text) => {
+      if (text === 'pong') return socket.send(text);
       const message = JSON.parse(String(text)) as RoomState;
       const { view } = message;
       const clearing = view?.clearings.find((c) => c.id === 'c7');

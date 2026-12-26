@@ -14,6 +14,8 @@ export interface ConnectionOptions {
   token: () => string | null;
   onMessage: (m: ServerMessage) => void;
   onStatus: (s: Status) => void;
+  /** How long the server just took to answer, in milliseconds. */
+  onPing?: (ms: number) => void;
   /** The server turned a socket down. Browsers don't say why. */
   onRefused?: () => void;
   random?: () => number;
@@ -23,7 +25,9 @@ export type Connection = ReturnType<typeof connect>;
 const FIRST_DELAY_MS = 500;
 const MAX_DELAY_MS = 30_000;
 /** A socket can look open after sleep or a network change while nothing gets through, so check now and then. */
-const PING_EVERY_MS = 25_000;
+const PING_EVERY_MS = 10_000;
+/** Not at once, while the page is still busy drawing the game, which would count as a slow answer. */
+const FIRST_PING_MS = 1_000;
 const ANSWER_TIMEOUT_MS = 8_000;
 
 /** Doubles each time. The random half stops everyone reconnecting at once after a server restart. */
@@ -33,12 +37,17 @@ export function retryDelay(attempt: number, random: () => number): number {
 }
 
 export function connect(options: ConnectionOptions) {
-  const { url, token, onMessage, onStatus, onRefused, random = Math.random } = options;
+  const { url, token, onMessage, onStatus, onPing, onRefused, random = Math.random } = options;
   let socket: WebSocket | null = null;
   let status: Status = 'connecting';
   let attempt = 0;
   let retry: ReturnType<typeof setTimeout> | undefined;
   let answer: ReturnType<typeof setTimeout> | undefined;
+  /** For a ping, which doesn't show that a choice arrived. */
+  let silence: ReturnType<typeof setTimeout> | undefined;
+  let firstPing: ReturnType<typeof setTimeout> | undefined;
+  /** When each ping without an answer was sent. Answers come in the same order. */
+  let pinged: number[] = [];
 
   const setStatus = (next: Status) => {
     status = next;
@@ -48,6 +57,9 @@ export function connect(options: ConnectionOptions) {
   function drop() {
     clearTimeout(retry);
     clearTimeout(answer);
+    clearTimeout(silence);
+    clearTimeout(firstPing);
+    pinged = [];
     const old = socket;
     socket = null; // first, so that the handlers below ignore anything the old socket still does
     old?.close();
@@ -68,12 +80,21 @@ export function connect(options: ConnectionOptions) {
     };
     current.onmessage = (e) => {
       if (socket !== current) return;
+      clearTimeout(silence);
+      if (e.data === 'pong') {
+        const at = pinged.shift();
+        if (at !== undefined) onPing?.(Math.round(performance.now() - at));
+        return;
+      }
       clearTimeout(answer);
       const message = parse(e.data);
       if (!message) return;
       if (message.type === 'state') {
         attempt = 0;
-        if (status !== 'live') setStatus('live');
+        if (status !== 'live') {
+          setStatus('live');
+          firstPing = setTimeout(check, FIRST_PING_MS);
+        }
       } else if (message.type === 'error' && status !== 'live') {
         // Our hello was refused, so no state is coming on this socket.
         scheduleRetry();
@@ -118,8 +139,10 @@ export function connect(options: ConnectionOptions) {
   /** The server answers "pong" without waking the room. */
   function check() {
     if (status !== 'live') return;
+    pinged.push(performance.now());
     socket?.send('ping');
-    expectAnswer();
+    clearTimeout(silence);
+    silence = setTimeout(scheduleRetry, ANSWER_TIMEOUT_MS);
   }
   const heartbeat = setInterval(check, PING_EVERY_MS);
   addEventListener('online', onOnline);
@@ -148,7 +171,7 @@ export function connect(options: ConnectionOptions) {
   };
 }
 
-/** Null for anything that isn't a message, such as the answer to a ping. */
+/** Null for anything that isn't a message. */
 function parse(data: unknown): ServerMessage | null {
   try {
     const m = JSON.parse(String(data));
