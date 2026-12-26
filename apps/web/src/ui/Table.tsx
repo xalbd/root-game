@@ -230,7 +230,10 @@ export function Table({ room, view: current }: { room: RoomState; view: PlayerVi
 
   // The list is there for keyboards, for screen readers and for anyone stuck. A phone has no board to use instead.
   const canClose = own !== undefined && factionUi(own.faction).Board !== undefined;
-  const isListed = useAllChoices((s) => s.open) || !canClose;
+  const wantsList = useAllChoices((s) => s.open);
+  const isListed = wantsList || !canClose;
+  // On a phone, the map has no room to spare for buttons that only repeat it.
+  const isBrief = isPhone && view.you !== null && !wantsList;
   const shownHands = view.winners.length === 0 && !past && (
     <ShownHands
       code={room.code}
@@ -276,23 +279,24 @@ export function Table({ room, view: current }: { room: RoomState; view: PlayerVi
             <Actions
               {...{ decision, draft, names, warning, meaning, disabled }}
               undo={isPhone && undo}
+              isBrief={isBrief}
               onGesture={gesture}
             />
           ) : (
             <Question {...{ decision, draft, view, names, warning, meaning, disabled }} onGesture={gesture} />
           )}
-          {canClose && (
+          {(canClose || isPhone) && (
             <button
               type="button"
-              aria-expanded={isListed}
+              aria-expanded={isListed && !isBrief}
               className="w-fit cursor-pointer text-xs text-muted underline underline-offset-3 hover:text-ink"
               onClick={(e) => {
                 // It is at the bottom, and the question starts at the top.
                 e.currentTarget.closest('[data-part]')?.scrollTo(0, 0);
-                showAllChoices(!isListed);
+                showAllChoices(isBrief || !isListed);
               }}
             >
-              {isListed ? 'Hide the list of choices' : 'All choices'}
+              {isListed && !isBrief ? 'Hide the list of choices' : 'All choices'}
             </button>
           )}
           {decision.kind === 'battle.ambush' && (
