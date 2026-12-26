@@ -59,12 +59,24 @@ interface Props {
   disabled: boolean;
   /** Beside the title. */
   undo?: ReactNode;
+  /** Places on the map are chosen there. */
+  isBrief?: boolean;
   onGesture: (g: Gesture) => void;
 }
 type Body = Omit<Props, 'meaning' | 'disabled' | 'draft' | 'undo'> & { faction: string };
 
 /** The current choice as a list of buttons. Everything the board and the hand offer can also be done from here. */
-export function Actions({ decision, draft, names, warning, meaning, disabled, undo, onGesture }: Props) {
+export function Actions({
+  decision,
+  draft,
+  names,
+  warning,
+  meaning,
+  disabled,
+  undo,
+  isBrief = false,
+  onGesture,
+}: Props) {
   // What is no use leaves the list as it was.
   const isDeadEnd = isBesideThePoint(decision, draft);
   const stage = stageOf(decision, isDeadEnd ? emptyDraft : draft);
@@ -72,15 +84,37 @@ export function Actions({ decision, draft, names, warning, meaning, disabled, un
   const isAsking = isDeadEnd || (draft.steps.length === 0 && draft.look === null);
   const whereTo = useWhereTo();
   const started = draft.decisionId === decision.id && !isAsking;
+  const wayBack = started && (
+    <>
+      {draft.steps.length > 1 && (
+        <button type="button" className="btn" onClick={() => onGesture({ type: 'back' })}>
+          Back
+        </button>
+      )}
+      <button type="button" className="btn" onClick={() => onGesture({ type: 'cancel' })}>
+        Cancel
+      </button>
+    </>
+  );
+  const body = { decision, names, warning, faction, isBrief, onGesture };
   return (
     <div className="grid content-start gap-2">
       <div className="flex items-start justify-between gap-2">
         <h3 tabIndex={-1} className="text-base leading-snug font-semibold outline-none">
           <WithPlaces
-            text={whereTo ?? (isAsking ? promptOf(decision, names) : title(stage, names, faction))}
+            text={
+              (isBrief ? whereTo?.replaceAll('Click', 'Tap') : whereTo) ??
+              (isAsking ? promptOf(decision, names) : title(stage, names, faction))
+            }
           />
         </h3>
-        {undo}
+        {isBrief && wayBack ? (
+          <fieldset disabled={disabled} className="flex shrink-0 gap-2">
+            {wayBack}
+          </fieldset>
+        ) : (
+          undo
+        )}
       </div>
       <Mistake {...{ decision, draft, names }} />
       {/* "You have no actions left": then what the cards or places below are for isn't said yet. */}
@@ -95,23 +129,28 @@ export function Actions({ decision, draft, names, warning, meaning, disabled, un
       {isAsking && meaning && <p className="text-sm">{meaning}</p>}
       <fieldset disabled={disabled} className="grid gap-2">
         <legend className="sr-only">Your choices</legend>
-        <StageBody {...{ stage, decision, names, warning, faction, onGesture }} />
-        {started && (
-          <Row>
-            {draft.steps.length > 1 && (
-              <button type="button" className="btn" onClick={() => onGesture({ type: 'back' })}>
-                Back
-              </button>
+        {isBrief && stage.at === 'choose' && isAboutPlaces(stage) ? (
+          <>
+            {whereTo === null && <p className="text-sm">{WHERE_TO_TAP}</p>}
+            {stage.others.length > 0 && (
+              <Row>
+                <Others options={stage.others} names={names} onGesture={onGesture} />
+              </Row>
             )}
-            <button type="button" className="btn" onClick={() => onGesture({ type: 'cancel' })}>
-              Cancel
-            </button>
-          </Row>
+          </>
+        ) : (
+          <StageBody stage={stage} {...body} />
         )}
+        {!isBrief && wayBack && <Row>{wayBack}</Row>}
       </fieldset>
     </div>
   );
 }
+
+const WHERE_TO_TAP = 'Tap a place with a violet edge on the map.';
+const isAboutPlaces = ({ facet, choices }: Extract<Stage, { at: 'choose' }>) =>
+  (facet === 'from' || facet === 'to') &&
+  choices.every((c) => /^(clearing|forest):/.test(c.picks[facet] ?? ''));
 
 const Row = ({ children }: { children: ReactNode }) => (
   <div className="relative -m-1 fades flex flex-wrap gap-2 p-1 lg:max-h-72 lg:overflow-y-auto">
@@ -444,7 +483,7 @@ function SpreadChoice({
 }
 
 /** One button per action, always in the same order, with the actions that aren't possible and why. */
-function ActionList({ decision, names, faction, warning, onGesture }: Body) {
+function ActionList({ decision, names, faction, warning, isBrief, onGesture }: Body) {
   const { options, unavailable } = decision;
   const byAction = Map.groupBy(options, (o) => o.action);
   const actions = new Set([...byAction.keys(), ...unavailable.map((u) => u.action)]);
@@ -455,7 +494,8 @@ function ActionList({ decision, names, faction, warning, onGesture }: Body) {
           const group = byAction.get(action) ?? [];
           const [first] = group;
           if (!first) {
-            return (
+            // The reasons below name them too.
+            return isBrief ? null : (
               <button key={action} type="button" className="btn" disabled>
                 {actionName(action, faction)}
               </button>

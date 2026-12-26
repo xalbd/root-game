@@ -42,3 +42,60 @@ test('on a phone the scores, the map and the question are on one screen', async 
   await change(players, () => cats.clearing('Fox 10').tap());
   await expect(birds.log).toContainText(/Ann moved 1 warrior from Rabbit 9 to Fox 10/);
 });
+
+test('on a phone places are chosen on the map, which two fingers enlarge', async ({ meet }) => {
+  const { cats, birds, players } = await startGame((name) => meet(name, name === 'Ann' ? phone : {}));
+  await untilActing(cats, players);
+  const { page } = cats;
+  await cats.button('Hide the list of choices').tap();
+
+  await cats.actions.getByRole('button', { name: /^March/ }).tap();
+  // The places are on the map only, and all of it is in sight.
+  await expect(cats.actions).toContainText('Tap a place with a violet edge on the map.');
+  await expect(cats.actions.getByRole('button', { name: /^Rabbit 9/ })).toHaveCount(0);
+  await expect(cats.clearing('Rabbit 9')).toBeInViewport({ ratio: 1 });
+
+  const width = async () => (await cats.map.boundingBox())?.width ?? 0;
+  const whole = await width();
+  const place = await cats.clearing('Rabbit 9').boundingBox();
+  if (!place) throw new Error('no clearing');
+  const [x, y] = [place.x + place.width / 2, place.y + place.height / 2];
+  const touch = await page.context().newCDPSession(page);
+  const fingers = (type: 'touchStart' | 'touchMove', apart: number) =>
+    touch.send('Input.dispatchTouchEvent', {
+      type,
+      touchPoints: [
+        { x: x - apart / 2 + 20, y, id: 0 },
+        { x: x + apart / 2 + 20, y, id: 1 },
+      ],
+    });
+  await fingers('touchStart', 30);
+  for (const apart of [40, 50, 60]) await fingers('touchMove', apart);
+  await touch.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+  await expect.poll(width).toBeGreaterThan(whole * 1.8);
+  // What was between the fingers still is, and can be tapped there.
+  await page.touchscreen.tap(x, y);
+  await expect(cats.actions).toContainText(/March from Rabbit 9|Where to/);
+  // Everywhere they can go is in sight.
+  await expect(cats.clearing('Fox 10')).toBeInViewport({ ratio: 1 });
+  await change(players, () => cats.clearing('Fox 10').tap());
+  await expect(birds.log).toContainText(/Ann moved 1 warrior from Rabbit 9 to Fox 10/);
+
+  const enlarge = page.getByRole('button', { name: 'Enlarge the map' });
+  await enlarge.tap();
+  await expect(enlarge).toHaveAttribute('aria-pressed', /true|false/);
+  if ((await enlarge.getAttribute('aria-pressed')) === 'true') await enlarge.tap();
+  await expect.poll(width).toBeCloseTo(whole, -1);
+});
+
+test('on a phone on its side nothing covers the tabs', async ({ meet }) => {
+  const { cats, players } = await startGame((name) =>
+    meet(name, name === 'Ann' ? { ...phone, viewport: { width: 750, height: 342 } } : {}),
+  );
+  await untilActing(cats, players);
+  const tabs = cats.page.getByRole('navigation', { name: 'Below the map' }).getByRole('button');
+  for (const tab of await tabs.all()) {
+    await tab.tap();
+    for (const other of await tabs.all()) await other.tap({ trial: true });
+  }
+});

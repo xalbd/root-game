@@ -826,7 +826,7 @@ svg:not([data-in-forests]) > g > .forest-names {
       "banner" auto
       "scores" auto
       "shown" auto
-      "map" minmax(0, 1fr)
+      "map" minmax(69vw, 1fr)
       "sheet" auto
       "tabs" auto / minmax(0, 1fr);
   }
@@ -840,13 +840,11 @@ svg:not([data-in-forests]) > g > .forest-names {
         "map sheet" minmax(0, 1fr)
         "map tabs" auto / minmax(0, 1fr) 21rem;
     }
-    .table-grid [data-part] {
-      max-height: none;
-    }
   }
   .table-grid [data-part] {
     grid-area: sheet;
-    max-height: 42dvh;
+    min-height: 0;
+    overflow-y: auto;
   }
   .table-grid:not([data-tab="actions"]) [data-part="actions"],
   .table-grid:not([data-tab="cards"]) [data-part="cards"],
