@@ -3,6 +3,7 @@ import { count, suitName } from '../../lib/names.ts';
 import { Fact, Facts } from '../../ui/Facts.tsx';
 import { CardIcon } from '../../ui/icons.tsx';
 import { Next } from '../../ui/Next.tsx';
+import { OnTrack } from '../../ui/OnTrack.tsx';
 import { SupplyPiece } from '../../ui/PieceIcon.tsx';
 import { WithPlaces } from '../../ui/WithPlaces.tsx';
 import type { PanelProps } from '../types.ts';
@@ -45,10 +46,8 @@ export function AllianceStrip({ seat, places, clearing }: PanelProps) {
         >
           Sympathy
         </span>
-        <span className="sr-only">
-          {sympathy.placed} of {total} placed
-        </span>
-        <Pips placed={sympathy.placed} total={total} />
+        <OnTrack placed={sympathy.placed} total={total} />
+        <span className="sr-only"> placed</span>
         <span className="ml-auto whitespace-nowrap">
           {sympathy.cost === null ? (
             'All placed'
@@ -92,19 +91,5 @@ export function AllianceStrip({ seat, places, clearing }: PanelProps) {
         </Fact>
       </Facts>
     </div>
-  );
-}
-
-function Pips({ placed, total }: { placed: number; total: number }) {
-  return (
-    <span aria-hidden="true" className="flex gap-px">
-      {Array.from({ length: total }, (_, i) => (
-        <span
-          // biome-ignore lint/suspicious/noArrayIndexKey: places on a track
-          key={i}
-          className={`size-2 rounded-full border ${i < placed ? 'border-ink bg-player-green' : 'border-edge'}`}
-        />
-      ))}
-    </span>
   );
 }

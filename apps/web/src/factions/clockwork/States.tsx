@@ -13,12 +13,13 @@ import { Heading } from '../../ui/board/Heading.tsx';
 import { ScrollList } from '../../ui/board/ScrollList.tsx';
 import { reads } from '../../ui/CardZoom.tsx';
 import { SuitIcon } from '../../ui/icons.tsx';
+import { OnTrack } from '../../ui/OnTrack.tsx';
 import { PieceIcon } from '../../ui/PieceIcon.tsx';
 import { WithPlaces } from '../../ui/WithPlaces.tsx';
 import { SUITS } from '../cult/words.ts';
 import type { PanelProps } from '../types.ts';
 import { charactersOf } from './choice.ts';
-import { Pips, Points } from './marks.tsx';
+import { Points } from './marks.tsx';
 
 const BUILDINGS = [
   ['sawmill', 'Sawmills', 'fox'],
@@ -42,8 +43,9 @@ export function MarquiseState({ seat }: PanelProps) {
                 <span className="flex items-center gap-1 font-semibold">
                   {title} <SuitIcon suit={suit} className="size-4" />
                 </span>
-                <span className="sr-only">{built} of 6 built</span>
-                <Pips of={6} filled={built} />
+                <span>
+                  <OnTrack placed={built} total={6} /> built
+                </span>
               </div>
               <Points title={`Scores ${count(points, 'point')} in the Evening of a turn with this suit`}>
                 {points}
@@ -141,7 +143,6 @@ export function AllianceState({ seat, clearing }: PanelProps) {
               <strong className="text-base leading-5">{sympathy}</strong> of {SYMPATHY_TRACK.points.length} on
               the map
             </span>
-            <Pips of={SYMPATHY_TRACK.points.length} filled={sympathy} />
           </div>
           {next !== null && <Points title={`The next one scores ${count(next, 'point')}`}>{next}</Points>}
         </div>

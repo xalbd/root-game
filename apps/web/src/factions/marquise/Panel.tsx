@@ -2,6 +2,7 @@ import type { MarquiseSummary, Seat } from '@root/engine';
 import type { ReactNode } from 'react';
 import { Fact, Facts, SupplyFact } from '../../ui/Facts.tsx';
 import { Next } from '../../ui/Next.tsx';
+import { OnTrack } from '../../ui/OnTrack.tsx';
 import { SupplyPiece } from '../../ui/PieceIcon.tsx';
 import { WithPlaces } from '../../ui/WithPlaces.tsx';
 import type { PanelProps } from '../types.ts';
@@ -40,10 +41,8 @@ export function MarquiseStrip({ seat, places }: PanelProps) {
                   </span>
                 </th>
                 <td>
-                  <span className="sr-only">
-                    {built} of {total} built
-                  </span>
-                  <Pips built={built} total={total} />
+                  <OnTrack placed={built} total={total} />
+                  <span className="sr-only"> built</span>
                 </td>
                 <td className="text-right whitespace-nowrap">
                   {cost === null ? (
@@ -98,20 +97,6 @@ export function MarquiseStrip({ seat, places }: PanelProps) {
 const WoodIcon = ({ seat }: { seat: Seat }) => (
   <SupplyPiece seat={seat} faction="marquise" kind="token" name="wood" className="size-4.5" />
 );
-
-function Pips({ built, total }: { built: number; total: number }) {
-  return (
-    <span aria-hidden="true" className="flex gap-0.5">
-      {Array.from({ length: total }, (_, i) => (
-        <span
-          // biome-ignore lint/suspicious/noArrayIndexKey: places on a track
-          key={i}
-          className={`size-2.5 rounded-xs border ${i < built ? 'border-ink bg-player-orange' : 'border-edge'}`}
-        />
-      ))}
-    </span>
-  );
-}
 
 export function MarquiseDetails({ seat, places, clearing }: PanelProps) {
   const { tracks, draw } = seat.summary as MarquiseSummary;
