@@ -57,10 +57,10 @@ describe('sentences', () => {
   });
   test('a ruin that stays says why, and one that is seen says no more than that', () => {
     expect(say({ type: 'ruinKept', seat: 1, at: 'c6' })).toBe(
-      'Ben took nothing, because they already have that item from another ruin. The ruin in Fox 6 stays.',
+      'Ben took nothing, because they already have that item from another ruin. The ruin in Fox 6 (centre left) stays.',
     );
     expect(say({ type: 'ruinSeen', seat: 1, at: 'c6', items: null })).toBe(
-      'Ben looked under the ruin in Fox 6.',
+      'Ben looked under the ruin in Fox 6 (centre left).',
     );
   });
   test('a robbery by the Brigand says with which item, and from whom', () => {

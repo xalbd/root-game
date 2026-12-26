@@ -41,7 +41,7 @@ export interface ClearingView {
   /** Building slots, including those that are taken. */
   slots: number;
   ruin: boolean;
-  /** How many items are still under the ruin, if any: everyone sees one being taken. */
+  /** How many items are still under the ruin, if there were two (Law 9.7.1): everyone sees one being taken. */
   ruinItems?: number;
   /** What the viewer has seen under the ruin. Nobody else is told. */
   underRuin?: Item[];
