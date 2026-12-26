@@ -98,7 +98,7 @@ export function Actions({
   );
   const body = { decision, names, warning, faction, isBrief, onGesture };
   return (
-    <div className="grid content-start gap-2">
+    <div data-asked="" className="grid content-start gap-2">
       <div className="flex items-start justify-between gap-2">
         <h3 tabIndex={-1} className="text-base leading-snug font-semibold outline-none">
           <WithPlaces

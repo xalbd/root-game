@@ -17,6 +17,9 @@ import { WoodenIcon } from '../../ui/Wooden.tsx';
 import type { PanelProps } from '../types.ts';
 import { Ministers } from './Ministers.tsx';
 
+/** In Daylight, before the ministers. */
+const ACTIONS = 2;
+
 /** The same parts as the printed board, side by side, with the ministers in reach. */
 export function DuchyBoard({ seat, phase, willDraw, onCard }: PanelProps) {
   const { recruit, draw, turn } = seat.summary as DuchySummary;
@@ -34,8 +37,10 @@ export function DuchyBoard({ seat, phase, willDraw, onCard }: PanelProps) {
           aside={
             revealedBy(seat).length > 0 ? (
               <Revealed seat={seat} />
+            ) : turn ? (
+              <ActionsLeft n={turn.actionsLeft} />
             ) : (
-              turn && <ActionsLeft n={turn.actionsLeft} />
+              `${ACTIONS} actions`
             )
           }
         >

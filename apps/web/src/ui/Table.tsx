@@ -97,6 +97,7 @@ export function Table({ room, view: current }: { room: RoomState; view: PlayerVi
       ),
     [room.players, view],
   );
+  const isPhone = useIsPhone();
   /** Whose board beside the map says all it can. */
   const [expanded, setExpanded] = useState<Seat | null>(null);
   useEffect(() => {
@@ -148,6 +149,16 @@ export function Table({ room, view: current }: { room: RoomState; view: PlayerVi
     setFolded(false);
   }, [step, isMine]);
   const dock = useRef<HTMLElement>(null);
+  // Below a battle, or where a longer question was scrolled down, the next one may be out of sight.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: whenever the question changes
+  useEffect(() => {
+    const panel = dock.current;
+    const question = panel?.querySelector<HTMLElement>('[data-asked]');
+    if (!isPhone || !panel || !question) return;
+    panel.scrollTop = 0;
+    const isCut = question.offsetTop + question.offsetHeight > panel.clientHeight;
+    if (isCut) panel.scrollTop = question.offsetTop - 8;
+  }, [step, tab, isPhone]);
   const seatList = useRef<HTMLOListElement>(null);
   // Always the same for four players, instead of coming and going.
   useTight(seatList, view.seats.length < 4, expanded !== null);
@@ -183,7 +194,6 @@ export function Table({ room, view: current }: { room: RoomState; view: PlayerVi
   // At the start of your turn, the battle that ended the turn before makes way for what has changed since your last one.
   const battle = lastBattle?.isOver && news && !past ? null : lastBattle;
   const fought = battle?.isOver ? battle : null;
-  const isPhone = useIsPhone();
   const isLow = useIsLow();
   // Then the result is what matters, and the last battle makes way for it.
   const isOver = view.winners.length > 0 && !past;
@@ -200,7 +210,7 @@ export function Table({ room, view: current }: { room: RoomState; view: PlayerVi
   // The battle and the question come first. The tray says most of what the log would.
   const isFighting = hasTray && view.battle !== null && decision !== undefined;
   const you = view.seats.find((s) => s.seat === view.you);
-  const own = isPhone ? undefined : you;
+  const own = you;
   const read = isPhone ? undefined : view.seats.find((s) => s.seat === openSeat && s !== own);
   // Whoever watches has the board of the player whose turn it is in front of them, or the one they click on.
   const watched =
@@ -229,7 +239,7 @@ export function Table({ room, view: current }: { room: RoomState; view: PlayerVi
   );
 
   // The list is there for keyboards, for screen readers and for anyone stuck. A phone has no board to use instead.
-  const canClose = own !== undefined && factionUi(own.faction).Board !== undefined;
+  const canClose = !isPhone && own !== undefined && factionUi(own.faction).Board !== undefined;
   const wantsList = useAllChoices((s) => s.open);
   const isListed = wantsList || !canClose;
   // On a phone, the map has no room to spare for buttons that only repeat it.
@@ -350,6 +360,7 @@ export function Table({ room, view: current }: { room: RoomState; view: PlayerVi
       <PhoneTabs
         {...{ tab, folded }}
         hand={view.you === null ? null : view.hand.length}
+        hasBoard={own !== undefined}
         asked={decision !== undefined}
         onTab={(next) => {
           setFolded(next === tab && !folded);
@@ -423,7 +434,12 @@ export function Table({ room, view: current }: { room: RoomState; view: PlayerVi
       )}
       {view.you !== null && (
         <div data-asks="" className="own-place max-lg:contents lg:[grid-area:dock]">
-          {own && <OwnBoard {...seatProps(own)} />}
+          {own && (
+            // On a phone it is wider than the screen, and scrolls.
+            <div data-part="board" className="lg:contents">
+              <OwnBoard {...seatProps(own)} />
+            </div>
+          )}
           <div data-part="cards" className="min-h-0 min-w-0 lg:grid">
             <OwnCards
               {...{ view, marks, disabled, onThing }}
@@ -452,7 +468,10 @@ export function Table({ room, view: current }: { room: RoomState; view: PlayerVi
         {!isPhone && tray}
         {!isPhone && actions}
         {view.you === null && !watched && <Watching room={room} />}
-        <Inspector view={view} names={names} />
+        <Inspector
+          {...{ view, names }}
+          boardOf={(s) => isPhone && s !== own && <TheirBoard {...seatProps(s)} isInFront canClose={false} />}
+        />
         {/* A battle takes its place for as long as it is there, and so does a choice that is being made. */}
         {!isReading &&
           !isChoosing &&
