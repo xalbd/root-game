@@ -12,7 +12,9 @@ export const Next = ({
   children: ReactNode;
 }) => (
   <span title={title} className="inline-flex items-center gap-1 text-sm leading-5 font-bold tabular-nums">
-    <span className="sr-only">Next: </span>
+    <span className="mr-0.5 text-xs font-normal text-muted">
+      Next<span className="sr-only">: </span>
+    </span>
     {children}
     <span className="sr-only">, </span>
     <span className="ml-1.5 inline-flex min-w-10 items-center justify-end gap-0.5">

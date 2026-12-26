@@ -53,6 +53,7 @@ React, Tailwind and an SVG board. The server's `PlayerView` is the only source o
 - `ui/Forest.tsx`: a forest is chosen anywhere between its paths, also across a river (Law 2.3). Pointing at its letter shows how far it goes. Tokens in it (`view.forests`) lie where its letter is, which then moves to their corner. Warriors there (`view.camps`) stand on a patch of earth (`ui/Camps.tsx`), for which `ui/campRoom.ts` finds the most room; prisoners lie down.
 - `ui/Motions.tsx` draws pieces, and `ui/Flights.tsx` cards and items, on their way over a table that already shows the result. `lib/motion.ts` gets them from the
   log, from which the server has taken what this viewer may not know. Never fill in a hidden card from anywhere else.
+- `lib/sounds.ts` says what an event sounds like, and when, to match `ui/Motions.tsx` and `ui/Flights.tsx`: change their times together. `lib/speaker.ts` plays it, and `ui/useSounds.ts` connects both to the table. A new event that can be seen should be heard there too. Recordings are in `public/sounds`.
 - Points are always in or after the printed laurel wreath (`Laurel` and `LaurelIcon` in `ui/board/Laurel.tsx`), as on the cards.
 - Factions and suits have a shape or icon as well as a colour. Everything works by keyboard.
 - `ui/BoardHeads.tsx` puts Leder's strip with the animals along the top of a board (`BoardHeads`) or behind a faction's name (`BoardTitle`). A new faction needs both pictures in `public/art/boards`; without them nothing shows.
@@ -79,6 +80,7 @@ React, Tailwind and an SVG board. The server's `PlayerView` is the only source o
 - `ui/SeatCard.tsx` is the small board of another player. Its first row is the same for everybody; a faction's `Strip` adds the rest.
   Numbers are large with an icon (`ui/Facts.tsx`), and the words are in the tooltip and for screen readers.
   When the boards don't fit, `ui/useTight.ts` shortens the names of crafted cards (or shows pictures, if there are many), then makes everything smaller.
+- Say how many in words ("3 actions left", `ui/OnTrack.tsx`: "2 of 6"), not with a row of dots, which nobody could read.
 - The bar on top asks the question. `ui/Question.tsx` beside the map starts with where to click.
 - `ui/GameOver.tsx` has to fit beside the map with four players on a small laptop; `vagabond.spec.ts` checks it.
 - `ui/boardGeometry.ts` lays out every map, on `mapFor(view.mapId, view.terrain)`. Rivers and lakes are in `ui/boardWater.ts`, what lies on only some maps in `ui/Ground.tsx`, `ui/Landmarks.tsx` and `ui/PathMarkers.tsx`, and what sets a map apart in `lib/maps.ts`. The Elder Treetop is drawn by `ui/Clearing.tsx`, because it surrounds a building slot.

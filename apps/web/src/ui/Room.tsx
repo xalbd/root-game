@@ -1,4 +1,5 @@
 import { useEffect } from 'react';
+import { listenForFirstClick } from '../lib/speaker.ts';
 import { enterRoom, leaveRoom, reconnect, useRoom } from '../lib/store.ts';
 import { captureToken } from '../lib/token.ts';
 import { Lobby } from './Lobby.tsx';
@@ -23,6 +24,9 @@ export function Room({ code }: { code: string }) {
       leaveRoom();
     };
   }, [code]);
+
+  // Already in the lobby, so that the first turn can be heard.
+  useEffect(listenForFirstClick, []);
 
   if (missing) {
     return (
