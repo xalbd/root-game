@@ -99,3 +99,33 @@ test('on a phone on its side nothing covers the tabs', async ({ meet }) => {
     for (const other of await tabs.all()) await other.tap({ trial: true });
   }
 });
+
+test('on a phone whole faction boards can be read, and your own be played on', async ({ meet }) => {
+  const { cats, birds, players } = await startGame((name) => meet(name, name === 'Ann' ? phone : {}));
+  await untilActing(cats, players);
+  const { page } = cats;
+  const map = page.getByRole('region', { name: 'Map' });
+  const top = async () => (await map.boundingBox())?.y;
+  const before = await top();
+
+  await page.getByRole('button', { name: /^Bob, / }).tap();
+  const theirs = page.getByRole('region', { name: "Bob's board" });
+  await expect(theirs).toBeInViewport({ ratio: 0.4 });
+  await theirs.getByText('Evening').first().scrollIntoViewIfNeeded();
+  await expect(theirs.getByText('Evening').first()).toBeInViewport({ ratio: 1 });
+  await cats.button('Close').tap();
+
+  await page.getByRole('button', { name: 'Board', exact: true }).tap();
+  const own = page.getByRole('region', { name: 'Your board' });
+  await change(players, () => own.getByRole('button', { name: 'Recruit', exact: true }).tap());
+  await expect(birds.log).toContainText(/Turn 1.*Ann placed 1 warrior in/s);
+  await untilActing(cats, players);
+
+  // The map stays where it is while somebody else plays.
+  await cats.button('End turn').tap();
+  // They have actions left.
+  await expect(cats.actions).toContainText('End turn?');
+  await change(players, () => cats.button('End turn').tap());
+  await expect(cats.banner).toContainText('Waiting on Bob');
+  expect(await top()).toBeCloseTo(before ?? 0, 0);
+});

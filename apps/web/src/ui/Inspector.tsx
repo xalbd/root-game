@@ -7,7 +7,7 @@ import {
   type PlayerView,
   type SeatView,
 } from '@root/engine';
-import { useEffect, useRef } from 'react';
+import { type ReactNode, useEffect, useRef } from 'react';
 import { factionUi } from '../factions/index.ts';
 import { cardArt, isWide } from '../lib/art.ts';
 import { closeDetail, type Detail, openWithin, useDetails } from '../lib/details.ts';
@@ -24,7 +24,16 @@ import { panelProps } from './SeatCard.tsx';
 const openCard = (card: CardId) => openWithin({ type: 'card', card });
 
 /** Whatever someone opened to read, beside the map on a large screen and at the bottom of a small one. */
-export function Inspector({ view, names }: { view: PlayerView; names: Names }) {
+export function Inspector({
+  view,
+  names,
+  boardOf,
+}: {
+  view: PlayerView;
+  names: Names;
+  /** A player's whole board, where it doesn't lie on the map instead. */
+  boardOf: (seat: SeatView) => ReactNode;
+}) {
   const open = useDetails((s) => s.open);
   const detail = open.at(-1);
   const title = useRef<HTMLHeadingElement>(null);
@@ -44,6 +53,8 @@ export function Inspector({ view, names }: { view: PlayerView; names: Names }) {
   }, [key]);
 
   if (!detail) return null;
+  const seat = detail.type === 'seat' && view.seats.find((s) => s.seat === detail.seat);
+  const board = seat && boardOf(seat);
   return (
     <section
       aria-labelledby="detail-title"
@@ -60,6 +71,7 @@ export function Inspector({ view, names }: { view: PlayerView; names: Names }) {
       </header>
       {/* biome-ignore lint/a11y/noNoninteractiveTabindex: to scroll it with the keyboard */}
       <div tabIndex={0} className="fades grid min-h-0 content-start gap-3 overflow-y-auto p-3 text-sm">
+        {board && <div className="-mx-3 -mt-3 min-h-65.5 overflow-x-auto p-2">{board}</div>}
         <Content detail={detail} view={view} names={names} />
       </div>
     </section>
