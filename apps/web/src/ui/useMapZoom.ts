@@ -35,12 +35,34 @@ export function useMapZoom(frame: RefObject<HTMLElement | null>, isOn: boolean):
     const box = frame.current;
     if (!isOn || !box) return;
     let pinch: { spread: number; zoom: number; part: Point } | null = null;
+    /** One finger on something that can't be picked up. */
+    let pan: { from: Point; left: number; top: number } | null = null;
+    /** Where fingers were put down. Their events go on there, and no longer reach the frame if it was drawn anew. */
+    const touched = new Set<EventTarget>();
     const start = (e: TouchEvent) => {
+      const [finger] = e.touches;
+      if (e.target) follow(e.target);
+      const isFree = !(e.target as Element).closest('[data-grab]');
+      pan =
+        finger && e.touches.length === 1 && isFree
+          ? {
+              from: { x: finger.clientX, y: finger.clientY },
+              left: box.scrollLeft,
+              top: box.scrollTop,
+            }
+          : null;
       if (e.touches.length !== 2) return;
       const { spread, at } = fingers(e, box);
       pinch = { spread, zoom: last.current, part: partAt(box, at, last.current) };
     };
     const move = (e: TouchEvent) => {
+      const [finger] = e.touches;
+      if (pan && finger && e.touches.length === 1)
+        return box.scrollTo({
+          left: pan.left + pan.from.x - finger.clientX,
+          top: pan.top + pan.from.y - finger.clientY,
+          behavior: 'instant',
+        });
       if (!pinch || e.touches.length !== 2) return;
       // Or the browser would enlarge the whole page.
       e.preventDefault();
@@ -49,17 +71,28 @@ export function useMapZoom(frame: RefObject<HTMLElement | null>, isOn: boolean):
       setZoom((pinch.zoom * spread) / pinch.spread);
     };
     const end = (e: TouchEvent) => {
+      pan = null;
       if (e.touches.length < 2) pinch = null;
+      if (e.touches.length === 0) letGo();
+    };
+    const follow = (target: EventTarget) => {
+      touched.add(target);
+      target.addEventListener('touchmove', move as EventListener, { passive: false });
+      target.addEventListener('touchend', end as EventListener);
+      target.addEventListener('touchcancel', end as EventListener);
+    };
+    const letGo = () => {
+      for (const target of touched) {
+        target.removeEventListener('touchmove', move as EventListener);
+        target.removeEventListener('touchend', end as EventListener);
+        target.removeEventListener('touchcancel', end as EventListener);
+      }
+      touched.clear();
     };
     box.addEventListener('touchstart', start, { passive: true });
-    box.addEventListener('touchmove', move, { passive: false });
-    box.addEventListener('touchend', end);
-    box.addEventListener('touchcancel', end);
     return () => {
       box.removeEventListener('touchstart', start);
-      box.removeEventListener('touchmove', move);
-      box.removeEventListener('touchend', end);
-      box.removeEventListener('touchcancel', end);
+      letGo();
     };
   }, [frame, isOn]);
 

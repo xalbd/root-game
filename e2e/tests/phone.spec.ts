@@ -1,8 +1,10 @@
-import { devices } from '@playwright/test';
+import { devices, type Locator } from '@playwright/test';
 import { expect, test } from './fixtures.ts';
-import { change, startGame, untilActing } from './play.ts';
+import { change, choose, startGame, untilActing } from './play.ts';
 
 const { defaultBrowserType: _, ...phone } = devices['iPhone 13'];
+
+type Point = [x: number, y: number];
 
 test('on a phone the scores, the map and the question are on one screen', async ({ meet }) => {
   const { cats, birds, players } = await startGame((name) => meet(name, name === 'Ann' ? phone : {}));
@@ -128,4 +130,69 @@ test('on a phone whole faction boards can be read, and your own be played on', a
   await change(players, () => cats.button('End turn').tap());
   await expect(cats.banner).toContainText('Waiting on Bob');
   expect(await top()).toBeCloseTo(before ?? 0, 0);
+});
+
+test('on a phone a finger drags warriors, and moves an enlarged map', async ({ meet }) => {
+  const { cats, birds, players } = await startGame((name) => meet(name, name === 'Ann' ? phone : {}));
+  await untilActing(cats, players);
+  const { page } = cats;
+  const touch = await page.context().newCDPSession(page);
+  const drag = async ([x, y]: Point, [toX, toY]: Point, meanwhile = async () => {}) => {
+    const at = (n: number) => [{ x: x + (toX - x) * n, y: y + (toY - y) * n }];
+    await touch.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: at(0) });
+    await meanwhile();
+    for (let i = 1; i <= 8; i++)
+      await touch.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: at(i / 8) });
+    await touch.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+  };
+  const middle = async (what: Locator): Promise<Point> => {
+    const box = await what.boundingBox();
+    if (!box) throw new Error('not on the screen');
+    return [box.x + box.width / 2, box.y + box.height / 2];
+  };
+  const warrior = page.locator('[data-grab^="warrior:"][data-from="clearing:c5"]');
+  await change(players, async () => drag(await middle(warrior), await middle(cats.clearing('Fox 6'))));
+  await expect(birds.log).toContainText(/Ann moved 1 warrior from Mouse 5 to Fox 6/);
+  await untilActing(cats, players);
+
+  await page.getByRole('button', { name: 'Enlarge the map' }).tap();
+  const before = await middle(cats.map);
+  const choices = cats.choices;
+  const free = await page.evaluate((): Point => {
+    const map = document.querySelector('[data-map]')?.getBoundingClientRect() as DOMRect;
+    for (let y = map.top + 60; y < map.bottom - 60; y += 10)
+      for (let x = map.left + 90; x < map.right - 90; x += 10)
+        if (!document.elementFromPoint(x, y)?.closest('[data-grab]')) return [x, y];
+    throw new Error('pieces everywhere');
+  });
+  // What is under the finger may be drawn anew meanwhile, as when somebody builds there.
+  await drag(free, [free[0] + 50, free[1] + 30], () =>
+    page.evaluate(([x, y]) => {
+      const old = document.elementFromPoint(x, y);
+      const copy = old?.cloneNode(true) as Element;
+      old?.replaceWith(copy);
+      // React still needs its own.
+      addEventListener('touchend', () => copy.replaceWith(old as Element), { once: true });
+    }, free),
+  );
+  const after = await middle(cats.map);
+  expect(after[0] - before[0]).toBeCloseTo(50, 0);
+  expect(after[1] - before[1]).toBeCloseTo(30, 0);
+  expect(cats.choices).toBe(choices);
+});
+
+test('on a phone your turn begins with a way to see what the others did', async ({ meet }) => {
+  const { cats, birds, players } = await startGame((name) => meet(name, name === 'Ann' ? phone : {}));
+  await untilActing(cats, players);
+  await cats.button('End turn').tap();
+  await change(players, () => cats.button('End turn').tap());
+  // Until the Eyrie have played.
+  while (!(await cats.mustDecide())) {
+    await change(players, async () => choose((await birds.mustDecide()) ? birds : cats, true));
+  }
+  await untilActing(cats, players);
+  await cats.button('Since your last turn').tap();
+  const recap = cats.page.getByRole('region', { name: 'Since your last turn' });
+  await expect(recap).toContainText('Bob');
+  await expect(recap.getByRole('button', { name: 'Close' })).toBeInViewport({ ratio: 1 });
 });

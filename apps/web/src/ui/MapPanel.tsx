@@ -90,11 +90,7 @@ export function MapPanel({
       <div
         ref={frame}
         tabIndex={asText ? 0 : undefined}
-        className={
-          asText
-            ? 'min-h-0 overflow-auto'
-            : `min-h-0 max-lg:touch-pan-x max-lg:touch-pan-y ${zoom > 1 ? 'overflow-auto' : ''}`
-        }
+        className={asText ? 'min-h-0 overflow-auto' : `min-h-0 ${zoom > 1 ? 'overflow-auto' : ''}`}
       >
         {asText ? (
           <MapTable map={map} view={view} names={names} />

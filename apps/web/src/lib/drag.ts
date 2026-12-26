@@ -142,7 +142,14 @@ const isSame = (a: Grab, b: Grab) => a.thing === b.thing && a.from === b.from;
 
 /** Returns how to stop. */
 export function listenForDrags(): () => void {
-  let pressed: { grab: Grab | null; start: Point; pointer: number; isTouch: boolean } | null = null;
+  let pressed: {
+    grab: Grab | null;
+    start: Point;
+    pointer: number;
+    isTouch: boolean;
+    /** A finger there may be moving an enlarged map. */
+    isOnMap: boolean;
+  } | null = null;
   let timer: ReturnType<typeof setTimeout> | undefined;
   let aiming: { at: Aim; timer: ReturnType<typeof setTimeout> } | undefined;
   /** Whether the last thing the player used was the keyboard. */
@@ -330,6 +337,7 @@ export function listenForDrags(): () => void {
       start: { x: e.clientX, y: e.clientY },
       pointer: e.pointerId,
       isTouch: e.pointerType === 'touch',
+      isOnMap: (e.target as Element | null)?.closest?.('[data-map]') != null,
     };
   };
   const onMove = (e: PointerEvent) => {
@@ -337,6 +345,11 @@ export function listenForDrags(): () => void {
     const { held } = useHeld.getState();
     // What is only on its way can still be dragged, and then Escape puts it back.
     const isDragOfIt = canHold(held) && held.implied && !!pressed?.grab && isSame(pressed.grab, held.grab);
+    if (canHold(held) && held.byClick && pressed?.isTouch && pressed.isOnMap && !isDragOfIt) {
+      const { start } = pressed;
+      if (Math.hypot(at.x - start.x, at.y - start.y) >= MIN_DISTANCE) pressed = null;
+      return;
+    }
     if (canHold(held) && !isDragOfIt && (held.byClick || e.pointerId === pressed?.pointer))
       return moveTo(held, at);
     if (e.pointerId !== pressed?.pointer) return;
