@@ -141,10 +141,9 @@ describe('law 9.7.3: ruins with two items', () => {
     expect(ruinAt(s, null)).not.toHaveProperty('ruinItems');
     expect(s.find('ruinKept')).toEqual([]);
   });
-  test('with one Vagabond there is nothing to count', () => {
+  test('with one Vagabond there is one item to count', () => {
     const s = daylight(start('bag'));
-    expect(ruinAt(s, null)).toMatchObject({ ruin: true });
-    expect(ruinAt(s, null)).not.toHaveProperty('ruinItems');
+    expect(ruinAt(s, null)).toMatchObject({ ruin: true, ruinItems: 1 });
   });
   test('what somebody has seen stays there when the rest is shuffled again', () => {
     const s = two(start('bag', 'boot')).answer('explore').answer('take:ruin-boot');

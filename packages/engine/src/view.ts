@@ -26,9 +26,6 @@ import {
  */
 export function viewFor(s: GameState, viewer: Seat | null, rules: Rules = appRules): PlayerView {
   const g: Game = { s, rules };
-  // Law 9.7.1: only both of them together hide two items under each ruin. Otherwise the ruin itself says it all.
-  const inGame = s.seats.map((x) => x.faction);
-  const countsItems = inGame.some((id) => inGame.some((x) => x === rules.factions[id]?.secondOf));
   const clearings = clearingsOf(g).map((id) => {
     const { warriors, buildings, tokens, ruin } = at(g, id);
     return {
@@ -40,7 +37,7 @@ export function viewFor(s: GameState, viewer: Seat | null, rules: Rules = appRul
       tokens: piecesAt(g, id, tokens, viewer),
       slots: getClearing(mapOf(g), id).slots,
       ruin: ruin !== null, // never what is under it
-      ...(countsItems && ruin && ruin.items.length > 0 && { ruinItems: ruin.items.length }),
+      ...(ruin && ruin.items.length > 0 && { ruinItems: ruin.items.length }),
       ...(viewer !== null && ruin?.seenBy?.includes(viewer) && { underRuin: ruin.items.map((x) => x.item) }),
       ruler: rulerOf(g, id),
     };
