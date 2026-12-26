@@ -1,12 +1,13 @@
-import type {
-  CardSuit,
-  ClockworkAllianceSummary,
-  ClockworkEyrieSummary,
-  ClockworkMarquiseSummary,
-  Level,
-  SeatView,
-  Suit,
-  VagabotSummary,
+import {
+  type CardSuit,
+  type ClockworkAllianceSummary,
+  type ClockworkEyrieSummary,
+  type ClockworkMarquiseSummary,
+  type Level,
+  type SeatView,
+  type Suit,
+  SYMPATHY_TRACK,
+  type VagabotSummary,
 } from '@root/engine';
 import type { ComponentType, ReactNode } from 'react';
 import { count, itemName, suitName } from '../../lib/names.ts';
@@ -15,6 +16,7 @@ import { CardChip } from '../../ui/CardChip.tsx';
 import { reads } from '../../ui/CardZoom.tsx';
 import { Fact, Facts } from '../../ui/Facts.tsx';
 import { ItemIcon, SuitIcon } from '../../ui/icons.tsx';
+import { OnTrack } from '../../ui/OnTrack.tsx';
 import { PieceIcon } from '../../ui/PieceIcon.tsx';
 import type { PanelProps } from '../types.ts';
 import { type Chosen, changesOf, LEVELS } from './choice.ts';
@@ -88,20 +90,24 @@ const EveningPoints = ({ points, level }: { points: number; level: Level }) => (
 export function MarquiseStrip({ seat }: PanelProps) {
   const { tracks } = seat.summary as unknown as ClockworkMarquiseSummary;
   return (
-    <Facts>
-      {(['sawmill', 'workshop', 'recruiter'] as const).map((name) => (
-        <Tally
-          key={name}
-          label={`${count(tracks[name].built, name)}, for ${count(tracks[name].points, 'point')} when it scores that track`}
-          icon={<PieceIcon faction={seat.faction} kind="building" name={name} className="size-5" />}
-        >
-          {tracks[name].built}
-          <span className="ml-1 text-xs font-normal">
-            <LaurelIcon /> {tracks[name].points}
-          </span>
-        </Tally>
-      ))}
-    </Facts>
+    <ul aria-label="Buildings" className="grid grid-cols-3">
+      {(['sawmill', 'workshop', 'recruiter'] as const).map((name) => {
+        const { built, points } = tracks[name];
+        const words = `${count(built, name)} of 6, for ${count(points, 'point')} when it scores that track`;
+        return (
+          <li key={name} title={words} className="flex items-center gap-1.5">
+            <PieceIcon faction={seat.faction} kind="building" name={name} className="size-6" />
+            <span className="sr-only">{words}</span>
+            <span aria-hidden="true" className="grid leading-4">
+              <OnTrack placed={built} total={6} />
+              <span className="flex items-center gap-0.5 text-xs leading-3.5 font-semibold">
+                <LaurelIcon />+{points}
+              </span>
+            </span>
+          </li>
+        );
+      })}
+    </ul>
   );
 }
 
@@ -145,10 +151,13 @@ export function AllianceStrip({ seat }: PanelProps) {
         label="Sympathy on the map"
         icon={<PieceIcon faction={seat.faction} kind="token" name="sympathy" className="size-5" />}
       >
-        {sympathy}
+        <span className="font-normal">
+          <OnTrack placed={sympathy} total={SYMPATHY_TRACK.points.length} />
+        </span>
         {next !== null && (
-          <span className="ml-1 text-xs font-normal" title="What the next one scores">
-            next <LaurelIcon /> {next}
+          <span className="ml-2.5 text-xs" title="What the next one scores">
+            <span className="mr-1 font-normal text-muted">Next</span>
+            <LaurelIcon />+{next}
           </span>
         )}
       </Tally>

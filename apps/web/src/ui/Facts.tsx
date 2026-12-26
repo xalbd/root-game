@@ -17,11 +17,13 @@ interface FactProps {
   icon?: ReactNode;
   /** The word after the number, if the icon isn't enough. */
   unit?: string;
+  /** Its row has room for the word even on a tight board. */
+  keepsUnit?: boolean;
   children: ReactNode;
   /** From `useGrab`, if what it counts can be dragged. */
   grab?: ReturnType<typeof useGrab>;
 }
-export function Fact({ label, title, icon, unit, children, grab }: FactProps) {
+export function Fact({ label, title, icon, unit, keepsUnit, children, grab }: FactProps) {
   return (
     <div title={title ?? label} {...grab} className="flex items-center gap-1 whitespace-nowrap">
       <dt className={icon || unit ? 'sr-only' : 'text-muted'}>{label}</dt>
@@ -29,7 +31,10 @@ export function Fact({ label, title, icon, unit, children, grab }: FactProps) {
         {icon}
         <span className="text-base leading-5 font-bold tabular-nums">{children}</span>
         {unit && (
-          <span aria-hidden="true" className={`text-muted ${icon ? 'in-data-tight:hidden' : ''}`}>
+          <span
+            aria-hidden="true"
+            className={`text-muted ${icon && !keepsUnit ? 'in-data-tight:hidden' : ''}`}
+          >
             {unit}
           </span>
         )}
