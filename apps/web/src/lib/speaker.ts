@@ -30,19 +30,24 @@ function start() {
   if (context.state !== 'running') context.resume().catch(() => {});
 }
 
+/** So few that a browser with six connections to a server always has some left for the game. */
+const AT_ONCE = 2;
+
 async function load(into: AudioContext) {
-  await Promise.all(
-    Object.values(RECORDINGS)
-      .flat()
-      .map(async (name) => {
-        try {
-          const file = await fetch(`/sounds/${name}.mp3`);
-          if (file.ok) recordings.set(name, await into.decodeAudioData(await file.arrayBuffer()));
-        } catch {
-          // The game goes on without this one.
-        }
-      }),
-  );
+  // First whatever the click itself sends, such as joining a room.
+  await new Promise((resolve) => setTimeout(resolve));
+  const names = Object.values(RECORDINGS).flat();
+  const loadRest = async () => {
+    for (let name = names.shift(); name; name = names.shift()) {
+      try {
+        const file = await fetch(`/sounds/${name}.mp3`);
+        if (file.ok) recordings.set(name, await into.decodeAudioData(await file.arrayBuffer()));
+      } catch {
+        // The game goes on without this one.
+      }
+    }
+  };
+  await Promise.all(Array.from({ length: AT_ONCE }, loadRest));
 }
 
 /** Returns how to stop. */
