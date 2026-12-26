@@ -482,7 +482,7 @@ function FoeBadges({
 
 function Tokens({ clearing, view }: { clearing: ClearingView; view: PlayerView }) {
   const tokens = grouped(clearing.tokens);
-  return tokenSpots(tokens).map(({ x, y }, i) => {
+  return tokenSpots(tokens).map(({ x, y, step }, i) => {
     const token = tokens[i];
     return (
       token && (
@@ -493,7 +493,7 @@ function Tokens({ clearing, view }: { clearing: ClearingView; view: PlayerView }
               at={clearingThing(clearing.id)}
               size={TOKEN}
             >
-              <Stack count={token.count}>
+              <Stack count={token.count} step={step}>
                 <PieceShape
                   kind="token"
                   name={token.name}
@@ -516,7 +516,7 @@ function Tokens({ clearing, view }: { clearing: ClearingView; view: PlayerView }
               <Activated from={TOKEN / 2 - 3} />
             )}
             <CostRing {...token} at={clearingThing(clearing.id)} />
-            <StackCount n={token.count} size={TOKEN} />
+            <StackCount n={token.count} step={step} />
           </Foe>
         </g>
       )

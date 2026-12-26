@@ -60,7 +60,7 @@ export function Forest({ id, at, ground, clearance, view, room, pawnsAt, names, 
             <Stack count={count}>{piece}</Stack>
             {piece}
           </MovableToken>
-          <StackCount n={count} size={TOKEN} />
+          <StackCount n={count} />
         </g>
       );
     }),

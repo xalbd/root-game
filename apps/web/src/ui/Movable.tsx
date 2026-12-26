@@ -3,7 +3,7 @@ import type { ReactNode } from 'react';
 import { useArrivingAt } from '../lib/arriving.ts';
 import { championThing, type Thing, thingOf } from '../lib/choose.ts';
 import { foeSpot } from '../lib/drop.ts';
-import { SPOT, type Stand } from './boardGeometry.ts';
+import { PILE, SPOT, type Stand, TIGHT } from './boardGeometry.ts';
 import { Swords } from './Swords.tsx';
 import {
   useCanFight,
@@ -238,17 +238,22 @@ const CountPill = ({ n }: { n: number }) => (
   </>
 );
 
-/** How far each piece of a stack shows beside the one before it: far enough to count two or three without a number. */
-const STACK_STEP = 10;
-
 /** The pieces beside the first, up to two of them, fanned out like real ones on a table. */
-export function Stack({ count, children }: { count: number; children: ReactNode }) {
-  return [2, 1]
-    .filter((behind) => behind < count)
+export function Stack({
+  count,
+  step = TIGHT,
+  children,
+}: {
+  count: number;
+  step?: number;
+  children: ReactNode;
+}) {
+  return Array.from({ length: Math.min(count, PILE) - 1 }, (_, i) => i + 1)
+    .toReversed()
     .map((behind) => (
       <g
         key={behind}
-        transform={`translate(${behind * STACK_STEP} ${-behind * 2})`}
+        transform={`translate(${behind * step} ${-behind * 2})`}
         style={{ filter: `brightness(${1 - behind * 0.1})` }}
       >
         {children}
@@ -256,10 +261,10 @@ export function Stack({ count, children }: { count: number; children: ReactNode 
     ));
 }
 
-/** On the lower edge of a stack of tokens, the same as on armies. */
-export const StackCount = ({ n, size }: { n: number; size: number }) =>
+/** On the lower edge of the last of several tokens, the same as on armies. */
+export const StackCount = ({ n, step = TIGHT }: { n: number; step?: number }) =>
   n > 1 ? (
-    <g transform={`translate(${size / 2 + 9} ${size / 4})`} data-stack={n}>
+    <g transform={`translate(${(Math.min(n, PILE) - 1) * step + 15} 11)`} data-stack={n}>
       <CountPill n={n} />
     </g>
   ) : null;
