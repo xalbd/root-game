@@ -75,6 +75,7 @@ export function MarquiseStrip({ seat, places }: PanelProps) {
           title={`Wood on the map, with ${seat.supply.wood ?? 0} left to place`}
           icon={<WoodIcon seat={seat.seat} />}
           unit={turn ? 'on the map' : 'wood on the map'}
+          keepsUnit
         >
           {wood}
         </Fact>
