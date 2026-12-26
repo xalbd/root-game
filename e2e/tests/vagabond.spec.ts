@@ -1,6 +1,6 @@
 import { expect, test } from './fixtures.ts';
 import type { Person } from './person.ts';
-import { change, choose, startGameOfFour, untilActing, whoDecides } from './play.ts';
+import { change, choose, openRoom, startGameOfFour, untilActing, whoDecides } from './play.ts';
 
 const NAMES = ['Ann', 'Bob', 'Dot', 'Eve'];
 const MAX_CHOICES = 1500;
@@ -51,6 +51,46 @@ test('four players see how everyone stands, and the Vagabond slips out of the fo
       await expect(p.seat('Eve').getByRole('button', { name: 'Torch, face down' })).toBeVisible();
     else await expect(p.seat('Eve')).toContainText(/Face down\s*Torch/);
     expect(await p.score('Eve')).toBe(1);
+  }
+});
+
+test('two Vagabonds explore the same ruin, which shows what is left until it is gone', async ({ meet }) => {
+  test.setTimeout(240_000);
+  const { players } = await openRoom(meet, '/', {
+    Ann: 'Marquise de Cat',
+    Eve: 'Vagabond',
+    Wes: 'Second Vagabond',
+  });
+  const cats = players[0] as Person;
+  const place = (p: Person) => p.map.getByRole('button', { name: /^Fox 6 / });
+  for (;;) {
+    const p = await whoDecides(players);
+    if (await p.button('Stay here').isVisible()) break;
+    const character = p.button(/^(Tinker|Thief)/).first();
+    const forest = p.map.getByRole('button', { name: /^Forest D\b/ });
+    if (p === cats) await change(players, () => choose(p));
+    else if (await character.isVisible()) await change(players, () => character.click());
+    // The pawn of the other may stand in its middle.
+    else await change(players, () => forest.press('Enter'));
+  }
+  for (const p of players) await expect(place(p)).toHaveAccessibleName(/1 under a ruin with 2 items/);
+
+  const explored = new Set<Person>();
+  while (explored.size < 2) {
+    const p = await whoDecides(players);
+    const slip = p.button('Stay here');
+    const explore = p.button(/^Explore the ruin/);
+    if (p === cats || explored.has(p)) await change(players, () => choose(p, true));
+    else if (await slip.isVisible()) await change(players, () => p.clearing('Fox 6').click());
+    else if (await explore.isEnabled({ timeout: 1000 }).catch(() => false)) {
+      await change(players, () => explore.click());
+      if (explored.size === 0) await change(players, () => choose(p));
+      explored.add(p);
+      const left = 2 - explored.size;
+      for (const other of players)
+        if (left) await expect(place(other)).toHaveAccessibleName(/1 under a ruin with 1 item\b/);
+        else await expect(place(other)).not.toHaveAccessibleName(/ruin/);
+    } else await change(players, () => choose(p, true));
   }
 });
 

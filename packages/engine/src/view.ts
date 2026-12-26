@@ -37,6 +37,7 @@ export function viewFor(s: GameState, viewer: Seat | null, rules: Rules = appRul
       tokens: piecesAt(g, id, tokens, viewer),
       slots: getClearing(mapOf(g), id).slots,
       ruin: ruin !== null, // never what is under it
+      ...(ruin && ruin.items.length > 0 && { ruinItems: ruin.items.length }),
       ...(viewer !== null && ruin?.seenBy?.includes(viewer) && { underRuin: ruin.items.map((x) => x.item) }),
       ruler: rulerOf(g, id),
     };
@@ -320,6 +321,7 @@ export function redactEvent(
     case 'warriorsKept':
     case 'itemMoved':
     case 'itemsChanged':
+    case 'ruinKept':
     case 'ruinRemoved':
     case 'clearingScorched':
     case 'craftersActivated':

@@ -102,6 +102,8 @@ export type GameEvent =
   | { type: 'ruinsFilled'; items: Record<ClearingId, ItemPiece[]> }
   /** `seat` looks under a ruin without having to take what is there (Law 9.7.3). */
   | { type: 'ruinSeen'; seat: Seat; at: ClearingId; items: Item[] }
+  /** `seat` searched a ruin, but can take nothing that is left (Law 9.7.3). */
+  | { type: 'ruinKept'; seat: Seat; at: ClearingId }
   | { type: 'ruinRemoved'; at: ClearingId }
   /** The item, a torch, leaves the game (Law 26.6.2). */
   | { type: 'clearingScorched'; seat: Seat; at: ClearingId; item: string }

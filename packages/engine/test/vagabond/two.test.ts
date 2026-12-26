@@ -24,6 +24,7 @@ const hide = (s: GameState, at: string, ...items: Item[]) => {
   const c = s.board[at];
   if (c) c.ruin = { items: items.map((item) => ({ id: `ruin-${item}`, item })) };
 };
+const ruinAt = (s: Scene, viewer: number | null) => s.view(viewer).clearings.find((c) => c.id === 'b1');
 const setup = (seed: number) =>
   new Scene(['vagabond', 'vagabond-2', 'marquise'], (s) => {
     s.rng = seedRng([seed, 2, 3, 4]);
@@ -131,9 +132,18 @@ describe('law 9.7.3: ruins with two items', () => {
     s.answer('take:ruin-boot');
     expect([itemsOf(s), scoreOf(s)]).toEqual([['torch:e', 'torch2', 'ruin-boot'], 1]);
     expect(s.state.board.b1?.ruin?.items.map((x) => x.id)).toEqual(['ruin-bag']);
+    for (const viewer of [null, 0, 1, 2])
+      expect(ruinAt(s, viewer)).toMatchObject({ ruin: true, ruinItems: 1 });
     for (const viewer of [null, 1, 2]) expect(s.sentTo(viewer)).not.toMatch(/ruin-bag|\["bag/);
     s.answer('explore');
     expect([scoreOf(s), s.state.board.b1?.ruin]).toEqual([2, null]);
+    expect(ruinAt(s, null)).toMatchObject({ ruin: false });
+    expect(ruinAt(s, null)).not.toHaveProperty('ruinItems');
+    expect(s.find('ruinKept')).toEqual([]);
+  });
+  test('with one Vagabond there is one item to count', () => {
+    const s = daylight(start('bag'));
+    expect(ruinAt(s, null)).toMatchObject({ ruin: true, ruinItems: 1 });
   });
   test('what somebody has seen stays there when the rest is shuffled again', () => {
     const s = two(start('bag', 'boot')).answer('explore').answer('take:ruin-boot');
@@ -161,6 +171,9 @@ describe('law 9.7.3: ruins with two items', () => {
     const one = having('bag');
     expect([one.asked, scoreOf(one), itemsOf(one)[0]]).toEqual([['0 turn.action'], 0, 'torch:e']);
     expect(one.state.board.b1?.ruin?.items).toHaveLength(1);
+    // Everyone hears why the ruin is still there.
+    for (const s of [none, one])
+      expect(s.find('ruinKept')).toEqual([{ type: 'ruinKept', seat: 0, at: 'b1' }]);
     refused(one, 'explore', /already have one/, '9.5.3');
     for (const s of [none, one])
       for (const viewer of [null, 1, 2]) expect(s.sentTo(viewer)).not.toMatch(/ruin-bag"/);

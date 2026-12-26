@@ -116,6 +116,7 @@ test('random players finish every game, and nothing is lost, leaked or stuck on 
     'factionDrafted',
     // For two Vagabonds, whose games botsVagabonds.test.ts plays.
     'ruinSeen',
+    'ruinKept',
   ];
   expect([...EVENTS].filter((e) => !events.has(e) && !rare.includes(e))).toEqual([]);
 }, 180_000);
@@ -166,6 +167,7 @@ const EVENTS = new Set(
     ruinRemoved: 0,
     ruinsFilled: 0,
     ruinSeen: 0,
+    ruinKept: 0,
     ruleTreated: 0,
     scored: 0,
     startingClearing: 0,

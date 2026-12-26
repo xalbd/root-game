@@ -2,6 +2,7 @@ import type {
   ClearingId,
   ClearingSuit,
   ClearingView,
+  Item,
   MapInfo,
   PieceView,
   PlayerView,
@@ -325,9 +326,13 @@ export function piecesOf(clearing: ClearingView, seat: Seat, names: Names, champ
 }
 
 /** "2 building slots, 1 free, 1 under a ruin" */
-export function slotText({ slots, buildings, ruin, underRuin }: ClearingView): string {
+export function slotText({ slots, buildings, ruin, ruinItems, underRuin }: ClearingView): string {
   const free = slots - buildings.length - (ruin ? 1 : 0);
-  return `${count(slots, 'building slot')}, ${free} free${ruin ? `, 1 under a ruin${underRuin ? ` (you have seen ${underRuin.map((x) => `a ${x}`).join(' and ')} there)` : ''}` : ''}`;
+  const known = underRuin?.length
+    ? ` (you have seen ${underRuin.map((x) => `a ${x}`).join(' and ')} there)`
+    : '';
+  const items = ruinItems ? ` with ${count(ruinItems, 'item')}` : '';
+  return `${count(slots, 'building slot')}, ${free} free${ruin ? `, 1 under a ruin${items}${known}` : ''}`;
 }
 
 /** The outline of a clearing. */
@@ -367,7 +372,7 @@ const House = () => (
 
 /** Buildings fill the slots from the left. A ruin is in the last one, so that nothing moves when it goes. */
 function Slots({
-  clearing: { id, slots, buildings, ruin },
+  clearing: { id, slots, buildings, ruin, ruinItems = 0, underRuin },
   view,
 }: {
   clearing: ClearingView;
@@ -397,7 +402,7 @@ function Slots({
         />
         <g transform={`scale(${SLOT / 34})`}>
           {!isRuin && !building && <House />}
-          {isRuin && <Ruin />}
+          {isRuin && <Ruin items={ruinItems} seen={underRuin} />}
         </g>
         {building && (
           <Foe seat={building.seat} at={clearingThing(id)} shape="square">
@@ -608,15 +613,44 @@ function Amount({ value, max }: { value: number; max: number }) {
 }
 
 /** A broken wall on a grey tile, as thick as a building. */
-function Ruin() {
+function Ruin({ items, seen = [] }: { items: number; seen?: Item[] }) {
   return (
-    <g strokeLinejoin="round">
+    <g strokeLinejoin="round" data-ruin-items={items}>
       <rect x={-17} y={-14} width={34} height={34} rx={5} fill="#4d4a45" />
       <rect x={-17} y={-17} width={34} height={34} rx={5} fill="#c9c4b8" stroke="#fff" strokeWidth={2} />
       <g fill="#55514b" stroke="#c9c4b8" strokeWidth={1.5}>
         <path d="M-13 13v-22l4-3 4 4v6l5-2 4 5 4-1 5 6v7z" />
         <path d="M-13 5h12M-7 5v8M-13-3h8M-1 5v-5M3 13v-8h6M-1 9h14" fill="none" />
       </g>
+      {/* What is left to find sticks out below: face down, except for whoever has seen it. */}
+      {Array.from({ length: items }, (_, i) => {
+        const x = (i - (items - 1) / 2) * 18;
+        const item = seen[i];
+        return (
+          // biome-ignore lint/suspicious/noArrayIndexKey: they are all alike
+          <g key={i} transform={`translate(${x} 17)`}>
+            {item ? (
+              <image href={itemArt(item)} x={-9} y={-9} width={18} height={18} />
+            ) : (
+              <>
+                <rect
+                  x={-8}
+                  y={-8}
+                  width={16}
+                  height={16}
+                  rx={3}
+                  fill="#2f2c28"
+                  stroke="#fff"
+                  strokeWidth={1.5}
+                />
+                <text y={4.5} textAnchor="middle" fontSize={13} fontWeight={700} fill="#fff">
+                  ?
+                </text>
+              </>
+            )}
+          </g>
+        );
+      })}
     </g>
   );
 }
