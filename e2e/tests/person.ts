@@ -117,7 +117,18 @@ export class Person {
   async join() {
     await this.page.getByLabel('Your name').fill(this.name);
     await this.button('Join').click();
-    await expect(this.page.getByText(`${this.name} (you)`)).toBeVisible();
+    await expect(this.page.getByText(`${this.name} (you)`))
+      .toBeVisible()
+      .catch(async (cause) => {
+        // Not the room's link, which stays out of logs.
+        const seen = await this.page.locator('form, [role="alert"], [role="status"]').allInnerTexts();
+        throw new Error(
+          [`${this.name} couldn't join.`, ...seen, ...this.connections, ...this.problems].join('\n'),
+          {
+            cause,
+          },
+        );
+      });
   }
 
   button(name: string | RegExp): Locator {
