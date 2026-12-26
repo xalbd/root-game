@@ -79,6 +79,7 @@ React, Tailwind and an SVG board. The server's `PlayerView` is the only source o
 - `ui/SeatCard.tsx` is the small board of another player. Its first row is the same for everybody; a faction's `Strip` adds the rest.
   Numbers are large with an icon (`ui/Facts.tsx`), and the words are in the tooltip and for screen readers.
   When the boards don't fit, `ui/useTight.ts` shortens the names of crafted cards (or shows pictures, if there are many), then makes everything smaller.
+- Say how many in words ("3 actions left", `ui/OnTrack.tsx`: "2 of 6"), not with a row of dots, which nobody could read.
 - The bar on top asks the question. `ui/Question.tsx` beside the map starts with where to click.
 - `ui/GameOver.tsx` has to fit beside the map with four players on a small laptop; `vagabond.spec.ts` checks it.
 - `ui/boardGeometry.ts` lays out every map, on `mapFor(view.mapId, view.terrain)`. Rivers and lakes are in `ui/boardWater.ts`, what lies on only some maps in `ui/Ground.tsx`, `ui/Landmarks.tsx` and `ui/PathMarkers.tsx`, and what sets a map apart in `lib/maps.ts`. The Elder Treetop is drawn by `ui/Clearing.tsx`, because it surrounds a building slot.

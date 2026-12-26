@@ -4,12 +4,12 @@ import { BoardPart } from '../../ui/board/BoardPart.tsx';
 import { Heading } from '../../ui/board/Heading.tsx';
 import { Facts } from '../../ui/Facts.tsx';
 import { CrownIcon, SuitIcon } from '../../ui/icons.tsx';
+import { OnTrack } from '../../ui/OnTrack.tsx';
 import { PieceIcon } from '../../ui/PieceIcon.tsx';
 import { WoodenIcon } from '../../ui/Wooden.tsx';
 import { Face } from '../duchy/Ministers.tsx';
 import { Swayed } from '../duchy/Swayed.tsx';
 import type { PanelProps } from '../types.ts';
-import { Pips } from './marks.tsx';
 import { Tally } from './Strip.tsx';
 
 const inParts = (seat: PanelProps['seat']) => {
@@ -63,10 +63,8 @@ export function DuchyState({ seat }: PanelProps) {
         {pieces.map(({ kind, name, title, count: n }) => (
           <span key={name} title={`${title} on the map`} className="flex items-center gap-1">
             <PieceIcon faction={seat.faction} kind={kind} name={name} className="size-6" />
-            <span className="sr-only">
-              {title}: {n} of 3
-            </span>
-            <Pips of={3} filled={n} />
+            <span className="sr-only">{title}: </span>
+            <OnTrack placed={n} total={3} />
           </span>
         ))}
       </BoardPart>
