@@ -1,7 +1,7 @@
 import { DUCHY_ICONS, type DuchySummary, type SeatView } from '@root/engine';
 import type { ReactNode } from 'react';
 import { count, upper, warriors } from '../../lib/names.ts';
-import { ActionDots } from '../../ui/board/ActionDots.tsx';
+import { ActionsLeft } from '../../ui/board/ActionsLeft.tsx';
 import { BoardAction, MoveOn } from '../../ui/board/BoardAction.tsx';
 import { BoardPart } from '../../ui/board/BoardPart.tsx';
 import { BoardPiece } from '../../ui/board/BoardPiece.tsx';
@@ -35,7 +35,7 @@ export function DuchyBoard({ seat, phase, willDraw, onCard }: PanelProps) {
             revealedBy(seat).length > 0 ? (
               <Revealed seat={seat} />
             ) : (
-              turn && <ActionDots left={turn.actionsLeft} of={2} />
+              turn && <ActionsLeft n={turn.actionsLeft} />
             )
           }
         >

@@ -1,6 +1,6 @@
 import { type CorvidSecrets, type CorvidSummary, PLOTS, type Plot } from '@root/engine';
 import { count, warriors } from '../../lib/names.ts';
-import { ActionDots } from '../../ui/board/ActionDots.tsx';
+import { ActionsLeft } from '../../ui/board/ActionsLeft.tsx';
 import { BoardAction, MoveOn } from '../../ui/board/BoardAction.tsx';
 import { BoardPart } from '../../ui/board/BoardPart.tsx';
 import { BoardPiece } from '../../ui/board/BoardPiece.tsx';
@@ -33,7 +33,7 @@ export function CorvidBoard({ seat, own, phase, willDraw, onCard }: PanelProps) 
         <Phase
           phase="daylight"
           now={phase}
-          aside={actionsLeft === null ? `${ACTIONS} actions` : <ActionDots left={actionsLeft} of={ACTIONS} />}
+          aside={actionsLeft === null ? `${ACTIONS} actions` : <ActionsLeft n={actionsLeft} />}
         >
           <span className="grid w-full grid-cols-4 gap-1">
             <BoardAction action="move">Move</BoardAction>

@@ -1,5 +1,6 @@
 import { MARQUISE_TRACKS, type MarquiseSummary } from '@root/engine';
 import { count } from '../../lib/names.ts';
+import { ActionsLeft } from '../../ui/board/ActionsLeft.tsx';
 import { BoardAction, MoveOn } from '../../ui/board/BoardAction.tsx';
 import { BoardPart } from '../../ui/board/BoardPart.tsx';
 import { BoardPiece } from '../../ui/board/BoardPiece.tsx';
@@ -101,24 +102,6 @@ export function MarquiseBoard({ seat, phase, willDraw, onCard }: PanelProps) {
         </BoardPart>
       </div>
     </div>
-  );
-}
-
-/** A dot for each. */
-function ActionsLeft({ n }: { n: number }) {
-  return (
-    <>
-      <span>
-        Actions<span className="sr-only"> left: {n}</span>
-      </span>
-      {Array.from({ length: Math.max(3, n) }, (_, i) => (
-        <span
-          // biome-ignore lint/suspicious/noArrayIndexKey: dots
-          key={i}
-          className={`size-3 rounded-full border-2 border-[#23201a] ${i < n ? 'bg-[#23201a]' : ''}`}
-        />
-      ))}
-    </>
   );
 }
 
