@@ -37,8 +37,11 @@ export function useMapZoom(frame: RefObject<HTMLElement | null>, isOn: boolean):
     let pinch: { spread: number; zoom: number; part: Point } | null = null;
     /** One finger on something that can't be picked up. */
     let pan: { from: Point; left: number; top: number } | null = null;
+    /** Where fingers were put down. Their events go on there, and no longer reach the frame if it was drawn anew. */
+    const touched = new Set<EventTarget>();
     const start = (e: TouchEvent) => {
       const [finger] = e.touches;
+      if (e.target) follow(e.target);
       const isFree = !(e.target as Element).closest('[data-grab]');
       pan =
         finger && e.touches.length === 1 && isFree
@@ -70,16 +73,26 @@ export function useMapZoom(frame: RefObject<HTMLElement | null>, isOn: boolean):
     const end = (e: TouchEvent) => {
       pan = null;
       if (e.touches.length < 2) pinch = null;
+      if (e.touches.length === 0) letGo();
+    };
+    const follow = (target: EventTarget) => {
+      touched.add(target);
+      target.addEventListener('touchmove', move as EventListener, { passive: false });
+      target.addEventListener('touchend', end as EventListener);
+      target.addEventListener('touchcancel', end as EventListener);
+    };
+    const letGo = () => {
+      for (const target of touched) {
+        target.removeEventListener('touchmove', move as EventListener);
+        target.removeEventListener('touchend', end as EventListener);
+        target.removeEventListener('touchcancel', end as EventListener);
+      }
+      touched.clear();
     };
     box.addEventListener('touchstart', start, { passive: true });
-    box.addEventListener('touchmove', move, { passive: false });
-    box.addEventListener('touchend', end);
-    box.addEventListener('touchcancel', end);
     return () => {
       box.removeEventListener('touchstart', start);
-      box.removeEventListener('touchmove', move);
-      box.removeEventListener('touchend', end);
-      box.removeEventListener('touchcancel', end);
+      letGo();
     };
   }, [frame, isOn]);
 

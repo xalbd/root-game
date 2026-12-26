@@ -137,9 +137,10 @@ test('on a phone a finger drags warriors, and moves an enlarged map', async ({ m
   await untilActing(cats, players);
   const { page } = cats;
   const touch = await page.context().newCDPSession(page);
-  const drag = async ([x, y]: Point, [toX, toY]: Point) => {
+  const drag = async ([x, y]: Point, [toX, toY]: Point, meanwhile = async () => {}) => {
     const at = (n: number) => [{ x: x + (toX - x) * n, y: y + (toY - y) * n }];
     await touch.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: at(0) });
+    await meanwhile();
     for (let i = 1; i <= 8; i++)
       await touch.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: at(i / 8) });
     await touch.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
@@ -164,7 +165,16 @@ test('on a phone a finger drags warriors, and moves an enlarged map', async ({ m
         if (!document.elementFromPoint(x, y)?.closest('[data-grab]')) return [x, y];
     throw new Error('pieces everywhere');
   });
-  await drag(free, [free[0] + 50, free[1] + 30]);
+  // What is under the finger may be drawn anew meanwhile, as when somebody builds there.
+  await drag(free, [free[0] + 50, free[1] + 30], () =>
+    page.evaluate(([x, y]) => {
+      const old = document.elementFromPoint(x, y);
+      const copy = old?.cloneNode(true) as Element;
+      old?.replaceWith(copy);
+      // React still needs its own.
+      addEventListener('touchend', () => copy.replaceWith(old as Element), { once: true });
+    }, free),
+  );
   const after = await middle(cats.map);
   expect(after[0] - before[0]).toBeCloseTo(50, 0);
   expect(after[1] - before[1]).toBeCloseTo(30, 0);
