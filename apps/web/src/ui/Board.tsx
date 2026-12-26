@@ -39,6 +39,7 @@ import { Paths, Scenery } from './Scenery.tsx';
 import { ThrownDice } from './ThrownDice.tsx';
 import { useDrop, useWhereTo } from './useDrag.ts';
 import { useIsNarrow } from './useIsNarrow.ts';
+import { useIsPhone } from './useIsPhone.ts';
 
 interface Props {
   map: MapInfo;
@@ -75,7 +76,9 @@ export function Board({
   showsPriority,
 }: Props) {
   const ref = useRef<SVGSVGElement>(null);
-  const narrow = useIsNarrow(ref, NARROW);
+  // A phone has the usual map at full width, which leaves room below it, and fingers enlarge it.
+  const isPhone = useIsPhone();
+  const narrow = useIsNarrow(ref, NARROW) && !isPhone;
   const layout = useMemo(() => layoutFor(map, narrow), [map, narrow]);
   const rooms = new Map(
     map.forests
@@ -108,6 +111,8 @@ export function Board({
   // Going back in time or returning isn't something that happened, so nothing moves.
   const time = useRoom(({ past }) => (past ? 'past' : 'now'));
   const priority = showsPriority ? markersOf(view.mapId) : null;
+  // So that it stays where it is while the question below it grows and shrinks.
+  const preserveAspectRatio = isPhone ? 'xMidYMin' : undefined;
   const viewBox = `0 0 ${layout.width} ${layout.height}`;
   const own = view.seats.find((s) => s.seat === view.you);
   const inForests =
@@ -117,7 +122,7 @@ export function Board({
       {/* A layer of its own, because it never changes. Drawing its thousand shapes again with every change on the map takes
     Safari a quarter of a second. */}
       <svg
-        viewBox={viewBox}
+        {...{ viewBox, preserveAspectRatio }}
         aria-hidden="true"
         data-in-forests={inForests}
         className="absolute inset-0 size-full rounded-lg bg-meadow will-change-transform select-none"
@@ -128,7 +133,7 @@ export function Board({
       <svg
         ref={ref}
         {...drop}
-        viewBox={viewBox}
+        {...{ viewBox, preserveAspectRatio }}
         role="group"
         aria-label="Map"
         // Few go into forests, so for everybody else their letters step back.
