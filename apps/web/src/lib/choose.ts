@@ -488,6 +488,10 @@ export function perform(
           if (choicesAt(d, thing).length > 0)
             return perform(d, { ...emptyDraft, decisionId: d.id }, g, warning);
         }
+        // A second click on what was just chosen takes it back.
+        const last = draft.steps.at(-1);
+        if (last && Object.values(last).includes(thing))
+          return perform(d, { ...draft, look: null }, { type: 'back' }, warning);
         if (draft.steps.length > 0) return { draft: { ...draft, wrong: thing } };
       }
       // One question at a time: this one is only waiting for a yes or a number.

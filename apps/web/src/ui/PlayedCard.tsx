@@ -57,7 +57,7 @@ export function PlayedCard({ card, onOpen, isLow, holds = 0 }: Props) {
       type="button"
       {...reads(card)}
       aria-pressed={canUse ? isChosen : undefined}
-      className={`flex ${isLow ? 'h-4.75' : 'h-7.5'} w-full cursor-pointer items-stretch overflow-hidden rounded-sm border border-edge text-left ${look}`}
+      className={`flex ${isLow ? 'min-h-4.75' : 'h-7.5'} w-full cursor-pointer items-stretch overflow-hidden rounded-sm border border-edge text-left ${look}`}
       onClick={() => (canUse ? gesture({ type: 'pick', picks: { action }, isBrief: true }) : onOpen(card))}
     >
       <span className={`relative shrink-0 ${isTight ? 'w-3.5' : 'w-5'}`}>
@@ -65,7 +65,7 @@ export function PlayedCard({ card, onOpen, isLow, holds = 0 }: Props) {
           src={cardArt(card)}
           alt=""
           draggable={false}
-          className="size-full object-cover object-[50%_30%]"
+          className="absolute inset-0 size-full object-cover object-[50%_30%]"
         />
         <SuitIcon suit={suit} className="absolute bottom-0 left-0 size-3.5" />
       </span>

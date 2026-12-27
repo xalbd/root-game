@@ -479,4 +479,9 @@ test('a click where only one thing is possible begins it, and another click chan
   expect(title(stageOf(d, instead), names, 'marquise')).toMatch(/^March to Mouse 5.* from which clearing\?$/);
   expect(click(d, draft, 'clearing:c12').draft).toEqual(emptyDraft);
   expect(perform(d, draft, { type: 'back' }, () => null).draft).toEqual(emptyDraft);
+  // Also after a button.
+  const begun = { ...emptyDraft, decisionId: d.id, steps: [{ action: 'move' }] };
+  const chosen = click(d, begun, 'clearing:c1').draft;
+  expect(chosen.steps).toHaveLength(2);
+  expect(click(d, chosen, 'clearing:c1').draft.steps).toEqual([{ action: 'move' }]);
 });
