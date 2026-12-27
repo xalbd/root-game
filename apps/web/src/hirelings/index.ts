@@ -50,7 +50,15 @@ const LOOKS: Record<HirelingId, Look> = {
     color: 'steel',
     figure: KEEPERS,
     wooden: wood.KEEPER,
-    more: { pieces: { vault: { one: 'a vault', many: 'vaults', icon: wood.VAULT_DOOR } } },
+    more: {
+      pieces: { vault: { one: 'a vault', many: 'vaults', icon: wood.VAULT_DOOR } },
+      onMap: {
+        vault: {
+          text: 'Every turn the Vault Keepers battle at their vaults, or place a warrior at each.',
+          law: '',
+        },
+      },
+    },
   },
   band: { color: 'magenta', figure: wood.outlineOf(wood.PLAYER, '#c3329f'), wooden: wood.PLAYER },
   protector: { color: 'gold', figure: wood.outlineOf(wood.PROTECTOR, '#a9791d'), wooden: wood.PROTECTOR },
@@ -67,7 +75,10 @@ const LOOKS: Record<HirelingId, Look> = {
     color: 'rose',
     figure: DUCHY,
     wooden: wood.DIGGER,
-    more: { pieces: { foothold: { one: 'a foothold', many: 'footholds', icon: wood.FOOTHOLD } } },
+    more: {
+      pieces: { foothold: { one: 'a foothold', many: 'footholds', icon: wood.FOOTHOLD } },
+      onMap: { foothold: { text: 'The Expedition can place a warrior at each foothold.', law: '' } },
+    },
   },
   roamers: {
     color: 'moss',
@@ -75,6 +86,12 @@ const LOOKS: Record<HirelingId, Look> = {
     wooden: wood.ROAMER,
     more: {
       pieces: { lilypad: { one: 'a lilypad', many: 'lilypads', icon: wood.LILYPAD } },
+      onMap: {
+        lilypad: {
+          text: 'Whoever hired the Roamers crafts with it. Then the Roamers battle at each lilypad, or more of them come.',
+          law: '',
+        },
+      },
       piles: { wares: 'card' },
       intoPile: { wares: { did: 'turned up by the Frog Tinkers', end: '' } },
     },
@@ -84,7 +101,15 @@ const LOOKS: Record<HirelingId, Look> = {
     color: 'corn',
     figure: wood.outlineOf(wood.FARMER, '#e8cfa0'),
     wooden: wood.FARMER,
-    more: { pieces: { farm: { one: 'a farm', many: 'farms', icon: wood.FARM } } },
+    more: {
+      pieces: { farm: { one: 'a farm', many: 'farms', icon: wood.FARM } },
+      onMap: {
+        farm: {
+          text: 'Whoever hired the Farmers and rules a farm draws a card every turn. Removing a farm scores nothing.',
+          law: '',
+        },
+      },
+    },
   },
   bandits: {
     color: 'pink',

@@ -4,6 +4,7 @@ import { spreadLabel } from '../lib/choiceText.ts';
 import { type Spread, stageOf, takenFrom, thingOf } from '../lib/choose.ts';
 import type { Names } from '../lib/names.ts';
 import { gesture } from '../lib/store.ts';
+import { about } from './AboutPiece.tsx';
 import { useAsked } from './board/useAsked.ts';
 import {
   besideFirst,
@@ -126,6 +127,7 @@ function Target({ entry, label, spot, size, nth }: TargetProps) {
       aria-pressed={isHit}
       aria-label={isStack ? `${label}: ${entry.value} of ${entry.max} take a hit` : `${label}: takes a hit`}
       data-hit-piece={entry.thing}
+      {...about(entry.thing)}
       transform={`translate(${spot.x} ${spot.y})`}
       className="cursor-pointer outline-none group"
       onClick={onHit}

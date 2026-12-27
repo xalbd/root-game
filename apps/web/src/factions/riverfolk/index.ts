@@ -2,7 +2,7 @@ import { POST_POINTS } from '@root/engine';
 import type { FactionUi } from '../types.ts';
 import { RiverfolkBoard } from './Board.tsx';
 import { RiverfolkDetails } from './Details.tsx';
-import { explains, parts } from './explains.ts';
+import { explains, onMap, parts } from './explains.ts';
 import { FIGURE, STALL, WOODEN } from './icons.ts';
 import { RiverfolkStrip } from './Strip.tsx';
 import { kept, SERVICE_EFFECTS, sentence } from './words.ts';
@@ -63,6 +63,7 @@ export const riverfolk: FactionUi = {
   ],
   explains,
   parts,
+  onMap,
   scores: [
     { what: 'Each trade post', piece: { kind: 'token', name: 'post-fox' }, points: [POST_POINTS] },
     { what: 'Every Birdsong, with 2, 4, 6, 8 or 10 funds left', points: [1, 2, 3, 4, 5] },

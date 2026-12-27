@@ -56,3 +56,15 @@ export const parts: Record<string, Explained> = {
     law: '15.2.2',
   },
 };
+
+/** What its pieces on the map do, for whoever points at one. Read by everybody, so nobody is "you". */
+export const onMap: Record<string, Explained> = {
+  relic: {
+    text: 'The Keepers dig relics out of forests and carry them to a waystation of the same type, to score what they are worth. An enemy who removes one from a clearing scores 2 points.',
+    law: '15.2.1',
+  },
+  waystation: {
+    text: 'The Keepers recover relics of the type it shows here. They also recruit here, craft with it once a turn, and draw 1 more card every Evening.',
+    law: '15.2.2',
+  },
+};

@@ -36,3 +36,24 @@ export const parts: Record<string, Explained> = {
     law: '6.5.3',
   },
 };
+
+/** What its pieces on the map do, for whoever points at one. Read by everybody, so nobody is "you". */
+export const onMap: Record<string, Explained> = {
+  keep: {
+    text: 'Only the Marquise can place pieces in this clearing. The others can still move in. Once it is removed, it never comes back.',
+    law: '6.2.2',
+  },
+  wood: {
+    text: 'Pays for new buildings, here or wherever the Marquise can bring it through clearings they rule.',
+    law: '6.5.4',
+  },
+  sawmill: { text: 'Makes 1 wood here at the start of each turn of the Marquise.', law: '6.4' },
+  workshop: {
+    text: 'Crafts cards for the Marquise. It works once a turn, for the suit of its clearing.',
+    law: '6.2.1',
+  },
+  recruiter: {
+    text: 'Places 1 warrior here whenever the Marquise recruits, which they can do once a turn.',
+    law: '6.5.3',
+  },
+};

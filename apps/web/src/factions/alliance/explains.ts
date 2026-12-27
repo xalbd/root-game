@@ -50,3 +50,15 @@ export const parts: Record<string, Explained> = {
     law: '8.2.6',
   },
 };
+
+/** What its pieces on the map do, for whoever points at one. Read by everybody, so nobody is "you". */
+export const onMap: Record<string, Explained> = {
+  sympathy: {
+    text: 'Any other player who moves warriors in here, or removes it, has to give the Alliance a matching card. The Alliance can start a revolt here, and they craft with it.',
+    law: '8.2.6',
+  },
+  base: {
+    text: 'The Alliance recruit here, train officers with cards of its suit, and draw 1 more card every Evening. If it is removed, they lose their supporters of its suit and half of their officers.',
+    law: '8.2.4',
+  },
+};

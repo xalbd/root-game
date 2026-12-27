@@ -3,7 +3,7 @@ import { count, suitName } from '../../lib/names.ts';
 import type { FactionUi } from '../types.ts';
 import { CultBoard } from './Board.tsx';
 import { CultDetails } from './Details.tsx';
-import { explains, parts } from './explains.ts';
+import { explains, onMap, parts } from './explains.ts';
 import { BLOSSOM, FIGURE, WOODEN } from './icons.ts';
 import { CultStrip } from './Strip.tsx';
 import { sentence } from './words.ts';
@@ -76,6 +76,7 @@ export const cult: FactionUi = {
   },
   explains,
   parts,
+  onMap,
   scores: [
     {
       what: 'A card, with 1 to 5 gardens of its suit',

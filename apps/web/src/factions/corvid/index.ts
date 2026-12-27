@@ -2,7 +2,7 @@ import type { CorvidEvent, CorvidSummary } from '@root/engine';
 import type { FactionUi } from '../types.ts';
 import { CorvidBoard } from './Board.tsx';
 import { CorvidDetails } from './Details.tsx';
-import { explains, parts } from './explains.ts';
+import { explains, onMap, parts } from './explains.ts';
 import { BACK, BOMB, EXTORTION, FEATHER, FIGURE, RAID, SNARE, WOODEN } from './icons.ts';
 import { CorvidStrip } from './Strip.tsx';
 import { aPlot, sentence } from './words.ts';
@@ -66,6 +66,7 @@ export const corvid: FactionUi = {
   ],
   explains,
   parts,
+  onMap,
   scores: [{ what: 'Flipping a plot, by how many are then face up', points: [1, 2, 3, 4] }],
   basics: [
     {

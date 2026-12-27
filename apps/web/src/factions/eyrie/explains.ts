@@ -31,3 +31,11 @@ export const parts: Record<string, Explained> = {
     law: '7.6.1',
   },
 };
+
+/** What its pieces on the map do, for whoever points at one. Read by everybody, so nobody is "you". */
+export const onMap: Record<string, Explained> = {
+  roost: {
+    text: 'The more roosts are on the map, the more points the Eyrie score every Evening. They also recruit at roosts, and craft with each once a turn.',
+    law: '7.6.1',
+  },
+};

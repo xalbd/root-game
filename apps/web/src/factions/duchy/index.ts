@@ -3,7 +3,7 @@ import { join } from '../../lib/names.ts';
 import type { FactionUi } from '../types.ts';
 import { DuchyBoard } from './Board.tsx';
 import { DuchyDetails } from './Details.tsx';
-import { explains, parts } from './explains.ts';
+import { explains, onMap, parts } from './explains.ts';
 import { CITADEL, FIGURE, MARKET, TUNNEL, WOODEN } from './icons.ts';
 import { DuchyStrip } from './Strip.tsx';
 import { sentence } from './words.ts';
@@ -70,6 +70,7 @@ export const duchy: FactionUi = {
   },
   explains,
   parts,
+  onMap,
   scores: [
     {
       what: 'Swaying a squire, a noble or a lord',
