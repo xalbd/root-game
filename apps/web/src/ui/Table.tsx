@@ -224,6 +224,9 @@ export function Table({ room, view: current }: { room: RoomState; view: PlayerVi
   const justNow = !settingUp && !hasTray && latest?.lines.some((l) => !l.undone) ? latest : null;
   // The battle and the question come first. The tray says most of what the log would.
   const isFighting = hasTray && view.battle !== null && decision !== undefined;
+  // The bar on top says who decides, and the log needs the room more than a line about waiting.
+  const isLookingOn = hasTray && view.battle !== null && !goesOn && !decision && view.you !== null && !past;
+  const canDecline = canBeSurprised && view.turn.seat !== view.you && !settingUp;
   const you = view.seats.find((s) => s.seat === view.you);
   const own = you;
   const read = isPhone ? undefined : view.seats.find((s) => s.seat === openSeat && s !== own);
@@ -284,7 +287,7 @@ export function Table({ room, view: current }: { room: RoomState; view: PlayerVi
             ? 'lg:min-h-16 lg:shrink lg:fades lg:[&~*]:shrink-[99]'
             : isListed && decision
               ? `scroll-pb-14 lg:min-h-36 lg:shrink lg:[&~*]:shrink-[99] ${isBegun ? '' : 'lg:fades'}` // the log makes way for it, and its last row covers nothing
-              : `lg:shrink-0 ${decision ? '' : 'lg:max-h-1/2'}`
+              : `lg:shrink-0 ${decision ? '' : isLookingOn && !canDecline ? 'lg:sr-only' : 'lg:max-h-1/2'}`
       }`}
       data-part="actions"
       data-over={isOver || undefined}
@@ -346,7 +349,7 @@ export function Table({ room, view: current }: { room: RoomState; view: PlayerVi
       ) : (
         <div className="flex flex-wrap items-start justify-between gap-2">
           {justNow && <JustNow group={justNow} view={view} />}
-          <p tabIndex={-1} className="text-sm text-muted outline-none">
+          <p tabIndex={-1} className={`text-sm text-muted outline-none ${isLookingOn ? 'lg:sr-only' : ''}`}>
             {view.you === null
               ? 'You are watching this game.'
               : [
@@ -364,7 +367,7 @@ export function Table({ room, view: current }: { room: RoomState; view: PlayerVi
                 ]}
           </p>
           {isPhone && undo}
-          {canBeSurprised && view.turn.seat !== view.you && !settingUp && (
+          {canDecline && (
             // The one thing to do here stays in sight, whatever happened just now.
             <div className="sticky -bottom-2.5 -mx-2.5 -mb-2.5 basis-[calc(100%+1.25rem)] bg-parchment px-2.5 pt-1 pb-2.5">
               <NoAmbush short isOpen={hasOpenHand} on={room.declinesAmbushes} disabled={disabled} />

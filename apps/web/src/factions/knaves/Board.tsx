@@ -96,8 +96,9 @@ function Stash({ seat }: { seat: SeatView }) {
     (a, b) => Number(a.exhausted) - Number(b.exhausted) || a.item.localeCompare(b.item),
   );
   return (
-    <BoardPart aria-label="Stash" className="board-box flex min-h-0 flex-1 flex-col px-2 pb-1">
-      <Heading part="stash" className="text-sm leading-5">
+    <BoardPart aria-label="Stash" className="board-box flex min-h-0 flex-1 flex-col px-2 pb-0.5">
+      {/* This low, so that two rows of items fit above the prisoners of five players. */}
+      <Heading part="stash" className="text-sm leading-4.5">
         Stash
       </Heading>
       <ScrollList className="relative -mx-1 flex flex-1 flex-wrap content-start gap-x-1 gap-y-0.5 px-1.5 py-0.5">
