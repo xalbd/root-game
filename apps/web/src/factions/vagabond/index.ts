@@ -3,7 +3,7 @@ import { count } from '../../lib/names.ts';
 import type { FactionUi } from '../types.ts';
 import { VagabondBoard } from './Board.tsx';
 import { VagabondDetails } from './Details.tsx';
-import { explains, parts } from './explains.ts';
+import { explains, onMap, parts } from './explains.ts';
 import { FIGURE, WOODEN } from './icons.ts';
 import { VagabondStrip } from './Strip.tsx';
 import { SPECIAL, sentence } from './words.ts';
@@ -121,6 +121,7 @@ export const vagabond: FactionUi = {
   },
   explains,
   parts,
+  onMap,
   scores: [
     { what: 'Quests of the same suit, or draw 2 cards', points: [1, 2, 3, 4] },
     { what: 'Each item from a ruin', points: [1] },

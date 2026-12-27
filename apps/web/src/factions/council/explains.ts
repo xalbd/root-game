@@ -65,3 +65,15 @@ export const parts: Record<string, Explained> = {
     law: '17.6.4',
   },
 };
+
+/** What its pieces on the map do, for whoever points at one. Read by everybody, so nobody is "you". */
+export const onMap: Record<string, Explained> = {
+  assembly: {
+    text: 'While it is closed, it hinders nobody. But the Council helps to defend whoever is attacked here, except the Vagabond. It starts to govern in an Evening when the Council rules here.',
+    law: '17.2.2',
+  },
+  governing: {
+    text: 'While it governs, the others can’t craft with pieces here, or place, take, remove or flip any, except in battle. On their turn, they can make the Council close it.',
+    law: '17.2.3',
+  },
+};

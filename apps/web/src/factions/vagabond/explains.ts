@@ -72,3 +72,11 @@ export const parts: Record<string, Explained> = {
     law: '9.2.9.2',
   },
 };
+
+/** What its pieces on the map do, for whoever points at one. Read by everybody, so nobody is "you". */
+export const onMap: Record<string, Explained> = {
+  pawn: {
+    text: 'It can’t be removed and doesn’t count for who rules. It moves whoever rules. Hits damage the items of the Vagabond instead.',
+    law: '9.2.2',
+  },
+};

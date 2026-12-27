@@ -1,4 +1,6 @@
+import { CAPTAIN_IDS } from '@root/engine';
 import type { Explained } from '../types.ts';
+import { CAPTAIN_WORDS } from './words.ts';
 
 /** What the actions on the board do, for whoever points at one. */
 export const explains: Record<string, Explained> = {
@@ -69,4 +71,22 @@ export const parts: Record<string, Explained> = {
     law: '18.2.6',
   },
   crafted: { text: 'Crafted cards with a lasting effect. Items go to the Stash.', law: '18.2.2' },
+};
+
+/** What its pieces on the map do, for whoever points at one. Read by everybody, so nobody is "you". */
+export const onMap: Record<string, Explained> = {
+  acclaim: { text: 'Every 2 acclaim on the map score 1 point for the Knaves every Evening.', law: '18.6.1' },
+  prisoner: {
+    text: 'Held by the Knaves, who score 1 point every Evening for every 2 prisoners in the forests.',
+    law: '18.6.1',
+  },
+  ...Object.fromEntries(
+    CAPTAIN_IDS.map((id) => [
+      id,
+      {
+        text: `${CAPTAIN_WORDS[id].short}. A Captain fights like a warrior, but is only hit once no Skunks are left there.`,
+        law: '18.2.5',
+      },
+    ]),
+  ),
 };

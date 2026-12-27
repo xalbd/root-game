@@ -60,3 +60,11 @@ export const parts: Record<string, Explained> = {
     law: '10.5.3',
   },
 };
+
+/** What its pieces on the map do, for whoever points at one. Read by everybody, so nobody is "you". */
+export const onMap: Record<string, Explained> = {
+  garden: {
+    text: 'The Cult rules this clearing, whoever else is here. The more gardens of a suit, the more the Cult scores by spending a card of it. If one is removed, the Cult loses a random card.',
+    law: '10.2.4',
+  },
+};

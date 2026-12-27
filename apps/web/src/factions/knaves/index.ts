@@ -3,7 +3,7 @@ import { count } from '../../lib/names.ts';
 import type { FactionUi, PieceLook } from '../types.ts';
 import { KnavesBoard } from './Board.tsx';
 import { KnavesDetails } from './Details.tsx';
-import { explains, parts } from './explains.ts';
+import { explains, onMap, parts } from './explains.ts';
 import { ACCLAIM_TOKEN, CAPTAIN_PIECES, FIGURE, WOODEN } from './icons.ts';
 import { KnavesStrip } from './Strip.tsx';
 import { CAPTAIN_WORDS, sentence } from './words.ts';
@@ -90,6 +90,7 @@ export const knaves: FactionUi = {
   ],
   explains,
   parts,
+  onMap,
   onBoard: ['chooseCaptain', 'ready', 'trick'],
   scores: [
     { what: 'Every 2 prisoners in the forests, every Evening', points: [1, 2, 3, 4] },
