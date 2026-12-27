@@ -23,6 +23,8 @@ interface Props {
   view: PlayerView;
   names: Names;
   legal: boolean;
+  /** The question is which warriors go, so they have the edge instead. */
+  isWhose: boolean;
   /** Others can be chosen, but this one can't. */
   aside: boolean;
   chosen: boolean;
@@ -31,7 +33,18 @@ interface Props {
 }
 
 /** A clearing of a faction's own, which no one else can enter. On the map for everyone to see, though it isn't part of it. */
-export function OffMapClearing({ clearing, at, view, names, legal, aside, chosen, active, onChoose }: Props) {
+export function OffMapClearing({
+  clearing,
+  at,
+  view,
+  names,
+  legal,
+  isWhose,
+  aside,
+  chosen,
+  active,
+  onChoose,
+}: Props) {
   const { id, seat, warriors: n, nextTo } = clearing;
   const thing = clearingThing(id);
   const drop = useDrop(thing);
@@ -50,7 +63,7 @@ export function OffMapClearing({ clearing, at, view, names, legal, aside, chosen
     .join('. ');
   const army = { [seat]: n };
   const stand = standOf([], 1, besideFirst(army, [seat]).get(seat), ranksOf(army, [seat]).get(seat));
-  const isLit = legal || dropping === 'legal';
+  const isLit = (legal && !isWhose) || dropping === 'legal';
   function onKeyDown(e: KeyboardEvent) {
     if (e.key !== 'Enter' && e.key !== ' ') return;
     e.preventDefault();
@@ -71,7 +84,7 @@ export function OffMapClearing({ clearing, at, view, names, legal, aside, chosen
       onKeyDown={onKeyDown}
     >
       <path d={offMapRim(2)} transform="translate(0 5)" fill="#0006" />
-      {(legal || chosen || dropping) && (
+      {(isLit || chosen || dropping) && (
         <>
           <path
             d={offMapRim(10)}

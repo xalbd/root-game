@@ -3,8 +3,8 @@ import type { PublicLogEntry } from '@root/protocol';
 import { useMemo, useRef } from 'react';
 import { factionUi } from '../factions/index.ts';
 import type { LoggedBattle } from '../lib/battle.ts';
-import { clearingThing, type Marks, type Thing, takenFrom } from '../lib/choose.ts';
-import { MAP } from '../lib/drop.ts';
+import { clearingThing, type Marks, stageOf, type Thing, takenFrom } from '../lib/choose.ts';
+import { asksWhichWarriors, MAP } from '../lib/drop.ts';
 import { watchedPaths } from '../lib/hirelings.ts';
 import type { Deed } from '../lib/lastDeed.ts';
 import type { Names } from '../lib/names.ts';
@@ -100,12 +100,14 @@ export function Board({
   const isTaking = [...marks.amounts.keys()].some((x) => x.startsWith('clearing:'));
   const isMoving = useWhereTo() !== null;
   const tags = isTaking || isMoving || marks.notes.size > 0 ? null : changes;
+  const { decision, draft } = useAsked();
+  // On a phone the edge stays on the clearings, which are easier to tap.
+  const isWhose = !isPhone && decision !== null && asksWhichWarriors(decision, stageOf(decision, draft));
   // Then the rest of the map steps back.
-  const hasPlaces = [...marks.legal].some((x) => /^(clearing|forest):/.test(x));
+  const hasPlaces = !isWhose && [...marks.legal].some((x) => /^(clearing|forest):/.test(x));
   const isOpen = (id: ClearingId) =>
     marks.legal.has(clearingThing(id)) || marks.chosen.has(clearingThing(id));
   const drop = useDrop(MAP);
-  const { decision } = useAsked();
   const hitAt = (decision && takenFrom(decision)) ?? battleAt;
   const isBegun = useRoom(({ draft }) => draft.steps.length > 0);
   // Going back in time or returning isn't something that happened, so nothing moves.
@@ -139,7 +141,7 @@ export function Board({
         // Few go into forests, so for everybody else their letters step back.
         data-in-forests={inForests}
         // Then the places are marked, and not what stands there as well. Nor is it part of an action that was begun.
-        data-choosing={hasPlaces || isBegun || undefined}
+        data-choosing={hasPlaces || (isBegun && !isWhose) || undefined}
         // Browsers ask only the whole drawing about fingers, not a piece in it. `useMapZoom` moves the map instead.
         className="relative size-full touch-none rounded-lg select-none"
       >
@@ -179,7 +181,7 @@ export function Board({
             clearing && (
               <Clearing
                 key={place.id}
-                {...{ clearing, place, view, names, active }}
+                {...{ clearing, place, view, names, active, isWhose }}
                 at={layout.at(place.id)}
                 aside={hasPlaces && !isOpen(place.id) && place.id !== battleAt}
                 legal={marks.legal.has(clearingThing(place.id))}
@@ -199,7 +201,7 @@ export function Board({
           return (
             <OffMapClearing
               key={clearing.id}
-              {...{ clearing, view, names, active }}
+              {...{ clearing, view, names, active, isWhose }}
               at={layout.at(clearing.id)}
               aside={hasPlaces && !isOpen(clearing.id)}
               legal={marks.legal.has(thing)}

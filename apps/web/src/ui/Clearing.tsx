@@ -67,6 +67,8 @@ interface Props {
   view: PlayerView;
   names: Names;
   legal: boolean;
+  /** The question is which warriors go, so they have the edge instead. */
+  isWhose: boolean;
   /** Others can be chosen, but this one can't. */
   aside: boolean;
   chosen: boolean;
@@ -140,6 +142,7 @@ export function Clearing({
   view,
   names,
   legal,
+  isWhose,
   aside,
   chosen,
   battle,
@@ -153,6 +156,7 @@ export function Clearing({
   const thing = clearingThing(clearing.id);
   const drop = useDrop(thing);
   const dropping = drop['data-dropping'];
+  const isLit = legal && !isWhose;
   const here = { at: 'clearing', clearing: clearing.id } as const;
   const { armies, armyOf } = armiesIn(view, clearing);
   const pawns = pawnsAt(view, clearing.id);
@@ -207,8 +211,8 @@ export function Clearing({
     >
       {/* The edge of the ground, which lies a little above the woods. */}
       <Ground id={clearing.id} grow={2} transform="translate(0 7)" fill="#0006" />
-      {(legal || chosen || battle || dropping) && (
-        <Highlight id={clearing.id} pulsing={dropping ? dropping === 'legal' : legal} />
+      {(isLit || chosen || battle || dropping) && (
+        <Highlight id={clearing.id} pulsing={dropping ? dropping === 'legal' : isLit} />
       )}
       {/* Dark on both sides, because a ruler's colour can be close to that of the ground or the trees. */}
       <Ground id={clearing.id} grow={2} fill="#1c1c1c" />
