@@ -40,6 +40,7 @@ import {
   spotFor,
   standOf,
   TOKEN,
+  tokenSpots,
   waysOf,
 } from './boardGeometry.ts';
 import { lakePoints, riverCourses } from './boardWater.ts';
@@ -354,5 +355,21 @@ describe('hirelings beside four players', () => {
     expect(new Set(xs).size).toBe(6);
     const four = line(0, 1, 2, 3);
     expect(Math.max(...xs)).toBe(Math.max(...four.map((seat) => spotFor(seat, four).x)));
+  });
+});
+
+describe('several tokens of a kind', () => {
+  const [alone] = tokenSpots([{ count: 5 }]);
+  test('lie far enough apart to see each when there is room', () => {
+    expect(alone?.step).toBeGreaterThan(TOKEN / 2);
+  });
+  test('lie closer together beside others, without leaving the clearing', () => {
+    const spots = tokenSpots([{ count: 1 }, { count: 3 }, { count: 1 }]);
+    expect(spots[1]?.step).toBeLessThan(alone?.step ?? 0);
+    const last = spots.at(-1);
+    expect((last?.x ?? 0) + TOKEN / 2).toBeLessThan(80);
+    // The third of the pile stays clear of the next token.
+    const end = (spots[1]?.x ?? 0) + 2 * (spots[1]?.step ?? 0) + TOKEN / 2;
+    expect(end).toBeLessThanOrEqual((last?.x ?? 0) - TOKEN / 2);
   });
 });

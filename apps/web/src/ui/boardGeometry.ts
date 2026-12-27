@@ -198,13 +198,27 @@ export const slotSpots = (slots: number): Point[] =>
 export const TOKEN = 40;
 /** Extra width for the number beside several tokens of a kind. */
 export const TOKEN_COUNT = 23;
-/** Side by side in the middle of their row. */
-export function tokenSpots(groups: { count: number }[]): Point[] {
-  const widths = groups.map(({ count }) => TOKEN + 3 + (count > 1 ? TOKEN_COUNT : 0));
-  let x = -widths.reduce((a, b) => a + b, 0) / 2;
+/** How many tokens of a kind are drawn at most. A number says how many there are. */
+export const PILE = 3;
+const besides = (count: number) => Math.min(count, PILE) - 1;
+/** How far each token of a kind lies from the one before: in a tight pile, and at most, where all their pictures show. */
+export const TIGHT = 10;
+const LOOSE = 28;
+/** How wide a row of tokens can be without leaving the clearing. */
+const TOKEN_ROW = 136;
+/** Side by side in the middle of their row. Several of a kind are spread out as far as there is room. */
+export function tokenSpots(groups: { count: number }[]): (Point & { step: number })[] {
+  const widthsAt = (step: number) =>
+    groups.map(({ count }) => TOKEN + 3 + (count > 1 ? Math.max(TOKEN_COUNT, besides(count) * step + 8) : 0));
+  const sum = (all: number[]) => all.reduce((a, b) => a + b, 0);
+  const spare = TOKEN_ROW - sum(widthsAt(TIGHT));
+  const more = spare / Math.max(1, sum(groups.map(({ count }) => besides(count))));
+  const step = Math.min(LOOSE, TIGHT + Math.max(0, more));
+  const widths = widthsAt(step);
+  let x = -sum(widths) / 2;
   return widths.map((width) => {
     x += width;
-    return { x: x - width + TOKEN / 2 + 1.5, y: ROWS.tokens };
+    return { x: x - width + TOKEN / 2 + 1.5, y: ROWS.tokens, step };
   });
 }
 

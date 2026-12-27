@@ -32,8 +32,10 @@ export class Person {
     page.on('request', (r) => this.urls.push(r.url()));
     page.on('requestfailed', (r) => {
       const why = r.failure()?.errorText ?? '';
-      // Leaving a page stops the pictures and fonts that are still on their way.
-      if (/abort/i.test(why) && /^(image|font)$/.test(r.resourceType())) return;
+      // Leaving a page stops the pictures, fonts and sounds that are still on their way.
+      const isExtra =
+        /^(image|font)$/.test(r.resourceType()) || new URL(r.url()).pathname.startsWith('/sounds/');
+      if (/abort/i.test(why) && isExtra) return;
       this.problems.push(`failed: ${r.url()} ${why}`);
     });
     page.on('response', (r) => {
@@ -115,7 +117,18 @@ export class Person {
   async join() {
     await this.page.getByLabel('Your name').fill(this.name);
     await this.button('Join').click();
-    await expect(this.page.getByText(`${this.name} (you)`)).toBeVisible();
+    await expect(this.page.getByText(`${this.name} (you)`))
+      .toBeVisible()
+      .catch(async (cause) => {
+        // Not the room's link, which stays out of logs.
+        const seen = await this.page.locator('form, [role="alert"], [role="status"]').allInnerTexts();
+        throw new Error(
+          [`${this.name} couldn't join.`, ...seen, ...this.connections, ...this.problems].join('\n'),
+          {
+            cause,
+          },
+        );
+      });
   }
 
   button(name: string | RegExp): Locator {
