@@ -1,14 +1,16 @@
 import type { FactionId, PlayerView } from '@root/engine';
+import type { CSSProperties } from 'react';
 import { factionUi } from '../factions/index.ts';
 import { isScoring } from '../lib/goal.ts';
 import type { Names } from '../lib/names.ts';
 import { FigureShape } from './PlayerMark.tsx';
-import { pileSpot, spaceOf } from './scorePiles.ts';
+import { markerSpots, spaceOf } from './scorePiles.ts';
 
 /** Along the edge of the map, as printed on it. In words, every player's score is in their own panel. */
 export function ScoreTrack({ view, names }: { view: PlayerView; names: Names }) {
   const scoring = view.seats.filter(isScoring);
   const spaces = view.targetScore + 1;
+  const spots = markerSpots(scoring.map((seat) => spaceOf(view, seat)));
   const hires = (points: number) => view.hiring?.markers.includes(points) ?? false;
   return (
     <div
@@ -16,7 +18,7 @@ export function ScoreTrack({ view, names }: { view: PlayerView; names: Names }) 
       data-score-track=""
       className="border-t-2 border-track-edge bg-track-space px-1.5 text-[0.8125rem] font-semibold text-track-ink select-none max-lg:hidden"
     >
-      <div className="relative">
+      <div className="@container relative">
         <ol className="flex h-5.5">
           {Array.from({ length: spaces }, (_, points) => (
             <li
@@ -32,22 +34,23 @@ export function ScoreTrack({ view, names }: { view: PlayerView; names: Names }) 
             </li>
           ))}
         </ol>
-        {scoring.map((seat) => {
-          const points = spaceOf(view, seat);
-          const same = scoring.filter((s) => spaceOf(view, s) === points);
-          const { right, up, isSmall } = pileSpot(same.indexOf(seat), same.length);
-          const isLast = points === view.targetScore;
+        {scoring.map((seat, i) => {
+          const spot = spots[i];
+          if (!spot) return null;
           return (
             <span
               key={seat.seat}
               title={`${names.seat(seat.seat)}: ${seat.score}`}
-              className={`score-marker absolute ${isSmall ? 'origin-bottom scale-68' : ''}`}
-              style={{
-                left: `${((points + 0.5) / spaces) * 100}%`,
-                bottom: up,
-                translate: `calc(-50% + ${isLast ? -right : right}px)`,
-                zIndex: 9 - same.indexOf(seat),
-              }}
+              className="score-marker absolute -translate-x-1/2"
+              style={
+                {
+                  '--marker': `min(1.625rem, ${100 / spaces}cqw)`,
+                  left: `calc(${((spaceOf(view, seat) + 0.5) / spaces) * 100}% + ${spot.x} * var(--marker))`,
+                  bottom: `calc(${spot.up} * var(--marker) - 2px)`,
+                  width: `calc(${spot.size} * var(--marker))`,
+                  zIndex: 9 - spot.n,
+                } as CSSProperties
+              }
             >
               <ScoreMarker faction={seat.faction} />
             </span>
@@ -68,10 +71,10 @@ const HirelingMarker = ({ points }: { points: number }) => (
 /** A square of cardboard, as in the box. The printed laurels are left out: this small, they hide whose it is. */
 const ScoreMarker = ({ faction }: { faction: FactionId }) => (
   <span
-    className="grid size-6.5 place-content-center rounded-sm border border-white shadow-[0_2px_0_#0008]"
+    className="grid aspect-square w-full place-items-center rounded-sm border border-white shadow-[0_2px_0_#0008]"
     style={{ background: `var(--color-tile-${factionUi(faction).color})` }}
   >
-    <svg viewBox="-1.15 -1.15 2.3 2.3" className="size-5" aria-hidden="true">
+    <svg viewBox="-1.15 -1.15 2.3 2.3" className="size-[84%]" aria-hidden="true">
       <FigureShape faction={faction} onTile />
     </svg>
   </span>

@@ -42,7 +42,8 @@ React, Tailwind and an SVG board. The server's `PlayerView` is the only source o
 - The map is drawn after the printed one (`ui/Scenery.tsx`, in an SVG of its own, or Safari draws every tree again with
   each change), with the items left to craft at its upper edge (`ui/MapItems.tsx`, large when pointed at; a narrow map has them beside it). Only pieces, suits and what can be done are in full colour: an empty building slot has a faint house, and grass and
   stones along a clearing's rim (`ui/Turf.tsx`) stay fainter than that. Boards with more room enlarge their track
-  spaces with `--grow`, not with CSS `zoom`, which WebKit applies only in part.
+  spaces with `--grow`, never with CSS `zoom`, which leaves rem as it is in Safari. To shrink a whole board, use `scale`. A `@container` keeps the `z-index` of what is in it to itself in some versions of Safari, so whatever reaches out of one, like a `Tip`, needs the container itself on top.
+  `markerSpots` (`ui/scorePiles.ts`) places the markers on the score track.
 - Official pictures are in `public/art`, and `lib/art.ts` finds them. The faction figures are traced into each `icons.ts`. Always have the same in words, for screen readers and in
   case a picture doesn't load.
 - `ui/JustNow.tsx` tells whoever is waiting what was done last, with a picture of the card it was about and the points it scored. `Gain` in `ui/SeatCard.tsx` shows a change beside the score.
