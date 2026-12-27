@@ -427,7 +427,8 @@ function Slots({
                 size={SLOT + 1}
               />
             </g>
-            {building.activated && <Activated from={SLOT / 2} />}
+            {/* At the lower left: tokens lie over the upper edge, and the next slot over the right one. */}
+            {building.activated && <Activated x={-SLOT / 2 + 1} y={SLOT / 2 - 7} />}
           </Foe>
         )}
       </g>
@@ -527,7 +528,7 @@ function Tokens({ clearing, view }: { clearing: ClearingView; view: PlayerView }
             </MovableToken>
             <CardSpot {...token} faction={factionAt(view, token.seat)} />
             {clearing.tokens.some((t) => t.activated && t.seat === token.seat && t.name === token.name) && (
-              <Activated from={TOKEN / 2 - 3} />
+              <Activated x={TOKEN / 2 - 3} y={3 - TOKEN / 2} />
             )}
             <CostRing {...token} at={clearingThing(clearing.id)} />
             <TokenCount n={token.count} />
@@ -539,8 +540,8 @@ function Tokens({ clearing, view }: { clearing: ClearingView; view: PlayerView }
 }
 
 /** A tick on the corner of a piece that crafted this turn, as on what is done in a Decree (Law 4.1.1). */
-const Activated = ({ from }: { from: number }) => (
-  <g transform={`translate(${from} ${-from})`} data-activated="">
+const Activated = ({ x, y }: { x: number; y: number }) => (
+  <g transform={`translate(${x} ${y})`} data-activated="">
     <title>Already crafted this turn</title>
     <circle r={9} fill="#1c1c1c" stroke="#ffffff" strokeWidth={2} />
     <path d="M-4 0l3 3 5-6" fill="none" stroke="#ffffff" strokeWidth={2.5} strokeLinecap="round" />
