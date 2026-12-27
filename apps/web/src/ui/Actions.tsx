@@ -28,6 +28,7 @@ import {
   isEnough,
   isImmediate,
   isWayOut,
+  marksFor,
   progress,
   type Stage,
   stageOf,
@@ -145,7 +146,12 @@ export function Actions({
             )}
           </>
         ) : (
-          <StageBody stage={stage} {...body} />
+          <>
+            {isBrief && stage.at === 'look' && marksFor(decision, draft).legal.size > 0 && (
+              <p className="text-sm">{WHERE_TO_TAP}</p>
+            )}
+            <StageBody stage={stage} {...body} />
+          </>
         )}
         {!isBrief && wayBack && <Row>{wayBack}</Row>}
       </fieldset>

@@ -55,22 +55,23 @@ export function useMapZoom(frame: RefObject<HTMLElement | null>, isOn: boolean):
       const { spread, at } = fingers(e, box);
       pinch = { spread, zoom: last.current, part: partAt(box, at, last.current) };
     };
-    /** Or the browser would move or enlarge something itself, and stop telling about the fingers. */
+    /**
+     * Or the browser would move or enlarge something itself. After dragging a warrior quickly, Chrome would also take the
+     * next tap, wherever it is, for one that stops a movement, and ignore it.
+     */
     const keep = (e: TouchEvent) => {
-      if ((pan || pinch) && e.cancelable) e.preventDefault();
+      if (e.cancelable) e.preventDefault();
     };
     const move = (e: TouchEvent) => {
+      keep(e);
       const [finger] = e.touches;
-      if (pan && finger && e.touches.length === 1) {
-        keep(e);
+      if (pan && finger && e.touches.length === 1)
         return box.scrollTo({
           left: pan.left + pan.from.x - finger.clientX,
           top: pan.top + pan.from.y - finger.clientY,
           behavior: 'instant',
         });
-      }
       if (!pinch || e.touches.length !== 2) return;
-      keep(e);
       const { spread, at } = fingers(e, box);
       grip.current = { at, part: pinch.part };
       setZoom((pinch.zoom * spread) / pinch.spread);
