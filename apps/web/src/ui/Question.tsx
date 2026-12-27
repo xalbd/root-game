@@ -15,6 +15,7 @@ import {
   totalOf,
   type Warning,
 } from '../lib/choose.ts';
+import { useHeld } from '../lib/drag.ts';
 import { firstTurnHint, setupHint } from '../lib/firstTurn.ts';
 import type { Names } from '../lib/names.ts';
 import { isAnsweredOnTheTable, isThingOnTable, offTable } from '../lib/onTable.ts';
@@ -25,6 +26,7 @@ import { cardText } from './CardFace.tsx';
 import { Mistake } from './Mistake.tsx';
 import { useIsAskedOnTheSpot } from './OnTheSpot.tsx';
 import { Reasons } from './Reasons.tsx';
+import { useWhereTo } from './useDrag.ts';
 import { WithPlaces } from './WithPlaces.tsx';
 import { WoodenIcon } from './Wooden.tsx';
 
@@ -50,6 +52,8 @@ const howToBegin = (d: Decision, view: PlayerView) => (isForced(d) ? null : firs
 /** What is asked, with buttons only for what has no place on the table: the answer is there, not here. */
 export function Question(props: Props) {
   const { decision, draft, view, names, meaning, disabled, onGesture } = props;
+  const whereTo = useWhereTo();
+  const isPutDown = useHeld(({ held }) => held?.isDown ?? false);
   const stage = stageOf(decision, draft);
   const isBegun = draft.decisionId === decision.id && (draft.steps.length > 0 || draft.look !== null);
   const isDeadEnd = isBesideThePoint(decision, draft);
@@ -103,6 +107,21 @@ export function Question(props: Props) {
       <WithPlaces text={meaning} />
     </p>
   );
+  const cancel = isBegun && (
+    <button type="button" className="btn w-fit" onClick={() => onGesture({ type: 'cancel' })}>
+      Cancel
+    </button>
+  );
+  if (isPutDown)
+    return (
+      <div className="grid content-start gap-2">
+        <h3 tabIndex={-1} className="text-base leading-snug font-semibold outline-none">
+          {whereTo}
+        </h3>
+        <p className="text-sm">To take them back, click beside the map or press Escape.</p>
+        {cancel}
+      </div>
+    );
   return (
     <div className="grid content-start gap-2">
       <h3
@@ -138,11 +157,7 @@ export function Question(props: Props) {
       <fieldset disabled={disabled} className="grid gap-2">
         <legend className="sr-only">Your choices</legend>
         {isBegun ? <Rest {...props} stage={stage} /> : <Start {...props} {...{ stage, listed }} />}
-        {isBegun && (
-          <button type="button" className="btn w-fit" onClick={() => onGesture({ type: 'cancel' })}>
-            Cancel
-          </button>
-        )}
+        {cancel}
       </fieldset>
       {/* Below the button that everything on the table leads to, which may never be out of sight. */}
       {them !== null && help}
