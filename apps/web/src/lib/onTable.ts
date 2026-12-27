@@ -12,6 +12,7 @@ import {
   type Thing,
   thingOf,
 } from './choose.ts';
+import { asksWhichWarriors } from './drop.ts';
 import { isMine, isOneOfSeveral } from './hirelings.ts';
 
 /*
@@ -112,6 +113,8 @@ export function isAnsweredOnTheTable(stage: Stage, view: PlayerView): boolean {
   if (stage.at === 'start') return true;
   if (stage.at === 'look') return stage.choices.length === 0;
   if (stage.at !== 'choose') return false;
+  const [decision] = view.decisions;
+  if (decision && asksWhichWarriors(decision, stage)) return true;
   const { facet, choices } = stage;
   return choices.every(({ picks }) => {
     const thing = picks[facet] ?? '';

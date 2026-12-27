@@ -1,5 +1,5 @@
 import type { Decision, Option, Seat } from '@root/engine';
-import { cardThing, isAlike, type Stage, type Thing, thingOf } from './choose.ts';
+import { cardThing, isAlike, isChampion, type Stage, type Thing, thingOf } from './choose.ts';
 
 /*
  * What putting something down in a place means, as options the engine offered. It only compares what an option says it
@@ -96,11 +96,14 @@ export function asksWhichWarriors(d: Decision, stage: Stage): boolean {
   if (stage.at !== 'choose' || (stage.facet !== 'from' && stage.facet !== 'subject')) return false;
   const options = stage.choices.flatMap((c) => c.options);
   const isMove = ({ subject, from, to }: Option) =>
-    subject?.type === 'warrior' &&
+    (subject?.type === 'warrior' || (subject?.type === 'piece' && isChampion(thingOf(subject)))) &&
     from?.at === 'clearing' &&
     (to?.at === 'clearing' || to?.at === 'forest') &&
     canGrab(d, { thing: thingOf(subject), from: thingOf(from) });
-  return new Set(options.map((o) => o.from && thingOf(o.from))).size > 1 && options.every(isMove);
+  // Once their clearing is chosen, the edge would be on too many.
+  const isOpen = d.options.filter((o) => o.action === stage.example.action).length === options.length;
+  const armies = new Set(options.map((o) => JSON.stringify([o.subject, o.from])));
+  return isOpen && armies.size > 1 && options.every(isMove);
 }
 
 /** What dropping it there can mean. */

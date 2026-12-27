@@ -79,7 +79,7 @@ React, Tailwind and an SVG board. The server's `PlayerView` is the only source o
   `changesFor` there gives the tags on the map: pieces gained and lost in each clearing since your last turn.
 - A card's name in the log leads to a picture, not to that copy of the card: `lib/cardsInText.ts` takes any copy.
 - Violet (`--color-can`, `.can-rim`) marks what can be used now, and black what is chosen, on the boards and in the hand with a tick (`ChosenMark`). Never both on one thing. Nothing else is violet.
-  Where the question is which warriors go, the edge is on them and not on their clearings (`asksWhichWarriors` in `lib/drop.ts`), except on phones.
+  Where the question is which warriors go, the edge is on them and their leaders and not on their clearings (`asksWhichWarriors` in `lib/drop.ts`), except on phones.
 - `ui/SeatCard.tsx` is the small board of another player. Its first row is the same for everybody; a faction's `Strip` adds the rest.
   Numbers are large with an icon (`ui/Facts.tsx`), and the words are in the tooltip and for screen readers.
   When the boards don't fit, `ui/useTight.ts` shortens the names of crafted cards (or shows pictures, if there are many), then makes everything smaller.

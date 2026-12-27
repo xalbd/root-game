@@ -1,10 +1,10 @@
 import { type Option, type Session, STANDARD, setUp, startSession, viewFor } from '@root/engine';
 import type { RoomState } from '@root/protocol';
-import { expect, test } from 'vitest';
+import { describe, expect, test } from 'vitest';
 import { act, allianceGame, decisionOf, namesFor, realGame, vagabondGame } from '../test/fixtures.ts';
 import { title } from '../ui/Actions.tsx';
 import { possibleNow } from './choiceText.ts';
-import { askedAt, emptyDraft, stageOf, thingOf } from './choose.ts';
+import { askedAt, emptyDraft, perform, stageOf, thingOf } from './choose.ts';
 import { makeNames } from './names.ts';
 import { isOwnDoing, offTable } from './onTable.ts';
 import { askedAs, withNamedLabels } from './prompt.ts';
@@ -353,4 +353,40 @@ test('a building that was clicked on the board is asked where, not what to do wi
   expect(whereToClickNext(stage, viewFor(realGame().state, d.seat), namesFor(realGame()))).toBe(
     'Click a clearing with a violet edge.',
   );
+});
+
+describe('which warriors go', () => {
+  const lone = (from: string, to: string, subject: Option['subject']): Option => ({
+    id: `${JSON.stringify(subject)} ${from} ${to}`,
+    action: 'move',
+    label: 'Move',
+    subject,
+    from: { at: 'clearing', clearing: from },
+    to: { at: 'clearing', clearing: to },
+  });
+  const warrior = { type: 'warrior', seat: 0 } as const;
+  const warlord = { type: 'piece', seat: 0, kind: 'warrior', name: 'warlord' } as const;
+  const game = startSession(setUp(['hundreds', 'eyrie'], [1, 2, 3, 4]));
+  const ask = (options: Option[], kind = 'hundreds.move') => {
+    const d = { ...decisionOf(game), seat: 0, kind, options };
+    return { d, text: whereToClick(d, viewFor(game.state, 0), namesFor(game)) };
+  };
+
+  test('names their leader', () => {
+    const both = [lone('c1', 'c2', warrior), lone('c1', 'c2', warlord)];
+    expect(ask(both).text).toBe('To move, click warriors or the warlord with a violet edge.');
+  });
+  test('says so for a crafted card too', () => {
+    const use = [lone('c1', 'c2', warrior), lone('c3', 'c2', warrior)].map((o) => ({
+      ...o,
+      action: 'use:cobbler-rabbit-1',
+    }));
+    expect(ask(use, 'turn.effect').text).toBe('To use Cobbler, click warriors with a violet edge.');
+  });
+  test('a click on where all of them stand is no mistake', () => {
+    const { d } = ask([lone('c1', 'c2', warrior), lone('c1', 'c2', warlord)]);
+    const draft = { ...emptyDraft, decisionId: d.id, steps: [{ action: 'move' }] };
+    const click = { type: 'thing', thing: 'clearing:c1' } as const;
+    expect(perform(d, draft, click, () => null).draft.wrong).toBeNull();
+  });
 });

@@ -48,8 +48,13 @@ export const clickOnBoard = (label: string) => `Click â€œ${label.split(':')[0]}â
 
 const ON_BOARD = 'what has a violet edge on your board';
 const ANYTHING = 'anything with a violet edge';
-/** Said where the edge is on the warriors who can go. */
-const WARRIORS = 'warriors with a violet edge';
+/** Said where the edge is on the warriors who can go, such as "warriors or the warlord". */
+function whoWithEdge(options: readonly Option[], names: Names): string {
+  const leaders = new Set(
+    options.flatMap(({ subject: s }) => (s?.type === 'piece' ? [oneOf(s, names)] : [])),
+  );
+  return `warriors${leaders.size === 1 ? ` or ${[...leaders][0]}` : ''} with a violet edge`;
+}
 const PLACE = /^a (clearing|forest) with/;
 
 const oneOf = ({ seat, name }: { seat: Seat; name: string }, names: Names): string =>
@@ -92,7 +97,11 @@ function placeOf(o: Option, view: PlayerView, names: Names, isOnMap: boolean): s
 export function whereToClickNext(stage: Stage, view: PlayerView, names: Names): string {
   if (stage.at !== 'choose') return 'What you can choose has a violet edge.';
   const [asked] = view.decisions;
-  if (asked && asksWhichWarriors(asked, stage)) return `Click ${WARRIORS}.`;
+  if (asked && asksWhichWarriors(asked, stage))
+    return `Click ${whoWithEdge(
+      stage.choices.flatMap((c) => c.options),
+      names,
+    )}.`;
   const options = stage.choices.map((c) => c.options[0]);
   const at = clearingOfThing(stage.known.to ?? '');
   const sort = sortOf(options, names);
@@ -145,10 +154,10 @@ export function whereToClick(d: Decision, view: PlayerView, names: Names): strin
     return clickOnBoard(only.label);
   const [card, ...others] = new Set(options.map((o) => usedCard(o.action)));
   const isOnMap = [...marksFor(d, emptyDraft).legal].some((thing) => clearingOfThing(thing));
+  const who = asksWhichWarriors(d, stageOf(d, emptyDraft)) ? whoWithEdge(options, names) : null;
   if (card && others.length === 0)
-    return `To use ${findCard(card)?.name}, click ${isOnMap ? 'a clearing with a violet edge' : 'it under Crafted on your board'}.`;
-  if (options.length > 0 && asksWhichWarriors(d, stageOf(d, emptyDraft)))
-    return clickTo(options, view, names, WARRIORS);
+    return `To use ${findCard(card)?.name}, click ${who ?? (isOnMap ? 'a clearing with a violet edge' : 'it under Crafted on your board')}.`;
+  if (who) return clickTo(options, view, names, who);
   // On your turn an action, a piece or a card may begin it, and places have no violet edge yet.
   if (options.length > 0 && d.kind === 'turn.action') {
     // Few want to pay for one. With nothing else left, most go on.
