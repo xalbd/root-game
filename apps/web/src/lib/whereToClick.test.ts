@@ -131,26 +131,17 @@ test('with one kind of action left, its button on the board is pointed out', () 
 test('warriors who can battle have the edge too, so not only the board is pointed out', () => {
   const game = realGame();
   const d = decisionOf(game);
-  const battle = {
-    id: 'b',
-    action: 'battle',
-    label: 'Battle',
-    target: 1,
-    to: { at: 'clearing', clearing: 'c1' },
+  const seen = viewFor(game.state, d.seat);
+  const seats = seen.seats.map((s) => (s.seat === d.seat ? { ...s, faction: 'council' } : s));
+  const at = { at: 'clearing', clearing: 'c1' };
+  const battle = { id: 'b', action: 'battle', label: 'Battle', target: 1, to: at };
+  const [score, draw] = ['score', 'draw'].map((action) => ({ id: action, action, label: action }));
+  const where = (...options: unknown[]) => {
+    const asks = { ...d, kind: 'council.act', options: options as Option[], unavailable: [] };
+    return whereToClick(asks, { ...seen, seats, decisions: [asks] }, namesFor(game));
   };
-  const [recruit, overwork] = ['recruit', 'overwork'].map((action) => ({
-    id: action,
-    action,
-    label: action,
-  }));
-  const where = (...options: unknown[]) =>
-    whereToClick(
-      { ...d, kind: 'marquise.act', options: options as Option[], unavailable: [] },
-      viewFor(game.state, d.seat),
-      namesFor(game),
-    );
-  expect(where(battle, recruit)).toBe('Click anything with a violet edge.');
-  expect(where(recruit, overwork)).toBe('Click what has a violet edge on your board.');
+  expect(where(battle, draw)).toBe('Click anything with a violet edge.');
+  expect(where(score, draw)).toBe('Click what has a violet edge on your board.');
 });
 
 test('banished warriors are somebody else’s, who are sent away (Law 17.6.1.1)', () => {
