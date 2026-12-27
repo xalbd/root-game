@@ -265,9 +265,11 @@ export function forestTokenSpots(groups: { count: number }[], clearance?: Cleara
     const rows = Math.ceil(length / columns);
     // Room for a number at the right.
     const left = columns > 1 ? 18 : hasNumbers ? 8 : 0;
+    // A number that touches the next token as well could belong to either.
+    const step = TOKEN + TOKEN_COUNT + (hasNumbers ? 6 : 0);
     const isAlone = (i: number) => columns > 1 && i === length - 1 && length % columns === 1;
     return Array.from({ length }, (_, i) => ({
-      x: ((i % columns) + (isAlone(i) ? side : 0) - (columns - 1) / 2) * (TOKEN + TOKEN_COUNT) - left,
+      x: ((i % columns) + (isAlone(i) ? side : 0) - (columns - 1) / 2) * step - left,
       y: (Math.floor(i / columns) - (rows - 1) / 2) * (TOKEN + 2),
     }));
   };

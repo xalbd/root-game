@@ -97,7 +97,7 @@ function CampFigure({ seat, faction, name, champions, rest, isHeld, at }: Figure
         <g transform={`rotate(-90) scale(${size * 0.9})`}>
           <WoodenShape faction={faction} name={name} />
         </g>
-        {rest > 1 && <Count n={rest} size={size} />}
+        {rest > 1 && <Count n={rest} {...{ size, faction }} />}
       </g>
     );
   if (name)
@@ -111,7 +111,7 @@ function CampFigure({ seat, faction, name, champions, rest, isHeld, at }: Figure
     <>
       <MovableWarriors {...{ seat, faction, at, size, stand }} count={rest} lean={0.6} />
       <CrowdCount
-        {...{ seat, at, size }}
+        {...{ seat, faction, at, size }}
         count={rest}
         champions={champions.map((name) => ({ name, x: 0 }))}
       />

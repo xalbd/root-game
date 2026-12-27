@@ -119,6 +119,7 @@ export function CrowdCounts({ view, clearing }: { view: PlayerView; clearing: Cl
         <g key={seat} pointerEvents="none" transform={`translate(${x + middle} ${y})`}>
           <CrowdCount
             {...{ seat, champions }}
+            faction={factionAt(view, seat)}
             leaders={champions.length}
             size={FIGURE}
             at={clearingThing(clearing.id)}
