@@ -446,12 +446,14 @@ export function lookLabel({ picks, options }: Choice, names: Names, faction: str
   const label = startName(options, faction);
   // A pile on a faction board is no place to do something in, and its name stands above.
   const place = picks.from ? options[0].from : picks.to ? options[0].to : undefined;
-  if (place && !isOnMap(place)) return label + noteOf(options);
+  // "Free 2 warriors" has its number already.
+  const note = label.includes(options[0].note ?? '') ? '' : noteOf(options);
+  if (place && !isOnMap(place)) return label + note;
   // "Start here" says it already.
   const what = label.replace(/ (here|there)$/, '');
   if (picks.from) return clearingOf(options[0].to) ? `${what} from here` : `${what} here`;
   if (picks.to)
-    return `${what} ${isOnMap(options[0].from) && clearingOf(options[0].from) !== clearingOf(options[0].to) ? 'to here' : 'here'}${noteOf(options)}`;
+    return `${what} ${isOnMap(options[0].from) && clearingOf(options[0].from) !== clearingOf(options[0].to) ? 'to here' : 'here'}${note}`;
   return options.length === 1 ? describeOption(options[0], names) : label;
 }
 
