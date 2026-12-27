@@ -118,6 +118,11 @@ test('the Eyrie play a turn on their board and the map', async ({ meet }) => {
     await army.click();
     await birds.clearing('Mouse 7').click();
     await expect(birds.actions).toContainText('How many go?');
+    // A second click takes it back, and a third asks again.
+    await birds.clearing('Mouse 7').click();
+    await expect(birds.actions).not.toContainText('How many go?');
+    await birds.clearing('Mouse 7').click();
+    await expect(birds.actions).toContainText('How many go?');
     await change(players, () => page.locator('[data-destination] [data-amount]').last().click());
     await button(/^Roost 2/).click();
     await birds.clearing('Mouse 7').click();

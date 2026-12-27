@@ -320,6 +320,8 @@ export function listenForDrags(): () => void {
       skipNextClick();
       // Below the numbers there is nothing to choose.
       if (inHand.amount && isBesideNumbers(at)) return;
+      // A second click on where it was put down takes that back.
+      if (inHand.isDown && spot === inHand.aim && numberAt(at) === null) return aim(null);
       pressedAt(e.target as Element, at);
       return putDownAt(inHand, spot, at);
     }
