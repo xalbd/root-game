@@ -42,7 +42,7 @@ export const riverfolk: FactionUi = {
     recruit: 'Recruit a warrior',
     establish: 'Place a trade post',
     price: 'Set a cost',
-    start: 'Start here',
+    start: 'Start',
   },
   piles: {},
   openHand: true,

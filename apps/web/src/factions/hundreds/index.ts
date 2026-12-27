@@ -46,7 +46,7 @@ export const hundreds: FactionUi = {
     battle: 'Battle',
     build: 'Build a stronghold',
     incite: 'Incite a mob',
-    corner: 'Start here',
+    corner: 'Start',
     muster: 'Place warriors',
     placeMob: 'Place a mob',
     anoint: 'Anoint a warlord',

@@ -44,7 +44,7 @@ export const duchy: FactionUi = {
     sway: 'Sway a minister',
     bank: 'Spend cards for points',
     craft: 'Craft a card',
-    corner: 'Start here',
+    corner: 'Start',
     spread: 'Place a warrior',
     lose: 'Lose a minister',
   },

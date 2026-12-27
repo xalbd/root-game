@@ -88,16 +88,18 @@ export const isOnlyForBoard = (d: Decision, grab: Grab): boolean => {
 export const canGrab = (d: Decision, grab: Grab): boolean =>
   d.options.some((o) => spotsOf(o, grab, d.seat).length > 0);
 
-/** Whether any of this can begin at the player's own warriors on the map, which then have the violet edge. */
-export const hasArmyFor = (d: Decision, options: readonly Option[]): boolean =>
-  options.some((o) =>
-    [o.from, o.to].some(
+/** Whether any of this can begin at pieces on the map, which then have the violet edge. Mostly they are the player's own. */
+export const hasPieceFor = (d: Decision, options: readonly Option[]): boolean =>
+  options.some((o) => {
+    const own = thingOf({ type: 'warrior', seat: d.seat });
+    const isPiece = o.subject && o.subject.type !== 'card' && o.subject.type !== 'item';
+    const things = isPiece && o.subject ? [own, thingOf(o.subject)] : [own];
+    return [o.from, o.to].some(
       (at) =>
-        at?.at === 'clearing' &&
-        spotsOf(o, { thing: thingOf({ type: 'warrior', seat: d.seat }), from: thingOf(at) }, d.seat).length >
-          0,
-    ),
-  );
+        (at?.at === 'clearing' || at?.at === 'forest') &&
+        things.some((thing) => spotsOf(o, { thing, from: thingOf(at) }, d.seat).length > 0),
+    );
+  });
 
 /**
  * Whether the question is which warriors go. Then the violet edge is on them, as when nothing was begun yet, and not on

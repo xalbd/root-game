@@ -62,7 +62,7 @@ export const council: FactionUi = {
     draw: 'Draw instead of crafting',
     score: 'Score 1 point',
     remove: 'Remove an assembly',
-    corner: 'Start here',
+    corner: 'Start',
   },
   piles: { revealed: 'revealed cards' },
   reveals: 'revealed',

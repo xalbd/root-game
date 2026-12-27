@@ -641,7 +641,10 @@ export function marksFor(d: Decision, draft: Draft): Marks {
     case 'choose': {
       const { facet, choices, known: k } = stage;
       const left = narrow(d.options, draft.steps).filter((o) => o.action === stage.example.action);
-      const place = (['from', 'to'] as const).find((f) => varies(left, f));
+      // Some may come from the supply, which is no place on the map.
+      const place = (['from', 'to'] as const).find(
+        (f) => varies(left, f) && left.some((o) => isPlace(facetOf(o, f)) || o[f]?.at === 'market'),
+      );
       const legal = [
         ...(facet === 'subject' || facet === 'card' ? choices.map((c) => c.picks[facet]) : []),
         ...(facet !== 'action' && place ? left.map((o) => facetOf(o, place)) : []),
