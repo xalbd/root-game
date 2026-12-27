@@ -383,6 +383,16 @@ export async function untilActing(player: Person, players: Person[], end = 'End 
   }
 }
 
+/** After a click on a clearing: whether the Marquise can march to it. If nothing else can be done there, that is begun already. */
+export const canMarchHere = async (cats: Person): Promise<boolean> =>
+  (await cats.button('March to here').isVisible()) ||
+  (await cats.actions.getByRole('heading', { name: /^March to .* from which clearing/ }).isVisible());
+export async function marchHere(cats: Person) {
+  const march = cats.button('March to here');
+  if (await march.isVisible()) await march.click();
+  await choose(cats);
+}
+
 /** The Marquise goes to where the Eyrie are, unless some of them are here already, and attacks. */
 export async function attack(cats: Person, birds: Person, players: Person[]) {
   const battle = cats.button(/^Battle/);
@@ -391,13 +401,10 @@ export async function attack(cats: Person, birds: Person, players: Person[]) {
     const theirs = map.getByRole('button', { name: new RegExp(`${birds.name}: \\d+ warrior`) });
     for (let i = 0; i < (await theirs.count()); i++) {
       await theirs.nth(i).click();
-      if (await cats.button('March to here').isVisible()) break;
+      if (await canMarchHere(cats)) break;
       await cats.button('Cancel').click();
     }
-    await change(players, async () => {
-      await cats.button('March to here').click();
-      await choose(cats);
-    });
+    await change(players, () => marchHere(cats));
     if (await cats.button('End the March').isVisible()) {
       await change(players, () => cats.button('End the March').click());
     }
