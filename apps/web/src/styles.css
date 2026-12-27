@@ -762,7 +762,8 @@ svg:not([data-in-forests]) > g > .forest-names {
   opacity: 0;
   visibility: hidden;
 }
-.map-item:hover > .map-item-large {
+/* A click can leave the mouse on an item, which would show behind the question. */
+body:not(:has([data-held], [data-on-the-spot])) .map-item:hover > .map-item-large {
   opacity: 1;
   visibility: visible;
   transition: opacity 100ms 250ms;
