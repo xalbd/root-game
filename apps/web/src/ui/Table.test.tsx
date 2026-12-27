@@ -321,10 +321,6 @@ describe('choosing', () => {
     const putDown = () => document.querySelector('[data-put-down]');
     expect(putDown()?.textContent).toBe('?');
     expect(screen.getByRole('region', { name: 'Your actions' }).textContent).not.toContain('violet edge');
-    // The place itself says no number either.
-    fire('pointerDown', '[data-arrow]', 60);
-    fire('pointerUp', '[data-arrow]', 60);
-    expect(moves()).toBe(0);
     // On the way to a number the pointer may cross anything.
     fire('pointerMove', 'main', 90);
     expect(beside()?.textContent).toContain('How many go?');
@@ -334,6 +330,21 @@ describe('choosing', () => {
     expect(beside()).toBeNull();
     expect(putDown()).toBeNull();
     expect(moves()).toBe(0);
+  });
+  test('a second click on the place takes back that they go there, and sends nothing', () => {
+    show(roomFor(spread(), 0));
+    const fire = pointer();
+    dropArmy(fire);
+    const place = `[data-drop="${useHeld.getState().held?.aim}"]`;
+    fire('pointerDown', place, 60);
+    fire('pointerUp', place, 60);
+    expect(document.querySelector('[data-put-down], [data-destination]')).toBeNull();
+    // They can still go anywhere, there too.
+    expect(document.querySelector('[data-arrow]')).not.toBeNull();
+    fire('pointerDown', place, 60);
+    fire('pointerUp', place, 60);
+    expect(document.querySelector('[data-put-down]')?.textContent).toBe('?');
+    expect(sent().some(({ type }) => type === 'intent')).toBe(false);
   });
   test('Escape puts a dropped army back at once', () => {
     show(roomFor(spread(), 0));

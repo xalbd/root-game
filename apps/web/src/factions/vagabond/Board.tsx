@@ -140,7 +140,7 @@ export function VagabondBoard(props: PanelProps) {
           className="board-box col-start-1 row-start-2 row-end-2 flex min-h-0 flex-col items-center px-0.5 pb-1 @min-[60rem]:col-start-4 @min-[60rem]:row-start-1 @min-[60rem]:row-end-3"
         >
           <Heading part="crafted" className="text-sm leading-5">
-            Crafted{crafted.length > 4 && ` (${crafted.length})`}
+            Crafted{crafted.length > 4 && ` ${crafted.length}`}
           </Heading>
           <ScrollList className="relative flex w-full flex-1 flex-col gap-1 p-1">
             {crafted.map((card) => (
