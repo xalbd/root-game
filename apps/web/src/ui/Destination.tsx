@@ -135,7 +135,7 @@ const firstToRule = ({ rule = [] }: Option, clearing: string | null, you: number
 const screenBox = () => ({ left: 0, top: 0, right: innerWidth, bottom: innerHeight });
 
 /** The clearing with its label, or the letter of a forest. */
-function placeOf(spot: string): DOMRect | undefined {
+export function placeOf(spot: string): DOMRect | undefined {
   const place = document.querySelector(`[data-map] [data-drop="${spot}"]:not([data-arrow])`);
   const letter = place?.matches('[role=button]') ? place : place?.querySelector('[role=button]');
   return (letter ?? place)?.getBoundingClientRect();
