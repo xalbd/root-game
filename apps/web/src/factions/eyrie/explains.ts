@@ -34,6 +34,10 @@ export const parts: Record<string, Explained> = {
 
 /** What its pieces on the map do, for whoever points at one. Read by everybody, so nobody is "you". */
 export const onMap: Record<string, Explained> = {
+  ruler: {
+    text: 'Whoever has the most warriors and buildings in a clearing rules it. If the Eyrie are tied for the most, they rule.',
+    law: '7.2.2',
+  },
   roost: {
     text: 'The more roosts are on the map, the more points the Eyrie score every Evening. They also recruit at roosts, and craft with each once a turn.',
     law: '7.6.1',

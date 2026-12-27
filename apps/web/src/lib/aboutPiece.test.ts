@@ -34,7 +34,8 @@ test('so do those of hirelings', () => {
 });
 
 test('a building says whose it is', () => {
-  expect(aboutPiece('piece:building:sawmill:0', view, names)).toMatchObject({
+  expect(aboutPiece('piece:building:sawmill:0', view, names)?.owner).toBe('Yours');
+  expect(aboutPiece('piece:building:sawmill:0', { ...view, you: 1 }, names)).toMatchObject({
     title: 'Sawmill',
     owner: 'Ana (Marquise de Cat)',
     law: '6.4',
@@ -51,7 +52,12 @@ test('slots, ruins and rulers say what they mean', () => {
   const ruin = view.clearings.find((c) => c.ruin)?.id;
   expect(aboutPiece('slot', view, names)?.title).toBe('Building slot');
   expect(aboutPiece(`ruin:${ruin}`, view, names)?.text).toMatch(/^Nothing can be built on it/);
-  expect(aboutPiece('ruler:c1', view, names)?.title).toBe('Ana rules Fox 1');
+  expect(aboutPiece('ruler:c1', view, names)?.title).toBe('You rule Fox 1');
+  expect(aboutPiece('ruler:c1', { ...view, you: null }, names)?.title).toBe('Ana rules Fox 1');
+  expect(aboutPiece('ruler:c1', view, names)?.text).toContain('nobody if there is a tie');
+  // Whoever rules on a tie, or whatever anybody else has there, says so.
+  for (const id of ['eyrie', 'cult', 'clockwork-eyrie', 'clockwork-cult'])
+    expect(aboutPiece('ruler:c1', playedBy(id), names)?.text).not.toContain('nobody');
 });
 
 test('there is nothing to say about ordinary warriors', () => {

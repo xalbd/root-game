@@ -63,6 +63,10 @@ export const parts: Record<string, Explained> = {
 
 /** What its pieces on the map do, for whoever points at one. Read by everybody, so nobody is "you". */
 export const onMap: Record<string, Explained> = {
+  ruler: {
+    text: 'The Cult rules every clearing with a garden, whoever else is there. Anywhere else, whoever has the most warriors and buildings rules.',
+    law: '10.2.4',
+  },
   garden: {
     text: 'The Cult rules this clearing, whoever else is here. The more gardens of a suit, the more the Cult scores by spending a card of it. If one is removed, the Cult loses a random card.',
     law: '10.2.4',

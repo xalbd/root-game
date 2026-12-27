@@ -35,6 +35,12 @@ function ruin({ ruinItems = 0, underRuin = [] }: ClearingView): string {
     : 'Nothing can be built on it.';
 }
 
+/** Factions that rule in another way have a text of their own (`onMap.ruler`). */
+const RULE = {
+  text: 'Whoever has the most warriors and buildings in a clearing rules it, and nobody if there is a tie.',
+  law: '2.5',
+};
+
 /** `thing` is a piece as `thingOf` names it, or one of the others that `about` marks on the map. */
 export function aboutPiece(thing: Thing, view: PlayerView, names: Names): About | null {
   const [what, ...rest] = thing.split(':');
@@ -48,15 +54,18 @@ export function aboutPiece(thing: Thing, view: PlayerView, names: Names): About 
       };
     case 'ruin':
       return clearing ? { title: 'Ruin', text: ruin(clearing), law: '2.2.4' } : null;
-    case 'ruler':
-      return typeof clearing?.ruler === 'number'
-        ? {
-            title: `${names.seat(clearing.ruler)} rules ${names.shortClearing(clearing.id)}`,
-            figure: factionAt(view, clearing.ruler),
-            text: 'Usually whoever has the most warriors and buildings in a clearing rules it, and nobody if there is a tie. To move, most have to rule the clearing they leave or the one they enter.',
-            law: '2.5',
-          }
-        : null;
+    case 'ruler': {
+      if (typeof clearing?.ruler !== 'number') return null;
+      const { ruler, id } = clearing;
+      const faction = factionAt(view, ruler);
+      const { text, law } = factionUi(faction).onMap?.ruler ?? RULE;
+      return {
+        title: `${ruler === view.you ? 'You rule' : `${names.seat(ruler)} rules`} ${names.shortClearing(id)}`,
+        figure: faction,
+        text: `${text} Most players can only move out of or into a clearing they rule.`,
+        law,
+      };
+    }
     case 'prisoner': {
       const seat = Number(rest[0]);
       const holder = seatsOf(view).find((x) => factionUi(factionAt(view, x)).roams);
@@ -97,9 +106,10 @@ export function aboutPiece(thing: Thing, view: PlayerView, names: Names): About 
       return null;
   }
 
-  /** "Ana (Marquise de Cat)", or only the faction if nobody has another name for it. */
+  /** "Yours", "Ana (Marquise de Cat)", or only the faction if nobody has another name for it. */
   function ownedBy(seat: Seat): Pick<About, 'owner' | 'figure'> {
     const faction = factionAt(view, seat);
+    if (seat === view.you) return { owner: 'Yours', figure: faction };
     const [name, called] = [names.seat(seat), factionUi(faction).name];
     return { owner: name.includes(called) ? name : `${name} (${called})`, figure: faction };
   }
