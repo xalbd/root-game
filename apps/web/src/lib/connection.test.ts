@@ -159,6 +159,14 @@ describe('a silent connection', () => {
     vi.advanceTimersByTime(9_000);
     expect(statuses.at(-1)).toBe('waiting');
   });
+  test('is not asked any more while it is closing, and replaced if it never finishes', () => {
+    goLive();
+    FakeSocket.last.readyState = 2;
+    vi.advanceTimersByTime(1_000);
+    expect(FakeSocket.last.pings).toBe(0);
+    vi.advanceTimersByTime(8_000);
+    expect(statuses.at(-1)).toBe('waiting');
+  });
   test('says how long each answer took, also when two are on their way', () => {
     goLive();
     vi.advanceTimersByTime(1_000);

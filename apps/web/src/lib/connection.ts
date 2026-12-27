@@ -139,8 +139,11 @@ export function connect(options: ConnectionOptions) {
   /** The server answers "pong" without waking the room. */
   function check() {
     if (status !== 'live') return;
-    pinged.push(performance.now());
-    socket?.send('ping');
+    // While it is closing, the browser would only complain. Its end arrives in a moment.
+    if (socket?.readyState === WebSocket.OPEN) {
+      pinged.push(performance.now());
+      socket.send('ping');
+    }
     clearTimeout(silence);
     silence = setTimeout(scheduleRetry, ANSWER_TIMEOUT_MS);
   }
