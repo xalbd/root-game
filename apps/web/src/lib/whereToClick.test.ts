@@ -2,12 +2,14 @@ import { type Option, type Session, STANDARD, setUp, startSession, viewFor } fro
 import type { RoomState } from '@root/protocol';
 import { expect, test } from 'vitest';
 import { act, allianceGame, decisionOf, namesFor, realGame, vagabondGame } from '../test/fixtures.ts';
+import { title } from '../ui/Actions.tsx';
 import { possibleNow } from './choiceText.ts';
+import { askedAt, emptyDraft, stageOf, thingOf } from './choose.ts';
 import { makeNames } from './names.ts';
 import { isOwnDoing, offTable } from './onTable.ts';
 import { askedAs, withNamedLabels } from './prompt.ts';
 import { factionsOf } from './seats.ts';
-import { whereToClick, whereToClickThem } from './whereToClick.ts';
+import { whereToClick, whereToClickNext, whereToClickThem } from './whereToClick.ts';
 
 const asked = (game: Session) => {
   const d = decisionOf(game);
@@ -339,5 +341,16 @@ test('says where to click for each of two things to do', () => {
   const d = { ...decisionOf(game), kind: 'council.closed', options };
   expect(whereToClick(d, { ...own, seats }, namesFor(game))).toBe(
     'To place Loyalists, click a clearing with a violet edge. To gain a Loyalist, click one with a violet edge on your board.',
+  );
+});
+
+test('a building that was clicked on the board is asked where, not what to do with it', () => {
+  const d = decisionOf(realGame());
+  const sawmill = d.options.find((o) => o.subject?.type === 'piece' && o.subject.name === 'sawmill')?.subject;
+  const thing = sawmill ? thingOf(sawmill) : '';
+  const stage = askedAt(stageOf(d, { ...emptyDraft, decisionId: d.id, look: thing }));
+  expect(title(stage, namesFor(realGame()), 'marquise')).toBe('Build a sawmill in which clearing?');
+  expect(whereToClickNext(stage, viewFor(realGame().state, d.seat), namesFor(realGame()))).toBe(
+    'Click a clearing with a violet edge.',
   );
 });
