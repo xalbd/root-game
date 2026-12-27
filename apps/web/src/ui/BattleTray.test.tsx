@@ -115,7 +115,7 @@ test('hirelings that fight without warriors say with what (Law 22.2)', () => {
   const tray = within(screen.getByRole('region', { name: 'Battle' }));
   expect(tray.getByText('2 items')).toBeTruthy();
   expect(tray.getAllByText('Up to 3 hits')).toHaveLength(2);
-  expect(tray.getByText('+1, Commander')).toBeTruthy();
+  expect(tray.getByText('1 from Commander')).toBeTruthy();
   expect(tray.queryByText(/warrior/)).toBeNull();
 });
 

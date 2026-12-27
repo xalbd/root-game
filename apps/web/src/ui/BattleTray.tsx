@@ -222,10 +222,11 @@ function Side({
               : stoppedBy
                 ? `${stoppedBy}: rolls no hits`
                 : 'Rolls no hits'}
-            {defenseless && <span>{spoken(`+1, ${defenseless} is defenseless`)}</span>}
+            {/* Part of that number, so without a plus. */}
+            {defenseless && <span>{spoken(`1 because ${defenseless} is defenseless`)}</span>}
             {sure.map((x) => (
               <span key={x.name}>
-                {signed(x.count)}, {x.name}
+                {x.count} from {x.name}
               </span>
             ))}
           </span>
