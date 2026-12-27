@@ -3,6 +3,7 @@ import { act, cleanup, fireEvent, render, screen, within } from '@testing-librar
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import { showAllChoices } from '../lib/allChoices.ts';
 import { openWithin } from '../lib/details.ts';
+import { useHeld } from '../lib/drag.ts';
 import { gesture } from '../lib/store.ts';
 import { FakeSocket } from '../test/fakeSocket.ts';
 import { allianceGame, decisionOf, newGame, act as play, realGame, roomFor } from '../test/fixtures.ts';
@@ -316,6 +317,10 @@ describe('choosing', () => {
     expect(moves()).toBe(0);
     expect(beside()?.textContent).toContain('How many go?');
     expect(document.querySelector('[data-on]')).toBeNull();
+    // They stand where they were put, and everything asks the same.
+    const putDown = () => document.querySelector('[data-put-down]');
+    expect(putDown()?.textContent).toBe('?');
+    expect(screen.getByRole('region', { name: 'Your actions' }).textContent).not.toContain('violet edge');
     // The place itself says no number either.
     fire('pointerDown', '[data-arrow]', 60);
     fire('pointerUp', '[data-arrow]', 60);
@@ -327,7 +332,16 @@ describe('choosing', () => {
     fire('pointerDown', 'main', 90);
     fire('pointerUp', 'main', 90);
     expect(beside()).toBeNull();
+    expect(putDown()).toBeNull();
     expect(moves()).toBe(0);
+  });
+  test('Escape puts a dropped army back at once', () => {
+    show(roomFor(spread(), 0));
+    dropArmy(pointer());
+    expect(document.querySelector('[data-put-down]')).not.toBeNull();
+    fireEvent.keyDown(document.body, { key: 'Escape' });
+    expect(document.querySelector('[data-put-down], [data-destination]')).toBeNull();
+    expect(useHeld.getState().held?.returning).toBe(true);
   });
   test('a number clicked after the drop sends that many', () => {
     show(roomFor(spread(), 0));
