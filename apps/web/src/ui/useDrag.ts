@@ -61,6 +61,9 @@ export const useWhereTo = (): string | null =>
     // Beside a letter there isn't always room for an arrow.
     if (canGo && !canFight && [...held.spots].some((spot) => spot.startsWith('forest:')))
       return 'Where to? Click an arrow or a violet letter.';
+    // Or it could seem to be about the warriors beside it.
+    if (canGo && held.grab.thing.startsWith('piece:token:'))
+      return 'Where does this token go? Click an arrow.';
     if (canGo)
       return canFight ? 'Click an arrow to move, or an enemy to battle.' : 'Where to? Click an arrow.';
     return canFight ? 'Click an enemy to battle.' : null;
