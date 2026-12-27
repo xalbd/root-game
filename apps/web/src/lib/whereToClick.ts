@@ -14,7 +14,7 @@ import {
   type Thing,
   takenFrom,
 } from './choose.ts';
-import { asksWhichWarriors } from './drop.ts';
+import { asksWhichWarriors, hasArmyFor } from './drop.ts';
 import { isMine } from './hirelings.ts';
 import { join, type Names } from './names.ts';
 import {
@@ -149,6 +149,9 @@ export function whereToClick(d: Decision, view: PlayerView, names: Names): strin
   }
   if (only && theirs[0] && theirs.every((s) => s === theirs[0]))
     return `Click what you want on ${names.seat(theirs[0].seat)}'s board.`;
+  // Warriors who can do it have the edge as well.
+  const onBoardOrMap = (some: Option[]) =>
+    hasArmyFor(d, some) ? ANYTHING : 'one with a violet edge on your board';
   const own = view.seats.find((s) => s.seat === view.you);
   if (only && options.every((o) => o.label === only.label) && onOwnBoard(view).includes(only.action))
     return clickOnBoard(only.label);
@@ -168,7 +171,7 @@ export function whereToClick(d: Decision, view: PlayerView, names: Names): strin
     const elsewhere = isFromHand ? 'a card with a violet edge in your hand' : ANYTHING;
     const { onBoard } = factionUi(own?.faction ?? '');
     if (options.every((o) => o.action === only?.action && onBoard?.includes(o.action)))
-      return clickTo(options, view, names, 'one with a violet edge on your board');
+      return clickTo(options, view, names, onBoardOrMap(options));
     if (isOnMap) return clickTo(options, view, names, 'a clearing with a violet edge');
     if (options.every((o) => o.subject?.type === 'path'))
       return clickTo(options, view, names, 'a closed path with a violet edge');
@@ -176,7 +179,12 @@ export function whereToClick(d: Decision, view: PlayerView, names: Names): strin
     const isPrinted = (o: Option) =>
       o.hireling === undefined && !usedCard(o.action) && !usedLandmark(o.action) && !isMine(view, o.action);
     const isOneThing = options.every((o) => o.action === only?.action && isPrinted(o));
-    return clickTo(options, view, names, isOneThing && !isFromHand ? ON_BOARD : elsewhere);
+    return clickTo(
+      options,
+      view,
+      names,
+      isOneThing && !isFromHand && !hasArmyFor(d, options) ? ON_BOARD : elsewhere,
+    );
   }
   const from = [...new Set(options.map((o) => o.from?.at === 'clearing' && o.from.clearing))];
   const isMove = options.every((o) => o.subject?.type === 'warrior' && o.to?.at === 'clearing');
@@ -205,7 +213,7 @@ export function whereToClick(d: Decision, view: PlayerView, names: Names): strin
   // "To place Loyalists, click a clearing with a violet edge. To gain a Loyalist, click ..."
   const each = [...Map.groupBy(options, (o) => o.action).values()].map((same) => {
     const [where = '', another] = new Set(same.map(place));
-    const at = where === ON_BOARD ? 'one with a violet edge on your board' : where;
+    const at = where === ON_BOARD ? onBoardOrMap(same) : where;
     return another ? '' : clickTo(same, view, names, at);
   });
   if (each.length === 2 && places.length === 2 && each.every((text) => text.startsWith('To ')))
@@ -214,11 +222,13 @@ export function whereToClick(d: Decision, view: PlayerView, names: Names): strin
     return clickTo(options, view, names, 'a clearing or forest with a violet edge');
   if (places.length === 0) return null;
   // The same can be begun at a piece on the map.
-  const isBoth = places[0] === ON_BOARD && options.some((o) => isAskedOnMap(o) || isPieceOnMap(o));
+  const isBoth =
+    places[0] === ON_BOARD &&
+    (hasArmyFor(d, options) || options.some((o) => isAskedOnMap(o) || isPieceOnMap(o)));
   if (places.length > 2 || (isBoth && places.length === 1 && new Set(options.map((o) => o.action)).size > 1))
     return `Click ${ANYTHING}.`;
   if (places.length === 1 && places[0] === ON_BOARD && new Set(options.map((o) => o.action)).size === 1)
-    return clickTo(options, view, names, 'one with a violet edge on your board');
+    return clickTo(options, view, names, onBoardOrMap(options));
   return clickTo(options, view, names, places.join(' or '));
 }
 
