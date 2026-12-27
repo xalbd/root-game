@@ -85,7 +85,12 @@ export function actionName(action: string, faction: string): string {
 export function groupName(options: readonly Option[], faction: string): string {
   const [first] = options;
   if (!first) return '';
-  return options.every((o) => o.label === first.label) ? first.label : actionName(first.action, faction);
+  // "Build a citadel by showing Foxfolk Steel": the card is one more question.
+  const what = (o: Option) => o.label.split(' by showing ')[0] ?? o.label;
+  if (options.every((o) => o.label === first.label)) return first.label;
+  return options.every((o) => what(o) === what(first)) && what(first) !== first.label
+    ? what(first)
+    : actionName(first.action, faction);
 }
 
 /** For a button that stands alone, where a label such as "Steal a random card from" would lack its end. */

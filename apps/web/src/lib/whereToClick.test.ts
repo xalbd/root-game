@@ -390,3 +390,50 @@ describe('which warriors go', () => {
     expect(perform(d, draft, click, () => null).draft.wrong).toBeNull();
   });
 });
+
+test('a building with one possible place, or several cards to show for it, is named in the question', () => {
+  const game = realGame();
+  const citadel = { type: 'piece', seat: 0, kind: 'building', name: 'citadel' } as const;
+  const build = (at: string, card: string): Option => ({
+    id: `${at} ${card}`,
+    action: 'build',
+    label: `Build a citadel by showing ${card}`,
+    subject: citadel,
+    to: { at: 'clearing', clearing: at },
+    card,
+  });
+  const ask = (options: Option[]) => {
+    const d = { ...decisionOf(game), options };
+    const stage = askedAt(stageOf(d, { ...emptyDraft, decisionId: d.id, look: thingOf(citadel) }));
+    return title(stage, namesFor(game), 'duchy');
+  };
+  const [one, two] = ['anvil-fox-1', 'root-tea-mouse-1'];
+  expect(ask([build('c1', one), build('c1', two), build('c5', one)])).toBe(
+    'Build a citadel in which clearing?',
+  );
+  expect(ask([build('c1', one), build('c1', two)])).toMatch(/^Build a citadel in Fox 1.*which card\?$/);
+  const { label, ...sawmill } = build('c1', one);
+  expect(ask([{ ...sawmill, label: 'Build a sawmill' }])).toMatch(/^Build a sawmill in Fox 1.*\?$/);
+});
+
+test('a card chosen for a building that was clicked is not taken for something else', () => {
+  const game = realGame();
+  const roost = { type: 'piece', seat: 0, kind: 'building', name: 'roost' } as const;
+  const build = (card: string): Option => ({
+    id: `build ${card}`,
+    action: 'build',
+    label: 'Build a roost',
+    subject: roost,
+    to: { at: 'clearing', clearing: 'c1' },
+    card,
+  });
+  const cards = ['anvil-fox-1', 'root-tea-mouse-1'];
+  const spend = { id: 'spend', action: 'spend', label: 'Spend', card: 'anvil-fox-1' };
+  const d = { ...decisionOf(game), options: [spend, ...cards.map(build)] };
+  const draft = { ...emptyDraft, decisionId: d.id, look: thingOf(roost) };
+  const stage = askedAt(stageOf(d, draft));
+  const picks = stage.at === 'choose' ? stage.choices[0]?.picks : undefined;
+  const { chosen, draft: next } = perform(d, draft, { type: 'pick', picks: picks ?? {} }, () => null);
+  const after = stageOf(d, next);
+  expect(chosen?.optionId ?? ('option' in after && after.option.id)).toBe('build anvil-fox-1');
+});

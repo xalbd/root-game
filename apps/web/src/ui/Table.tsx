@@ -11,6 +11,7 @@ import {
   mentions,
   noMarks,
   optionsLeft,
+  placingOf,
   playersAsked,
   stageOf,
   type Thing,
@@ -196,14 +197,9 @@ export function Table({ room, view: current }: { room: RoomState; view: PlayerVi
   const whereTo = useWhereTo();
   const stage = decision && askedAt(stageOf(decision, draft));
   // A building that was clicked on the board, for one.
-  const isPlacing = !isBegun && isChoosing && stage?.at === 'choose';
-  const asking =
-    whereTo ?? ((isBegun || isPlacing) && stage && title(stage, names, askedAs(decision, names)));
-  const law = isBegun
-    ? lawOfUse(optionsLeft(decision, draft))
-    : isPlacing
-      ? lawOfUse(stage.choices.flatMap((c) => c.options))
-      : null;
+  const placing = decision && !isBegun && isChoosing && placingOf(stageOf(decision, draft));
+  const asking = whereTo ?? ((isBegun || placing) && stage && title(stage, names, askedAs(decision, names)));
+  const law = isBegun ? lawOfUse(optionsLeft(decision, draft)) : placing ? lawOfUse(placing) : null;
   // Before anything is begun, whatever could be part of a choice. After that, or if the only choice is which ones, what fits.
   const isUseful = (thing: Thing) =>
     isBegun || marks.amounts.size > 0

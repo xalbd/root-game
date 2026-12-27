@@ -323,14 +323,22 @@ export function stageOf(d: Decision, before: Draft): Stage {
   return (question && ask(question.main, draft, question.others)) ?? { at: 'start' };
 }
 
-/** How to ask it: a piece that was clicked and can only be placed raises the question where, not what to do with it. */
+/** The options, if a piece was clicked that can only be placed. */
+export function placingOf(stage: Stage): Choice['options'] | null {
+  if (stage.at !== 'look' || !stage.thing.startsWith('piece:') || stage.choices.length !== 1) return null;
+  const [{ options }] = stage.choices as [Choice];
+  return options.every((o) => o.to?.at === 'clearing' && o.from?.at !== 'clearing') ? options : null;
+}
+/** How to ask it: such a piece raises the question where, and what pays for it, but not what to do with it. */
 export function askedAt(stage: Stage): Stage {
-  if (stage.at !== 'look' || !stage.thing.startsWith('piece:') || stage.choices.length !== 1) return stage;
-  const [{ options, picks }] = stage.choices as [Choice];
-  const isPlaced = options.every((o) => o.to?.at === 'clearing' && o.from?.at !== 'clearing');
-  if (!isPlaced || !varies(options, 'to')) return stage;
-  const [example] = options;
-  return { at: 'choose', facet: 'to', choices: choicesFor(options, 'to'), others: [], known: picks, example };
+  const options = placingOf(stage);
+  const facet = options && (['to', 'card'] as const).find((f) => varies(options, f));
+  if (!options || !facet) return stage;
+  const known: Picks = {};
+  for (const f of FACETS) if (!varies(options, f)) known[f] = facetOf(options[0], f);
+  // Nothing was chosen yet, so a button has to say all of it.
+  const choices = choicesFor(options, facet).map((c) => ({ ...c, picks: { ...known, ...c.picks } }));
+  return { at: 'choose', facet, choices, others: [], known, example: options[0] };
 }
 
 function ask(options: Option[], draft: Draft, others: Option[]): Stage | null {

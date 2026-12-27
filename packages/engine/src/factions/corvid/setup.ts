@@ -99,7 +99,7 @@ function askForPlot(c: Ctx, seat: Seat) {
     options: PLOTS.map((plot) => ({
       id: `plot:${plot}:${at}`,
       action: 'plot',
-      label: `Place a ${plot}`,
+      label: `Place ${plot === 'extortion' ? 'an' : 'a'} ${plot}`,
       subject: { type: 'piece', seat, kind: 'token', name: plot },
       from: { at: 'supply', seat },
       to: inClearing(at),
