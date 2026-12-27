@@ -117,7 +117,7 @@ export function Question(props: Props) {
         <h3 tabIndex={-1} className="text-base leading-snug font-semibold outline-none">
           {whereTo}
         </h3>
-        <p className="text-sm">To take them back, click beside the map or press Escape.</p>
+        <p className="text-sm">To cancel, click beside the map or press Escape.</p>
         {cancel}
       </div>
     );
