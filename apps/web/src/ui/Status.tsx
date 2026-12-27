@@ -34,7 +34,7 @@ export function ConnectionStatus({ isBrief = false }: { isBrief?: boolean }) {
       >
         <span aria-hidden="true" className={`size-2.5 shrink-0 rounded-full border-2 ${COLOR[status]}`} />
         {/* The ping takes its place. Beside it, it could wrap and move what somebody is about to click. */}
-        <span className={!live ? '' : isBrief ? 'lg:sr-only' : ping !== null ? 'sr-only' : ''}>
+        <span className={!live ? '' : isBrief ? 'lg:sr-only' : ping !== null ? 'sr-only' : 'text-xs'}>
           {TEXT[status]}
         </span>
       </span>
