@@ -54,9 +54,10 @@ export function Lobby({ room }: { room: RoomState }) {
       <div
         className={`contents ${isOpen ? `lg:flex lg:w-88 lg:shrink-0 lg:flex-col lg:gap-3 ${isPacked ? 'xl:w-76' : ''}` : ''}`}
       >
-        <header className="note flex flex-wrap items-baseline justify-between gap-2 px-4 py-2">
-          <h1 className="text-xl font-bold">
-            Room <span className="tracking-widest">{room.code}</span>
+        {/* On one line whatever the code, or the ping would move what is below. Only "Try now" needs a second one. */}
+        <header className="note flex items-baseline justify-between gap-2 px-4 py-2 has-[button]:flex-wrap">
+          <h1 className="text-xl font-bold whitespace-nowrap">
+            Room <span className="tracking-wider">{room.code}</span>
           </h1>
           <ConnectionStatus />
         </header>

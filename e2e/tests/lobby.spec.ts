@@ -16,6 +16,10 @@ test('friends join by link, someone who joined twice is removed, and with factio
   await expect(bob.page.getByRole('heading', { name: 'Join this game' })).toBeVisible();
   await expect(bob.button('Start the game')).toHaveCount(0);
   // The ping comes a second later, and may not move the button away from under the pointer.
+  // The widest code leaves the least room for it.
+  await bob.page.locator('header h1 span').evaluate((code) => {
+    code.textContent = 'WMWMWM';
+  });
   const join = await bob.button('Join').boundingBox();
   await expect(bob.page.getByTitle(/^Ping/)).toBeVisible();
   expect(await bob.button('Join').boundingBox()).toEqual(join);
