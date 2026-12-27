@@ -3,7 +3,6 @@ import { onTheirBoard } from '../factions/index.ts';
 import { briefOf } from '../hirelings/brief.ts';
 import { describeOption, possibleNow } from '../lib/choiceText.ts';
 import {
-  askedAt,
   type Draft,
   type Gesture,
   howMany,
@@ -16,7 +15,6 @@ import {
   totalOf,
   type Warning,
 } from '../lib/choose.ts';
-import { useHeld } from '../lib/drag.ts';
 import { firstTurnHint, setupHint } from '../lib/firstTurn.ts';
 import type { Names } from '../lib/names.ts';
 import { isAnsweredOnTheTable, isThingOnTable, offTable } from '../lib/onTable.ts';
@@ -54,8 +52,7 @@ const howToBegin = (d: Decision, view: PlayerView) => (isForced(d) ? null : firs
 export function Question(props: Props) {
   const { decision, draft, view, names, meaning, disabled, onGesture } = props;
   const whereTo = useWhereTo();
-  const isPutDown = useHeld(({ held }) => held?.isDown ?? false);
-  const stage = askedAt(stageOf(decision, draft));
+  const stage = stageOf(decision, draft);
   const isBegun = draft.decisionId === decision.id && (draft.steps.length > 0 || draft.look !== null);
   const isDeadEnd = isBesideThePoint(decision, draft);
   const hasNoChoice = isForced(decision);
@@ -113,7 +110,8 @@ export function Question(props: Props) {
       Cancel
     </button>
   );
-  if (isPutDown)
+  // What is picked up already shows where it can go, whatever was asked before.
+  if (whereTo)
     return (
       <div className="grid content-start gap-2">
         <h3 tabIndex={-1} className="text-base leading-snug font-semibold outline-none">

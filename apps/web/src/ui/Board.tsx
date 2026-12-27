@@ -3,7 +3,7 @@ import type { PublicLogEntry } from '@root/protocol';
 import { useMemo, useRef } from 'react';
 import { factionUi } from '../factions/index.ts';
 import type { LoggedBattle } from '../lib/battle.ts';
-import { clearingThing, type Marks, stageOf, type Thing, takenFrom } from '../lib/choose.ts';
+import { clearingThing, type Marks, noMarks, stageOf, type Thing, takenFrom } from '../lib/choose.ts';
 import { asksWhichWarriors, MAP } from '../lib/drop.ts';
 import { watchedPaths } from '../lib/hirelings.ts';
 import type { Deed } from '../lib/lastDeed.ts';
@@ -170,7 +170,8 @@ export function Board({
             clearance={clearanceAround(layout, map, layout.forest(forest))}
             room={rooms.get(forest.id) ?? null}
             pawnsAt={pawnSpots(map, layout, forest.id, othersIn(view, forest.id), watchedPaths(view))}
-            {...{ view, names, marks, onThing }}
+            {...{ view, names, onThing }}
+            marks={isWhose ? noMarks : marks}
           />
         ))}
         <PointedPlaces layout={layout} />

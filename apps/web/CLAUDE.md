@@ -144,6 +144,7 @@ that others can buy from is its `market`.
   with actions left. What a choice means that nobody can avoid goes into the faction's `meaning`, beside the question.
 - A click on a thing before an action is chosen never acts at once, because nobody has said what they want to do. It only
   lifts it. The next click puts it down where it may go, or back.
+  Where only one thing can be done with it, that is begun (`onlyUse` in `lib/choose.ts`), so the next question is asked. A card is read first.
 - An option about another player asks for confirmation too, unless the faction lists its action as `undoable`.
 - Three other players only just fit beside the map at 1440 by 900, so a line more in a `Strip` needs one less elsewhere.
 - Anything with `sr-only` inside a list that scrolls needs a `relative` parent there, or the whole page grows.

@@ -1,10 +1,18 @@
-import { type Option, type Session, STANDARD, setUp, startSession, viewFor } from '@root/engine';
+import {
+  type Decision,
+  type Option,
+  type Session,
+  STANDARD,
+  setUp,
+  startSession,
+  viewFor,
+} from '@root/engine';
 import type { RoomState } from '@root/protocol';
 import { describe, expect, test } from 'vitest';
 import { act, allianceGame, decisionOf, namesFor, realGame, vagabondGame } from '../test/fixtures.ts';
 import { title } from '../ui/Actions.tsx';
 import { possibleNow } from './choiceText.ts';
-import { askedAt, emptyDraft, perform, stageOf, thingOf } from './choose.ts';
+import { type Draft, emptyDraft, marksFor, perform, stageOf, thingOf } from './choose.ts';
 import { makeNames } from './names.ts';
 import { isOwnDoing, offTable } from './onTable.ts';
 import { askedAs, withNamedLabels } from './prompt.ts';
@@ -15,6 +23,10 @@ const asked = (game: Session) => {
   const d = decisionOf(game);
   return whereToClick(d, viewFor(game.state, d.seat), namesFor(game));
 };
+
+const click = (d: Decision, draft: Draft, thing: string) =>
+  perform(d, draft, { type: 'thing', thing }, () => null);
+const clicked = (d: Decision, thing: string) => stageOf(d, click(d, emptyDraft, thing).draft);
 
 test('names the part of the table that answers a question', () => {
   const daylight = realGame();
@@ -348,7 +360,7 @@ test('a building that was clicked on the board is asked where, not what to do wi
   const d = decisionOf(realGame());
   const sawmill = d.options.find((o) => o.subject?.type === 'piece' && o.subject.name === 'sawmill')?.subject;
   const thing = sawmill ? thingOf(sawmill) : '';
-  const stage = askedAt(stageOf(d, { ...emptyDraft, decisionId: d.id, look: thing }));
+  const stage = clicked(d, thing);
   expect(title(stage, namesFor(realGame()), 'marquise')).toBe('Build a sawmill in which clearing?');
   expect(whereToClickNext(stage, viewFor(realGame().state, d.seat), namesFor(realGame()))).toBe(
     'Click a clearing with a violet edge.',
@@ -383,6 +395,16 @@ describe('which warriors go', () => {
     }));
     expect(ask(use, 'turn.effect').text).toBe('To use Cobbler, click warriors with a violet edge.');
   });
+  test('in a forest too', () => {
+    const inForest = {
+      ...lone('c1', 'c2', warrior),
+      id: 'forest',
+      from: { at: 'forest', forest: 'A' } as const,
+    };
+    expect(ask([lone('c1', 'c2', warrior), inForest]).text).toBe(
+      'To move, click warriors with a violet edge.',
+    );
+  });
   test('a click on where all of them stand is no mistake', () => {
     const { d } = ask([lone('c1', 'c2', warrior), lone('c1', 'c2', warlord)]);
     const draft = { ...emptyDraft, decisionId: d.id, steps: [{ action: 'move' }] };
@@ -404,7 +426,7 @@ test('a building with one possible place, or several cards to show for it, is na
   });
   const ask = (options: Option[]) => {
     const d = { ...decisionOf(game), options };
-    const stage = askedAt(stageOf(d, { ...emptyDraft, decisionId: d.id, look: thingOf(citadel) }));
+    const stage = clicked(d, thingOf(citadel));
     return title(stage, namesFor(game), 'duchy');
   };
   const [one, two] = ['anvil-fox-1', 'root-tea-mouse-1'];
@@ -430,10 +452,31 @@ test('a card chosen for a building that was clicked is not taken for something e
   const cards = ['anvil-fox-1', 'root-tea-mouse-1'];
   const spend = { id: 'spend', action: 'spend', label: 'Spend', card: 'anvil-fox-1' };
   const d = { ...decisionOf(game), options: [spend, ...cards.map(build)] };
-  const draft = { ...emptyDraft, decisionId: d.id, look: thingOf(roost) };
-  const stage = askedAt(stageOf(d, draft));
-  const picks = stage.at === 'choose' ? stage.choices[0]?.picks : undefined;
-  const { chosen, draft: next } = perform(d, draft, { type: 'pick', picks: picks ?? {} }, () => null);
+  const { draft } = click(d, emptyDraft, thingOf(roost));
+  const { chosen, draft: next } = click(d, draft, 'card:anvil-fox-1');
   const after = stageOf(d, next);
   expect(chosen?.optionId ?? ('option' in after && after.option.id)).toBe('build anvil-fox-1');
+});
+
+test('a click where only one thing is possible begins it, and another click changes that', () => {
+  const game = realGame();
+  const march = (from: string, to: string): Option => ({
+    id: `${from} ${to}`,
+    action: 'move',
+    label: 'March',
+    subject: { type: 'warrior', seat: 0 },
+    from: { at: 'clearing', clearing: from },
+    to: { at: 'clearing', clearing: to },
+  });
+  const other = { id: 'recruit', action: 'recruit', label: 'Recruit' };
+  const options = [march('c1', 'c5'), march('c9', 'c5'), march('c1', 'c12'), march('c9', 'c12'), other];
+  const d = { ...decisionOf(game), options };
+  const names = namesFor(game);
+  const { draft } = click(d, emptyDraft, 'clearing:c12');
+  expect(title(stageOf(d, draft), names, 'marquise')).toMatch(/^March to Rabbit 12.* from which clearing\?$/);
+  expect([...marksFor(d, draft).legal].sort()).toEqual(['clearing:c1', 'clearing:c9']);
+  const instead = click(d, draft, 'clearing:c5').draft;
+  expect(title(stageOf(d, instead), names, 'marquise')).toMatch(/^March to Mouse 5.* from which clearing\?$/);
+  expect(click(d, draft, 'clearing:c12').draft).toEqual(emptyDraft);
+  expect(perform(d, draft, { type: 'back' }, () => null).draft).toEqual(emptyDraft);
 });

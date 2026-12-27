@@ -6,12 +6,10 @@ import { showAllChoices, useAllChoices } from '../lib/allChoices.ts';
 import { latestBattle } from '../lib/battle.ts';
 import { lawOfUse } from '../lib/choiceText.ts';
 import {
-  askedAt,
   marksFor,
   mentions,
   noMarks,
   optionsLeft,
-  placingOf,
   playersAsked,
   stageOf,
   type Thing,
@@ -195,11 +193,17 @@ export function Table({ room, view: current }: { room: RoomState; view: PlayerVi
   const isBegun = decision?.id === draft.decisionId && draft.steps.length > 0;
   const isChoosing = isBegun || (decision?.id === draft.decisionId && draft.look !== null);
   const whereTo = useWhereTo();
-  const stage = decision && askedAt(stageOf(decision, draft));
-  // A building that was clicked on the board, for one.
-  const placing = decision && !isBegun && isChoosing && placingOf(stageOf(decision, draft));
-  const asking = whereTo ?? ((isBegun || placing) && stage && title(stage, names, askedAs(decision, names)));
-  const law = isBegun ? lawOfUse(optionsLeft(decision, draft)) : placing ? lawOfUse(placing) : null;
+  const stage = decision && stageOf(decision, draft);
+  // All that can be done with what was clicked.
+  const looked =
+    !isBegun && isChoosing && stage?.at === 'look' ? stage.choices.flatMap((c) => c.options) : [];
+  const asking =
+    whereTo ?? ((isBegun || looked.length === 1) && stage && title(stage, names, askedAs(decision, names)));
+  const law = isBegun
+    ? lawOfUse(optionsLeft(decision, draft))
+    : looked.length === 1
+      ? lawOfUse(looked)
+      : null;
   // Before anything is begun, whatever could be part of a choice. After that, or if the only choice is which ones, what fits.
   const isUseful = (thing: Thing) =>
     isBegun || marks.amounts.size > 0
