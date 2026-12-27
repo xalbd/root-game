@@ -1,6 +1,6 @@
 import type { RoomState } from '@root/protocol';
 import { expect, test } from './fixtures.ts';
-import { startGameOfFour } from './play.ts';
+import { startGame, startGameOfFour } from './play.ts';
 
 /** What a long game leads to. The server's answer is changed on its way, because playing that far takes minutes. */
 function late(message: RoomState) {
@@ -73,5 +73,33 @@ test('late in a game, the numbers of every other player are in sight', async ({ 
     // On a player's own board, crafted cards are not under what else they crafted.
     const own = page.getByRole('region', { name: 'Your board' });
     await expect(own.getByRole('button', { name: /^Armorers/ })).toBeInViewport({ ratio: 1 });
+  }
+});
+
+test('the whole board of another player covers nothing beside the map', async ({ meet }) => {
+  const { cats } = await startGame(meet);
+  const { page } = cats;
+  await cats.openBoard('Bob');
+  const board = page.getByRole('region', { name: "Bob's board" });
+  await expect(board).toBeVisible();
+  for (const [width, height] of [
+    [1280, 720],
+    [1440, 900],
+    [1920, 1080],
+  ] as const) {
+    await page.setViewportSize({ width, height });
+    const beyond = () =>
+      board.evaluate((x) => {
+        const [mine, map] = [x, document.querySelector('[data-map]') as Element].map((e) =>
+          e.getBoundingClientRect(),
+        ) as [DOMRect, DOMRect];
+        return Math.max(
+          map.left - mine.left,
+          mine.right - map.right,
+          map.top - mine.top,
+          mine.bottom - map.bottom,
+        );
+      });
+    await expect.poll(beyond, `at ${width} by ${height}`).toBeLessThanOrEqual(1);
   }
 });

@@ -14,7 +14,9 @@ export function OwnBoard(props: SeatProps) {
       data-seat={seat.seat}
       aria-label="Your board"
       data-own-board=""
-      className={`@container faction-board flex min-h-0 min-w-0 flex-col gap-1.5 rounded-lg p-2 pt-0.5 shadow-lg max-lg:h-61.5 max-lg:w-[52rem]`}
+      // Above the map and another player's board on it, because its explanations reach that far. Some versions of Safari keep
+      // them within a `@container`, whatever their own `z-index`.
+      className="@container faction-board relative z-21 flex min-h-0 min-w-0 flex-col gap-1.5 rounded-lg p-2 pt-0.5 shadow-lg max-lg:h-61.5 max-lg:w-[52rem]"
       style={boardColor(seat)}
     >
       <FactionBoard
