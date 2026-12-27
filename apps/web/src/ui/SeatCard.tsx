@@ -221,7 +221,7 @@ function CardTexts({ seat: { play }, onCard }: Pick<SeatProps, 'seat' | 'onCard'
               <button
                 type="button"
                 {...reads(id)}
-                className="w-full cursor-pointer rounded-sm text-left hover:bg-track"
+                className="min-h-6 w-full cursor-pointer rounded-sm text-left hover:bg-track"
                 onClick={() => onCard(id)}
               >
                 <SuitIcon suit={card.suit} className="mr-1 inline size-4 align-[-0.2em]" />

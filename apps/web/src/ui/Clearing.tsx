@@ -40,7 +40,6 @@ import { reads } from './CardZoom.tsx';
 import { CROWN, suitPath } from './icons.tsx';
 import { EDGE } from './landmarkSpots.ts';
 import {
-  CountPill,
   CrowdCount,
   Foe,
   FoeBadge,
@@ -49,6 +48,7 @@ import {
   MovableToken,
   MovableWarriors,
   Stack,
+  StackCount,
 } from './Movable.tsx';
 import { PieceShape } from './PieceIcon.tsx';
 import { FigureShape } from './PlayerMark.tsx';
@@ -482,7 +482,7 @@ function FoeBadges({
 
 function Tokens({ clearing, view }: { clearing: ClearingView; view: PlayerView }) {
   const tokens = grouped(clearing.tokens);
-  return tokenSpots(tokens).map(({ x, y }, i) => {
+  return tokenSpots(tokens).map(({ x, y, step }, i) => {
     const token = tokens[i];
     return (
       token && (
@@ -493,7 +493,7 @@ function Tokens({ clearing, view }: { clearing: ClearingView; view: PlayerView }
               at={clearingThing(clearing.id)}
               size={TOKEN}
             >
-              <Stack count={token.count}>
+              <Stack count={token.count} step={step}>
                 <PieceShape
                   kind="token"
                   name={token.name}
@@ -516,16 +516,7 @@ function Tokens({ clearing, view }: { clearing: ClearingView; view: PlayerView }
               <Activated from={TOKEN / 2 - 3} />
             )}
             <CostRing {...token} at={clearingThing(clearing.id)} />
-            {token.count > 1 && (
-              // In the colour of the token, unlike the numbers of warriors.
-              <g transform={`translate(${TOKEN / 2 + 9} 4)`}>
-                <CountPill
-                  n={token.count}
-                  color={`var(--color-tile-${factionUi(factionAt(view, token.seat)).color})`}
-                  ink={`var(--color-on-tile-${factionUi(factionAt(view, token.seat)).color})`}
-                />
-              </g>
-            )}
+            <StackCount n={token.count} step={step} />
           </Foe>
         </g>
       )
