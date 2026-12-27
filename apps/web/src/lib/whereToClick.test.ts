@@ -395,6 +395,16 @@ describe('which warriors go', () => {
     }));
     expect(ask(use, 'turn.effect').text).toBe('To use Cobbler, click warriors with a violet edge.');
   });
+  test('in a forest too', () => {
+    const inForest = {
+      ...lone('c1', 'c2', warrior),
+      id: 'forest',
+      from: { at: 'forest', forest: 'A' } as const,
+    };
+    expect(ask([lone('c1', 'c2', warrior), inForest]).text).toBe(
+      'To move, click warriors with a violet edge.',
+    );
+  });
   test('a click on where all of them stand is no mistake', () => {
     const { d } = ask([lone('c1', 'c2', warrior), lone('c1', 'c2', warlord)]);
     const draft = { ...emptyDraft, decisionId: d.id, steps: [{ action: 'move' }] };

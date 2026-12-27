@@ -97,7 +97,7 @@ export function asksWhichWarriors(d: Decision, stage: Stage): boolean {
   const options = stage.choices.flatMap((c) => c.options);
   const isMove = ({ subject, from, to }: Option) =>
     (subject?.type === 'warrior' || (subject?.type === 'piece' && isChampion(thingOf(subject)))) &&
-    from?.at === 'clearing' &&
+    (from?.at === 'clearing' || from?.at === 'forest') &&
     (to?.at === 'clearing' || to?.at === 'forest') &&
     canGrab(d, { thing: thingOf(subject), from: thingOf(from) });
   // Once their clearing is chosen, the edge would be on too many.
