@@ -106,6 +106,7 @@ test('hirelings that fight without warriors say with what (Law 22.2)', () => {
     at: 'c1',
     stage: 'ambush',
     most: { attacker: 2, defender: 3 },
+    sure: { attacker: [{ name: 'Commander', count: 1 }], defender: [] },
     dice: null,
     rolls: null,
     hits: null,
@@ -113,7 +114,8 @@ test('hirelings that fight without warriors say with what (Law 22.2)', () => {
   render(<BattleTray view={view} names={names} latest={null} isBrief={false} />);
   const tray = within(screen.getByRole('region', { name: 'Battle' }));
   expect(tray.getByText('2 items')).toBeTruthy();
-  expect(tray.getByText('Up to 3 hits')).toBeTruthy();
+  expect(tray.getAllByText('Up to 3 hits')).toHaveLength(2);
+  expect(tray.getByText('+1, Commander')).toBeTruthy();
   expect(tray.queryByText(/warrior/)).toBeNull();
 });
 

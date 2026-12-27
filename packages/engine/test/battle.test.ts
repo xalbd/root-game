@@ -399,6 +399,18 @@ describe('who decides', () => {
     });
     expect(s.view(null).battle?.most).toEqual({ attacker: 3, defender: 2 });
   });
+  test('law 4.3.5: everybody reads which extra hits are certain before the roll', () => {
+    const s = new Scene(
+      ['cats', 'birds'],
+      (x) => {
+        put(x, 0, 'warrior', 'b2', 1);
+        put(x, 1, 'warrior', 'b2', 1);
+        deal(x, 0, 'make-sword-1');
+      },
+      (c) => startBattle(c, 1, 0, 'b2'),
+    );
+    expect(s.view(null).battle?.sure).toEqual({ attacker: [{ name: 'Beaks', count: 1 }], defender: [] });
+  });
   test('the battle in progress is public, and gone afterwards', () => {
     const s = fight((x) => {
       put(x, 0, 'warrior', 'b2', 2);
