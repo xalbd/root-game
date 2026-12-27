@@ -37,7 +37,7 @@ export function plotOptions(g: Game, seat: Seat): Choices {
       (at): Option => ({
         id: `plot:${plot}:${at}`,
         action: 'plot',
-        label: `Place a ${plot}`,
+        label: `Place ${plot === 'extortion' ? 'an' : 'a'} ${plot}`,
         subject: { type: 'piece', seat, kind: 'token', name: plot },
         from: { at: 'supply', seat },
         to: inClearing(at),
