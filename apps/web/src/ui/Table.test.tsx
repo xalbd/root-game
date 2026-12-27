@@ -331,6 +331,16 @@ describe('choosing', () => {
     expect(putDown()).toBeNull();
     expect(moves()).toBe(0);
   });
+  test('the line above keeps room for every number, so that none moves away from the mouse', () => {
+    show(roomFor(spread(), 0));
+    dropArmy(pointer());
+    const rooms = [...document.querySelectorAll('[data-destination] [data-room]')];
+    const texts = rooms.map((e) => e.getAttribute('data-room'));
+    const numbers = document.querySelectorAll('[data-destination] [data-amount]');
+    expect(texts).toHaveLength(numbers.length + 1);
+    expect(texts).toContain('How many go?');
+    expect(texts).toContain(`All ${numbers.length} go`);
+  });
   test('a second click on the place takes back that they go there, and sends nothing', () => {
     show(roomFor(spread(), 0));
     const fire = pointer();

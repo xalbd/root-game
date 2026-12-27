@@ -49,10 +49,16 @@ test('a march, a building and a battle take only clicks on the table', async ({ 
     await expect(cats.actions).toContainText('Where to? Click an arrow.');
     await page.locator('[data-arrow][data-drop="clearing:c5"]').hover();
     await expect(beside).toContainText('How many go?');
+    // The words change with the number, but no number may move away from the mouse.
+    const places = () =>
+      beside.locator('[data-amount]').evaluateAll((all) => all.map((n) => n.getBoundingClientRect().x));
+    const before = await places();
     await beside.locator('[data-amount="1"]').hover();
     await expect(beside).toContainText('1 goes, 1 stays');
+    expect(await places()).toEqual(before);
     await page.mouse.wheel(0, -100);
     await expect(beside).toContainText('All 2 go');
+    expect(await places()).toEqual(before);
     // The numbers go first, and then what was picked up.
     await page.keyboard.press('Escape');
     await expect(beside).toHaveCount(0);
