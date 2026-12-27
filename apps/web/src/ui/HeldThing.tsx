@@ -16,6 +16,7 @@ import { Destination } from './Destination.tsx';
 import { ItemIcon } from './icons.tsx';
 import { OptionFacts } from './OptionFacts.tsx';
 import { PieceIcon } from './PieceIcon.tsx';
+import { PutDown } from './PutDown.tsx';
 import { WhyNot } from './WhyNot.tsx';
 import { WithPlaces } from './WithPlaces.tsx';
 import { WoodenIcon } from './Wooden.tsx';
@@ -25,7 +26,16 @@ export function HeldThing({ view, names }: { view: PlayerView; names: Names }) {
   useEffect(listenForDrags, []);
   const { held } = useHeld();
   if (!held) return null;
-  if (held.implied) return <Destination view={view} names={names} />;
+  const putDown = held.isDown && !held.returning && (
+    <PutDown held={held} faction={factionAt(view, Number(held.grab.thing.split(':').at(-1)))} />
+  );
+  if (held.implied)
+    return (
+      <>
+        {putDown}
+        <Destination view={view} names={names} />
+      </>
+    );
   const { at, returning, grab, amount } = held;
   // A card that was clicked would cover its own text.
   const isAtHome =
@@ -33,7 +43,7 @@ export function HeldThing({ view, names }: { view: PlayerView; names: Names }) {
     cardOfThing(grab.thing) !== null &&
     document.elementFromPoint?.(at.x, at.y)?.closest('[data-grab]')?.getAttribute('data-grab') === grab.thing;
   // An army that was clicked stays on the map, where arrows say where it can go.
-  const staysThere = held.byClick && isFromMap(held);
+  const staysThere = held.byClick && isFromMap(held) && !held.isDown;
   return (
     <>
       <div
@@ -50,7 +60,7 @@ export function HeldThing({ view, names }: { view: PlayerView; names: Names }) {
         }}
       >
         {/* A card hangs from the pointer, so that the place below it stays in sight. */}
-        {!staysThere && (
+        {!staysThere && !putDown && (
           <div
             className={`relative w-fit drop-shadow-lg ${isAtHome ? 'opacity-0' : ''} ${cardOfThing(grab.thing) ? 'translate-2.5' : '-translate-1/2'}`}
           >
@@ -68,6 +78,7 @@ export function HeldThing({ view, names }: { view: PlayerView; names: Names }) {
       {!returning && !(held.over && aimsAt(held, held.over)) && held.aim === null && (
         <Tag held={held} view={view} names={names} />
       )}
+      {putDown}
       {!returning && <Destination view={view} names={names} />}
     </>
   );

@@ -451,8 +451,8 @@ export function listenForDrags(): () => void {
     if (!canHold(held)) return;
     if (isInHand(held) && (e.key === '+' || e.key === '-')) return changeAmount(e.key === '+' ? 1 : -1);
     if (e.key !== 'Escape') return;
-    // First only the numbers go. A drag ends at once.
-    const isAiming = held.byClick && held.aim !== null;
+    // First only the numbers go. A drag ends at once, and so does what was put down.
+    const isAiming = held.byClick && held.aim !== null && (held.implied || !held.isDown);
     if (!isAiming && held.implied) return;
     e.stopPropagation();
     if (isAiming) aim(null);
