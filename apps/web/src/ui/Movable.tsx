@@ -3,7 +3,7 @@ import type { ReactNode } from 'react';
 import { useArrivingAt } from '../lib/arriving.ts';
 import { championThing, type Thing, thingOf } from '../lib/choose.ts';
 import { foeSpot } from '../lib/drop.ts';
-import { SPOT, type Stand } from './boardGeometry.ts';
+import { PILE, SPOT, type Stand, TIGHT } from './boardGeometry.ts';
 import { Swords } from './Swords.tsx';
 import {
   useCanFight,
@@ -220,15 +220,7 @@ export function CrowdCount({
   return all > 1 && here > held ? <Count n={all - held - Math.min(led, leaders)} size={size} /> : null;
 }
 
-export const CountPill = ({
-  n,
-  color = '#1c1c1c',
-  ink = '#fff',
-}: {
-  n: number;
-  color?: string;
-  ink?: string;
-}) => (
+const CountPill = ({ n }: { n: number }) => (
   <>
     <rect
       x={n > 9 ? -16 : -12}
@@ -236,33 +228,46 @@ export const CountPill = ({
       width={n > 9 ? 32 : 24}
       height={22}
       rx={11}
-      fill={color}
+      fill="#1c1c1c"
       stroke="#fff"
       strokeWidth={1.5}
     />
-    <text textAnchor="middle" dominantBaseline="central" fontSize={20} fontWeight={700} fill={ink}>
+    <text textAnchor="middle" dominantBaseline="central" fontSize={20} fontWeight={700} fill="#fff">
       {n}
     </text>
   </>
 );
 
-/** How far each piece of a stack shows behind the one before it. */
-const STACK_STEP = 4.5;
-
-/** The pieces behind the first, up to two of them, so that one can be told from many at a glance. */
-export function Stack({ count, children }: { count: number; children: ReactNode }) {
-  return [2, 1]
-    .filter((behind) => behind < count)
+/** The pieces beside the first, up to two of them, fanned out like real ones on a table. */
+export function Stack({
+  count,
+  step = TIGHT,
+  children,
+}: {
+  count: number;
+  step?: number;
+  children: ReactNode;
+}) {
+  return Array.from({ length: Math.min(count, PILE) - 1 }, (_, i) => i + 1)
+    .toReversed()
     .map((behind) => (
       <g
         key={behind}
-        transform={`translate(${behind * STACK_STEP} ${-behind * STACK_STEP})`}
-        style={{ filter: `brightness(${1 - behind * 0.22})` }}
+        transform={`translate(${behind * step} ${-behind * 2})`}
+        style={{ filter: `brightness(${1 - behind * 0.1})` }}
       >
         {children}
       </g>
     ));
 }
+
+/** On the lower edge of the last of several tokens, the same as on armies. */
+export const StackCount = ({ n, step = TIGHT }: { n: number; step?: number }) =>
+  n > 1 ? (
+    <g transform={`translate(${(Math.min(n, PILE) - 1) * step + 15} 11)`} data-stack={n}>
+      <CountPill n={n} />
+    </g>
+  ) : null;
 
 export function MovablePawn({ seat, faction, at, size }: Owned) {
   const grab = useGrab(thingOf({ type: 'pawn', seat }), at);

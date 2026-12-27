@@ -1266,6 +1266,11 @@ svg:not([data-in-forests]) > g > .forest-names {
   width: 2rem;
   height: 2.125rem;
   padding: 1.5px;
+  /* For a finger. */
+  @media (width < 64rem) {
+    width: 2.75rem;
+    height: 2.75rem;
+  }
   > span {
     display: grid;
     place-items: center;

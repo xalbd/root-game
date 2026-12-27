@@ -442,8 +442,9 @@ drag-and-drop are two ways to pick the **same option**, without touching the rul
   player.
 - From the map, an arrow leads to every place where a lifted army or pawn can go. Into a forest there is only the
   violet letter where an arrow would cover a sign. Point at one, and a row of numbers beside
-  that place says how many go and stay, and who will rule then. Click a number, or the arrow or place itself for all of
-  them. The mouse wheel, the arrow keys, + and - and digits change the number too, and a drag can end on one. Crossed
+  that place says how many go and stay, and who will rule then. Only a number sends an army, never the drop itself:
+  dropped on the place, or after a click on it, they wait there with "How many go?" until one is clicked. A lone warrior
+  goes at once. The mouse wheel, the arrow keys, + and - and digits choose the number too, and a drag can end on one. Crossed
   swords are on every enemy that it can battle instead, and a click on them does that.
 - If something is still open, such as what a drop means, or whether to battle, the question appears where you put it
   down. The list of all choices always works too, for keyboards, screen readers and anyone stuck.
