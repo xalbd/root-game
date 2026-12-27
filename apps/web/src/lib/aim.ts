@@ -1,4 +1,4 @@
-import type { Held, Point } from './drag.ts';
+import type { Amount, Held, Point } from './drag.ts';
 import type { Spot } from './drop.ts';
 
 /*
@@ -19,10 +19,16 @@ export const isFromMap = ({ grab }: Pick<Held, 'grab'>) => isPlace(grab.from);
 export const aimsAt = (held: Pick<Held, 'grab' | 'amount'>, spot: Spot): boolean =>
   isPlace(spot) && (held.amount !== null || isFromMap(held));
 
+/** While no number is pointed at. */
+export const unpointed = (amount: Amount): Amount => ({
+  ...amount,
+  value: amount.set ?? amount.max,
+  isChosen: amount.set !== null,
+});
+
 export function aimAt(held: Held, aim: Aim): Held {
   if (held.aim === aim) return held;
-  // Everybody goes until a number is chosen.
-  return { ...held, aim, amount: held.amount && { ...held.amount, value: held.amount.rest } };
+  return { ...held, aim, isDown: false, amount: held.amount && unpointed(held.amount) };
 }
 
 const at = ({ x, y }: Point, what: string) => document.elementFromPoint?.(x, y)?.closest(what) ?? null;

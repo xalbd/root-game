@@ -116,7 +116,9 @@ test('the Eyrie play a turn on their board and the map', async ({ meet }) => {
     await expect(army).toBeVisible();
     await expect(birds.clearing('Mouse 7')).toHaveAccessibleName(/Ann rules/);
     await army.click();
-    await change(players, () => birds.clearing('Mouse 7').click());
+    await birds.clearing('Mouse 7').click();
+    await expect(birds.actions).toContainText('How many go?');
+    await change(players, () => page.locator('[data-destination] [data-amount]').last().click());
     await button(/^Roost 2/).click();
     await birds.clearing('Mouse 7').click();
     const which = page
