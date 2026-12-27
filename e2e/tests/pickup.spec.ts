@@ -90,7 +90,7 @@ test('a march, a building and a battle take only clicks on the table', async ({ 
 
   await test.step('battle, which asks first because dice decide it', async () => {
     const item = page.locator('.map-item').first();
-    await item.hover();
+    await item.locator('rect').first().hover();
     await expect(item.locator('.map-item-large')).toBeVisible();
     await pickUp(warriorsIn('c12'));
     const { choices } = cats;
@@ -106,7 +106,7 @@ test('a march, a building and a battle take only clicks on the table', async ({ 
     const mine = await warriorsIn('c12').boundingBox();
     expect(mine?.x).toBeGreaterThan((asks?.x ?? 0) + (asks?.width ?? 0));
     // Nor does an item below the mouse enlarge behind it.
-    await item.hover();
+    await item.locator('rect').first().hover();
     await expect(item.locator('.map-item-large')).toBeHidden();
     // Nothing else can be begun while this is open, and it stays where it is.
     await warriorsIn('c12').click();
