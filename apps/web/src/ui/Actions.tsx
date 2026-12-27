@@ -29,7 +29,6 @@ import {
   isImmediate,
   isWayOut,
   marksFor,
-  placingOf,
   progress,
   type Stage,
   stageOf,
@@ -176,8 +175,8 @@ export function title(stage: Stage, names: Names, faction: string): string {
     case 'start':
       return '';
     case 'look': {
-      const [placed, another] = placingOf(stage) ?? [];
-      if (placed && !another) return `${describeOption(placed, names)}?`;
+      const [only, another] = stage.choices.flatMap((c) => c.options);
+      if (only && !another) return `${describeOption(only, names).replace(/!$/, '')}?`;
       const thing = thingName(stage.thing, names);
       return stage.choices.length ? `${thing}: what do you want to do?` : `${thing} can't be chosen now`;
     }

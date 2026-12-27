@@ -3,7 +3,6 @@ import { onTheirBoard } from '../factions/index.ts';
 import { briefOf } from '../hirelings/brief.ts';
 import { describeOption, possibleNow } from '../lib/choiceText.ts';
 import {
-  askedAt,
   type Draft,
   type Gesture,
   howMany,
@@ -55,7 +54,7 @@ export function Question(props: Props) {
   const { decision, draft, view, names, meaning, disabled, onGesture } = props;
   const whereTo = useWhereTo();
   const isPutDown = useHeld(({ held }) => held?.isDown ?? false);
-  const stage = askedAt(stageOf(decision, draft));
+  const stage = stageOf(decision, draft);
   const isBegun = draft.decisionId === decision.id && (draft.steps.length > 0 || draft.look !== null);
   const isDeadEnd = isBesideThePoint(decision, draft);
   const hasNoChoice = isForced(decision);

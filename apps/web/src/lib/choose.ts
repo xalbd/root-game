@@ -232,6 +232,18 @@ export function choicesAt(d: Decision, thing: Thing): Choice[] {
   return [...found.values()];
 }
 
+/**
+ * What a click on something begins by itself, because only one thing can be done with it. A card is read first,
+ * and a single option is still to be seen and agreed to.
+ */
+function onlyUse(d: Decision, thing: Thing): Picks | null {
+  const [only, another] = thing.startsWith('card:') ? [] : choicesAt(d, thing);
+  return only && !another && only.options.length > 1 ? only.picks : null;
+}
+/** Whether nothing has been clicked but such a thing. */
+const isOnlyUse = (d: Decision, { look, steps }: Draft): boolean =>
+  look !== null && steps.length === 1 && JSON.stringify(steps[0]) === JSON.stringify(onlyUse(d, look));
+
 /** Has no place or card to click, only a button. */
 export const isGivingUp = (o: Option) => o.causesTurmoil === true && o.to === undefined;
 
@@ -321,24 +333,6 @@ export function stageOf(d: Decision, before: Draft): Stage {
   if (draft.look) return { at: 'look', thing: draft.look, choices: choicesAt(d, draft.look) };
   const question = mainQuestion(d);
   return (question && ask(question.main, draft, question.others)) ?? { at: 'start' };
-}
-
-/** The options, if a piece was clicked that can only be placed. */
-export function placingOf(stage: Stage): Choice['options'] | null {
-  if (stage.at !== 'look' || !stage.thing.startsWith('piece:') || stage.choices.length !== 1) return null;
-  const [{ options }] = stage.choices as [Choice];
-  return options.every((o) => o.to?.at === 'clearing' && o.from?.at !== 'clearing') ? options : null;
-}
-/** How to ask it: such a piece raises the question where, and what pays for it, but not what to do with it. */
-export function askedAt(stage: Stage): Stage {
-  const options = placingOf(stage);
-  const facet = options && (['to', 'card'] as const).find((f) => varies(options, f));
-  if (!options || !facet) return stage;
-  const known: Picks = {};
-  for (const f of FACETS) if (!varies(options, f)) known[f] = facetOf(options[0], f);
-  // Nothing was chosen yet, so a button has to say all of it.
-  const choices = choicesFor(options, facet).map((c) => ({ ...c, picks: { ...known, ...c.picks } }));
-  return { at: 'choose', facet, choices, others: [], known, example: options[0] };
 }
 
 function ask(options: Option[], draft: Draft, others: Option[]): Stage | null {
@@ -450,7 +444,7 @@ export function perform(
       return { draft: emptyDraft };
     case 'back':
       if (draft.amount !== null) return { draft: { ...draft, amount: null } };
-      return draft.steps.length === 0
+      return draft.steps.length === 0 || isOnlyUse(d, draft)
         ? { draft: emptyDraft }
         : { draft: { ...draft, steps: draft.steps.slice(0, -1), wrong: null, spread: {} } };
     case 'pick': {
@@ -489,6 +483,11 @@ export function perform(
         // The question is which of those there go, so a click on one of them, or beside them, is no mistake.
         if (stage.facet === 'subject' && left.every((o) => facetOf(o, 'from') === thing))
           return { draft: { ...draft, wrong: null } };
+        if (isOnlyUse(d, draft)) {
+          if (thing === draft.look) return { draft: emptyDraft };
+          if (choicesAt(d, thing).length > 0)
+            return perform(d, { ...emptyDraft, decisionId: d.id }, g, warning);
+        }
         if (draft.steps.length > 0) return { draft: { ...draft, wrong: thing } };
       }
       // One question at a time: this one is only waiting for a yes or a number.
@@ -504,7 +503,8 @@ export function perform(
       // Of no use here, so what is being looked at stays.
       if (stage.at === 'look' && choicesAt(d, thing).length === 0)
         return { draft: { ...draft, wrong: thing } };
-      return { draft: { ...draft, look: thing, wrong: null } };
+      const use = onlyUse(d, thing);
+      return { draft: { ...draft, look: thing, steps: use ? [use] : [], wrong: null } };
     }
     case 'add': {
       if (stage.at !== 'spread') return { draft };
