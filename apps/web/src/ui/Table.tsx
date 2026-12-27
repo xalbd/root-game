@@ -6,6 +6,7 @@ import { showAllChoices, useAllChoices } from '../lib/allChoices.ts';
 import { latestBattle } from '../lib/battle.ts';
 import { lawOfUse } from '../lib/choiceText.ts';
 import {
+  askedAt,
   marksFor,
   mentions,
   noMarks,
@@ -193,8 +194,16 @@ export function Table({ room, view: current }: { room: RoomState; view: PlayerVi
   const isBegun = decision?.id === draft.decisionId && draft.steps.length > 0;
   const isChoosing = isBegun || (decision?.id === draft.decisionId && draft.look !== null);
   const whereTo = useWhereTo();
-  const asking = whereTo ?? (isBegun && title(stageOf(decision, draft), names, askedAs(decision, names)));
-  const law = isBegun ? lawOfUse(optionsLeft(decision, draft)) : null;
+  const stage = decision && askedAt(stageOf(decision, draft));
+  // A building that was clicked on the board, for one.
+  const isPlacing = !isBegun && isChoosing && stage?.at === 'choose';
+  const asking =
+    whereTo ?? ((isBegun || isPlacing) && stage && title(stage, names, askedAs(decision, names)));
+  const law = isBegun
+    ? lawOfUse(optionsLeft(decision, draft))
+    : isPlacing
+      ? lawOfUse(stage.choices.flatMap((c) => c.options))
+      : null;
   // Before anything is begun, whatever could be part of a choice. After that, or if the only choice is which ones, what fits.
   const isUseful = (thing: Thing) =>
     isBegun || marks.amounts.size > 0

@@ -104,7 +104,8 @@ function Stash({ seat }: { seat: SeatView }) {
       <ScrollList className="relative -mx-1 flex flex-1 flex-wrap content-start gap-x-1 gap-y-0.5 px-1.5 py-0.5">
         {items.map((held) => (
           <li key={held.id}>
-            <BoardItem seat={seat.seat} held={held} className="size-8" />
+            {/* So that ten fit when others read the board, where it is narrower. */}
+            <BoardItem seat={seat.seat} held={held} className={items.length > 8 ? 'size-7' : 'size-8'} />
           </li>
         ))}
       </ScrollList>

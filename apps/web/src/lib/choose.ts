@@ -323,6 +323,16 @@ export function stageOf(d: Decision, before: Draft): Stage {
   return (question && ask(question.main, draft, question.others)) ?? { at: 'start' };
 }
 
+/** How to ask it: a piece that was clicked and can only be placed raises the question where, not what to do with it. */
+export function askedAt(stage: Stage): Stage {
+  if (stage.at !== 'look' || !stage.thing.startsWith('piece:') || stage.choices.length !== 1) return stage;
+  const [{ options, picks }] = stage.choices as [Choice];
+  const isPlaced = options.every((o) => o.to?.at === 'clearing' && o.from?.at !== 'clearing');
+  if (!isPlaced || !varies(options, 'to')) return stage;
+  const [example] = options;
+  return { at: 'choose', facet: 'to', choices: choicesFor(options, 'to'), others: [], known: picks, example };
+}
+
 function ask(options: Option[], draft: Draft, others: Option[]): Stage | null {
   const left = narrow(options, draft.steps);
   const [option] = left;
