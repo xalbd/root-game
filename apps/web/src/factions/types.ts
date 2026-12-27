@@ -207,6 +207,9 @@ export interface FactionUi {
   explains?: Record<string, Explained>;
   /** What the parts of it are for, by the name that its `Heading` has. */
   parts?: Record<string, Explained>;
+  /** What its pieces on the map do, by name, by `sort`, or by what the names of several begin with ("garden-fox"). Also of
+   * its `pawn` and its champions, and `prisoner` for warriors that it holds. */
+  onMap?: Record<string, Explained>;
   /** Decisions of its own that come after drawing cards in the Evening. */
   afterDrawing?: string[];
   /** Actions that this board has a place for, besides whatever is about a card, an item or a place on the map. */

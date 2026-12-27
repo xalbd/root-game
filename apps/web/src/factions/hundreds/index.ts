@@ -2,7 +2,7 @@ import { type HundredsSummary, MOODS } from '@root/engine';
 import type { FactionUi } from '../types.ts';
 import { HundredsBoard } from './Board.tsx';
 import { HundredsDetails } from './Details.tsx';
-import { explains, parts } from './explains.ts';
+import { explains, onMap, parts } from './explains.ts';
 import { FIGURE, FLAG, MOB, STRONGHOLD, WOODEN } from './icons.ts';
 import { HundredsStrip } from './Strip.tsx';
 import { MOOD_WORDS, sentence } from './words.ts';
@@ -78,6 +78,7 @@ export const hundreds: FactionUi = {
   },
   explains,
   parts,
+  onMap,
   onBoard: ['mood'],
   scores: [{ what: 'Oppressing 1 to 6 clearings, every Evening', points: [1, 1, 2, 2, 3, 4] }],
   basics: [

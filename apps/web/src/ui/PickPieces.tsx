@@ -5,6 +5,7 @@ import { stageOf, type Thing, thingOf } from '../lib/choose.ts';
 import type { Names } from '../lib/names.ts';
 import { isPieceOnMap } from '../lib/onTable.ts';
 import { gesture } from '../lib/store.ts';
+import { about } from './AboutPiece.tsx';
 import { useAsked } from './board/useAsked.ts';
 import type { Layout, Point } from './boardGeometry.ts';
 import {
@@ -179,6 +180,7 @@ function Ring({
       aria-label={label}
       aria-pressed={isChosen}
       data-pick-piece={thing}
+      {...about(thing)}
       transform={`translate(${spot.x} ${spot.y})`}
       className="group cursor-pointer outline-none"
       onClick={onPick}

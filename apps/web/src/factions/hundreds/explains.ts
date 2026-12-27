@@ -48,3 +48,19 @@ export const parts: Record<string, Explained> = {
     law: '14.4.1',
   },
 };
+
+/** What its pieces on the map do, for whoever points at one. Read by everybody, so nobody is "you". */
+export const onMap: Record<string, Explained> = {
+  stronghold: {
+    text: 'Brings 1 warrior here every turn, and the Hundreds craft with it once a turn.',
+    law: '14.4.2',
+  },
+  mob: {
+    text: 'When the turn of the Hundreds begins, it removes all enemy buildings and tokens here and takes an item from a ruin here. Then one more mob appears next to a mob, if the die finds a place.',
+    law: '14.4.1',
+  },
+  warlord: {
+    text: 'A warrior who can only be removed in battle. More warriors join them here every turn, and they lead the advance: a move and then a battle. If they are gone, another warrior takes their place next turn.',
+    law: '14.2.2',
+  },
+};

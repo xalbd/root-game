@@ -52,7 +52,7 @@ test('everyone sees which relics lie in which forest', () => {
   const game = act(badgerGame(), decisionOf(badgerGame()).options[0]?.id ?? '');
   for (const viewer of [0, 1]) {
     show(roomFor(game, viewer));
-    const words = [...document.querySelectorAll('.forest > title')].map((x) => x.textContent).join(' ');
+    const words = [...document.querySelectorAll('.forest title')].map((x) => x.textContent).join(' ');
     expect(words).toMatch(/a figure|a tablet|jewelry/);
     expect(words).not.toMatch(/worth/);
   }

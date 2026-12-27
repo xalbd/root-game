@@ -43,3 +43,11 @@ export const parts: Record<string, Explained> = {
   },
   committed: { text: 'Funds that you used this turn. They come back in your Birdsong.', law: '11.4.3' },
 };
+
+/** What its pieces on the map do, for whoever points at one. Read by everybody, so nobody is "you". */
+export const onMap: Record<string, Explained> = {
+  post: {
+    text: 'Whoever has pieces here can buy one more service from the Riverfolk each turn. If it is removed, the Riverfolk lose half of their funds, and it never comes back.',
+    law: '11.2.6',
+  },
+};

@@ -1,9 +1,10 @@
 import type { FactionId, MapInfo, PlayerView } from '@root/engine';
 import { factionUi } from '../factions/index.ts';
-import type { Thing } from '../lib/choose.ts';
+import { championThing, type Thing } from '../lib/choose.ts';
 import { watchedPaths } from '../lib/hirelings.ts';
 import { join, type Names, warriors } from '../lib/names.ts';
 import { factionAt } from '../lib/seats.ts';
+import { about } from './AboutPiece.tsx';
 import { type Camp, campsIn, type Layout, standOf } from './boardGeometry.ts';
 import { grouped } from './Clearing.tsx';
 import { CAMP_FIGURE, type CampRoom, campRoom } from './campRoom.ts';
@@ -92,14 +93,19 @@ function CampFigure({ seat, faction, name, champions, rest, isHeld, at }: Figure
   // They lie on their side, as on a real table.
   if (isHeld)
     return (
-      <g data-prisoner={seat}>
+      <g data-prisoner={seat} {...about(`prisoner:${seat}`)}>
         <g transform={`rotate(-90) scale(${size * 0.9})`}>
           <WoodenShape faction={faction} name={name} />
         </g>
         {rest > 1 && <Count n={rest} size={size} />}
       </g>
     );
-  if (name) return <MovableChampion {...{ seat, faction, name, at, size }} />;
+  if (name)
+    return (
+      <g {...about(championThing(seat, name))}>
+        <MovableChampion {...{ seat, faction, name, at, size }} />
+      </g>
+    );
   const stand = { ...standOf([], 1, undefined, undefined), champions: [] };
   return (
     <>

@@ -11,11 +11,13 @@ import type {
 import type { KeyboardEvent, SVGProps } from 'react';
 import { factionUi } from '../factions/index.ts';
 import { itemArt, landmarkArt, landmarkCard } from '../lib/art.ts';
-import { clearingThing, thingOf } from '../lib/choose.ts';
+import { championThing, clearingThing, thingOf } from '../lib/choose.ts';
 import { actionSpot } from '../lib/drop.ts';
 import { goalOf } from '../lib/goal.ts';
+import { isHireling } from '../lib/hirelings.ts';
 import { clearingNumber, count, type Names, warriors } from '../lib/names.ts';
 import { factionAt, seatsOf } from '../lib/seats.ts';
+import { about } from './AboutPiece.tsx';
 import {
   besideFirst,
   CLEARING,
@@ -232,22 +234,29 @@ export function Clearing({
       {fromTheEdges(view, armies).map(({ seat, faction }) => {
         const { x, y, lean, n, stand } = armyOf(seat);
         return (
-          <g key={seat} className="piece" transform={`translate(${x} ${y})`}>
+          <g
+            key={seat}
+            {...(isHireling(faction) && about(thingOf({ type: 'warrior', seat })))}
+            className="piece"
+            transform={`translate(${x} ${y})`}
+          >
             {(n > 0 || stand.champions.length > 0) && (
               <Foe seat={seat} at={thing} shape="figure">
                 <MovableWarriors {...{ seat, faction, lean, stand }} at={thing} count={n} size={FIGURE} />
                 {/* The first in front of the others. */}
                 {stand.champions.toReversed().map(({ name, x }) => (
-                  <g key={name} transform={`translate(${x} 0)`}>
+                  <g key={name} {...about(championThing(seat, name))} transform={`translate(${x} 0)`}>
                     <MovableChampion {...{ seat, faction, name }} at={thing} size={FIGURE} />
                   </g>
                 ))}
               </Foe>
             )}
             {pawns.includes(seat) && (
-              <Foe seat={seat} at={thing} shape="figure">
-                <MovablePawn {...{ seat, faction }} at={thing} size={FIGURE} />
-              </Foe>
+              <g {...about(thingOf({ type: 'pawn', seat }))}>
+                <Foe seat={seat} at={thing} shape="figure">
+                  <MovablePawn {...{ seat, faction }} at={thing} size={FIGURE} />
+                </Foe>
+              </g>
             )}
           </g>
         );
@@ -262,7 +271,7 @@ export function Clearing({
       <SuitLabel place={place} isCovered={covering(clearing) !== null} />
       <OtherSuits clearing={clearing} />
       {rulerFaction !== null && (
-        <g transform={`translate(${RULER.x} ${RULER.y}) scale(1.18)`}>
+        <g {...about(`ruler:${clearing.id}`)} transform={`translate(${RULER.x} ${RULER.y}) scale(1.18)`}>
           <RulerShield faction={rulerFaction} winsBy={winsBy} />
         </g>
       )}
@@ -385,7 +394,7 @@ function Slots({
     const building = inside[i];
     const isRuin = building === undefined && ruin && i === slots - (tree ? 2 : 1);
     return (
-      <g key={x} transform={`translate(${x} ${y})`}>
+      <g key={x} {...(!building && about(isRuin ? `ruin:${id}` : 'slot'))} transform={`translate(${x} ${y})`}>
         <rect
           x={-SLOT / 2}
           y={-SLOT / 2}
@@ -405,12 +414,18 @@ function Slots({
         </g>
         {building && (
           <Foe seat={building.seat} at={clearingThing(id)} shape="square">
-            <PieceShape
-              kind="building"
-              name={building.name}
-              faction={factionAt(view, building.seat)}
-              size={SLOT + 1}
-            />
+            <g
+              {...about(
+                thingOf({ type: 'piece', seat: building.seat, kind: 'building', name: building.name }),
+              )}
+            >
+              <PieceShape
+                kind="building"
+                name={building.name}
+                faction={factionAt(view, building.seat)}
+                size={SLOT + 1}
+              />
+            </g>
             {building.activated && <Activated from={SLOT / 2} />}
           </Foe>
         )}
@@ -485,7 +500,13 @@ function Tokens({ clearing, view }: { clearing: ClearingView; view: PlayerView }
     const token = tokens[i];
     return (
       token && (
-        <g key={`${token.seat}:${token.name}`} transform={`translate(${x} ${y})`}>
+        <g
+          key={`${token.seat}:${token.name}`}
+          {...about(
+            thingOf({ type: 'piece', seat: token.seat, kind: 'token', name: token.face?.name ?? token.name }),
+          )}
+          transform={`translate(${x} ${y})`}
+        >
           <Foe seat={token.seat} at={clearingThing(clearing.id)} shape="round">
             <MovableToken
               thing={thingOf({ type: 'piece', seat: token.seat, kind: 'token', name: token.name })}

@@ -3,6 +3,7 @@ import type { KeyboardEvent } from 'react';
 import { type Marks, type Thing, thingOf } from '../lib/choose.ts';
 import type { Names } from '../lib/names.ts';
 import { factionAt } from '../lib/seats.ts';
+import { about } from './AboutPiece.tsx';
 import {
   type Clearance,
   campsIn,
@@ -53,10 +54,11 @@ export function Forest({ id, at, ground, clearance, view, room, pawnsAt, names, 
   const pieces = [
     ...tokens.map(({ seat, name, count }, i) => {
       const faction = factionAt(view, seat);
+      const token = thingOf({ type: 'piece', seat, kind: 'token', name });
       const piece = <PieceShape {...{ faction, name }} kind="token" size={TOKEN} />;
       return (
-        <g key={`${seat} ${name}`} transform={`translate(${spots[i]?.x} ${spots[i]?.y})`}>
-          <MovableToken thing={thingOf({ type: 'piece', seat, kind: 'token', name })} at={thing} size={TOKEN}>
+        <g key={`${seat} ${name}`} {...about(token)} transform={`translate(${spots[i]?.x} ${spots[i]?.y})`}>
+          <MovableToken thing={token} at={thing} size={TOKEN}>
             {piece}
           </MovableToken>
           <TokenCount n={count} />
@@ -72,7 +74,11 @@ export function Forest({ id, at, ground, clearance, view, room, pawnsAt, names, 
         ]
       : []),
     ...pawns.map(({ seat, faction }, i) => (
-      <g key={seat} transform={`translate(${pawnsAt[i]?.x ?? 0} ${pawnsAt[i]?.y ?? 0})`}>
+      <g
+        key={seat}
+        {...about(thingOf({ type: 'pawn', seat }))}
+        transform={`translate(${pawnsAt[i]?.x ?? 0} ${pawnsAt[i]?.y ?? 0})`}
+      >
         <MovablePawn {...{ seat, faction }} at={thing} size={FIGURE} />
       </g>
     )),
@@ -92,7 +98,6 @@ export function Forest({ id, at, ground, clearance, view, room, pawnsAt, names, 
   if (!marks.legal.has(thing) && !isDropping)
     return (
       <g className="forest" transform={`translate(${at.x} ${at.y})`}>
-        <title>{label}</title>
         {/* Pointing at the letter shows how far the forest goes. */}
         <path
           d={ground}
@@ -100,7 +105,10 @@ export function Forest({ id, at, ground, clearance, view, room, pawnsAt, names, 
           className="forest-extent"
           pointerEvents="none"
         />
-        <circle r={FOREST_SPOT} fill="transparent" />
+        <circle r={FOREST_SPOT} fill="transparent">
+          {/* Not on the pieces, which say themselves what they are. */}
+          <title>{label}</title>
+        </circle>
         {pieces}
       </g>
     );

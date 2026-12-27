@@ -9,7 +9,7 @@ test('the Keepers encamp, move out and gather a Retinue, with the relics in sigh
   for (const p of players) {
     for (const name of ['Ann', 'Bob', 'Kai']) await expect(p.seat(name)).toBeInViewport({ ratio: 1 });
     // Only the types: nobody has turned one over yet (Law 15.3.1).
-    const forest = p.page.locator('.forest > title', { hasText: 'Forest C' });
+    const forest = p.page.locator('.forest title', { hasText: 'Forest C' });
     await expect(forest).toHaveText(/figure|tablet|jewelry/);
     await expect(forest).not.toHaveText(/worth/);
   }

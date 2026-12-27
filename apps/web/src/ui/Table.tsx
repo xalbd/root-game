@@ -28,6 +28,7 @@ import { factionsOf } from '../lib/seats.ts';
 import { gesture, stopWatching, useRoom } from '../lib/store.ts';
 import { headline, untilYourTurn, whyItGoesOn } from '../lib/waiting.ts';
 import { warningFor } from '../lib/warning.ts';
+import { AboutPiece } from './AboutPiece.tsx';
 import { Actions, title } from './Actions.tsx';
 import { Banner, useTabTitle } from './Banner.tsx';
 import { BattleTray } from './BattleTray.tsx';
@@ -562,6 +563,7 @@ export function Table({ room, view: current }: { room: RoomState; view: PlayerVi
       />
       <HeldThing view={view} names={names} />
       <CardZoom view={view} />
+      <AboutPiece view={view} names={names} />
     </main>
   );
 }

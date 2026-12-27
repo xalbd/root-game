@@ -41,3 +41,19 @@ export const parts: Record<string, Explained> = {
     law: '12.6.1',
   },
 };
+
+/** What its pieces on the map do, for whoever points at one. Read by everybody, so nobody is "you". */
+export const onMap: Record<string, Explained> = {
+  citadel: {
+    text: 'Brings the Duchy more warriors every turn, and they craft with it. If it is removed, they lose their highest minister and a random card.',
+    law: '12.2.3',
+  },
+  market: {
+    text: 'Lets the Duchy draw more cards every Evening, and they craft with it. If it is removed, they lose their highest minister and a random card.',
+    law: '12.2.3',
+  },
+  tunnel: {
+    text: 'Links this clearing to the Burrow, so that warriors of the Duchy can move between them. Nobody else can enter the Burrow.',
+    law: '12.2.2',
+  },
+};

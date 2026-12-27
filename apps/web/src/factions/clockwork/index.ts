@@ -25,6 +25,7 @@ import { LizardNext, LizardOrder, LizardState, LizardStrip } from './cultParts.t
 import { BotDetails } from './Details.tsx';
 import { DuchyState, DuchyStrip } from './duchyParts.tsx';
 import { OrderCard } from './OrderCard.tsx';
+import { onMap } from './onMap.ts';
 import { orderOf, suitOf } from './order.ts';
 import { parts } from './parts.ts';
 import { marketOf, Prices, RobotState, RobotStrip } from './riverfolkParts.tsx';
@@ -84,6 +85,7 @@ function bot(
     Board: botBoard({ columns, hasShortDaylight, suitIn, Order, State }),
     Strip: botStrip(Small, suitIn, Next),
     Details: BotDetails,
+    ...(onMap[own.id] && { onMap: onMap[own.id] }),
     ...own,
     parts: { ...parts, ...own.parts },
     piles: { [ORDER]: 'order card', ...own.piles },

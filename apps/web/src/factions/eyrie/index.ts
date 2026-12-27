@@ -2,7 +2,7 @@ import { type EyrieSummary, ROOSTS_TRACK } from '@root/engine';
 import { count } from '../../lib/names.ts';
 import type { FactionUi } from '../types.ts';
 import { EyrieBoard } from './Board.tsx';
-import { explains, parts } from './explains.ts';
+import { explains, onMap, parts } from './explains.ts';
 import { BRANCH, FIGURE, WOODEN } from './icons.ts';
 import { EyrieDetails, EyrieStrip } from './Panel.tsx';
 import { doomedText, LEADERS, sentence } from './words.ts';
@@ -75,6 +75,7 @@ export const eyrie: FactionUi = {
   },
   explains,
   parts,
+  onMap,
   scores: [
     {
       what: 'Each Evening, 1 to 7 roosts',
