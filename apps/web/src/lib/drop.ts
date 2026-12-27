@@ -88,6 +88,17 @@ export const isOnlyForBoard = (d: Decision, grab: Grab): boolean => {
 export const canGrab = (d: Decision, grab: Grab): boolean =>
   d.options.some((o) => spotsOf(o, grab, d.seat).length > 0);
 
+/** Whether any of this can begin at the player's own warriors on the map, which then have the violet edge. */
+export const hasArmyFor = (d: Decision, options: readonly Option[]): boolean =>
+  options.some((o) =>
+    [o.from, o.to].some(
+      (at) =>
+        at?.at === 'clearing' &&
+        spotsOf(o, { thing: thingOf({ type: 'warrior', seat: d.seat }), from: thingOf(at) }, d.seat).length >
+          0,
+    ),
+  );
+
 /**
  * Whether the question is which warriors go. Then the violet edge is on them, as when nothing was begun yet, and not on
  * the clearings they are in, which would look like places to go to.

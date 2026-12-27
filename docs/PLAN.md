@@ -4,7 +4,7 @@ Written 2026-12-21 and kept up to date since: **every pull request updates the p
 
 ## Where we are
 
-Last updated 2026-12-26.
+Last updated 2026-12-27.
 
 | Milestone | State |
 |---|---|
