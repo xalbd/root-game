@@ -40,6 +40,7 @@ import {
   spotFor,
   standOf,
   TOKEN,
+  TOKEN_COUNT,
   waysOf,
 } from './boardGeometry.ts';
 import { lakePoints, riverCourses } from './boardWater.ts';
@@ -355,4 +356,10 @@ describe('hirelings beside four players', () => {
     const four = line(0, 1, 2, 3);
     expect(Math.max(...xs)).toBe(Math.max(...four.map((seat) => spotFor(seat, four).x)));
   });
+});
+
+test('the number beside a token in a forest stays clear of the next token', () => {
+  const [first, next] = forestTokenSpots([{ count: 2 }, { count: 1 }, { count: 1 }]);
+  const numberEnds = TOKEN / 2 + TOKEN_COUNT;
+  expect((next?.x ?? 0) - TOKEN / 2 - ((first?.x ?? 0) + numberEnds)).toBeGreaterThanOrEqual(5);
 });

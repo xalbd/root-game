@@ -1,5 +1,6 @@
 import type { FactionId, Seat } from '@root/engine';
 import type { ReactNode } from 'react';
+import { factionUi } from '../factions/index.ts';
 import { useArrivingAt } from '../lib/arriving.ts';
 import { championThing, type Thing, thingOf } from '../lib/choose.ts';
 import { foeSpot } from '../lib/drop.ts';
@@ -191,22 +192,26 @@ const ROW_BEHIND = -7;
 /** From how many warriors on another one stands behind, so that a few, several and many can be told apart at a glance. */
 const CROWD = [2, 4, 7];
 
-/** On the front figure, below its face, so that it can't belong to anything else. One warrior has none. */
-export const Count = ({ n, size }: { n: number; size: number }) => (
-  <g transform={`translate(0 ${size * 0.72})`}>
-    <CountPill n={n} />
+/**
+ * On the front figure, clear of the tokens below it and with a rim of its colour, so that it can't be taken for theirs.
+ * One warrior has none.
+ */
+export const Count = ({ n, size, faction }: { n: number; size: number; faction: FactionId }) => (
+  <g transform={`translate(0 ${size * 0.55})`}>
+    <CountPill n={n} rim={`var(--color-player-${factionUi(faction).color})`} />
   </g>
 );
 
 /** How many warriors are left of a crowd while some are held, over everything else in the clearing. None once all are. */
 export function CrowdCount({
   seat,
+  faction,
   at,
   size,
   count,
   champions,
   leaders = 0,
-}: Omit<Owned, 'faction'> & {
+}: Owned & {
   /** Without the champions. */
   count: number;
   champions: Stand['champions'];
@@ -217,10 +222,12 @@ export function CrowdCount({
   const led = useIsLed(seat, at, namesOf(champions)) ? 1 : 0;
   const here = count - useArrivingAt(seat, at);
   const all = here + leaders;
-  return all > 1 && here > held ? <Count n={all - held - Math.min(led, leaders)} size={size} /> : null;
+  return all > 1 && here > held ? (
+    <Count n={all - held - Math.min(led, leaders)} {...{ size, faction }} />
+  ) : null;
 }
 
-const CountPill = ({ n }: { n: number }) => (
+const CountPill = ({ n, rim = '#fff' }: { n: number; rim?: string }) => (
   <>
     <rect
       x={n > 9 ? -16 : -12}
@@ -229,7 +236,7 @@ const CountPill = ({ n }: { n: number }) => (
       height={22}
       rx={11}
       fill="#1c1c1c"
-      stroke="#fff"
+      stroke={rim}
       strokeWidth={1.5}
     />
     <text textAnchor="middle" dominantBaseline="central" fontSize={20} fontWeight={700} fill="#fff">

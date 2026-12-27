@@ -171,7 +171,7 @@ function Moving({ motion: { kind, name, count }, faction, beside }: MovingProps)
               <WoodenShape faction={faction} name={name} />
             </g>
           ))}
-          {count > 1 && !beside && <Count n={count} size={FIGURE} />}
+          {count > 1 && !beside && <Count n={count} size={FIGURE} faction={faction} />}
         </>
       );
     case 'pawn':

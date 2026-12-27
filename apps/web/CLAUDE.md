@@ -88,6 +88,7 @@ React, Tailwind and an SVG board. The server's `PlayerView` is the only source o
 - A hireling (Law 22) has a seat number of its own, but is not in `view.seats`: ask `lib/seats.ts` whose pieces they are. Its look is in `hirelings/`, `ui/Hirelings.tsx` has the row beside the map (a card that can do several things now has buttons instead, named in its `actions`), bandits stand on paths (`ui/PathMarkers.tsx`), and its cards lie on their side (`isWide`). Log sentences get "the Forest Patrol" from `addressing`, and `spoken` makes verbs and capitals fit. With more than four armies in a game, `lineUp` gives out the spots.
 - `ui/boardGeometry.ts` decides where each army stands in a clearing and how large. `ui/Movable.tsx` draws its pile and number.
   Several tokens of a kind are one piece with a large number beside it (`TokenCount`). Albert found several pieces confusing.
+  An army's number stands on its figures with a rim of their colour, clear of the tokens below, so that it isn't read as wood.
   On the table, warriors and pawns are the wooden pieces of `ui/Wooden.tsx`, drawn after the real ones. They also stand on the start page (`ui/TitleScene.tsx`) and in the lobby. Beside names and in
   the log a player is their official figure (`ui/PlayerMark.tsx`).
 - In a draft (Law 19.8), a seat without a faction is the faction `undrafted`, whose board shows the cards to choose from (`ui/DraftPool.tsx`). `view.draft` has what is left. How the factions are set up is chosen in `ui/SetupChoice.tsx`.

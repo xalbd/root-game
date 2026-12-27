@@ -94,7 +94,7 @@ export function OffMapClearing({ clearing, at, view, names, legal, aside, chosen
           </g>
           {stand.number !== null && (
             <g pointerEvents="none" transform={`translate(${stand.number} 0)`}>
-              <CrowdCount {...{ seat, champions: [] }} size={FIGURE} at={thing} count={n} />
+              <CrowdCount {...{ seat, faction, champions: [] }} size={FIGURE} at={thing} count={n} />
             </g>
           )}
         </g>
