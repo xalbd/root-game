@@ -1,6 +1,6 @@
 import { expect, test } from './fixtures.ts';
 import type { Person } from './person.ts';
-import { change, choose, startGameOfThree, untilActing } from './play.ts';
+import { canMarchHere, change, choose, marchHere, startGameOfThree, untilActing } from './play.ts';
 
 const NAMES = ['Ann', 'Bob', 'Dot'];
 
@@ -92,11 +92,8 @@ async function marchIntoSympathy(cats: Person, players: Person[]) {
     const sympathetic = map.getByRole('button', { name: /sympathy token/ });
     for (let i = 0; i < (await sympathetic.count()); i++) {
       await sympathetic.nth(i).click();
-      if (await cats.button('March to here').isVisible()) {
-        await change(players, async () => {
-          await cats.button('March to here').click();
-          await choose(cats);
-        });
+      if (await canMarchHere(cats)) {
+        await change(players, () => marchHere(cats));
         if (await outrage.isVisible()) return;
         break;
       }
