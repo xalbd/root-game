@@ -77,7 +77,8 @@ export function MapPanel({
     <section
       aria-label="Map"
       data-map=""
-      className={`panel relative grid min-h-0 overflow-hidden [grid-area:map] ${asText ? 'lg:grid-rows-[auto_minmax(0,1fr)_auto]' : 'lg:grid-rows-[minmax(0,1fr)_auto]'}`}
+      // Isolated, so that the markers on its track don't lie over explanations that reach onto the map.
+      className={`panel relative isolate grid min-h-0 overflow-hidden [grid-area:map] ${asText ? 'lg:grid-rows-[auto_minmax(0,1fr)_auto]' : 'lg:grid-rows-[minmax(0,1fr)_auto]'}`}
     >
       {/* Nothing lies on the map. This is in the options too, and comes up here for whoever uses the keyboard. */}
       <button
