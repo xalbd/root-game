@@ -17,7 +17,7 @@ const COLOR: Record<Status, string> = {
   stopped: 'border-[#c1272d]',
 };
 
-/** `isBrief`: on a desktop only a dot and the ping, as long as all is well. */
+/** `isBrief`: on a desktop only a dot and the ping, as long as all is well, and on a phone no ping. */
 export function ConnectionStatus({ isBrief = false }: { isBrief?: boolean }) {
   const status = useRoom((s) => s.status);
   const ping = useRoom((s) => s.ping);
@@ -29,11 +29,14 @@ export function ConnectionStatus({ isBrief = false }: { isBrief?: boolean }) {
     >
       <span
         role="status"
-        title={isBrief && live ? TEXT[status] : undefined}
+        title={live && (isBrief || ping !== null) ? TEXT[status] : undefined}
         className={`inline-flex items-center gap-1.5 ${live ? 'text-muted' : 'font-semibold'}`}
       >
         <span aria-hidden="true" className={`size-2.5 shrink-0 rounded-full border-2 ${COLOR[status]}`} />
-        <span className={isBrief && live ? 'lg:sr-only' : ''}>{TEXT[status]}</span>
+        {/* The ping takes its place. Beside it, it could wrap and move what somebody is about to click. */}
+        <span className={!live ? '' : isBrief ? 'lg:sr-only' : ping !== null ? 'sr-only' : ''}>
+          {TEXT[status]}
+        </span>
       </span>
       {/* Outside of the status, or a screen reader would read out every change. */}
       {live && ping !== null && (

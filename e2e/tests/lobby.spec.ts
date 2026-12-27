@@ -15,6 +15,10 @@ test('friends join by link, someone who joined twice is removed, and with factio
   await expect(bob.page.getByRole('heading', { name: 'Players (1 of 6)' })).toBeVisible();
   await expect(bob.page.getByRole('heading', { name: 'Join this game' })).toBeVisible();
   await expect(bob.button('Start the game')).toHaveCount(0);
+  // The ping comes a second later, and may not move the button away from under the pointer.
+  const join = await bob.button('Join').boundingBox();
+  await expect(bob.page.getByTitle(/^Ping/)).toBeVisible();
+  expect(await bob.button('Join').boundingBox()).toEqual(join);
   await expect(ann.page.getByRole('heading', { name: 'Players (1 of 6)' })).toBeVisible();
   const dot = await meet('Dot');
   await dot.open(link);

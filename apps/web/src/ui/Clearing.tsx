@@ -49,8 +49,7 @@ import {
   MovablePawn,
   MovableToken,
   MovableWarriors,
-  Stack,
-  StackCount,
+  TokenCount,
 } from './Movable.tsx';
 import { PieceShape } from './PieceIcon.tsx';
 import { FigureShape } from './PlayerMark.tsx';
@@ -497,7 +496,7 @@ function FoeBadges({
 
 function Tokens({ clearing, view }: { clearing: ClearingView; view: PlayerView }) {
   const tokens = grouped(clearing.tokens);
-  return tokenSpots(tokens).map(({ x, y, step }, i) => {
+  return tokenSpots(tokens).map(({ x, y }, i) => {
     const token = tokens[i];
     return (
       token && (
@@ -514,14 +513,7 @@ function Tokens({ clearing, view }: { clearing: ClearingView; view: PlayerView }
               at={clearingThing(clearing.id)}
               size={TOKEN}
             >
-              <Stack count={token.count} step={step}>
-                <PieceShape
-                  kind="token"
-                  name={token.name}
-                  faction={factionAt(view, token.seat)}
-                  size={TOKEN}
-                />
-              </Stack>
+              <PieceShape kind="token" name={token.name} faction={factionAt(view, token.seat)} size={TOKEN} />
               <TokenAsked seat={token.seat} name={token.name} at={clearing.id}>
                 <PieceShape
                   kind="token"
@@ -537,7 +529,7 @@ function Tokens({ clearing, view }: { clearing: ClearingView; view: PlayerView }
               <Activated from={TOKEN / 2 - 3} />
             )}
             <CostRing {...token} at={clearingThing(clearing.id)} />
-            <StackCount n={token.count} step={step} />
+            <TokenCount n={token.count} />
           </Foe>
         </g>
       )
