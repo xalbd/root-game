@@ -4,6 +4,7 @@ import {
   choiceLabel,
   describeOption,
   lawOfUse,
+  lookLabel,
   needsQuestion,
   question,
   sharedStart,
@@ -225,6 +226,10 @@ test('no question and no button says anything twice', () => {
   expect(describeOption(start, names)).toBe('Start in Rabbit 2 (top)');
   expect(question('to', {}, [{ picks: {}, options: [start] }], 'Start here', names)).toBe(
     'Start in which clearing?',
+  );
+  const free = { ...start, label: 'Free 2 warriors', note: '2' };
+  expect(lookLabel({ picks: { to: 'clearing:c2' }, options: [free] }, names, 'knaves')).toBe(
+    'Free 2 warriors here',
   );
   expect(describeOption({ ...start, label: 'Free 2 warriors', note: '2' }, names)).toBe(
     'Free 2 warriors in Rabbit 2 (top)',

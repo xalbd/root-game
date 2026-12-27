@@ -53,7 +53,8 @@ export function payment(
       spending: '',
       param: { type: 'subset', size: count, of: cards, ...(atMost.length > 0 && { atMost }) },
     };
-  return { spending: ` with ${cards.map((card) => getCard(card).name).join(' and ')}`, spends: cards };
+  const names = new Intl.ListFormat('en').format(cards.map((card) => getCard(card).name));
+  return { spending: ` with ${names}`, spends: cards };
 }
 /** Carry out what `payment` offered. */
 export function spendSupporters(c: Ctx, seat: Seat, at: ClearingId, param: Json | undefined) {
