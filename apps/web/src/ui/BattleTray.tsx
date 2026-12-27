@@ -1,4 +1,4 @@
-import type { ClearingId, PlayerView, Seat, SideRoll } from '@root/engine';
+import type { ClearingId, NamedHits, PlayerView, Seat, SideRoll } from '@root/engine';
 import { factionUi } from '../factions/index.ts';
 import type { FactionUi } from '../factions/types.ts';
 import { hitsOf, type LoggedBattle, lossesOf, STEPS, stepOf } from '../lib/battle.ts';
@@ -49,8 +49,11 @@ export function BattleTray({ view, names, latest, isBrief }: Props) {
           : null
       }
       most={battle?.most[role]}
+      sure={battle?.sure?.[role] ?? []}
       stoppedBy={battle?.stoppedBy?.[role]}
-      defenseless={role === 'attacker' && latest?.defenseless ? to.seat(defender) : null}
+      defenseless={
+        role === 'attacker' && (rolls ? latest?.defenseless : battle?.defenseless) ? to.seat(defender) : null
+      }
       latest={latest}
       isOver={!battle}
     />
@@ -172,6 +175,7 @@ function Side({
   roll,
   force,
   most,
+  sure,
   stoppedBy,
   defenseless,
   latest,
@@ -182,6 +186,8 @@ function Side({
   roll: SideRoll | undefined;
   force: string | null;
   most: number | undefined;
+  /** Hits that come on top of what is rolled. */
+  sure: readonly NamedHits[];
   stoppedBy: string | undefined;
   /** Who takes an extra hit because they can't fight back, still to be `spoken`. */
   defenseless: string | null;
@@ -207,12 +213,22 @@ function Side({
         </span>
       ) : (
         most !== undefined && (
-          <span className="text-muted">
+          <span className="grid text-muted">
             {most > 0
-              ? `Up to ${count(most, 'hit')}`
+              ? `Up to ${count(
+                  sure.reduce((n, x) => n + x.count, most + (defenseless ? 1 : 0)),
+                  'hit',
+                )}`
               : stoppedBy
                 ? `${stoppedBy}: rolls no hits`
                 : 'Rolls no hits'}
+            {/* Part of that number, so without a plus. */}
+            {defenseless && <span>{spoken(`1 because ${defenseless} is defenseless`)}</span>}
+            {sure.map((x) => (
+              <span key={x.name}>
+                {x.count} from {x.name}
+              </span>
+            ))}
           </span>
         )
       )}

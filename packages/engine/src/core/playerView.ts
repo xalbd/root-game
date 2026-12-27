@@ -1,5 +1,5 @@
 import type { Decision } from './decisions.ts';
-import type { Hits } from './events.ts';
+import type { Hits, NamedHits } from './events.ts';
 import type {
   CardId,
   ClearingId,
@@ -120,6 +120,10 @@ export interface BattleView {
   stage: string;
   /** The most hits each side's die can deal, with the warriors and swords that are there now (Law 4.3.3.1). */
   most: { attacker: number; defender: number };
+  /** What each side adds to that for certain, until the dice are rolled (Law 4.3.5). */
+  sure?: { attacker: NamedHits[]; defender: NamedHits[] };
+  /** The defender will take an extra hit for it, as it stands now (Law 4.3.5.2). */
+  defenseless?: true;
   /** What keeps a side from dealing any of them, by name, such as Looters (Law 14.2.5). */
   stoppedBy?: { attacker?: string; defender?: string };
   dice: [number, number] | null;

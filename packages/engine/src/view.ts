@@ -8,7 +8,14 @@ import type { CardId, ClearingId, GameState, Seat, Zone } from './core/types.ts'
 import { rules as appRules } from './game.ts';
 import { activatedAt, craftingPower, isAtForge } from './rules/craft.ts';
 import { factionOf } from './rules/hooks.ts';
-import { battleIn, maxRolled, totalHits, whatStopsRolled } from './rules/inBattle.ts';
+import {
+  battleIn,
+  certainHits,
+  isDefenseless,
+  maxRolled,
+  totalHits,
+  whatStopsRolled,
+} from './rules/inBattle.ts';
 import {
   at,
   clearingsOf,
@@ -198,6 +205,7 @@ function battleView(g: Game): BattleView | null {
     whatStopsRolled(g, b, 'attacker'),
     whatStopsRolled(g, b, 'defender'),
   ];
+  const sure = { attacker: certainHits(g, b, 'attacker'), defender: certainHits(g, b, 'defender') };
   return {
     attacker,
     defender,
@@ -213,6 +221,8 @@ function battleView(g: Game): BattleView | null {
         ...(stopsDefender && { defender: stopsDefender }),
       },
     }),
+    ...(!dice && sure.attacker.length + sure.defender.length > 0 && { sure }),
+    ...(!dice && isDefenseless(g, b) && { defenseless: true as const }),
     dice: dice && [...dice],
     rolls: dice && { attacker: rollOf(sides.attacker), defender: rollOf(sides.defender) },
     hits: dice && { attacker: totalHits(sides.attacker), defender: totalHits(sides.defender) },
