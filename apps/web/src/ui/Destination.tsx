@@ -61,10 +61,15 @@ export function Destination({ view, names }: { view: PlayerView; names: Names })
     subject?.type === 'piece' &&
     options.every((o) => o.subject?.type === 'piece' && o.subject.name === subject.name);
   const led = isLed ? names.pieces({ ...subject, count: 1 }) : null;
-  const chosen = amount && (led ? withLeader(led, value, amount.max) : howMany(value, amount.max));
-  const goes = isChosen ? chosen : led ? 'How many go along?' : 'How many go?';
+  const goesWith = (n: number) => amount && (led ? withLeader(led, n, amount.max) : howMany(n, amount.max));
+  const asks = led ? 'How many go along?' : 'How many go?';
+  const goes = isChosen ? goesWith(value) : asks;
   const crowned = only && firstToRule(only, clearingOfThing(aim), decision.seat);
   const faction = askedAs(decision, names);
+  const meanings = (n?: number) =>
+    !amount || options.length > 1 ? meaningsOf(options, names, faction, n) : [];
+  const meant = meanings(isChosen ? value : undefined);
+  const allMeant = amount ? [undefined, ...numbers].map(meanings) : [meant];
   return (
     <>
       <output className="sr-only">{[goes, rule].filter(Boolean).join('. ')}</output>
@@ -95,16 +100,40 @@ export function Destination({ view, names }: { view: PlayerView; names: Names })
           </div>
         )}
         <div className="grid max-w-48 gap-0.5 justify-self-center font-medium text-balance">
-          {goes && <p className="font-semibold">{goes}</p>}
-          {(!amount || options.length > 1) &&
-            meaningsOf(options, names, faction, isChosen ? value : undefined).map((text, i) => (
-              <p key={text}>
-                {i > 0 && <span className="text-muted">or </span>}
-                <WithPlaces text={text} />
-              </p>
-            ))}
+          {/* Every line keeps the room that it needs for any number, so that no number moves away from the pointer. */}
+          {goes && (
+            <p className="grid font-semibold">
+              <span className="col-start-1 row-start-1">{goes}</span>
+              {amount &&
+                [asks, ...numbers.map(goesWith)].map((text) => (
+                  <span
+                    key={text}
+                    data-room={text}
+                    className="invisible col-start-1 row-start-1 before:content-[attr(data-room)]"
+                  />
+                ))}
+            </p>
+          )}
+          {meant.length > 0 && (
+            <div className="grid">
+              {[...new Map([meant, ...allMeant].map((texts) => [texts.join(), texts])).values()].map(
+                (texts) => (
+                  <div
+                    key={texts.join()}
+                    className={`col-start-1 row-start-1 grid gap-0.5 ${texts.join() === meant.join() ? '' : 'invisible'}`}
+                  >
+                    {texts.map((text, i) => (
+                      <p key={text}>
+                        {i > 0 && <span className="text-muted">or </span>}
+                        <WithPlaces text={text} />
+                      </p>
+                    ))}
+                  </div>
+                ),
+              )}
+            </div>
+          )}
           {rules.some(Boolean) && (
-            // All of them take room, so that no number moves away from the pointer.
             <div className="grid font-normal">
               {[...new Set(rules)].map((text) => (
                 <p key={text} className={`col-start-1 row-start-1 ${text === rule ? '' : 'invisible'}`}>
