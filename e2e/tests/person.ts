@@ -115,21 +115,6 @@ export class Person {
   }
 
   async join() {
-    // Firefox sometimes loses the click on "Join" on GitHub. What reaches the page tells where.
-    await this.page.evaluate(() => {
-      const events: string[] = [];
-      Object.assign(globalThis, { joinEvents: events });
-      const types = ['blur', 'focus', 'pointerdown', 'mousedown', 'pointerup', 'mouseup', 'click', 'submit'];
-      for (const type of types)
-        addEventListener(
-          type,
-          ({ target }) => {
-            const { nodeName = 'window', textContent = '' } = target instanceof Element ? target : {};
-            events.push(`${Math.round(performance.now())} ${type} ${nodeName} ${textContent.slice(0, 20)}`);
-          },
-          { capture: true },
-        );
-    });
     await this.page.getByLabel('Your name').fill(this.name);
     await this.button('Join').click();
     await expect(this.page.getByText(`${this.name} (you)`))
@@ -137,13 +122,8 @@ export class Person {
       .catch(async (cause) => {
         // Not the room's link, which stays out of logs.
         const seen = await this.page.locator('form, [role="alert"], [role="status"]').allInnerTexts();
-        const events = await this.page.evaluate(
-          () => (globalThis as { joinEvents?: string[] }).joinEvents ?? ['the page was loaded again'],
-        );
         throw new Error(
-          [`${this.name} couldn't join.`, ...seen, ...events, ...this.connections, ...this.problems].join(
-            '\n',
-          ),
+          [`${this.name} couldn't join.`, ...seen, ...this.connections, ...this.problems].join('\n'),
           {
             cause,
           },
