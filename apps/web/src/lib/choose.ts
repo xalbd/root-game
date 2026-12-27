@@ -478,6 +478,9 @@ export function perform(
         const order = [stage.facet, 'from', 'to', 'subject', 'card'] as const;
         const facet = order.find((f) => varies(left, f) && left.some((o) => facetOf(o, f) === thing));
         if (facet) return pick([{ [facet]: thing }], isSeen([{ [facet]: thing }]));
+        // The question is which of those there go, so a click on one of them, or beside them, is no mistake.
+        if (stage.facet === 'subject' && left.every((o) => facetOf(o, 'from') === thing))
+          return { draft: { ...draft, wrong: null } };
         if (draft.steps.length > 0) return { draft: { ...draft, wrong: thing } };
       }
       // One question at a time: this one is only waiting for a yes or a number.
