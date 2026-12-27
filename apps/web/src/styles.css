@@ -1048,18 +1048,20 @@ svg:not([data-in-forests]) > g > .forest-names {
   }
 }
 
-/* Made to fit on the map, so that it covers nothing beside it. The numbers are the map's width over the board's. */
+/* Made to fit on the map, so that it covers nothing beside it. The numbers are the map's width over the board's. Not by
+   `zoom`, which leaves lengths in rem as they are in Safari, so that the board overlaps everything around it. */
 .their-board {
-  zoom: 0.93;
+  scale: 0.93;
+  transform-origin: bottom;
 }
 @media (width < 90rem) {
   .their-board {
-    zoom: 0.75;
+    scale: 0.75;
   }
 }
 @media (width >= 90rem) and (min-aspect-ratio: 5 / 3) {
   .their-board {
-    zoom: 1;
+    scale: 1;
   }
 }
 
