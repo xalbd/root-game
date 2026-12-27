@@ -20,7 +20,7 @@ test('a plot is hidden from the others until somebody guesses what it is', async
   const bomb = crows.page.getByRole('button', { name: 'Bomb: 2 left to place' });
   await bomb.click();
   // From then on the map tells which clearings are open.
-  await expect(crows.actions).toContainText('A bomb:');
+  await expect(crows.actions).toContainText('Place a bomb in');
   // Where they still have a warrior: the others may have chased some of them away by now.
   const place = await firstOpen(crows, ['Fox 6', 'Mouse 7', 'Rabbit 2', 'Rabbit 4', 'Fox 8', 'Mouse 3']);
   await change(players, () => crows.clearing(place).click());
