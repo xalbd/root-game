@@ -26,7 +26,7 @@ export function CraftedBox({ seat, onCard }: { seat: SeatView; onCard: (card: Ca
   const isFull = seat.play.length > 2;
   const cards = (some: CardId[]) =>
     some.map((card) => (
-      <li key={card} className="w-full">
+      <li key={card} className={`w-full ${isFull ? 'flex max-h-7.5 min-h-4.75 flex-1' : ''}`}>
         <PlayedCard card={card} onOpen={onCard} isLow={isFull} holds={countOn(seat, card)} />
       </li>
     ));
@@ -72,7 +72,8 @@ export function CraftedBox({ seat, onCard }: { seat: SeatView; onCard: (card: Ca
         {hasCards && items.length > 0 && <ul className="flex min-w-0">{icons}</ul>}
       </div>
       <ScrollList
-        className={`relative flex w-full flex-wrap justify-center px-0.5 ${isFull ? 'gap-px py-px' : 'gap-0.5 py-0.5'}`}
+        // Many share the height, as far as it goes.
+        className={`relative flex w-full px-0.5 ${isFull ? 'flex-1 flex-col gap-px py-px' : 'flex-wrap justify-center gap-0.5 py-0.5'}`}
       >
         {cards(usable)}
         {cards(rest)}
