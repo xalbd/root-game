@@ -23,6 +23,10 @@ export const onMap: Record<string, Record<string, Explained>> = {
     },
   },
   'clockwork-eyrie': {
+    ruler: {
+      text: 'Whoever has the most warriors and buildings in a clearing rules it. If the Electric Eyrie are tied for the most, they rule.',
+      law: law('5.2.1'),
+    },
     roost: {
       text: 'The more roosts are on the map, the more points the Electric Eyrie score every Evening.',
       law: law('5.6'),
@@ -30,7 +34,7 @@ export const onMap: Record<string, Record<string, Explained>> = {
   },
   'clockwork-alliance': {
     sympathy: {
-      text: 'Whoever moves warriors in here, or removes it, discards a matching card. Without one, the Alliance score 1 point. The Alliance can revolt here.',
+      text: 'Any person who moves warriors in here, or removes it, discards a matching card. Without one, the Alliance score 1 point. Other bots don’t have to. The Alliance can revolt here.',
       law: law('6.2.3'),
     },
     base: { text: 'Places 1 warrior here every Evening.', law: law('6.6.2') },
@@ -75,6 +79,10 @@ export const onMap: Record<string, Record<string, Explained>> = {
     },
   },
   'clockwork-cult': {
+    ruler: {
+      text: 'The Logical Lizards rule every clearing with a garden, whoever else is there. Anywhere else, whoever has the most warriors and buildings rules.',
+      law: law('8.2.1'),
+    },
     garden: {
       text: 'The Logical Lizards rule this clearing, whoever else is here. Their gardens score every Evening, those of one suit at a time.',
       law: law('8.2.1'),

@@ -10,7 +10,7 @@ test('pointing at a piece on the map says what it does', async ({ meet }) => {
   for (const { page, map } of [cats, birds]) {
     const note = page.locator('[data-about-piece]');
     await map.locator('[data-about^="piece:building:sawmill:"]').first().hover();
-    await expect(note).toContainText('Ann (Marquise de Cat)');
+    await expect(note).toContainText('Yours');
     await expect(note).toContainText(/Makes 1 wood here.*Law 6\.4/);
     await expect(note).toBeInViewport({ ratio: 1 });
     await map.locator('[data-about^="piece:building:roost:"]').first().hover();
