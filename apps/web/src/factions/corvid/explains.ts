@@ -1,4 +1,5 @@
 import type { Explained } from '../types.ts';
+import { PLOT_WORDS } from './words.ts';
 
 /** What the actions on the board do, for whoever points at one. */
 export const explains: Record<string, Explained> = {
@@ -33,4 +34,13 @@ export const parts: Record<string, Explained> = {
     text: 'In the Evening you may take one more action from Daylight. Then you draw no cards this turn.',
     law: '13.6.1',
   },
+};
+
+/** What its pieces on the map do, for whoever points at one. Read by everybody, so nobody is "you". */
+export const onMap: Record<string, Explained> = {
+  plot: {
+    text: 'Face down: a bomb, a snare, an extortion or a raid. An enemy with pieces here can show a matching card on their turn and guess which. If they are right it is removed, if not the Corvids get the card. Attacked here, the Corvids deal 1 more hit.',
+    law: '13.2.4',
+  },
+  ...PLOT_WORDS,
 };

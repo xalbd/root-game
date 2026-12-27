@@ -122,7 +122,7 @@ Shared code never names a faction. It asks `factions/index.ts`, which lists one 
 4. Add a `Board` for the player's own faction, 830 by 200 pixels, from the parts in `ui/board/`: `Phase`, `BoardAction` for
    whatever is printed as an action (with `step` where the printed board numbers it, what it does goes into the faction's `explains.ts`), `BoardPiece`, `BoardItem` for the items a player holds, `TrackSpace`, `CraftedBox`,
    `PickCard` for leaders and the like, and `MoveOn` for ending things, in the part of
-   the turn it ends. `Heading` names a part, and what the part is for goes into the faction's `parts`. Follow
+   the turn it ends. `Heading` names a part, and what the part is for goes into the faction's `parts`. What each piece does on the map goes into `onMap`. Follow
    `factions/marquise/Board.tsx`. Without one, the player gets the `Strip`. A card can be put on a `BoardAction`
    (`actionSpot` in `lib/drop.ts`).
 
@@ -133,6 +133,7 @@ that others can buy from is its `market`.
 
 ## Easy to get wrong
 
+- Whatever is on the map says what it does (`ui/AboutPiece.tsx`) when a mouse rests on it, or a finger: `{...about(thing)}` marks it, `lib/aboutPiece.ts` finds the words, and a faction's are in `onMap`, for everybody to read, so without "you". No `<title>` around it as well, or both show.
 - Whatever shows a card or quest small gets `{...reads(card)}` (`ui/CardZoom.tsx`) instead of a `title`: pointing at it shows it
   whole.
 - A click asks for confirmation only before a battle, or if `lib/warning.ts` has something to say: an option with

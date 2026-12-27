@@ -2,7 +2,7 @@ import { RELICS, type Relic, WAYSTATIONS } from '@root/engine';
 import type { FactionUi, PieceLook } from '../types.ts';
 import { KeepersBoard } from './Board.tsx';
 import { KeepersDetails } from './Details.tsx';
-import { explains, parts } from './explains.ts';
+import { explains, onMap, parts } from './explains.ts';
 import { FIGURE, RELIC_ICONS, WOODEN, waystation } from './icons.ts';
 import { KeepersStrip } from './Strip.tsx';
 import { notable, RELIC_NAMES, SLOTS, sentence } from './words.ts';
@@ -88,6 +88,7 @@ export const keepers: FactionUi = {
   ],
   explains,
   parts,
+  onMap,
   onBoard: ['encamp', 'decamp', 'recruit', 'shiftRetinue'],
   scores: [
     { what: 'Recovering a relic, by what it is worth', points: [1, 2, 3] },

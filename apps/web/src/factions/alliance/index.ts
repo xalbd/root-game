@@ -2,7 +2,7 @@ import { type AllianceSummary, SYMPATHY_TRACK } from '@root/engine';
 import type { FactionUi } from '../types.ts';
 import { AllianceBoard } from './Board.tsx';
 import { AllianceDetails } from './Details.tsx';
-import { explains, parts } from './explains.ts';
+import { explains, onMap, parts } from './explains.ts';
 import { BANNER, FIGURE, FIST, WOODEN } from './icons.ts';
 import { AllianceStrip } from './Strip.tsx';
 import { sentence } from './words.ts';
@@ -69,6 +69,7 @@ export const alliance: FactionUi = {
   ],
   explains,
   parts,
+  onMap,
   scores: [
     {
       what: 'Sympathy',

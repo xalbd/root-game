@@ -56,3 +56,15 @@ export const parts: Record<string, Explained> = {
     law: '16.6.3',
   },
 };
+
+/** What its pieces on the map do, for whoever points at one. Read by everybody, so nobody is "you". */
+export const onMap: Record<string, Explained> = {
+  peaceful: {
+    text: 'Makes this a frog clearing too. An enemy who attacks the Diaspora here, or removes it, turns every Peaceful enclave where they have pieces Militant.',
+    law: '16.2.5',
+  },
+  militant: {
+    text: 'Makes this a frog clearing only. The Diaspora gather warriors here and have to battle here every Evening. Once in their turn, an enemy with pieces here can turn it Peaceful.',
+    law: '16.2.6',
+  },
+};

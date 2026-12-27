@@ -1,7 +1,7 @@
 import type { FactionUi } from '../types.ts';
 import { DiasporaBoard } from './Board.tsx';
 import { DiasporaDetails } from './Details.tsx';
-import { explains, parts } from './explains.ts';
+import { explains, onMap, parts } from './explains.ts';
 import { FIGURE, MILITANT_FACE, PEACEFUL_FACE, WOODEN } from './icons.ts';
 import { DiasporaStrip } from './Strip.tsx';
 
@@ -71,6 +71,7 @@ export const diaspora: FactionUi = {
   ],
   explains,
   parts,
+  onMap,
   onBoard: ['rally'],
   scores: [
     {

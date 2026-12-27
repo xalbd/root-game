@@ -1,7 +1,7 @@
 import type { FactionUi } from '../types.ts';
 import { CouncilBoard } from './Board.tsx';
 import { CouncilDetails } from './Details.tsx';
-import { explains, parts } from './explains.ts';
+import { explains, onMap, parts } from './explains.ts';
 import { CLOSED_TENT, FIGURE, OPEN_TENT, WOODEN } from './icons.ts';
 import { CouncilStrip } from './Strip.tsx';
 import { kept, sentence } from './words.ts';
@@ -86,6 +86,7 @@ export const council: FactionUi = {
   ],
   explains,
   parts,
+  onMap,
   // With a card that is chosen already, so what is left to choose is an action.
   onBoard: [
     'return',
