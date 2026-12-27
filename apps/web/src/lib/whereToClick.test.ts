@@ -19,7 +19,7 @@ test('names the part of the table that answers a question', () => {
   expect(asked(daylight)).toBe('Click anything with a violet edge.');
   expect(asked(vagabondGame())).toBe('To slip, click a clearing or forest with a violet edge.');
   const move = decisionOf(daylight).options.find((o) => o.action === 'move');
-  expect(asked(act(daylight, move?.id ?? '', 1))).toBe('To march, click a clearing with a violet edge.');
+  expect(asked(act(daylight, move?.id ?? '', 1))).toBe('To march, click warriors with a violet edge.');
 });
 
 test('says where a move starts if it can only start there', () => {
@@ -191,7 +191,7 @@ test('with one thing left to do on your turn, says what', () => {
   const options = decisionOf(daylight).options.filter((o) => o.action === 'move' || o.action === 'end');
   expect(
     whereToClick({ ...decisionOf(daylight), options }, viewFor(daylight.state, 0), namesFor(daylight)),
-  ).toBe('To march, click a clearing with a violet edge.');
+  ).toBe('To march, click warriors with a violet edge.');
 });
 
 test('sympathy goes on the map, though supporters pay for it', () => {

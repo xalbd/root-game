@@ -102,7 +102,7 @@ export const marquise: FactionUi = {
   firstTurn: {
     daylight:
       'Click warriors on the map to march or battle with them, or an action on your board. Buildings score points and are paid with wood, so a sawmill is a good start.',
-    'marquise.march': 'A March has two moves. Click the warriors that move next.',
+    'marquise.march': 'A March has two moves, by the same warriors or others.',
   },
   Board: MarquiseBoard,
   onBoard: ['recruit'],

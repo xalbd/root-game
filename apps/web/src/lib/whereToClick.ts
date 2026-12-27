@@ -10,9 +10,11 @@ import {
   isWayOut,
   marksFor,
   type Stage,
+  stageOf,
   type Thing,
   takenFrom,
 } from './choose.ts';
+import { asksWhichWarriors } from './drop.ts';
 import { isMine } from './hirelings.ts';
 import { join, type Names } from './names.ts';
 import {
@@ -46,6 +48,8 @@ export const clickOnBoard = (label: string) => `Click â€œ${label.split(':')[0]}â
 
 const ON_BOARD = 'what has a violet edge on your board';
 const ANYTHING = 'anything with a violet edge';
+/** Said where the edge is on the warriors who can go. */
+const WARRIORS = 'warriors with a violet edge';
 const PLACE = /^a (clearing|forest) with/;
 
 const oneOf = ({ seat, name }: { seat: Seat; name: string }, names: Names): string =>
@@ -87,6 +91,8 @@ function placeOf(o: Option, view: PlayerView, names: Names, isOnMap: boolean): s
 /** For the next part of a choice that was begun, when it is on the table. */
 export function whereToClickNext(stage: Stage, view: PlayerView, names: Names): string {
   if (stage.at !== 'choose') return 'What you can choose has a violet edge.';
+  const [asked] = view.decisions;
+  if (asked && asksWhichWarriors(asked, stage)) return `Click ${WARRIORS}.`;
   const options = stage.choices.map((c) => c.options[0]);
   const at = clearingOfThing(stage.known.to ?? '');
   const sort = sortOf(options, names);
@@ -141,6 +147,8 @@ export function whereToClick(d: Decision, view: PlayerView, names: Names): strin
   const isOnMap = [...marksFor(d, emptyDraft).legal].some((thing) => clearingOfThing(thing));
   if (card && others.length === 0)
     return `To use ${findCard(card)?.name}, click ${isOnMap ? 'a clearing with a violet edge' : 'it under Crafted on your board'}.`;
+  if (options.length > 0 && asksWhichWarriors(d, stageOf(d, emptyDraft)))
+    return clickTo(options, view, names, WARRIORS);
   // On your turn an action, a piece or a card may begin it, and places have no violet edge yet.
   if (options.length > 0 && d.kind === 'turn.action') {
     // Few want to pay for one. With nothing else left, most go on.
@@ -209,7 +217,7 @@ export function whereToClick(d: Decision, view: PlayerView, names: Names): strin
 function clickTo(options: Option[], view: PlayerView, names: Names, where: string): string {
   const own = view.seats.find((s) => s.seat === view.you);
   const [action, ...others] = new Set(options.map((o) => o.action));
-  const couldMeanAnything = /^(anything|one|what|a (clearing|forest|card|closed path)) /.test(where);
+  const couldMeanAnything = /^(anything|one|what|warriors|a (clearing|forest|card|closed path)) /.test(where);
   const verb =
     own && action && others.length === 0 && couldMeanAnything
       ? verbOf(action, factionAt(view, view.decisions[0]?.as ?? view.you))
