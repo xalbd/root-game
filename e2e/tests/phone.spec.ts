@@ -51,6 +51,13 @@ test('on a phone places are chosen on the map, which two fingers enlarge', async
   const { page } = cats;
   await cats.button('Hide the list of choices').tap();
 
+  // A finger easily misses the warriors and taps their clearing.
+  await cats.clearing('Mouse 5').tap();
+  await expect(cats.actions).toContainText('Tap a place with a violet edge on the map.');
+  await change(players, () => cats.clearing('Fox 6').tap());
+  await expect(birds.log).toContainText(/Ann moved 1 warrior from Mouse 5 to Fox 6/);
+  await change(players, () => cats.button('End the March').tap());
+
   await cats.actions.getByRole('button', { name: /^March/ }).tap();
   // The places are on the map only, and all of it is in sight.
   await expect(cats.actions).toContainText('Tap a place with a violet edge on the map.');
