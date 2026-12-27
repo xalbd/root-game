@@ -66,8 +66,8 @@ export function CraftedBox({ seat, onCard }: { seat: SeatView; onCard: (card: Ca
       className="board-box flex min-h-0 min-w-0 flex-1 flex-col items-center px-0.5 pb-1"
     >
       <div className="flex w-full items-center justify-center gap-1 px-0.5">
-        <Heading part="crafted" className="text-sm leading-5">
-          Crafted{seat.play.length > ROOM && ` (${seat.play.length})`}
+        <Heading part="crafted" className="text-sm leading-5 whitespace-nowrap">
+          Crafted{seat.play.length > ROOM && ` ${seat.play.length}`}
         </Heading>
         {hasCards && items.length > 0 && <ul className="flex min-w-0">{icons}</ul>}
       </div>

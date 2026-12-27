@@ -46,7 +46,7 @@ export const vagabond: FactionUi = {
     craft: 'Craft a card',
     repair: 'Repair an item',
     steal: 'Steal',
-    dayLabor: 'Day Labor',
+    dayLabor: 'Use Day Labor',
     hideout: 'Use Hideout',
     instigate: 'Instigate',
     scorch: 'Use Scorched Earth',
@@ -57,7 +57,7 @@ export const vagabond: FactionUi = {
     coerce: 'Coerce',
     // They use theirs in battle.
     arbiter: 'Protector',
-    'use:faction': 'Swift Strike',
+    'use:faction': 'Use Swift Strike',
     slip: 'Slip',
     takeItem: 'Take an item',
     placePawn: 'Start',

@@ -13,8 +13,9 @@ import {
   stageOf,
   type Thing,
   takenFrom,
+  thingOf,
 } from './choose.ts';
-import { asksWhichWarriors, hasArmyFor } from './drop.ts';
+import { asksWhichWarriors, hasPieceFor } from './drop.ts';
 import { isMine } from './hirelings.ts';
 import { join, type Names } from './names.ts';
 import {
@@ -149,14 +150,17 @@ export function whereToClick(d: Decision, view: PlayerView, names: Names): strin
   }
   if (only && theirs[0] && theirs.every((s) => s === theirs[0]))
     return `Click what you want on ${names.seat(theirs[0].seat)}'s board.`;
-  // Warriors who can do it have the edge as well.
+  const { legal } = marksFor(d, emptyDraft);
+  // Pieces that can do it have the edge as well, and so do places.
+  const isOnMapToo = (some: Option[]) =>
+    hasPieceFor(d, some) || some.some((o) => [o.from, o.to].some((p) => p && legal.has(thingOf(p))));
   const onBoardOrMap = (some: Option[]) =>
-    hasArmyFor(d, some) ? ANYTHING : 'one with a violet edge on your board';
+    isOnMapToo(some) ? ANYTHING : 'one with a violet edge on your board';
   const own = view.seats.find((s) => s.seat === view.you);
   if (only && options.every((o) => o.label === only.label) && onOwnBoard(view).includes(only.action))
     return clickOnBoard(only.label);
   const [card, ...others] = new Set(options.map((o) => usedCard(o.action)));
-  const isOnMap = [...marksFor(d, emptyDraft).legal].some((thing) => clearingOfThing(thing));
+  const isOnMap = [...legal].some((thing) => clearingOfThing(thing));
   const who = asksWhichWarriors(d, stageOf(d, emptyDraft)) ? whoWithEdge(options, names) : null;
   if (card && others.length === 0)
     return `To use ${findCard(card)?.name}, click ${who ?? (isOnMap ? 'a clearing with a violet edge' : 'it under Crafted on your board')}.`;
@@ -183,7 +187,7 @@ export function whereToClick(d: Decision, view: PlayerView, names: Names): strin
       options,
       view,
       names,
-      isOneThing && !isFromHand && !hasArmyFor(d, options) ? ON_BOARD : elsewhere,
+      isOneThing && !isFromHand && !isOnMapToo(options) ? ON_BOARD : elsewhere,
     );
   }
   const from = [...new Set(options.map((o) => o.from?.at === 'clearing' && o.from.clearing))];
@@ -210,10 +214,16 @@ export function whereToClick(d: Decision, view: PlayerView, names: Names): strin
   const place = (o: Option) =>
     placeOf(o, view, names, isOnMap || options.every((x) => x.action === only?.action));
   const places = [...new Set(options.map(place))];
+  // The edge is on the pieces that can do it, and not on the clearing they are in.
+  const isUnlit = (where: string) => !isOnMap && PLACE.test(where);
+  const isArmy = ({ subject: s, from: f }: Option) =>
+    f?.at === 'clearing' && (s?.type === 'warrior' || (s?.type === 'piece' && s.kind === 'warrior'));
+  const onPieces = (some: Option[], where: string) =>
+    !hasPieceFor(d, some) ? where : some.every(isArmy) ? whoWithEdge(some, names) : ANYTHING;
   // "To place Loyalists, click a clearing with a violet edge. To gain a Loyalist, click ..."
   const each = [...Map.groupBy(options, (o) => o.action).values()].map((same) => {
     const [where = '', another] = new Set(same.map(place));
-    const at = where === ON_BOARD ? onBoardOrMap(same) : where;
+    const at = where === ON_BOARD ? onBoardOrMap(same) : isUnlit(where) ? onPieces(same, where) : where;
     return another ? '' : clickTo(same, view, names, at);
   });
   if (each.length === 2 && places.length === 2 && each.every((text) => text.startsWith('To ')))
@@ -221,10 +231,12 @@ export function whereToClick(d: Decision, view: PlayerView, names: Names): strin
   if (places.length === 2 && places.every((p) => PLACE.test(p)))
     return clickTo(options, view, names, 'a clearing or forest with a violet edge');
   if (places.length === 0) return null;
+  const isElsewhere = (p: string) => p.endsWith(' on your board') || isUnlit(p);
+  if (places.some(isElsewhere) && hasPieceFor(d, options)) return clickTo(options, view, names, ANYTHING);
   // The same can be begun at a piece on the map.
   const isBoth =
     places[0] === ON_BOARD &&
-    (hasArmyFor(d, options) || options.some((o) => isAskedOnMap(o) || isPieceOnMap(o)));
+    (isOnMapToo(options) || options.some((o) => isAskedOnMap(o) || isPieceOnMap(o)));
   if (places.length > 2 || (isBoth && places.length === 1 && new Set(options.map((o) => o.action)).size > 1))
     return `Click ${ANYTHING}.`;
   if (places.length === 1 && places[0] === ON_BOARD && new Set(options.map((o) => o.action)).size === 1)

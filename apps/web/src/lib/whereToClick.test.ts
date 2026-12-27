@@ -144,6 +144,33 @@ test('warriors who can battle have the edge too, so not only the board is pointe
   expect(where(score, draw)).toBe('Click what has a violet edge on your board.');
 });
 
+test('the edge is on the warriors who can go, also when a card could be taken instead', () => {
+  const game = realGame();
+  const d = decisionOf(game);
+  const view = viewFor(game.state, d.seat);
+  const [card = ''] = view.hand;
+  const moves = d.options.filter((o) => o.action === 'move');
+  const take = { id: 't', action: 'activateDominance', label: 'Activate', subject: { type: 'card', card } };
+  const asks = { ...d, kind: 'eyrie.decree', options: [...moves, take as Option], unavailable: [] };
+  expect(whereToClick(asks, { ...view, decisions: [asks] }, namesFor(game))).toMatch(
+    /^To march, click warriors with a violet edge\. To .*, click a card with a violet edge in your hand\.$/,
+  );
+});
+
+test('a warlord on the map is not looked for on the board', () => {
+  const game = realGame();
+  const d = decisionOf(game);
+  const view = viewFor(game.state, d.seat);
+  const at = (clearing: string) => ({ at: 'clearing' as const, clearing });
+  const subject = { type: 'piece', seat: d.seat, kind: 'warrior', name: 'warlord' };
+  const move = { id: 'm', action: 'advance', label: 'Move', subject, from: at('c1'), to: at('c2') };
+  const battle = { id: 'b', action: 'battle', label: 'Battle', target: 1, to: at('c1') };
+  const asks = { ...d, kind: 'x.advance', options: [move, battle] as Option[], unavailable: [] };
+  expect(whereToClick(asks, { ...view, decisions: [asks] }, namesFor(game))).toBe(
+    'Click anything with a violet edge.',
+  );
+});
+
 test('banished warriors are somebody else’s, who are sent away (Law 17.6.1.1)', () => {
   const game = realGame();
   const options = ['c5', 'c9'].map((clearing) => ({

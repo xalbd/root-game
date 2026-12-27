@@ -40,7 +40,7 @@ export const diaspora: FactionUi = {
     'diaspora.negotiate': 'choosing a card to give for peace',
   },
   actions: {
-    start: 'Start here',
+    start: 'Start',
     rally: 'Rally',
     reconcile: 'Reconcile',
     move: 'Move',

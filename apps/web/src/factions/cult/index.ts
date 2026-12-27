@@ -43,7 +43,7 @@ export const cult: FactionUi = {
     ritual: 'Score a garden track',
     sacrifice: 'Sacrifice for an acolyte',
     craft: 'Craft a card',
-    corner: 'Start here',
+    corner: 'Start',
     spread: 'Place a warrior',
     outcast: 'Choose the Outcast',
   },

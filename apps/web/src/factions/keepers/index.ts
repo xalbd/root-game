@@ -70,7 +70,7 @@ export const keepers: FactionUi = {
     recover: 'Recover',
     addToRetinue: 'Add a card to your Retinue',
     shiftRetinue: 'Shift a card in your Retinue',
-    corner: 'Start here',
+    corner: 'Start',
     carry: 'Carry relics along',
     placeRelic: 'Place the relic',
   },
