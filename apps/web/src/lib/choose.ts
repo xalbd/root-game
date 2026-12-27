@@ -438,6 +438,13 @@ export function perform(
     if (all.card === undefined && losesUnnamedCard(o)) return false;
     return FACETS.every((f) => f === 'action' || f === 'id' || all[f] !== undefined || !varies(alike, f));
   };
+  /** A second click on what was just chosen takes it back. */
+  const isJustChosen = (thing: Thing): boolean => {
+    const last = draft.steps.at(-1);
+    if (last?.id === undefined) return last !== undefined && Object.values(last).includes(thing);
+    return d.options.some((o) => o.id === last.id && mentions(o, thing));
+  };
+  const takeBack = () => perform(d, { ...draft, look: null, amount: null }, { type: 'back' }, warning);
 
   switch (g.type) {
     case 'cancel':
@@ -469,7 +476,7 @@ export function perform(
       const { thing } = g;
       if (stage.at === 'spread') {
         const entry = stage.spread.find((s) => s.thing === thing);
-        if (!entry) return { draft };
+        if (!entry) return isJustChosen(thing) ? takeBack() : { draft };
         if (isExchange(stage, entry)) return { draft: { ...draft, spread: { [entry.key]: 1 } } };
         const full = entry.value >= entry.max || stage.left === 0;
         if (!canPress(stage, entry)) return { draft };
@@ -488,13 +495,11 @@ export function perform(
           if (choicesAt(d, thing).length > 0)
             return perform(d, { ...emptyDraft, decisionId: d.id }, g, warning);
         }
-        // A second click on what was just chosen takes it back.
-        const last = draft.steps.at(-1);
-        if (last && Object.values(last).includes(thing))
-          return perform(d, { ...draft, look: null }, { type: 'back' }, warning);
+        if (isJustChosen(thing)) return takeBack();
         if (draft.steps.length > 0) return { draft: { ...draft, wrong: thing } };
       }
       // One question at a time: this one is only waiting for a yes or a number.
+      if ((stage.at === 'confirm' || stage.at === 'amount') && isJustChosen(thing)) return takeBack();
       if (stage.at === 'confirm' || stage.at === 'amount')
         return clearingOfThing(thing) ? { draft: { ...draft, wrong: thing } } : { draft };
       if (before.decisionId === d.id && before.look === thing) return { draft: emptyDraft };

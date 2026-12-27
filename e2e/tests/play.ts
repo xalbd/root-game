@@ -310,7 +310,7 @@ const TASTE: [RegExp, number][] = [
   [/^Mobilize/, 7],
   [/^Recruit/, 7],
   [/^Aid$/, 7],
-  [/^(Steal|Day Labor|Repair)/, 7],
+  [/^(Steal|(Use )?Day Labor|Repair)/, 7],
   [/^Battle/, 8],
   [/^(Trade post|Buy Mercenaries|Buy Riverboats)/, 4],
   [/^(Go on|Do something else)$/, 20],

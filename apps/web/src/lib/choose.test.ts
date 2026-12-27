@@ -351,6 +351,23 @@ describe('when there is only one thing to do', () => {
     expect(clicked.chosen).toBeUndefined();
     expect(play(d, card('anvil-fox-1'), confirm).chosen).toBeDefined();
   });
+  test('a second click on it takes it back', () => {
+    const d = ask([give, showing]);
+    const again = play(d, card('anvil-fox-1'), card('anvil-fox-1'));
+    expect(again.chosen).toBeUndefined();
+    expect(again.stage).not.toMatchObject({ at: 'confirm' });
+    const build = ask([
+      { action: 'build', to: place('c7'), causesTurmoil: true },
+      { action: 'build', to: place('c8') },
+    ]);
+    const built = (...clicks: Gesture[]) => {
+      let draft: Draft = emptyDraft;
+      for (const g of clicks) ({ draft } = perform(build, draft, g));
+      return stageOf(build, draft).at;
+    };
+    expect(built(at('c7'))).toBe('confirm');
+    expect(built(at('c7'), at('c7'))).toBe('choose');
+  });
   test('its place is lit', () => {
     const d = ask([{ action: 'recruit', to: place('c4') }]);
     expect(marksFor(d, emptyDraft).legal).toEqual(things('c4'));
