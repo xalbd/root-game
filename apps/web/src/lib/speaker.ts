@@ -34,6 +34,8 @@ function start() {
 const AT_ONCE = 2;
 
 async function load(into: AudioContext) {
+  // First whatever the click itself sends, such as joining a room.
+  await new Promise((resolve) => setTimeout(resolve));
   const names = Object.values(RECORDINGS).flat();
   const loadRest = async () => {
     for (let name = names.shift(); name; name = names.shift()) {
@@ -51,10 +53,7 @@ async function load(into: AudioContext) {
 /** Returns how to stop. */
 export function listenForFirstClick(): () => void {
   const onInput = () => {
-    if (!useSound.getState().on) return;
-    // Setting up takes a while, during which Firefox can lose the click itself. It still counts as clicked after that.
-    if (context) start();
-    else setTimeout(start);
+    if (useSound.getState().on) start();
   };
   const events = ['pointerup', 'click', 'keydown'];
   // Before anything on the page can keep it from getting here.

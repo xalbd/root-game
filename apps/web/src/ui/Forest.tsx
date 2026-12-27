@@ -18,7 +18,7 @@ import {
 import { Camps, campText } from './Camps.tsx';
 import { grouped } from './Clearing.tsx';
 import type { CampRoom } from './campRoom.ts';
-import { MovablePawn, MovableToken, Stack, StackCount } from './Movable.tsx';
+import { MovablePawn, MovableToken, TokenCount } from './Movable.tsx';
 import { PieceShape } from './PieceIcon.tsx';
 import { useDrop } from './useDrag.ts';
 
@@ -59,10 +59,9 @@ export function Forest({ id, at, ground, clearance, view, room, pawnsAt, names, 
       return (
         <g key={`${seat} ${name}`} {...about(token)} transform={`translate(${spots[i]?.x} ${spots[i]?.y})`}>
           <MovableToken thing={token} at={thing} size={TOKEN}>
-            <Stack count={count}>{piece}</Stack>
             {piece}
           </MovableToken>
-          <StackCount n={count} />
+          <TokenCount n={count} />
         </g>
       );
     }),
