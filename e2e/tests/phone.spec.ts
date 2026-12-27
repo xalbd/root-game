@@ -159,10 +159,13 @@ test('on a phone a finger drags warriors, and moves an enlarged map', async ({ m
   };
   const warrior = page.locator('[data-grab^="warrior:"][data-from="clearing:c5"]');
   await change(players, async () => drag(await middle(warrior), await middle(cats.clearing('Fox 6'))));
+  // A tap soon after a quick drag counts, too.
+  await change(players, () => cats.button('End the March').tap());
   await expect(birds.log).toContainText(/Ann moved 1 warrior from Mouse 5 to Fox 6/);
-  await untilActing(cats, players);
 
-  await page.getByRole('button', { name: 'Enlarge the map' }).tap();
+  const enlarge = page.getByRole('button', { name: 'Enlarge the map' });
+  await enlarge.tap();
+  await expect(enlarge).toHaveAttribute('aria-pressed', 'true');
   const before = await middle(cats.map);
   const choices = cats.choices;
   const free = await page.evaluate((): Point => {
@@ -171,21 +174,6 @@ test('on a phone a finger drags warriors, and moves an enlarged map', async ({ m
       for (let x = map.left + 90; x < map.right - 90; x += 10)
         if (!document.elementFromPoint(x, y)?.closest('[data-grab]')) return [x, y];
     throw new Error('pieces everywhere');
-  });
-  // What happened to the finger, if the map doesn't follow it.
-  await page.evaluate(() => {
-    const told: string[] = [];
-    Object.assign(window, { told });
-    for (const type of ['touchstart', 'touchmove', 'touchend', 'touchcancel', 'pointercancel', 'scroll'])
-      document.addEventListener(
-        type,
-        (e) => {
-          const frame = document.querySelector('[data-map] > div');
-          const on = e.target instanceof Element ? e.target.outerHTML.slice(0, 80) : 'the page';
-          told.push(`${type} ${frame?.scrollLeft} of ${frame?.scrollWidth} on ${on}`);
-        },
-        true,
-      );
   });
   // What is under the finger may be drawn anew meanwhile, as when somebody builds there.
   await drag(free, [free[0] + 50, free[1] + 30], () =>
@@ -198,8 +186,7 @@ test('on a phone a finger drags warriors, and moves an enlarged map', async ({ m
     }, free),
   );
   const after = await middle(cats.map);
-  const told = await page.evaluate(() => (window as unknown as { told: string[] }).told.join('\n'));
-  expect(after[0] - before[0], `from ${free}\n${told}`).toBeCloseTo(50, 0);
+  expect(after[0] - before[0]).toBeCloseTo(50, 0);
   expect(after[1] - before[1]).toBeCloseTo(30, 0);
   expect(cats.choices).toBe(choices);
 });
