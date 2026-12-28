@@ -128,7 +128,7 @@ const LOOKS: Record<HirelingId, Look> = {
   },
   exile: {
     color: 'umber',
-    figure: wood.outlineOf(wood.BEAR, '#6e4630'),
+    figure: wood.outlineOf(wood.BEAR, '#2b2724'),
     wooden: wood.BEAR,
     more: {
       strength: ({ items }) => count(items.length, 'item'),

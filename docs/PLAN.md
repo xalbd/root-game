@@ -97,7 +97,7 @@ and from Leder's pictures in "Learning to Play", and where each clearing lies is
 
 **Cards use the official text.** Where Leder Games has published artwork in its two repositories, we use it: cards, quests,
 leaders, Vagabond characters, items and faction figures ([details](../apps/web/public/art/README.md)). The animals along the
-top of the faction boards are from the headings of their booklet "Learning to Play". The back of the cards is from Leder's photo of the Marquise's board. The faces of buildings and tokens are from their printable boards and rulebooks, or from other fans' copies of the printed art where those are too small (`public/art/pieces`). The map, wooden warriors and suit icons are our own drawings. The artwork has no open licence, so
+top of the faction boards are from the headings of their booklet "Learning to Play". The back of the cards is from Leder's photo of the Marquise's board. The faces of buildings and tokens are from their printable boards and rulebooks, or from other fans' copies of the printed art where those are too small (`public/art/pieces`). The wooden warriors and pawns are traced from pictures of the real ones (sources in `public/art/README.md`). The map and suit icons are our own drawings. The artwork has no open licence, so
 the game stays private, unofficial, free and out of search engines, credits it, and drops it if Leder Games asks.
 
 ### Our rulings
@@ -216,7 +216,7 @@ Where the Law leaves room, this is what the app does. Change one if you play it 
 | Highway Bandits | An army that passes one loses one of the pieces that moved, chosen by whoever moved it. Other pawns lose nothing, because they can't be removed. The Ferry goes along no path |
 | Exile | Hits exhaust its items, and once none is ready they remove them. It battles from its forest, and nobody can battle it there. The items are ready again as soon as its controller stops |
 | Brigand | An item from a ruin scores nothing. The Lord of the Hundreds puts it into the Hoard (14.2.4), whose items can't be exhausted for a card |
-| Exile, pieces | Leder has published no picture of the pawn or the Clubs, so both are drawn after the card |
+| Exile, Clubs | Leder has published no picture of them, so they are drawn after the card |
 | Warm Sun Prophets | The controller chooses for the player who is forced, but that player battles: they score and may be ambushed |
 | Elder Treetop | Buildings fill its slot last. An enemy who removes one of several like buildings takes the one in the Treetop. One extra point for it, to whoever scores for the removal |
 | Black Market | The three cards have fixed places. Whoever left a card there still sees it, nobody else does, and the log doesn't name it. Once per turn, in any phase of one's own turn |
@@ -235,7 +235,7 @@ Where the Law leaves room, this is what the app does. Change one if you play it 
 | Knaves, prisoners (18.2.6) | A warrior who may not leave the clearing, as in a snare, can't be taken, and the warlord never is. The Knaves still take one if their Captain fell to an ambush in that battle |
 | Knaves, Skirmish and the Ronin's Assault | Only toward a clearing with an enemy to battle |
 | Knaves, Filch (18.5.1.3) | Takes an item only from an enemy in the Captain's clearing, as the Law says. The Learn to Play booklet also allows forests |
-| Knaves, wooden pieces | Nine of the twelve Captains use the Vagabond's grey pieces in the box. Ours are all black |
+| Knaves, wooden pieces | Nine of the twelve Captains borrow the Vagabond's pawns, most of them of other wood. Ours have the same shapes and faces, but are all black, so that everyone sees whose they are |
 | Council, returning Loyalists (17.2.1) | Only offered in Birdsong, once no other warrior is left to recruit |
 | Better Burrow Bank | You draw first, then choose which enemy draws |
 | Brutal Tactics | The defender scores before the hits land, and can win by it |

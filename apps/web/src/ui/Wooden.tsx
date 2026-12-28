@@ -1,4 +1,5 @@
-import type { FactionId } from '@root/engine';
+import type { FactionId, PlayerView } from '@root/engine';
+import { createContext, useContext } from 'react';
 import { factionUi } from '../factions/index.ts';
 import type { Wooden } from '../factions/types.ts';
 import { FigureShape } from './PlayerMark.tsx';
@@ -12,15 +13,21 @@ const FRONT = DEPTH.at(-1);
 
 /** An ordinary warrior is one without a name. */
 const isNamed = (name: string | undefined): name is string => name !== undefined && name !== 'warrior';
-/** One with a name is a piece of its own, or an ordinary one with a flag. */
-function carved(
-  faction: FactionId,
-  name: string | undefined,
-): { wooden?: Wooden | undefined; flag?: string } {
+/** Which piece the pawn of a faction is in this game, such as the Vagabond's character. */
+export const PawnNames = createContext<Partial<Record<FactionId, string>>>({});
+export const pawnNames = (view: PlayerView): Partial<Record<FactionId, string>> =>
+  Object.fromEntries(
+    view.seats.flatMap(({ faction, summary }) => {
+      const name = faction && factionUi(faction).pawn?.(summary);
+      return name ? [[faction, name]] : [];
+    }),
+  );
+
+function useCarved(faction: FactionId, name: string | undefined): Wooden | undefined {
+  const pawn = useContext(PawnNames)[faction];
   const { wooden, champions } = factionUi(faction);
-  const own = isNamed(name) ? champions?.[name] : undefined;
-  if (!own) return { wooden };
-  return 'flag' in own ? { wooden, flag: own.flag } : { wooden: own };
+  const own = isNamed(name) ? name : pawn;
+  return (own && champions?.[own]) || wooden;
 }
 
 /** A warrior or pawn as it stands on the table. For use within an SVG, around 0,0 with a radius of about 1. */
@@ -36,29 +43,21 @@ export function WoodenShape({
   isBehind?: boolean;
 }) {
   const { color } = factionUi(faction);
-  const { wooden, flag } = carved(faction, name);
+  const wooden = useCarved(faction, name);
   if (!wooden) return <FigureShape faction={faction} />;
-  const { body, lines, fills, print = INK } = wooden;
-  const wood = { d: body, fill: `var(--color-wooden-${color})`, stroke: INK, strokeWidth: 0.08 };
+  const { body, fills, print = INK, wood = `var(--color-wooden-${color})` } = wooden;
   return (
     <g strokeLinejoin="round" strokeLinecap="round">
       {isNamed(name) && <Rim {...{ faction, name }} color="#fff" width={0.16} />}
-      {flag && <path {...wood} d={flag} />}
       {DEPTH.map((at) => (
         <path key={at} transform={at} d={body} fill={INK} stroke={INK} strokeWidth={0.08} />
       ))}
       {/* Its top and side catch the light. */}
       {DEPTH.map((at) => (
-        <path
-          key={at}
-          transform={at}
-          d={body}
-          fill={`color-mix(in srgb, var(--color-wooden-${color}) 62%, #fff)`}
-        />
+        <path key={at} transform={at} d={body} fill={`color-mix(in srgb, ${wood} 62%, #fff)`} />
       ))}
       <g transform={FRONT}>
-        <path {...wood} />
-        {lines && !isBehind && <path d={lines} fill="none" stroke={print} strokeWidth={0.08} />}
+        <path d={body} fill={wood} stroke={INK} strokeWidth={0.08} />
         {!isBehind && <path d={fills} fill={print} fillRule="evenodd" />}
       </g>
     </g>
@@ -78,12 +77,11 @@ export function Rim({
   name?: string | undefined;
 }) {
   const { figure } = factionUi(faction);
-  const { wooden, flag } = carved(faction, name);
+  const wooden = useCarved(faction, name);
   const look = { stroke: color, fill: color, strokeWidth: 2 * width, strokeLinejoin: 'round' } as const;
   if (!wooden) return <path d={figure.path} {...look} />;
   return (
     <>
-      {flag && <path d={flag} {...look} />}
       {DEPTH.map((at) => (
         <path key={at} d={wooden.body} transform={at} {...look} />
       ))}
@@ -111,7 +109,7 @@ export function WoodenIcon({
 }) {
   return (
     <svg
-      viewBox={carved(faction, name).flag ? '-1.55 -2.15 3.4 3.4' : '-1.25 -1.2 2.5 2.5'}
+      viewBox={useCarved(faction, name)?.isTall ? '-1.55 -2.15 3.4 3.4' : '-1.25 -1.2 2.5 2.5'}
       className={`shrink-0 ${className}`}
       aria-hidden="true"
     >

@@ -4,7 +4,7 @@ import type { FactionUi } from '../types.ts';
 import { HundredsBoard } from './Board.tsx';
 import { HundredsDetails } from './Details.tsx';
 import { explains, onMap, parts } from './explains.ts';
-import { FIGURE, FLAG, WOODEN } from './icons.ts';
+import { FIGURE, WARLORD, WOODEN } from './icons.ts';
 import { HundredsStrip } from './Strip.tsx';
 import { MOOD_WORDS, sentence } from './words.ts';
 
@@ -14,7 +14,7 @@ export const hundreds: FactionUi = {
   color: 'red',
   figure: FIGURE,
   wooden: WOODEN,
-  champions: { warlord: { flag: FLAG } },
+  champions: { warlord: WARLORD },
   hasBack: true,
   intro: {
     style:

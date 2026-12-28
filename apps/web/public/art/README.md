@@ -38,4 +38,14 @@ is about things for sale and doesn't mention apps.
 The faction figures come from [LederCards/rules](https://github.com/LederCards/rules), `public/inicon`. They are traced, so that
 they stay sharp at any size: `FIGURE` in `src/factions/<id>/icons.ts`.
 
+The wooden pieces are traced as well: `WOODEN` in `src/factions/<id>/icons.ts`, `src/factions/vagabond/pawns.ts` and
+`src/hirelings/pieces.ts`. Their pictures come from:
+
+- The [Vassal module of Root](https://vassalengine.org/library/projects/Root), 2.5.0: the warriors of the factions up to the
+  Marauder Expansion, the warlord, and most hirelings. Its rat looks the wrong way and is mirrored here.
+- The [Root wiki on Fandom](https://root.fandom.com): the nine older pawns of the Vagabond, the Flame Bearers and the Vault Keepers.
+- Learning to Play the Homeland Expansion, pages 12 to 15: the Skunks, Jailor, Gladiator and Cheat.
+- [Leder's shop](https://ledergames.com/collections/root): photos of the Council, the Diaspora and the hirelings of the
+  Homeland Hirelings Pack.
+
 Converted to WebP, otherwise unchanged. The strips in `boards` are cut to size, and the pictures ending in `-back` have their mirror image beside them, so that they repeat without a seam. `src/lib/art.test.ts` checks that nothing is missing.
