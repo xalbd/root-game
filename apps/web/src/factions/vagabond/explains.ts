@@ -5,38 +5,46 @@ import { SPECIAL, specialAction } from './words.ts';
 /** What the actions on the board do, for whoever points at one. */
 export const explains: Record<string, Explained> = {
   move: {
+    brief: 'Not into forests.',
     text: 'Exhaust boots to move to the next clearing. It takes one more if somebody hostile to you has warriors there.',
     law: '9.5.1',
   },
   battle: {
+    brief: 'At most 1 hit per undamaged sword.',
     text: 'Exhaust a sword to attack somebody in your clearing. You can’t roll more hits than you have undamaged swords.',
     law: '9.5.2',
   },
   explore: {
+    brief: 'Take an item from a ruin here: +1.',
     text: 'Exhaust a torch to take an item from the ruin in your clearing. It scores 1 point.',
     law: '9.5.3',
   },
   aid: {
+    brief: 'Give a matching card here. May take a crafted item.',
     text: 'Exhaust any item and give a card of your clearing’s suit to a player who has pieces there. You can take an item they crafted, and helping often enough improves how they see you, which scores points.',
     law: '9.5.4',
   },
   quest: {
+    brief: 'Complete a quest here, then replace it.',
     text: 'Exhaust the two items of a quest of your clearing’s suit. Then score points for your quests of that suit, or draw 2 cards.',
     law: '9.5.5',
   },
   strike: {
+    brief: 'Removes a piece here, warriors first.',
     text: 'Exhaust a crossbow to remove an enemy warrior from your clearing. If that player has none there, it removes one of their other pieces.',
     law: '9.5.6',
   },
-  repair: { text: 'Exhaust a hammer to repair a damaged item.', law: '9.5.7' },
+  repair: { brief: '1 damaged item.', text: 'Exhaust a hammer to repair a damaged item.', law: '9.5.7' },
   craft: {
+    brief: 'Hammers match your clearing.',
     text: 'Get what a card in your hand gives. Exhaust a hammer for each suit symbol on it, in a clearing of that suit.',
     law: '9.5.8',
   },
   ...Object.fromEntries(
     (Object.keys(CHARACTERS) as Character[]).map((id) => {
-      const { text, law, cost } = SPECIAL[id];
-      return [specialAction(id), { text: cost === 'torch' ? `Exhaust a torch. ${text}` : text, law }];
+      const { short, text, law, cost } = SPECIAL[id];
+      const brief = `${short}.`;
+      return [specialAction(id), { brief, text: cost === 'torch' ? `Exhaust a torch. ${text}` : text, law }];
     }),
   ),
 };
@@ -48,10 +56,12 @@ export const parts: Record<string, Explained> = {
     law: '4.1.3',
   },
   satchel: {
+    brief: 'Items you gain come face up.',
     text: 'The items you can use. Using one turns it face down, and some turn up again every Birdsong.',
     law: '9.2.5',
   },
   damaged: {
+    brief: 'Useless until repaired.',
     text: 'Every hit you take damages an item. It is of no use until you repair it with a hammer, or rest in a forest.',
     law: '9.2.7',
   },

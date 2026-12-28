@@ -6,10 +6,12 @@ import { BoardAction, MoveOn } from '../../ui/board/BoardAction.tsx';
 import { BoardPart } from '../../ui/board/BoardPart.tsx';
 import { BoardPiece } from '../../ui/board/BoardPiece.tsx';
 import { CraftedBox } from '../../ui/board/CraftedBox.tsx';
-import { DrawAndKeep } from '../../ui/board/DrawAndKeep.tsx';
+import { Ends } from '../../ui/board/DrawAndKeep.tsx';
 import { Heading } from '../../ui/board/Heading.tsx';
+import { PartText } from '../../ui/board/PartText.tsx';
 import { Phase } from '../../ui/board/Phase.tsx';
 import { Revealed, revealedBy } from '../../ui/board/Revealed.tsx';
+import { Step } from '../../ui/board/Step.tsx';
 import { spaceState, TrackSpace } from '../../ui/board/TrackSpace.tsx';
 import { useAction } from '../../ui/board/useAsked.ts';
 import { SuitIcon } from '../../ui/icons.tsx';
@@ -24,10 +26,14 @@ export function CultBoard({ seat, phase, willDraw, onCard }: PanelProps) {
   const { costs, draw } = seat.summary as CultSummary;
   const warriors = seat.supply.warrior ?? 0;
   return (
-    <div className="grid min-h-0 flex-1 grid-cols-[18rem_minmax(0,1fr)_7.75rem_6.5rem] @min-[60rem]:grid-cols-[22rem_minmax(0,1fr)_8.25rem_6.5rem] gap-1.5">
+    <div className="grid min-h-0 flex-1 grid-cols-[21rem_minmax(0,1fr)_9.5rem_5.75rem] @min-[66rem]:grid-cols-[30.5rem_minmax(0,1fr)_11.75rem_6.5rem] gap-1.5">
       <div className="grid grid-cols-[minmax(0,1fr)] content-between gap-1">
-        <Phase phase="birdsong" now={phase} aside="paid with acolytes">
-          <Row>
+        <Phase phase="birdsong" now={phase}>
+          <p className="board-brief w-full">
+            <Step order="1st" /> Set the Outcast. <Step order="2nd" /> Discard the Lost Souls.{' '}
+            <Step order="3rd" /> Conspire in Outcast clearings:
+          </p>
+          <div className="grid w-full grid-cols-[1fr_1.12fr] gap-x-1 gap-y-0.5">
             <BoardAction action="battle">
               Battle <Cost n={costs.crusade} />
             </BoardAction>
@@ -40,14 +46,14 @@ export function CultBoard({ seat, phase, willDraw, onCard }: PanelProps) {
             <BoardAction action="sanctify">
               Sanctify <Cost n={costs.sanctify} />
             </BoardAction>
-          </Row>
+          </div>
         </Phase>
         <Phase
           phase="daylight"
           now={phase}
-          aside={revealedBy(seat).length > 0 ? <Revealed seat={seat} /> : 'a card for each'}
+          aside={revealedBy(seat).length > 0 ? <Revealed seat={seat} /> : 'Reveal a card for each'}
         >
-          <Row>
+          <Pairs>
             <BoardAction action="build">Build</BoardAction>
             <BoardAction action="recruit">Recruit</BoardAction>
             <BoardAction action="ritual">Score</BoardAction>
@@ -55,19 +61,19 @@ export function CultBoard({ seat, phase, willDraw, onCard }: PanelProps) {
               <SuitIcon suit="bird" className="inline size-4 align-[-0.2em]" />
               <span className="sr-only"> Bird card:</span> Sacrifice
             </BoardAction>
-          </Row>
+          </Pairs>
         </Phase>
-        <Phase phase="evening" now={phase}>
-          <span className="flex w-full items-center gap-1.5">
-            <BoardAction action="craft">Craft</BoardAction>
-            <span className="flex-1">
-              Then <DrawAndKeep {...{ seat, draw, willDraw }} />
-            </span>
+        <Phase phase="evening" now={phase} isLow aside={<Ends step="3rd" {...{ seat, draw, willDraw }} />}>
+          <span className="board-brief flex-1">
+            <Step order="1st" /> Take back what you revealed.
+          </span>
+          <MoveOn idle="End turn" isTurn={phase !== null} />
+          <span className="flex w-full items-center">
+            <BoardAction action="craft" step="2nd" className="flex-1">
+              Craft
+            </BoardAction>
           </span>
         </Phase>
-        <div className="board-box flex p-1 empty:hidden *:flex-1 *:justify-center">
-          <MoveOn idle="End turn" isTurn={phase !== null} />
-        </div>
       </div>
       <GardenTracks seat={seat} />
       <div className="flex min-h-0 flex-col justify-between gap-1">
@@ -97,8 +103,8 @@ export function CultBoard({ seat, phase, willDraw, onCard }: PanelProps) {
   );
 }
 
-const Row = ({ children }: { children: ReactNode }) => (
-  <div className="tight-actions flex w-full *:flex-auto @min-[66rem]:gap-1">{children}</div>
+const Pairs = ({ children }: { children: ReactNode }) => (
+  <div className="grid w-full grid-cols-[1.12fr_1fr] gap-x-1 gap-y-0.5">{children}</div>
 );
 
 /** In acolytes. */
@@ -117,14 +123,14 @@ function GardenTracks({ seat }: { seat: SeatView }) {
     <div className="board-box relative isolate">
       <table
         aria-label="Gardens. Building one uncovers what a card of its suit scores."
-        className="absolute inset-0 h-full w-full table-fixed text-center"
+        className="absolute inset-0 h-full w-full table-fixed text-center [--grow:0.86]"
       >
         <tbody>
           {SUITS.map((suit, row) => (
             <tr key={suit}>
               <th
                 scope="row"
-                className="w-14 pl-1.5 text-left font-heading text-xs @min-[60rem]:w-18 @min-[60rem]:text-sm"
+                className="w-14 pl-1.5 text-left font-heading text-xs @min-[66rem]:w-18 @min-[66rem]:text-sm"
               >
                 {row === 0 ? (
                   <Heading part="gardens" as="span">
@@ -136,7 +142,7 @@ function GardenTracks({ seat }: { seat: SeatView }) {
               </th>
               {points.map((value, i) => (
                 // biome-ignore lint/suspicious/noArrayIndexKey: the spaces of the board
-                <td key={i} className="@min-[60rem]:[--grow:1.16]">
+                <td key={i}>
                   <TrackSpace
                     seat={seat}
                     points={value}
@@ -197,6 +203,7 @@ function Outcast({ seat }: { seat: SeatView }) {
           </li>
         ))}
       </ul>
+      <PartText part="outcast" className="mt-0.5" />
     </BoardPart>
   );
 }
@@ -206,15 +213,18 @@ function LostSouls({ seat }: { seat: SeatView }) {
   const cards = seat.piles.lostSouls?.cards ?? [];
   return (
     <BoardPart aria-label="Lost Souls" className="board-box px-1.5 pb-0.5 text-xs">
-      <Heading part="lostSouls" className="text-sm leading-5">
-        Lost Souls
-      </Heading>
-      <div className="flex items-center justify-between gap-1">
+      <div className="flex flex-wrap items-center justify-between gap-x-1">
+        <Heading part="lostSouls" className="text-sm leading-5">
+          Lost Souls
+        </Heading>
         {cards.length > 0 ? <SuitCounts cards={cards} /> : <span className="text-muted">None</span>}
       </div>
-      <dl>
-        <NextOutcast seat={seat} />
-      </dl>
+      <div className="flex items-center justify-between gap-1">
+        <PartText part="lostSouls" />
+        <dl>
+          <NextOutcast seat={seat} />
+        </dl>
+      </div>
     </BoardPart>
   );
 }
@@ -222,7 +232,10 @@ function LostSouls({ seat }: { seat: SeatView }) {
 function Acolytes({ seat }: { seat: SeatView }) {
   const shown = Math.min(seat.boxed, 6);
   return (
-    <BoardPart aria-label="Acolytes" className="board-box px-1.5 pb-0.5 text-xs">
+    <BoardPart
+      aria-label="Acolytes"
+      className="board-box flex items-center justify-between px-1.5 pb-0.5 text-xs"
+    >
       <Heading part="acolytes" className="text-sm leading-5">
         Acolytes <span className="font-sans font-bold">{seat.boxed}</span>
       </Heading>

@@ -3,6 +3,7 @@ import type { Explained } from '../types.ts';
 /** What the actions on the board do, for whoever points at one. */
 export const explains: Record<string, Explained> = {
   craft: {
+    brief: 'Using roosts.',
     text: 'Get what a card in your hand gives. Each roost works once a turn, for the suit of its clearing. Craft before you resolve the Decree.',
     law: '7.5.1',
   },
@@ -29,6 +30,11 @@ export const parts: Record<string, Explained> = {
   roosts: {
     text: 'Every Evening you score the number on the last space without a roost. Each roost on the map uncovers one more. A clearing holds only one.',
     law: '7.6.1',
+  },
+  turmoil: {
+    brief: 'If an order can’t be carried out.',
+    text: 'Every card in the Decree has to be carried out, in this order. If one can’t be, all of this happens at once.',
+    law: '7.7',
   },
 };
 

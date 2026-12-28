@@ -6,6 +6,7 @@ import type {
   VagabotEvent,
   VagabotSummary,
 } from '@root/engine';
+import { GARDENS_TRACK } from '@root/engine';
 import type { ComponentType } from 'react';
 import type { Rule } from '../../lib/basics.ts';
 import { count } from '../../lib/names.ts';
@@ -87,6 +88,7 @@ function bot(
     Details: BotDetails,
     ...(onMap[own.id] && { onMap: onMap[own.id] }),
     ...own,
+    abilities: (...about) => [...(own.abilities?.(...about) ?? []), dexterity],
     parts: { ...parts, ...own.parts },
     piles: { [ORDER]: 'order card', ...own.piles },
     intoPile: { [ORDER]: { did: 'revealed', end: ' as order card' }, ...own.intoPile },
@@ -98,7 +100,12 @@ const basics = (points: Said, turn: Said, tip: Said): Rule[] =>
   Object.entries({ 'Its points': points, 'Its turn': turn, 'Good to know': tip }).map(
     ([title, [text, law]]) => ({ title, text, law: `Rootbotics ${law}` }),
   );
-const surprises = { name: 'Hates surprises', text: "Ambush cards can't be played against it" };
+const surprises = { name: 'Hates Surprises', text: "Ambush cards can't be played against it." };
+/** Printed on every one of their boards (Rootbotics 2.8.1). */
+const dexterity = {
+  name: 'Poor Manual Dexterity',
+  text: 'It has no hand. If you would take a card from it, draw one instead. If you would give it a card, discard that card and it scores 1.',
+};
 
 export const clockwork: FactionUi[] = [
   bot(marquise, {
@@ -120,7 +127,10 @@ export const clockwork: FactionUi[] = [
       ],
       ["You can't play ambush cards against it. Tear down its longest row of buildings to slow it.", '2.8.2'],
     ),
-    abilities: () => [{ name: 'The Keep', text: 'Only it can place pieces there' }, surprises],
+    abilities: () => [
+      { name: 'The Keep', text: 'Only it can place pieces in the clearing with the keep.' },
+      surprises,
+    ],
     parts: {
       tracks: {
         text: 'Its order card picks the track that scores in the Evening: sawmills for fox, workshops for rabbit, recruiters for mouse, and the best one for a bird.',
@@ -145,7 +155,7 @@ export const clockwork: FactionUi[] = [
       ['If it has no room for a new roost, it falls into turmoil: it loses points and its Decree.', '5.7'],
     ),
     abilities: () => [
-      { name: 'Lords of the Forest', text: 'Rules a clearing when tied for most' },
+      { name: 'Lords of the Forest', text: 'Rules any clearing where it is tied for the most.' },
       surprises,
     ],
     piles: { fox: 'fox column', mouse: 'mouse column', rabbit: 'rabbit column', bird: 'bird column' },
@@ -154,6 +164,10 @@ export const clockwork: FactionUi[] = [
         ? `${seat} started their Decree with ${e.count === 1 ? 'a Loyal Vizier' : `${e.count} Loyal Viziers`}.`
         : null,
     parts: {
+      roosts: {
+        text: 'Every Evening it scores the points below its last roost on the map.',
+        law: 'Rootbotics 5.6',
+      },
       decree: {
         text: 'Every turn each column recruits, moves and battles once, in clearings of its suit. More cards mean more warriors.',
         law: 'Rootbotics 5.5.1',
@@ -183,18 +197,21 @@ export const clockwork: FactionUi[] = [
       ],
     ),
     abilities: () => [
-      { name: 'Automated Ambush', text: 'Deals an extra hit when its warriors defend' },
+      { name: 'Automated Ambush', text: 'Deals an extra hit when its warriors defend.' },
       {
         name: 'Automated Outrage',
-        text: 'Moving into sympathy or removing it costs a card, or gives a point',
+        text: 'Whoever moves warriors into sympathy or removes it discards a matching card, or else it scores 1.',
       },
     ],
     parts: {
       bases: {
+        brief: 'When one is removed, all sympathy in clearings of its suit goes too.',
         text: 'Each comes from a revolt and recruits a warrior every Evening.',
         law: 'Rootbotics 6.6.2',
       },
       sympathy: {
+        brief:
+          '1 token per clearing. 1 point less where an enemy has 3 or more warriors. With 5 or more on the map, the Alliance spreads less.',
         text: 'Each token scores when it is placed, and later ones score more.',
         law: 'Rootbotics 6.5.1',
       },
@@ -230,10 +247,16 @@ export const clockwork: FactionUi[] = [
     abilities(summary) {
       const { character } = summary as unknown as VagabotSummary;
       const who = charactersOf('clockwork-vagabot').find((x) => x.id === character);
-      const nimble = { name: 'Nimble', text: 'Moves no matter who rules' };
+      const nimble = { name: 'Nimble', text: 'Moves whoever rules.' };
+      const wanderer = { name: 'Lone Wanderer', text: 'The pawn is no warrior and can’t be removed.' };
       return who
-        ? [nimble, { name: who.name, text: SHORT[character] ?? SPECIALS[character] ?? who.text }]
-        : [nimble];
+        ? [
+            nimble,
+            wanderer,
+            { name: who.name, text: SHORT[character] ?? SPECIALS[character] ?? who.text },
+            surprises,
+          ]
+        : [nimble, wanderer, surprises];
     },
     sentence(event, { seat, clearing }) {
       const e = event as VagabotEvent;
@@ -264,7 +287,7 @@ export const clockwork: FactionUi[] = [
     },
     State: VagabotState,
     Small: VagabotStrip,
-    columns: 'grid-cols-[5.75rem_9.75rem_11rem_minmax(0,1fr)_6rem]',
+    columns: 'grid-cols-[5.5rem_9.5rem_14.5rem_minmax(0,1fr)_5.75rem]',
   }),
   bot(duchy, {
     id: 'clockwork-duchy',
@@ -284,7 +307,10 @@ export const clockwork: FactionUi[] = [
       ['Remove a building: the lowest minister it has swayed leaves.', '10.2.1'],
     ),
     abilities: () => [
-      { name: 'Cost of Errors', text: 'Loses its lowest minister when a building is removed' },
+      {
+        name: 'Cost of Errors',
+        text: 'When any of its buildings are removed, its lowest swayed minister leaves.',
+      },
       surprises,
     ],
     sentence: drillbits,
@@ -322,7 +348,8 @@ export const clockwork: FactionUi[] = [
       ],
     ),
     abilities: () => [
-      { name: 'Nimble, Embedded Agents', text: 'Moves whoever rules. 1 more hit defending at a hidden plot' },
+      { name: 'Nimble', text: 'Moves whoever rules.' },
+      { name: 'Embedded Agents', text: 'Deals an extra hit when it defends at a hidden plot.' },
       surprises,
     ],
     sentence: cogwheels,
@@ -357,9 +384,10 @@ export const clockwork: FactionUi[] = [
     ),
     abilities: () => [
       {
-        name: 'Pilgrims, Robot Revenge',
-        text: 'Rules where it has a garden. A lost warrior becomes an acolyte',
+        name: 'Pilgrims',
+        text: 'Rules wherever it has a garden.',
       },
+      { name: 'Robot Revenge', text: 'Whenever it loses warriors, one of them becomes an acolyte.' },
       surprises,
     ],
     piles: { lostSouls: 'Lost Souls', revealed: 'revealed cards' },
@@ -382,6 +410,7 @@ export const clockwork: FactionUi[] = [
         law: 'Rootbotics 8.4.2',
       },
       gardens: {
+        brief: `1 to 5 of a suit score ${GARDENS_TRACK.points.join(', ')}.`,
         text: 'Every Evening it scores its gardens of the suit that is the order, or its shortest track for a bird.',
         law: 'Rootbotics 8.6.1',
       },
@@ -420,7 +449,13 @@ export const clockwork: FactionUi[] = [
         '9.2.4',
       ],
     ),
-    abilities: () => [{ name: 'For sale', text: 'You can buy from its Market, and services' }, surprises],
+    abilities: () => [
+      {
+        name: 'For Sale',
+        text: 'At the start of your Birdsong, you may buy 1 service, and 1 more for each clearing with a trade post and pieces of yours.',
+      },
+      surprises,
+    ],
     piles: { market: 'Market' },
     intoPile: { market: { did: 'added', end: ' to the Market' } },
     sentence: robots,
@@ -431,6 +466,8 @@ export const clockwork: FactionUi[] = [
         law: 'Rootbotics 9.2.1',
       },
       services: {
+        brief:
+          'One, and one more for each clearing with a trade post and your pieces. Costs 2 warriors, 3 from 10 points, 4 from 20.',
         text: 'Bought at the start of your turn: one, and one more for each trade post where you have pieces. A service costs 2 warriors, 3 from 10 points on and 4 from 20 points on.',
         law: 'Rootbotics 9.2.3',
       },
@@ -439,6 +476,7 @@ export const clockwork: FactionUi[] = [
         law: 'Rootbotics 9.6.1',
       },
       posts: {
+        brief: 'Remove one to get back half of what you paid.',
         text: 'A removed trade post comes back to its board, and half of what the remover has paid goes back to them.',
         law: 'Rootbotics 9.2.2',
       },

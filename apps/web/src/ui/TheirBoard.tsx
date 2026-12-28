@@ -21,7 +21,7 @@ export function TheirBoard({
     <LookingOnly value={true}>
       <section
         aria-label={`${name}'s board`}
-        className={`@container faction-board flex w-[52rem] flex-col gap-1.5 rounded-lg p-2 pt-0.5 ${isInFront ? 'min-h-0 shrink-0 max-lg:h-61.5' : 'their-board z-20 h-61.5 self-end justify-self-center shadow-2xl ring-3 ring-panel [grid-area:map]'}`}
+        className={`@container faction-board flex w-[52rem] flex-col gap-1.5 rounded-lg p-2 pt-0.5 ${isInFront ? 'min-h-0 shrink-0 max-lg:h-94' : 'their-board z-20 h-82 self-end justify-self-center shadow-2xl ring-3 ring-panel [grid-area:map]'}`}
         style={boardColor(seat)}
       >
         <FactionBoard

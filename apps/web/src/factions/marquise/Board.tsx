@@ -28,14 +28,14 @@ export function MarquiseBoard({ seat, phase, willDraw, onCard }: PanelProps) {
   const own = { seat: seat.seat, faction: seat.faction };
   const isMarching = useAsked().decision?.kind === 'marquise.march';
   return (
-    <div className="grid min-h-0 flex-1 grid-cols-[18rem_minmax(0,1fr)_7.75rem] gap-1.5">
+    <div className="grid min-h-0 flex-1 grid-cols-[22rem_minmax(0,1fr)_7.25rem] @min-[66rem]:grid-cols-[30rem_minmax(0,1fr)_7.75rem] gap-1.5">
       <div className="grid content-between gap-1">
-        <Phase phase="birdsong" now={phase}>
+        <Phase phase="birdsong" now={phase} isLow>
           <span className="flex-1">Place 1 wood at each sawmill</span>
           <MoveOn isTurn={phase === 'birdsong'} />
         </Phase>
         <Phase phase="daylight" now={phase} aside={turn && <ActionsLeft n={turn.actionsLeft} />}>
-          <div className="grid w-full grid-cols-[auto_auto_auto] gap-1">
+          <div className="grid w-full grid-cols-[1fr_1fr_1.15fr] gap-x-1 gap-y-0.5">
             <BoardAction action="craft" step="1st">
               Craft
             </BoardAction>
@@ -60,7 +60,7 @@ export function MarquiseBoard({ seat, phase, willDraw, onCard }: PanelProps) {
             )}
           </div>
         </Phase>
-        <Phase phase="evening" now={phase}>
+        <Phase phase="evening" now={phase} isLow>
           <span className="flex-1">
             <span className="inline-block first-letter:uppercase">
               <DrawAndKeep {...{ seat, draw, willDraw }} />
@@ -146,7 +146,7 @@ function BuildingTracks({ seat }: Pick<PanelProps, 'seat'>) {
               </th>
               {MARQUISE_TRACKS.points[name].map((points, i) => (
                 // biome-ignore lint/suspicious/noArrayIndexKey: the columns of the board
-                <td key={i} className="@min-[60rem]:[--grow:1.16]">
+                <td key={i}>
                   <TrackSpace
                     {...{ seat, points }}
                     piece={{ kind: 'building', name }}

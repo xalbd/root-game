@@ -60,8 +60,11 @@ export const marquise: FactionUi = {
   abilities: (summary, settingUp) =>
     settingUp || (summary as MarquiseSummary).keep
       ? [
-          { name: 'The Keep', text: 'Only the Marquise can place pieces in its clearing' },
-          { name: 'Field Hospitals', text: 'Spend a matching card to save removed warriors' },
+          { name: 'The Keep', text: 'Only the Marquise can place pieces in the clearing with the keep.' },
+          {
+            name: 'Field Hospitals',
+            text: 'When Marquise warriors are removed, they may spend a card matching the clearing to place those warriors in the clearing with the keep.',
+          },
         ]
       : [{ name: 'The keep is gone', text: "Field Hospitals can't be used any more" }],
   explains,

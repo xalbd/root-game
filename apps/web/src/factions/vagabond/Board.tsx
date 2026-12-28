@@ -21,10 +21,12 @@ import { BoardItem } from '../../ui/board/BoardItem.tsx';
 import { BoardPart } from '../../ui/board/BoardPart.tsx';
 import { DrawAndKeep } from '../../ui/board/DrawAndKeep.tsx';
 import { Heading } from '../../ui/board/Heading.tsx';
+import { PartText } from '../../ui/board/PartText.tsx';
 import { Phase } from '../../ui/board/Phase.tsx';
 import { PickCard } from '../../ui/board/PickCard.tsx';
 import { ScrollList } from '../../ui/board/ScrollList.tsx';
 import { SmallChoice } from '../../ui/board/SmallChoice.tsx';
+import { Step } from '../../ui/board/Step.tsx';
 import { useAction } from '../../ui/board/useAsked.ts';
 import { reads } from '../../ui/CardZoom.tsx';
 import { ItemIcon, SuitIcon } from '../../ui/icons.tsx';
@@ -112,13 +114,13 @@ export function VagabondBoard(props: PanelProps) {
   }
   return (
     <div
-      className={`grid min-h-0 flex-1 grid-cols-[6.5rem_17rem_minmax(0,1fr)_8.25rem] grid-rows-[auto_minmax(0,1fr)] gap-1.5 ${
+      className={`grid min-h-0 flex-1 grid-cols-[6.5rem_22rem_minmax(0,1fr)_7.5rem] grid-rows-[auto_minmax(0,1fr)] gap-1.5 ${
         crafted.length > 0
-          ? '@min-[60rem]:grid-cols-[9rem_17rem_minmax(0,1fr)_8rem_8.25rem]'
-          : '@min-[60rem]:grid-cols-[9rem_17rem_minmax(0,1fr)_8.25rem]'
+          ? '@min-[66rem]:grid-cols-[6.5rem_28rem_minmax(0,1fr)_8rem]'
+          : '@min-[66rem]:grid-cols-[9.5rem_28rem_minmax(0,1fr)_8rem]'
       }`}
     >
-      <div className="col-start-1 row-start-1 @min-[60rem]:row-end-3">
+      <div className={`col-start-1 row-start-1 ${crafted.length > 0 ? '' : '@min-[66rem]:row-end-3'}`}>
         {character && (
           <img
             src={cardArt(character)}
@@ -134,15 +136,15 @@ export function VagabondBoard(props: PanelProps) {
         <Relationships {...props} />
       </div>
       {crafted.length > 0 && (
-        // Below the character, or beside the items where the character takes the whole height.
+        // Below the character, which then is smaller.
         <BoardPart
           aria-label="Crafted"
-          className="board-box col-start-1 row-start-2 row-end-2 flex min-h-0 flex-col items-center px-0.5 pb-1 @min-[60rem]:col-start-4 @min-[60rem]:row-start-1 @min-[60rem]:row-end-3"
+          className="board-box col-start-1 row-start-2 row-end-2 flex min-h-0 flex-col items-center px-0.5 pb-1"
         >
           <Heading part="crafted" className="text-sm leading-5">
             Crafted{crafted.length > 4 && ` ${crafted.length}`}
           </Heading>
-          <ScrollList className="relative flex w-full flex-1 flex-col gap-1 p-1">
+          <ScrollList className="relative flex w-full flex-1 flex-col gap-px p-0.5">
             {crafted.map((card) => (
               <li key={card} className="flex max-h-7.5 min-h-4.75 flex-1">
                 <PlayedCard
@@ -170,12 +172,15 @@ function Phases({ seat, phase, willDraw }: PanelProps) {
   const teas = onTracks(seat.items).tea.length;
   return (
     <div className="col-start-2 row-span-full flex min-h-0 flex-col justify-between">
-      <Phase phase="birdsong" now={phase}>
-        <span className="flex-1">Turn {BASE_REFRESH + REFRESH_PER_TEA * teas} items face up, then slip</span>
+      <Phase phase="birdsong" now={phase} isLow>
+        <span className="flex-1 leading-3.5">
+          <Step order="1st" /> Turn {BASE_REFRESH + REFRESH_PER_TEA * teas} items face up (3, and 2 per tea).{' '}
+          <Step order="2nd" /> Slip: may move for free, also into a forest.
+        </span>
         <MoveOn isTurn={phase === 'birdsong'} />
       </Phase>
       <Phase phase="daylight" now={phase}>
-        <div className="tight-actions grid w-full grid-cols-[1fr_1fr_1.25fr] gap-0.5">
+        <div className="tight-actions grid w-full grid-cols-[1.1fr_1fr_1fr] gap-0.5">
           <Act action="move" item="boot">
             Move
           </Act>
@@ -185,20 +190,22 @@ function Phases({ seat, phase, willDraw }: PanelProps) {
           <Act action="explore" item="torch">
             Explore
           </Act>
-          <Act action="strike" item="crossbow">
-            Strike
-          </Act>
           <Act action="aid" any="any">
             Aid
           </Act>
           <Act action="quest" any="2">
             Quest
           </Act>
-          <Act action="craft" item="hammer">
-            Craft
+          <Act action="strike" item="crossbow">
+            Strike
           </Act>
+        </div>
+        <div className="tight-actions grid w-full grid-cols-[0.8fr_1fr_1.5fr] gap-0.5">
           <Act action="repair" item="hammer">
             Repair
+          </Act>
+          <Act action="craft" item="hammer">
+            Craft
           </Act>
           {character && (
             <Act action={specialAction(character)} {...costOf(SPECIAL[character].cost)}>
@@ -207,8 +214,9 @@ function Phases({ seat, phase, willDraw }: PanelProps) {
           )}
         </div>
       </Phase>
-      <Phase phase="evening" now={phase}>
-        <span className="flex-1 leading-tight">
+      <Phase phase="evening" now={phase} isLow>
+        <span className="flex-1 leading-3.5">
+          <Step order="1st" /> In a forest, repair all. <Step order="2nd" />{' '}
           <span className="inline-block first-letter:uppercase">
             <DrawAndKeep {...{ seat, draw, itemLimit, willDraw }} />
           </span>
@@ -260,9 +268,9 @@ function Act({
 
 const TRACK_SPACES = 3;
 const TRACKS = [
-  { item: 'tea', title: 'Refresh', does: 'Each turns 2 more items face up in Birdsong' },
-  { item: 'coins', title: 'Draw', does: 'Each draws 1 more card every Evening' },
-  { item: 'bag', title: 'Carry', does: 'Each lets you hold 2 more items' },
+  { item: 'tea', title: 'Refresh', does: 'Each turns 2 more items face up in Birdsong', each: 2 },
+  { item: 'coins', title: 'Draw', does: 'Each draws 1 more card every Evening', each: 1 },
+  { item: 'bag', title: 'Carry', does: 'Each lets you hold 2 more items', each: 2 },
 ] as const;
 
 /** Law 9.2.5.1: up to three each of these lie on their own track while they are face up and undamaged. */
@@ -275,8 +283,8 @@ function onTracks(items: HeldItem[]): Record<(typeof TRACKS)[number]['item'], He
 /** As large as fits in one row, for as many as `--n`. If they would be too small, they go in two. */
 const ONE_ROW = 'size-[max(1.5rem,min(2.5rem,calc((100cqw-0.75rem)/var(--n)-0.375rem)))]';
 const inOneRow = (items: HeldItem[]) => ({ '--n': items.length }) as CSSProperties;
-/** Two rows of these fit beside a satchel of the usual width. */
-const DAMAGED_IN_SIGHT = 6;
+/** One row of these fits beside a satchel of the usual width. */
+const DAMAGED_IN_SIGHT = 3;
 function Items({ seat }: Pick<PanelProps, 'seat'>) {
   const tracks = onTracks(seat.items);
   const placed = new Set(Object.values(tracks).flat());
@@ -292,6 +300,7 @@ function Items({ seat }: Pick<PanelProps, 'seat'>) {
         <Heading part="satchel" className="text-sm leading-5">
           Satchel
         </Heading>
+        <PartText part="satchel" />
         <ScrollList
           style={inOneRow(satchel)}
           className="relative flex flex-1 flex-wrap content-start gap-x-1.5 gap-y-1 -mx-1 -mb-1 px-2 py-1.5"
@@ -307,6 +316,7 @@ function Items({ seat }: Pick<PanelProps, 'seat'>) {
         <Heading part="damaged" className="text-sm leading-5">
           Damaged
         </Heading>
+        <PartText part="damaged" />
         <ScrollList
           style={inOneRow(damaged)}
           className="relative flex flex-wrap content-start gap-x-1.5 gap-y-1 -mx-1 -mb-1 px-2 py-1.5"
@@ -319,9 +329,11 @@ function Items({ seat }: Pick<PanelProps, 'seat'>) {
         </ScrollList>
       </BoardPart>
       <div className="board-box col-span-2 flex justify-between px-2 pb-1">
-        {TRACKS.map(({ item, title, does }) => (
+        {TRACKS.map(({ item, title, does, each }) => (
           <BoardPart key={item} aria-label={title} title={does}>
-            <h4 className="font-heading text-xs leading-4">{title}</h4>
+            <h4 className="font-heading text-xs leading-4">
+              {title} <span className="font-sans text-[0.6875rem]">+{each} each</span>
+            </h4>
             <div className="flex gap-1">
               {Array.from({ length: TRACK_SPACES }, (_, i) => {
                 const held = tracks[item][i];

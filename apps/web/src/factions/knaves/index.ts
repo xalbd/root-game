@@ -82,12 +82,25 @@ export const knaves: FactionUi = {
   },
   abilities(summary) {
     const { acting } = summary as KnavesSummary;
-    const runners = { name: 'Runners', text: 'Move through forests, whoever rules' };
-    return acting ? [{ name: CAPTAINS[acting].name, text: CAPTAIN_WORDS[acting].short }, runners] : [runners];
+    const always = [
+      { name: 'Deepwood Runners', text: 'Captains and Skunks move in and out of forests, whoever rules.' },
+      {
+        name: 'Follow Me',
+        text: 'Skunks may go along with a Captain, and are hit first.',
+      },
+      {
+        name: 'Have at Thee',
+        text: 'When a Captain attacks, 1 warrior they hit goes into a forest next to it as a prisoner. The acting Captain then leaves acclaim there.',
+      },
+      {
+        name: 'Run Away',
+        text: 'An enemy who removes acclaim puts a Skunk into a forest next to it.',
+      },
+    ];
+    return acting
+      ? [{ name: CAPTAINS[acting].name, text: `${CAPTAIN_WORDS[acting].short}.`, isOnBoard: true }, ...always]
+      : always;
   },
-  more: () => [
-    { name: 'Have at Thee', text: 'Attacking, they take one warrior they hit prisoner and place acclaim' },
-  ],
   explains,
   parts,
   onMap,

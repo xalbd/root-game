@@ -10,16 +10,16 @@ import { count } from '../../lib/names.ts';
 import { BoardItem } from '../../ui/board/BoardItem.tsx';
 import { BoardPart } from '../../ui/board/BoardPart.tsx';
 import { Heading } from '../../ui/board/Heading.tsx';
+import { PartText } from '../../ui/board/PartText.tsx';
 import { ScrollList } from '../../ui/board/ScrollList.tsx';
 import { reads } from '../../ui/CardZoom.tsx';
 import { SuitIcon } from '../../ui/icons.tsx';
-import { OnTrack } from '../../ui/OnTrack.tsx';
 import { PieceIcon } from '../../ui/PieceIcon.tsx';
 import { WithPlaces } from '../../ui/WithPlaces.tsx';
 import { SUITS } from '../cult/words.ts';
 import type { PanelProps } from '../types.ts';
 import { charactersOf } from './choice.ts';
-import { Points } from './marks.tsx';
+import { SmallTrack } from './SmallTrack.tsx';
 
 const BUILDINGS = [
   ['sawmill', 'Sawmills', 'fox'],
@@ -37,19 +37,22 @@ export function MarquiseState({ seat }: PanelProps) {
         {BUILDINGS.map(([name, title, suit]) => {
           const { built, points } = tracks[name];
           return (
-            <li key={name} className="flex items-center gap-1.5">
-              <PieceIcon faction={seat.faction} kind="building" name={name} className="size-8" />
-              <div className="grid gap-1 text-xs leading-3">
-                <span className="flex items-center gap-1 font-semibold">
-                  {title} <SuitIcon suit={suit} className="size-4" />
+            <li key={name}>
+              <span
+                title={`Scores ${count(points, 'point')} in the Evening of a turn with this suit`}
+                className="flex items-center gap-1 text-xs leading-4 font-semibold"
+              >
+                <SuitIcon suit={suit} className="size-4" /> {title}
+                <span className="sr-only">
+                  : {built} of 6 built, for {count(points, 'point')}
                 </span>
-                <span>
-                  <OnTrack placed={built} total={6} /> built
-                </span>
-              </div>
-              <Points title={`Scores ${count(points, 'point')} in the Evening of a turn with this suit`}>
-                {points}
-              </Points>
+              </span>
+              <SmallTrack
+                {...{ faction: seat.faction, kind: 'building', name }}
+                placed={built}
+                points={[0, 1, 2, 3, 4, 5]}
+                isStanding
+              />
             </li>
           );
         })}
@@ -106,10 +109,19 @@ export function EyrieState({ seat, onCard }: PanelProps) {
           })}
         </div>
       </BoardPart>
-      <BoardPart aria-label="Roosts" className="board-box flex items-center gap-1.5 px-2 py-0.5 text-xs">
-        <PieceIcon faction={seat.faction} kind="building" name="roost" className="size-6" />
-        <strong className="text-base leading-5">{roosts}</strong> of 7 roosts
-        <Points title={`Scores ${count(points, 'point')} every Evening`}>{points}</Points>
+      <BoardPart aria-label="Roosts" className="board-box px-2 pb-1 text-xs">
+        <Heading part="roosts" className="text-sm leading-5">
+          Roosts
+          <span className="sr-only">
+            : {roosts} of 7 on the map, for {count(points, 'point')} every Evening
+          </span>
+        </Heading>
+        <SmallTrack
+          {...{ faction: seat.faction, kind: 'building', name: 'roost' }}
+          placed={roosts}
+          points={[0, 1, 2, 3, 4, 5, 6]}
+          isStanding
+        />
       </BoardPart>
     </>
   );
@@ -131,26 +143,33 @@ export function AllianceState({ seat, clearing }: PanelProps) {
             </li>
           ))}
         </ul>
+        <PartText part="bases" className="mt-1" />
       </BoardPart>
       <BoardPart aria-label="Sympathy" className="board-box flex-1 px-2 pb-1 text-xs">
         <Heading part="sympathy" className="text-sm leading-5">
           Sympathy
+          <span className="sr-only">
+            : {sympathy} of {SYMPATHY_TRACK.points.length} on the map
+            {next !== null && `, the next one scores ${count(next, 'point')}`}
+          </span>
         </Heading>
-        <div className="flex items-center gap-1.5">
-          <PieceIcon faction={seat.faction} kind="token" name="sympathy" className="size-7" />
-          <div className="grid gap-1">
-            <span>
-              <strong className="text-base leading-5">{sympathy}</strong> of {SYMPATHY_TRACK.points.length} on
-              the map
-            </span>
-          </div>
-          {next !== null && <Points title={`The next one scores ${count(next, 'point')}`}>{next}</Points>}
-        </div>
+        <SmallTrack
+          {...{ faction: seat.faction, kind: 'token', name: 'sympathy' }}
+          placed={sympathy}
+          points={SYMPATHY_TRACK.points}
+        />
+        <PartText part="sympathy" className="mt-1" />
       </BoardPart>
     </>
   );
 }
 
+/** Rootbotics 7.2.4. Without any, it can roll 1 hit. */
+const BATTLE_TRACK = [
+  { needed: 6, brings: 'Up to 2 hits' },
+  { needed: 9, brings: 'Up to 3 hits' },
+  { needed: 12, brings: '1 extra, attacking' },
+];
 export function VagabotState({ seat, onCard }: PanelProps) {
   const { character, quest, track, most } = seat.summary as unknown as VagabotSummary;
   const who = charactersOf(seat.faction).find((x) => x.id === character);
@@ -187,17 +206,17 @@ export function VagabotState({ seat, onCard }: PanelProps) {
         )}
         <BoardPart
           aria-label="Battle Track"
-          className="board-box flex items-center gap-1 px-1.5 py-0.5 text-xs"
+          className="board-box px-1.5 py-0.5 text-xs"
           title={`Can roll up to ${count(most, 'hit')}`}
         >
           <Heading part="track" className="text-xs leading-3.5">
             Battle Track
           </Heading>
-          <ul className="ml-auto flex gap-0.5">
-            {[6, 9, 12].map((needed, i) => {
+          <ul className="flex justify-between gap-0.5 text-center text-[0.625rem] leading-2.75">
+            {BATTLE_TRACK.map(({ needed, brings }, i) => {
               const held = onTrack[i];
               return (
-                <li key={needed}>
+                <li key={needed} className="grid justify-items-center">
                   {held ? (
                     <BoardItem seat={seat.seat} held={held} className="size-5.5" />
                   ) : (
@@ -208,6 +227,7 @@ export function VagabotState({ seat, onCard }: PanelProps) {
                       {needed}
                     </span>
                   )}
+                  {brings}
                 </li>
               );
             })}

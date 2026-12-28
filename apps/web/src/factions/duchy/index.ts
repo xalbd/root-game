@@ -54,8 +54,14 @@ export const duchy: FactionUi = {
   sentence,
   spreads: { sway: (n) => `reveal ${n} cards` },
   abilities: () => [
-    { name: 'The Burrow', text: 'Their own clearing, next to every tunnel' },
-    { name: 'Price of Failure', text: 'Loses a minister and a card with a building' },
+    {
+      name: 'The Burrow',
+      text: 'Only the Duchy can enter it, and they always rule it. It is next to every clearing with a tunnel.',
+    },
+    {
+      name: 'Price of Failure',
+      text: 'When any of their buildings are removed, their highest swayed minister leaves, that crown is out of the game, and they discard a random card.',
+    },
   ],
   more: (summary) => {
     const { atRisk } = summary as DuchySummary;

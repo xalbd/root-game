@@ -1,5 +1,4 @@
 import { COSTS, POST_POINTS, type RiverfolkSummary, SERVICES, type Service, type Suit } from '@root/engine';
-import type { ReactNode } from 'react';
 import { count, suitName } from '../../lib/names.ts';
 import { gesture } from '../../lib/store.ts';
 import { BoardAction, MoveOn } from '../../ui/board/BoardAction.tsx';
@@ -9,7 +8,9 @@ import { CraftedBox } from '../../ui/board/CraftedBox.tsx';
 import { DrawAndKeep } from '../../ui/board/DrawAndKeep.tsx';
 import { Heading } from '../../ui/board/Heading.tsx';
 import { LaurelIcon } from '../../ui/board/Laurel.tsx';
+import { PartText } from '../../ui/board/PartText.tsx';
 import { Phase } from '../../ui/board/Phase.tsx';
+import { Step } from '../../ui/board/Step.tsx';
 import { spaceState, TrackSpace } from '../../ui/board/TrackSpace.tsx';
 import { useAction } from '../../ui/board/useAsked.ts';
 import { SuitIcon } from '../../ui/icons.tsx';
@@ -23,40 +24,47 @@ export function RiverfolkBoard({ seat, others, phase, willDraw, onCard }: PanelP
   const warriors = seat.supply.warrior ?? 0;
   const score = dividends(seat);
   return (
-    <div className="grid min-h-0 flex-1 grid-cols-[13.5rem_minmax(0,1fr)_11.5rem_6rem_6rem] @min-[60rem]:grid-cols-[14.5rem_minmax(0,1fr)_14.5rem_7.5rem_6.5rem] gap-1.5">
+    <div className="grid min-h-0 flex-1 grid-cols-[18.5rem_minmax(0,1fr)_11.5rem_5.25rem_5.5rem] @min-[66rem]:grid-cols-[27rem_minmax(0,1fr)_13.5rem_7rem_6.5rem] gap-1.5">
       <div className="grid grid-cols-[minmax(0,1fr)] content-between gap-1">
-        <Phase phase="birdsong" now={phase}>
-          <span className="flex w-full items-center gap-1" title="1 point for every 2 funds left by then">
-            {score === null ? (
-              'Funds score with a trade post placed'
-            ) : (
-              <>
-                Funds score <LaurelIcon /> <strong>+{score}</strong> as it stands
-              </>
-            )}
-          </span>
-          <MoveOn isTurn={phase === 'birdsong'} />
+        <Phase phase="birdsong" now={phase} onward={<MoveOn isTurn={phase === 'birdsong'} />}>
+          <div className="flex w-full items-center gap-1">
+            <p className="flex-1 leading-3.5">
+              <Step order="1st" /> No Payments: put 2 warriors there. <Step order="2nd" /> With a post on the
+              map, +1 per 2 funds
+              {score !== null && (
+                <span className="whitespace-nowrap">
+                  : <LaurelIcon /> <strong>+{score}</strong> now
+                </span>
+              )}
+              . <Step order="3rd" /> All warriors here go to Funds.
+            </p>
+          </div>
         </Phase>
-        <Phase phase="daylight" now={phase} aside="a fund for each">
-          <Row>
+        <Phase phase="daylight" now={phase} aside="In any order">
+          <div className="flex w-full items-center gap-1 *:flex-auto">
+            <span>Commit 1 fund:</span>
             <BoardAction action="move">Move</BoardAction>
             <BoardAction action="battle">Battle</BoardAction>
             <BoardAction action="draw">Draw</BoardAction>
-            <BoardAction action="recruit">Recruit</BoardAction>
-          </Row>
-          <Row>
+          </div>
+          <div className="grid w-full grid-cols-[1fr_1.15fr] gap-x-1 gap-y-0.5">
             <BoardAction action="craft">Craft</BoardAction>
             <BoardAction action="export">Export</BoardAction>
+            <BoardAction action="recruit">Recruit</BoardAction>
             <BoardAction action="establish">
               Trade post <strong>2</strong>
               <span className="sr-only"> funds</span>
             </BoardAction>
-          </Row>
+          </div>
         </Phase>
-        <Phase phase="evening" now={phase}>
+        <Phase phase="evening" now={phase} isLow>
           <span className="flex w-full items-center gap-1.5">
-            <span className="block flex-1 first-letter:uppercase">
-              <DrawAndKeep {...{ seat, draw: 0, willDraw }} />, set costs
+            <span className="block flex-1">
+              <Step order="1st" />{' '}
+              <span className="inline-block first-letter:uppercase">
+                <DrawAndKeep {...{ seat, draw: 0, willDraw }} />
+              </span>
+              . <Step order="2nd" /> Set the costs.
             </span>
             <MoveOn idle="End turn" isTurn={phase !== null && phase !== 'birdsong'} />
           </span>
@@ -103,10 +111,6 @@ const BOXES = [
   { box: 'committed', name: 'Committed' },
 ];
 
-const Row = ({ children }: { children: ReactNode }) => (
-  <div className="tight-actions flex w-full gap-1 *:flex-auto @min-[60rem]:gap-1.5">{children}</div>
-);
-
 /** Whoever craft with a space leave a warrior on it. */
 function Posts({ seat, others }: Whose) {
   const { posts } = seat.summary as RiverfolkSummary;
@@ -114,7 +118,7 @@ function Posts({ seat, others }: Whose) {
     <div className="board-box relative isolate">
       <table
         aria-label="Trade posts. Placing one empties its space, which can then hold a fund to craft with."
-        className="absolute inset-0 h-full w-full table-fixed text-center"
+        className="absolute inset-0 h-full w-full table-fixed text-center [--grow:0.9]"
       >
         <tbody>
           {SUITS.map((suit) => (
@@ -130,7 +134,7 @@ function PostRow({ suit, empty, gone, seat, others }: Whose & { suit: Suit; empt
   const used = totalIn(seat, box);
   return (
     <tr>
-      <th scope="row" className="w-15 pl-2 text-left @min-[60rem]:w-20 font-heading text-sm">
+      <th scope="row" className="w-15 pl-2 text-left  font-heading text-sm">
         {suit === 'fox' && (
           <Heading part="posts" as="span">
             Posts
@@ -143,7 +147,7 @@ function PostRow({ suit, empty, gone, seat, others }: Whose & { suit: Suit; empt
         </span>
       </th>
       {[0, 1, 2].map((i) => (
-        <td key={i} className="relative @min-[60rem]:[--grow:1.16]">
+        <td key={i} className="relative">
           {/* The ones that left the game are the last to be of any use. */}
           <TrackSpace
             seat={seat}
@@ -174,7 +178,7 @@ function Services({ seat, others }: Whose) {
       <ul className="grid flex-1 content-evenly">
         {SERVICES.map((service) => (
           <li key={service} className="flex items-center gap-1">
-            <span className="hidden w-5 @min-[60rem]:block">
+            <span className="hidden w-5 @min-[66rem]:block">
               <ServiceIcon service={service} />
             </span>
             <span className="flex-1 leading-tight font-semibold">{SERVICE_LABELS[service]}</span>
@@ -186,7 +190,8 @@ function Services({ seat, others }: Whose) {
           </li>
         ))}
       </ul>
-      <p className="min-h-4 truncate leading-4">
+      <PartText part="services" />
+      <p className="truncate leading-4 empty:hidden">
         {hired && buyer && (
           <>
             <strong className="font-semibold">{buyer.name}</strong> has{' '}
@@ -199,7 +204,7 @@ function Services({ seat, others }: Whose) {
 }
 function CostSpace({ service, cost, isSet }: { service: Service; cost: number; isSet: boolean }) {
   const option = useAction('price').options.find((o) => o.id === `price:${service}:${cost}`);
-  const look = `grid size-5 @min-[60rem]:size-5.5 place-content-center rounded-full border text-xs leading-none font-bold tabular-nums ${
+  const look = `grid size-5 @min-[66rem]:size-5.5 place-content-center rounded-full border text-xs leading-none font-bold tabular-nums ${
     isSet ? 'border-ink bg-ink text-panel' : 'border-[#b79256] bg-panel'
   }`;
   if (!option)

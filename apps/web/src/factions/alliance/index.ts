@@ -64,8 +64,11 @@ export const alliance: FactionUi = {
   },
   sentence,
   abilities: () => [
-    { name: 'Outrage', text: 'Others pay a card to enter or remove sympathy' },
-    { name: 'Guerrilla War', text: 'Deals the higher roll when defending' },
+    {
+      name: 'Outrage',
+      text: 'Whoever removes sympathy, or moves warriors into its clearing, adds a matching card from their hand to the supporters. If they have none, they show their hand, and the Alliance adds a card from the deck.',
+    },
+    { name: 'Guerrilla War', text: 'When defending, the Alliance deal the higher roll.' },
   ],
   explains,
   parts,

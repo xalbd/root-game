@@ -6,11 +6,13 @@ import { BoardItem } from '../../ui/board/BoardItem.tsx';
 import { BoardPart } from '../../ui/board/BoardPart.tsx';
 import { BoardPiece } from '../../ui/board/BoardPiece.tsx';
 import { CraftedBox } from '../../ui/board/CraftedBox.tsx';
-import { DrawAndKeep } from '../../ui/board/DrawAndKeep.tsx';
+import { Ends } from '../../ui/board/DrawAndKeep.tsx';
 import { Heading } from '../../ui/board/Heading.tsx';
 import { Laurel } from '../../ui/board/Laurel.tsx';
+import { PartText } from '../../ui/board/PartText.tsx';
 import { Phase } from '../../ui/board/Phase.tsx';
 import { ScrollList } from '../../ui/board/ScrollList.tsx';
+import { Step } from '../../ui/board/Step.tsx';
 import { useAction } from '../../ui/board/useAsked.ts';
 import { ItemIcon } from '../../ui/icons.tsx';
 import { PieceIcon } from '../../ui/PieceIcon.tsx';
@@ -28,7 +30,7 @@ export function KnavesBoard(props: PanelProps) {
   const { options } = useAction('chooseCaptain');
   if (options.length > 0) return <CaptainChoice {...{ seat, options }} />;
   return (
-    <div className="grid min-h-0 flex-1 grid-cols-[19rem_13.5rem_minmax(0,1fr)_5.625rem] gap-1.5 @min-[60rem]:grid-cols-[22rem_22.5rem_minmax(0,1fr)_7.25rem]">
+    <div className="grid min-h-0 flex-1 grid-cols-[29rem_8.75rem_minmax(0,1fr)_4.75rem] gap-1.5 @min-[66rem]:grid-cols-[37.5rem_11rem_minmax(0,1fr)_6.25rem]">
       <Turn {...props} />
       <Captains seat={seat} />
       <div className="flex min-h-0 min-w-0 flex-col gap-1.5">
@@ -50,17 +52,34 @@ function Turn({ seat, phase, willDraw }: PanelProps) {
   const hasTrick = trick.options.length > 0 || trick.why !== undefined;
   return (
     <div className="grid grid-cols-[minmax(0,1fr)] content-between gap-1">
-      <Phase phase="birdsong" now={phase}>
-        <span className="flex-1">Ready a Captain who is face up</span>
+      <Phase phase="birdsong" now={phase} isLow>
+        <span className="flex-1">Ready a Captain who is face up. Place them if off the map.</span>
         <MoveOn isTurn={phase === 'birdsong'} />
       </Phase>
-      <Phase phase="daylight" now={phase} aside={day ? <ActionsLeft n={day.left} /> : `${ACTIONS} actions`}>
-        <div className="tight-actions grid w-full grid-cols-[repeat(4,auto)] gap-0.5">
+      <Phase
+        phase="daylight"
+        now={phase}
+        onward={<MoveOn isTurn={phase === 'daylight'} />}
+        says={
+          <>
+            <Step order="2nd" /> <b>Retire:</b> turn your Captain’s card face down.
+          </>
+        }
+        aside={day ? <ActionsLeft n={day.left} /> : `Up to ${ACTIONS} actions`}
+      >
+        <div className="grid w-full grid-cols-[auto_auto_auto_1fr] gap-0.5">
           <BoardAction action="move">Move</BoardAction>
           <BoardAction action="battle">Battle</BoardAction>
-          <BoardAction action="filch">Filch</BoardAction>
           {hasTrick ? <BoardAction action="trick">Any item</BoardAction> : <span />}
-          {(['dash', 'assault', 'skirmish', 'nab', 'revel', 'gift', 'serve'] as const).map((deed) => (
+          <BoardAction action="filch">Filch</BoardAction>
+        </div>
+        <div className="grid w-full grid-cols-4 gap-0.5">
+          {(['dash', 'assault', 'skirmish', 'nab'] as const).map((deed) => (
+            <DeedAction key={deed} deed={deed} />
+          ))}
+        </div>
+        <div className="grid w-full grid-cols-3 gap-0.5">
+          {(['revel', 'gift', 'serve'] as const).map((deed) => (
             <DeedAction key={deed} deed={deed} />
           ))}
         </div>
@@ -68,15 +87,16 @@ function Turn({ seat, phase, willDraw }: PanelProps) {
       <Phase
         phase="evening"
         now={phase}
-        aside={
-          <>
-            Score, <DrawAndKeep {...{ seat, draw: DRAWS, willDraw }} />
-          </>
-        }
+        isLow
+        aside={<Ends step="4th" {...{ seat, draw: DRAWS, willDraw }} />}
       >
-        <span className="tight-actions flex w-full gap-1 *:flex-1">
-          <BoardAction action="protect">Protect the Weak</BoardAction>
-          <MoveOn idle="End turn" isTurn={phase !== null && phase !== 'birdsong'} />
+        <BoardAction action="protect" step="2nd" className="flex-1">
+          Protect the Weak
+        </BoardAction>
+        <MoveOn idle="End turn" isTurn={phase === 'evening'} />
+        <span className="board-brief w-full">
+          <Step order="3rd" /> <b>Take It Easy:</b> once all Captains are face down, turn them and your items
+          face up. Whoever has the most prisoners may free those around one clearing.
         </span>
       </Phase>
     </div>
@@ -105,7 +125,7 @@ function Stash({ seat }: { seat: SeatView }) {
         {items.map((held) => (
           <li key={held.id}>
             {/* So that ten fit when others read the board, where it is narrower. */}
-            <BoardItem seat={seat.seat} held={held} className={items.length > 8 ? 'size-7' : 'size-8'} />
+            <BoardItem seat={seat.seat} held={held} className={items.length > 5 ? 'size-7' : 'size-8'} />
           </li>
         ))}
       </ScrollList>
@@ -120,11 +140,12 @@ function Mock({ seat, others }: Pick<PanelProps, 'seat' | 'others'>) {
   return (
     <BoardPart aria-label="Mock the Powerful" className="board-box px-2 pb-1 text-xs">
       <Heading part="mock" className="text-sm leading-5">
-        Mock the Powerful
+        <span className="text-[0.6875rem]">1st</span> Mock the Powerful
       </Heading>
+      <PartText part="mock" />
       <dl className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-1">
         {/* Of up to three players on one line, of more on two. */}
-        <dt className="flex min-h-6 flex-wrap items-center gap-x-1 @max-[60rem]:gap-x-0.5 @max-[60rem]:tracking-tight">
+        <dt className="flex min-h-6 flex-wrap items-center gap-x-1 @max-[66rem]:gap-x-0.5 @max-[66rem]:tracking-tight">
           Prisoners
           {prisoners.length === 0 && <span className="text-muted">none</span>}
           {prisoners.map(({ seat: who, count: n }) => {
@@ -135,7 +156,7 @@ function Mock({ seat, others }: Pick<PanelProps, 'seat' | 'others'>) {
                 title={`${n} of ${other?.name}`}
                 className="flex items-center text-sm font-bold tabular-nums"
               >
-                <PlayerMark faction={other?.faction ?? ''} className="size-4.5 @max-[60rem]:size-3.5" />
+                <PlayerMark faction={other?.faction ?? ''} className="size-4.5 @max-[66rem]:size-3.5" />
                 <span className="sr-only">{other?.name}: </span>
                 {n}
               </span>

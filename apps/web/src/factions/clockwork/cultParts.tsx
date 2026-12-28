@@ -4,6 +4,7 @@ import { count, suitName } from '../../lib/names.ts';
 import { BoardPart } from '../../ui/board/BoardPart.tsx';
 import { Heading } from '../../ui/board/Heading.tsx';
 import { LaurelIcon } from '../../ui/board/Laurel.tsx';
+import { PartText } from '../../ui/board/PartText.tsx';
 import { ScrollList } from '../../ui/board/ScrollList.tsx';
 import { reads } from '../../ui/CardZoom.tsx';
 import { Facts } from '../../ui/Facts.tsx';
@@ -89,6 +90,13 @@ export function LizardState({ seat, onCard }: PanelProps) {
             </li>
           ))}
         </ol>
+        <ul aria-hidden="true" className="board-brief mt-0.5 leading-3">
+          {Object.values(CONSPIRACY).map(({ name, text }) => (
+            <li key={name}>
+              <b>{name}:</b> {text}
+            </li>
+          ))}
+        </ul>
       </BoardPart>
       <BoardPart aria-label="Gardens" className="board-box flex-1 px-2 pb-1">
         <Heading part="gardens" className="text-sm leading-5">
@@ -112,12 +120,13 @@ export function LizardState({ seat, onCard }: PanelProps) {
             );
           })}
         </ul>
+        <PartText part="gardens" />
       </BoardPart>
       <BoardPart aria-label="Lost Souls" className="board-box flex min-h-0 flex-col px-1.5 pb-1">
         <Heading part="lostSouls" className="text-sm leading-5">
           Lost Souls <span className="font-sans text-xs font-bold">{souls.length}</span>
         </Heading>
-        <ScrollList className="flex h-23 flex-wrap content-start gap-0.5">
+        <ScrollList className="flex h-12 flex-wrap content-start gap-0.5">
           {souls.map((card, i) => (
             <li key={card}>
               <button

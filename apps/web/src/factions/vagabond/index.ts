@@ -109,10 +109,24 @@ export const vagabond: FactionUi = {
   },
   abilities(summary) {
     const { character } = summary as VagabondSummary;
-    const nimble = { name: 'Nimble', text: 'Moves no matter who rules' };
-    if (!character) return [nimble];
+    const always = [
+      { name: 'Nimble', text: 'Moves whoever rules.' },
+      {
+        name: 'Lone Wanderer',
+        text: 'The pawn is no warrior and can’t be removed. Whatever removes all enemy pieces from its clearing damages 3 items instead.',
+      },
+      {
+        name: 'Hostile',
+        text: `1 more boot to enter where they have warriors, and +1 per piece of theirs removed in battle in the Vagabond’s turn.`,
+      },
+      {
+        name: 'Allied',
+        text: `Their warriors can move and battle with the Vagabond, and each aid scores +${POINTS_FOR_AIDING_ALLY}.`,
+      },
+    ];
+    if (!character) return always;
     const { name, short } = SPECIAL[character];
-    return [nimble, { name, text: short }];
+    return [...always, { name, text: `${short}.`, isOnBoard: true }];
   },
   more(summary) {
     const { quests, draw, itemLimit } = summary as VagabondSummary;

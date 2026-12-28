@@ -18,7 +18,8 @@ const pick = (picks: { action: string } | { id: string }) => {
 
 /**
  * An action printed on a faction board. Black on white can be used now, solid black is being done, and faded can't be
- * done. Pointing at it says what it does, and why it can't be done. A card for it can be put on it.
+ * done. What it does stands after its name, as in print. Pointing at it says that at length, and why it can't be done.
+ * A card for it can be put on it.
  */
 export function BoardAction({
   action,
@@ -27,6 +28,7 @@ export function BoardAction({
   place,
   note,
   step,
+  isBrief = false,
 }: {
   action: string;
   children: ReactNode;
@@ -37,6 +39,8 @@ export function BoardAction({
   note?: string | undefined;
   /** Its place in the order of this part of the turn, where the printed board numbers it. */
   step?: Order;
+  /** What it does is printed elsewhere on the board. */
+  isBrief?: boolean;
 }) {
   const notNow = use(NotNow);
   const asked = useAction(action);
@@ -51,6 +55,17 @@ export function BoardAction({
   const tip = useId();
   const explained = useExplained(action);
   const looking = useLookingOnly();
+  const face =
+    explained?.brief && !isBrief ? (
+      <span className="board-says">
+        <span className="board-name">{children}</span> {/* The tip says it all to screen readers. */}
+        <span aria-hidden="true" className="board-brief">
+          {explained.brief}
+        </span>
+      </span>
+    ) : (
+      children
+    );
   const isPlace = place !== undefined && !!decision?.options.some((o) => o.to && thingOf(o.to) === place);
   const isChosen = isPlace ? draft.steps.some((s) => s.to === place) : isActionChosen;
   const can = options.length > 0 || isPlace;
@@ -59,7 +74,7 @@ export function BoardAction({
     return (
       <span className={`group/tip relative flex ${className}`}>
         {step && <Step order={step} />}
-        <span className="board-action board-action-printed flex-1">{children}</span>
+        <span className="board-action board-action-printed flex-1">{face}</span>
         {explained && <Tip id={tip} explained={explained} />}
       </span>
     );
@@ -80,7 +95,7 @@ export function BoardAction({
           else if (can) pick({ action });
         }}
       >
-        {children}
+        {face}
       </button>
       {(reason || note || explained) && <Tip {...{ id: tip, reason, note, explained }} />}
     </span>

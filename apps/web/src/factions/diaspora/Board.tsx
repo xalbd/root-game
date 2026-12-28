@@ -4,9 +4,11 @@ import { BoardAction, MoveOn } from '../../ui/board/BoardAction.tsx';
 import { BoardPart } from '../../ui/board/BoardPart.tsx';
 import { BoardPiece } from '../../ui/board/BoardPiece.tsx';
 import { CraftedBox } from '../../ui/board/CraftedBox.tsx';
-import { DrawAndKeep } from '../../ui/board/DrawAndKeep.tsx';
+import { Ends } from '../../ui/board/DrawAndKeep.tsx';
 import { Heading } from '../../ui/board/Heading.tsx';
+import { PartText } from '../../ui/board/PartText.tsx';
 import { Phase } from '../../ui/board/Phase.tsx';
+import { Step } from '../../ui/board/Step.tsx';
 import { CardIcon } from '../../ui/icons.tsx';
 import type { PanelProps } from '../types.ts';
 import { SuitPoints } from './SuitPoints.tsx';
@@ -24,7 +26,7 @@ export function DiasporaBoard(props: PanelProps) {
   const { seat, onCard } = props;
   const warriors = seat.supply.warrior ?? 0;
   return (
-    <div className="grid min-h-0 flex-1 grid-cols-[20rem_minmax(0,1fr)_7rem] gap-1.5 @min-[60rem]:grid-cols-[22rem_minmax(0,1fr)_8rem]">
+    <div className="grid min-h-0 flex-1 grid-cols-[29.5rem_minmax(0,1fr)_5.5rem] gap-1.5 @min-[66rem]:grid-cols-[33rem_minmax(0,1fr)_7rem]">
       <Turn {...props} />
       <div className="flex min-h-0 min-w-0 flex-col gap-1.5">
         <Enclaves seat={seat} />
@@ -32,7 +34,7 @@ export function DiasporaBoard(props: PanelProps) {
       </div>
       <div className="flex min-h-0 flex-col gap-1.5">
         <CraftedBox seat={seat} onCard={onCard} />
-        <div className="grid place-items-center">
+        <div className="grid place-items-center pb-1">
           <BoardPiece
             seat={seat.seat}
             faction={seat.faction}
@@ -52,26 +54,28 @@ function Turn({ seat, phase, willDraw }: PanelProps) {
   const isEvening = phase === 'evening';
   return (
     <div className="grid grid-cols-[minmax(0,1fr)] content-between gap-1">
-      <Phase phase="birdsong" now={phase}>
-        <span className="tight-actions flex w-full gap-1 *:flex-auto">
+      <Phase phase="birdsong" now={phase} onward={<MoveOn isTurn={phase === 'birdsong'} />}>
+        <span className="grid w-full grid-cols-[6.75rem_1fr_auto_1.75fr] items-center gap-1">
           <BoardAction action="craft" step="1st">
             Craft
           </BoardAction>
           <BoardAction action="rally" step="2nd">
             Rally
           </BoardAction>
-          <span className="flex items-center gap-1">
-            or
-            <BoardAction action="reconcile" className="flex-1">
-              Reconcile
-            </BoardAction>
-          </span>
+          or
+          <BoardAction action="reconcile">Reconcile</BoardAction>
         </span>
-        <MoveOn isTurn={phase === 'birdsong'} />
       </Phase>
-      <Phase phase="daylight" now={phase} aside="3 times, in any order">
-        <span className="tight-actions flex w-full items-center gap-1">
-          <span className="w-10 font-semibold">Settle</span>
+      <Phase
+        phase="daylight"
+        now={phase}
+        onward={<MoveOn isTurn={phase === 'daylight'} />}
+        aside="Up to 3 times, in any order"
+      >
+        <span className="flex w-full items-center gap-1">
+          <span className="board-brief w-19">
+            <b className="text-xs">Settle</b> in one clearing:
+          </span>
           <BoardAction action="move" className="flex-1">
             Move in
           </BoardAction>
@@ -82,33 +86,38 @@ function Turn({ seat, phase, willDraw }: PanelProps) {
             Enclave
           </BoardAction>
         </span>
-        <span className="tight-actions flex w-full items-center gap-1">
-          <BoardAction action="provoke" className="flex-1">
-            Provoke: a Militant enclave
-          </BoardAction>
-        </span>
-        <MoveOn isTurn={phase === 'daylight'} />
+        <BoardAction action="provoke" className="w-full">
+          Provoke
+        </BoardAction>
       </Phase>
-      <Phase phase="evening" now={phase} aside={<DrawAndKeep {...{ seat, draw, willDraw }} />}>
-        <span className="tight-actions flex w-full gap-1 *:flex-auto">
-          {isEvening ? <Battle step>Retaliate</Battle> : <Faded>Retaliate</Faded>}
-          <BoardAction action="integrate" step="2nd">
+      <Phase
+        phase="evening"
+        now={phase}
+        onward={<MoveOn isTurn={isEvening} />}
+        aside={<Ends step="3rd" {...{ seat, draw, willDraw }} />}
+      >
+        <span className="flex w-full items-center gap-1">
+          {isEvening ? <Battle step>Retaliate</Battle> : <Faded step>Retaliate</Faded>}
+          <span className="board-brief w-24">At each Militant enclave.</span>
+          <BoardAction action="integrate" step="2nd" className="flex-1">
             Integrate
           </BoardAction>
         </span>
-        <MoveOn isTurn={isEvening} />
       </Phase>
     </div>
   );
 }
 const Battle = ({ children, step = false }: { children: string; step?: boolean }) => (
-  <BoardAction action="battle" className="flex-1" {...(step && { step: '1st' })}>
+  <BoardAction action="battle" {...(step && { step: '1st' })}>
     {children}
   </BoardAction>
 );
-const Faded = ({ children }: { children: string }) => (
-  <span aria-disabled="true" className="board-action flex-1">
-    {children}
+const Faded = ({ children, step = false }: { children: string; step?: boolean }) => (
+  <span className="flex">
+    {step && <Step order="1st" />}
+    <span aria-disabled="true" className="board-action">
+      {children}
+    </span>
   </span>
 );
 
@@ -121,17 +130,22 @@ function Enclaves({ seat }: { seat: SeatView }) {
         <Heading part="enclaves" className="text-sm leading-5">
           Enclaves
         </Heading>
+        <PartText part="enclaves" />
         <span className="text-xs">{left} left to place</span>
       </div>
       <div className="grid grid-cols-2 gap-2">
         <Side seat={seat} name="peaceful" n={peaceful} title="Peaceful" law="fears">
-          Adds the frog suit. If an enemy attacks you at one or removes it, all where they have pieces turn
-          Militant, each with a new warrior.
+          Adds the frog suit to its clearing.
         </Side>
         <Side seat={seat} name="militant" n={militant} title="Militant" law="negotiations">
-          Covers the suit of its clearing, so only frogs match there. You battle there every Evening. An enemy
-          with pieces there may turn it Peaceful in their turn.
+          Covers the suit of its clearing, which then is only a frog clearing.
         </Side>
+      </div>
+      <div className="mt-1 flex items-start gap-2">
+        <Heading part="pond" as="span" className="text-sm leading-4 whitespace-nowrap">
+          The Pond
+        </Heading>
+        <PartText part="pond" />
       </div>
     </BoardPart>
   );
@@ -160,7 +174,7 @@ function Side({
           faction={seat.faction}
           piece={{ kind: 'token', name }}
           label={`${title} enclave, ${n} on the map`}
-          className="size-9 @min-[60rem]:size-12"
+          className="size-9"
         />
         <span className="text-xs leading-tight">
           <Heading part={law} as="span" className="block text-sm leading-4">
@@ -169,7 +183,7 @@ function Side({
           <strong className="text-sm font-bold tabular-nums">{n}</strong> on the map
         </span>
       </div>
-      <p className="mt-0.5 text-[0.6875rem] leading-tight @min-[60rem]:text-xs">{children}</p>
+      <p className="mt-0.5 text-[0.6875rem] leading-tight @min-[66rem]:text-xs">{children}</p>
     </div>
   );
 }

@@ -5,10 +5,12 @@ import { gesture } from '../../lib/store.ts';
 import { BoardAction } from '../../ui/board/BoardAction.tsx';
 import { BoardPart } from '../../ui/board/BoardPart.tsx';
 import { Heading } from '../../ui/board/Heading.tsx';
+import { PartText } from '../../ui/board/PartText.tsx';
 import { ScrollList } from '../../ui/board/ScrollList.tsx';
 import { TuckedCard, TuckedSuit } from '../../ui/board/TuckedCard.tsx';
 import { useAsked } from '../../ui/board/useAsked.ts';
 import { useDrop, useGrab } from '../../ui/useDrag.ts';
+import { explains } from './explains.ts';
 import { type Helper, helpersIn } from './retinue.ts';
 import { SLOT_IDS, SLOTS } from './words.ts';
 
@@ -38,11 +40,12 @@ export function Retinue({ seat, onCard }: Props) {
   const size = SLOT_IDS.reduce((n, slot) => n + helpersIn(seat, slot).length, 0);
   return (
     <BoardPart aria-label="Retinue" className="flex min-h-0 flex-1 flex-col">
-      <div className="flex items-baseline justify-between px-1 text-[var(--on-board)]">
+      <div className="flex items-center justify-between gap-2 px-1 text-[var(--on-board)]">
         <Heading part="retinue" className="text-sm leading-5">
-          Retinue
+          <span className="text-[0.6875rem]">2nd</span> Retinue
         </Heading>
-        <span className="text-xs font-semibold">
+        <PartText part="retinue" className="flex-1" />
+        <span className="text-xs font-semibold whitespace-nowrap">
           {size} of {RETINUE_LIMIT} cards
         </span>
       </div>
@@ -51,6 +54,9 @@ export function Retinue({ seat, onCard }: Props) {
           <Column key={slot} {...{ seat, slot, onCard }} isNow={day?.slot === slot} />
         ))}
       </div>
+      <p aria-hidden="true" className="board-brief mt-1 rounded-sm bg-parchment px-1.5 py-0.5">
+        <b>Delve:</b> {explains.delve?.brief}
+      </p>
     </BoardPart>
   );
 }
@@ -69,14 +75,14 @@ function Column({ seat, slot, isNow, onCard }: Props & { slot: Slot; isNow: bool
       className={`board-box tight-actions flex min-h-0 min-w-0 flex-col p-1 ${isNow ? 'board-now' : ''}`}
     >
       {isGathering ? (
-        <BoardAction action={slot} place={place}>
+        <BoardAction action={slot} place={place} isBrief>
           <span className="flex-1 text-center">{SLOTS[slot].name}</span>
         </BoardAction>
       ) : (
         <span className="-mx-0.5 flex">
           {ACTIONS[slot].map(({ action, name }) =>
             isNow ? (
-              <BoardAction key={action} action={action} className="flex-auto">
+              <BoardAction key={action} action={action} isBrief className="flex-auto">
                 {name}
               </BoardAction>
             ) : (
@@ -92,8 +98,8 @@ function Column({ seat, slot, isNow, onCard }: Props & { slot: Slot; isNow: bool
         className={`mt-1 flex-1 ${hasNames ? 'flex flex-col' : 'relative flex flex-wrap content-start gap-0.5'}`}
       >
         {helpers.map((helper, i) => (
-          <li key={helper.card ?? i} className={hasNames ? 'h-6.5 min-w-0 shrink-0' : ''}>
-            <Tucked {...{ helper, place, hasNames, onCard }} />
+          <li key={helper.card ?? i} className={hasNames ? 'h-6.5 min-h-4.5 min-w-0 shrink' : ''}>
+            <Tucked {...{ helper, place, hasNames, onCard }} isTight={helpers.length === ROOM_FOR_NAMES} />
           </li>
         ))}
       </ScrollList>
@@ -106,11 +112,13 @@ function Tucked({
   helper: { card, name, suit, done },
   place,
   hasNames,
+  isTight,
   onCard,
 }: {
   helper: Helper;
   place: string;
   hasNames: boolean;
+  isTight: boolean;
   onCard: Props['onCard'];
 }) {
   const { decision, draft } = useAsked();
@@ -135,7 +143,7 @@ function Tucked({
   return (
     <TuckedCard
       {...{ card, hasNames, isOn, can: canShift ?? false, onClick, grab }}
-      isTight={false}
+      isTight={isTight}
       picture={card ?? 'faithful-retainer'}
       name={card ? name : 'Retainer'}
       words={`${name}${card ? `, ${suitName(suit)}` : ', works in any clearing'}${done ? ', has acted' : ''}`}

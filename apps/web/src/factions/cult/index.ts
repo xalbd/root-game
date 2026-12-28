@@ -61,8 +61,10 @@ export const cult: FactionUi = {
       : null,
   sentence,
   abilities: () => [
-    { name: 'Pilgrims', text: 'Rules every clearing with one of their gardens' },
-    { name: 'Revenge', text: 'Warriors lost while defending become acolytes' },
+    { name: 'Pilgrims', text: 'The Cult rules every clearing with one of their gardens.' },
+    { name: 'Revenge', text: 'Warriors they lose while defending become acolytes.' },
+    { name: 'Hatred of Birds', text: 'Birds don’t stand for other suits in their rituals.' },
+    { name: 'Fear of the Faithful', text: 'For each garden removed, they discard a random card.' },
   ],
   more: (summary) => {
     const { next } = summary as CultSummary;
@@ -71,7 +73,6 @@ export const cult: FactionUi = {
         name: 'The Lost Souls',
         text: `All discarded cards. The most common suit is the next Outcast${next.outcast ? `, as it stands ${suitName(next.outcast)}${next.hated ? ' (Hated)' : ''}` : ''}`,
       },
-      { name: 'Fear of the Faithful', text: 'Discards a random card for each garden removed' },
     ];
   },
   explains,
