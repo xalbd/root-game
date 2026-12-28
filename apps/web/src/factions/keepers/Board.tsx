@@ -4,7 +4,7 @@ import { BoardAction, MoveOn } from '../../ui/board/BoardAction.tsx';
 import { BoardPart } from '../../ui/board/BoardPart.tsx';
 import { BoardPiece } from '../../ui/board/BoardPiece.tsx';
 import { CraftedBox } from '../../ui/board/CraftedBox.tsx';
-import { DrawAndKeep } from '../../ui/board/DrawAndKeep.tsx';
+import { Ends } from '../../ui/board/DrawAndKeep.tsx';
 import { Heading } from '../../ui/board/Heading.tsx';
 import { Phase } from '../../ui/board/Phase.tsx';
 import { Step } from '../../ui/board/Step.tsx';
@@ -19,7 +19,7 @@ export function KeepersBoard(props: PanelProps) {
   const { seat, onCard } = props;
   const warriors = seat.supply.warrior ?? 0;
   return (
-    <div className="grid min-h-0 flex-1 grid-cols-[14rem_minmax(0,1fr)_10rem_6rem] gap-1.5 @min-[60rem]:grid-cols-[16rem_minmax(0,1fr)_12rem_7rem]">
+    <div className="grid min-h-0 flex-1 grid-cols-[17rem_minmax(0,1fr)_8.75rem_5rem] gap-1.5 @min-[66rem]:grid-cols-[25.75rem_minmax(0,1fr)_12rem_6.25rem]">
       <Turn {...props} />
       <div className="flex min-h-0 min-w-0 flex-col gap-1.5">
         <Retinue seat={seat} onCard={onCard} />
@@ -46,34 +46,40 @@ function Turn({ seat, phase, willDraw }: PanelProps) {
   const { draw } = seat.summary as KeepersSummary;
   return (
     <div className="grid grid-cols-[minmax(0,1fr)] content-between gap-1">
-      <Phase phase="birdsong" now={phase}>
-        <span className="tight-actions flex w-full gap-0.5 *:flex-1">
-          <BoardAction action="encamp">Encamp</BoardAction>
-          <BoardAction action="decamp">Decamp</BoardAction>
-          <BoardAction action="recruit">Recruit</BoardAction>
-        </span>
-        <MoveOn isTurn={phase === 'birdsong'} />
+      <Phase phase="birdsong" now={phase} onward={<MoveOn isTurn={phase === 'birdsong'} />}>
+        <div className="grid w-full gap-0.5">
+          <BoardAction action="encamp" step="1st">
+            Encamp
+          </BoardAction>
+          <BoardAction action="decamp" step="2nd">
+            Decamp
+          </BoardAction>
+          <BoardAction action="recruit" step="3rd">
+            Recruit
+          </BoardAction>
+        </div>
       </Phase>
-      <Phase phase="daylight" now={phase}>
+      <Phase phase="daylight" now={phase} isLow>
         <BoardAction action="craft" step="1st" className="flex-1">
           Craft
         </BoardAction>
-        <span className="flex flex-1 items-center whitespace-nowrap">
-          <Step order="2nd" /> Retinue acts
-        </span>
         <MoveOn isTurn={phase === 'daylight'} />
       </Phase>
-      <Phase phase="evening" now={phase} aside={<DrawAndKeep {...{ seat, draw, willDraw }} />}>
-        <span
-          className="w-full"
-          title="Live Off the Land: every clearing with 4 or more of your warriors loses one (Law 15.6.1)"
-        >
-          Lose 1 warrior where you have 4 or more
+      <Phase
+        phase="evening"
+        now={phase}
+        onward={<MoveOn idle="End turn" isTurn={phase === 'evening'} />}
+        aside={<Ends step="3rd" {...{ seat, draw, willDraw }} />}
+      >
+        <span className="board-brief w-full">
+          <Step order="1st" /> <b>Live Off the Land:</b> lose 1 warrior where you have 4 or more.
         </span>
-        <span className="flex w-full gap-1 *:flex-1 *:justify-center">
-          <BoardAction action="shiftRetinue">Shift a card</BoardAction>
-          <MoveOn idle="End turn" isTurn={phase === 'evening'} />
+        <span className="board-brief flex-1">
+          <Step order="2nd" /> <b>Gather Retinue:</b> add any number of cards, or
         </span>
+        <BoardAction action="shiftRetinue" isBrief>
+          Shift a card
+        </BoardAction>
       </Phase>
     </div>
   );

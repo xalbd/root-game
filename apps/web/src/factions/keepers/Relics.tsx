@@ -6,6 +6,7 @@ import { Heading } from '../../ui/board/Heading.tsx';
 import { Laurel } from '../../ui/board/Laurel.tsx';
 import { PieceIcon } from '../../ui/PieceIcon.tsx';
 import { useDrop } from '../../ui/useDrag.ts';
+import { explains } from './explains.ts';
 import { RELIC_NAMES } from './words.ts';
 
 const SPACES = [0, 1, 2, 3];
@@ -20,7 +21,7 @@ export function Relics({ seat }: { seat: SeatView }) {
       <Heading part="relics" className="text-sm leading-5">
         Relics
       </Heading>
-      <table className="min-h-0 w-full flex-1 table-fixed border-separate border-spacing-0.5">
+      <table className="min-h-0 w-full flex-1 [--grow:0.8] table-fixed border-separate border-spacing-0.5">
         <tbody>
           {RELICS.map((relic) => (
             <tr key={relic}>
@@ -42,6 +43,9 @@ export function Relics({ seat }: { seat: SeatView }) {
           </tr>
         </tbody>
       </table>
+      <p aria-hidden="true" className="board-brief">
+        <b>Recover:</b> {explains.recover?.brief}
+      </p>
     </BoardPart>
   );
 }
@@ -56,7 +60,7 @@ function Space({ seat, relic, value }: { seat: SeatView; relic: Relic; value: nu
           faction={seat.faction}
           kind="token"
           name={value === undefined ? relic : `${relic}-${value}`}
-          className="size-8"
+          className="size-5.5"
         />
       </span>
       <span className="sr-only">{label}</span>

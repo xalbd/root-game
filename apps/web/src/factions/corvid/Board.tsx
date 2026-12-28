@@ -8,7 +8,9 @@ import { CraftedBox } from '../../ui/board/CraftedBox.tsx';
 import { DrawAndKeep } from '../../ui/board/DrawAndKeep.tsx';
 import { Heading } from '../../ui/board/Heading.tsx';
 import { Laurel } from '../../ui/board/Laurel.tsx';
+import { PartText } from '../../ui/board/PartText.tsx';
 import { Phase } from '../../ui/board/Phase.tsx';
+import { Step } from '../../ui/board/Step.tsx';
 import { PieceIcon } from '../../ui/PieceIcon.tsx';
 import type { PanelProps } from '../types.ts';
 import { PLOT_WORDS } from './words.ts';
@@ -21,40 +23,51 @@ export function CorvidBoard({ seat, own, phase, willDraw, onCard }: PanelProps) 
   const secrets = own as CorvidSecrets | null;
   const left = seat.supply.warrior ?? 0;
   return (
-    <div className="grid min-h-0 flex-1 grid-cols-[14rem_minmax(0,1fr)_6rem] gap-1.5 @min-[60rem]:grid-cols-[17rem_minmax(0,1fr)_6.5rem]">
+    <div className="grid min-h-0 flex-1 grid-cols-[24rem_minmax(0,1fr)_5.75rem] gap-1.5 @min-[66rem]:grid-cols-[30rem_minmax(0,1fr)_6.5rem]">
       <div className="grid grid-cols-[minmax(0,1fr)] content-between gap-1">
-        <Phase phase="birdsong" now={phase} aside="in this order">
-          <span className="grid w-full grid-cols-3 gap-1">
-            <BoardAction action="craft">Craft</BoardAction>
-            <BoardAction action="flip">Flip</BoardAction>
-            <BoardAction action="recruit">Recruit</BoardAction>
+        <Phase phase="birdsong" now={phase}>
+          <span className="grid w-full grid-cols-[1fr_1.35fr_1.25fr] gap-1">
+            <BoardAction action="craft" step="1st">
+              Craft
+            </BoardAction>
+            <BoardAction action="flip" step="2nd">
+              Flip
+            </BoardAction>
+            <BoardAction action="recruit" step="3rd">
+              Recruit
+            </BoardAction>
           </span>
         </Phase>
         <Phase
           phase="daylight"
           now={phase}
-          aside={actionsLeft === null ? `${ACTIONS} actions` : <ActionsLeft n={actionsLeft} />}
+          aside={actionsLeft === null ? `Up to ${ACTIONS} actions` : <ActionsLeft n={actionsLeft} />}
         >
-          <span className="grid w-full grid-cols-4 gap-1">
+          <span className="grid w-full grid-cols-[auto_1.5fr_1fr] gap-x-1 gap-y-0.5">
             <BoardAction action="move">Move</BoardAction>
-            <BoardAction action="plot">Plot</BoardAction>
+            <BoardAction action="plot" className="row-span-2">
+              Plot
+            </BoardAction>
+            <BoardAction action="trick" className="row-span-2">
+              Trick
+            </BoardAction>
             <BoardAction action="battle">Battle</BoardAction>
-            <BoardAction action="trick">Trick</BoardAction>
           </span>
         </Phase>
-        <Phase phase="evening" now={phase}>
-          <span className="flex w-full items-center gap-1 whitespace-nowrap">
-            <Heading part="exert" as="span">
-              1 more action
+        <Phase phase="evening" now={phase} isLow>
+          <span className="flex w-full items-center gap-1">
+            <Step order="1st" />
+            <Heading part="exert" as="span" className="text-xs">
+              Exert
             </Heading>
-            <span>
-              or <DrawAndKeep {...{ seat, draw, willDraw }} />
+            <PartText part="exert" className="flex-1" />
+            <Step order="2nd" />
+            <span className="first-letter:uppercase">
+              <DrawAndKeep {...{ seat, draw, willDraw }} />
             </span>
+            <MoveOn idle="End turn" isTurn={phase !== null} />
           </span>
         </Phase>
-        <div className="board-box flex p-0.5 empty:hidden *:flex-1 *:justify-center">
-          <MoveOn idle="End turn" isTurn={phase !== null} />
-        </div>
       </div>
       <BoardPart aria-label="Plots" className="board-box flex min-h-0 flex-col px-1.5 pb-1">
         <div className="flex items-baseline justify-between gap-2 text-xs">

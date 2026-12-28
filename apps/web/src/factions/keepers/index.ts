@@ -84,8 +84,14 @@ export const keepers: FactionUi = {
   sentence,
   notable,
   abilities: () => [
-    { name: 'Devout Knights', text: 'Relics can come along, and ward off the first hit' },
-    { name: 'Prized Trophies', text: 'Relics removed by an enemy are worth 2 points' },
+    {
+      name: 'Devout Knights',
+      text: 'In battle, with a relic and a warrior, they ignore the first hit they take. Each warrior who moves can take a relic along.',
+    },
+    {
+      name: 'Prized Trophies',
+      text: 'An enemy who removes a relic puts it into any forest, value face up, and scores 1 point more.',
+    },
   ],
   explains,
   parts,

@@ -867,10 +867,18 @@ body:not(:has([data-held], [data-on-the-spot])) .map-item:hover > .map-item-larg
     @apply bare-table;
   }
   .table-grid {
+    /* As high as the faction boards need, with everything that is printed on them. */
+    --dock: 17rem;
     grid-template:
       "banner banner log" auto
       "seats map log" minmax(0, 1fr)
       "seats map top" auto / 19rem minmax(0, 1fr) 20rem;
+  }
+  /* Narrower, the same words take more lines. The map is limited by its width there, and loses little. */
+  @media (width < 1270px) {
+    .table-grid {
+      --dock: 21.5rem;
+    }
   }
   /* The board gets what it can use, and the hand is as wide as the column above it. */
   .own-place {
@@ -885,7 +893,7 @@ body:not(:has([data-held], [data-on-the-spot])) .map-item:hover > .map-item-larg
       "banner banner log" auto
       "seats map log" minmax(0, 1fr)
       "seats map top" auto
-      "dock dock dock" 15.375rem / 19rem minmax(0, 1fr) 20rem;
+      "dock dock dock" var(--dock) / 19rem minmax(0, 1fr) 20rem;
   }
   /* All four players are in the column on the left, which takes the whole height. */
   .table-grid[data-watching] {
@@ -893,7 +901,7 @@ body:not(:has([data-held], [data-on-the-spot])) .map-item:hover > .map-item-larg
       "banner banner log" auto
       "seats map log" minmax(0, 1fr)
       "seats map top" auto
-      "seats dock dock" 15.375rem / 19rem minmax(0, 1fr) 20rem;
+      "seats dock dock" var(--dock) / 19rem minmax(0, 1fr) 20rem;
   }
 }
 
@@ -1057,6 +1065,11 @@ body:not(:has([data-held], [data-on-the-spot])) .map-item:hover > .map-item-larg
 }
 @media (width < 90rem) {
   .their-board {
+    scale: 0.9;
+  }
+}
+@media (width < 80rem) {
+  .their-board {
     scale: 0.75;
   }
 }
@@ -1120,6 +1133,40 @@ body:not(:has([data-held], [data-on-the-spot])) .map-item:hover > .map-item-larg
 .board-action-printed {
   color: var(--color-ink);
 }
+/* Whatever is printed on a board in small type. */
+.board-brief {
+  font-family: var(--font-sans);
+  font-size: 0.6875rem;
+  font-weight: 400;
+  line-height: 0.8125rem;
+  letter-spacing: -0.005em;
+  text-wrap: pretty;
+}
+/* The name of an action and what it does run on like a sentence. */
+.board-action:has(> .board-says) {
+  align-items: flex-start;
+  padding: 0.0625rem 0.3rem;
+  white-space: normal;
+  text-align: left;
+}
+.board-says {
+  line-height: 0.8125rem;
+}
+.board-name {
+  margin-right: 0.125rem;
+  font-size: 0.75rem;
+}
+.board-name > * {
+  display: inline-block;
+  /* A picture doesn't push the lines apart. */
+  margin-block: -0.3rem;
+  vertical-align: -0.2em;
+}
+.board-name > svg:first-child,
+.board-name > img:first-child,
+.board-name > [aria-hidden]:first-child {
+  margin-right: 0.2rem;
+}
 .board-action-can {
   /* There is no white beside it here, and the violet can't be seen on black. */
   --color-can: light-dark(#6d28d9, #b197fc);
@@ -1166,6 +1213,15 @@ body:not(:has([data-held], [data-on-the-spot])) .map-item:hover > .map-item-larg
 .tight-actions .board-action {
   padding: 0 0.25rem;
   font-size: 0.75rem;
+}
+.board-phase .board-action {
+  font-size: 0.75rem;
+  line-height: 1rem;
+}
+/* Its ending, while that can't be used. */
+.board-phase .board-action:not(.board-action-can, .board-action-on) {
+  color: inherit;
+  opacity: 0.8;
 }
 .board-space .board-action:not(.board-action-on) {
   border-style: dashed;

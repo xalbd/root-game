@@ -1,5 +1,6 @@
 import type { AutomatonSummary, CardSuit, FactionId, SeatView } from '@root/engine';
 import type { ComponentType } from 'react';
+import { count } from '../../lib/names.ts';
 import { BoardPart } from '../../ui/board/BoardPart.tsx';
 import { CraftedBox } from '../../ui/board/CraftedBox.tsx';
 import { Heading } from '../../ui/board/Heading.tsx';
@@ -9,7 +10,7 @@ import { reads } from '../../ui/CardZoom.tsx';
 import type { PanelProps } from '../types.ts';
 import { cardsOf } from './choice.ts';
 import { summaryOf } from './order.ts';
-import { type Line, turnOf } from './turns.ts';
+import { type Line, type Other, turnOf } from './turns.ts';
 
 interface Layout {
   /** The widths of its parts. */
@@ -33,6 +34,7 @@ export const botBoard =
     const part = (name: 'birdsong' | 'daylight' | 'evening') => (
       <Phase phase={name} now={phase}>
         <Steps lines={turn[name]} now={phase === name ? summary.step : null} />
+        {name === 'daylight' && turn.others && <Others others={turn.others} />}
       </Phase>
     );
     return (
@@ -60,7 +62,7 @@ export const botBoard =
 function Steps({ lines, now }: { lines: Line[]; now: string | null }) {
   return (
     <ol className="grid w-full gap-px text-[0.6875rem] leading-3.25">
-      {lines.map(({ step, law, text }, i) => (
+      {lines.map(({ step, law, text, tie }, i) => (
         <li
           key={text}
           aria-current={step === now ? 'step' : undefined}
@@ -70,18 +72,32 @@ function Steps({ lines, now }: { lines: Line[]; now: string | null }) {
           <span aria-hidden="true" className="font-semibold">
             {i + 1}
           </span>
-          {text}
+          <span>
+            {text}
+            {tie && <em className="block text-[0.625rem] leading-2.75 opacity-80">{tie}</em>}
+          </span>
         </li>
       ))}
     </ol>
   );
 }
 
+/** What the same part of the turn has for other order cards. */
+const Others = ({ others }: { others: Other[] }) => (
+  <ul className="grid w-full gap-px text-[0.625rem] leading-2.75 text-muted">
+    {others.map(({ name, text }) => (
+      <li key={name}>
+        <strong className="font-semibold">{name}:</strong> {text}
+      </li>
+    ))}
+  </ul>
+);
+
 function HowItPlays({ bot, summary }: { bot: FactionId; summary: AutomatonSummary }) {
   return (
-    <BoardPart aria-label="Difficulty and traits" className="board-box flex max-h-40 flex-col px-1.5 pb-1.5">
+    <BoardPart aria-label="Difficulty and traits" className="board-box flex max-h-60 flex-col px-1.5 pb-1.5">
       <Heading part="traits" className="text-center text-sm leading-5">
-        Difficulty
+        Difficulty{summary.traits.length > 0 && `, ${count(summary.traits.length, 'trait')}`}
       </Heading>
       <ScrollList className="relative grid auto-rows-max content-start gap-0.5">
         {cardsOf(bot, summary).map(({ id, name, text, card }) => (
@@ -89,10 +105,10 @@ function HowItPlays({ bot, summary }: { bot: FactionId; summary: AutomatonSummar
             key={id}
             title={card ? undefined : text}
             {...(card && reads(card))}
-            className="truncate rounded-sm border border-[#23201a] bg-[#fffdf8] px-1 text-xs leading-4 font-semibold text-[#23201a]"
+            className="rounded-sm border border-[#23201a] bg-[#fffdf8] px-1 text-[0.625rem] leading-2.75 text-[#23201a]"
           >
-            {name}
-            <span className="sr-only">: {text}</span>
+            <strong className="block text-xs leading-4 font-semibold">{name}</strong>
+            {card ? text : <span className="sr-only">: {text}</span>}
           </li>
         ))}
       </ScrollList>

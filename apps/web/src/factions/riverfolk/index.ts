@@ -55,12 +55,18 @@ export const riverfolk: FactionUi = {
   sentence,
   kept,
   abilities: () => [
-    { name: 'Swimmers', text: 'Rivers are paths, whoever rules there' },
-    { name: 'For sale', text: 'The others can buy from their open hand, and services' },
+    { name: 'Swimmers', text: 'Rivers are paths for the Riverfolk, whoever rules there.' },
+    {
+      name: 'For Sale',
+      text: 'Their hand lies open. At the start of their Birdsong, the others may buy 1 service, and 1 more for each clearing with a trade post and pieces of theirs.',
+    },
+    {
+      name: 'Trade Disruption',
+      text: 'A trade post that is removed leaves the game, and half of the funds, rounded up, go back.',
+    },
   ],
   more: () => [
     { name: 'Funds', text: 'Warriors paid by buyers. Each one is an action, or half a point if kept' },
-    { name: 'Trade Disruption', text: 'Loses half of the funds for each trade post removed' },
   ],
   explains,
   parts,

@@ -87,6 +87,8 @@ export interface ScoreRow {
 /** What an action does, and where the Law of Root says so. */
 export interface Explained {
   text: string;
+  /** The same in the few words that the printed board has room for. Always in sight on this one, too. */
+  brief?: string;
   law: string;
 }
 
@@ -218,11 +220,16 @@ export interface FactionUi {
   firstTurn?: Record<string, string>;
   /** For the turns right after that: what is worth knowing about an action, the most important one first. Null for nothing. */
   soon?: Record<string, string | ((seat: SeatView, options: Option[]) => string | null)>;
-  /** What only it can do, for the top of its own board. At most two, of about 50 letters each: there is a line for each. */
+  /** What only it can do: everything that the printed board has along its top. Together up to 300 letters, or three lines. */
   abilities?: (
     summary: unknown,
     settingUp: boolean,
-  ) => { name: string; text: string /** Its `Strip` says it already. */; isOnStrip?: boolean }[];
+  ) => {
+    name: string;
+    text: string /** Its `Strip` says it already. */;
+    isOnStrip?: boolean /** Its `Board` does. */;
+    isOnBoard?: boolean;
+  }[];
   /** What else to know about its state, when somebody asks for more. */
   more?: (summary: unknown) => { name: string; text: string }[];
   /** Which one of its kind they play, to go with the faction's name. */

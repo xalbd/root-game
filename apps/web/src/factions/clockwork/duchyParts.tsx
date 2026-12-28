@@ -1,4 +1,4 @@
-import { type ClockworkDuchySummary, DUTY, MINISTERS } from '@root/engine';
+import { type ClockworkDuchySummary, DUTY, MINISTERS, type Minister } from '@root/engine';
 import { count, warriors } from '../../lib/names.ts';
 import { BoardPart } from '../../ui/board/BoardPart.tsx';
 import { Heading } from '../../ui/board/Heading.tsx';
@@ -12,6 +12,18 @@ import { Swayed } from '../duchy/Swayed.tsx';
 import type { PanelProps } from '../types.ts';
 import { Tally } from './Strip.tsx';
 
+/** What is printed beside them, short enough for the board. */
+const SHORT: Record<Minister, string> = {
+  captain: 'Extra hit at a tunnel',
+  marshal: 'A warrior at a building',
+  foremole: 'Recruits 1 more',
+  brigadier: 'Digs, with 3 in the Burrow',
+  banker: 'Builds',
+  mayor: 'A warrior for 1 point',
+  earl: '+1 per citadel',
+  baron: '+1 per market',
+  duchess: '+2 for 3 tunnels',
+};
 const inParts = (seat: PanelProps['seat']) => {
   const { ministers, built, tunnels, recruit } = seat.summary as unknown as ClockworkDuchySummary;
   const pieces = [
@@ -38,7 +50,7 @@ export function DuchyState({ seat }: PanelProps) {
               className={`flex min-w-0 items-center gap-1 overflow-hidden rounded-sm border text-[0.6875rem] leading-3 text-[#23201a] ${swayed ? 'border-[#23201a] bg-[#fffdf8] font-semibold' : 'border-[#b79256] bg-[#fffdf8]/40'}`}
             >
               <span className="relative h-full">
-                <Face id={id} className={`h-full w-6 ${swayed ? '' : 'opacity-55 grayscale'}`} />
+                <Face id={id} className={`h-full w-4 ${swayed ? '' : 'opacity-55 grayscale'}`} />
                 {swayed && (
                   <span className="absolute top-0 left-0 rounded-full bg-[#fffdf8] p-px [--color-ink:#23201a]">
                     <CrownIcon className="size-3" />
@@ -47,6 +59,9 @@ export function DuchyState({ seat }: PanelProps) {
               </span>
               <span className="min-w-0 flex-1">
                 {MINISTERS[id].name.replace(/ of .*/, '')}
+                <span aria-hidden="true" className="block text-[0.625rem] leading-2.5 font-normal">
+                  {SHORT[id]}
+                </span>
                 <span className="sr-only">
                   , {suit}, {swayed ? 'swayed' : 'not swayed'}
                 </span>

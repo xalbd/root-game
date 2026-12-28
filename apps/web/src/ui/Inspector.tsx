@@ -71,7 +71,7 @@ export function Inspector({
       </header>
       {/* biome-ignore lint/a11y/noNoninteractiveTabindex: to scroll it with the keyboard */}
       <div tabIndex={0} className="fades grid min-h-0 content-start gap-3 overflow-y-auto p-3 text-sm">
-        {board && <div className="-mx-3 -mt-3 min-h-65.5 overflow-x-auto p-2">{board}</div>}
+        {board && <div className="-mx-3 -mt-3 min-h-98 overflow-x-auto p-2">{board}</div>}
         <Content detail={detail} view={view} names={names} />
       </div>
     </section>

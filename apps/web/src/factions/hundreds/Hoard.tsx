@@ -11,6 +11,7 @@ import { BoardItem } from '../../ui/board/BoardItem.tsx';
 import { BoardPart } from '../../ui/board/BoardPart.tsx';
 import { Heading } from '../../ui/board/Heading.tsx';
 import { LaurelIcon } from '../../ui/board/Laurel.tsx';
+import { PartText } from '../../ui/board/PartText.tsx';
 import { ItemIcon } from '../../ui/icons.tsx';
 
 const SPACES = Array.from({ length: HOARD_LENGTH }, (_, i) => i);
@@ -22,7 +23,8 @@ export function Hoard({ seat }: { seat: SeatView }) {
       <Heading part="hoard" className="text-sm leading-5">
         The Hoard
       </Heading>
-      <div className="grid min-h-0 flex-1 grid-cols-[6rem_repeat(4,minmax(0,1fr))] grid-rows-[1fr_1fr_auto] gap-x-1 gap-y-0.5">
+      <PartText part="hoard" />
+      <div className="grid min-h-0 flex-1 grid-cols-[4.25rem_repeat(4,minmax(0,1fr))] @min-[66rem]:grid-cols-[5.75rem_repeat(4,minmax(0,1fr))] grid-rows-[1fr_1fr_auto] gap-x-1 gap-y-0.5">
         <TrackRow track="command" seat={seat} />
         <TrackRow track="prowess" seat={seat} />
         <span className="self-center text-[0.6875rem] leading-none text-muted">With items</span>
@@ -41,12 +43,12 @@ function TrackRow({ track, seat }: { track: HoardTrack; seat: SeatView }) {
   const held = seat.items.filter((x) => HOARD_TRACKS[track].some((item) => item === x.item));
   return (
     <>
-      <div className="flex items-center justify-between gap-1">
+      <div className="flex flex-wrap content-center items-center justify-between gap-x-1">
         <Heading part={track} as="h4" className="text-sm leading-4">
           {upper(track)}
         </Heading>
         <strong
-          className="grid size-6 shrink-0 place-content-center rounded-full bg-[#23201a] text-sm leading-none text-[#fffdf8]"
+          className="grid size-5 @min-[66rem]:size-6 shrink-0 place-content-center rounded-full bg-[#23201a] text-sm leading-none text-[#fffdf8]"
           title={`${upper(track)} ${strength}, with ${count(items.length, 'item')}`}
         >
           {strength}
@@ -57,14 +59,14 @@ function TrackRow({ track, seat }: { track: HoardTrack; seat: SeatView }) {
         return (
           <span key={i} className="board-slot grid min-h-0 place-content-center rounded">
             {item ? (
-              <BoardItem seat={seat.seat} held={item} className="size-8" />
+              <BoardItem seat={seat.seat} held={item} className="size-6 @min-[66rem]:size-8" />
             ) : (
               <span
                 aria-hidden="true"
-                className="flex max-w-14 flex-wrap items-center justify-center gap-x-1 opacity-30"
+                className="flex max-w-14 flex-wrap items-center justify-center opacity-30"
               >
                 {HOARD_TRACKS[track].map((x) => (
-                  <ItemIcon key={x} item={x} className="size-4.5" />
+                  <ItemIcon key={x} item={x} className="size-3.5 @min-[66rem]:size-4" />
                 ))}
               </span>
             )}
@@ -88,15 +90,16 @@ export function Oppress({ seat }: { seat: SeatView }) {
   return (
     <BoardPart
       aria-label="Oppress"
-      className="board-box flex items-center gap-1 px-1 py-0.5 text-[0.6875rem] whitespace-nowrap @min-[60rem]:text-xs"
+      className="board-box px-1.5 pb-0.5 text-[0.6875rem] whitespace-nowrap @min-[66rem]:text-xs"
     >
-      <Heading part="oppress" className="text-sm leading-5">
-        Oppress
-      </Heading>
-      <span title="Clearings they rule with a piece of theirs and none of an enemy">
-        now <strong>{oppressed.length}</strong>:
-      </span>
-      <span className="flex flex-1 justify-between">
+      <div className="flex items-center gap-1.5">
+        <Heading part="oppress" className="text-sm leading-4.5">
+          Oppress
+        </Heading>
+        <PartText part="oppress" className="flex-1 whitespace-normal" />
+        <strong>{oppressed.length}</strong>
+      </div>
+      <span className="flex flex-wrap justify-between">
         {SCALE.map(({ text, points, from }) => (
           <span
             key={from}

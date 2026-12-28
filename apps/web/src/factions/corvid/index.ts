@@ -68,8 +68,12 @@ export const corvid: FactionUi = {
     return `You have ${actionsLeft === 1 ? 'an action' : `${actionsLeft} actions`} left.`;
   },
   abilities: () => [
-    { name: 'Nimble', text: 'Moves whoever rules' },
-    { name: 'Embedded Agents', text: '1 more hit when defending at a hidden plot' },
+    { name: 'Nimble', text: 'The Corvids move whoever rules.' },
+    { name: 'Embedded Agents', text: 'When defending at a plot that is face down, they deal 1 more hit.' },
+    {
+      name: 'Exposure',
+      text: 'In their turn, before they draw, an enemy with pieces at a plot that is face down may show a matching card and guess it. If they are right, it is removed without its effect. If not, they give the card away.',
+    },
   ],
   explains,
   parts,

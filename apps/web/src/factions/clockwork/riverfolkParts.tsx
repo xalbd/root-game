@@ -3,6 +3,7 @@ import { count, suitName } from '../../lib/names.ts';
 import { useRoom } from '../../lib/store.ts';
 import { BoardPart } from '../../ui/board/BoardPart.tsx';
 import { Heading } from '../../ui/board/Heading.tsx';
+import { PartText } from '../../ui/board/PartText.tsx';
 import { Facts } from '../../ui/Facts.tsx';
 import { PieceIcon } from '../../ui/PieceIcon.tsx';
 import { PlayerMark } from '../../ui/PlayerMark.tsx';
@@ -47,6 +48,7 @@ export function Prices({ seat, others }: PanelProps) {
           ))}
         </tbody>
       </table>
+      <PartText part="services" className="mt-1" />
     </BoardPart>
   );
 }
@@ -98,7 +100,7 @@ export function RobotState({ seat, others, onCard }: PanelProps) {
       </BoardPart>
       <BoardPart
         aria-label="Trade posts"
-        className="board-box flex items-center justify-between gap-1 px-2 py-0.5 text-xs"
+        className="board-box flex flex-wrap items-center justify-between gap-x-1 px-2 py-0.5 text-xs"
       >
         <Heading part="posts" className="text-sm leading-5">
           Posts
@@ -114,6 +116,7 @@ export function RobotState({ seat, others, onCard }: PanelProps) {
             <strong className="text-base leading-5">{posts[suit]}</strong>
           </span>
         ))}
+        <PartText part="posts" className="w-full" />
       </BoardPart>
     </>
   );

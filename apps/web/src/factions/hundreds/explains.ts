@@ -3,6 +3,7 @@ import type { Explained } from '../types.ts';
 /** What the actions on the board do, for whoever points at one. */
 export const explains: Record<string, Explained> = {
   craft: {
+    brief: 'Using strongholds.',
     text: 'Get what a card in your hand gives, before your first action. Each stronghold works once a turn. You keep an item for your Hoard, or remove it for good to score its points.',
     law: '14.2.3',
   },
@@ -15,10 +16,12 @@ export const explains: Record<string, Explained> = {
     law: '14.2.5',
   },
   build: {
+    brief: 'Spend a card: a stronghold in a matching clearing you rule.',
     text: 'Spend a card to place a stronghold in a clearing of its suit that you rule.',
     law: '14.5.2.3',
   },
   incite: {
+    brief: 'Per card spent, a mob in a matching clearing with your warriors and no mob.',
     text: 'Spend a card to place a mob in a clearing of its suit where you have a warrior. Any number of times.',
     law: '14.6.1',
   },
@@ -31,6 +34,7 @@ export const parts: Record<string, Explained> = {
     law: '14.4.4',
   },
   hoard: {
+    brief: 'Fill from the left. One too many: +1, and an item of that track leaves the game.',
     text: 'Items you craft, loot or find in ruins. Boots, bags and coins raise your Command, the others your Prowess. An item too many leaves the game for a point.',
     law: '14.2.4',
   },
@@ -40,6 +44,7 @@ export const parts: Record<string, Explained> = {
     law: '14.5.3',
   },
   oppress: {
+    brief: 'Clearings you rule with your pieces and no enemy’s:',
     text: 'In the Evening you score for the clearings you rule that have a piece of yours and none of an enemy.',
     law: '14.6.2',
   },

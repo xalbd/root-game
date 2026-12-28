@@ -3,20 +3,24 @@ import type { Explained } from '../types.ts';
 /** What the actions on the board do, for whoever points at one. */
 export const explains: Record<string, Explained> = {
   build: {
+    brief: 'Reveal a card: a citadel or market in a matching clearing you rule.',
     text: 'Reveal a card to place a citadel or market in a clearing of its suit that you rule. The card comes back in the Evening, unless it is a bird.',
     law: '12.5.1.1',
   },
-  recruit: { text: 'Place a warrior in the Burrow.', law: '12.5.1.2' },
+  recruit: { brief: '1 to the Burrow.', text: 'Place a warrior in the Burrow.', law: '12.5.1.2' },
   move: {
     text: 'Move warriors along a path you rule either end of, or between the Burrow and a clearing with a tunnel.',
     law: '12.5.1.3',
   },
   battle: { text: 'Battle in any clearing with your warriors.', law: '12.5.1.4' },
   dig: {
+    brief:
+      'Spend a card: a tunnel in a matching clearing without one, and up to 4 warriors there from the Burrow. With all 3 on the map, move one.',
     text: 'Spend a card to place a tunnel in any clearing of its suit, and move 1 to 4 warriors there from the Burrow. With all three on the map, one of them moves.',
     law: '12.5.1.5',
   },
   craft: {
+    brief: 'Using citadels and markets.',
     text: 'Get what a card in your hand gives. Citadels and markets both work, each once a turn.',
     law: '12.6.2',
   },
@@ -25,6 +29,7 @@ export const explains: Record<string, Explained> = {
 /** What the parts of the board are for. */
 export const parts: Record<string, Explained> = {
   ministers: {
+    brief: 'Once a turn, sway one: reveal cards matching clearings with your pieces, 1 card per clearing.',
     text: 'Once a turn, after your actions, you may sway one: reveal as many cards as their rank costs, each for a different clearing of its suit with your pieces. You score for the crown right away. From your next turn on, they act once a turn.',
     law: '12.5.3',
   },

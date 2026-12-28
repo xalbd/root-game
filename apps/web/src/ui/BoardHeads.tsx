@@ -7,11 +7,11 @@ const hide = (e: { currentTarget: HTMLElement }) => {
   e.currentTarget.hidden = true;
 };
 
-/** The animal that looks over the edge of a faction board. It gives way to what is written there. */
+/** The animal that looks over the edge of a faction board. It is left out where what is written needs the room. */
 export const BoardHeads = ({ faction }: { faction: FactionId }) => (
   <span
     aria-hidden="true"
-    className="fades-out pointer-events-none -mb-1.5 flex h-8.5 min-w-0 shrink-[9999] items-end justify-center self-end"
+    className="fades-out pointer-events-none -mb-1.5 flex h-9 w-14 shrink-0 items-end justify-center self-end @max-[66rem]:hidden"
   >
     <img src={headsArt(faction)} alt="" draggable={false} onError={hide} className="h-full max-w-none" />
   </span>

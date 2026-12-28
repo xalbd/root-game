@@ -13,15 +13,18 @@ import { BoardAction, MoveOn } from '../../ui/board/BoardAction.tsx';
 import { BoardPart } from '../../ui/board/BoardPart.tsx';
 import { BoardPiece } from '../../ui/board/BoardPiece.tsx';
 import { CraftedBox } from '../../ui/board/CraftedBox.tsx';
-import { DrawAndKeep } from '../../ui/board/DrawAndKeep.tsx';
+import { Ends } from '../../ui/board/DrawAndKeep.tsx';
 import { Heading } from '../../ui/board/Heading.tsx';
 import { LaurelIcon } from '../../ui/board/Laurel.tsx';
+import { PartText } from '../../ui/board/PartText.tsx';
 import { Phase } from '../../ui/board/Phase.tsx';
 import { revealedBy } from '../../ui/board/Revealed.tsx';
 import { ScrollList } from '../../ui/board/ScrollList.tsx';
+import { Step } from '../../ui/board/Step.tsx';
 import { spaceState, TrackSpace } from '../../ui/board/TrackSpace.tsx';
 import { TuckedCard, TuckedSuit } from '../../ui/board/TuckedCard.tsx';
 import { useAction, useAsked } from '../../ui/board/useAsked.ts';
+import { SuitIcon } from '../../ui/icons.tsx';
 import type { PanelProps } from '../types.ts';
 import { Loyalists } from './Loyalists.tsx';
 
@@ -38,7 +41,7 @@ export function CouncilBoard(props: PanelProps) {
   const { seat, onCard } = props;
   const warriors = seat.supply.warrior ?? 0;
   return (
-    <div className="grid min-h-0 flex-1 grid-cols-[20rem_minmax(0,1fr)_6rem] gap-1.5 @min-[60rem]:grid-cols-[22rem_minmax(0,1fr)_7rem]">
+    <div className="grid min-h-0 flex-1 grid-cols-[28.75rem_minmax(0,1fr)_5.25rem] gap-1.5 @min-[66rem]:grid-cols-[34rem_minmax(0,1fr)_6.5rem]">
       <Turn {...props} />
       <div className="flex min-h-0 min-w-0 flex-col gap-1.5">
         <Assemblies seat={seat} />
@@ -67,46 +70,58 @@ function Turn({ seat, phase, willDraw }: PanelProps) {
   const { draw } = seat.summary as CouncilSummary;
   return (
     <div className="grid grid-cols-[minmax(0,1fr)] content-between gap-1">
-      <Phase phase="birdsong" now={phase} aside="a card for each">
-        <span className="tight-actions flex w-full gap-0.5 *:flex-auto">
+      <Phase
+        phase="birdsong"
+        now={phase}
+        onward={<MoveOn isTurn={phase === 'birdsong'} />}
+        says="Reveal any number of cards. Each acts in a matching clearing:"
+      >
+        <span className="grid w-full grid-cols-[auto_auto_1fr_1.9fr] gap-0.5">
           <BoardAction action="reveal">Reveal</BoardAction>
-          <BoardAction action="move">Move</BoardAction>
           <BoardAction action="recruit">Recruit</BoardAction>
-          <BoardAction action="battle">Battle</BoardAction>
-          <BoardAction action="assemble">Assemble</BoardAction>
+          <BoardAction action="battle" className="row-span-2">
+            Battle
+          </BoardAction>
+          <BoardAction action="assemble" className="row-span-2">
+            Assemble
+          </BoardAction>
+          <BoardAction action="move" className="col-span-2">
+            Move
+          </BoardAction>
         </span>
-        <MoveOn isTurn={phase === 'birdsong'} />
       </Phase>
-      <Phase phase="daylight" now={phase}>
-        <span title="Law 17.5.1">Sleep: assemblies that others rule close</span>
+      <Phase phase="daylight" now={phase} isLow>
+        <span className="flex-1">Sleep: close assemblies where an enemy rules.</span>
         <MoveOn isTurn={phase === 'daylight'} />
       </Phase>
       <Phase
         phase="evening"
         now={phase}
-        aside={
+        onward={<MoveOn isTurn={phase === 'evening'} />}
+        says={
           <>
-            Score, then <DrawAndKeep {...{ seat, draw: 1, willDraw }} />
+            <span className="font-heading">1st</span> Take back the revealed cards. Each may act at a matching
+            assembly:
           </>
         }
       >
-        <span className="tight-actions flex w-full gap-0.5 *:flex-auto">
-          <BoardAction action="banish" step="1st">
-            Banish
-          </BoardAction>
+        <span className="grid w-full grid-cols-[1fr_0.95fr_1.3fr] gap-0.5">
+          <BoardAction action="banish">Banish</BoardAction>
           <BoardAction action="agitate">Agitate</BoardAction>
-          <BoardAction action="empower">Empower</BoardAction>
+          <BoardAction action="empower">
+            <SuitIcon suit="bird" className="size-4" /> Empower
+          </BoardAction>
         </span>
-        <span className="tight-actions flex w-full gap-0.5 *:flex-auto">
+        <span className="flex w-full items-center gap-0.5">
           <BoardAction action="craft" step="2nd">
             Craft
           </BoardAction>
           <BoardAction action="draw">or draw {draw}</BoardAction>
-          <BoardAction action="remove" step="3rd">
+          <BoardAction action="remove" step="3rd" className="flex-1">
             Remove
           </BoardAction>
+          <Ends step="5th" {...{ seat, draw: 1, willDraw }} />
         </span>
-        <MoveOn isTurn={phase === 'evening'} />
       </Phase>
     </div>
   );
@@ -116,13 +131,13 @@ function Assemblies({ seat }: { seat: SeatView }) {
   const { left, points } = seat.summary as CouncilSummary;
   return (
     <BoardPart aria-label="Assemblies" className="board-box px-2 pb-1.5">
-      <div className="flex items-baseline justify-between gap-2">
+      <div className="flex flex-wrap items-baseline justify-between gap-x-2">
         <Heading part="assemblies" className="text-sm leading-5">
           Assemblies
         </Heading>
         <Oversee points={points} />
       </div>
-      <div className="mt-1 -mb-1 flex justify-between @min-[60rem]:[--grow:1.16]">
+      <div className="mt-1 -mb-1 flex justify-between">
         {ASSEMBLY_CARDS.map((hasCard, i) => (
           <TrackSpace
             // biome-ignore lint/suspicious/noArrayIndexKey: the spaces of the board
@@ -143,7 +158,8 @@ function Assemblies({ seat }: { seat: SeatView }) {
 
 /** What the next Evening scores as things stand is marked. */
 const Oversee = ({ points }: { points: number }) => (
-  <span className="flex items-center gap-0.5 text-xs @min-[60rem]:gap-1.5">
+  <span className="flex flex-wrap items-center gap-0.5 text-xs">
+    <Step order="4th" />
     <Heading part="oversee" as="span" className="text-sm leading-5">
       Oversee
     </Heading>
@@ -165,12 +181,13 @@ function Waiting({ seat }: { seat: SeatView }) {
   const gain = useAction('gainLoyalist');
   const points = useAction('score');
   return (
-    <BoardPart aria-label="Loyalists" className="board-box flex flex-col items-center px-2">
+    <BoardPart aria-label="Loyalists" className="board-box flex w-2/5 flex-col items-center px-1.5">
       <Heading part="loyalists" className="text-sm leading-5">
         Loyalists
       </Heading>
+      <PartText part="loyalists" />
       <span className="my-auto">
-        <Loyalists n={loyalists} className="size-9" />
+        <Loyalists n={loyalists} className="size-5 @min-[66rem]:size-7" />
       </span>
       <span className="tight-actions flex gap-0.5 pb-1 empty:hidden">
         {gain.options.length > 0 && <BoardAction action="gainLoyalist">Gain</BoardAction>}

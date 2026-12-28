@@ -14,6 +14,7 @@ import { gesture } from '../../lib/store.ts';
 import { BoardPart } from '../../ui/board/BoardPart.tsx';
 import { Heading } from '../../ui/board/Heading.tsx';
 import { LaurelIcon } from '../../ui/board/Laurel.tsx';
+import { PartText } from '../../ui/board/PartText.tsx';
 import { Tip } from '../../ui/board/Tip.tsx';
 import { useAsked } from '../../ui/board/useAsked.ts';
 import { reads } from '../../ui/CardZoom.tsx';
@@ -24,12 +25,15 @@ import { DEEDS, ministersOf, RANK_NAMES } from './words.ts';
 export function Ministers({ seat }: { seat: SeatView }) {
   return (
     <BoardPart aria-label="Ministers" className="board-box flex min-h-0 flex-col px-1.5 pb-1">
-      <Heading part="ministers" className="text-sm leading-5">
-        Ministers
-      </Heading>
+      <div className="flex items-center gap-1.5 pb-0.5">
+        <Heading part="ministers" className="text-sm leading-5">
+          Ministers
+        </Heading>
+        <PartText part="ministers" className="flex-1" />
+      </div>
       <div className="grid min-h-0 flex-1 grid-rows-3 gap-1">
         {MINISTER_RANKS.map((rank) => (
-          <div key={rank} className="grid min-h-0 grid-cols-[4.5rem_repeat(3,minmax(0,1fr))] gap-1">
+          <div key={rank} className="grid min-h-0 grid-cols-[3.75rem_repeat(3,minmax(0,1fr))] gap-1">
             <Rank rank={rank} seat={seat} />
             {ministersOf(rank).map((id) => (
               <MinisterTile key={id} id={id} seat={seat} />
@@ -98,7 +102,7 @@ function MinisterTile({ id, seat }: { id: Minister; seat: SeatView }) {
         aria-pressed={option ? isChosen : undefined}
         aria-label={`${does ? `${does}: ` : ''}${name} ${said}, ${isSwayed ? 'swayed' : 'not swayed'}`}
         aria-describedby={tip}
-        className={`flex min-h-0 min-w-0 flex-1 items-center gap-1 overflow-hidden rounded border text-left ${
+        className={`flex min-h-0 min-w-0 flex-1 items-center gap-0.5 overflow-hidden @min-[66rem]:gap-1 rounded border text-left ${
           isSwayed ? 'border-[#8c6a2e] bg-[#fffdf8] text-[#23201a]' : 'border-dashed border-[#b79256]'
         } ${option ? (isChosen ? 'board-piece-on' : 'board-piece-can cursor-pointer') : ''}`}
         onClick={() => {
@@ -107,16 +111,12 @@ function MinisterTile({ id, seat }: { id: Minister; seat: SeatView }) {
           if (!isChosen) gesture({ type: 'pick', picks: { id: option.id } });
         }}
       >
-        <Face
-          id={id}
-          className={`h-full w-7 @min-[54rem]:w-9 @min-[60rem]:w-11 ${isSwayed ? '' : 'opacity-55 grayscale'}`}
-        />
+        <Face id={id} className={`h-full w-3.5 @min-[66rem]:w-8 ${isSwayed ? '' : 'opacity-55 grayscale'}`} />
         <span className="min-w-0 flex-1 py-0.5 pr-0.5 text-[0.6875rem] leading-[1.15]">
-          <strong className="block font-heading text-xs leading-[1.1] font-normal @min-[60rem]:text-[0.8125rem]">
+          <strong className="block font-heading text-[0.6875rem] leading-[1.1] font-normal @min-[66rem]:text-[0.8125rem]">
             {name}
           </strong>{' '}
-          {/* The tip says it where there is no room, as on somebody else's board. */}
-          <span className={`@max-[54rem]:sr-only ${isDone ? 'text-[#5c564a]' : ''}`}>{said}</span>
+          <span className={isDone ? 'text-[#5c564a]' : ''}>{said}</span>
         </span>
         {isSwayed && (
           <span className="absolute top-0.5 left-0.5 rounded-full bg-[#fffdf8] p-0.5 [--color-ink:#23201a]">

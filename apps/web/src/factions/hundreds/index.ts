@@ -73,8 +73,19 @@ export const hundreds: FactionUi = {
   abilities: (summary) => {
     const { mood } = summary as HundredsSummary;
     return [
-      { name: MOODS[mood].name, text: MOOD_WORDS[mood].short, isOnStrip: true },
-      { name: 'Looters', text: 'Can battle for a crafted item' },
+      { name: MOODS[mood].name, text: `${MOOD_WORDS[mood].short}.`, isOnStrip: true },
+      {
+        name: 'The Warlord',
+        text: 'Can only be removed in battle, moved in their own turn, and placed by Anoint.',
+      },
+      {
+        name: 'Contempt for Trade',
+        text: 'A crafted item is kept without its points, or removed to score them.',
+      },
+      {
+        name: 'Looters',
+        text: 'When attacking, they may loot: their roll deals no hits, but if they then rule the clearing, they take an item the defender crafted.',
+      },
     ];
   },
   explains,

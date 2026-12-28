@@ -63,8 +63,14 @@ export const eyrie: FactionUi = {
   sentence,
   abilities(summary) {
     const { leader } = summary as EyrieSummary;
-    const lords = { name: 'Lords of the Forest', text: 'Rules a clearing when tied for most' };
-    return leader ? [lords, { name: LEADERS[leader].name, text: LEADERS[leader].ability }] : [lords];
+    const lords = {
+      name: 'Lords of the Forest',
+      text: 'The Eyrie rule any clearing where they are tied for the most.',
+    };
+    const disdain = { name: 'Disdain for Trade', text: 'Crafting an item scores only 1 point.' };
+    return leader
+      ? [lords, disdain, { name: LEADERS[leader].name, text: LEADERS[leader].ability }]
+      : [lords, disdain];
   },
   more(summary) {
     const { leader, leadersLeft, turmoilCost } = summary as EyrieSummary;

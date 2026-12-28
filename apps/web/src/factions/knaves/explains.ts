@@ -13,6 +13,8 @@ export const explains: Record<string, Explained> = {
     law: '18.5.1.2',
   },
   filch: {
+    brief:
+      'Once: take an item crafted by a player there, or craft 1 card with your Captain. An item then scores nothing.',
     text: 'Once per turn: take an item somebody crafted who has pieces where your Captain is, or craft a card with your Captain. An item crafted this way scores nothing.',
     law: '18.5.1.3',
   },
@@ -20,32 +22,46 @@ export const explains: Record<string, Explained> = {
     text: 'What your Captain is good at: other items than usual for an item action. First choose the items, then the action.',
     law: '18.5.1.4',
   },
-  dash: { text: 'Flip a boot. Move your Captain up to twice, whoever rules.', law: '18.5.1.4.1' },
+  dash: {
+    brief: 'Move your Captain up to twice.',
+    text: 'Flip a boot. Move your Captain up to twice, whoever rules.',
+    law: '18.5.1.4.1',
+  },
   assault: {
+    brief: 'Battle. Each warrior hit is a prisoner.',
     text: 'Flip a sword. Battle where your Captain is, and take every warrior you hit prisoner, each to a forest of its own.',
     law: '18.5.1.4.2',
   },
   skirmish: {
+    brief: 'Battle from a forest. Ignore 1 hit.',
     text: 'Flip a crossbow. Move your Captain out of a forest and battle there. The first hit you take is ignored.',
     law: '18.5.1.4.3',
   },
   nab: {
+    brief: 'Battle. If hit, into a forest; else may move.',
     text: 'Flip a bag. Battle where your Captain is. If they are hit, they slip into a forest instead of being removed. If not, they may move afterwards.',
     law: '18.5.1.4.4',
   },
   revel: {
+    brief: 'Acclaim and a Skunk. With acclaim there, 2 Skunks.',
     text: 'Flip a tea. Place acclaim and a Skunk with your Captain, or 2 Skunks if there is acclaim already. In a forest, just a Skunk.',
     law: '18.5.1.4.5',
   },
   gift: {
+    brief: 'Acclaim and draw 1. With acclaim there, draw 2.',
     text: 'Flip coins. Place acclaim with your Captain and draw a card, or draw 2 if there is acclaim already. In a forest, just draw a card.',
     law: '18.5.1.4.6',
   },
   serve: {
+    brief: 'Acclaim. With acclaim there, craft with all of its suit.',
     text: 'Flip a hammer. Place acclaim with your Captain. If there is some already, craft with all acclaim in clearings of the same suit instead, which does score.',
     law: '18.5.1.4.7',
   },
-  protect: { text: 'Once at each acclaim, spend a card of its suit to place a Skunk there.', law: '18.6.2' },
+  protect: {
+    brief: 'Once per acclaim: a matching card for a Skunk.',
+    text: 'Once at each acclaim, spend a card of its suit to place a Skunk there.',
+    law: '18.6.2',
+  },
 };
 
 /** What the parts of the board are for. */
@@ -63,6 +79,7 @@ export const parts: Record<string, Explained> = {
     law: '18.2.5',
   },
   mock: {
+    brief: '+1 per 2 prisoners, +1 per 2 acclaim on the map.',
     text: 'Every Evening you score 1 point for every 2 prisoners in the forests, and 1 for every 2 acclaim on the map.',
     law: '18.6.1',
   },

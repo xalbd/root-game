@@ -78,11 +78,18 @@ export const council: FactionUi = {
   kept,
   notable: () => null,
   abilities: () => [
-    { name: 'Governors', text: 'Open tent: others only battle and move there' },
-    { name: 'Peacekeepers', text: 'Helps to defend whoever is attacked at a tent' },
-  ],
-  more: () => [
-    { name: 'Entreating', text: 'On their turn, anyone can make them close an assembly, for a Loyalist' },
+    {
+      name: 'Governors',
+      text: 'Governing assemblies (open tents) govern their clearing: enemies can’t craft with, place, take, turn over or remove pieces there, except in battle.',
+    },
+    {
+      name: 'Peacekeepers',
+      text: 'In battles between others at an assembly, the Council’s warriors defend too, and take hits last. Not for the Vagabond.',
+    },
+    {
+      name: 'Entreating',
+      text: 'In their turn, an enemy may have an assembly closed. The Council may then gain 1 Loyalist, or place any of them there.',
+    },
   ],
   explains,
   parts,

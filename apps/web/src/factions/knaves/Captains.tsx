@@ -16,7 +16,7 @@ export function Captains({ seat }: { seat: SeatView }) {
   const { captains, acting } = seat.summary as KnavesSummary;
   const { options } = useAction('ready');
   return (
-    <BoardPart aria-label="Captains" className="flex min-h-0 items-center justify-center gap-1.5">
+    <BoardPart aria-label="Captains" className="grid min-h-0 auto-rows-[minmax(0,1fr)] gap-1">
       {captains.map((held) => (
         <CaptainCard
           key={held.captain}
@@ -42,38 +42,40 @@ function CaptainCard({
   state: 'Acts now' | 'Has acted' | 'Waiting' | 'Can act';
 }) {
   const { name } = CAPTAINS[captain];
-  const { text } = CAPTAIN_WORDS[captain];
+  const { short, text } = CAPTAIN_WORDS[captain];
   const isActing = state === 'Acts now';
   const label = `${name}, ${state.toLowerCase()}${at ? '' : ', not on the map'}. ${text}`;
   const card = (
     <img
       src={cardArt(captainCard(captain))}
       alt=""
-      className={`aspect-538/733 w-full rounded-md shadow ${isSpent && !isActing ? 'opacity-45 grayscale' : ''} ${isActing ? 'ring-3 ring-white' : ''}`}
+      className={`h-full rounded shadow ${isSpent && !isActing ? 'opacity-45 grayscale' : ''}`}
     />
   );
   return (
-    <div className="flex min-w-0 flex-1 flex-col gap-1">
+    <div
+      className={`flex min-h-0 min-w-0 items-center gap-1.5 rounded-md p-0.5 text-(--on-board) ${isActing ? 'ring-3 ring-white' : ''}`}
+    >
       {option ? (
         <button
           type="button"
           aria-label={`${option.label}. ${text}`}
           {...reads(captainCard(captain))}
-          className="board-piece board-piece-can"
+          className="board-piece board-piece-can h-full shrink-0"
           onClick={() => gesture({ type: 'pick', picks: { id: option.id } })}
         >
           {card}
         </button>
       ) : (
-        <div role="img" aria-label={label} {...reads(captainCard(captain))}>
+        <div role="img" aria-label={label} {...reads(captainCard(captain))} className="h-full shrink-0">
           {card}
         </div>
       )}
-      <span
-        aria-hidden="true"
-        className={`mx-auto rounded-full px-1.5 text-[0.6875rem] leading-4 font-semibold whitespace-nowrap ${isActing ? 'bg-panel text-ink' : 'text-(--on-board)'}`}
-      >
-        {at || isSpent ? state : 'Off the map'}
+      <span aria-hidden="true" className="board-brief min-w-0 leading-3">
+        <strong className="font-heading text-sm leading-4 font-normal">{name}</strong>{' '}
+        <strong className="font-semibold whitespace-nowrap">{at || isSpent ? state : 'Off the map'}</strong>
+        <br />
+        {short}
       </span>
     </div>
   );

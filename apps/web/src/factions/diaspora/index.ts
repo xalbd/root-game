@@ -60,13 +60,14 @@ export const diaspora: FactionUi = {
   },
   sentence: () => null,
   abilities: () => [
-    { name: 'Fears', text: 'Attack a Peaceful enclave, and all where you have pieces turn Militant' },
-    { name: 'Swimmers', text: 'They move along the river, whoever rules' },
-  ],
-  more: () => [
+    { name: 'Swimmers', text: 'Rivers are paths, whoever rules.' },
+    {
+      name: 'Fears Come to Pass',
+      text: 'After an enemy battles them at a Peaceful enclave or removes one, all Peaceful enclaves with that enemy’s pieces turn Militant and get a warrior.',
+    },
     {
       name: 'Negotiations',
-      text: 'Once in their turn, anyone with pieces at a Militant enclave can turn it Peaceful',
+      text: 'Once in their turn, an enemy at a Militant enclave may turn it Peaceful. If another player rules there, that player gets a card from them.',
     },
   ],
   explains,

@@ -1,5 +1,5 @@
 import { type ClockworkCorvidSummary, PLOTS } from '@root/engine';
-import { count } from '../../lib/names.ts';
+import { count, upper } from '../../lib/names.ts';
 import { BoardPart } from '../../ui/board/BoardPart.tsx';
 import { Heading } from '../../ui/board/Heading.tsx';
 import { LaurelIcon } from '../../ui/board/Laurel.tsx';
@@ -32,7 +32,10 @@ export function CorvidState({ seat, clearing }: PanelProps) {
               className={`flex items-center gap-1.5 leading-3.25 ${at.length > 0 ? '' : 'opacity-60'}`}
             >
               <PieceIcon faction={seat.faction} kind="token" name={plot} className="size-5.5 shrink-0" />
-              <span className="flex-1 text-[0.6875rem]">{PLOT_DOES[plot]}</span>
+              <span className="flex-1 text-[0.6875rem]">
+                <strong className="block font-semibold">{upper(plot)}</strong>
+                {PLOT_DOES[plot]}
+              </span>
               <span className="flex shrink-0 gap-1 font-semibold">
                 {at.length === 0 ? (
                   <span className="sr-only">None face up</span>

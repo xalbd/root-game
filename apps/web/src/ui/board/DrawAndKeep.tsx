@@ -1,5 +1,7 @@
 import { HAND_LIMIT, type SeatView } from '@root/engine';
+import type { ComponentProps } from 'react';
 import { count } from '../../lib/names.ts';
+import type { Order } from './Step.tsx';
 
 /** How the turn ends: "draw 2, keep 5". Before drawing, with more cards than fit, "draw 2, discard 1" instead. */
 export function DrawAndKeep({
@@ -31,3 +33,10 @@ export function DrawAndKeep({
     </>
   );
 }
+
+/** The same with its number, for the title of the Evening. */
+export const Ends = ({ step, ...props }: ComponentProps<typeof DrawAndKeep> & { step: Order }) => (
+  <span className="tracking-tight whitespace-nowrap">
+    <span className="font-heading font-normal">{step}</span> <DrawAndKeep {...props} />
+  </span>
+);

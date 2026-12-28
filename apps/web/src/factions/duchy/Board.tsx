@@ -6,7 +6,7 @@ import { BoardAction, MoveOn } from '../../ui/board/BoardAction.tsx';
 import { BoardPart } from '../../ui/board/BoardPart.tsx';
 import { BoardPiece } from '../../ui/board/BoardPiece.tsx';
 import { CraftedBox } from '../../ui/board/CraftedBox.tsx';
-import { DrawAndKeep } from '../../ui/board/DrawAndKeep.tsx';
+import { Ends } from '../../ui/board/DrawAndKeep.tsx';
 import { Heading } from '../../ui/board/Heading.tsx';
 import { Phase } from '../../ui/board/Phase.tsx';
 import { Revealed, revealedBy } from '../../ui/board/Revealed.tsx';
@@ -26,48 +26,52 @@ export function DuchyBoard({ seat, phase, willDraw, onCard }: PanelProps) {
   const left = seat.supply.warrior ?? 0;
   const isActing = turn !== null && turn.actionsLeft > 0;
   return (
-    <div className="grid min-h-0 flex-1 grid-cols-[13rem_minmax(0,1fr)_8.5rem_6rem] @min-[54rem]:grid-cols-[13rem_minmax(0,1fr)_8.75rem_6rem] gap-1.5 @min-[60rem]:grid-cols-[15rem_minmax(0,1fr)_10rem_6.5rem]">
+    <div className="grid min-h-0 flex-1 grid-cols-[19.5rem_minmax(0,1fr)_8.5rem_5.25rem] gap-1.5 @min-[66rem]:grid-cols-[25rem_minmax(0,1fr)_8.75rem_6.5rem]">
       <div className="grid grid-cols-[minmax(0,1fr)] content-between gap-1">
-        <Phase phase="birdsong" now={phase}>
-          Place {warriors(recruit)} in the Burrow
+        <Phase phase="birdsong" now={phase} isLow>
+          Place {warriors(recruit)} in the Burrow, {recruit - 1} for citadels.
         </Phase>
         <Phase
           phase="daylight"
           now={phase}
+          onward={isActing && <MoveOn isTurn={phase !== null} />}
           aside={
             revealedBy(seat).length > 0 ? (
               <Revealed seat={seat} />
-            ) : turn ? (
-              <ActionsLeft n={turn.actionsLeft} />
             ) : (
-              `${ACTIONS} actions`
+              turn && <ActionsLeft n={turn.actionsLeft} />
             )
           }
         >
-          <div className="grid w-full grid-cols-[1fr_0.9fr_1.35fr] @min-[54rem]:grid-cols-[1.2fr_1.05fr_1fr] gap-x-1 gap-y-0.5">
-            <BoardAction action="build" step="1st">
-              Build
-            </BoardAction>
-            <BoardAction action="recruit">Recruit</BoardAction>
+          <div className="flex w-full items-center gap-1">
+            <span className="board-brief">
+              <Step order="1st" /> Up to {ACTIONS} of these:
+            </span>
             <BoardAction action="move">Move</BoardAction>
             <BoardAction action="battle">Battle</BoardAction>
-            <BoardAction action="dig">Dig</BoardAction>
-            <span className="flex items-center @max-[54rem]:-ml-2">
-              <Step order="2nd" /> Ministers
-            </span>
+            <BoardAction action="recruit" className="flex-1">
+              Recruit
+            </BoardAction>
           </div>
-        </Phase>
-        <Phase phase="evening" now={phase}>
-          <span className="flex w-full items-center gap-1.5">
-            <BoardAction action="craft">Craft</BoardAction>
-            <span className="flex-1">
-              Then <DrawAndKeep {...{ seat, draw, willDraw }} />
-            </span>
+          <div className="grid w-full grid-cols-[1fr_1.5fr] gap-x-1">
+            <BoardAction action="build">Build</BoardAction>
+            <BoardAction action="dig">Dig</BoardAction>
+          </div>
+          <span className="board-brief flex-1">
+            <Step order="2nd" /> Each swayed minister may act once. <Step order="3rd" /> Sway one more.
           </span>
         </Phase>
-        <div className="board-box flex p-0.5 empty:hidden *:flex-1 *:justify-center">
-          <MoveOn idle={isActing ? 'Go on to your ministers' : 'End turn'} isTurn={phase !== null} />
-        </div>
+        <Phase phase="evening" now={phase} isLow aside={<Ends step="3rd" {...{ seat, draw, willDraw }} />}>
+          <span className="board-brief w-full">
+            <Step order="1st" /> Discard revealed birds, take back the rest.
+          </span>
+          <span className="flex w-full items-center">
+            <BoardAction action="craft" step="2nd" className="flex-1">
+              Craft
+            </BoardAction>
+            <MoveOn idle="End turn" isTurn={phase !== null && !isActing} />
+          </span>
+        </Phase>
       </div>
       <Ministers seat={seat} />
       <Tracks seat={seat} />

@@ -10,6 +10,7 @@ import {
   type PlayerView,
   type VagabotSummary,
 } from '@root/engine';
+import { upper } from '../../lib/names.ts';
 
 /* What a Clockwork bot does each turn, in our words, as its board says it. */
 
@@ -22,8 +23,15 @@ export interface Line {
   /** Of the Law of Rootbotics. */
   law: string;
   text: string;
+  /** How it chooses when several would do, printed smaller below. */
+  tie?: string;
 }
-type Turn = Record<Phase, Line[]>;
+/** What is printed for other order cards than this turn's. */
+export interface Other {
+  name: string;
+  text: string;
+}
+type Turn = Record<Phase, Line[]> & { others?: Other[] };
 
 const isBird = (order: Order) => order === 'bird' || order === 'frog';
 /** "fox clearings" */
@@ -60,19 +68,26 @@ function marquise(s: AutomatonSummary, order: Order): Turn {
   return {
     birdsong: [reveal('4.4.1'), craft('4.4.2')],
     daylight: [
-      { step: 'Battle', law: '4.5.1', text: `Battle in all ${ordered(order)}` },
+      {
+        step: 'Battle',
+        law: '4.5.1',
+        text: `Battle in all ${ordered(order)}`,
+        tie: 'Against whoever has the most pieces there, then the most points.',
+      },
       {
         step: 'Recruit',
         law: bird ? '4.7.2' : '4.5.2',
         text: bird
           ? `Recruit ${recruits}, half in each of the last two clearings it rules`
           : `Recruit ${recruits}, spread over the ${ordered(order)} it rules`,
+        ...(!bird && { tie: 'Of three, the first gets the fourth warrior.' }),
       },
       ...when(hard(s), { step: 'Challenging', law: '3.3.1', text: 'Place 2 more in the first of those' }),
       {
         step: 'Build',
         law: bird ? '4.7.3' : '4.5.3',
         text: `Build ${(order && BUILDS[order]) ?? (bird ? 'what it has the most of' : 'what goes with the suit')} where it rules with the most warriors`,
+        ...(bird && { tie: 'On a tie a sawmill, then a recruiter.' }),
       },
       {
         step: 'Move',
@@ -100,6 +115,14 @@ function marquise(s: AutomatonSummary, order: Order): Turn {
       ...nightmare(s),
       discard('4.6.2'),
     ],
+    others: bird
+      ? []
+      : [
+          {
+            name: 'With a bird card',
+            text: 'it acts in all clearings. It recruits 2 in each of the last two that it rules, builds what it has the most of, battles where it moved, and scores its best track.',
+          },
+        ],
   };
 }
 
@@ -113,16 +136,23 @@ function eyrie(s: AutomatonSummary): Turn {
       { step: 'Add it to the Decree', law: '5.4.3', text: 'Add the card to the Decree' },
     ],
     daylight: [
-      { step: 'Recruit', law: '5.5.1', text: 'Each column: recruit 1 per card, at a roost' },
+      {
+        step: 'Recruit',
+        law: '5.5.1',
+        text: 'Each column: recruit 1 per card, at a roost',
+        tie: 'Where the most enemy pieces are, then the fewest of its own warriors.',
+      },
       {
         step: 'Move',
         law: '5.5.1',
         text: 'Each column: move from its largest army, but keep 1 warrior per card and its rule',
+        tie: 'To where no roost is, then the fewest enemy pieces.',
       },
       {
         step: 'Battle',
         law: '5.5.1',
-        text: 'Each column: battle once. The longest one deals an extra hit',
+        text: 'Each column: battle whoever has the most buildings there. The longest column deals an extra hit',
+        tie: 'Where no roost is, then the most buildings without defenders. Against the most pieces, then the most points.',
       },
       ...when(has('relentless'), {
         step: 'Relentless',
@@ -138,7 +168,7 @@ function eyrie(s: AutomatonSummary): Turn {
       {
         step: 'Turmoil',
         law: '5.7',
-        text: `If it could not ${has('nobility') ? 'recruit or ' : ''}build: ${has('nobility') ? 'score' : 'lose'} 1 point per bird card, and empty the Decree`,
+        text: `If it could not ${has('nobility') ? 'recruit or ' : ''}build: ${has('nobility') ? 'score' : 'lose'} 1 point per bird card or Vizier, and discard the cards`,
       },
     ],
     evening: [{ step: 'Score', law: '5.6', text: 'Score its roosts' }, ...nightmare(s)],
@@ -158,6 +188,9 @@ function alliance(s: AutomatonSummary, order: Order): Turn {
         text: isBird(order)
           ? 'No revolt yet, with a bird card'
           : `Revolt in one of the ${ordered(order)} with sympathy, where the most enemies are`,
+        ...(!isBird(order) && {
+          tie: 'Removes all enemy pieces there and places that base, if it is not on the map yet.',
+        }),
       },
       {
         step: 'Public Pity',
@@ -166,7 +199,12 @@ function alliance(s: AutomatonSummary, order: Order): Turn {
       },
     ],
     daylight: [
-      { step: 'Spread sympathy', law: '6.5.1', text: 'Spread sympathy' },
+      {
+        step: 'Spread sympathy',
+        law: '6.5.1',
+        text: 'Spread sympathy',
+        tie: 'To a clearing of the suit next to its sympathy, with the fewest enemy warriors. If there is none, where the fewest enemy pieces are. If it can’t, it scores 5.',
+      },
       {
         step: 'Surprise Revolt',
         law: '6.5.2',
@@ -200,6 +238,19 @@ export const SPECIALS: Record<string, string> = {
   scoundrel: 'Scorched Earth: remove everything where 3 enemy pieces are, for 1 point',
   arbiter: 'No special action. He can join a defender’s battle instead',
 };
+/** What each order card makes it do (Rootbotics 7.5), and with its trait Questing. */
+const PLANS: Record<string, string[]> = {
+  fox: ['explore', 'battle', 'special'],
+  rabbit: ['battle', 'repair', 'special'],
+  mouse: ['quest', 'aid', 'battle', 'repair'],
+  bird: ['explore', 'quest', 'aid', 'battle'],
+};
+const QUESTING: Record<string, string[]> = {
+  fox: ['explore', 'special', 'battle'],
+  rabbit: ['special', 'aid', 'battle'],
+  mouse: ['quest', 'aid', 'battle'],
+  bird: ['explore', 'quest', 'battle'],
+};
 function vagabot(s: AutomatonSummary): Turn {
   const { plan, character } = s as unknown as VagabotSummary;
   const has = (trait: string) => s.traits.includes(trait);
@@ -215,6 +266,7 @@ function vagabot(s: AutomatonSummary): Turn {
       step: 'Aid',
       law: '7.5.3',
       text: `Aid a player ${has('questing') ? 'nearby' : 'here'}: take their items, for ${has('helper') ? '2 points' : '1 point'} each`,
+      tie: 'Whoever has the fewest points and any items. They draw as many cards.',
     },
     battle: {
       step: 'Battle',
@@ -222,6 +274,7 @@ function vagabot(s: AutomatonSummary): Turn {
       text: has('berserker')
         ? 'Battle where the most enemy pieces are, again and again'
         : 'Battle the player with the most points, again and again',
+      tie: 'Scores 1 for each warrior it removes. After the first battle, each costs 2 items.',
     },
     repair: { step: 'Repair', law: '7.5.5', text: 'Repair 1 item' },
     special: { step: 'Special', law: '7.5.6', text: SPECIALS[character] ?? 'Use its special action' },
@@ -237,7 +290,7 @@ function vagabot(s: AutomatonSummary): Turn {
       ...when(plan.length === 0, {
         step: '',
         law: '7.5',
-        text: 'The order card decides what it does: explore, quest, aid, battle, repair or its special action',
+        text: 'The order card decides what it does',
       }),
       ...when(has('adventurer') && plan.length > 0, {
         step: 'Quest',
@@ -258,6 +311,14 @@ function vagabot(s: AutomatonSummary): Turn {
       },
       ...nightmare(s),
       discard('7.6.3'),
+    ],
+    others: [
+      ...Object.entries(has('questing') ? QUESTING : PLANS)
+        .filter(([, does]) => does.join() !== plan.join())
+        .map(([suit, does]) => ({ name: upper(suit), text: does.join(', ') })),
+      ...Object.entries(DOES).flatMap(([id, { text }]) =>
+        plan.some((x) => x === id) ? [] : [{ name: upper(id), text }],
+      ),
     ],
   };
 }
@@ -280,15 +341,26 @@ function duchy(s: AutomatonSummary, order: Order): Turn {
     birdsong: [
       reveal('10.4.1'),
       craft('10.4.2'),
-      { step: 'Recruit', law: '10.4.3', text: `Recruit ${recruit} into the Burrow` },
+      {
+        step: 'Recruit',
+        law: '10.4.3',
+        text: `Recruit ${recruit} into the Burrow`,
+        tie: 'Each citadel on the map adds 1.',
+      },
     ],
     daylight: [
       {
         step: 'Dig',
         law: '10.5.1',
         text: `Dig up with ${party} warriors in one of the ${ordered(order)}${has('overwhelm') ? ', twice' : ''}`,
+        tie: `Where it has neither tunnel nor building, ${order === null || !isBird(order) ? 'with the most empty slots, then the fewest warriors' : 'with the most enemy buildings and tokens'}.`,
       },
-      { step: 'Battle', law: '10.5.2', text: `Battle in all ${ordered(order)}` },
+      {
+        step: 'Battle',
+        law: '10.5.2',
+        text: `Battle in all ${ordered(order)}`,
+        tie: 'Against the most buildings there, then the most pieces.',
+      },
       {
         step: 'Build',
         law: '10.5.3',
@@ -305,6 +377,7 @@ function duchy(s: AutomatonSummary, order: Order): Turn {
         step: 'Rally',
         law: '10.6.1',
         text: `Retreat from ${ordered(order)} with only 1 or 2`,
+        tie: 'To a clearing with its building next to them, or to the Burrow.',
       },
       {
         step: 'Return to the Burrow',
@@ -316,6 +389,7 @@ function duchy(s: AutomatonSummary, order: Order): Turn {
         step: 'Sway',
         law: '10.6.3',
         text: order === null || isBird(order) ? 'Sway a minister' : `Sway a ${order} minister`,
+        tie: 'The top one of the suit, or else the last of all.',
       },
       ...nightmare(s),
       discard('10.6.4'),
@@ -334,6 +408,7 @@ function corvid(s: AutomatonSummary, order: Order): Turn {
         step: 'Recruit',
         law: '11.4.3',
         text: `Recruit ${recruit} in each of two ${ordered(order)}`,
+        tie: 'Where it has no plot, then the most warriors.',
       },
       {
         step: 'Flip plots',
@@ -346,6 +421,7 @@ function corvid(s: AutomatonSummary, order: Order): Turn {
         step: 'Battle',
         law: '11.5.1',
         text: `Battle in all ${ordered(order)} where it has 2 warriors or more`,
+        tie: 'Against the most buildings and tokens there, then the most points.',
       },
       {
         step: 'Move',
@@ -390,7 +466,8 @@ function cult(s: AutomatonSummary, order: Order): Turn {
       {
         step: 'Rituals',
         law: '8.5',
-        text: `Reveal the top ${rituals} Lost Souls. Each places a warrior in a clearing of its suit, and a garden if it rules there. A bird makes an acolyte`,
+        text: `Reveal the top ${rituals} Lost Souls. Each places a warrior in a clearing of its suit, and a garden if it rules there. A bird makes one of its warriors an acolyte`,
+        tie: 'Where there are free slots, then the most enemy buildings.',
       },
     ],
     evening: [
@@ -455,6 +532,7 @@ function riverfolk(s: AutomatonSummary, order: Order): Turn {
         step: 'Battle',
         law: '9.5.4',
         text: `Protectionism: battle in all ${ordered(order)}, or everywhere if nobody has paid`,
+        tie: 'Against whoever has paid the fewest warriors.',
       },
     ],
     evening: [
