@@ -1,27 +1,31 @@
 import type { Painted } from '../types.ts';
 
-/* Drawn after the pieces in Leder's rulebook. In a 24 by 24 box. */
-
-const INK = '#1c1c1c';
-const line = { stroke: INK, strokeWidth: 1 };
-
-/** A keep with three doors and a window. */
-export const STRONGHOLD =
-  'M4.4 1.6H7V3.2H9.2V1.6H14.8V3.2H17V1.6H19.6V7.2H22.4V11H21.4L22.8 22.4H1.2L2.6 11H1.6V7.2H4.4ZM12 4.8Q10.6 5.6 10.6 7.4V9H13.4V7.4Q13.4 5.6 12 4.8ZM4.6 21V18Q4.6 15.8 6 15Q7.4 15.8 7.4 18V21ZM10.6 21V17.4Q10.6 15.2 12 14.4Q13.4 15.2 13.4 17.4V21ZM16.6 21V18Q16.6 15.8 18 15Q19.4 15.8 19.4 18V21Z';
-/** A torch and a pitchfork. */
+/** A torch and a pitchfork, drawn after a photo of the piece. In a 24 by 24 box, and up to 3 beyond it. */
 export const MOB: Painted[] = [
-  { d: 'M8.4 10.6L10.6 8.6L20.8 20.4L18.4 22.4Z', fill: '#9a5a2a', ...line },
   {
-    d: 'M9.6 10.6Q3 12.6 .6 7.4Q-.6 3 3.4 -.6Q3.2 2 5 2.6Q5.4 -.6 8.6 -1.4Q8.2 1.6 10.4 3.4Q12.8 6.8 9.6 10.6Z',
-    fill: '#ff9d1e',
-    ...line,
+    d: 'M5.6 15.8Q-.6 17.2-1.8 12.6Q-2.2 9.2.6 7.2L1.4 9.2Q3.8 6.8 3.2 2.8Q6 5 5.8 8.2L7.6 7Q9.4 10.8 9 14Z',
+    fill: '#f7b71d',
+    stroke: '#a34a08',
+    strokeWidth: 0.5,
   },
-  { d: 'M8.4 9.4Q4.4 9.8 3.6 6.8Q3.4 4.8 5.2 4.2Q6.6 5.8 7.6 3.4Q10.4 6.4 8.4 9.4Z', fill: '#ffe24a' },
-  { d: 'M14.6 10.4L16.6 12.4L5.4 23L3.4 21Z', fill: '#c98a4a', ...line },
   {
-    d: 'M12.6 7.2Q13 4.4 15.8 2L17.4 .4L18.6 1.6L16.4 4.2Q14.8 6.2 15.4 8L16.4 8.8L21 4L22.2 5.2L17.8 10.2L18.8 10.8Q20.4 11 22.4 9.4L24.4 7.2L25.6 8.4L24 10.4Q21.4 13.2 18.6 13.4Q16 13.4 14.2 11.6Q12.4 9.8 12.6 7.2Z',
-    fill: '#eceef2',
-    ...line,
+    d: 'M4.8 14.4Q.8 15 .8 12.2Q1 10.8 2.4 10.2L3.2 11.6Q4.4 10.4 4.4 8.8Q6.6 11.4 6.8 13.8Z',
+    fill: '#ffe678',
+  },
+  { d: 'M-1.6 4.6L-.4 3.2L.2 5.6ZM6.6 3L7.6 1.8L7.8 4Z', fill: '#f7b71d' },
+  { d: 'M8.4 13L10 11.4L24.4 18.4L23.4 20.4Z', fill: '#6a4026', stroke: '#1b1716', strokeWidth: 0.7 },
+  { d: 'M13 11.4L16 12.6L11.6 24.6L8.4 23.4Z', fill: '#6a4026', stroke: '#1b1716', strokeWidth: 0.7 },
+  {
+    d: 'M10.4 9.6Q9.6 4.4 11.2-1.4Q12.6.8 12.6 5L12.8 8.4L14.4 9L15.4 4.6Q15.8.4 17.4-2.6Q18.4-.2 17.8 4.6L17 9.2L18.6 9.2L20.2 5.6Q21.2 1.6 23.2-.4Q23.6 2.4 22.4 6.4Q21 11.4 18.4 12.2L16.6 12.4L16 14L12.8 12.8L13.4 11.4Q11 11 10.4 9.6Z',
+    fill: '#cfd9e8',
+    stroke: '#1b1716',
+    strokeWidth: 0.7,
+  },
+  {
+    d: 'M11.2.8Q10.8 6 11.4 9M17-.8Q16.6 4.6 15.8 9.4M22.6 1.6Q21.6 7 19.4 10.4',
+    fill: 'none',
+    stroke: '#7f8ba0',
+    strokeWidth: 0.6,
   },
 ];
 

@@ -27,6 +27,7 @@ is about things for sale and doesn't mention apps.
 | `cards/clockwork-*` | The same, `difficulty-*`, `trait-*` and `vagabot-character-*`, made smaller | Clockwork bot |
 | `figures/clockwork-*` | The same: the bot on its Easy card, cut to size | Clockwork bot |
 | `cards/back-frog`, `cards/pond` | The same, page 3: the back of the frog cards, and what they are discarded onto | |
+| `pieces` | [3rd Printing Update Kit](https://ledergames.com/pages/resources), the backs of the boards: pieces of the Marquise, Eyrie, Alliance, Riverfolk and Cult. Learning to Play the Underworld (`citadel`), Marauder (`stronghold`) and Homeland expansions (`assembly`, `governing`, `peaceful`, `militant`, `acclaim`). [Law of Rootbotics](https://ledergames.com/pages/resources), page 21 (`market`). Cut to the shape of the piece. The suits on gardens, trade posts and the mouse base are up to 1.4 times as large as printed, and so are the market and stronghold, to be readable on the map | Building or token |
 | `boxes` | The first picture of each game in [Leder's shop](https://ledergames.com/collections/root), cut to size | `base`, or the id of the expansion |
 | `landmarks` | The same, `landmark-*`, the pieces cut out, with a white and dark edge of our own | Landmark |
 | `phases` | Learning to Play Root, page 7. Evening is made as dark as on the real boards | Phase |

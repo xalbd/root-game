@@ -1,8 +1,9 @@
 import { MARQUISE_TRACKS, type MarquiseSummary } from '@root/engine';
+import { printed } from '../../lib/art.ts';
 import type { FactionUi } from '../types.ts';
 import { MarquiseBoard } from './Board.tsx';
 import { explains, onMap, parts } from './explains.ts';
-import { ANVIL, CASTLE, FIGURE, HANDSHAKE, LOGS, SAW, WOODEN } from './icons.ts';
+import { FIGURE, WOODEN } from './icons.ts';
 import { MarquiseDetails, MarquiseStrip } from './Panel.tsx';
 
 export const marquise: FactionUi = {
@@ -18,11 +19,11 @@ export const marquise: FactionUi = {
     difficulty: 'Good for a first game',
   },
   pieces: {
-    keep: { one: 'the keep', many: 'keeps', icon: CASTLE, takesCardFor: 'heal' },
-    wood: { one: '1 wood', many: 'wood', icon: LOGS },
-    sawmill: { one: 'a sawmill', many: 'sawmills', icon: SAW },
-    workshop: { one: 'a workshop', many: 'workshops', icon: ANVIL },
-    recruiter: { one: 'a recruiter', many: 'recruiters', icon: HANDSHAKE },
+    keep: { one: 'the keep', many: 'keeps', icon: printed('keep'), takesCardFor: 'heal' },
+    wood: { one: '1 wood', many: 'wood', icon: printed('wood') },
+    sawmill: { one: 'a sawmill', many: 'sawmills', icon: printed('sawmill') },
+    workshop: { one: 'a workshop', many: 'workshops', icon: printed('workshop') },
+    recruiter: { one: 'a recruiter', many: 'recruiters', icon: printed('recruiter') },
   },
   deciding: {
     'marquise.homeland': 'choosing their homelands',

@@ -1,8 +1,9 @@
+import { printed } from '../../lib/art.ts';
 import type { FactionUi } from '../types.ts';
 import { CouncilBoard } from './Board.tsx';
 import { CouncilDetails } from './Details.tsx';
 import { explains, onMap, parts } from './explains.ts';
-import { CLOSED_TENT, FIGURE, OPEN_TENT, WOODEN } from './icons.ts';
+import { FIGURE, WOODEN } from './icons.ts';
 import { CouncilStrip } from './Strip.tsx';
 import { kept, sentence } from './words.ts';
 
@@ -22,14 +23,13 @@ export const council: FactionUi = {
     assembly: {
       one: 'a closed assembly',
       many: 'closed assemblies',
-      icon: CLOSED_TENT,
+      icon: printed('assembly'),
       sort: 'assembly',
     },
     governing: {
       one: 'a governing assembly',
       many: 'governing assemblies',
-      icon: OPEN_TENT,
-      tile: '#c98a1b', // so that everyone sees at a glance where they can't build
+      icon: printed('governing'),
       sort: 'assembly',
     },
   },

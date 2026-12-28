@@ -1,10 +1,11 @@
 import { type DuchySummary, MINISTERS, SWAY } from '@root/engine';
+import { printed } from '../../lib/art.ts';
 import { join } from '../../lib/names.ts';
 import type { FactionUi } from '../types.ts';
 import { DuchyBoard } from './Board.tsx';
 import { DuchyDetails } from './Details.tsx';
 import { explains, onMap, parts } from './explains.ts';
-import { CITADEL, FIGURE, MARKET, TUNNEL, WOODEN } from './icons.ts';
+import { CLAY, FIGURE, TUNNEL, WOODEN } from './icons.ts';
 import { DuchyStrip } from './Strip.tsx';
 import { sentence } from './words.ts';
 
@@ -22,9 +23,9 @@ export const duchy: FactionUi = {
     difficulty: 'Harder: many actions a turn, but a lost building costs a minister',
   },
   pieces: {
-    citadel: { one: 'a citadel', many: 'citadels', icon: CITADEL },
-    market: { one: 'a market', many: 'markets', icon: MARKET },
-    tunnel: { one: 'a tunnel', many: 'tunnels', icon: TUNNEL },
+    citadel: { one: 'a citadel', many: 'citadels', icon: printed('citadel') },
+    market: { one: 'a market', many: 'markets', icon: printed('market') },
+    tunnel: { one: 'a tunnel', many: 'tunnels', icon: TUNNEL, tile: CLAY },
   },
   deciding: {
     'duchy.followers': 'placing more warriors',

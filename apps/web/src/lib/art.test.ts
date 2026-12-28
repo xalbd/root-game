@@ -32,7 +32,7 @@ import {
 } from './art.ts';
 import { ITEMS_IN_TEXT } from './names.ts';
 
-test('there is a picture of every card, quest, leader, character, minister, mood, Captain, item, landmark, hireling, faction board, box and Clockwork bot, and no other', () => {
+test('there is a picture of every card, quest, leader, character, minister, mood, Captain, item, landmark, hireling, printed piece, faction board, box and Clockwork bot, and no other', () => {
   const { seats } = vagabondGame().state;
   const quests = ['questDeck', 'quests'].flatMap((pile) => seats[0]?.piles[pile] ?? []);
   expect(quests).toHaveLength(15);
@@ -71,6 +71,9 @@ test('there is a picture of every card, quest, leader, character, minister, mood
         ...charactersOf(id),
       ].flatMap((x) => (x.card ? [cardArt(x.card)] : [])),
     ]),
+    ...OFFERED_FACTIONS.flatMap((id) => Object.values(factionUi(id).pieces)).flatMap(({ icon }) =>
+      typeof icon === 'object' && 'picture' in icon ? [icon.picture] : [],
+    ),
     // In styles.css.
     ...['birdsong', 'daylight', 'evening'].map((phase) => `/art/phases/${phase}.webp`),
   ];

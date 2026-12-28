@@ -1,8 +1,4 @@
-/** In a 24 by 24 box, filled. A stall with room for the suit below its awning. Our own drawing. */
-export const STALL =
-  'M4 1H20L22.8 5.4Q22.8 8 20.6 8Q18.6 8 18 6.6Q17 8 15 8Q13 8 12 6.6Q11 8 9 8Q7 8 6 6.6Q5.4 8 3.4 8Q1.2 8 1.2 5.4ZM2.4 9.4H4.6V21.4H19.4V9.4H21.6V23.4H2.4Z';
-
-/** What the services stand for, in the same box. Our own drawings. */
+/** What the services stand for, in a 24 by 24 box. Our own drawings. */
 export const BOAT = 'M1.5 14.5H22.5L19 21H5ZM11 1.5V13H3.5ZM13 4.5V13H20Z';
 export const SWORDS =
   'M2 2H5L15.6 12.6L13.6 14.6L2 5ZM22 2H19L8.4 12.6L10.4 14.6L22 5ZM6.2 12L12 17.8L10.4 19.4L8.6 17.6L4.6 21.6L2.4 19.4L6.4 15.4L4.6 13.6ZM17.8 12L12 17.8L13.6 19.4L15.4 17.6L19.4 21.6L21.6 19.4L17.6 15.4L19.4 13.6Z';
