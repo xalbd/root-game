@@ -1,34 +1,3 @@
-import type { Painted } from '../types.ts';
-
-/** A torch and a pitchfork, drawn after a photo of the piece. In a 24 by 24 box, and up to 3 beyond it. */
-export const MOB: Painted[] = [
-  {
-    d: 'M5.6 15.8Q-.6 17.2-1.8 12.6Q-2.2 9.2.6 7.2L1.4 9.2Q3.8 6.8 3.2 2.8Q6 5 5.8 8.2L7.6 7Q9.4 10.8 9 14Z',
-    fill: '#f7b71d',
-    stroke: '#a34a08',
-    strokeWidth: 0.5,
-  },
-  {
-    d: 'M4.8 14.4Q.8 15 .8 12.2Q1 10.8 2.4 10.2L3.2 11.6Q4.4 10.4 4.4 8.8Q6.6 11.4 6.8 13.8Z',
-    fill: '#ffe678',
-  },
-  { d: 'M-1.6 4.6L-.4 3.2L.2 5.6ZM6.6 3L7.6 1.8L7.8 4Z', fill: '#f7b71d' },
-  { d: 'M8.4 13L10 11.4L24.4 18.4L23.4 20.4Z', fill: '#6a4026', stroke: '#1b1716', strokeWidth: 0.7 },
-  { d: 'M13 11.4L16 12.6L11.6 24.6L8.4 23.4Z', fill: '#6a4026', stroke: '#1b1716', strokeWidth: 0.7 },
-  {
-    d: 'M10.4 9.6Q9.6 4.4 11.2-1.4Q12.6.8 12.6 5L12.8 8.4L14.4 9L15.4 4.6Q15.8.4 17.4-2.6Q18.4-.2 17.8 4.6L17 9.2L18.6 9.2L20.2 5.6Q21.2 1.6 23.2-.4Q23.6 2.4 22.4 6.4Q21 11.4 18.4 12.2L16.6 12.4L16 14L12.8 12.8L13.4 11.4Q11 11 10.4 9.6Z',
-    fill: '#cfd9e8',
-    stroke: '#1b1716',
-    strokeWidth: 0.7,
-  },
-  {
-    d: 'M11.2.8Q10.8 6 11.4 9M17-.8Q16.6 4.6 15.8 9.4M22.6 1.6Q21.6 7 19.4 10.4',
-    fill: 'none',
-    stroke: '#7f8ba0',
-    strokeWidth: 0.6,
-  },
-];
-
 /** A wooden warrior, after the silhouette on Leder's icon, around 0,0 with a radius of about 1. */
 export const WOODEN = {
   body: 'M-.6 .92L-.62 .24Q-1.06 .06-1.04-.4Q-.98-.86-.56-.88Q-.22-.86-.1-.56Q.04-.86 .34-.82Q.66-.74 .62-.38Q.6-.24 .52-.18Q.84-.02 1.12 .34Q1.04 .56 .62 .6L.68 .92Z',

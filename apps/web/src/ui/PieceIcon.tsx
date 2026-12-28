@@ -49,16 +49,22 @@ export function PieceShape({
       {outline({ transform: `translate(0 ${size / 11})`, fill })}
       {outline({ transform: `translate(0 ${size / 11})`, fill: '#0009' })}
       {outline({ fill })}
-      {isPicture(icon) && <image href={icon.picture} x={-half} y={-half} width={size} height={size} />}
+      {isPicture(icon) && (
+        <image
+          href={icon.picture}
+          x={-half}
+          y={-half}
+          width={size}
+          height={size}
+          transform={value === undefined ? undefined : `translate(${-size / 6}) scale(.72)`}
+        />
+      )}
       {outline({ fill: 'none', stroke: 'white', strokeWidth: size / (kind === 'building' ? 17 : 14) })}
       <g
         transform={`scale(${scale})${value === undefined ? '' : ' translate(-6 0) scale(.72)'} translate(-12 -12)`}
       >
-        {typeof icon === 'string' ? (
+        {typeof icon === 'string' && (
           <path d={icon} fill={`var(--color-on-tile-${color})`} fillRule="evenodd" />
-        ) : (
-          !isPicture(icon) &&
-          icon?.map((part) => <path key={`${part.d}${part.transform}`} strokeLinejoin="round" {...part} />)
         )}
       </g>
       {value !== undefined && (

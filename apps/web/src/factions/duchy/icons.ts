@@ -1,25 +1,3 @@
-import type { Painted } from '../types.ts';
-
-/** A hole with a rim of lit stones, drawn after a photo of the piece. In a 24 by 24 box. */
-export const TUNNEL: Painted[] = [
-  {
-    d: 'M-3 22.4Q-4.6 8.6 3 2.4Q12-3.6 21 2.4Q28.6 8.6 27 22.4L23.4 21.6Q24 11 18.6 6.4Q12 2 5.4 6.4Q0 11 .6 21.6Z',
-    fill: '#f3efe8',
-    transform: 'translate(2.2 1.6) scale(.82)',
-  },
-  {
-    d: 'M.4 21.4Q-.6 11.4 5 6.4Q12 1.4 19 6.4Q24.6 11.4 23.6 21.4L21.8 20.6L20.4 23.2L18.4 21.2L16.4 24.4L14.6 21.8L12 23.4L10 21.4L8 24.6L6.2 21.6L4 23.4L2.6 20.8Z',
-    fill: '#15120f',
-    transform: 'translate(2.2 1.6) scale(.82)',
-  },
-  {
-    d: 'M-1.6 21L-1.4 17.6L2 17.8V21ZM-1.2 15.6L-.2 12L3.2 13.2L2.4 16.2ZM.8 10.2L3 7L5.6 9.4L4 12ZM4.4 5.6L7.8 3.4L9.2 6.6L6.8 8.2ZM9.8 2.8L14.2 2.8L13.8 6L10.4 6ZM16.2 3.4L19.6 5.6L17.2 8.2L14.9 6.6ZM21 7L23.2 10.2L20 12L18.4 9.4ZM24.2 12L25.2 15.6L21.6 16.2L20.8 13.2ZM25.4 17.6L25.6 21L22 21L22 17.8Z',
-    fill: '#f0a12c',
-    stroke: '#5c3410',
-    strokeWidth: 0.5,
-    transform: 'translate(2.2 1.6) scale(.82)',
-  },
-];
 export const CLAY = '#bf8e76';
 
 /** A wooden warrior, drawn after the real one, around 0,0 with a radius of about 1. */

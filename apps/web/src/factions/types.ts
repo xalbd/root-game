@@ -31,21 +31,12 @@ export interface Wooden {
   print?: string;
 }
 
-export interface Painted {
-  d: string;
-  fill: string;
-  stroke?: string;
-  strokeWidth?: number;
-  transform?: string;
-}
-
 export interface PieceLook {
   one: string;
   many: string;
-  /** Its official picture, if there is a good one (`printed` in lib/art.ts). Otherwise drawn in a 24 by 24 box: filled,
-   * with holes by the even-odd rule, or in parts, where it is printed in colours. These may reach 3 beyond the box,
-   * where the piece ends. */
-  icon: string | readonly Painted[] | { picture: string };
+  /** Its official picture (`printed` in lib/art.ts), which may leave the colour of the piece showing around it. Otherwise
+   * a path in a 24 by 24 box, with holes by the even-odd rule. */
+  icon: string | { picture: string };
   /** The colour of the piece, if it isn't its faction's. */
   tile?: string;
   /** Printed beside the picture, which is then smaller: what it is worth. */
