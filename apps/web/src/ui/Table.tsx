@@ -72,6 +72,7 @@ import { useSqueeze } from './useSqueeze.ts';
 import { useTight } from './useTight.ts';
 import { WhatHappened } from './WhatHappened.tsx';
 import { WhyNotHere } from './WhyNot.tsx';
+import { PawnNames, pawnNames } from './Wooden.tsx';
 import { YourFaction } from './YourFaction.tsx';
 
 /** Where all that can be done with the hand is one thing. */
@@ -228,6 +229,7 @@ export function Table({ room, view: current }: { room: RoomState; view: PlayerVi
   // The piles stay low for as long as the battle is shown, so that what is below them keeps its room.
   const hasTray = !isPhone && !isOver && (view.battle !== null || fought !== null);
   const latest = groups.findLast((g) => g.kind !== 'turn');
+  const pawns = useMemo(() => pawnNames(view), [view]);
   const lastOnMap = useMemo(() => lastDeed(log), [log]);
   const deed = lastOnMap && isAbout(lastOnMap, latest) ? lastOnMap : null;
   const justNow = !settingUp && !hasTray && latest?.lines.some((l) => !l.undone) ? latest : null;
@@ -388,195 +390,201 @@ export function Table({ room, view: current }: { room: RoomState; view: PlayerVi
   );
 
   return (
-    <main
-      data-version={room.version}
-      style={
-        you && ({ '--your-color': `var(--color-player-${factionUi(you.faction).color})` } as CSSProperties)
-      }
-      data-tab={folded ? undefined : tab}
-      data-seated={own !== undefined || undefined}
-      data-watching={watched !== undefined || undefined}
-      className="table-grid mx-auto max-w-[120rem] gap-2 p-2 max-lg:gap-1.5 max-lg:p-1.5 lg:p-2.5"
-    >
-      <ScoreStrip view={view} names={names} onOpen={(seat) => toggleDetail({ type: 'seat', seat })} />
-      <PhoneTabs
-        {...{ tab, folded }}
-        hand={view.you === null ? null : view.hand.length}
-        hasBoard={own !== undefined}
-        asked={decision !== undefined}
-        onTab={(next) => {
-          setFolded(next === tab && !folded);
-          setTab(next);
-        }}
-      />
-      <div className="grid grid-cols-[minmax(0,1fr)] gap-2 [grid-area:banner] max-lg:max-h-[40dvh] max-lg:overflow-y-auto">
-        {past ? (
-          <ReplayBar {...{ past, played, names, settingUp, now }} />
-        ) : (
-          <Banner
-            headline={asking ? { ...now, detail: asking, lawRef: law ?? now.lawRef } : now}
-            turn={settingUp ? null : view.turn}
-            hireling={isOver ? undefined : actingHireling(view)?.id}
-            who={(!settingUp && !isOver && view.seats.find((s) => s.seat === view.turn.seat)) || null}
-          />
-        )}
-        {room.rejoin.mine && <RejoinWaiting room={room} request={room.rejoin.mine} />}
-        <RejoinPrompt room={room} disabled={disabled} />
-        {room.undo.request && (
-          <UndoRequest
-            request={room.undo.request}
-            you={view.you}
-            seats={view.seats.map((s) => s.seat)}
-            names={names}
-            action={wouldUndo(everything, room.undo.request.by, names, view.you)}
-            disabled={disabled}
-          />
-        )}
-        {status === 'waiting' && (
-          <p className="rounded-lg border-2 border-ink bg-panel px-4 py-2 text-sm font-medium">
-            Connection lost, so this may be out of date. You can choose again once it is back.
-          </p>
-        )}
-        <Notice />
-      </div>
-      {isPhone && shownHands}
-      <ol
-        ref={seatList}
-        aria-label={own ? 'The other players, in turn order after you' : 'Players in turn order'}
-        data-part="players"
-        className="relative grid min-h-0 content-start gap-1.5 overflow-y-auto [grid-area:seats] lg:-m-0.5 lg:-mr-2 lg:gap-0.5 lg:p-0.5 lg:pr-2"
+    <PawnNames value={pawns}>
+      <main
+        data-version={room.version}
+        style={
+          you && ({ '--your-color': `var(--color-player-${factionUi(you.faction).color})` } as CSSProperties)
+        }
+        data-tab={folded ? undefined : tab}
+        data-seated={own !== undefined || undefined}
+        data-watching={watched !== undefined || undefined}
+        className="table-grid mx-auto max-w-[120rem] gap-2 p-2 max-lg:gap-1.5 max-lg:p-1.5 lg:p-2.5"
       >
-        {others.map((s) => (
-          <SeatCard
-            key={s.seat}
-            {...seatProps(s)}
-            isExpanded={expanded === s.seat}
-            onExpand={isAnswer ? undefined : () => setExpanded(expanded === s.seat ? null : s.seat)}
-            picks={whom.get(s.seat)}
-          />
-        ))}
-      </ol>
-      <MapPanel
-        {...{ view, names, marks, onThing, log }}
-        // While you choose, only what you can choose is marked.
-        deed={decision || (!past && deed?.seat === view.you) ? null : deed}
-        changes={changes}
-        battleAt={view.battle?.at ?? null}
-        fight={isOver ? null : battle}
-        active={!!decision && !room.readOnly}
-        showsPriority={isReadingBot}
-      />
-      {read && !watched && <TheirBoard {...seatProps(read)} />}
-      {isPhone && actions}
-      {watched && (
-        <div className="flex min-h-0 gap-2.5 [grid-area:dock]">
-          <TheirBoard {...seatProps(watched)} isInFront canClose={watched === read} />
-          <Watching room={room} />
-        </div>
-      )}
-      {view.you !== null && (
-        <div data-asks="" className="own-place max-lg:contents lg:[grid-area:dock]">
-          {own && (
-            // On a phone it is wider than the screen, and scrolls.
-            <div data-part="board" className="lg:contents">
-              <OwnBoard {...seatProps(own)} />
-            </div>
-          )}
-          <div data-part="cards" className="min-h-0 min-w-0 lg:grid">
-            <OwnCards
-              {...{ view, marks, disabled, onThing }}
-              onRead={(card) => toggleDetail({ type: 'card', card })}
-              isUseful={isUseful}
-              hint={HAND_HINTS[decision?.kind ?? '']}
-            />
-          </div>
-        </div>
-      )}
-      <div
-        ref={column}
-        data-part="log"
-        // Once you have done something, a hand you were shown matters more than what came before.
-        data-acted={news === null || log.at(-1)?.type === 'rejoin' || undefined}
-        data-fighting={isFighting || undefined}
-        data-tray={hasTray || undefined}
-        className="flex min-h-0 flex-col gap-2 overflow-y-auto [grid-area:log]"
-      >
-        {/* Everyone's result has to fit below them. */}
-        <Supplies view={view} low={hasTray || isOver} />
-        <DraftLeft view={view} names={names} />
-        {!isOver && (
-          <Hirelings {...{ view, names }} onCard={(card) => toggleDetail({ type: 'card', card })} />
-        )}
-        {!isPhone && tray}
-        {!isPhone && actions}
-        {view.you === null && !watched && <Watching room={room} />}
-        <Inspector
-          {...{ view, names }}
-          boardOf={(s) => isPhone && s !== own && <TheirBoard {...seatProps(s)} isInFront canClose={false} />}
+        <ScoreStrip view={view} names={names} onOpen={(seat) => toggleDetail({ type: 'seat', seat })} />
+        <PhoneTabs
+          {...{ tab, folded }}
+          hand={view.you === null ? null : view.hand.length}
+          hasBoard={own !== undefined}
+          asked={decision !== undefined}
+          onTab={(next) => {
+            setFolded(next === tab && !folded);
+            setTab(next);
+          }}
         />
-        {/* A battle takes its place for as long as it is there, and so does a choice that is being made. */}
-        {!isReading &&
-          !isChoosing &&
-          !settingUp &&
-          !past &&
-          !view.battle &&
-          !fought &&
-          // Once you are under way, the log has what you have done.
-          (news !== null || view.turn.phase === 'birdsong') &&
-          view.winners.length === 0 && (
-            <Recap
-              isCramped={isListed && !isPhone}
-              {...{ log, seats, names }}
-              nearWins={view.seats.flatMap((s) => {
-                const text = nearWin(s, view, names);
-                return text ? [{ text, places: goalOf(s, view, names)?.ruled ?? [] }] : [];
-              })}
+        <div className="grid grid-cols-[minmax(0,1fr)] gap-2 [grid-area:banner] max-lg:max-h-[40dvh] max-lg:overflow-y-auto">
+          {past ? (
+            <ReplayBar {...{ past, played, names, settingUp, now }} />
+          ) : (
+            <Banner
+              headline={asking ? { ...now, detail: asking, lawRef: law ?? now.lawRef } : now}
+              turn={settingUp ? null : view.turn}
+              hireling={isOver ? undefined : actingHireling(view)?.id}
+              who={(!settingUp && !isOver && view.seats.find((s) => s.seat === view.turn.seat)) || null}
+            />
+          )}
+          {room.rejoin.mine && <RejoinWaiting room={room} request={room.rejoin.mine} />}
+          <RejoinPrompt room={room} disabled={disabled} />
+          {room.undo.request && (
+            <UndoRequest
+              request={room.undo.request}
               you={view.you}
-              onWatch={since ? () => lookBack(since.version, true) : null}
+              seats={view.seats.map((s) => s.seat)}
+              names={names}
+              action={wouldUndo(everything, room.undo.request.by, names, view.you)}
+              disabled={disabled}
             />
           )}
-        {!isReading &&
-          !isChoosing &&
-          !past &&
-          !view.battle &&
-          !fought &&
-          own &&
-          !knowsFaction &&
-          isNewToTheTable(log, view.turn.number, own.seat) && (
-            <YourFaction
-              id={own.faction}
-              onClose={() => setKnowsFaction(true)}
-              isCramped={isListed && !!decision}
-            />
+          {status === 'waiting' && (
+            <p className="rounded-lg border-2 border-ink bg-panel px-4 py-2 text-sm font-medium">
+              Connection lost, so this may be out of date. You can choose again once it is back.
+            </p>
           )}
-        {!isPhone && shownHands}
-        <Log
-          {...{ groups }}
-          seats={view.seats}
-          hirelings={view.hirelings}
-          you={view.you}
-          shown={tab === 'log' && !folded}
-          onLookBack={lookBack}
-          onLatest={previous === undefined || past ? null : () => lookBack(previous)}
+          <Notice />
+        </div>
+        {isPhone && shownHands}
+        <ol
+          ref={seatList}
+          aria-label={own ? 'The other players, in turn order after you' : 'Players in turn order'}
+          data-part="players"
+          className="relative grid min-h-0 content-start gap-1.5 overflow-y-auto [grid-area:seats] lg:-m-0.5 lg:-mr-2 lg:gap-0.5 lg:p-0.5 lg:pr-2"
+        >
+          {others.map((s) => (
+            <SeatCard
+              key={s.seat}
+              {...seatProps(s)}
+              isExpanded={expanded === s.seat}
+              onExpand={isAnswer ? undefined : () => setExpanded(expanded === s.seat ? null : s.seat)}
+              picks={whom.get(s.seat)}
+            />
+          ))}
+        </ol>
+        <MapPanel
+          {...{ view, names, marks, onThing, log }}
+          // While you choose, only what you can choose is marked.
+          deed={decision || (!past && deed?.seat === view.you) ? null : deed}
+          changes={changes}
+          battleAt={view.battle?.at ?? null}
+          fight={isOver ? null : battle}
+          active={!!decision && !room.readOnly}
+          showsPriority={isReadingBot}
         />
-      </div>
-      <TopBar room={room} undo={!isPhone && undo} />
-      <Flights key={past ? 'past' : 'now'} log={log} you={view.you} />
-      {/* A phone has the actions on screen already, and this would cover the map. */}
-      {!isPhone && <OnTheSpot {...{ decision, draft, view, names, warning, disabled }} onGesture={gesture} />}
-      <WhyNotHere {...{ decision, draft }} />
-      <HowToPlay
-        // In a draft, also what can still be chosen.
-        factions={[...(own ? [own, ...others] : others), ...(view.draft ?? [])]
-          .map((x) => x.faction)
-          .filter((id) => id !== UNDRAFTED)}
-        map={mapFor(view.mapId, view.terrain)}
-        hirelings={(view.hirelings ?? []).map((h) => h.id)}
-      />
-      <HeldThing view={view} names={names} />
-      <CardZoom view={view} />
-      <AboutPiece view={view} names={names} />
-    </main>
+        {read && !watched && <TheirBoard {...seatProps(read)} />}
+        {isPhone && actions}
+        {watched && (
+          <div className="flex min-h-0 gap-2.5 [grid-area:dock]">
+            <TheirBoard {...seatProps(watched)} isInFront canClose={watched === read} />
+            <Watching room={room} />
+          </div>
+        )}
+        {view.you !== null && (
+          <div data-asks="" className="own-place max-lg:contents lg:[grid-area:dock]">
+            {own && (
+              // On a phone it is wider than the screen, and scrolls.
+              <div data-part="board" className="lg:contents">
+                <OwnBoard {...seatProps(own)} />
+              </div>
+            )}
+            <div data-part="cards" className="min-h-0 min-w-0 lg:grid">
+              <OwnCards
+                {...{ view, marks, disabled, onThing }}
+                onRead={(card) => toggleDetail({ type: 'card', card })}
+                isUseful={isUseful}
+                hint={HAND_HINTS[decision?.kind ?? '']}
+              />
+            </div>
+          </div>
+        )}
+        <div
+          ref={column}
+          data-part="log"
+          // Once you have done something, a hand you were shown matters more than what came before.
+          data-acted={news === null || log.at(-1)?.type === 'rejoin' || undefined}
+          data-fighting={isFighting || undefined}
+          data-tray={hasTray || undefined}
+          className="flex min-h-0 flex-col gap-2 overflow-y-auto [grid-area:log]"
+        >
+          {/* Everyone's result has to fit below them. */}
+          <Supplies view={view} low={hasTray || isOver} />
+          <DraftLeft view={view} names={names} />
+          {!isOver && (
+            <Hirelings {...{ view, names }} onCard={(card) => toggleDetail({ type: 'card', card })} />
+          )}
+          {!isPhone && tray}
+          {!isPhone && actions}
+          {view.you === null && !watched && <Watching room={room} />}
+          <Inspector
+            {...{ view, names }}
+            boardOf={(s) =>
+              isPhone && s !== own && <TheirBoard {...seatProps(s)} isInFront canClose={false} />
+            }
+          />
+          {/* A battle takes its place for as long as it is there, and so does a choice that is being made. */}
+          {!isReading &&
+            !isChoosing &&
+            !settingUp &&
+            !past &&
+            !view.battle &&
+            !fought &&
+            // Once you are under way, the log has what you have done.
+            (news !== null || view.turn.phase === 'birdsong') &&
+            view.winners.length === 0 && (
+              <Recap
+                isCramped={isListed && !isPhone}
+                {...{ log, seats, names }}
+                nearWins={view.seats.flatMap((s) => {
+                  const text = nearWin(s, view, names);
+                  return text ? [{ text, places: goalOf(s, view, names)?.ruled ?? [] }] : [];
+                })}
+                you={view.you}
+                onWatch={since ? () => lookBack(since.version, true) : null}
+              />
+            )}
+          {!isReading &&
+            !isChoosing &&
+            !past &&
+            !view.battle &&
+            !fought &&
+            own &&
+            !knowsFaction &&
+            isNewToTheTable(log, view.turn.number, own.seat) && (
+              <YourFaction
+                id={own.faction}
+                onClose={() => setKnowsFaction(true)}
+                isCramped={isListed && !!decision}
+              />
+            )}
+          {!isPhone && shownHands}
+          <Log
+            {...{ groups }}
+            seats={view.seats}
+            hirelings={view.hirelings}
+            you={view.you}
+            shown={tab === 'log' && !folded}
+            onLookBack={lookBack}
+            onLatest={previous === undefined || past ? null : () => lookBack(previous)}
+          />
+        </div>
+        <TopBar room={room} undo={!isPhone && undo} />
+        <Flights key={past ? 'past' : 'now'} log={log} you={view.you} />
+        {/* A phone has the actions on screen already, and this would cover the map. */}
+        {!isPhone && (
+          <OnTheSpot {...{ decision, draft, view, names, warning, disabled }} onGesture={gesture} />
+        )}
+        <WhyNotHere {...{ decision, draft }} />
+        <HowToPlay
+          // In a draft, also what can still be chosen.
+          factions={[...(own ? [own, ...others] : others), ...(view.draft ?? [])]
+            .map((x) => x.faction)
+            .filter((id) => id !== UNDRAFTED)}
+          map={mapFor(view.mapId, view.terrain)}
+          hirelings={(view.hirelings ?? []).map((h) => h.id)}
+        />
+        <HeldThing view={view} names={names} />
+        <CardZoom view={view} />
+        <AboutPiece view={view} names={names} />
+      </main>
+    </PawnNames>
   );
 }
 

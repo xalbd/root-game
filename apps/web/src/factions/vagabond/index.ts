@@ -4,7 +4,8 @@ import type { FactionUi } from '../types.ts';
 import { VagabondBoard } from './Board.tsx';
 import { VagabondDetails } from './Details.tsx';
 import { explains, onMap, parts } from './explains.ts';
-import { FIGURE, WOODEN } from './icons.ts';
+import { FIGURE } from './icons.ts';
+import { PAWNS } from './pawns.ts';
 import { VagabondStrip } from './Strip.tsx';
 import { SPECIAL, sentence } from './words.ts';
 
@@ -16,7 +17,9 @@ export const vagabond: FactionUi = {
   name: 'Vagabond',
   color: 'grey',
   figure: FIGURE,
-  wooden: WOODEN,
+  wooden: PAWNS.thief,
+  champions: PAWNS,
+  pawn: (summary) => (summary as VagabondSummary).character,
   motif: 'M-2-9h4l-.7 6.3 6.7-.7v4l-6.7-.7.7 9.1h-4l.7-9.1-6.7.7v-4l6.7.7z',
   intro: {
     style:
@@ -210,6 +213,7 @@ export const secondVagabond: FactionUi = {
   name: 'Second Vagabond',
   nameWithVariant: 'Vagabond',
   color: 'black',
+  wooden: PAWNS.ronin,
   intro: {
     style:
       'Another Vagabond, with a character of its own. You both race for the same three quests, and each ruin hides two items.',

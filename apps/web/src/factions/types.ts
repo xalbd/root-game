@@ -22,13 +22,16 @@ export interface Figure {
   outline?: string;
 }
 
-/** A piece cut from wood: its outline, and the face printed on it as thin lines and filled areas. Around 0,0 as well. */
+/** A piece cut from wood: its outline, and the face printed on it, with holes by the even-odd rule. Around 0,0 as well. */
 export interface Wooden {
   body: string;
-  lines?: string;
   fills: string;
   /** The colour of that face, if it isn't black. */
   print?: string;
+  /** The colour of the wood, if it isn't the faction's. */
+  wood?: string;
+  /** Half as high again as a warrior. */
+  isTall?: true;
 }
 
 export interface PieceLook {
@@ -120,8 +123,10 @@ export interface FactionUi {
   figure: Figure;
   /** Its warriors or pawn on the table. Without it, the figure stands for them. */
   wooden?: Wooden;
-  /** Its warriors with names of their own: a flag that is drawn onto an ordinary one, or a piece of its own. */
-  champions?: Record<string, { flag: string } | Wooden>;
+  /** Its warriors and pawns with names of their own. */
+  champions?: Record<string, Wooden>;
+  /** Which of those its pawn is. Nothing for the ordinary one. */
+  pawn?: (summary: unknown) => string | null;
   /** Its warriors move through forests. Those of others who are there are prisoners. */
   roams?: true;
   /** Whether there is an official picture of what its board is printed on. */
