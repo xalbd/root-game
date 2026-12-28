@@ -1,17 +1,3 @@
-/* In a 24 by 24 box, after the symbols printed on the real pieces. */
-const SKIN = { fill: '#d3dc9b', stroke: '#23331c', strokeWidth: 0.9 };
-/** A raised fist, its wrist lit from below by a fire, after the printed token. */
-export const FIST = [
-  { d: 'M5.4 9.6L4.6 23.6L20.4 23L18.8 8.6Z', ...SKIN },
-  { d: 'M4.9 23.1L7.2 18.6L9.4 21.4L12.4 17.4L14.8 21.2L17.6 18.4L19.9 22.6Z', fill: '#ef8a3c' },
-  { d: 'M16.4 5.6Q16.4 1.8 18.8 2Q21.6 2.4 21.2 6.4Q20.8 10 18.6 9.8Q16.4 9.6 16.4 5.6Z', ...SKIN },
-  { d: 'M12.4 4.6Q12.4.4 14.9.6Q17.4.8 17.2 5.4Q17 9.6 14.6 9.4Q12.4 9.2 12.4 4.6Z', ...SKIN },
-  { d: 'M6 3.4Q6.6-.9 10.2-.5Q13.6.2 13 4Q12.4 6.4 9.8 5.8Q5.8 6.4 6 3.4Z', ...SKIN },
-  { d: 'M3.4 9.2Q3.2 4.8 7.6 4.6Q11.8 4.6 11.6 8Q11.2 10.6 8 10.6L6.4 12Q3.6 12 3.4 9.2Z', ...SKIN },
-];
-/** A banner with room for the suit in the middle. */
-export const BANNER = 'M3 6H5V3.4H7V6H8.6V3.4H10.6V6H13.4V3.4H15.4V6H17V3.4H19V6H21V21H3Z';
-
 /** A wooden warrior or pawn, drawn after the real one, around 0,0 with a radius of about 1. */
 export const WOODEN = {
   body: 'M-.7 .92L-.58 .26Q-.7 .06-.62-.2A.42 .42 0 1 1-.14-.56Q0-.6 .14-.56A.42 .42 0 1 1 .62-.2Q.7 .06 .58 .26L.7 .92Z',

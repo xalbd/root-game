@@ -1,10 +1,4 @@
-/** In a 24 by 24 box, filled, with holes by the even-odd rule. Our own drawings. */
-export const CITADEL =
-  'M3.5 2H7.4V5H10.2V2H13.8V5H16.6V2H20.5V10L18 12V22H14V17.6A2 2 0 0 0 10 17.6V22H6V12L3.5 10ZM11 9V13H13V9Z';
-export const MARKET =
-  'M11 2H13V4.6L20 6V8L19.4 7.9L22.4 14Q22 17.4 18.4 17.4T14.4 14L17.4 7.5L13 6.6V19H17V21.5H7V19H11V6.6L6.6 7.5L9.6 14Q9.2 17.4 5.6 17.4T1.6 14L4.6 7.9L4 8V6L11 4.6ZM5.6 8.8L3.4 13.8H7.8ZM18.4 8.8L16.2 13.8H20.6Z';
-export const TUNNEL =
-  'M2 21V12A10 10 0 0 1 22 12V21H18V12A6 6 0 0 0 6 12V21ZM8.5 21V12.5A3.5 3.5 0 0 1 15.5 12.5V21Z';
+export const CLAY = '#bf8e76';
 
 /** A wooden warrior, drawn after the real one, around 0,0 with a radius of about 1. */
 export const WOODEN = {

@@ -1,10 +1,11 @@
 import { CAPTAIN_IDS, CAPTAINS, isCaptain, type KnavesSummary } from '@root/engine';
+import { printed } from '../../lib/art.ts';
 import { count } from '../../lib/names.ts';
 import type { FactionUi, PieceLook } from '../types.ts';
 import { KnavesBoard } from './Board.tsx';
 import { KnavesDetails } from './Details.tsx';
 import { explains, onMap, parts } from './explains.ts';
-import { ACCLAIM_TOKEN, CAPTAIN_PIECES, FIGURE, WOODEN } from './icons.ts';
+import { CAPTAIN_PIECES, FIGURE, WOODEN } from './icons.ts';
 import { KnavesStrip } from './Strip.tsx';
 import { CAPTAIN_WORDS, sentence } from './words.ts';
 
@@ -26,7 +27,7 @@ export const knaves: FactionUi = {
   },
   pieces: {
     warrior: { one: '1 Skunk', many: 'Skunks', icon: '' },
-    acclaim: { one: 'acclaim', many: 'acclaim', icon: ACCLAIM_TOKEN },
+    acclaim: { one: 'acclaim', many: 'acclaim', icon: printed('acclaim') },
     ...Object.fromEntries(
       CAPTAIN_IDS.map((id): [string, PieceLook] => {
         const one = `the ${CAPTAINS[id].name}`;

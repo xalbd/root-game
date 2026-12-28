@@ -1,7 +1,3 @@
-/** In a 24 by 24 box, filled. A blossom with room for the suit in the middle. Our own drawing. */
-export const BLOSSOM =
-  'M18.0 12.0Q20.0 7.8 23.2 12.0Q20.0 16.2 18.0 12.0ZM16.2 16.2Q20.6 14.7 19.9 19.9Q14.7 20.6 16.2 16.2ZM12.0 18.0Q16.2 20.0 12.0 23.2Q7.8 20.0 12.0 18.0ZM7.8 16.2Q9.3 20.6 4.1 19.9Q3.4 14.7 7.8 16.2ZM6.0 12.0Q4.0 16.2 0.8 12.0Q4.0 7.8 6.0 12.0ZM7.8 7.8Q3.4 9.3 4.1 4.1Q9.3 3.4 7.8 7.8ZM12.0 6.0Q7.8 4.0 12.0 0.8Q16.2 4.0 12.0 6.0ZM16.2 7.8Q14.7 3.4 19.9 4.1Q20.6 9.3 16.2 7.8ZM12 5a7 7 0 1 0 .01 0Z';
-
 /** A wooden warrior or pawn, drawn after the real one, around 0,0 with a radius of about 1. */
 export const WOODEN = {
   body: 'M-.7 .92L-.62 .36Q-.98 .16-.9-.2Q-.8-.6-.42-.74L-.34-1.02L-.12-.82L.04-1.08L.18-.8L.4-.98L.46-.72Q.8-.6 .9-.2Q.98 .16 .62 .36L.7 .92Z',

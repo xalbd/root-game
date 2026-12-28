@@ -4,7 +4,7 @@ Written 2026-12-21 and kept up to date since: **every pull request updates the p
 
 ## Where we are
 
-Last updated 2026-12-27.
+Last updated 2026-12-28.
 
 | Milestone | State |
 |---|---|
@@ -97,7 +97,7 @@ and from Leder's pictures in "Learning to Play", and where each clearing lies is
 
 **Cards use the official text.** Where Leder Games has published artwork in its two repositories, we use it: cards, quests,
 leaders, Vagabond characters, items and faction figures ([details](../apps/web/public/art/README.md)). The animals along the
-top of the faction boards are from the headings of their booklet "Learning to Play". The back of the cards is from Leder's photo of the Marquise's board. They have no map or building artwork, so the map, wooden warriors, buildings, tokens and suit icons are our own drawings, after photos of the real ones. The artwork has no open licence, so
+top of the faction boards are from the headings of their booklet "Learning to Play". The back of the cards is from Leder's photo of the Marquise's board. The faces of buildings and tokens are from their printable boards and rulebooks, or from other fans' copies of the printed art where those are too small (`public/art/pieces`). The map, wooden warriors and suit icons are our own drawings. The artwork has no open licence, so
 the game stays private, unofficial, free and out of search engines, credits it, and drops it if Leder Games asks.
 
 ### Our rulings

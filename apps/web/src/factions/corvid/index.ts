@@ -1,9 +1,10 @@
 import type { CorvidEvent, CorvidSummary } from '@root/engine';
+import { printed } from '../../lib/art.ts';
 import type { FactionUi } from '../types.ts';
 import { CorvidBoard } from './Board.tsx';
 import { CorvidDetails } from './Details.tsx';
 import { explains, onMap, parts } from './explains.ts';
-import { BACK, BOMB, EXTORTION, FEATHER, FIGURE, RAID, SNARE, WOODEN } from './icons.ts';
+import { BACK, FACE, FIGURE, WOODEN } from './icons.ts';
 import { CorvidStrip } from './Strip.tsx';
 import { aPlot, sentence } from './words.ts';
 
@@ -20,11 +21,17 @@ export const corvid: FactionUi = {
     difficulty: 'Harder: few warriors, and everything rests on bluffing',
   },
   pieces: {
-    plot: { one: 'a plot', many: 'plots', icon: FEATHER, tile: BACK },
-    bomb: { one: 'a bomb', many: 'bombs', icon: BOMB, sort: 'plot' },
-    snare: { one: 'a snare', many: 'snares', icon: SNARE, sort: 'plot' },
-    extortion: { one: 'an extortion', many: 'extortions', icon: EXTORTION, sort: 'plot' },
-    raid: { one: 'a raid', many: 'raids', icon: RAID, sort: 'plot' },
+    plot: { one: 'a plot', many: 'plots', icon: printed('plot'), tile: BACK },
+    bomb: { one: 'a bomb', many: 'bombs', icon: printed('bomb'), tile: FACE, sort: 'plot' },
+    snare: { one: 'a snare', many: 'snares', icon: printed('snare'), tile: FACE, sort: 'plot' },
+    extortion: {
+      one: 'an extortion',
+      many: 'extortions',
+      icon: printed('extortion'),
+      tile: FACE,
+      sort: 'plot',
+    },
+    raid: { one: 'a raid', many: 'raids', icon: printed('raid'), tile: FACE, sort: 'plot' },
   },
   deciding: {
     'corvid.homeland': 'choosing where to start',

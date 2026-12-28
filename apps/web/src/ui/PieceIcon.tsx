@@ -1,9 +1,12 @@
 import type { FactionId, Seat } from '@root/engine';
 import type { SVGProps } from 'react';
 import { factionUi } from '../factions/index.ts';
+import type { PieceLook } from '../factions/types.ts';
 import { thingOf } from '../lib/choose.ts';
-import { suitPath } from './icons.tsx';
 import { useGrab } from './useDrag.ts';
+
+const isPicture = (icon: PieceLook['icon'] | undefined): icon is { picture: string } =>
+  typeof icon === 'object' && 'picture' in icon;
 
 /** For use within an SVG, around 0,0. Buildings are square and tokens round, as on a real table. */
 export function PieceShape({
@@ -24,7 +27,7 @@ export function PieceShape({
   size: number;
 }) {
   const { color, pieces } = factionUi(faction);
-  const { icon, suit, tile, value: worth } = pieces[name] ?? {};
+  const { icon, tile, value: worth } = pieces[name] ?? {};
   const value = showsValue ? worth : undefined;
   const scale = size / (kind === 'building' ? 30 : 35);
   const half = size / 2;
@@ -45,13 +48,22 @@ export function PieceShape({
       {/* The edge of a thick piece of cardboard. */}
       {outline({ transform: `translate(0 ${size / 11})`, fill })}
       {outline({ transform: `translate(0 ${size / 11})`, fill: '#0009' })}
-      {outline({ fill, stroke: 'white', strokeWidth: size / (kind === 'building' ? 17 : 14) })}
+      {outline({ fill })}
+      {isPicture(icon) && (
+        <image
+          href={icon.picture}
+          x={-half}
+          y={-half}
+          width={size}
+          height={size}
+          transform={value === undefined ? undefined : `translate(${-size / 6}) scale(.72)`}
+        />
+      )}
+      {outline({ fill: 'none', stroke: 'white', strokeWidth: size / (kind === 'building' ? 17 : 14) })}
       <g
         transform={`scale(${scale})${value === undefined ? '' : ' translate(-6 0) scale(.72)'} translate(-12 -12)`}
       >
-        {typeof icon === 'object' ? (
-          icon.map((part) => <path key={part.d} strokeLinejoin="round" {...part} />)
-        ) : (
+        {typeof icon === 'string' && (
           <path d={icon} fill={`var(--color-on-tile-${color})`} fillRule="evenodd" />
         )}
       </g>
@@ -66,16 +78,6 @@ export function PieceShape({
         >
           {value}
         </text>
-      )}
-      {suit && (
-        <g transform={`scale(${scale}) translate(0 1.5)`}>
-          <circle r={7} fill={`var(--color-suit-${suit})`} />
-          <path
-            d={suitPath(suit)}
-            transform="scale(.48) translate(-12 -12)"
-            fill={`var(--color-on-${suit})`}
-          />
-        </g>
       )}
     </>
   );

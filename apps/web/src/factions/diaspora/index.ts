@@ -1,8 +1,9 @@
+import { printed } from '../../lib/art.ts';
 import type { FactionUi } from '../types.ts';
 import { DiasporaBoard } from './Board.tsx';
 import { DiasporaDetails } from './Details.tsx';
 import { explains, onMap, parts } from './explains.ts';
-import { FIGURE, MILITANT_FACE, PEACEFUL_FACE, WOODEN } from './icons.ts';
+import { FIGURE, WOODEN } from './icons.ts';
 import { DiasporaStrip } from './Strip.tsx';
 
 export const diaspora: FactionUi = {
@@ -22,14 +23,13 @@ export const diaspora: FactionUi = {
     peaceful: {
       one: 'a Peaceful enclave',
       many: 'Peaceful enclaves',
-      icon: PEACEFUL_FACE,
+      icon: printed('peaceful'),
       sort: 'enclave',
     },
     militant: {
       one: 'a Militant enclave',
       many: 'Militant enclaves',
-      icon: MILITANT_FACE,
-      tile: '#a8371c',
+      icon: printed('militant'),
       sort: 'enclave',
     },
   },

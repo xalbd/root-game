@@ -1,9 +1,10 @@
 import { type HundredsSummary, MOODS } from '@root/engine';
+import { printed } from '../../lib/art.ts';
 import type { FactionUi } from '../types.ts';
 import { HundredsBoard } from './Board.tsx';
 import { HundredsDetails } from './Details.tsx';
 import { explains, onMap, parts } from './explains.ts';
-import { FIGURE, FLAG, MOB, STRONGHOLD, WOODEN } from './icons.ts';
+import { FIGURE, FLAG, WOODEN } from './icons.ts';
 import { HundredsStrip } from './Strip.tsx';
 import { MOOD_WORDS, sentence } from './words.ts';
 
@@ -22,8 +23,8 @@ export const hundreds: FactionUi = {
   },
   pieces: {
     warlord: { one: 'the warlord', many: 'warlords', icon: '' },
-    stronghold: { one: 'a stronghold', many: 'strongholds', icon: STRONGHOLD },
-    mob: { one: 'a mob', many: 'mobs', icon: MOB },
+    stronghold: { one: 'a stronghold', many: 'strongholds', icon: printed('stronghold') },
+    mob: { one: 'a mob', many: 'mobs', icon: printed('mob') },
   },
   deciding: {
     'hundreds.corner': 'choosing where to start',

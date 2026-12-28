@@ -1,9 +1,10 @@
 import { type EyrieSummary, ROOSTS_TRACK } from '@root/engine';
+import { printed } from '../../lib/art.ts';
 import { count } from '../../lib/names.ts';
 import type { FactionUi } from '../types.ts';
 import { EyrieBoard } from './Board.tsx';
 import { explains, onMap, parts } from './explains.ts';
-import { BRANCH, FIGURE, WOODEN } from './icons.ts';
+import { FIGURE, WOODEN } from './icons.ts';
 import { EyrieDetails, EyrieStrip } from './Panel.tsx';
 import { doomedText, LEADERS, sentence } from './words.ts';
 
@@ -24,7 +25,7 @@ export const eyrie: FactionUi = {
       'You start in one corner and spread. Each turn you add orders to a Decree and must carry out all of it, or your government falls.',
     difficulty: 'Medium: rewards planning ahead',
   },
-  pieces: { roost: { one: 'a roost', many: 'roosts', icon: BRANCH } },
+  pieces: { roost: { one: 'a roost', many: 'roosts', icon: printed('roost') } },
   deciding: {
     'eyrie.corner': 'choosing where to start',
     'eyrie.leader': 'choosing a leader',

@@ -1,9 +1,10 @@
 import { RELICS, type Relic, WAYSTATIONS } from '@root/engine';
+import { printed } from '../../lib/art.ts';
 import type { FactionUi, PieceLook } from '../types.ts';
 import { KeepersBoard } from './Board.tsx';
 import { KeepersDetails } from './Details.tsx';
 import { explains, onMap, parts } from './explains.ts';
-import { FIGURE, RELIC_ICONS, WOODEN, waystation } from './icons.ts';
+import { FIGURE, WOODEN } from './icons.ts';
 import { KeepersStrip } from './Strip.tsx';
 import { notable, RELIC_NAMES, SLOTS, sentence } from './words.ts';
 
@@ -11,7 +12,7 @@ const VALUES = [1, 2, 3];
 /** One relic looks different once its value shows. */
 const relicLooks = (relic: Relic): [string, PieceLook][] => {
   const { one, many } = RELIC_NAMES[relic];
-  const icon = RELIC_ICONS[relic];
+  const icon = printed(relic);
   return [
     [relic, { one, many, icon, sort: 'relic' }],
     ...VALUES.map((value): [string, PieceLook] => [
@@ -27,7 +28,7 @@ const wayLook = (up: Relic, down: Relic): [string, PieceLook] => {
     {
       one: `a waystation for ${many}`,
       many: `waystations for ${many}`,
-      icon: waystation(up, down),
+      icon: printed(`way-${up}-${down}`),
       detail: `${RELIC_NAMES[down].many} on the other side`,
       sort: 'waystation',
     },

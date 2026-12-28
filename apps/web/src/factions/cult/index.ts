@@ -1,10 +1,11 @@
 import { type CultSummary, GARDENS_TRACK } from '@root/engine';
+import { printed } from '../../lib/art.ts';
 import { count, suitName } from '../../lib/names.ts';
 import type { FactionUi } from '../types.ts';
 import { CultBoard } from './Board.tsx';
 import { CultDetails } from './Details.tsx';
 import { explains, onMap, parts } from './explains.ts';
-import { BLOSSOM, FIGURE, WOODEN } from './icons.ts';
+import { FIGURE, WOODEN } from './icons.ts';
 import { CultStrip } from './Strip.tsx';
 import { sentence } from './words.ts';
 
@@ -22,9 +23,9 @@ export const cult: FactionUi = {
     difficulty: 'Harder: fighting takes acolytes, and the others help to choose where',
   },
   pieces: {
-    'garden-fox': { one: 'a fox garden', many: 'fox gardens', icon: BLOSSOM, suit: 'fox' },
-    'garden-rabbit': { one: 'a rabbit garden', many: 'rabbit gardens', icon: BLOSSOM, suit: 'rabbit' },
-    'garden-mouse': { one: 'a mouse garden', many: 'mouse gardens', icon: BLOSSOM, suit: 'mouse' },
+    'garden-fox': { one: 'a fox garden', many: 'fox gardens', icon: printed('garden-fox') },
+    'garden-rabbit': { one: 'a rabbit garden', many: 'rabbit gardens', icon: printed('garden-rabbit') },
+    'garden-mouse': { one: 'a mouse garden', many: 'mouse gardens', icon: printed('garden-mouse') },
   },
   deciding: {
     'cult.followers': 'placing more warriors',
