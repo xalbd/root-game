@@ -26,7 +26,7 @@ export function DiasporaBoard(props: PanelProps) {
   const { seat, onCard } = props;
   const warriors = seat.supply.warrior ?? 0;
   return (
-    <div className="grid min-h-0 flex-1 grid-cols-[29.5rem_minmax(0,1fr)_5.5rem] gap-1.5 @min-[66rem]:grid-cols-[33rem_minmax(0,1fr)_7rem]">
+    <div className="grid min-h-0 flex-1 grid-cols-[27rem_minmax(0,1fr)_5.5rem] gap-1.5 @min-[66rem]:grid-cols-[33rem_minmax(0,1fr)_7rem]">
       <Turn {...props} />
       <div className="flex min-h-0 min-w-0 flex-col gap-1.5">
         <Enclaves seat={seat} />
@@ -138,7 +138,7 @@ function Enclaves({ seat }: { seat: SeatView }) {
           Adds the frog suit to its clearing.
         </Side>
         <Side seat={seat} name="militant" n={militant} title="Militant" law="negotiations">
-          Covers the suit of its clearing, which then is only a frog clearing.
+          Its clearing is only a frog clearing.
         </Side>
       </div>
       <div className="mt-1 flex items-start gap-2">

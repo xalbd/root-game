@@ -187,7 +187,7 @@ function Waiting({ seat }: { seat: SeatView }) {
       </Heading>
       <PartText part="loyalists" />
       <span className="my-auto">
-        <Loyalists n={loyalists} className="size-7" />
+        <Loyalists n={loyalists} className="size-5 @min-[66rem]:size-7" />
       </span>
       <span className="tight-actions flex gap-0.5 pb-1 empty:hidden">
         {gain.options.length > 0 && <BoardAction action="gainLoyalist">Gain</BoardAction>}

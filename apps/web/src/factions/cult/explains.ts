@@ -43,7 +43,7 @@ export const explains: Record<string, Explained> = {
     law: '10.5.4',
   },
   craft: {
-    brief: 'Using gardens in Outcast clearings.',
+    brief: 'Using Outcast gardens.',
     text: 'Get what a card in your hand gives. Only gardens of the Outcast suit work, each once a turn.',
     law: '10.6.2',
   },
@@ -53,7 +53,7 @@ export const explains: Record<string, Explained> = {
 export const parts: Record<string, Explained> = {
   outcast: {
     brief:
-      'Every Birdsong, the most common suit among the Lost Souls, birds aside. If it doesn’t change, it is Hated: conspiracies cost 1 acolyte less.',
+      'The commonest suit of the Lost Souls, birds aside. If it is the same again, it is Hated: conspiracies cost 1 acolyte less.',
     text: 'Conspiracies happen in clearings of this suit, and only gardens of this suit craft. When your turn begins, the suit with the most Lost Souls becomes the Outcast. If it already was, or if no suit has the most, the Outcast is Hated, and conspiracies cost 1 acolyte less.',
     law: '10.4.1',
   },

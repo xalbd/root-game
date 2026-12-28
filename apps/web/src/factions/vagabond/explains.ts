@@ -56,7 +56,7 @@ export const parts: Record<string, Explained> = {
     law: '4.1.3',
   },
   satchel: {
-    brief: 'Items you gain come face up.',
+    brief: 'New items come face up.',
     text: 'The items you can use. Using one turns it face down, and some turn up again every Birdsong.',
     law: '9.2.5',
   },

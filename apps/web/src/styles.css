@@ -1065,6 +1065,11 @@ body:not(:has([data-held], [data-on-the-spot])) .map-item:hover > .map-item-larg
 }
 @media (width < 90rem) {
   .their-board {
+    scale: 0.9;
+  }
+}
+@media (width < 80rem) {
+  .their-board {
     scale: 0.75;
   }
 }
@@ -1094,15 +1099,6 @@ body:not(:has([data-held], [data-on-the-spot])) .map-item:hover > .map-item-larg
   /* So wide that the twig at its end is out of sight, under what is written there. */
   background-size: 158% 100%;
   color: #23201a;
-}
-.board-phase .board-action {
-  font-size: 0.75rem;
-  line-height: 1rem;
-}
-/* Its ending, while that can't be used. */
-.board-phase .board-action:not(.board-action-can, .board-action-on) {
-  color: inherit;
-  opacity: 0.8;
 }
 .board-phase-twig {
   background-position: 100% 50%;
@@ -1217,6 +1213,15 @@ body:not(:has([data-held], [data-on-the-spot])) .map-item:hover > .map-item-larg
 .tight-actions .board-action {
   padding: 0 0.25rem;
   font-size: 0.75rem;
+}
+.board-phase .board-action {
+  font-size: 0.75rem;
+  line-height: 1rem;
+}
+/* Its ending, while that can't be used. */
+.board-phase .board-action:not(.board-action-can, .board-action-on) {
+  color: inherit;
+  opacity: 0.8;
 }
 .board-space .board-action:not(.board-action-on) {
   border-style: dashed;

@@ -8,12 +8,12 @@ export const explains: Record<string, Explained> = {
     law: '16.4.1',
   },
   rally: {
-    brief: '1 warrior at each Militant enclave.',
+    brief: '1 warrior per Militant enclave.',
     text: 'Place 1 warrior at each of your Militant enclaves.',
     law: '16.4.2.1',
   },
   reconcile: {
-    brief: 'Turn any Militant enclaves Peaceful. For each, whoever rules there draws a card.',
+    brief: 'Turn Militant enclaves Peaceful. The ruler of each draws a card.',
     text: 'Instead of rallying, turn any of your Militant enclaves Peaceful. Whoever rules there draws a card each time.',
     law: '16.4.2.2',
   },
@@ -69,7 +69,7 @@ export const parts: Record<string, Explained> = {
   },
   pond: {
     brief:
-      'Discarded frog cards lie here, face up. Whoever draws may take their first card from it. They are shuffled in again with the deck.',
+      'Discarded frog cards. Whoever draws may take their first card here. They are shuffled in with the deck.',
     text: 'Every discarded frog card goes here instead of the discard pile. When you draw any number of cards, the first may come from the top of it. When the deck is shuffled again, so are these.',
     law: '16.2.3',
   },

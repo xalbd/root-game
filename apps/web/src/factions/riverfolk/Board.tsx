@@ -118,7 +118,7 @@ function Posts({ seat, others }: Whose) {
     <div className="board-box relative isolate">
       <table
         aria-label="Trade posts. Placing one empties its space, which can then hold a fund to craft with."
-        className="absolute inset-0 h-full w-full table-fixed text-center [--grow:0.9]"
+        className="absolute inset-0 h-full w-full table-fixed text-center [--grow:0.8] @min-[66rem]:[--grow:0.9]"
       >
         <tbody>
           {SUITS.map((suit) => (
@@ -134,7 +134,10 @@ function PostRow({ suit, empty, gone, seat, others }: Whose & { suit: Suit; empt
   const used = totalIn(seat, box);
   return (
     <tr>
-      <th scope="row" className="w-15 pl-2 text-left  font-heading text-sm">
+      <th
+        scope="row"
+        className="w-10 pl-1 @min-[66rem]:w-15 @min-[66rem]:pl-2 text-left  font-heading text-sm"
+      >
         {suit === 'fox' && (
           <Heading part="posts" as="span">
             Posts

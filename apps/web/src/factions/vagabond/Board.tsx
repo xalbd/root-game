@@ -114,7 +114,7 @@ export function VagabondBoard(props: PanelProps) {
   }
   return (
     <div
-      className={`grid min-h-0 flex-1 grid-cols-[6.5rem_22rem_minmax(0,1fr)_7.5rem] grid-rows-[auto_minmax(0,1fr)] gap-1.5 ${
+      className={`grid min-h-0 flex-1 grid-cols-[6rem_21.5rem_minmax(0,1fr)_6.75rem] grid-rows-[auto_minmax(0,1fr)] gap-1.5 ${
         crafted.length > 0
           ? '@min-[66rem]:grid-cols-[6.5rem_28rem_minmax(0,1fr)_8rem]'
           : '@min-[66rem]:grid-cols-[9.5rem_28rem_minmax(0,1fr)_8rem]'
@@ -280,8 +280,10 @@ function onTracks(items: HeldItem[]): Record<(typeof TRACKS)[number]['item'], He
   return { tea: on('tea'), coins: on('coins'), bag: on('bag') };
 }
 
-/** As large as fits in one row, for as many as `--n`. If they would be too small, they go in two. */
-const ONE_ROW = 'size-[max(1.5rem,min(2.5rem,calc((100cqw-0.75rem)/var(--n)-0.375rem)))]';
+/** As large as fits in one row, for as many as `--n`. If they would be too small, they go in several, of
+ * at least four where the board is narrow. */
+const ONE_ROW =
+  'size-[max(clamp(1.25rem,calc((100cqw-0.75rem)/4-0.375rem),1.5rem),min(2.5rem,calc((100cqw-0.75rem)/var(--n)-0.375rem)))]';
 const inOneRow = (items: HeldItem[]) => ({ '--n': items.length }) as CSSProperties;
 /** One row of these fits beside a satchel of the usual width. */
 const DAMAGED_IN_SIGHT = 3;
@@ -303,7 +305,7 @@ function Items({ seat }: Pick<PanelProps, 'seat'>) {
         <PartText part="satchel" />
         <ScrollList
           style={inOneRow(satchel)}
-          className="relative flex flex-1 flex-wrap content-start gap-x-1.5 gap-y-1 -mx-1 -mb-1 px-2 py-1.5"
+          className="relative flex flex-1 flex-wrap content-start gap-x-1.5 gap-y-0.5 -mx-1 -mb-1 px-2 py-1.5"
         >
           {satchel.map((held) => (
             <li key={held.id}>
@@ -319,7 +321,7 @@ function Items({ seat }: Pick<PanelProps, 'seat'>) {
         <PartText part="damaged" />
         <ScrollList
           style={inOneRow(damaged)}
-          className="relative flex flex-wrap content-start gap-x-1.5 gap-y-1 -mx-1 -mb-1 px-2 py-1.5"
+          className="relative flex flex-wrap content-start gap-x-1.5 gap-y-0.5 -mx-1 -mb-1 px-2 py-1.5"
         >
           {damaged.map((held) => (
             <li key={held.id}>

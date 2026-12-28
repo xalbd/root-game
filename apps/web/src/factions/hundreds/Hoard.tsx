@@ -24,7 +24,7 @@ export function Hoard({ seat }: { seat: SeatView }) {
         The Hoard
       </Heading>
       <PartText part="hoard" />
-      <div className="grid min-h-0 flex-1 grid-cols-[4.5rem_repeat(4,minmax(0,1fr))] grid-rows-[1fr_1fr_auto] gap-x-1 gap-y-0.5">
+      <div className="grid min-h-0 flex-1 grid-cols-[4.25rem_repeat(4,minmax(0,1fr))] @min-[66rem]:grid-cols-[5.75rem_repeat(4,minmax(0,1fr))] grid-rows-[1fr_1fr_auto] gap-x-1 gap-y-0.5">
         <TrackRow track="command" seat={seat} />
         <TrackRow track="prowess" seat={seat} />
         <span className="self-center text-[0.6875rem] leading-none text-muted">With items</span>
@@ -43,7 +43,7 @@ function TrackRow({ track, seat }: { track: HoardTrack; seat: SeatView }) {
   const held = seat.items.filter((x) => HOARD_TRACKS[track].some((item) => item === x.item));
   return (
     <>
-      <div className="flex items-center justify-between gap-1">
+      <div className="flex flex-wrap content-center items-center justify-between gap-x-1">
         <Heading part={track} as="h4" className="text-sm leading-4">
           {upper(track)}
         </Heading>
@@ -63,10 +63,10 @@ function TrackRow({ track, seat }: { track: HoardTrack; seat: SeatView }) {
             ) : (
               <span
                 aria-hidden="true"
-                className="flex max-w-14 flex-wrap items-center justify-center opacity-30 @min-[66rem]:gap-x-1"
+                className="flex max-w-14 flex-wrap items-center justify-center opacity-30"
               >
                 {HOARD_TRACKS[track].map((x) => (
-                  <ItemIcon key={x} item={x} className="size-3.5 @min-[66rem]:size-4.5" />
+                  <ItemIcon key={x} item={x} className="size-3.5 @min-[66rem]:size-4" />
                 ))}
               </span>
             )}

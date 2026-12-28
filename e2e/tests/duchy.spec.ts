@@ -6,7 +6,8 @@ test('the Duchy march out of the Burrow and sway a minister', async ({ meet }) =
   const { cats, birds, moles, players } = await startGameWithDuchy(meet);
   for (const p of players) {
     for (const name of ['Ann', 'Bob', 'Mo']) await expect(p.seat(name)).toBeInViewport({ ratio: 1 });
-    await expect(p.clearing('The Burrow.')).toBeInViewport({ ratio: 0.9 });
+    // Its unseen ring for the keyboard reaches over the edge of the map.
+    await expect(p.clearing('The Burrow.')).toBeInViewport({ ratio: 0.85 });
   }
 
   // From the Burrow, a click on it and one on the clearing with the tunnel.

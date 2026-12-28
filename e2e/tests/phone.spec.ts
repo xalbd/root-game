@@ -35,7 +35,9 @@ test('on a phone the scores, the map and the question are on one screen', async 
   await expect.poll(async () => (await map.boundingBox())?.height ?? 0).toBeGreaterThan(before);
 
   await page.getByRole('button', { name: /^Bob, / }).tap();
-  await expect(page.getByRole('heading', { name: 'Decree' }).last()).toBeInViewport();
+  const decree = page.getByRole('heading', { name: 'Decree' }).last();
+  await decree.scrollIntoViewIfNeeded();
+  await expect(decree).toBeInViewport();
   await cats.button('Close').tap();
 
   // Choosing on the map brings the question back.

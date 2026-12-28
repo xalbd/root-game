@@ -26,7 +26,7 @@ export function CultBoard({ seat, phase, willDraw, onCard }: PanelProps) {
   const { costs, draw } = seat.summary as CultSummary;
   const warriors = seat.supply.warrior ?? 0;
   return (
-    <div className="grid min-h-0 flex-1 grid-cols-[21rem_minmax(0,1fr)_9.5rem_5.75rem] @min-[66rem]:grid-cols-[30.5rem_minmax(0,1fr)_11.75rem_6.5rem] gap-1.5">
+    <div className="grid min-h-0 flex-1 grid-cols-[20.75rem_minmax(0,1fr)_9.5rem_5.75rem] @min-[66rem]:grid-cols-[30.5rem_minmax(0,1fr)_12.75rem_6.25rem] gap-1.5">
       <div className="grid grid-cols-[minmax(0,1fr)] content-between gap-1">
         <Phase phase="birdsong" now={phase}>
           <p className="board-brief w-full">
@@ -64,14 +64,14 @@ export function CultBoard({ seat, phase, willDraw, onCard }: PanelProps) {
           </Pairs>
         </Phase>
         <Phase phase="evening" now={phase} isLow aside={<Ends step="3rd" {...{ seat, draw, willDraw }} />}>
-          <span className="board-brief flex-1">
+          <span className="board-brief w-full">
             <Step order="1st" /> Take back what you revealed.
           </span>
-          <MoveOn idle="End turn" isTurn={phase !== null} />
-          <span className="flex w-full items-center">
+          <span className="flex w-full items-center gap-1">
             <BoardAction action="craft" step="2nd" className="flex-1">
               Craft
             </BoardAction>
+            <MoveOn idle="End turn" isTurn={phase !== null} />
           </span>
         </Phase>
       </div>
@@ -123,7 +123,7 @@ function GardenTracks({ seat }: { seat: SeatView }) {
     <div className="board-box relative isolate">
       <table
         aria-label="Gardens. Building one uncovers what a card of its suit scores."
-        className="absolute inset-0 h-full w-full table-fixed text-center [--grow:0.86]"
+        className="absolute inset-0 h-full w-full table-fixed text-center [--grow:0.8] @min-[66rem]:[--grow:0.86]"
       >
         <tbody>
           {SUITS.map((suit, row) => (

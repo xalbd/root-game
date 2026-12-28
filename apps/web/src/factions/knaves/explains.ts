@@ -33,12 +33,12 @@ export const explains: Record<string, Explained> = {
     law: '18.5.1.4.2',
   },
   skirmish: {
-    brief: 'Battle from a forest, ignoring 1 hit.',
+    brief: 'Battle from a forest. Ignore 1 hit.',
     text: 'Flip a crossbow. Move your Captain out of a forest and battle there. The first hit you take is ignored.',
     law: '18.5.1.4.3',
   },
   nab: {
-    brief: 'Battle. If hit, into a forest, else may move.',
+    brief: 'Battle. If hit, into a forest; else may move.',
     text: 'Flip a bag. Battle where your Captain is. If they are hit, they slip into a forest instead of being removed. If not, they may move afterwards.',
     law: '18.5.1.4.4',
   },
