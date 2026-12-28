@@ -44,7 +44,7 @@ React, Tailwind and an SVG board. The server's `PlayerView` is the only source o
   stones along a clearing's rim (`ui/Turf.tsx`) stay fainter than that. Boards with more room enlarge their track
   spaces with `--grow`, never with CSS `zoom`, which leaves rem as it is in Safari. To shrink a whole board, use `scale`. A `@container` keeps the `z-index` of what is in it to itself in some versions of Safari, so whatever reaches out of one, like a `Tip`, needs the container itself on top.
   `markerSpots` (`ui/scorePiles.ts`) places the markers on the score track.
-- Official pictures are in `public/art`, and `lib/art.ts` finds them. The faction figures are traced into each `icons.ts`. Always have the same in words, for screen readers and in
+- Official pictures are in `public/art`, and `lib/art.ts` finds them. The `icon` of a building or token is `printed('sawmill')` where Leder has a good picture of its face, and otherwise drawn in `icons.ts`. The faction figures are traced into each `icons.ts`. Always have the same in words, for screen readers and in
   case a picture doesn't load.
 - `ui/JustNow.tsx` tells whoever is waiting what was done last, with a picture of the card it was about and the points it scored. `Gain` in `ui/SeatCard.tsx` shows a change beside the score.
 - In a battle, whoever waits has no line about waiting, except for screen readers: the log needs the room (`isLookingOn` in `ui/Table.tsx`).

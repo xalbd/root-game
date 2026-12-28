@@ -17,6 +17,8 @@ export const cardBackArt = '/art/cards/back.webp';
 export const frogBackArt = '/art/cards/back-frog.webp';
 /** What the Pond lies on (Law 16.2.3). */
 export const pondArt = '/art/cards/pond.webp';
+/** The whole face of a building or token, for the `icon` of its look. */
+export const printed = (piece: string) => ({ picture: `/art/pieces/${piece}.webp` });
 export const itemArt = (item: Item) => `/art/items/${item}.webp`;
 /** What a faction's board is printed on, for those with `hasBack`. */
 export const backArt = (faction: FactionId) =>

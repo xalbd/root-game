@@ -3,7 +3,7 @@ import type { FactionUi } from '../types.ts';
 import { CorvidBoard } from './Board.tsx';
 import { CorvidDetails } from './Details.tsx';
 import { explains, onMap, parts } from './explains.ts';
-import { BACK, BOMB, EXTORTION, FEATHER, FIGURE, RAID, SNARE, WOODEN } from './icons.ts';
+import { BACK, BOMB, EXTORTION, FACE, FEATHER, FIGURE, RAID, SNARE, WOODEN } from './icons.ts';
 import { CorvidStrip } from './Strip.tsx';
 import { aPlot, sentence } from './words.ts';
 
@@ -21,10 +21,10 @@ export const corvid: FactionUi = {
   },
   pieces: {
     plot: { one: 'a plot', many: 'plots', icon: FEATHER, tile: BACK },
-    bomb: { one: 'a bomb', many: 'bombs', icon: BOMB, sort: 'plot' },
-    snare: { one: 'a snare', many: 'snares', icon: SNARE, sort: 'plot' },
-    extortion: { one: 'an extortion', many: 'extortions', icon: EXTORTION, sort: 'plot' },
-    raid: { one: 'a raid', many: 'raids', icon: RAID, sort: 'plot' },
+    bomb: { one: 'a bomb', many: 'bombs', icon: BOMB, tile: FACE, sort: 'plot' },
+    snare: { one: 'a snare', many: 'snares', icon: SNARE, tile: FACE, sort: 'plot' },
+    extortion: { one: 'an extortion', many: 'extortions', icon: EXTORTION, tile: FACE, sort: 'plot' },
+    raid: { one: 'a raid', many: 'raids', icon: RAID, tile: FACE, sort: 'plot' },
   },
   deciding: {
     'corvid.homeland': 'choosing where to start',

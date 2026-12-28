@@ -9,7 +9,6 @@ import type {
   PublicEvent,
   Seat,
   SeatView,
-  Suit,
 } from '@root/engine';
 import type { ComponentType } from 'react';
 import type { Rule } from '../lib/basics.ts';
@@ -43,13 +42,12 @@ export interface Painted {
 export interface PieceLook {
   one: string;
   many: string;
-  /** In a 24 by 24 box, filled, with holes by the even-odd rule. In parts, where it is printed in colours: these may
-   * reach 3 beyond the box, where the piece ends. */
-  icon: string | readonly Painted[];
+  /** Its official picture, if there is a good one (`printed` in lib/art.ts). Otherwise drawn in a 24 by 24 box: filled,
+   * with holes by the even-odd rule, or in parts, where it is printed in colours. These may reach 3 beyond the box,
+   * where the piece ends. */
+  icon: string | readonly Painted[] | { picture: string };
   /** The colour of the piece, if it isn't its faction's. */
   tile?: string;
-  /** Drawn on top of it, in the middle, for a piece that belongs to a suit. */
-  suit?: Suit;
   /** Printed beside the picture, which is then smaller: what it is worth. */
   value?: number;
   /** What tells it from another with the same name, where its owner chooses between them. */

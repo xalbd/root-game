@@ -1,9 +1,10 @@
 import { POST_POINTS } from '@root/engine';
+import { printed } from '../../lib/art.ts';
 import type { FactionUi } from '../types.ts';
 import { RiverfolkBoard } from './Board.tsx';
 import { RiverfolkDetails } from './Details.tsx';
 import { explains, onMap, parts } from './explains.ts';
-import { FIGURE, STALL, WOODEN } from './icons.ts';
+import { FIGURE, WOODEN } from './icons.ts';
 import { RiverfolkStrip } from './Strip.tsx';
 import { kept, SERVICE_EFFECTS, sentence } from './words.ts';
 
@@ -21,9 +22,9 @@ export const riverfolk: FactionUi = {
     difficulty: 'Harder: what you can do depends on what the others buy',
   },
   pieces: {
-    'post-fox': { one: 'a fox trade post', many: 'fox trade posts', icon: STALL, suit: 'fox' },
-    'post-rabbit': { one: 'a rabbit trade post', many: 'rabbit trade posts', icon: STALL, suit: 'rabbit' },
-    'post-mouse': { one: 'a mouse trade post', many: 'mouse trade posts', icon: STALL, suit: 'mouse' },
+    'post-fox': { one: 'a fox trade post', many: 'fox trade posts', icon: printed('post-fox') },
+    'post-rabbit': { one: 'a rabbit trade post', many: 'rabbit trade posts', icon: printed('post-rabbit') },
+    'post-mouse': { one: 'a mouse trade post', many: 'mouse trade posts', icon: printed('post-mouse') },
   },
   deciding: {
     'riverfolk.start': 'placing their first warriors',

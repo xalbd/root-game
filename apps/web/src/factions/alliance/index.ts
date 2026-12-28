@@ -1,9 +1,10 @@
 import { type AllianceSummary, SYMPATHY_TRACK } from '@root/engine';
+import { printed } from '../../lib/art.ts';
 import type { FactionUi } from '../types.ts';
 import { AllianceBoard } from './Board.tsx';
 import { AllianceDetails } from './Details.tsx';
 import { explains, onMap, parts } from './explains.ts';
-import { BANNER, FIGURE, FIST, WOODEN } from './icons.ts';
+import { FIGURE, WOODEN } from './icons.ts';
 import { AllianceStrip } from './Strip.tsx';
 import { sentence } from './words.ts';
 
@@ -23,10 +24,10 @@ export const alliance: FactionUi = {
     difficulty: 'Harder: slow to start, and works in its own way',
   },
   pieces: {
-    sympathy: { one: 'a sympathy token', many: 'sympathy tokens', icon: FIST },
-    'base-fox': { one: 'the fox base', many: 'fox bases', icon: BANNER, suit: 'fox' },
-    'base-rabbit': { one: 'the rabbit base', many: 'rabbit bases', icon: BANNER, suit: 'rabbit' },
-    'base-mouse': { one: 'the mouse base', many: 'mouse bases', icon: BANNER, suit: 'mouse' },
+    sympathy: { one: 'a sympathy token', many: 'sympathy tokens', icon: printed('sympathy') },
+    'base-fox': { one: 'the fox base', many: 'fox bases', icon: printed('base-fox') },
+    'base-rabbit': { one: 'the rabbit base', many: 'rabbit bases', icon: printed('base-rabbit') },
+    'base-mouse': { one: 'the mouse base', many: 'mouse bases', icon: printed('base-mouse') },
   },
   deciding: {
     'alliance.outrage': 'paying for Outrage',

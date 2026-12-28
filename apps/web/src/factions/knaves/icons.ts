@@ -1,5 +1,5 @@
 import type { Captain } from '@root/engine';
-import type { Painted, Wooden } from '../types.ts';
+import type { Wooden } from '../types.ts';
 import { WOODEN as RACCOON } from '../vagabond/icons.ts';
 
 /** Leder's own figure, traced from their picture (see public/art). Around 0,0 with a radius of about 1. */
@@ -87,17 +87,3 @@ export const CAPTAIN_PIECES: Record<Captain, Wooden> = {
     print: '#d8b768',
   },
 };
-
-/* The token, after the one in the rulebook: in a 24 by 24 box, and up to the edge of the round token around it. */
-export const ACCLAIM_TOKEN: Painted[] = [
-  { d: 'M12-3.2A15.2 15.2 0 1 1 12 27.2A15.2 15.2 0 1 1 12-3.2Z', fill: '#2c2629' },
-  { d: 'M7.4 13.2L10.6 22L13.2 11.4Z', fill: '#4aa7dc', stroke: '#141012', strokeWidth: 0.6 },
-  { d: 'M12.6 11.8L16.6 19L17.6 9.2Z', fill: '#d9652a', stroke: '#141012', strokeWidth: 0.6 },
-  {
-    d: 'M-.6 13.8L2.4 12.4L17 4.6L18.6-1.4L25 8.4L19 8L4.6 16.2L3.2 19.4L.8 18.6Z',
-    fill: '#e8cf4e',
-    stroke: '#141012',
-    strokeWidth: 0.9,
-  },
-  { d: 'M18.6-1.4Q24 1.6 25 8.4Q19.4 5.6 18.6-1.4Z', fill: '#7c6512', stroke: '#141012', strokeWidth: 0.7 },
-];
