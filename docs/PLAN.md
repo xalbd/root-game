@@ -216,7 +216,6 @@ Where the Law leaves room, this is what the app does. Change one if you play it 
 | Highway Bandits | An army that passes one loses one of the pieces that moved, chosen by whoever moved it. Other pawns lose nothing, because they can't be removed. The Ferry goes along no path |
 | Exile | Hits exhaust its items, and once none is ready they remove them. It battles from its forest, and nobody can battle it there. The items are ready again as soon as its controller stops |
 | Brigand | An item from a ruin scores nothing. The Lord of the Hundreds puts it into the Hoard (14.2.4), whose items can't be exhausted for a card |
-| Exile, Clubs | Leder has published no picture of them, so they are drawn after the card |
 | Warm Sun Prophets | The controller chooses for the player who is forced, but that player battles: they score and may be ambushed |
 | Elder Treetop | Buildings fill its slot last. An enemy who removes one of several like buildings takes the one in the Treetop. One extra point for it, to whoever scores for the removal |
 | Black Market | The three cards have fixed places. Whoever left a card there still sees it, nobody else does, and the log doesn't name it. Once per turn, in any phase of one's own turn |

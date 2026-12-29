@@ -8,7 +8,7 @@ is about things for sale and doesn't mention apps.
 |---|---|---|
 | `cards` | [LederCards/cards](https://github.com/LederCards/cards), `content/card-images/root/en-US` | Card id without the number of the copy, quest id, leader, character, minister or mood |
 | `cards/back` | [Their photo](https://ledergames.com/products/root-a-game-of-woodland-might-and-right) of the Marquise's board, straightened | |
-| `items` | [LederCards/cards](https://github.com/LederCards/cards), `content/card-symbols/root`. `club` is our own drawing | Item |
+| `items` | [LederCards/cards](https://github.com/LederCards/cards), `content/card-symbols/root`. `club` is from the Vassal module (see `tunnel`) | Item |
 | `boards` | [Learning to Play Root](https://ledergames.com/cdn/shop/files/Root_Base_Learn_to_Play_web_Oct_15_2020.pdf), headings of pages 10, 12, 14 and 17 | Faction, whole or only the animals (`-heads`) |
 | `boards`, `-back` | The same, the pictures of the boards on pages 7, 12 and 15. It has none of the Vagabond's | Faction |
 | `figures` | The same, pages 9, 16 and 20, and the cat from page 4 of [Walking through Root](https://ledergames.com/cdn/shop/files/Root_Base_Walking_Through_Root_web_Oct_15_2020.pdf) | Faction |
@@ -30,6 +30,8 @@ is about things for sale and doesn't mention apps.
 | `pieces` | [3rd Printing Update Kit](https://ledergames.com/pages/resources), the backs of the boards: pieces of the Marquise, Eyrie, Alliance, Riverfolk and Cult. Learning to Play the Underworld (`citadel`), Marauder (`stronghold`) and Homeland expansions (`assembly`, `governing`, `peaceful`, `militant`, `acclaim`). [Law of Rootbotics](https://ledergames.com/pages/resources), page 21 (`market`). Cut to the shape of the piece. The suits on gardens, trade posts and the mouse base are up to 1.4 times as large as printed, and so are the market and stronghold, to be readable on the map | Building or token |
 | `pieces` (plots) | The printed art, 223 pixels wide, found in [DTdat030204/RootWebGame](https://github.com/DTdat030204/RootWebGame) and compared with the rulebook. Cut out, up to 1.2 times as large as printed. The colours of the token are ours to draw, because the owner sees a hidden plot on the colour of the back | `plot` is the back |
 | `pieces` (`mob`) | The same place, a large picture that matches the small one in Learning to Play the Marauder Expansion | |
+| `pieces` (`vault`, `foothold`) | The Vassal module as well. The vault is traced | |
+| `pieces` (`lilypad`, `farm`) | Leder's photo of the [Homeland Hirelings Pack](https://ledergames.com/collections/root), the sheet of cardboard. The farm is traced | |
 | `pieces` (`tunnel`, relics, `way-*`) | The [Vassal module of Root](https://vassalengine.org/library/projects/Root), 2.5.0, cut out. The waystations' camp is traced from the Marauder rulebook, with those relics on it | Token, or `way-<type>-<type on the other side>` |
 | `boxes` | The first picture of each game in [Leder's shop](https://ledergames.com/collections/root), cut to size | `base`, or the id of the expansion |
 | `landmarks` | The same, `landmark-*`, the pieces cut out, with a white and dark edge of our own | Landmark |
