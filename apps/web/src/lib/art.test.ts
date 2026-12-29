@@ -71,7 +71,7 @@ test('there is a picture of every card, quest, leader, character, minister, mood
         ...charactersOf(id),
       ].flatMap((x) => (x.card ? [cardArt(x.card)] : [])),
     ]),
-    ...[...OFFERED_FACTIONS, ...HIRELINGS.map((h) => h.front.id)]
+    ...[...OFFERED_FACTIONS, ...OFFERED_HIRELINGS.map((h) => h.front.id)]
       .flatMap((id) => Object.values(factionUi(id).pieces))
       .flatMap(({ icon }) => (typeof icon === 'object' && 'picture' in icon ? [icon.picture] : [])),
     // In styles.css.
