@@ -17,6 +17,7 @@ import { FIGURE as KEEPERS } from '../factions/keepers/icons.ts';
 import { FIGURE as MARQUISE } from '../factions/marquise/icons.ts';
 import { FIGURE as RIVERFOLK } from '../factions/riverfolk/icons.ts';
 import type { FactionUi, Figure, Wooden } from '../factions/types.ts';
+import { printed } from '../lib/art.ts';
 import { count, ITEMS_IN_TEXT } from '../lib/names.ts';
 import * as wood from './pieces.ts';
 
@@ -51,7 +52,7 @@ const LOOKS: Record<HirelingId, Look> = {
     figure: KEEPERS,
     wooden: wood.KEEPER,
     more: {
-      pieces: { vault: { one: 'a vault', many: 'vaults', icon: wood.VAULT_DOOR } },
+      pieces: { vault: { one: 'a vault', many: 'vaults', icon: printed('vault') } },
       onMap: {
         vault: {
           text: 'Every turn the Vault Keepers battle at their vaults, or place a warrior at each.',
@@ -76,7 +77,7 @@ const LOOKS: Record<HirelingId, Look> = {
     figure: DUCHY,
     wooden: wood.DIGGER,
     more: {
-      pieces: { foothold: { one: 'a foothold', many: 'footholds', icon: wood.FOOTHOLD } },
+      pieces: { foothold: { one: 'a foothold', many: 'footholds', icon: printed('foothold') } },
       onMap: { foothold: { text: 'The Expedition can place a warrior at each foothold.', law: '' } },
     },
   },
@@ -85,7 +86,7 @@ const LOOKS: Record<HirelingId, Look> = {
     figure: DIASPORA,
     wooden: wood.ROAMER,
     more: {
-      pieces: { lilypad: { one: 'a lilypad', many: 'lilypads', icon: wood.LILYPAD } },
+      pieces: { lilypad: { one: 'a lilypad', many: 'lilypads', icon: printed('lilypad') } },
       onMap: {
         lilypad: {
           text: 'Whoever hired the Roamers crafts with it. Then the Roamers battle at each lilypad, or more of them come.',
@@ -102,7 +103,7 @@ const LOOKS: Record<HirelingId, Look> = {
     figure: wood.outlineOf(wood.FARMER, '#e8cfa0'),
     wooden: wood.FARMER,
     more: {
-      pieces: { farm: { one: 'a farm', many: 'farms', icon: wood.FARM } },
+      pieces: { farm: { one: 'a farm', many: 'farms', icon: printed('farm') } },
       onMap: {
         farm: {
           text: 'Whoever hired the Farmers and rules a farm draws a card every turn. Removing a farm scores nothing.',
