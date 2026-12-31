@@ -4,7 +4,7 @@ Written 2026-12-21 and kept up to date since: **every pull request updates the p
 
 ## Where we are
 
-Last updated 2026-12-28.
+Last updated 2026-12-31.
 
 | Milestone | State |
 |---|---|
@@ -549,6 +549,7 @@ tester that writes tests from the Law without reading the implementation.
 | Risk | Response |
 |---|---|
 | Rule interactions take far longer than the UI | One pull request per faction; tests by Law number; random bots with every faction |
+| A faster engine that plays differently | What the rules remember within a step (`core/memory.ts`) is dropped after every event, and every random game in CI works each remembered answer out again and compares it |
 | 10 ms CPU limit on Cloudflare's free plan | Measure on the first deploy; the paid plan is $5/month |
 | Wrong board or card values | Compared with a physical copy: all correct. Do the same for new content |
 | Always asking about ambushes slows long games | Players can say no in advance, until their next turn |

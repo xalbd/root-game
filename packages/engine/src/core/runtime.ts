@@ -1,8 +1,10 @@
 import { findCard } from '../content/index.ts';
+import { copyOf } from './copy.ts';
 import type { Intent, Option, Param, PendingDecision } from './decisions.ts';
 import type { GameEvent } from './events.ts';
 import { evolve } from './evolve.ts';
 import { decider, hirelingSeats, moduleOf, seatState } from './hirelings.ts';
+import { forget, remembering } from './memory.ts';
 import type { Ctx, FrameHandler, Game, Rules } from './module.ts';
 import { nextInt, shuffled } from './rng.ts';
 import { endTreated } from './treated.ts';
@@ -39,6 +41,7 @@ function context({ s, events, version, rules }: Run, frame: Frame): Ctx {
     if (s.winners.length > 0) return;
     const e = toAvailable(toPond(s, toDiscards(s, rules, event)));
     evolve(rules, s, e);
+    forget();
     events.push(e);
     if (e.type === 'cardMoved') refillDeck(s, emit);
   };
@@ -145,6 +148,7 @@ function run(r: Run) {
     if (i > MAX_FRAMES_PER_STEP) throw new Error(`rules loop in ${top(s).kind}/${top(s).step}`);
     const f = top(s);
     endTreated(s, f);
+    forget();
     handler(rules, f).enter(context(r, f), f);
   }
 }
@@ -157,9 +161,9 @@ function handler(rules: Rules, f: Frame): FrameHandler {
 
 /** Run a freshly set up game to its first decision, which belongs to `version`. */
 export function begin(initial: GameState, version: number, rules: Rules) {
-  const state = structuredClone(initial);
+  const state = copyOf(initial);
   const events: GameEvent[] = [];
-  run({ s: state, events, version, rules });
+  remembering(state, rules, () => run({ s: state, events, version, rules }));
   return { state, events };
 }
 
@@ -172,7 +176,7 @@ export function step(prev: GameState, version: number, seat: Seat, intent: Inten
   if (!option) return { ok: false, error: 'illegal-option' };
   if (!validParam(option.param, intent.param)) return { ok: false, error: 'illegal-param' };
 
-  const state = structuredClone(prev);
+  const state = copyOf(prev);
   const events: GameEvent[] = [];
   state.pending = state.pending.filter((p) => p.id !== found.id);
   const r: Run = { s: state, events, version: version + 1, rules };
@@ -180,8 +184,10 @@ export function step(prev: GameState, version: number, seat: Seat, intent: Inten
   const answer = handler(rules, f).answer;
   if (!answer) throw new Error(`${f.kind} asked a question it can't take an answer to`);
   // The rules asked the hireling, whoever has answered for it.
-  answer(context(r, f), f, { ...found, seat: found.as ?? found.seat }, option, intent.param);
-  run(r);
+  remembering(state, rules, () => {
+    answer(context(r, f), f, { ...found, seat: found.as ?? found.seat }, option, intent.param);
+    run(r);
+  });
   return { ok: true, state, events };
 }
 
