@@ -39,8 +39,16 @@ function towardsWinning(g: Game, seat: Seat, isOwn: boolean): number {
   return Math.max(points + OPEN_GOAL + 1, ahead - LAST_RESORT);
 }
 
-/** How well a seat stands, in victory points. A rough guess from what lies on the table, the same for every faction. */
-function standing(g: Game, seat: Seat, isOwn: boolean): number {
+/** What a leader scores in a turn, more or less. */
+const PACE = 5;
+/** A guess at how many turns everybody still has. */
+function roundsLeft({ s }: Game): number {
+  const most = Math.max(...s.seats.map((x) => x.score));
+  return Math.min(5, Math.max(0.5, (s.setup.targetScore - most) / PACE));
+}
+
+/** How well a seat stands, in victory points. A rough guess from what lies on the table, and what the faction says about it. */
+function standing(g: Game, seat: Seat, isOwn: boolean, rounds: number): number {
   const { s, rules } = g;
   const st = seatOf(g, seat);
   let sum = towardsWinning(g, seat, isOwn);
@@ -57,7 +65,8 @@ function standing(g: Game, seat: Seat, isOwn: boolean): number {
   sum += IN_PLAY * st.play.length + BOXED * st.boxed;
   for (const item of st.items) sum += item.damaged ? ITEM - UNUSABLE : ITEM;
   for (const h of s.hirelings ?? []) if (h.controller === seat) sum += HIRED * h.left;
-  const { piles = {} } = rules.factions[st.faction] ?? {};
+  const { piles = {}, prospects } = rules.factions[st.faction] ?? {};
+  sum += prospects?.(g, seat, rounds) ?? 0;
   for (const [name, cards] of Object.entries(st.piles)) {
     // An open pile is a duty as often as a treasure. One that its owner alone sees is a stock.
     if (piles[name] === 'owner') sum += PILED * Math.min(cards.length, 5);
@@ -68,7 +77,9 @@ function standing(g: Game, seat: Seat, isOwn: boolean): number {
 /** What a position is worth to a seat: how it stands, compared with the others and above all with the best of them. */
 export function worth(s: GameState, rules: Rules, seat: Seat): number {
   if (s.winners.length > 0) return s.winners.includes(seat) ? WIN : -WIN;
-  const others = [...s.seats.keys()].filter((x) => x !== seat).map((x) => standing({ s, rules }, x, false));
+  const g = { s, rules };
+  const rounds = roundsLeft(g);
+  const others = [...s.seats.keys()].filter((x) => x !== seat).map((x) => standing(g, x, false, rounds));
   const average = others.reduce((a, b) => a + b, 0) / others.length;
-  return standing({ s, rules }, seat, true) - 0.3 * Math.max(...others) - 0.3 * average;
+  return standing(g, seat, true, rounds) - 0.3 * Math.max(...others) - 0.3 * average;
 }

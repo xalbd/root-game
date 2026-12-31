@@ -9,6 +9,7 @@ import { daylight } from './daylight.ts';
 import { currentColumn, isDone, ordersIn, unsettledColumn } from './decree.ts';
 import { hooks, leadersLeft } from './leaders.ts';
 import { obstacleTo } from './orders.ts';
+import { prospects } from './prospects.ts';
 import { setup } from './setup.ts';
 import {
   type Column,
@@ -78,5 +79,6 @@ export const eyrie: FactionModule<Own, EyrieEvent> = {
   evolve,
   redact,
   summary,
+  prospects,
   hooks,
 };

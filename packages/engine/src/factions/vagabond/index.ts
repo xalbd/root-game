@@ -10,6 +10,7 @@ import { daylight } from './daylight.ts';
 import { evening } from './evening.ts';
 import { damage, hostile, removalHooks } from './hostility.ts';
 import { drawCount, exhaust, itemLimit, readyItems } from './items.ts';
+import { prospects } from './prospects.ts';
 import { DECK, DONE, OPEN, questsIn } from './quests.ts';
 import { charactersIn, setup } from './setup.ts';
 import { instigated } from './special.ts';
@@ -95,6 +96,8 @@ export const vagabond: FactionModule<Own, OwnEvent> = {
   evolve,
   redact,
   summary,
+  prospects,
+  habits: { explore: 3, quest: 3, aid: 2, craft: 2, move: 2, strike: 0.5 },
   hooks: {
     movesWithoutRule: () => true, // 9.2.3
     ownMoves,

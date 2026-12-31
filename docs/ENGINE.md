@@ -264,8 +264,21 @@ An option's `note` is written on its clearing while its controller chooses, such
 
 `decide` in `src/bot` answers for a computer player. It deals out again whatever the seat can't see (`imagine.ts`), tries
 each option on such tables, plays on at random until the turn is over (`choices.ts`), once doing much and once stopping soon, and compares how the seat stands
-(`worth.ts`). It never asks which faction it is, so a new faction needs nothing here but a place in
+(`worth.ts`). It never asks which faction it is. A faction module can say what its position promises for later turns
+(`prospects`, in victory points) and which actions are sensible more often than others (`habits`): so far the four of
+the base game do. Beyond that, a new faction needs nothing here but a place in
 `test/computer.test.ts`, and `imagined` in its module if it has `secrets`. That test also proves that nothing hidden changes what a bot does.
+
+After a change to how bots play, let them play against those of another commit, `origin/main` if you name none:
+
+```sh
+bun run arena --games 240                 # each faction in turn, against three bots of the other version
+bun run arena --as eyrie --against 9da9057
+```
+
+Bots that are no better win 25% with four factions. 240 games leave a margin of about 6 points and take 20 minutes on four
+cores. Try things out on some deals and confirm them on others (`--from 4000`). The games go by the rules of the working
+copy, so both versions must agree on what is legal.
 
 ## Clockwork bots
 

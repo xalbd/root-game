@@ -8,6 +8,7 @@ import { baseOf, basesOf, drawCount, nextSympathy, placedOf, SYMPATHY_COUNT } fr
 import { daylight } from './daylight.ts';
 import { evening, operationsLeft, organize } from './evening.ts';
 import { foretellOutrage, outrage, outrageAtMove, outrageAtRemoval } from './outrage.ts';
+import { prospects } from './prospects.ts';
 import { revolt, sites } from './revolt.ts';
 import { CAPACITY, SUPPORTERS, stackOf } from './supporters.ts';
 
@@ -103,6 +104,8 @@ export const alliance: FactionModule = {
     }
   },
   summary,
+  prospects,
+  habits: { revolt: 3, spread: 2, train: 2, organize: 2 },
   hooks: {
     takesHighRoll: () => 'Guerrilla War', // 8.2.2
     onRemoved: (g, { seat }, removal) => [
