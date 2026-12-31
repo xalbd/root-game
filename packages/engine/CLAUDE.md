@@ -11,6 +11,9 @@ before writing a faction, card effect or trigger. It has a table of which rule u
 
 - **What you push runs after your function returns.** Never read the board after `removePieces`, `movePieces` or
   `takeBattle` in the same function. Go on in a new step.
+- **Some answers are remembered** while a step runs, such as `rulerOf` and `sourcesOf` (`core/memory.ts`), and forgotten
+  after every event. So never change the state in any other way, nor what these return. The random games work out each
+  remembered answer again and fail if one is out of date.
 - Only events change the state. A new event needs a case in `evolve` and in `redactEvent`, or it won't compile.
 - **No tells.** Whether someone is asked may depend only on public facts. Use `askForCard`.
 - `unavailable` is only for the player deciding. `kind` and `lawRef` are for everyone, and must give nothing away.

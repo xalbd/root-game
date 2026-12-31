@@ -1,6 +1,7 @@
 import { anyParam } from '../src/bot/choices.ts';
 import { frogCards } from '../src/content/frogCards.ts';
 import { quests } from '../src/content/quests.ts';
+import { remember } from '../src/core/memory.ts';
 import { begin, step } from '../src/core/runtime.ts';
 import {
   type CardId,
@@ -75,6 +76,8 @@ export function playBots(
   const pick = dice(seed);
   const kinds = new Set<string>();
   const seen = new Set<string>();
+  // Every answer that the rules remember is worked out again and compared.
+  remember(check ? 'checked' : 'on');
   const first = begin(start, 0, rules);
   const totals = check ? countAll(first.state) : null;
   const items = new Set(first.state.items.map((i) => i.id));
@@ -111,6 +114,8 @@ export function playBots(
     const { factions } = state.setup;
     const why = cause instanceof Error ? cause.message : String(cause);
     throw new Error(`seed ${seed}, ${factions.join('+')}, step ${steps}: ${why}`, { cause });
+  } finally {
+    remember('on');
   }
   return { state, steps, ms, kinds, events: seen };
 }

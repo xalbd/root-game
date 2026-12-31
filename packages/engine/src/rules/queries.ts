@@ -4,6 +4,7 @@ import { getLandmark } from '../content/landmarks.ts';
 import { mapFor } from '../content/terrain.ts';
 import { championsOf } from '../core/champions.ts';
 import { controllerOf, hirelingSeats, sideOf } from '../core/hirelings.ts';
+import { remembered } from '../core/memory.ts';
 import type { Forbidder, Game } from '../core/module.ts';
 import type {
   CardId,
@@ -296,6 +297,11 @@ export const hiredAt = (g: Game, seat: Seat, clearing: ClearingId, opponent: Sea
 
 /** Law 2.5: strictly the most warriors and buildings. A tie means nobody rules, except by Law 7.2.2. `more` asks what if. */
 export function rulerOf(g: Game, clearing: ClearingId, more?: { seat: Seat; count: number }): Seat | null {
+  return more
+    ? findRuler(g, clearing, more)
+    : remembered(g, `ruler ${clearing}`, () => findRuler(g, clearing));
+}
+function findRuler(g: Game, clearing: ClearingId, more?: { seat: Seat; count: number }): Seat | null {
   const owner = ownerOf(g, clearing);
   if (owner !== undefined) return owner; // 12.2.2
   const { treated } = g.s.turn;

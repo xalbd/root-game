@@ -1,4 +1,5 @@
 import { findCard } from '../content/index.ts';
+import { copyOf } from '../core/copy.ts';
 import type { Rules } from '../core/module.ts';
 import { seedRng, shuffled } from '../core/rng.ts';
 import type { CardId, GameState, RngState, Seat } from '../core/types.ts';
@@ -14,7 +15,7 @@ const backOf = (id: CardId) => {
  * first, so that nothing about where they really are can be left in the result.
  */
 export function imagine(real: GameState, seat: Seat, rules: Rules, entropy: RngState): GameState {
-  const s = structuredClone(real);
+  const s = copyOf(real);
   // The questions of others can name their cards.
   s.pending = s.pending.filter((p) => p.seat === seat);
   let rng = seedRng(entropy);

@@ -1,6 +1,7 @@
 import { findCard } from '../content/index.ts';
 import { mapFor } from '../content/terrain.ts';
 import { controllerOf, hirelingSeats, isHireling, moduleOf, seatState } from '../core/hirelings.ts';
+import { remembered } from '../core/memory.ts';
 import type { FactionModule, Game, Hooks, Self } from '../core/module.ts';
 import type { Seat, SeatState } from '../core/types.ts';
 
@@ -19,7 +20,9 @@ export interface Source {
  * What changes the rules for one seat: its faction first, then the effects it has crafted, then landmarks (Law 24), then
  * the hirelings it controls (22). A hireling has nothing but its own abilities (22.3.5).
  */
-export function sourcesOf(g: Game, seat: Seat): Source[] {
+export const sourcesOf = (g: Game, seat: Seat): readonly Source[] =>
+  remembered(g, `sources ${seat}`, () => findSources(g, seat));
+function findSources(g: Game, seat: Seat): Source[] {
   const { hooks } = factionOf(g, seat);
   const found: Source[] = hooks ? [{ self: { seat, card: null }, hooks }] : [];
   if (isHireling(g.s, seat)) return found;
