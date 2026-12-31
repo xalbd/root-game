@@ -18,6 +18,7 @@
     "fix": "biome check --write .",
     "test": "bun run --filter '*' test",
     "test:e2e": "bun run --cwd e2e e2e",
+    "arena": "bun run --cwd packages/arena arena",
     "deploy": "bun run build && bun run --filter @root/server deploy"
   },
   "devDependencies": {

@@ -121,7 +121,8 @@ function playOut(
     const d = s.pending[0];
     if (steps === 1 && d?.kind === kind && d?.seat === seat && option && goesOn(option)) toll = FIDDLING;
     if (!d || s.turn.number !== number || steps === FAR_ENOUGH) break;
-    const o = likelyOption(d, pick, way === 'brief' && d.seat === seat);
+    const { habits } = rules.factions[s.seats[d.seat]?.faction ?? ''] ?? {};
+    const o = likelyOption(d, pick, { isStopping: way === 'brief' && d.seat === seat, habits });
     const param = anyParam(o.param, pick);
     intent = { decisionId: d.id, optionId: o.id, ...(param === undefined ? {} : { param }) };
     by = d.seat;

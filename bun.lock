@@ -59,6 +59,16 @@
         "@types/node": "^22.19.0",
       },
     },
+    "packages/arena": {
+      "name": "@root/arena",
+      "version": "0.0.0",
+      "dependencies": {
+        "@root/engine": "workspace:*",
+      },
+      "devDependencies": {
+        "@types/node": "^22.19.0",
+      },
+    },
     "packages/engine": {
       "name": "@root/engine",
       "version": "0.0.0",
@@ -296,6 +306,8 @@
     "@rolldown/binding-win32-x64-msvc": ["@rolldown/binding-win32-x64-msvc@1.5.1", "", { "os": "win32", "cpu": "x64" }, "sha512-I2xXFSIQL7tWyHfSSlDvzPH/wi9dF4vUNtMjKwQHQxCenDcRKeOjPNquunqPk6hbHDMkMp5nsz3laQ6WXU0Kig=="],
 
     "@rolldown/pluginutils": ["@rolldown/pluginutils@1.1.2", "", {}, "sha512-9r1cDtD0TxNBF9lVoW3Xj29xy+K+6581w4SN++wpqCDp+PG7i6hL1iU6H3pxy0ULkApALahn4s8uvN/AsKAIWA=="],
+
+    "@root/arena": ["@root/arena@workspace:packages/arena"],
 
     "@root/e2e": ["@root/e2e@workspace:e2e"],
 

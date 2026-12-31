@@ -247,6 +247,7 @@ Where the Law leaves room, this is what the app does. Change one if you play it 
 apps/web          React client: board, player panels, prompts, log
 apps/server       Worker (create/join, the page for every room) + GameRoom Durable Object (sockets, storage)
 packages/protocol zod message schemas
+packages/arena    bots against bots of another commit
 packages/engine   pure rules
   core/           state, frames, events, RNG
   rules/          move, battle, craft, rule, scoring, dominance
@@ -572,4 +573,4 @@ tests are done. Nothing changes for a table that chooses none of it.
    Twilight Council (**done**), Lilypad Diaspora (**done**), Knaves of the Deepwood (**done**). Then the other nine Vagabond characters (**done**).
 2. Maps: Winter, Lake, Mountain, Marsh, Gorge (**done**). Decks: Exiles and Partisans, Squires and Disciples (**done**).
 3. Landmarks (**done**), hirelings (**done**), tables of five and six (**done**), advanced setup (Law 19, **done**), and two Vagabonds (9.7, **done**).
-4. The Clockwork bots, last. They follow the Law of Rootbotics, a PDF at [Leder's resources](https://ledergames.com/pages/resources). All eight are **done**. Left out are the cooperative variant and the Advanced Services of the Riverfolk, which are optional. The other bots play like people, but not cleverly.
+4. The Clockwork bots, last. They follow the Law of Rootbotics, a PDF at [Leder's resources](https://ledergames.com/pages/resources). All eight are **done**. Left out are the cooperative variant and the Advanced Services of the Riverfolk, which are optional. The other bots play like people. Those of the base factions know what their faction is after (`prospects` in their modules), the others only count what is on the table.

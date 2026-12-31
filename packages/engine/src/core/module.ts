@@ -148,6 +148,13 @@ export interface FactionModule<S extends Json = Json, E extends FactionEvent = F
    * with it, so nothing in the result may depend on how things really are.
    */
   imagined?(own: S, mixed: <T extends string>(items: T[]) => T[]): S;
+  /**
+   * For bots: what its position promises for later turns, in victory points. `rounds` is a guess at how many turns it
+   * still has. A bot also asks it about others, on a table it has imagined, so it may look at everything there.
+   */
+  prospects?(g: Game, seat: Seat, rounds: number): number;
+  /** For bots: how much more often than others they take these actions when they play on without thinking. Default 1. */
+  habits?: Record<Option['action'], number>;
   hooks?: Hooks;
 }
 

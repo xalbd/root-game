@@ -143,6 +143,12 @@ export function orderOptions(
   return { options, unavailable };
 }
 
+/** For bots: in how many ways an order of this suit could be carried out in full as things stand. */
+export function waysFor(g: Game, seat: Seat, column: Column, suit: CardSuit): number {
+  const { options, failure } = WAYS[column](g, seat, { key: '', column, card: null, suit });
+  return failure ? 0 : options.length;
+}
+
 /** Why an order of this suit could not be carried out in full as things stand, or null. */
 export function obstacleTo(g: Game, seat: Seat, column: Column, suit: CardSuit): string | null {
   const order: Order = { key: '', column, card: null, suit };

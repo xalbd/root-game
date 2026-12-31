@@ -15,6 +15,7 @@ bun run check      # lint, format and types
 bun run fix        # format, and fix what can be fixed
 bun run test       # engine, server and web
 bun run test:e2e   # real browsers, against the built app
+bun run arena      # bots against those of main (docs/ENGINE.md, Bots)
 ```
 
 One test file: `cd packages/engine && npx vitest run test/battle.test.ts`. Run check and test before every push, and the

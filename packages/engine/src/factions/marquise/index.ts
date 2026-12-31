@@ -8,6 +8,7 @@ import { build } from './build.ts';
 import { daylight, turnSummary } from './daylight.ts';
 import { hospitals, hospitalTriggers } from './hospitals.ts';
 import { march } from './march.ts';
+import { prospects } from './prospects.ts';
 import { setup } from './setup.ts';
 
 export type MarquiseSummary = {
@@ -78,6 +79,8 @@ export const marquise: FactionModule = {
     throw new Error(`${e.type} has no visibility rule`);
   },
   summary,
+  prospects,
+  habits: { build: 3, recruit: 2 },
   hooks: {
     forbidsPlacing: (g, { seat }, _who, at) =>
       keepOf(g, seat) === at ? { name: "The Marquise's keep", lawRef: '6.2.2' } : null,
